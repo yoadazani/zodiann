@@ -543,6 +543,243 @@ void main() {
     });
   });
 
+  group('full revolutions', () {
+    List<String> kinds(SegmentSplitSuccess result) => [
+      for (final boundary in result.boundaries)
+        switch (boundary) {
+          FullRevolutionBoundary() => 'revolution',
+          StationaryBoundary(turnsRetrograde: true) => 'turns retrograde',
+          StationaryBoundary() => 'turns direct',
+        },
+    ];
+
+    /// Splits steady motion from [start] degrees at [speed] over [days] days.
+    SegmentSplitSuccess splitSteady(
+      Body body,
+      double start,
+      double speed,
+      double days,
+    ) {
+      double longitude(double t) => start + speed * t;
+      final result = split(
+        FunctionPort(longitude: longitude, speed: (_) => speed),
+        body,
+        0,
+        days,
+      );
+      expectEveryCrossingOnce(result, longitude, 0, days);
+      return result;
+    }
+
+    test('the Moon is cut at every revolution', () {
+      final port = FunctionPort(
+        longitude: (t) => 10.25 + 13 * t,
+        speed: (_) => 13,
+      );
+
+      final result = split(port, Body.moon, 0, 3660);
+
+      expect(result.segments, hasLength(133));
+      expect(_directions(result), everyElement(isFalse));
+      expect(kinds(result), List.filled(132, 'revolution'));
+      expect(result.stationaryPoints, isEmpty);
+      // Each cut is at most one second early, measured from the one before.
+      for (var k = 1; k <= 132; k++) {
+        expect(
+          result.boundaries[k - 1].timeUtc,
+          _within(Duration(seconds: k), day(k * 360 / 13)),
+        );
+      }
+      // One call an hour, and at most twelve to bisect each cut.
+      expect(port.calls, lessThanOrEqualTo(87841 + 132 * 12));
+      expectEveryCrossingOnce(result, port.longitude, 0, 3660);
+    });
+
+    test('the Sun is cut at every revolution', () {
+      final result = splitSteady(Body.sun, 10.25, 0.9856, 800);
+
+      expect(result.segments, hasLength(3));
+      expect(kinds(result), ['revolution', 'revolution']);
+    });
+
+    test('the node is cut at every revolution, retrograde', () {
+      final result = split(_NodePort(), Body.node, 0, 15000);
+
+      expect(_directions(result), [true, true, true]);
+      expect(kinds(result), ['revolution', 'revolution']);
+      // The mean node's formula, with T from 2000-01-01 12:00 UTC.
+      expectEveryCrossingOnce(
+        result,
+        (t) => 125.04452 - 1934.136261 * (t - 0.5) / 36525,
+        0,
+        15000,
+      );
+    });
+
+    test('a fast retrograde body is cut at every revolution', () {
+      final result = splitSteady(Body.jupiter, 0.5, -3, 300);
+
+      expect(_directions(result), [true, true, true]);
+      expect(kinds(result), ['revolution', 'revolution']);
+    });
+
+    test('loops longer than a revolution have both boundary kinds in '
+        'order', () {
+      double longitude(double t) =>
+          10.25 + t + 450 / pi * (1 - cos(pi * t / 300));
+      final port = FunctionPort(
+        longitude: longitude,
+        speed: (t) => 1 + 1.5 * sin(pi * t / 300),
+      );
+
+      final result = split(port, Body.mercury, 0, 1200);
+
+      expect(kinds(result), [
+        'revolution',
+        'turns retrograde',
+        'turns direct',
+        'revolution',
+        'turns retrograde',
+        'turns direct',
+      ]);
+      expect(_directions(result), [
+        false,
+        false,
+        true,
+        false,
+        false,
+        true,
+        false,
+      ]);
+      final d = 300 * asin(2 / 3) / pi;
+      final stations = [300 + d, 600 - d, 900 + d, 1200 - d];
+      for (var i = 0; i < 4; i++) {
+        expect(
+          result.stationaryPoints[i].timeUtc,
+          _within(_second, day(stations[i])),
+        );
+      }
+      expectEveryCrossingOnce(result, longitude, 0, 1200);
+    });
+
+    test('a degree on a shared boundary belongs to one segment', () {
+      final result = splitSteady(Body.sun, 10, 1, 400);
+
+      final boundary = result.boundaries.single;
+      final remaining = signedDegreesBetween(boundary.longitude, 10);
+      expect(remaining, greaterThan(0));
+      expect(remaining, lessThanOrEqualTo(0.001));
+      for (final segment in result.segments) {
+        expect(crossedDegrees(segment).where((d) => d == 10), hasLength(1));
+      }
+    });
+
+    test('a revolution completing at the range end', () {
+      final port = FunctionPort(longitude: (t) => 10.25 + t, speed: (_) => 1);
+
+      final result = split(port, Body.sun, 0, 360);
+
+      expect(result.segments, hasLength(2));
+      expect(kinds(result), ['revolution']);
+      expect(result.segments.last.end.timeUtc, day(360));
+    });
+
+    // The body turns on day 60.01, having travelled `travel` degrees.
+    for (final (travel, boundaries, directions) in [
+      (360.5, ['revolution', 'turns retrograde'], [false, false, true]),
+      // 0.0036 arcseconds past a revolution.
+      (360.000001, ['revolution', 'turns retrograde'], [false, false, true]),
+      // 0.0036 arcseconds short of one.
+      (359.999999, ['turns retrograde'], [false, true]),
+    ]) {
+      test('a station near a completed revolution: $travel', () {
+        const turn = 60.01;
+        final k = 2 * travel / (turn * turn);
+        double longitude(double t) => 10.25 + k * (turn * t - t * t / 2);
+        final port = FunctionPort(
+          longitude: longitude,
+          speed: (t) => k * (turn - t),
+        );
+
+        final result = split(port, Body.moon, 0, 90);
+
+        expect(kinds(result), boundaries);
+        expect(_directions(result), directions);
+        expectEveryCrossingOnce(result, longitude, 0, 90);
+      });
+    }
+
+    // The centre of a small reversal at a completed revolution, then half a
+    // degree before it.
+    for (final offset in [0.0, -0.5]) {
+      test('an ignored reversal around a completed revolution: $offset', () {
+        const w = 3 / 1440;
+        const q = 1 + w;
+        final lc = 370.25 + offset;
+        final c = q + (lc - 10.25) / 0.2 - (q * q / 2 - w * q);
+        double longitude(double t) {
+          final s = t - c;
+          if (s > q) return lc + 0.2 * (q * q / 2 - w * q) + 0.2 * (s - q);
+          if (s < -q) return lc - 0.2 * (q * q / 2 - w * q) + 0.2 * (s + q);
+          return lc + 0.2 * (s * s.abs() / 2 - w * s);
+        }
+
+        final port = FunctionPort(
+          longitude: longitude,
+          speed: (t) => min(0.2, 0.2 * ((t - c).abs() - w)),
+        );
+
+        final result = split(port, Body.mercury, 0, c + 5);
+
+        expect(_directions(result), [false, false]);
+        expect(kinds(result), ['revolution']);
+        expectEveryCrossingOnce(result, longitude, 0, c + 5);
+      });
+    }
+
+    test('half a circle from the start is not a revolution', () {
+      // Depends on rounding: on day 150 the summed travel is just over 180 and
+      // the start is exactly antipodal.
+      final port = FunctionPort(
+        longitude: (t) => 1.5782 + 1.2 * t,
+        speed: (_) => 1.2,
+      );
+
+      final result = split(port, Body.sun, 0, 200);
+
+      expect(_directions(result), [false]);
+      expect(result.boundaries, isEmpty);
+    });
+
+    test('a revolution completing just after a sample', () {
+      // The revolution completes 0.43 seconds after the sample of day 360.
+      final result = splitSteady(Body.sun, 10.25, 360 / 360.000005, 400);
+
+      expect(result.segments, hasLength(2));
+      expect(kinds(result), ['revolution']);
+      expect(result.boundaries.single.timeUtc, day(360));
+    });
+
+    test('a failure while cutting a revolution is returned', () {
+      final port = FunctionPort(
+        longitude: (t) => 10.25 + t,
+        speed: (_) => 1,
+        failWhen: (utc) =>
+            utc.difference(epoch).inMicroseconds %
+                const Duration(hours: 12).inMicroseconds !=
+            0,
+      );
+
+      final result = splitIntoSegments(
+        port,
+        Body.sun,
+        UtcRange(day(0), day(400)),
+      );
+
+      expect(result, isA<SegmentSplitFailure>());
+    });
+  });
+
   group('maxStep', () {
     test('maxStep shortens the step and finds the same stations', () {
       final usual = split(_loop(), Body.mercury, 0, 40);

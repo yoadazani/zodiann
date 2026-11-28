@@ -15,6 +15,10 @@ const _minimumInterval = Duration(minutes: 1);
 /// A boundary is bisected until its bracket is no longer than this.
 const _boundaryTolerance = Duration(seconds: 1);
 
+/// Past this travel from a segment's start, a start that is no longer ahead
+/// means the body is back there.
+const _returnCheckDegrees = 270.0;
+
 /// A reversal in which the body travels less than this, CRS-A3's 0.01
 /// arcseconds, is ignored when no whole degree lies in it.
 const _negligibleReversalDegrees = 0.01 / 3600;
@@ -50,8 +54,10 @@ bool _containsWholeDegree(double a, double b) =>
       Body.node => (step: const Duration(days: 1), accelerationBound: 0),
     };
 
-/// Splits [range] into segments in which [body] moves in one direction
-/// (CRS-A2), and keeps the stationary points between them (CRS-A4).
+/// Splits [range] into segments in which [body] moves in one direction over
+/// less than 360 degrees, so that each segment crosses a whole degree at most
+/// once (CRS-A2), and keeps the stationary points among their boundaries
+/// (CRS-A4).
 ///
 /// * The range is walked on a grid of the body's base step that starts at
 ///   `range.start`; the last sample is `range.end`.
@@ -71,6 +77,16 @@ bool _containsWholeDegree(double a, double b) =>
 ///   known case from 1900 to 2100 is Neptune on 1920-08-03, behind the Sun, from
 ///   the light-deflection model; it holds no degree. A range that starts or ends
 ///   inside such a reversal reports the one stationary point it contains.
+/// * A segment is cut with a [FullRevolutionBoundary] at the last instant,
+///   bisected to one second, before the body returns to the segment's start
+///   longitude. Its travel is therefore short of 360 degrees by at most one
+///   second of motion.
+///
+/// For every reversal the sampling detects, a segment crosses each whole degree
+/// at most once, except within the two resolution limits stated on
+/// [MotionSegment]. A reversal shorter than 1 minute, or shorter than the body's
+/// base step with its speed changing faster than the body's bound, can be
+/// missed.
 ///
 /// If the port fails for any instant, its failure is returned and nothing is
 /// split (R-2). Only [EphemerisPort.position] is called. The function keeps no
@@ -217,8 +233,43 @@ final class _Splitter {
       (_open.first.isRetrograde ? -1 : 1) *
       signedDegreesBetween(from.longitude, to.longitude);
 
+  /// Whether the open segment's start longitude is still ahead of [sample].
+  bool _startAhead(LongitudeSample sample) =>
+      _directed(sample, _open.first) > 0;
+
+  /// Appends [next], first cutting the open segment if it completes a revolution
+  /// on the way.
+  ///
+  /// The return is tested on the start longitude itself, so no rounding
+  /// accumulates. The travel only tells the return from the start, and the check
+  /// stays clear of half a circle, where the shortest signed difference changes
+  /// sign and rounding in the sum could report a return. The condition on the
+  /// direction is defensive: it matters only if an interval held more than one
+  /// sign change.
   void _extend(LongitudeSample next) {
-    _travel += _directed(_open.last, next);
+    final from = _open.last;
+    final travelled = _travel + _directed(from, next);
+    if (travelled > _returnCheckDegrees && !_startAhead(next)) {
+      // The lower sample: the last one before the body is back at the start.
+      final (last, _) = _bisect(
+        from,
+        next,
+        (middle) =>
+            middle.isRetrograde == _open.first.isRetrograde &&
+            _startAhead(middle),
+      );
+      if (last.timeUtc != from.timeUtc) _open.add(last);
+      _close(
+        FullRevolutionBoundary(
+          timeUtc: last.timeUtc,
+          longitude: last.longitude,
+        ),
+        last,
+      );
+      _extend(next);
+      return;
+    }
+    _travel = travelled;
     _open.add(next);
   }
 

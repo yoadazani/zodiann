@@ -74,7 +74,9 @@ final class FullRevolutionBoundary extends SegmentBoundary {
   FullRevolutionBoundary({required super.timeUtc, required super.longitude});
 }
 
-/// A stretch of motion in one direction.
+/// A stretch of motion in one direction over less than 360 degrees: for every
+/// reversal the sampling detects, it crosses each whole degree at most once
+/// (CRS-A2), except within the resolution limits below.
 ///
 /// Every sample but a closing stationary point has a speed sign equal to
 /// [retrograde]. The one exception: a reversal in which the body travels less
