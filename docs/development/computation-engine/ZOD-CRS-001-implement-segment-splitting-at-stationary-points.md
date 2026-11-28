@@ -43,7 +43,11 @@ No direct design reference applies.
 
 ## Notes
 
-_No additional notes._
+- **Reversals under 0.01″ are ignored (owner decision, 2026-11-28).** Two consecutive stations that differ in longitude by less than CRS-A3's 0.01″ are dropped and the segments around them joined. Acceptance criterion 3 and CRS-A4 are read with this exception. The one known case from 1900 to 2100 is Neptune on 1920-08-03 (0.0066″, behind the Sun, from the library's light-deflection model).
+- **Acceptance criterion 1** names the solver, which is ZOD-CRS-002. Here it is verified as three segments (direct, retrograde, direct) each containing the degree; the crossing moments are ZOD-CRS-002's.
+- **Time-scale steps** ([record](../../decisions/ZOD-EPH-002-time-scale.md) section 4) add no segment boundary: no speed sign changes there and no jump contains a whole degree. ZOD-CRS-002 stops on time resolution.
+- **Speed glitches near solar conjunction** create no station from 1900 to 2100 except the case above ([measurements](../../spikes/ZOD-CRS-001-station-scan.md)).
+- Design: [`docs/superpowers/specs/2026-11-28-zod-crs-001-segment-splitting-design.md`](../../superpowers/specs/2026-11-28-zod-crs-001-segment-splitting-design.md).
 
 ---
 
