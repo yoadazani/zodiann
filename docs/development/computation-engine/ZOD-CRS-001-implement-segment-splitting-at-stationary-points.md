@@ -19,6 +19,7 @@ Split a search range into segments where the longitude speed doesn't change sign
 - Detect sign changes in speed between samples; bisect/refine to locate the stationary point precisely (CRS-A4) and store it.
 - When the instantaneous rate is close to zero, sample more densely around that point (explicit mitigation for R-1 called out in "Degree crossings").
 - Output: an ordered list of segments, each monotonic in longitude, plus the list of stationary points found (needed for CRS-A4 and T-CRS-2 double-crossing tests).
+- Turning points alone do not give one crossing per segment (the Sun, the Moon and the node never turn, and Venus and Mars move forward for more than a full circle), so a segment also ends at each completed 360° of unwrapped longitude. The two boundary kinds are distinct: `StationaryBoundary` (a significant direction reversal) and `FullRevolutionBoundary` (a completed revolution, which is not a stationary point).
 
 ## Design Reference
 
@@ -28,7 +29,9 @@ No direct design reference applies.
 
 - [ ] For a known retrograde body/period, the solver finds all three crossings of a degree the body passes three times (direct, then backward, then direct again).
 - [ ] Stationary points are stored and retrievable (not just used internally and discarded).
-- [ ] No segment contains an internal speed-sign change.
+- [ ] No segment contains an internal speed-sign change, other than a reversal under 0.01″.
+- [ ] Each segment contains at most one crossing of any whole zodiac degree (CRS-A2): it ends at a `StationaryBoundary`, at a `FullRevolutionBoundary`, or at the range end, and a revolution boundary is not a stationary point.
+- [ ] No crossing is duplicated or lost at a boundary that two segments share.
 
 ## Dependencies
 
@@ -43,8 +46,10 @@ No direct design reference applies.
 
 ## Notes
 
-- **Reversals under 0.01″ are ignored (owner decision, 2026-11-28).** Two consecutive stations that differ in longitude by less than CRS-A3's 0.01″ are dropped and the segments around them joined. Acceptance criterion 3 and CRS-A4 are read with this exception. The one known case from 1900 to 2100 is Neptune on 1920-08-03 (0.0066″, behind the Sun, from the library's light-deflection model).
+- **Reversals under 0.01″ are ignored (owner decision, 2026-11-28).** Two consecutive stations that differ in longitude by less than CRS-A3's 0.01″ are dropped and the segments around them joined. Acceptance criterion 3 and CRS-A4 carry this exception. The one known case from 1900 to 2100 is Neptune on 1920-08-03 (0.0066″, behind the Sun, from the library's light-deflection model).
 - **Acceptance criterion 1** names the solver, which is ZOD-CRS-002. Here it is verified as three segments (direct, retrograde, direct) each containing the degree; the crossing moments are ZOD-CRS-002's.
+- **One crossing per segment (owner decision, 2026-11-28).** CRS-A2 holds for every returned segment, by splitting at completed revolutions as well as at stationary points; it is not read as a property between neighbouring samples. A segment owns its instants up to, not including, its closing boundary.
+- **Resolution limits.** The zero of the speed against the true turning point (up to 0.0011″), an ignored reversal and the 46 ms TT step at 1972-01-01 (Moon 0.027″) are finer than the split resolves. From 1900 to 2100 none contains a whole degree with the primary source (nearest 1.18″, 971″ and 176″); the device test checks this. The backup source was not measured.
 - **Time-scale steps** ([record](../../decisions/ZOD-EPH-002-time-scale.md) section 4) add no segment boundary: no speed sign changes there and no jump contains a whole degree. ZOD-CRS-002 stops on time resolution.
 - **Speed glitches near solar conjunction** create no station from 1900 to 2100 except the case above ([measurements](../../spikes/ZOD-CRS-001-station-scan.md)).
 - Design: [`docs/superpowers/specs/2026-11-28-zod-crs-001-segment-splitting-design.md`](../../superpowers/specs/2026-11-28-zod-crs-001-segment-splitting-design.md).

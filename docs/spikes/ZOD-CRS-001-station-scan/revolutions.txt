@@ -1,0 +1,12 @@
+sun      1900-2100 stations 0 revolution boundaries 201 travel in last segment 0.211 deg
+moon     1900-2100 stations 0 revolution boundaries 2687 travel in last segment 21.533 deg
+mercury  1900-2100 stations 1266 revolution boundaries 0 travel in last segment 108.625 deg closest station to a whole degree 1.1786" on 1923-01-20
+venus    1900-2100 stations 252 revolution boundaries 125 travel in last segment 222.137 deg closest station to a whole degree 3.3049" on 1900-06-16
+mars     1900-2100 stations 188 revolution boundaries 93 travel in last segment 234.667 deg closest station to a whole degree 21.0208" on 1950-05-03
+jupiter  1900-2100 stations 368 revolution boundaries 0 travel in last segment 33.704 deg closest station to a whole degree 3.9248" on 1907-02-25
+saturn   1900-2100 stations 388 revolution boundaries 0 travel in last segment 17.048 deg closest station to a whole degree 8.2130" on 2071-06-27
+uranus   1900-2100 stations 398 revolution boundaries 0 travel in last segment 0.001 deg closest station to a whole degree 2.2271" on 1954-03-27
+neptune  1900-2100 stations 400 revolution boundaries 0 travel in last segment 0.030 deg closest station to a whole degree 4.2775" on 2078-04-05
+pluto    1900-2100 stations 400 revolution boundaries 0 travel in last segment 1.941 deg closest station to a whole degree 14.5069" on 2014-09-23
+node     1900-2100 stations 0 revolution boundaries 10 travel in last segment 287.548 deg
+moon     3660 days from 2000-01-01 stations 0 revolution boundaries 133 travel in last segment 347.185 deg

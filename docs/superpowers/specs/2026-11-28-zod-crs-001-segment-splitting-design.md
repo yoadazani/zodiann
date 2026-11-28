@@ -1,16 +1,18 @@
-# ZOD-CRS-001: segment splitting at stationary points (design)
+# ZOD-CRS-001: segment splitting (design)
 
 Task: [ZOD-CRS-001](../../development/computation-engine/ZOD-CRS-001-implement-segment-splitting-at-stationary-points.md).
 Measurements: [spike note](../../spikes/ZOD-CRS-001-station-scan.md).
 
 ## 1. Intent
 
-Cut a UTC range for one body into stretches that move in one direction, and
-keep the turning points, so that the crossing solver (ZOD-CRS-002) finds every
-crossing, including the three around a retrograde (R-1, CRS-A2, CRS-A4).
+Cut a UTC range for one body into stretches that move in one direction and cross
+each whole degree at most once, and keep the turning points, so that the
+crossing solver (ZOD-CRS-002) finds every crossing, including the three around a
+retrograde (R-1, CRS-A2, CRS-A4).
 
-**Goals:** an ordered list of one-direction segments; the stationary points,
-retrievable; the same stations whatever the step.
+**Goals:** an ordered list of segments, each with at most one crossing of any
+whole zodiac degree; the stationary points, retrievable; no crossing duplicated
+or lost between segments; the same stations whatever the step.
 
 **Non-goals:** finding crossing moments (CRS-002), the retrograde mark on a
 crossing (CRS-003), the range and row limits (CRS-004), isolate wiring
@@ -28,11 +30,22 @@ crossing (CRS-003), the range and row limits (CRS-004), isolate wiring
 
 ## 3. Approaches
 
+**Finding the turning points**
+
 | | Approach | Trade-off |
 |---|---|---|
 | 1 | One very fine fixed step (for example one hour for every body) | Simplest; about 800,000 calls for ten years of all bodies but the Moon, and a loop shorter than the step is still missed |
 | 2 | **Chosen.** A base step per body that keeps motion under 0.7°, halved where the speed can reach zero | Few calls; needs a measured acceleration bound per body |
 | 3 | Estimate the next station from the speed's trend and jump to it | Fewest calls; a poor estimate near a station can skip a loop, and nothing bounds the error |
+
+**One crossing per segment (CRS-A2).** Turning points alone do not give it: the
+Sun, the Moon and the node never turn, and Venus and Mars move forward for more
+than a full circle.
+
+| | Approach | Trade-off |
+|---|---|---|
+| A | Split at turning points only; "one crossing" holds between neighbouring samples | No extra boundaries; CRS-A2's sentence does not hold for a segment |
+| B | **Chosen (owner decision, 2026-11-28).** Also end a segment at each completed 360°, as a distinct boundary type | CRS-A2 holds for every segment; a few more boundaries and port calls |
 
 ## 4. Algorithm
 
@@ -57,65 +70,103 @@ crossing (CRS-003), the range and row limits (CRS-004), isolate wiring
    0.7°, or when `|v0| + |v1| <= bound * length`. The second rule holds for every
    interval that contains a zero of a speed whose acceleration is within the
    bound, so two sign changes cannot hide in a longer interval.
-3. Where the end speeds differ in sign, bisect to one second. The station is the
-   first sample with the new direction; it closes one segment and opens the
-   next.
-4. **Reversals under 0.01″ are ignored** (owner decision, 2026-11-28): when two
-   consecutive stations differ in longitude by less than CRS-A3's 0.01″, both are
-   dropped and the segments around them are joined, without the samples that move
-   the other way. The one known case from 1900 to 2100 is Neptune on 1920-08-03
-   (0.0066″, behind the Sun, from the library's deflection model). The result
-   does not depend on whether a grid sample happens to fall inside it. A range
-   that starts or ends inside such a reversal reports the one station it
-   contains, because the reversal's size cannot be known from inside the range.
+3. **Stationary boundary.** Where the end speeds differ in sign, bisect to one
+   second. The station is the first sample with the new direction; it closes one
+   segment and opens the next.
+4. **Reversals under 0.01″ are ignored** (owner decision, 2026-11-28): when a
+   station follows the station that opened the current segment at a longitude
+   difference under CRS-A3's 0.01″, both are dropped and the segments around them
+   are joined, without the samples that move the other way. A revolution boundary
+   is never dropped and never counts as the first of such a pair. The one known
+   case from 1900 to 2100 is Neptune on 1920-08-03 (0.0066″, behind the Sun, from
+   the library's deflection model). The result does not depend on whether a grid
+   sample happens to fall inside it. A range that starts or ends inside such a
+   reversal reports the one station it contains, because the reversal's size
+   cannot be known from inside the range.
+5. **Full-revolution boundary.** The unwrapped longitude is followed from each
+   segment's start. When the segment has travelled more than half a circle and the
+   next sample reaches or passes the segment's start longitude, the interval is
+   bisected to one second, and the boundary is the **last instant before** the
+   body returns to that longitude. So a segment's travel is always **less than**
+   360° (short of it by at most one second of motion: 0.65″ for the Moon). The
+   next segment starts at the boundary and counts its own revolution. The test is
+   made on the start longitude itself, so no rounding accumulates. A revolution
+   completed between a sample and a station is cut before the station.
 
 ## 5. Output
 
 * `LongitudeSample`: UTC instant, longitude, speed.
-* `MotionSegment`: direction and its samples. Neighbouring samples move at most
-  0.7° (plus 0.01″ across an ignored reversal), so a consumer can unwrap
+* `SegmentBoundary` (sealed): UTC instant and longitude, with two kinds:
+  * `StationaryBoundary`: a significant direction reversal; also tells whether
+    the body turns retrograde. These are the stored stationary points (CRS-A4).
+  * `FullRevolutionBoundary`: a completed 360° of unwrapped longitude. It is not
+    a stationary point, and the direction does not change.
+* `MotionSegment`: direction, samples, and the boundary that closes it (none for
+  the last segment, which ends at the range end). Neighbouring samples move at
+  most 0.7° (plus 0.01″ across an ignored reversal), so a consumer can unwrap
   longitude and bracket each whole degree without asking the port again.
-  Neighbouring segments share the station sample.
-* `StationaryPoint`: UTC instant, longitude, whether the body turns retrograde.
-* A sealed result: success (body, segments, stationary points) or failure (the
-  port's `EphemerisFailure`).
+  Neighbouring segments share the boundary sample.
+* A sealed result: success (body, segments in time order; the boundaries and the
+  stationary points are read from them) or failure (the port's
+  `EphemerisFailure`).
 
-**What a segment promises:** every sample but a closing station has a speed sign
-equal to the segment's direction. It does not promise strictly monotonic
-longitude at the finest scale:
+## 6. One crossing per segment, and who owns a shared boundary
 
-* the zero of the speed and the true turning point differ by up to 0.0011″
-  (Venus);
-* an ignored reversal lies inside its segment;
-* at 1972-01-01 TT steps back 46 ms (Moon 0.027″).
+* A segment moves in one direction over less than 360°, so it reaches each
+  longitude at most once: **at most one crossing of any whole degree** (CRS-A2).
+* A segment owns the instants from its start up to, **not including**, its
+  closing boundary; the last segment also owns the range end
+  (`MotionSegment.owns`). Every instant of the range has exactly one owner, so a
+  crossing on a shared boundary belongs to the later segment only: none is
+  duplicated or lost.
 
-## 6. Time-scale steps
+**Resolution limits.** Three effects are finer than what the splitter resolves;
+inside them the ephemeris passes a longitude more than once within one segment:
+
+| Effect | Width | Nearest whole degree, primary source, 1900 to 2100 |
+|---|---|---|
+| Zero of the speed against the true turning point | up to 0.0011″ | 1.18″ (Mercury, 1923-01-20) |
+| An ignored reversal (step 4) | under 0.01″ | 971″ (Neptune, 1920-08-03) |
+| TT stepping back 46 ms at 1972-01-01 | Moon 0.027″ | 176″ |
+
+None of them contains a whole degree, so the property holds for every segment of
+the primary source over the supported range. The device test checks the first and
+third against the production port and pins the second. The backup source was not
+measured.
+
+## 7. Time-scale steps
 
 No segment boundary is added at 1972-01-01 or at a leap second. A speed sign
 does not change there; no jump at any of the 28 instants contains a whole degree
 (closest 3.006″); and a solver that brackets between neighbouring samples
 converges onto the step instant and stops on time resolution, which the
-time-scale decision (section 4) allows. A boundary there would instead leave a
-gap that belongs to neither segment.
+time-scale decision (section 4) allows.
 
-## 7. Verification
+## 8. Verification
 
-* **Host:** synthetic ports with analytic stations: a triple crossing, a loop
-  narrower than the base step, a reversal under and one over 0.01″, wrap at 360,
-  range edges, ties, steps, failures. Each rule has a mutation proof.
+* **Host:** synthetic ports with analytic stations: a triple crossing; a loop
+  narrower than the base step; reversals under and over 0.01″; the Moon, the Sun,
+  the node and a retrograde body over several revolutions; loops longer than a
+  revolution; a station just before, just after and within 0.01″ of a completed
+  revolution; an ignored reversal around a revolution; wrap at 360; range edges;
+  ties; steps; failures. Every success is checked for the segment invariants, and
+  crossing counts are compared with a dense walk of the analytic longitude: at
+  most one per degree per segment, and none missing or repeated overall. Each
+  rule has a mutation proof.
 * **Device (production port):** Mercury, April and May 2023, against station
-  times fitted to JPL Horizons longitudes; the Neptune event; the number of
-  stations of every body against the hourly scan.
+  times fitted to JPL Horizons longitudes; the Neptune event; station and
+  revolution counts of every body against the host scan; the resolution-limit
+  margins.
 * **Acceptance criterion 1** names the solver, which is ZOD-CRS-002. Here it is
   verified as: three segments, direct, retrograde, direct, each containing the
   degree, so there are exactly three crossings. Their moments are CRS-002's.
 
-## 8. Hand-offs
+## 9. Hand-offs
 
 | Task | Hand-off |
 |---|---|
-| CRS-002 | Bracket between neighbouring samples; segments share station samples, so count a crossing on a shared sample once; stop on time resolution at time-scale steps; a degree within 0.0011″ of a station is below the segments' resolution; `maxStep` varies the step downward only |
-| CRS-003 | The direction is `MotionSegment.retrograde` |
+| CRS-002 | Each segment has at most one crossing per whole degree; solve within the segment, bracketing between neighbouring samples, and keep a result only if `owns` accepts its instant; a single-sample last segment is possible; stop on time resolution at time-scale steps; `maxStep` varies the step downward only |
+| CRS-003 | The direction is `MotionSegment.retrograde` (direction of motion; the node's displayed mean ℞ stays with `Body.hasConstantMeanRetrograde`) |
 | CRS-004, NFR-001 | The backup library's state is not serialized across isolates (EPH-002 hand-off); a failure from any body must reach the caller |
-| EPH-005 | By speed sign, Neptune shows ℞ for 9.5 minutes on 1920-08-03 |
-| TST-007 | The oracle needs a tolerance near stations and on 1920-08-03 |
+| EPH-005 | By speed sign, Neptune shows ℞ for 9.5 minutes on 1920-08-03; EPH-005 defines no speed rule that conflicts with `speed < 0` |
+| TST-007 | The oracle needs a tolerance near stations and on 1920-08-03; a revolution boundary is not a station |

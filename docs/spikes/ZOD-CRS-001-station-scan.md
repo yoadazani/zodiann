@@ -143,3 +143,33 @@ file with both output files as arguments), zero of its derivative:
 
 Both instants equal section 6's to the second. These are the independent
 expectations for the device test.
+
+## 8. Station distances and full revolutions (`revolutions.c`)
+
+A walk over 1900-01-01 to 2101-01-01 (library time axis; the Moon hourly, the
+others every six hours; the node by the app's formula) that restarts at every
+speed sign change and counts each completed 360 degrees since the restart.
+
+| Body | Stations | Completed revolutions | Closest station longitude to a whole degree |
+|---|---|---|---|
+| Sun | 0 | 201 | n/a |
+| Moon | 0 | 2687 | n/a |
+| Mercury | 1266 | 0 | 1.1786″ (1923-01-20) |
+| Venus | 252 | 125 | 3.3049″ |
+| Mars | 188 | 93 | 21.0208″ |
+| Jupiter | 368 | 0 | 3.9248″ |
+| Saturn | 388 | 0 | 8.2130″ |
+| Uranus | 398 | 0 | 2.2271″ |
+| Neptune | 400 | 0 | 4.2775″ |
+| Pluto | 400 | 0 | 14.5069″ |
+| Node | 0 | 10 | n/a |
+
+The Moon over 3,660 days from 2000-01-01: 133 completed revolutions, the last
+partial one at 347.2 degrees.
+
+* No station longitude is within 1.17″ of a whole degree, far beyond the
+  0.0011″ gap of section 1.
+* A station longitude is a property of the orbit, so the app's time conversion
+  does not move it.
+* Segments split only at stations would exceed one revolution for the Sun, the
+  Moon, the node, Venus and Mars.
