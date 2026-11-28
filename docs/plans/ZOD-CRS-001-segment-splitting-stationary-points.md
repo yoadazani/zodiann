@@ -194,10 +194,11 @@ void expectWellFormed(SegmentSplitSuccess result, UtcRange range);
 /// signedDegreesBetween over neighbouring samples, negated when retrograde.
 double travelOf(MotionSegment segment);
 
-/// The whole degrees (0 to 359) the segment crosses, in order: unwrap its
-/// samples, and between neighbours count each whole degree from the earlier
-/// longitude up to, not including, the later one; the range's last sample
-/// (no closing boundary) is included too.
+/// The whole degrees (0 to 359) the segment crosses, in order: unwrap each
+/// sample as its own longitude plus a whole number of turns (never a running
+/// sum, which would blur exact degrees), and between neighbours count each whole
+/// degree from the earlier longitude up to, not including, the later one; the
+/// range's last sample (no closing boundary) is included too.
 List<int> crossedDegrees(MotionSegment segment);
 
 /// Asserts that no segment lists a degree twice, and that the segments' lists
