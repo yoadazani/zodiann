@@ -4,7 +4,7 @@
 
 **Goal:** A pure function in `astro_core` that cuts a UTC range for one body into segments that move in one direction and cross each whole degree at most once, bounded by stationary points and completed revolutions.
 
-**Architecture:** Walk the range on a per-body base step through the `EphemerisPort`; halve an interval where the longitude moved too far or the speed can reach zero; bisect each speed sign change to a `StationaryBoundary`, dropping reversals below the solver's precision; cut a segment with a `FullRevolutionBoundary` just before it returns to its start longitude. The output keeps its samples, so ZOD-CRS-002 can bracket whole degrees without asking the port again.
+**Architecture:** Walk the range on a per-body base step through the `EphemerisPort`; halve an interval where the longitude moved too far or the speed can reach zero; bisect each speed sign change to a `StationaryBoundary`, dropping a reversal below the solver's precision only when it contains no whole degree; cut a segment with a `FullRevolutionBoundary` just before it returns to its start longitude. The output keeps its samples, so ZOD-CRS-002 can bracket whole degrees without asking the port again.
 
 **Tech Stack:** Dart (pure, `package:test`), `integration_test` for the Android device run.
 
@@ -17,11 +17,11 @@
 * Retrograde is `speed < 0`; zero and -0.0 are direct. The speed is never differenced from positions.
 * A port failure is returned unchanged; it is never skipped or approximated.
 * The product's date limits are not restated (`SupportedRangeEphemeris` owns them).
-* **CRS-A2:** every segment moves in one direction over **less than 360°**, so it crosses each whole degree at most once. This is a property of the whole segment, not of neighbouring samples.
+* **CRS-A2:** every segment moves in one direction over **less than 360°**, so it crosses each whole degree at most once. This is a property of the whole segment, not of neighbouring samples. Acceptance criterion 4 names the only two exceptions (design section 6).
 * A segment owns its instants up to, **not including**, its closing boundary; the last segment also owns the range end. Neighbouring segments share the boundary sample.
 * A `FullRevolutionBoundary` is never a stationary point: it does not change the direction, and it is never part of an ignored reversal.
 * No body moves more than **0.7°** between neighbouring samples (plus 0.01″ across an ignored reversal).
-* Intervals are halved down to **1 minute**; both boundary kinds are bisected to **1 second**; reversals under **0.01″** are ignored.
+* Intervals are halved down to **1 minute**; both boundary kinds are bisected to **1 second**; a reversal is ignored only when the body travels under **0.01″** in it **and no whole degree lies between its two stations** (both ends included).
 * Base step and near-station acceleration bound (deg/day²): Moon 1 h, 0; Mercury 6 h, 0.3; Venus 12 h, 0.065; Sun 12 h, 0; Mars 12 h, 0.023; Jupiter 1 day, 0.0055; Saturn 1 day, 0.003; Uranus 1 day, 0.0015; Neptune 1 day, 0.001; Pluto 1 day, 0.001; node 1 day, 0.
 * Derived results are never persisted. No new dependencies.
 * Test expectations are independent of what they check: analytic formulas on the host; on the device, JPL Horizons literals (independent of the library) and the host scan counts (independent of the algorithm, same library).
@@ -38,7 +38,7 @@ export PATH=/c/Users/user/fvm/versions/3.50.0/bin:$PATH
 1. A station just before, just after, or within 0.01″ of a completed revolution, and an ignored reversal around one: correct boundary kinds, nothing dropped (Task 5).
 2. A whole degree lying on a shared boundary: counted once by the later segment, neither twice nor not at all (Task 5).
 3. A port failure on a halved or bisected instant, not only on a grid instant: the failure is returned (Tasks 2, 3 and 5).
-4. A grid sample falling inside, or outside, a reversal under 0.01″: the same stations either way (Task 4).
+4. A reversal under 0.01″: kept when a whole degree lies in it (across 0° too), otherwise ignored with the same stations whether a grid sample falls inside it or not (Task 4).
 5. A range that starts or ends exactly on a station or a completed revolution: well-formed segments, a sliver or single-sample segment allowed, no crash (Tasks 2 and 5).
 
 ## File Structure
@@ -203,7 +203,8 @@ List<int> crossedDegrees(MotionSegment segment);
 
 /// Asserts that no segment lists a degree twice, and that the segments' lists
 /// joined in order equal the crossings found by walking [longitude] (unwrapped,
-/// analytic) from [from] to [to] days in steps of [step].
+/// analytic) from [from] to [to] days in steps of [step]. [step] must be finer
+/// than any reversal in the motion, or the walk cannot see its crossings.
 void expectEveryCrossingOnce(SegmentSplitSuccess result, double Function(double) longitude, double from, double to, {double step = 0.01});
 ```
 
@@ -296,7 +297,7 @@ void _close(SegmentBoundary boundary, LongitudeSample sample) {
 
 **Interfaces:** no new names. `_needsHalving` becomes: the motion rule, or `a.speed.abs() + b.speed.abs() <= accelerationBound * length in days`. A comment records why: if a speed with `|dv/dt| <= bound` is zero anywhere in the interval, the sum cannot exceed `bound * length`. It also records that with bound 0 only exactly-zero speeds at both ends are halved, which no real body produces.
 
-The V-shaped loop (`s = t - c`): speed `A * (s.abs() - w)`, longitude `40 + A * (s * s.abs() / 2 - w * s)`. It is retrograde for `|s| < w` and reverses `A * w²` degrees.
+The V-shaped loop (`s = t - c`): speed `A * (s.abs() - w)`, longitude `L + A * (s * s.abs() / 2 - w * s)`, with `L = 40.5` unless a test says otherwise (no whole degree near it). It is retrograde for `|s| < w`, reverses `A * w²` degrees, and its stations are at `L ± A * w² / 2`.
 
 - [ ] **Step 1: Write the failing tests:**
 
@@ -323,7 +324,7 @@ The V-shaped loop (`s = t - c`): speed `A * (s.abs() - w)`, longitude `40 + A * 
 
 ---
 
-### Task 4: Ignore reversals under 0.01″
+### Task 4: Ignore small reversals that contain no whole degree
 
 **Files:** Modify `split_into_segments.dart`, `split_into_segments_test.dart`, `motion_segment.dart` (doc comment).
 
@@ -334,12 +335,14 @@ double _directed(LongitudeSample from, LongitudeSample to) =>
     (_open.first.isRetrograde ? -1 : 1) * signedDegreesBetween(from.longitude, to.longitude);
 ```
 
-The size of a reversal is that travel between the two stations, **never the difference of their longitudes**, which is just as small for a leg of almost a full circle. `_turn` first checks it, **only when the boundary that opened the open segment is stationary**:
+The size of a reversal is that travel between the two stations, **never the difference of their longitudes**, which is just as small for a leg of almost a full circle. `_turn` first checks it, **only when the boundary that opened the open segment is stationary**, and drops the pair only if no whole degree lies between the two stations. Dropping such a pair cannot change how often any degree is crossed; a pair with a degree in it is kept, so each of its three segments crosses that degree once.
 
 ```dart
 final previous = _closed.isEmpty ? null : _closed.last;
 final opened = previous?.closingBoundary;
-if (opened is StationaryBoundary && _travel.abs() < _negligibleReversalDegrees) {
+if (opened is StationaryBoundary &&
+    _travel.abs() < _negligibleReversalDegrees &&
+    !_containsWholeDegree(opened.longitude, station.longitude)) {
   // Undo the last turn: rejoin the segment before it, without the samples that moved the other way.
   _closed.removeLast();
   _open = [...previous!.samples.sublist(0, previous.samples.length - 1), station];
@@ -347,25 +350,29 @@ if (opened is StationaryBoundary && _travel.abs() < _negligibleReversalDegrees) 
 }
 ```
 
-`_negligibleReversalDegrees = 0.01 / 3600`. The doc comments record the rule, the Neptune 1920-08-03 case, and that a range starting or ending inside such a reversal reports the one station it contains.
+`bool _containsWholeDegree(double a, double b)`: with `end = a + signedDegreesBetween(a, b)`, whether `min(a, end).ceil() <= max(a, end).floor()` (both ends included; correct across 0°).
 
-- [ ] **Step 1: Write the failing tests** (V-shaped loop, `A = 0.2`, days 0 to 3; "small" is `w = 3 / 1440`, which reverses 0.0031″):
+`_negligibleReversalDegrees = 0.01 / 3600`. The doc comments record the rule and why a degree keeps a reversal, the Neptune 1920-08-03 case, that the check uses the station longitudes (so the turning-point limit of design section 6 applies to it), and that a range starting or ending inside such a reversal reports the one station it contains.
+
+- [ ] **Step 1: Write the failing tests** (V-shaped loop, `A = 0.2`, `L = 40.5`, days 0 to 3; "small" is `w = 3 / 1440`, which reverses 0.0031″). Every success calls `expectWellFormed`:
 
   * `'a reversal under 0.01 arcseconds is ignored wherever the grid falls'`: small; bodies `sun` (no dense sampling) and `mercury`; `c = 1` (on the grid) and `c = 1.125` (between samples). Every case: one direct segment, no boundaries, no retrograde sample.
-  * `'the same in retrograde motion'`: speed and longitude negated about 40, `c = 1`, `sun`: one retrograde segment, no boundaries.
+  * `'the same in retrograde motion'`: speed negated and longitude `81 - l`, `c = 1`, `sun`: one retrograde segment, no boundaries.
   * `'a reversal over 0.01 arcseconds is kept'`: `w = 8 / 1440` (0.022″), `mercury`, `c = 1`: two stationary points.
   * `'a range starting inside a small reversal reports its one station'`: small, `sun`, `c = 1`, days 1 to 3: directions `[true, false]`, one station within 1 s of `day(c + w)`.
   * `'a small reversal after a real station leaves it'`: `sun`, small `w`, days 0 to 4. With `t1 = 2 - w / 2` and `s = t - 3`: for `t < t1`, speed `0.2 * (1 - t)` and longitude `40 + 0.2 * (t - t * t / 2)`; from `t1`, speed `-0.2 * (s.abs() - w)` and longitude `C - 0.2 * (s * s.abs() / 2 - w * s)`, with `C` making the longitude continuous at `t1`. One station within 1 s of `day(1)`, directions `[false, true]`.
   * `'the ignored size is 0.01 arcseconds'`: `mercury`, `c = 1`. `w = 5.0912 / 1440` (0.009″): no stations. `w = 5.6285 / 1440` (0.011″): two stations.
-  * `'a small reversal across 0 degrees is ignored'`: the small loop with its longitude lowered by 40, `sun` and `mercury`, `c = 1`: no stations.
+  * `'a small reversal beside 0 degrees is ignored'`: small, `sun` and `mercury`, `c = 1`, `L = 0.001`, then `L = 359.999`: no stations.
   * `'a range ending inside a small reversal reports its one station'`: small, `sun`, `c = 1`, days 0 to 1: directions `[false, true]`, one station within 1 s of `day(c - w)`.
   * `'two stations almost a revolution apart are both kept'`: `mercury`, `k = 6 * 359.999999 / (390 * 390 * 390)`, `s = t - 20`, speed `k * (t - 20) * (410 - t)`, longitude `100.3 + k * (390 * s * s / 2 - s * s * s / 3)`, days 0 to 430: directions `[true, false, true]`, two stationary points; `expectEveryCrossingOnce`.
+  * `'a small reversal containing a whole degree is kept'`: small, `sun` and `mercury`, `c = 1`, `L = 40`, then `L = 0`: directions `[false, true, false]`, two stationary points; each of the three segments lists the degree (40, then 0) exactly once; `expectEveryCrossingOnce` with `step: 1 / 86400` (the walk must be finer than the reversal).
+  * `'only a degree between the two stations keeps a reversal'`: small (its stations are `L ± 4.34e-7`), `mercury`, `c = 1`: `L = 40 + 3e-7` and `40 - 3e-7` give two stationary points; `L = 40 + 6e-7` and `40 - 6e-7` give none. Each with `expectEveryCrossingOnce`, `step: 1 / 86400`.
 
-- [ ] **Step 2: Run** `dart test test/crossings`. Expected: the first, second and fifth tests, the 0.009″ case and the across-0 test FAIL with two extra stations; the others already pass.
+- [ ] **Step 2: Run** `dart test test/crossings`. Expected: these FAIL with two extra stations: ignored wherever the grid falls, the same in retrograde motion, after a real station, the 0.009″ case, beside 0 degrees, and the `± 6e-7` cases. The others already pass.
 - [ ] **Step 3: Implement** the rule.
 - [ ] **Step 4: Run** `dart test`, `dart analyze --fatal-infos .`, and `dart test test/architecture` at the root. Expected: PASS.
-- [ ] **Step 5: Mutation proof.** Stage the Task 4 work (`git add packages/astro_core`). Apply one mutation at a time, observe the named failure, and restore with `git restore packages/astro_core/lib` (it restores the staged version); after each restore `git diff --stat` prints nothing. Mutations: remove the motion rule (the fast-body test); remove the near-zero rule (the loop tests); set Neptune's bound to 0.0003 (its case); remove the reversal rule (the small-reversal tests); compare the two station longitudes instead of `_travel` (the almost-a-revolution test); `_negligibleReversalDegrees` to 0.005″ (the 0.009″ case) and to 0.02″ (the 0.011″ case); `_minimumInterval` to 5 minutes (the 60 s assertion); `speed <= 0` in `isRetrograde` (zero speed is direct); return the lower sample for the station (the direction checks of `expectWellFormed`).
-- [ ] **Step 6: Commit** `feat(ZOD-CRS-001): ignore reversals below the solver precision`, listing the mutations and results in the body.
+- [ ] **Step 5: Mutation proof.** Stage the Task 4 work (`git add packages/astro_core`). Apply one mutation at a time, observe the named failure, and restore with `git restore packages/astro_core/lib` (it restores the staged version); after each restore `git diff --stat` prints nothing. Mutations: remove the motion rule (the fast-body test); remove the near-zero rule (the loop tests); set Neptune's bound to 0.0003 (its case); remove the reversal rule (the small-reversal tests); remove the whole-degree condition (the containing-a-degree test and the `± 3e-7` cases); compare the two station longitudes instead of `_travel` (the almost-a-revolution test); `_negligibleReversalDegrees` to 0.005″ (the 0.009″ case) and to 0.02″ (the 0.011″ case); `_minimumInterval` to 5 minutes (the 60 s assertion); `speed <= 0` in `isRetrograde` (zero speed is direct); return the lower sample for the station (the direction checks of `expectWellFormed`).
+- [ ] **Step 6: Commit** `feat(ZOD-CRS-001): ignore small reversals that contain no whole degree`, listing the mutations and results in the body.
 
 ---
 
@@ -441,7 +448,7 @@ A comment records why: the test is on the start longitude itself, so no rounding
 
   * `'Mercury 2023: three segments around a degree passed three times'`: 2023-03-25 to 2023-06-10. Directions `[false, true, false]`; stationary points within 60 seconds of `2023-04-21T08:34:56Z` and `2023-05-15T03:16:43Z`, longitudes within `0.0003` of `45.621300` and `35.849769`; each segment has exactly one neighbouring pair straddling 40°.
   * `'Mercury 2023: no segment turns inside'`: every 10 minutes across each segment, skipping instants within 10 minutes of a station: the port's speed sign and the sign of `signedDegreesBetween` to the next instant both equal the segment's direction.
-  * `'Neptune behind the Sun, 1920: the reversal is ignored'`: first assert the port's speed at `1920-08-03T23:31:18Z` is negative, and that Neptune's longitude then is more than `0.01 / 3600` degrees from a whole degree (the ignored reversal's margin); then for ranges `1920-07-02T23:31:00Z` to `1920-09-01T23:31:00Z` (a grid sample lands inside) and `1920-07-01` to `1920-09-01`: one direct segment, no boundaries. Only the first range exercises the reversal rule; the second checks that the result is the same when the grid misses it.
+  * `'Neptune behind the Sun, 1920: the reversal is ignored'`: first assert the port's speed at `1920-08-03T23:31:18Z` is negative, and that Neptune's longitude then is more than `0.01 / 3600` degrees from a whole degree (why the reversal is ignored); then for ranges `1920-07-02T23:31:00Z` to `1920-09-01T23:31:00Z` (a grid sample lands inside) and `1920-07-01` to `1920-09-01`: one direct segment, no boundaries. Only the first range exercises the reversal rule; the second checks that the result is the same when the grid misses it.
   * `'boundary counts over the supported range equal the host scan'` (timeout 20 minutes): `SupportedDateRange.start` to `.end`, stationary points / revolution boundaries: sun 0/201, mercury 1266/0, venus 252/125, mars 188/93, jupiter 368/0, saturn 388/0, uranus 398/0, neptune 400/0, pluto 400/0, node 0/10; the Moon over 3,660 days from 2000-01-01: 0/133. Also: every stationary longitude is more than `0.0011 / 3600` degrees from a whole degree. Print per body the samples, boundaries and milliseconds per simulated year.
   * `'no whole degree lies in the 1972 time step'`: at `1972-01-01T00:00:00Z` each of the ten physical bodies is more than `0.027 / 3600` degrees from a whole degree.
 
@@ -465,14 +472,14 @@ A comment records why: the test is on the start longitude itself, so no rounding
 |---|---|
 | All three crossings of a degree passed three times | Three segments (direct, retrograde, direct) each containing the degree: Task 2 triple-crossing test; Task 6 Mercury 2023. The crossing moments are ZOD-CRS-002's |
 | Stationary points stored and retrievable | `SegmentSplitSuccess.stationaryPoints` (Tasks 1, 2, 6) |
-| No speed-sign change inside a segment (reversals under 0.01″ excepted) | `expectWellFormed` (Tasks 2 to 5); Task 6 ten-minute check and whole-range scan |
-| At most one crossing of any whole degree per segment; two distinct boundary kinds; a revolution is not a stationary point | Travel under 360° in every test; `expectEveryCrossingOnce` (Tasks 2 and 5); the types test; Task 6 counts and resolution margins |
+| No speed-sign change inside a segment (reversals under 0.01″ with no whole degree excepted) | `expectWellFormed` (Tasks 2 to 5); Task 6 ten-minute check and whole-range scan |
+| At most one crossing of any whole degree per segment, with the two named limits; two distinct boundary kinds; a revolution is not a stationary point | Travel under 360° in every test; `expectEveryCrossingOnce` (Tasks 2 and 5); the types test; the containing-a-degree reversal tests (Task 4); Task 6 counts and resolution margins |
 | No crossing duplicated or lost at a shared boundary | Ownership tests (Tasks 1 and 2); `expectEveryCrossingOnce`; the shared-boundary degree test (Task 5) |
 
 ## Risks
 
 * The acceleration bounds come from Swiss Ephemeris on a host build. The backup source was not measured; Task 6 covers the primary source only. iOS is not verified.
-* A reversal shorter than the base step whose acceleration exceeds the bound would be missed. The only one found from 1900 to 2100 is below the ignored size.
+* A reversal that the sampling cannot detect (shorter than the base step with an acceleration above the bound, or shorter than 1 minute) would be missed; if it held a whole degree, one segment would cross it three times. The only such reversal found from 1900 to 2100, by sampled scans, holds none.
 * The resolution limits of design section 6 are clear of every whole degree by measurement, not by construction.
 * The whole-range device scan makes about 1.3 million port calls; if the emulator exceeds the timeout, report it (it also informs ZOD-NFR-004) instead of narrowing the range.
 
@@ -504,6 +511,6 @@ Round 1's findings were judged resolved. The reviewer simulated the revised algo
 | I1 | Important | "Keep a result only if `owns` accepts it" could lose a crossing within tolerance of a boundary | Applied: CRS-002 hand-off, `owns` comment, convention |
 | I2 | Important | The device test did not check the ignored reversal's margin | Applied |
 | M1 to M6 | Minor | Duplicate-sample guard untested; wording; APK fallback | Applied |
-| U1 | Needs user decision | Inside the resolution limits (design section 6) the ephemeris can pass a whole degree more than once within one segment, while acceptance criterion 4 states no exception | **Open** |
+| U1 | Needs user decision | Inside the resolution limits (design section 6) the ephemeris can pass a whole degree more than once within one segment, while acceptance criterion 4 states no exception | Decided: option (b) below |
 
-**Open item (U1).** Options: (a) keep the algorithm and add the exception to criterion 4 (no whole degree lies in any limit for the primary source, 1900 to 2100, by sampled measurement; the backup is unmeasured); (b) also ignore a reversal under 0.01″ only when no whole degree lies between the two stations, which closes that limit by construction and leaves the 0.0011″ and 1972 limits under (a)'s wording; (c) close all three by construction, with stations at the longitude extremum and a further boundary at the 1972 step. The reviewer recommends (b).
+**U1, decided (2026-11-28): option (b)**, with the other two limits named in acceptance criterion 4. Options considered: (a) keep the algorithm and add the exception to criterion 4 (no whole degree lies in any limit for the primary source, 1900 to 2100, by sampled measurement; the backup is unmeasured); (b) also ignore a reversal under 0.01″ only when no whole degree lies between the two stations, which closes that limit by construction and leaves the 0.0011″ and 1972 limits under (a)'s wording; (c) close all three by construction, with stations at the longitude extremum and a further boundary at the 1972 step. The reviewer recommends (b).

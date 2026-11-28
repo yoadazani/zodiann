@@ -29,8 +29,8 @@ No direct design reference applies.
 
 - [ ] For a known retrograde body/period, the solver finds all three crossings of a degree the body passes three times (direct, then backward, then direct again).
 - [ ] Stationary points are stored and retrievable (not just used internally and discarded).
-- [ ] No segment contains an internal speed-sign change, other than a reversal under 0.01″.
-- [ ] Each segment contains at most one crossing of any whole zodiac degree (CRS-A2): it ends at a `StationaryBoundary`, at a `FullRevolutionBoundary`, or at the range end, and a revolution boundary is not a stationary point.
+- [ ] No segment contains an internal speed-sign change, other than a reversal under 0.01″ that contains no whole degree.
+- [ ] Each segment contains at most one crossing of any whole zodiac degree (CRS-A2): it ends at a `StationaryBoundary`, at a `FullRevolutionBoundary`, or at the range end, and a revolution boundary is not a stationary point. Two exceptions, finer than the split resolves: the up to 0.0011″ between the zero of the speed and the true turning point, and the 46 ms backward TT step at 1972-01-01 (Moon 0.027″).
 - [ ] No crossing is duplicated or lost at a boundary that two segments share.
 
 ## Dependencies
@@ -46,10 +46,11 @@ No direct design reference applies.
 
 ## Notes
 
-- **Reversals under 0.01″ are ignored (owner decision, 2026-11-28).** Two consecutive stations between which the body travels less than CRS-A3's 0.01″ are dropped and the segments around them joined. Acceptance criterion 3 and CRS-A4 carry this exception. The one known case from 1900 to 2100 is Neptune on 1920-08-03 (0.0066″, behind the Sun, from the library's light-deflection model).
+- **A small reversal with no whole degree in it is ignored (owner decisions, 2026-11-28).** Two consecutive stations between which the body travels less than CRS-A3's 0.01″, with no whole degree between their longitudes, are dropped and the segments around them joined. A small reversal that contains a whole degree is kept. Acceptance criterion 3 and CRS-A4 carry this exception. The one known case from 1900 to 2100 is Neptune on 1920-08-03 (0.0066″, behind the Sun, from the library's light-deflection model; no whole degree within 971″).
 - **Acceptance criterion 1** names the solver, which is ZOD-CRS-002. Here it is verified as three segments (direct, retrograde, direct) each containing the degree; the crossing moments are ZOD-CRS-002's.
 - **One crossing per segment (owner decision, 2026-11-28).** CRS-A2 holds for every returned segment, by splitting at completed revolutions as well as at stationary points; it is not read as a property between neighbouring samples. A segment owns its instants up to, not including, its closing boundary.
-- **Resolution limits.** The zero of the speed against the true turning point (up to 0.0011″), an ignored reversal and the 46 ms TT step at 1972-01-01 (Moon 0.027″) are finer than the split resolves. From 1900 to 2100 none contains a whole degree with the primary source (nearest 1.18″, 971″ and 176″); the device test checks this. The backup source was not measured. Whether criterion 4 names these limits, or the reversal rule is narrowed, is open (plan review U1).
+- **Criterion 4's two exceptions.** From 1900 to 2100 neither contains a whole degree with the primary source (nearest 1.18″ for a turning point, 176″ at the 1972 step); the device test checks this. The backup source was not measured.
+- **Sampling limit.** A reversal that the sampling cannot detect (an acceleration above the body's bound within a base step, or shorter than a minute) would be missed. The sampled scans from 1900 to 2100 found one such reversal, Neptune's above, which holds no whole degree.
 - **Time-scale steps** ([record](../../decisions/ZOD-EPH-002-time-scale.md) section 4) add no segment boundary: no speed sign changes there and no jump contains a whole degree. ZOD-CRS-002 stops on time resolution.
 - **Speed glitches near solar conjunction** create no station from 1900 to 2100 except the case above ([measurements](../../spikes/ZOD-CRS-001-station-scan.md)).
 - Design: [`docs/superpowers/specs/2026-11-28-zod-crs-001-segment-splitting-design.md`](../../superpowers/specs/2026-11-28-zod-crs-001-segment-splitting-design.md).

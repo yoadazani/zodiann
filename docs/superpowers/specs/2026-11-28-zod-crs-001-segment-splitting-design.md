@@ -47,6 +47,14 @@ than a full circle.
 | A | Split at turning points only; "one crossing" holds between neighbouring samples | No extra boundaries; CRS-A2's sentence does not hold for a segment |
 | B | **Chosen (owner decision, 2026-11-28).** Also end a segment at each completed 360°, as a distinct boundary type | CRS-A2 holds for every segment; a few more boundaries and port calls |
 
+**Reversals below the solver's precision (CRS-A3, 0.01″).**
+
+| | Approach | Trade-off |
+|---|---|---|
+| A | Ignore every one, and name it as an exception to CRS-A2 | Simplest; a segment can cross a degree three times |
+| B | **Chosen (owner decision, 2026-11-28).** Ignore one only when no whole degree lies in it | CRS-A2 holds across every detected reversal, for one comparison; where it holds a degree, finding it still depends on the sampling |
+| C | Remove every resolution limit: stations at the longitude extremum and a boundary at the 1972 step | A larger redesign, and the sampling limit remains |
+
 ## 4. Algorithm
 
 1. Walk the range on a grid of the body's base step; the last sample is the range
@@ -73,17 +81,21 @@ than a full circle.
 3. **Stationary boundary.** Where the end speeds differ in sign, bisect to one
    second. The station is the first sample with the new direction; it closes one
    segment and opens the next.
-4. **Reversals under 0.01″ are ignored** (owner decision, 2026-11-28): when the
-   body travelled under CRS-A3's 0.01″ between the station that opened the
-   current segment and the next one (the segment's unwrapped travel, not the
-   difference of the two longitudes, which is as small for an almost complete
-   circle), both are dropped and the segments around them are joined, without the samples that move the other way. A revolution boundary
-   is never dropped and never counts as the first of such a pair. The one known
-   case from 1900 to 2100 is Neptune on 1920-08-03 (0.0066″, behind the Sun, from
-   the library's deflection model). The result does not depend on whether a grid
-   sample happens to fall inside it. A range that starts or ends inside such a
-   reversal reports the one station it contains, because the reversal's size
-   cannot be known from inside the range.
+4. **A small reversal with no whole degree in it is ignored** (owner decisions,
+   2026-11-28). Between the station that opened the current segment and the next
+   one, if the body travelled under CRS-A3's 0.01″ (the segment's unwrapped
+   travel, not the difference of the two longitudes, which is as small for an
+   almost complete circle) **and** no whole degree lies between the two station
+   longitudes (both ends included), both are dropped and the segments around them
+   are joined, without the samples that move the other way. Dropping such a pair
+   cannot change how often any degree is crossed. If a degree lies in it, both
+   stations are kept, and each of the three segments crosses that degree once. A
+   revolution boundary is never dropped and never counts as the first of such a
+   pair. The one known case from 1900 to 2100 is Neptune on 1920-08-03 (0.0066″,
+   behind the Sun, from the library's deflection model); it holds no whole degree,
+   so the result is the same whether or not a grid sample falls inside it. A
+   range that starts or ends inside a reversal reports the one station it
+   contains, because the reversal's size cannot be known from inside the range.
 5. **Full-revolution boundary.** The unwrapped longitude is followed from each
    segment's start. When the segment has travelled more than three quarters of a
    circle and the next sample reaches or passes the segment's start longitude, the interval is
@@ -121,20 +133,24 @@ than a full circle.
   crossing on a shared boundary belongs to the later segment only: none is
   duplicated or lost.
 
-**Resolution limits** (whether acceptance criterion 4 names them, or the
-reversal rule is narrowed, is open: plan review U1). Three effects are finer than what the splitter resolves;
-inside them the ephemeris passes a longitude more than once within one segment:
+**Resolution limits.** Two effects are finer than what the splitter resolves;
+inside them the ephemeris passes a longitude more than once within one segment.
+Acceptance criterion 4 names both as its only exceptions:
 
 | Effect | Width | Nearest whole degree, primary source, 1900 to 2100 |
 |---|---|---|
 | Zero of the speed against the true turning point | up to 0.0011″ | 1.18″ (Mercury, 1923-01-20) |
-| An ignored reversal (step 4) | under 0.01″ | 971″ (Neptune, 1920-08-03) |
 | TT stepping back 46 ms at 1972-01-01 | Moon 0.027″ | 176″ |
 
-None of them contains a whole degree, so the property holds for every segment of
-the primary source over the supported range. The device test checks the first and
-third against the production port and pins the second. The backup source was not
-measured.
+Neither contains a whole degree, so the property holds for every segment of the
+primary source over the supported range; the device test checks both against the
+production port. The backup source was not measured.
+
+**Sampling.** Like any sampled method, the split sees only reversals the sampling
+detects. Step 2 finds every pair of sign changes longer than a minute while the
+speed's rate of change stays within the body's bound. A reversal outside that,
+holding a whole degree, would be missed. The sampled scans from 1900 to 2100
+found one reversal outside it, Neptune's, which holds none.
 
 ## 7. Time-scale steps
 
@@ -147,7 +163,8 @@ time-scale decision (section 4) allows.
 ## 8. Verification
 
 * **Host:** synthetic ports with analytic stations: a triple crossing; a loop
-  narrower than the base step; reversals under and over 0.01″; the Moon, the Sun,
+  narrower than the base step; reversals under and over 0.01″, with and without a whole degree in them,
+  across 0° too; the Moon, the Sun,
   the node and a retrograde body over several revolutions; loops longer than a
   revolution; a station just before, just after and within 0.01″ of a completed
   revolution; an ignored reversal around a revolution; wrap at 360; range edges;
