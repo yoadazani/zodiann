@@ -412,7 +412,7 @@ void _extend(LongitudeSample next) {
 }
 ```
 
-A comment records why: the test is on the start longitude itself, so no rounding accumulates; `travelled > 270` tells the return from the start and stays clear of half a circle, where the shortest signed difference changes sign and rounding in the sum could report a return; the direction condition is defensive (it matters only if an interval held more than one sign change), and no test or mutation covers it. The doc comments state that a segment's travel is under 360°, short of it by at most one second of motion, so, for every reversal the sampling detects, it crosses each whole degree at most once, except within the two resolution limits of design section 6; a reversal shorter than 1 minute, or with an acceleration above the body's bound within a base step, can be missed.
+A comment records why: the test is on the start longitude itself, so no rounding accumulates; `travelled > 270` tells the return from the start and stays clear of half a circle, where the shortest signed difference changes sign and rounding in the sum could report a return; the direction condition is defensive (it matters only if an interval held more than one sign change), and no test or mutation covers it. The doc comments state that a segment's travel is under 360°, short of it by at most one second of motion, so, for every reversal the sampling detects, it crosses each whole degree at most once, except within the two resolution limits of design section 6; a reversal shorter than 1 minute, or shorter than the body's base step with an acceleration above the body's bound, can be missed.
 
 - [ ] **Step 1: Write the failing tests.** Every success calls `expectWellFormed`; the tests marked (C) also call `expectEveryCrossingOnce` with the analytic longitude.
 
@@ -549,3 +549,7 @@ No open items. These two corrections were made after the cycle's last round; the
 | M1 to M4 | Minor | Stale and unqualified wording; Task 7 details | Applied |
 | D1 | Needs user decision | ZOD-CRS-002 depends on ZOD-CRS-001, which it closes | Decided: the implemented, verified and reviewed splitter satisfies the dependency |
 | D2 | Needs user decision | A task note applies the sampling limit to criterion 3 | Decided: kept; criterion text unchanged |
+
+### Revision cycle for the approval wording, round 2 (2026-11-29, `plan-reviewer`, on `5fab9cd..0afea74`): approve
+
+No Critical or Important finding. Three Minor wording items, applied. No open items.

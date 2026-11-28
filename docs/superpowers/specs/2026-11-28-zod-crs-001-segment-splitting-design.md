@@ -159,7 +159,8 @@ speed's rate of change stays within the body's bound. A reversal shorter than
 1 minute, or shorter than the body's base step with a speed changing faster than
 the bound, can be missed; if it held a whole degree, one segment would cross
 that degree three times. The sampled scans from 1900 to 2100
-found one reversal outside it, Neptune's, which holds none.
+found one
+such reversal, Neptune's, which holds none.
 
 ## 7. Time-scale steps
 
