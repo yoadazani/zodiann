@@ -140,7 +140,8 @@ than a full circle.
 
 **Resolution limits.** Two effects are finer than what the splitter resolves;
 inside them the ephemeris passes a longitude more than once within one segment.
-Acceptance criterion 4 names both as its only exceptions:
+Acceptance criterion 4 names both, and the sampling limit below, as its only
+exceptions:
 
 | Effect | Width | Nearest whole degree, primary source, 1900 to 2100 |
 |---|---|---|
@@ -181,9 +182,10 @@ time-scale decision (section 4) allows.
   times fitted to JPL Horizons longitudes; the Neptune event; station and
   revolution counts of every body against the host scan; the resolution-limit
   margins.
-* **Acceptance criterion 1** names the solver, which is ZOD-CRS-002. Here it is
-  verified as: three segments, direct, retrograde, direct, each containing the
-  degree, so there are exactly three crossings. Their moments are CRS-002's.
+* **Acceptance criterion 1** names the solver, which is ZOD-CRS-002, and stays
+  open until that task finds the moments. Here: three segments, direct,
+  retrograde, direct, each containing the degree, so there are exactly three
+  crossings.
 
 ## 9. Hand-offs
 

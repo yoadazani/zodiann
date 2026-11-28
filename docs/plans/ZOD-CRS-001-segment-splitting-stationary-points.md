@@ -17,7 +17,7 @@
 * Retrograde is `speed < 0`; zero and -0.0 are direct. The speed is never differenced from positions.
 * A port failure is returned unchanged; it is never skipped or approximated.
 * The product's date limits are not restated (`SupportedRangeEphemeris` owns them).
-* **CRS-A2:** every segment moves in one direction over **less than 360°**, so it crosses each whole degree at most once. This is a property of the whole segment, not of neighbouring samples. Acceptance criterion 4 names the only two exceptions (design section 6).
+* **CRS-A2:** every segment moves in one direction over **less than 360°**, so it crosses each whole degree at most once. This is a property of the whole segment, not of neighbouring samples. Acceptance criterion 4 names the only exceptions: the two resolution limits and the sampling limit (design section 6).
 * A segment owns its instants up to, **not including**, its closing boundary; the last segment also owns the range end. Neighbouring segments share the boundary sample.
 * A `FullRevolutionBoundary` is never a stationary point: it does not change the direction, and it is never part of an ignored reversal.
 * No body moves more than **0.7°** between neighbouring samples (plus 0.01″ across an ignored reversal).
@@ -469,17 +469,17 @@ A comment records why: the test is on the start longitude itself, so no rounding
 
 - [ ] **Step 1:** Independent whole-branch code review by a fresh reviewer (`superpowers:requesting-code-review`) of the implementation; resolve important findings test-first.
 - [ ] **Step 2:** `superpowers:verification-before-completion`, from the root, one process at a time: `dart run melos run lint`, `dart run melos run test`, the device test of Task 6, `git status --short` (only `grep.exe.stackdump` untracked). Record commands, counts and the commit.
-- [ ] **Step 3:** Tick the five acceptance criteria and set the status in the task file (criteria text unchanged during implementation; the Notes say how 1 is read, and 3 states its exception), update `TASKS.md`, and update `docs/PROGRESS.md`: completed task and evidence; the Architecture Convention "split ranges with `splitIntoSegments`; never re-derive stations or revolution cuts; assign a crossing by the samples that bracket it, the later one excluded (design section 9), and use `MotionSegment.owns` only for exact instants"; the Technical Decisions of design sections 3, 4.4, 6 and 7; the hand-offs of design section 9; an open, unassigned item ("the acceleration bounds, boundary counts and resolution margins are unverified on the astronomy-engine backup"); the measured time per simulated year (for ZOD-NFR-004); and the next recommendation.
-- [ ] **Step 4:** Commit, push, open the PR, record its link (workflow Section 8).
+- [ ] **Step 3:** In the task file tick acceptance criteria 2 to 5 (criteria text unchanged during implementation), leave criterion 1 unticked, which ZOD-CRS-002 closes, and set the status to In Progress, not Done; update `TASKS.md` to match, and update `docs/PROGRESS.md`: the task as implemented and verified with criterion 1 open, and its evidence; the Architecture Convention "split ranges with `splitIntoSegments`; never re-derive stations or revolution cuts; assign a crossing by the samples that bracket it, the later one excluded (design section 9), and use `MotionSegment.owns` only for exact instants"; the Technical Decisions of design sections 3, 4.4, 6 and 7; the hand-offs of design section 9; an open, unassigned item ("the acceleration bounds, boundary counts and resolution margins are unverified on the astronomy-engine backup"); the measured time per simulated year (for ZOD-NFR-004); and the next recommendation.
+- [ ] **Step 4:** Commit on the task branch. Do not push or open a PR until the owner asks; never merge.
 
 ## Acceptance Criteria Coverage
 
 | Criterion | Evidence |
 |---|---|
-| All three crossings of a degree passed three times | Three segments (direct, retrograde, direct) each containing the degree: Task 2 triple-crossing test; Task 6 Mercury 2023. The crossing moments are ZOD-CRS-002's |
+| All three crossings of a degree passed three times | Three segments (direct, retrograde, direct) each containing the degree: Task 2 triple-crossing test; Task 6 Mercury 2023. Stays unticked until ZOD-CRS-002 finds the crossing moments |
 | Stationary points stored and retrievable | `SegmentSplitSuccess.stationaryPoints` (Tasks 1, 2, 6) |
 | No speed-sign change inside a segment (reversals under 0.01″ with no whole degree excepted) | `expectWellFormed` (Tasks 2 to 5); Task 6 ten-minute check and whole-range scan |
-| At most one crossing of any whole degree per segment, with the two named limits; two distinct boundary kinds; a revolution is not a stationary point | Travel under 360° in every test; `expectEveryCrossingOnce` (Tasks 2 and 5); the types test; the containing-a-degree reversal tests (Task 4); Task 6 counts and resolution margins |
+| At most one crossing of any whole degree per segment, with the three named exceptions; two distinct boundary kinds; a revolution is not a stationary point | Travel under 360° in every test; `expectEveryCrossingOnce` (Tasks 2 and 5); the types test; the containing-a-degree reversal tests (Task 4); Task 6 counts and resolution margins |
 | No crossing duplicated or lost at a shared boundary | Ownership tests (Tasks 1 and 2); `expectEveryCrossingOnce`; the shared-boundary degree test (Task 5) |
 
 ## Risks
