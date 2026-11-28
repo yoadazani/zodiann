@@ -15,6 +15,17 @@ const _minimumInterval = Duration(minutes: 1);
 /// A boundary is bisected until its bracket is no longer than this.
 const _boundaryTolerance = Duration(seconds: 1);
 
+/// A reversal in which the body travels less than this, CRS-A3's 0.01
+/// arcseconds, is ignored when no whole degree lies in it.
+const _negligibleReversalDegrees = 0.01 / 3600;
+
+/// Whether a whole degree lies between the longitudes [a] and [b], both ends
+/// included, across 0 degrees too. For two longitudes less than a degree apart.
+/// Their sum with a signed difference is not formed: it can round an exactly
+/// whole end below itself.
+bool _containsWholeDegree(double a, double b) =>
+    a.floor() != b.floor() || a == a.floorToDouble() || b == b.floorToDouble();
+
 /// How one body is sampled: the base step, which keeps its motion under
 /// [_maxMotionDegrees] at its largest speed, and a bound on the change of its
 /// speed near a stationary point, in degrees per day squared: about 1.5 times
@@ -50,6 +61,16 @@ const _boundaryTolerance = Duration(seconds: 1);
 /// * Where the speed changes sign, the stationary point is bisected to one
 ///   second. Its sample is the first one found with the new direction; it closes
 ///   one segment and opens the next.
+/// * A reversal in which the body travels less than 0.01 arcseconds between two
+///   stationary points, with no whole degree between their longitudes (either
+///   one included), is ignored: both points are dropped and the segments around
+///   them are joined, without the samples that move the other way. Dropping such
+///   a pair cannot change how often a degree is crossed, within the difference
+///   between the zero of the speed and the true turning point. A small reversal
+///   that holds a degree is kept, so that no segment crosses it twice. The one
+///   known case from 1900 to 2100 is Neptune on 1920-08-03, behind the Sun, from
+///   the light-deflection model; it holds no degree. A range that starts or ends
+///   inside such a reversal reports the one stationary point it contains.
 ///
 /// If the port fails for any instant, its failure is returned and nothing is
 /// split (R-2). Only [EphemerisPort.position] is called. The function keeps no
@@ -100,6 +121,9 @@ final class _Splitter {
 
   /// The samples of the segment being walked.
   var _open = <LongitudeSample>[];
+
+  /// The open segment's travel in its own direction, in degrees.
+  var _travel = 0.0;
 
   SegmentSplitSuccess split(UtcRange range, Duration step) {
     var previous = _sample(range.start);
@@ -187,18 +211,51 @@ final class _Splitter {
     return (lower, upper);
   }
 
-  void _extend(LongitudeSample next) => _open.add(next);
+  /// The motion from [from] to [to] in the open segment's direction, in
+  /// degrees.
+  double _directed(LongitudeSample from, LongitudeSample to) =>
+      (_open.first.isRetrograde ? -1 : 1) *
+      signedDegreesBetween(from.longitude, to.longitude);
+
+  void _extend(LongitudeSample next) {
+    _travel += _directed(_open.last, next);
+    _open.add(next);
+  }
 
   /// Closes the open segment at the stationary point [station], which is already
-  /// its last sample.
-  void _turn(LongitudeSample station) => _close(
-    StationaryBoundary(
-      timeUtc: station.timeUtc,
-      longitude: station.longitude,
-      turnsRetrograde: station.isRetrograde,
-    ),
-    station,
-  );
+  /// its last sample, or drops it and the one that opened the segment when they
+  /// are a reversal to ignore.
+  ///
+  /// The size of the reversal is the segment's travel, never the difference of
+  /// the two longitudes, which is as small after an almost complete circle.
+  void _turn(LongitudeSample station) {
+    final previous = _closed.isEmpty ? null : _closed.last;
+    final opened = previous?.closingBoundary;
+    if (opened is StationaryBoundary &&
+        _travel.abs() < _negligibleReversalDegrees &&
+        !_containsWholeDegree(opened.longitude, station.longitude)) {
+      // Undo the last turn: rejoin the segment before it, without the samples
+      // that moved the other way.
+      _closed.removeLast();
+      _open = [
+        ...previous!.samples.sublist(0, previous.samples.length - 1),
+        station,
+      ];
+      _travel = 0;
+      for (var i = 1; i < _open.length; i++) {
+        _travel += _directed(_open[i - 1], _open[i]);
+      }
+      return;
+    }
+    _close(
+      StationaryBoundary(
+        timeUtc: station.timeUtc,
+        longitude: station.longitude,
+        turnsRetrograde: station.isRetrograde,
+      ),
+      station,
+    );
+  }
 
   /// Closes the open segment at [boundary], whose [sample] is its last one and
   /// opens the next.
@@ -211,5 +268,6 @@ final class _Splitter {
       ),
     );
     _open = [sample];
+    _travel = 0;
   }
 }

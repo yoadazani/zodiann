@@ -309,6 +309,240 @@ void main() {
     });
   });
 
+  group('small reversals', () {
+    // The V loop with an acceleration of 0.2: a small one lasts 6 minutes and
+    // reverses 0.0031 arcseconds; its stations are 4.34e-7 degrees either side
+    // of its centre longitude.
+    const small = 3 / 1440;
+    const oneSecond = 1 / 86400;
+
+    SegmentSplitSuccess splitLoop(
+      Body body, {
+      double c = 1,
+      double w = small,
+      double centre = 40.5,
+      double from = 0,
+      double to = 3,
+    }) => split(
+      _vLoop(amplitude: 0.2, c: c, w: w, centre: centre),
+      body,
+      from,
+      to,
+    );
+
+    void expectCrossings(
+      SegmentSplitSuccess result, {
+      required double centre,
+    }) => expectEveryCrossingOnce(
+      result,
+      (t) => _vLongitude(t, amplitude: 0.2, c: 1, w: small, centre: centre),
+      0,
+      3,
+      step: oneSecond,
+    );
+
+    test('a reversal under 0.01 arcseconds is ignored wherever the grid '
+        'falls', () {
+      for (final body in [Body.sun, Body.mercury]) {
+        for (final c in [1.0, 1.125]) {
+          final result = splitLoop(body, c: c);
+
+          final reason = '${body.name}, c = $c';
+          expect(_directions(result), [false], reason: reason);
+          expect(result.boundaries, isEmpty, reason: reason);
+          expect(
+            result.segments.single.samples.where((s) => s.isRetrograde),
+            isEmpty,
+            reason: reason,
+          );
+        }
+      }
+    });
+
+    test('the same in retrograde motion', () {
+      final port = FunctionPort(
+        longitude: (t) => 81 - _vLongitude(t, amplitude: 0.2, c: 1, w: small),
+        speed: (t) => -0.2 * ((t - 1).abs() - small),
+      );
+
+      final result = split(port, Body.sun, 0, 3);
+
+      expect(_directions(result), [true]);
+      expect(result.boundaries, isEmpty);
+    });
+
+    test('a reversal over 0.01 arcseconds is kept', () {
+      final result = splitLoop(Body.mercury, w: 8 / 1440);
+
+      expect(result.stationaryPoints, hasLength(2));
+    });
+
+    test('a range starting inside a small reversal reports its one '
+        'station', () {
+      final result = splitLoop(Body.sun, from: 1);
+
+      expect(_directions(result), [true, false]);
+      expect(
+        result.stationaryPoints.single.timeUtc,
+        _within(_second, day(1 + small)),
+      );
+    });
+
+    test('a range ending inside a small reversal reports its one station', () {
+      final result = splitLoop(Body.sun, to: 1);
+
+      expect(_directions(result), [false, true]);
+      expect(
+        result.stationaryPoints.single.timeUtc,
+        _within(_second, day(1 - small)),
+      );
+    });
+
+    test('a small reversal after a real station leaves it', () {
+      const t1 = 2 - small / 2;
+      double before(double t) => 40 + 0.2 * (t - t * t / 2);
+      double bump(double t) {
+        final s = t - 3;
+        return -0.2 * (s * s.abs() / 2 - small * s);
+      }
+
+      final offset = before(t1) - bump(t1);
+      final port = FunctionPort(
+        longitude: (t) => t < t1 ? before(t) : offset + bump(t),
+        speed: (t) => t < t1 ? 0.2 * (1 - t) : -0.2 * ((t - 3).abs() - small),
+      );
+
+      final result = split(port, Body.sun, 0, 4);
+
+      expect(_directions(result), [false, true]);
+      expect(result.stationaryPoints.single.timeUtc, _within(_second, day(1)));
+    });
+
+    test('the ignored size is 0.01 arcseconds', () {
+      // 0.009 and 0.011 arcseconds.
+      expect(
+        splitLoop(Body.mercury, w: 5.0912 / 1440).stationaryPoints,
+        isEmpty,
+      );
+      expect(
+        splitLoop(Body.mercury, w: 5.6285 / 1440).stationaryPoints,
+        hasLength(2),
+      );
+    });
+
+    test('a small reversal beside 0 degrees is ignored', () {
+      for (final body in [Body.sun, Body.mercury]) {
+        for (final centre in [0.001, 359.999]) {
+          final result = splitLoop(body, centre: centre);
+
+          expect(
+            result.stationaryPoints,
+            isEmpty,
+            reason: '${body.name}, $centre',
+          );
+        }
+      }
+    });
+
+    test('two stations almost a revolution apart are both kept', () {
+      const k = 6 * 359.999999 / (390 * 390 * 390);
+      double longitude(double t) {
+        final s = t - 20;
+        return 100.3 + k * (390 * s * s / 2 - s * s * s / 3);
+      }
+
+      final port = FunctionPort(
+        longitude: longitude,
+        speed: (t) => k * (t - 20) * (410 - t),
+      );
+
+      final result = split(port, Body.mercury, 0, 430);
+
+      expect(_directions(result), [true, false, true]);
+      expect(result.stationaryPoints, hasLength(2));
+      expectEveryCrossingOnce(result, longitude, 0, 430);
+    });
+
+    test('a small reversal containing a whole degree is kept', () {
+      for (final body in [Body.sun, Body.mercury]) {
+        for (final degree in [40, 0]) {
+          final centre = degree.toDouble();
+
+          final result = splitLoop(body, centre: centre);
+
+          final reason = '${body.name}, $degree';
+          expect(_directions(result), [false, true, false], reason: reason);
+          expect(result.stationaryPoints, hasLength(2), reason: reason);
+          for (final segment in result.segments) {
+            expect(
+              crossedDegrees(segment).where((d) => d == degree),
+              hasLength(1),
+              reason: reason,
+            );
+          }
+          expectCrossings(result, centre: centre);
+        }
+      }
+    });
+
+    test('a station exactly on a whole degree keeps the reversal', () {
+      const centre = 40 + 0.2 * small * small / 2;
+      double f(double t) =>
+          _vLongitude(t, amplitude: 0.2, c: 1, w: small, centre: centre);
+      double g(double t) => 2 * centre - f(t);
+      // Exactly 40.0 next to the station at [station]; the loop elsewhere.
+      double Function(double) pinned(
+        double Function(double) longitude,
+        double station,
+      ) =>
+          (t) => (t - station).abs() < 1e-4 && (longitude(t) - 40).abs() < 1e-9
+          ? 40.0
+          : longitude(t);
+
+      for (final body in [Body.sun, Body.mercury]) {
+        final direct = split(
+          FunctionPort(
+            longitude: pinned(f, 1 + small),
+            speed: (t) => 0.2 * ((t - 1).abs() - small),
+          ),
+          body,
+          0,
+          3,
+        );
+        final mirrored = split(
+          FunctionPort(
+            longitude: pinned(g, 1 - small),
+            speed: (t) => -0.2 * ((t - 1).abs() - small),
+          ),
+          body,
+          0,
+          3,
+        );
+
+        expect(_directions(direct), [false, true, false], reason: body.name);
+        expect(direct.stationaryPoints, hasLength(2), reason: body.name);
+        expect(direct.stationaryPoints[1].longitude, 40.0);
+        expect(_directions(mirrored), [true, false, true], reason: body.name);
+        expect(mirrored.stationaryPoints, hasLength(2), reason: body.name);
+        expect(mirrored.stationaryPoints[0].longitude, 40.0);
+      }
+    });
+
+    test('only a degree between the two stations keeps a reversal', () {
+      for (final (centre, stations) in [
+        (40 + 3e-7, 2),
+        (40 - 3e-7, 2),
+        (40 + 6e-7, 0),
+        (40 - 6e-7, 0),
+      ]) {
+        final result = splitLoop(Body.mercury, centre: centre);
+
+        expect(result.stationaryPoints, hasLength(stations), reason: '$centre');
+        expectCrossings(result, centre: centre);
+      }
+    });
+  });
+
   group('maxStep', () {
     test('maxStep shortens the step and finds the same stations', () {
       final usual = split(_loop(), Body.mercury, 0, 40);

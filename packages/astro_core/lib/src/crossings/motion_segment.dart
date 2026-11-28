@@ -77,7 +77,9 @@ final class FullRevolutionBoundary extends SegmentBoundary {
 /// A stretch of motion in one direction.
 ///
 /// Every sample but a closing stationary point has a speed sign equal to
-/// [retrograde].
+/// [retrograde]. The one exception: a reversal in which the body travels less
+/// than 0.01 arcseconds, with no whole degree in it, is ignored, so the segment
+/// around it can pass the longitudes inside it more than once.
 ///
 /// ## Ownership
 ///
