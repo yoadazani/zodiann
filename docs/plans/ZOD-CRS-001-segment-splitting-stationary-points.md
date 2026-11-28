@@ -469,7 +469,7 @@ A comment records why: the test is on the start longitude itself, so no rounding
 
 - [ ] **Step 1:** Independent whole-branch code review by a fresh reviewer (`superpowers:requesting-code-review`) of the implementation; resolve important findings test-first.
 - [ ] **Step 2:** `superpowers:verification-before-completion`, from the root, one process at a time: `dart run melos run lint`, `dart run melos run test`, the device test of Task 6, `git status --short` (only `grep.exe.stackdump` untracked). Record commands, counts and the commit.
-- [ ] **Step 3:** In the task file tick acceptance criteria 2 to 5 (criteria text unchanged during implementation), leave criterion 1 unticked, which ZOD-CRS-002 closes, and set the status to In Progress, not Done; update `TASKS.md` to match, and update `docs/PROGRESS.md`: the task as implemented and verified with criterion 1 open, and its evidence; the Architecture Convention "split ranges with `splitIntoSegments`; never re-derive stations or revolution cuts; assign a crossing by the samples that bracket it, the later one excluded (design section 9), and use `MotionSegment.owns` only for exact instants"; the Technical Decisions of design sections 3, 4.4, 6 and 7; the hand-offs of design section 9; an open, unassigned item ("the acceleration bounds, boundary counts and resolution margins are unverified on the astronomy-engine backup"); the measured time per simulated year (for ZOD-NFR-004); and the next recommendation.
+- [ ] **Step 3:** In the task file tick acceptance criteria 2 to 5 (criteria text unchanged during implementation), leave criterion 1 unticked, which ZOD-CRS-002 closes, and set the status to In Progress, not Done; update `TASKS.md` to match, and update `docs/PROGRESS.md`: under Current Task (not Completed Tasks), the task as implemented and verified with criterion 1 open, and its evidence; the Architecture Convention "split ranges with `splitIntoSegments`; never re-derive stations or revolution cuts; assign a crossing by the samples that bracket it, the later one excluded (design section 9), and use `MotionSegment.owns` only for exact instants"; the Technical Decisions of design sections 3, 4.4, 6 and 7; the hand-offs of design section 9; an open, unassigned item ("the acceleration bounds, boundary counts and resolution margins are unverified on the astronomy-engine backup"); the measured time per simulated year (for ZOD-NFR-004); and the next recommendation, which states that the splitter satisfies ZOD-CRS-002's dependency, that ZOD-CRS-002 closes ZOD-CRS-001, and that the owner chooses between merging this branch first and a stacked branch.
 - [ ] **Step 4:** Commit on the task branch. Do not push or open a PR until the owner asks; never merge.
 
 ## Acceptance Criteria Coverage
@@ -478,14 +478,14 @@ A comment records why: the test is on the start longitude itself, so no rounding
 |---|---|
 | All three crossings of a degree passed three times | Three segments (direct, retrograde, direct) each containing the degree: Task 2 triple-crossing test; Task 6 Mercury 2023. Stays unticked until ZOD-CRS-002 finds the crossing moments |
 | Stationary points stored and retrievable | `SegmentSplitSuccess.stationaryPoints` (Tasks 1, 2, 6) |
-| No speed-sign change inside a segment (reversals under 0.01″ with no whole degree excepted) | `expectWellFormed` (Tasks 2 to 5); Task 6 ten-minute check and whole-range scan |
+| No speed-sign change inside a segment (reversals under 0.01″ with no whole degree excepted; subject to the sampling limit in the task Notes) | `expectWellFormed` (Tasks 2 to 5); Task 6 ten-minute check and whole-range scan |
 | At most one crossing of any whole degree per segment, with the three named exceptions; two distinct boundary kinds; a revolution is not a stationary point | Travel under 360° in every test; `expectEveryCrossingOnce` (Tasks 2 and 5); the types test; the containing-a-degree reversal tests (Task 4); Task 6 counts and resolution margins |
 | No crossing duplicated or lost at a shared boundary | Ownership tests (Tasks 1 and 2); `expectEveryCrossingOnce`; the shared-boundary degree test (Task 5) |
 
 ## Risks
 
 * The acceleration bounds come from Swiss Ephemeris on a host build. The backup source was not measured; Task 6 covers the primary source only. iOS is not verified.
-* A reversal that the sampling cannot detect (shorter than the base step with an acceleration above the bound, or shorter than 1 minute) would be missed; if it held a whole degree, one segment would cross it three times. The only such reversal found from 1900 to 2100, by sampled scans, holds none.
+* A reversal that the sampling cannot detect (shorter than the base step with an acceleration above the bound, or shorter than 1 minute) can be missed; if it held a whole degree, one segment would cross it three times. The only such reversal found from 1900 to 2100, by sampled scans, holds none.
 * The resolution limits of design section 6 are clear of every whole degree by measurement, not by construction.
 * The whole-range device scan makes about 1.3 million port calls; if the emulator exceeds the timeout, report it (it also informs ZOD-NFR-004) instead of narrowing the range.
 
@@ -539,3 +539,13 @@ The reviewer simulated the revised algorithm and tests; the previous round's fin
 | R2-M1, R2-M2 | Minor | One unqualified statement; wording of the planned doc comments, including the sampling limit | Applied |
 
 No open items. These two corrections were made after the cycle's last round; the reviewer had simulated the new test's behaviour and its mutations.
+
+### Revision cycle for the approval wording, round 1 (2026-11-29, `plan-reviewer`, on `5c72ff8..5fab9cd`): needs user decision
+
+| ID | Severity | Finding | Done |
+|---|---|---|---|
+| I1 | Important | No task was named to close ZOD-CRS-001 | Applied: ZOD-CRS-002 note and design hand-off |
+| I2 | Important | The blocker entry presupposed the answer and was incomplete | Applied with D1's decision |
+| M1 to M4 | Minor | Stale and unqualified wording; Task 7 details | Applied |
+| D1 | Needs user decision | ZOD-CRS-002 depends on ZOD-CRS-001, which it closes | Decided: the implemented, verified and reviewed splitter satisfies the dependency |
+| D2 | Needs user decision | A task note applies the sampling limit to criterion 3 | Decided: kept; criterion text unchanged |

@@ -148,14 +148,17 @@ exceptions:
 | Zero of the speed against the true turning point | up to 0.0011″ | 1.18″ (Mercury, 1923-01-20) |
 | TT stepping back 46 ms at 1972-01-01 | Moon 0.027″ | 176″ |
 
-Neither contains a whole degree, so the property holds for every segment of the
-primary source over the supported range; the device test checks both against the
+Neither contains a whole degree, so these two limits break the property for no
+segment of the primary source over the supported range (the sampling limit is
+below); the device test checks both against the
 production port. The backup source was not measured.
 
 **Sampling.** Like any sampled method, the split sees only reversals the sampling
 detects. Step 2 finds every pair of sign changes longer than a minute while the
-speed's rate of change stays within the body's bound. A reversal outside that,
-holding a whole degree, would be missed. The sampled scans from 1900 to 2100
+speed's rate of change stays within the body's bound. A reversal shorter than
+1 minute, or shorter than the body's base step with a speed changing faster than
+the bound, can be missed; if it held a whole degree, one segment would cross
+that degree three times. The sampled scans from 1900 to 2100
 found one reversal outside it, Neptune's, which holds none.
 
 ## 7. Time-scale steps
@@ -191,7 +194,7 @@ time-scale decision (section 4) allows.
 
 | Task | Hand-off |
 |---|---|
-| CRS-002 | Each segment has at most one crossing per whole degree; solve within the segment. The samples decide which segment holds a crossing: a degree belongs to the neighbouring pair that brackets it, the later sample's longitude excluded (included only at the range end). Keep the converged instant inside that bracket and before the closing boundary's instant, so a result within tolerance of a boundary is never returned as the boundary instant and then dropped; `owns` answers for exact instants only. A single-sample last segment is possible, and if its longitude is a whole degree the crossing is its own; stop on time resolution at time-scale steps; `maxStep` varies the step downward only |
+| CRS-002 | Closes acceptance criterion 1: add the three-moments test, tick the criterion in the ZOD-CRS-001 task file, then set that task to Done (task file, `TASKS.md`, PROGRESS). Each segment has at most one crossing per whole degree; solve within the segment. The samples decide which segment holds a crossing: a degree belongs to the neighbouring pair that brackets it, the later sample's longitude excluded (included only at the range end). Keep the converged instant inside that bracket and before the closing boundary's instant, so a result within tolerance of a boundary is never returned as the boundary instant and then dropped; `owns` answers for exact instants only. A single-sample last segment is possible, and if its longitude is a whole degree the crossing is its own; stop on time resolution at time-scale steps; `maxStep` varies the step downward only |
 | CRS-003 | The direction is `MotionSegment.retrograde` (direction of motion; the node's displayed mean ℞ stays with `Body.hasConstantMeanRetrograde`) |
 | CRS-004, NFR-001 | The backup library's state is not serialized across isolates (EPH-002 hand-off); a failure from any body must reach the caller |
 | EPH-005 | By speed sign, Neptune shows ℞ for 9.5 minutes on 1920-08-03; EPH-005 defines no speed rule that conflicts with `speed < 0` |
