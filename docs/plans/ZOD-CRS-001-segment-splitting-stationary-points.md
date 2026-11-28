@@ -119,7 +119,7 @@ final class SegmentSplitFailure extends SegmentSplitResult {
 }
 ```
 
-Doc comments state one direction per segment, ownership, the two resolution limits of design section 6, as measured and not guaranteed by construction (up to 0.0011″ between the zero of the speed and the true turning point, measured on Venus, sampled, host build, 1900 to 2100; and the 46 ms backward TT step at 1972-01-01, Moon 0.027″), and that the types are derived and never persisted. The small-reversal rule (acceptance criterion 3's exception) is added in Task 4, and "travel under 360°, at most one crossing of any whole degree, within those two limits" in Task 5, when each becomes true. The comment of `owns` adds: "It answers for an exact instant. A solver assigns a crossing by the samples that bracket it, and must not use this to discard a converged result of the segment's own bracket."
+Doc comments state one direction per segment, ownership, the two resolution limits of design section 6, as measured and not guaranteed by construction (up to 0.0011″ between the zero of the speed and the true turning point, the largest of all bodies (on Venus), sampled, host build, 1900 to 2100; and the 46 ms backward TT step at 1972-01-01, Moon 0.027″), and that the types are derived and never persisted. The small-reversal rule (acceptance criterion 3's exception) is added in Task 4, and "travel under 360°, at most one crossing of any whole degree for every reversal the sampling detects, except within those two limits" in Task 5, when each becomes true. The comment of `owns` adds: "It answers for an exact instant. A solver assigns a crossing by the samples that bracket it, and must not use this to discard a converged result of the segment's own bracket."
 
 These types check only what is listed, and define no `==`, `hashCode` or `toString`: their longitude and speed come only from an already validated `EclipticPosition`, and nothing compares or prints them.
 
@@ -336,7 +336,7 @@ double _directed(LongitudeSample from, LongitudeSample to) =>
     (_open.first.isRetrograde ? -1 : 1) * signedDegreesBetween(from.longitude, to.longitude);
 ```
 
-The size of a reversal is that travel between the two stations, **never the difference of their longitudes**, which is just as small for a leg of almost a full circle. `_turn` first checks it, **only when the boundary that opened the open segment is stationary**, and drops the pair only if no whole degree lies between the two stations. Dropping such a pair cannot change how often any degree is crossed; a pair with a degree in it is kept, so each of its three segments crosses that degree at most once (once each when it lies strictly between the two stations).
+The size of a reversal is that travel between the two stations, **never the difference of their longitudes**, which is just as small for a leg of almost a full circle. `_turn` first checks it, **only when the boundary that opened the open segment is stationary**, and drops the pair only if no whole degree lies between the two stations. Dropping such a pair cannot change how often any degree is crossed (within the turning-point limit of design section 6); a pair with a degree in it is kept, so each of its three segments crosses that degree at most once (once each when it lies strictly between the two stations).
 
 ```dart
 final previous = _closed.isEmpty ? null : _closed.last;
@@ -355,7 +355,7 @@ if (opened is StationaryBoundary &&
 }
 ```
 
-`bool _containsWholeDegree(double a, double b)`: `a.floor() != b.floor() || a == a.floorToDouble() || b == b.floorToDouble()` (both ends included, across 0° too). It is evaluated only after the travel check, so the two stations are under 0.01″ apart. Do not form `a + signedDegreesBetween(a, b)`, which can round an exactly whole end below itself. No test pins the endpoint inclusion: a station longitude exactly on a degree cannot be built reliably through the port.
+`bool _containsWholeDegree(double a, double b)`: `a.floor() != b.floor() || a == a.floorToDouble() || b == b.floorToDouble()` (both ends included, across 0° too). It is evaluated only after the travel check, so the two stations are under 0.01″ apart. Do not form `a + signedDegreesBetween(a, b)`, which can round an exactly whole end below itself. The exact-value clauses are pinned by `'a station exactly on a whole degree keeps the reversal'`. The rounding hazard of `a + signedDegreesBetween` is excluded by this rule's form, not by a test.
 
 `_negligibleReversalDegrees = 0.01 / 3600`. The doc comments record the rule and why a degree keeps a reversal, the Neptune 1920-08-03 case, that the check uses the station longitudes (so the turning-point limit of design section 6 applies to it), and that a range starting or ending inside such a reversal reports the one station it contains.
 
@@ -371,12 +371,13 @@ if (opened is StationaryBoundary &&
   * `'a range ending inside a small reversal reports its one station'`: small, `sun`, `c = 1`, days 0 to 1: directions `[false, true]`, one station within 1 s of `day(c - w)`.
   * `'two stations almost a revolution apart are both kept'`: `mercury`, `k = 6 * 359.999999 / (390 * 390 * 390)`, `s = t - 20`, speed `k * (t - 20) * (410 - t)`, longitude `100.3 + k * (390 * s * s / 2 - s * s * s / 3)`, days 0 to 430: directions `[true, false, true]`, two stationary points; `expectEveryCrossingOnce`.
   * `'a small reversal containing a whole degree is kept'`: small, `sun` and `mercury`, `c = 1`, `L = 40`, then `L = 0`: directions `[false, true, false]`, two stationary points; each of the three segments lists the degree (40, then 0) exactly once; `expectEveryCrossingOnce` with `step: 1 / 86400` (the walk must be finer than the reversal).
+  * `'a station exactly on a whole degree keeps the reversal'`: small, `c = 1`, `L = 40 + 0.2 * w * w / 2`, `sun` and `mercury`; `f` is the V-shaped loop longitude. Direct case: the port longitude is exactly `40.0` where `(t - (c + w)).abs() < 1e-4` and `(f(t) - 40).abs() < 1e-9`, else `f(t)`: directions `[false, true, false]`, two stationary points, the second one's longitude `== 40.0`. Mirrored case: `g(t) = 2 * L - f(t)`, speed negated; the port longitude is exactly `40.0` where `(t - (c - w)).abs() < 1e-4` and `(g(t) - 40).abs() < 1e-9`, else `g(t)` (clamp after mirroring): directions `[true, false, true]`, two stationary points, the first one's longitude `== 40.0`. No `expectEveryCrossingOnce` here.
   * `'only a degree between the two stations keeps a reversal'`: small (its stations are `L ± 4.34e-7`), `mercury`, `c = 1`: `L = 40 + 3e-7` and `40 - 3e-7` give two stationary points; `L = 40 + 6e-7` and `40 - 6e-7` give none. Each with `expectEveryCrossingOnce`, `step: 1 / 86400`.
 
 - [ ] **Step 2: Run** `dart test test/crossings`. Expected: these FAIL with two extra stations: ignored wherever the grid falls, the same in retrograde motion, after a real station, the 0.009″ case, beside 0 degrees, and the `± 6e-7` cases. The others already pass.
 - [ ] **Step 3: Implement** the rule.
 - [ ] **Step 4: Run** `dart test`, `dart analyze --fatal-infos .`, and `dart test test/architecture` at the root. Expected: PASS.
-- [ ] **Step 5: Mutation proof.** Stage the Task 4 work (`git add packages/astro_core`). Apply one mutation at a time, observe the named failure, and restore with `git restore packages/astro_core/lib` (it restores the staged version); after each restore `git diff --stat` prints nothing. Mutations: remove the motion rule (the fast-body test); remove the near-zero rule (the loop tests); set Neptune's bound to 0.0003 (its case); remove the reversal rule (the small-reversal tests); remove the whole-degree condition (the containing-a-degree test and the `± 3e-7` cases); compare the two station longitudes instead of `_travel` (the almost-a-revolution test); `_negligibleReversalDegrees` to 0.005″ (the 0.009″ case) and to 0.02″ (the 0.011″ case); `_minimumInterval` to 5 minutes (the 60 s assertion); `speed <= 0` in `isRetrograde` (zero speed is direct); return the lower sample for the station (the direction checks of `expectWellFormed`).
+- [ ] **Step 5: Mutation proof.** Stage the Task 4 work (`git add packages/astro_core`). Apply one mutation at a time, observe the named failure, and restore with `git restore packages/astro_core/lib` (it restores the staged version); after each restore `git diff --stat` prints nothing. Mutations: remove the motion rule (the fast-body test); remove the near-zero rule (the loop tests); set Neptune's bound to 0.0003 (its case); remove the reversal rule (the small-reversal tests); remove the whole-degree condition (the containing-a-degree test and the `± 3e-7` cases); drop `b == b.floorToDouble()` (the exactly-on-a-degree direct case); drop `a == a.floorToDouble()` (its mirrored case); compare the two station longitudes instead of `_travel` (the almost-a-revolution test); `_negligibleReversalDegrees` to 0.005″ (the 0.009″ case) and to 0.02″ (the 0.011″ case); `_minimumInterval` to 5 minutes (the 60 s assertion); `speed <= 0` in `isRetrograde` (zero speed is direct); return the lower sample for the station (the direction checks of `expectWellFormed`).
 - [ ] **Step 6: Commit** `feat(ZOD-CRS-001): ignore small reversals that contain no whole degree`, listing the mutations and results in the body.
 
 ---
@@ -411,7 +412,7 @@ void _extend(LongitudeSample next) {
 }
 ```
 
-A comment records why: the test is on the start longitude itself, so no rounding accumulates; `travelled > 270` tells the return from the start and stays clear of half a circle, where the shortest signed difference changes sign and rounding in the sum could report a return; the direction condition is defensive (it matters only if an interval held more than one sign change), and no test or mutation covers it. The doc comments state that a segment's travel is under 360°, short of it by at most one second of motion, so it crosses each whole degree at most once, except within the two resolution limits of design section 6.
+A comment records why: the test is on the start longitude itself, so no rounding accumulates; `travelled > 270` tells the return from the start and stays clear of half a circle, where the shortest signed difference changes sign and rounding in the sum could report a return; the direction condition is defensive (it matters only if an interval held more than one sign change), and no test or mutation covers it. The doc comments state that a segment's travel is under 360°, short of it by at most one second of motion, so, for every reversal the sampling detects, it crosses each whole degree at most once, except within the two resolution limits of design section 6; a reversal shorter than 1 minute, or with an acceleration above the body's bound within a base step, can be missed.
 
 - [ ] **Step 1: Write the failing tests.** Every success calls `expectWellFormed`; the tests marked (C) also call `expectEveryCrossingOnce` with the analytic longitude.
 
@@ -529,3 +530,12 @@ The reviewer simulated the revised algorithm and tests; the previous round's fin
 | I1 | Important | The whole-degree check could round an exactly whole station below itself | Applied: compares floors and exact values |
 | I2 | Important | Planned doc comments omitted the 1972 limit and used a stale term | Applied |
 | M1 to M6 | Minor | Rounding dependence of a fixture, three unqualified statements, a single-sample segment in the CRS-002 hand-off, the travel recomputation in the snippet, a task note | Applied |
+
+### Revision cycle for U1, round 2 (2026-11-29, `plan-reviewer`, on `494f2a3..015cec2`): approve after corrections
+
+| ID | Severity | Finding | Done |
+|---|---|---|---|
+| R2-I1 | Important | The both-ends-included clauses were called untestable but can be tested | Applied: a test and two mutations |
+| R2-M1, R2-M2 | Minor | One unqualified statement; wording of the planned doc comments, including the sampling limit | Applied |
+
+No open items. These two corrections were made after the cycle's last round; the reviewer had simulated the new test's behaviour and its mutations.
