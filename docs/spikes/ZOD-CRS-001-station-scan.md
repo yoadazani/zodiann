@@ -126,3 +126,20 @@ library as production, so they are **not** independent test expectations.
 
 Host build only; the same data files and sources as the app, a different
 compiler. The scans are sampled. The astronomy-engine backup was not measured.
+
+## 7. Independent station times from JPL Horizons
+
+Retrieved 2026-11-28 (target body source DE441): `COMMAND=199`,
+`CENTER=500@399`, `EPHEM_TYPE=OBSERVER`, `QUANTITIES=31`, `TIME_TYPE=UT`,
+`ANG_FORMAT=DEG`, `EXTRA_PREC=YES`, `STEP_SIZE=1 h`, from 2023-04-20 20:00 to
+04-21 20:00 and from 05-14 15:00 to 05-15 15:00. A least-squares cubic through
+the 25 longitudes of each window (`fit_station.dart.txt`; run it as a `.dart`
+file with both output files as arguments), zero of its derivative:
+
+| Station | Instant (UTC) | Longitude | Largest residual |
+|---|---|---|---|
+| Turns retrograde | 2023-04-21T08:34:56Z | 45.621300 | 0.0015″ |
+| Turns direct | 2023-05-15T03:16:43Z | 35.849769 | 0.0010″ |
+
+Both instants equal section 6's to the second. These are the independent
+expectations for the device test.
