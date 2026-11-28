@@ -73,10 +73,11 @@ than a full circle.
 3. **Stationary boundary.** Where the end speeds differ in sign, bisect to one
    second. The station is the first sample with the new direction; it closes one
    segment and opens the next.
-4. **Reversals under 0.01″ are ignored** (owner decision, 2026-11-28): when a
-   station follows the station that opened the current segment at a longitude
-   difference under CRS-A3's 0.01″, both are dropped and the segments around them
-   are joined, without the samples that move the other way. A revolution boundary
+4. **Reversals under 0.01″ are ignored** (owner decision, 2026-11-28): when the
+   body travelled under CRS-A3's 0.01″ between the station that opened the
+   current segment and the next one (the segment's unwrapped travel, not the
+   difference of the two longitudes, which is as small for an almost complete
+   circle), both are dropped and the segments around them are joined, without the samples that move the other way. A revolution boundary
    is never dropped and never counts as the first of such a pair. The one known
    case from 1900 to 2100 is Neptune on 1920-08-03 (0.0066″, behind the Sun, from
    the library's deflection model). The result does not depend on whether a grid
@@ -84,8 +85,8 @@ than a full circle.
    reversal reports the one station it contains, because the reversal's size
    cannot be known from inside the range.
 5. **Full-revolution boundary.** The unwrapped longitude is followed from each
-   segment's start. When the segment has travelled more than half a circle and the
-   next sample reaches or passes the segment's start longitude, the interval is
+   segment's start. When the segment has travelled more than three quarters of a
+   circle and the next sample reaches or passes the segment's start longitude, the interval is
    bisected to one second, and the boundary is the **last instant before** the
    body returns to that longitude. So a segment's travel is always **less than**
    360° (short of it by at most one second of motion: 0.65″ for the Moon). The
@@ -120,7 +121,8 @@ than a full circle.
   crossing on a shared boundary belongs to the later segment only: none is
   duplicated or lost.
 
-**Resolution limits.** Three effects are finer than what the splitter resolves;
+**Resolution limits** (whether acceptance criterion 4 names them, or the
+reversal rule is narrowed, is open: plan review U1). Three effects are finer than what the splitter resolves;
 inside them the ephemeris passes a longitude more than once within one segment:
 
 | Effect | Width | Nearest whole degree, primary source, 1900 to 2100 |
@@ -165,7 +167,7 @@ time-scale decision (section 4) allows.
 
 | Task | Hand-off |
 |---|---|
-| CRS-002 | Each segment has at most one crossing per whole degree; solve within the segment, bracketing between neighbouring samples, and keep a result only if `owns` accepts its instant; a single-sample last segment is possible; stop on time resolution at time-scale steps; `maxStep` varies the step downward only |
+| CRS-002 | Each segment has at most one crossing per whole degree; solve within the segment. The samples decide which segment holds a crossing: a degree belongs to the neighbouring pair that brackets it, the later sample's longitude excluded (included only at the range end). Keep the converged instant inside that bracket and before the closing boundary's instant, so a result within tolerance of a boundary is never returned as the boundary instant and then dropped; `owns` answers for exact instants only. A single-sample last segment is possible; stop on time resolution at time-scale steps; `maxStep` varies the step downward only |
 | CRS-003 | The direction is `MotionSegment.retrograde` (direction of motion; the node's displayed mean ℞ stays with `Body.hasConstantMeanRetrograde`) |
 | CRS-004, NFR-001 | The backup library's state is not serialized across isolates (EPH-002 hand-off); a failure from any body must reach the caller |
 | EPH-005 | By speed sign, Neptune shows ℞ for 9.5 minutes on 1920-08-03; EPH-005 defines no speed rule that conflicts with `speed < 0` |

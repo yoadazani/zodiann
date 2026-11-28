@@ -119,7 +119,7 @@ final class SegmentSplitFailure extends SegmentSplitResult {
 }
 ```
 
-Doc comments state the segment's promise (one direction, travel under 360°, at most one crossing of any whole degree, ownership) and the resolution limits of design section 6, and that the types are derived and never persisted. The 0.0011″ limit is stated as measured (Venus, sampled, host build, 1900 to 2100). The ignored-reversal limit is added in Task 4 and the revolution cut in Task 5, when each becomes true.
+Doc comments state one direction per segment, ownership, the 0.0011″ resolution limit (stated as measured: Venus, sampled, host build, 1900 to 2100), and that the types are derived and never persisted. The ignored-reversal limit is added in Task 4, and "travel under 360°, at most one crossing of any whole degree" in Task 5, when each becomes true. The comment of `owns` adds: "It answers for an exact instant. A solver assigns a crossing by the samples that bracket it, and must not use this to discard a converged result of the segment's own bracket."
 
 These types check only what is listed, and define no `==`, `hashCode` or `toString`: their longitude and speed come only from an already validated `EclipticPosition`, and nothing compares or prints them.
 
@@ -327,13 +327,19 @@ The V-shaped loop (`s = t - c`): speed `A * (s.abs() - w)`, longitude `40 + A * 
 
 **Files:** Modify `split_into_segments.dart`, `split_into_segments_test.dart`, `motion_segment.dart` (doc comment).
 
-**Interfaces:** `_turn` first compares the new station with the boundary that opened the open segment, **only when that boundary is stationary**:
+**Interfaces:** from this task `_Splitter` keeps `_travel`, the open segment's travel in its own direction. `_extend` adds `_directed(_open.last, next)` before it appends, `_close` resets it to 0, and the rejoin below sets it to the sum of `_directed` over the rejoined samples.
+
+```dart
+double _directed(LongitudeSample from, LongitudeSample to) =>
+    (_open.first.isRetrograde ? -1 : 1) * signedDegreesBetween(from.longitude, to.longitude);
+```
+
+The size of a reversal is that travel between the two stations, **never the difference of their longitudes**, which is just as small for a leg of almost a full circle. `_turn` first checks it, **only when the boundary that opened the open segment is stationary**:
 
 ```dart
 final previous = _closed.isEmpty ? null : _closed.last;
 final opened = previous?.closingBoundary;
-if (opened is StationaryBoundary &&
-    signedDegreesBetween(opened.longitude, station.longitude).abs() < _negligibleReversalDegrees) {
+if (opened is StationaryBoundary && _travel.abs() < _negligibleReversalDegrees) {
   // Undo the last turn: rejoin the segment before it, without the samples that moved the other way.
   _closed.removeLast();
   _open = [...previous!.samples.sublist(0, previous.samples.length - 1), station];
@@ -353,11 +359,12 @@ if (opened is StationaryBoundary &&
   * `'the ignored size is 0.01 arcseconds'`: `mercury`, `c = 1`. `w = 5.0912 / 1440` (0.009″): no stations. `w = 5.6285 / 1440` (0.011″): two stations.
   * `'a small reversal across 0 degrees is ignored'`: the small loop with its longitude lowered by 40, `sun` and `mercury`, `c = 1`: no stations.
   * `'a range ending inside a small reversal reports its one station'`: small, `sun`, `c = 1`, days 0 to 1: directions `[false, true]`, one station within 1 s of `day(c - w)`.
+  * `'two stations almost a revolution apart are both kept'`: `mercury`, `k = 6 * 359.999999 / (390 * 390 * 390)`, `s = t - 20`, speed `k * (t - 20) * (410 - t)`, longitude `100.3 + k * (390 * s * s / 2 - s * s * s / 3)`, days 0 to 430: directions `[true, false, true]`, two stationary points; `expectEveryCrossingOnce`.
 
 - [ ] **Step 2: Run** `dart test test/crossings`. Expected: the first, second and fifth tests, the 0.009″ case and the across-0 test FAIL with two extra stations; the others already pass.
 - [ ] **Step 3: Implement** the rule.
 - [ ] **Step 4: Run** `dart test`, `dart analyze --fatal-infos .`, and `dart test test/architecture` at the root. Expected: PASS.
-- [ ] **Step 5: Mutation proof.** Stage the Task 4 work (`git add packages/astro_core`). Apply one mutation at a time, observe the named failure, and restore with `git restore packages/astro_core/lib` (it restores the staged version); after each restore `git diff --stat` prints nothing. Mutations: remove the motion rule (the fast-body test); remove the near-zero rule (the loop tests); set Neptune's bound to 0.0003 (its case); remove the reversal rule (the small-reversal tests); `_negligibleReversalDegrees` to 0.005″ (the 0.009″ case) and to 0.02″ (the 0.011″ case); `_minimumInterval` to 5 minutes (the 60 s assertion); `speed <= 0` in `isRetrograde` (zero speed is direct); return the lower sample for the station (station instants).
+- [ ] **Step 5: Mutation proof.** Stage the Task 4 work (`git add packages/astro_core`). Apply one mutation at a time, observe the named failure, and restore with `git restore packages/astro_core/lib` (it restores the staged version); after each restore `git diff --stat` prints nothing. Mutations: remove the motion rule (the fast-body test); remove the near-zero rule (the loop tests); set Neptune's bound to 0.0003 (its case); remove the reversal rule (the small-reversal tests); compare the two station longitudes instead of `_travel` (the almost-a-revolution test); `_negligibleReversalDegrees` to 0.005″ (the 0.009″ case) and to 0.02″ (the 0.011″ case); `_minimumInterval` to 5 minutes (the 60 s assertion); `speed <= 0` in `isRetrograde` (zero speed is direct); return the lower sample for the station (the direction checks of `expectWellFormed`).
 - [ ] **Step 6: Commit** `feat(ZOD-CRS-001): ignore reversals below the solver precision`, listing the mutations and results in the body.
 
 ---
@@ -366,11 +373,11 @@ if (opened is StationaryBoundary &&
 
 **Files:** Modify `split_into_segments.dart`, `split_into_segments_test.dart`, `motion_segment.dart` (doc comment).
 
-**Interfaces:** `_extend` cuts the open segment before it returns to its start longitude; `_Splitter` keeps the open segment's travel. `_close` resets it to 0, and the reversal rule of Task 4 recomputes it from the rejoined samples (the sum of `_directed` over neighbours).
+**Interfaces:** `_extend` cuts the open segment before it returns to its start longitude, using `_travel` and `_directed` from Task 4.
 
 ```dart
-double _directed(LongitudeSample from, LongitudeSample to) =>
-    (_open.first.isRetrograde ? -1 : 1) * signedDegreesBetween(from.longitude, to.longitude);
+/// Past this travel, a start that is no longer ahead means the body is back.
+const _returnCheckDegrees = 270.0;
 
 /// Whether the open segment's start longitude is still ahead of [sample].
 bool _startAhead(LongitudeSample sample) => _directed(sample, _open.first) > 0;
@@ -378,7 +385,7 @@ bool _startAhead(LongitudeSample sample) => _directed(sample, _open.first) > 0;
 void _extend(LongitudeSample next) {
   final from = _open.last;
   final travelled = _travel + _directed(from, next);
-  if (travelled > 180 && !_startAhead(next)) {
+  if (travelled > _returnCheckDegrees && !_startAhead(next)) {
     // The lower sample: the last instant before the body is back at the start.
     final (last, _) = _bisect(from, next,
         (m) => m.isRetrograde == _open.first.isRetrograde && _startAhead(m));
@@ -392,7 +399,7 @@ void _extend(LongitudeSample next) {
 }
 ```
 
-A comment records why: the test is on the start longitude itself, so no rounding accumulates; `travelled > 180` tells the return from the start; the direction condition keeps a boundary found next to a station on the old direction. The doc comments state that a segment's travel is under 360°, short of it by at most one second of motion.
+A comment records why: the test is on the start longitude itself, so no rounding accumulates; `travelled > 270` tells the return from the start and stays clear of half a circle, where the shortest signed difference changes sign and rounding in the sum could report a return; the direction condition is defensive (it matters only if an interval held more than one sign change), and no test or mutation covers it. The doc comments state that a segment's travel is under 360°, short of it by at most one second of motion, so it crosses each whole degree at most once.
 
 - [ ] **Step 1: Write the failing tests.** Every success calls `expectWellFormed`; the tests marked (C) also call `expectEveryCrossingOnce` with the analytic longitude.
 
@@ -412,12 +419,14 @@ A comment records why: the test is on the start longitude itself, so no rounding
     | 359.999999 (0.0036″ short) | stationary | `[false, true]` |
 
   * `'an ignored reversal around a completed revolution'` (C): `mercury`, `w = 3 / 1440`, `q = 1 + w`, centre longitude `lc = 370.25 + offset` for `offset` 0 and -0.5, `c = q + (lc - 10.25) / 0.2 - (q * q / 2 - w * q)`, days 0 to `c + 5`, `s = t - c`. Speed `min(0.2, 0.2 * (s.abs() - w))`. Longitude: for `s.abs() <= q`, `lc + 0.2 * (s * s.abs() / 2 - w * s)`; for `s > q`, `lc + 0.2 * (q * q / 2 - w * q) + 0.2 * (s - q)`; for `s < -q`, `lc - 0.2 * (q * q / 2 - w * q) + 0.2 * (s + q)`. Both offsets: 2 direct segments, one revolution boundary, no stationary points.
+  * `'half a circle from the start is not a revolution'`: `l = 1.5782 + 1.2t`, `v = 1.2`, `sun`, days 0 to 200: one direct segment, no boundaries.
+  * `'a revolution completing just after a sample'` (C): `v = 360 / 360.000005`, `l = 10.25 + v * t`, `sun`, days 0 to 400: two segments, one revolution boundary at day 360.
   * `'a failure while cutting a revolution is returned'`: `l = 10.25 + t`, `v = 1`, `sun`, days 0 to 400; `failWhen`: the instant is not a whole multiple of 12 h from `epoch`. `SegmentSplitFailure`.
 
-- [ ] **Step 2: Run** `dart test test/crossings`. Expected: every new test FAILS (no revolution boundaries, travel of 360 or more, or a success where a failure is required), except the 359.999999 case, which already passes.
+- [ ] **Step 2: Run** `dart test test/crossings`. Expected: every new test FAILS (no revolution boundaries, travel of 360 or more, or a success where a failure is required), except the 359.999999 case and the half-circle test, which already pass.
 - [ ] **Step 3: Implement** the interfaces.
 - [ ] **Step 4: Run** `dart test`, `dart analyze --fatal-infos .`, and `dart test test/architecture` at the root. Expected: PASS.
-- [ ] **Step 5: Mutation proof**, as in Task 4 Step 5 (stage, mutate, `git restore`): remove the cut in `_extend` (the Moon test); take the upper sample of the revolution bisection (`travelOf < 360`); replace `opened is StationaryBoundary` with `opened != null` (the 360.000001 case); drop the travel recomputation after a rejoined segment (the -0.5 offset case); make `owns` include the end of every segment (the ownership tests).
+- [ ] **Step 5: Mutation proof**, as in Task 4 Step 5 (stage, mutate, `git restore`): remove the cut in `_extend` (the Moon test); take the upper sample of the revolution bisection (`travelOf < 360`); replace `opened is StationaryBoundary` with `opened != null` (the 360.000001 case); drop the travel recomputation after a rejoined segment (the -0.5 offset case); make `owns` include the end of every segment (the ownership tests); set `_returnCheckDegrees` to 180 (the half-circle test); remove the duplicate-sample guard `last.timeUtc != from.timeUtc` (the just-after-a-sample test).
 - [ ] **Step 6: Commit** `feat(ZOD-CRS-001): cut segments at each completed revolution`, listing the mutations and results in the body.
 
 ---
@@ -426,18 +435,18 @@ A comment records why: the test is on the start longitude itself, so no rounding
 
 **Files:** Create `apps/astro_mobile/integration_test/segment_splitting_test.dart`.
 
-**Interfaces:** consumes `splitIntoSegments`, `installTestSwissData()` (`support/swiss_data.dart`), and the production composition `SupportedRangeEphemeris(SwissEphemeris(source: NativeSwissCalculationSource(binding)))` (as in `apps/astro_mobile/lib/src/di/ephemeris_wiring.dart`), after `binding.setEphePath` (as in `swiss_mean_node_test.dart`). A shared check in the file asserts, per result: contiguous segments, the direction rule per boundary kind, every sample but a closing station matching its segment, neighbouring samples within `0.7 + 0.01 / 3600`, and travel under 360°. The header comment states the run command and that the expectations come from the spike note sections 1, 4, 7 and 8.
+**Interfaces:** consumes `splitIntoSegments`, `installTestSwissData()` (`support/swiss_data.dart`), and the production composition `SupportedRangeEphemeris(SwissEphemeris(source: NativeSwissCalculationSource(binding)))` (as in `apps/astro_mobile/lib/src/di/ephemeris_wiring.dart`), after `binding.setEphePath` (as in `swiss_mean_node_test.dart`). A shared check in the file asserts, per result: contiguous segments, strictly increasing sample instants within each, the direction rule per boundary kind, every sample but a closing station matching its segment, neighbouring samples within `0.7 + 0.01 / 3600`, and travel under 360°. The header comment states the run command and that the expectations come from the spike note sections 1, 4, 7 and 8.
 
 - [ ] **Step 1: Write the tests:**
 
   * `'Mercury 2023: three segments around a degree passed three times'`: 2023-03-25 to 2023-06-10. Directions `[false, true, false]`; stationary points within 60 seconds of `2023-04-21T08:34:56Z` and `2023-05-15T03:16:43Z`, longitudes within `0.0003` of `45.621300` and `35.849769`; each segment has exactly one neighbouring pair straddling 40°.
   * `'Mercury 2023: no segment turns inside'`: every 10 minutes across each segment, skipping instants within 10 minutes of a station: the port's speed sign and the sign of `signedDegreesBetween` to the next instant both equal the segment's direction.
-  * `'Neptune behind the Sun, 1920: the reversal is ignored'`: first assert the port's speed at `1920-08-03T23:31:18Z` is negative; then for ranges `1920-07-02T23:31:00Z` to `1920-09-01T23:31:00Z` (a grid sample lands inside) and `1920-07-01` to `1920-09-01`: one direct segment, no boundaries. Only the first range exercises the reversal rule; the second checks that the result is the same when the grid misses it.
+  * `'Neptune behind the Sun, 1920: the reversal is ignored'`: first assert the port's speed at `1920-08-03T23:31:18Z` is negative, and that Neptune's longitude then is more than `0.01 / 3600` degrees from a whole degree (the ignored reversal's margin); then for ranges `1920-07-02T23:31:00Z` to `1920-09-01T23:31:00Z` (a grid sample lands inside) and `1920-07-01` to `1920-09-01`: one direct segment, no boundaries. Only the first range exercises the reversal rule; the second checks that the result is the same when the grid misses it.
   * `'boundary counts over the supported range equal the host scan'` (timeout 20 minutes): `SupportedDateRange.start` to `.end`, stationary points / revolution boundaries: sun 0/201, mercury 1266/0, venus 252/125, mars 188/93, jupiter 368/0, saturn 388/0, uranus 398/0, neptune 400/0, pluto 400/0, node 0/10; the Moon over 3,660 days from 2000-01-01: 0/133. Also: every stationary longitude is more than `0.0011 / 3600` degrees from a whole degree. Print per body the samples, boundaries and milliseconds per simulated year.
   * `'no whole degree lies in the 1972 time step'`: at `1972-01-01T00:00:00Z` each of the ten physical bodies is more than `0.027 / 3600` degrees from a whole degree.
 
 - [ ] **Step 2: Run.** Start the emulator in the background (`/c/Users/user/AppData/Local/Android/Sdk/emulator/emulator -avd Pixel_9_Pro_API_36 -memory 3072`), take its id from `adb devices` (usually `emulator-5554`), record the AVD, API level and ABI, then from `apps/astro_mobile`: `flutter test integration_test/segment_splitting_test.dart -d <id>`. If `flutter test -d` refuses the device, build a debug APK with `-t` and read logcat. If the run's pub get removed tracked l10n files, `git checkout -- packages/shared_ui/lib/l10n`. Expected: PASS. A failure here is a finding: use `superpowers:systematic-debugging`; do not change an expected value or a constant without the owner.
-- [ ] **Step 3: Check the test can fail:** temporarily remove the reversal rule and run with `--plain-name 'Neptune'` (so the long scan is not repeated): the first range fails with two stationary points on 1920-08-03; restore with `git restore packages/astro_core/lib`. Stop the emulator when Task 7's device run is done.
+- [ ] **Step 3: Check the test can fail:** temporarily remove the reversal rule and run with `--plain-name 'Neptune'` (so the long scan is not repeated; with the APK fallback, temporarily `skip:` the long scan instead): the first range fails with two stationary points on 1920-08-03; restore with `git restore packages/astro_core/lib`. Stop the emulator when Task 7's device run is done.
 - [ ] **Step 4: Run** `dart format --output=none --set-exit-if-changed apps/astro_mobile/integration_test` and `flutter analyze` in `apps/astro_mobile`: clean.
 - [ ] **Step 5: Commit** `test(ZOD-CRS-001): check segment splitting against the production port`.
 
@@ -447,7 +456,7 @@ A comment records why: the test is on the start longitude itself, so no rounding
 
 - [ ] **Step 1:** Independent whole-branch code review by a fresh reviewer (`superpowers:requesting-code-review`) of the implementation; resolve important findings test-first.
 - [ ] **Step 2:** `superpowers:verification-before-completion`, from the root, one process at a time: `dart run melos run lint`, `dart run melos run test`, the device test of Task 6, `git status --short` (only `grep.exe.stackdump` untracked). Record commands, counts and the commit.
-- [ ] **Step 3:** Tick the five acceptance criteria and set the status in the task file (criteria text unchanged during implementation; the Notes say how 1 and 3 are read), update `TASKS.md`, and update `docs/PROGRESS.md`: completed task and evidence; the Architecture Convention "split ranges with `splitIntoSegments`; never re-derive stations or revolution cuts, and assign a crossing with `MotionSegment.owns`"; the Technical Decisions of design sections 3, 4.4, 6 and 7; the hand-offs of design section 9; an open, unassigned item ("the acceleration bounds, boundary counts and resolution margins are unverified on the astronomy-engine backup"); the measured time per simulated year (for ZOD-NFR-004); and the next recommendation.
+- [ ] **Step 3:** Tick the five acceptance criteria and set the status in the task file (criteria text unchanged during implementation; the Notes say how 1 is read, and 3 states its exception), update `TASKS.md`, and update `docs/PROGRESS.md`: completed task and evidence; the Architecture Convention "split ranges with `splitIntoSegments`; never re-derive stations or revolution cuts; assign a crossing by the samples that bracket it, the later one excluded (design section 9), and use `MotionSegment.owns` only for exact instants"; the Technical Decisions of design sections 3, 4.4, 6 and 7; the hand-offs of design section 9; an open, unassigned item ("the acceleration bounds, boundary counts and resolution margins are unverified on the astronomy-engine backup"); the measured time per simulated year (for ZOD-NFR-004); and the next recommendation.
 - [ ] **Step 4:** Commit, push, open the PR, record its link (workflow Section 8).
 
 ## Acceptance Criteria Coverage
@@ -482,4 +491,19 @@ A comment records why: the test is on the start longitude itself, so no rounding
 | I7 | Important | Overlap with ZOD-EPH-005 on the retrograde rule unstated | Applied |
 | M1 to M8, M10 to M13 | Minor | Wrap and range-end reversal tests, device setup and tolerance, wording | Applied |
 | M9 | Minor | Derived types lack validation and equality | Applied differently: the plan states why |
-| U1 | Needs user decision | CRS-A2 "at most one crossing" does not hold for segments over one revolution | Decided: full-revolution boundaries, distinct from stationary ones; CRS-A2 holds per segment (task Notes, design section 3) |
+| U1 | Needs user decision | CRS-A2 "at most one crossing" does not hold for segments over one revolution | Decided: full-revolution boundaries, distinct from stationary ones (task Notes, design section 3) |
+
+### Round 2 (2026-11-28, `plan-reviewer`, on `7d58f58..2385ee5`): needs user decision
+
+Round 1's findings were judged resolved. The reviewer simulated the revised algorithm and tests.
+
+| ID | Severity | Finding | Done |
+|---|---|---|---|
+| C1 | Critical | The reversal rule compared longitudes modulo 360° and could drop a leg of almost a full circle | Applied: judged by the segment's travel; new test and mutation |
+| C2 | Critical | A false revolution boundary could appear at half a circle | Applied: the return is checked past 270°; new test and mutation |
+| I1 | Important | "Keep a result only if `owns` accepts it" could lose a crossing within tolerance of a boundary | Applied: CRS-002 hand-off, `owns` comment, convention |
+| I2 | Important | The device test did not check the ignored reversal's margin | Applied |
+| M1 to M6 | Minor | Duplicate-sample guard untested; wording; APK fallback | Applied |
+| U1 | Needs user decision | Inside the resolution limits (design section 6) the ephemeris can pass a whole degree more than once within one segment, while acceptance criterion 4 states no exception | **Open** |
+
+**Open item (U1).** Options: (a) keep the algorithm and add the exception to criterion 4 (no whole degree lies in any limit for the primary source, 1900 to 2100, by sampled measurement; the backup is unmeasured); (b) also ignore a reversal under 0.01″ only when no whole degree lies between the two stations, which closes that limit by construction and leaves the 0.0011″ and 1972 limits under (a)'s wording; (c) close all three by construction, with stations at the longitude extremum and a further boundary at the 1972 step. The reviewer recommends (b).
