@@ -1,0 +1,199 @@
+import '../ephemeris/angles.dart';
+import '../ephemeris/body.dart';
+import '../ephemeris/ephemeris_port.dart';
+import '../ephemeris/ephemeris_result.dart';
+import '../ephemeris/utc_range.dart';
+import 'motion_segment.dart';
+
+/// The most a body may move between neighbouring samples, in degrees (spec
+/// "Degree crossings").
+const _maxMotionDegrees = 0.7;
+
+/// Intervals are not halved below this length.
+const _minimumInterval = Duration(minutes: 1);
+
+/// A boundary is bisected until its bracket is no longer than this.
+const _boundaryTolerance = Duration(seconds: 1);
+
+/// How one body is sampled: the base step, which keeps its motion under
+/// [_maxMotionDegrees] at its largest speed, and a bound on the change of its
+/// speed near a stationary point, in degrees per day squared: about 1.5 times
+/// the largest measured from 1900 to 2100
+/// (docs/spikes/ZOD-CRS-001-station-scan.md section 1). Zero for a body that is
+/// never stationary.
+({Duration step, double accelerationBound}) _samplingOf(Body body) =>
+    switch (body) {
+      Body.sun => (step: const Duration(hours: 12), accelerationBound: 0),
+      Body.moon => (step: const Duration(hours: 1), accelerationBound: 0),
+      Body.mercury => (step: const Duration(hours: 6), accelerationBound: 0.3),
+      Body.venus => (step: const Duration(hours: 12), accelerationBound: 0.065),
+      Body.mars => (step: const Duration(hours: 12), accelerationBound: 0.023),
+      Body.jupiter => (
+        step: const Duration(days: 1),
+        accelerationBound: 0.0055,
+      ),
+      Body.saturn => (step: const Duration(days: 1), accelerationBound: 0.003),
+      Body.uranus => (step: const Duration(days: 1), accelerationBound: 0.0015),
+      Body.neptune => (step: const Duration(days: 1), accelerationBound: 0.001),
+      Body.pluto => (step: const Duration(days: 1), accelerationBound: 0.001),
+      Body.node => (step: const Duration(days: 1), accelerationBound: 0),
+    };
+
+/// Splits [range] into segments in which [body] moves in one direction
+/// (CRS-A2), and keeps the stationary points between them (CRS-A4).
+///
+/// * The range is walked on a grid of the body's base step that starts at
+///   `range.start`; the last sample is `range.end`.
+/// * An interval in which the longitude moved more than 0.7° is halved.
+/// * Where the speed changes sign, the stationary point is bisected to one
+///   second. Its sample is the first one found with the new direction; it closes
+///   one segment and opens the next.
+///
+/// If the port fails for any instant, its failure is returned and nothing is
+/// split (R-2). Only [EphemerisPort.position] is called. The function keeps no
+/// state, so it can run in a background isolate (ARCH-1).
+///
+/// [maxStep] caps the body's base step (a larger value changes nothing).
+///
+/// Throws [ArgumentError] if [maxStep] is zero or negative.
+SegmentSplitResult splitIntoSegments(
+  EphemerisPort port,
+  Body body,
+  UtcRange range, {
+  Duration? maxStep,
+}) {
+  if (maxStep != null && maxStep <= Duration.zero) {
+    throw ArgumentError.value(maxStep, 'maxStep', 'must be positive');
+  }
+  final sampling = _samplingOf(body);
+  final step = maxStep != null && maxStep < sampling.step
+      ? maxStep
+      : sampling.step;
+  try {
+    return _Splitter(port, body).split(range, step);
+  } on _PortFailure catch (stop) {
+    return SegmentSplitFailure(stop.failure);
+  }
+}
+
+/// Carries a port failure out of the walk.
+final class _PortFailure implements Exception {
+  const _PortFailure(this.failure);
+
+  final EphemerisFailure failure;
+}
+
+/// One split: the walk's open and closed segments.
+final class _Splitter {
+  _Splitter(this._port, this._body);
+
+  final EphemerisPort _port;
+  final Body _body;
+
+  /// The closed segments, in time order.
+  final _closed = <MotionSegment>[];
+
+  /// The samples of the segment being walked.
+  var _open = <LongitudeSample>[];
+
+  SegmentSplitSuccess split(UtcRange range, Duration step) {
+    var previous = _sample(range.start);
+    _open = [previous];
+    while (previous.timeUtc.isBefore(range.end)) {
+      var instant = previous.timeUtc.add(step);
+      if (instant.isAfter(range.end)) instant = range.end;
+      final next = _sample(instant);
+      _advance(previous, next);
+      previous = next;
+    }
+    return SegmentSplitSuccess(
+      body: _body,
+      segments: [
+        ..._closed,
+        MotionSegment(retrograde: _open.first.isRetrograde, samples: _open),
+      ],
+    );
+  }
+
+  LongitudeSample _sample(DateTime utc) => switch (_port.position(_body, utc)) {
+    EphemerisSuccess(:final position) => LongitudeSample(
+      timeUtc: utc,
+      longitude: position.longitude,
+      speed: position.speed,
+    ),
+    final EphemerisFailure failure => throw _PortFailure(failure),
+  };
+
+  /// Adds everything after [a] up to and including [b].
+  void _advance(LongitudeSample a, LongitudeSample b) {
+    final length = b.timeUtc.difference(a.timeUtc);
+    if (length > _minimumInterval && _needsHalving(a, b)) {
+      final middle = _sample(a.timeUtc.add(length ~/ 2));
+      _advance(a, middle);
+      _advance(middle, b);
+      return;
+    }
+    if (a.isRetrograde != b.isRetrograde) {
+      // The upper sample: the first one found with b's direction.
+      final (_, station) = _bisect(
+        a,
+        b,
+        (middle) => middle.isRetrograde == a.isRetrograde,
+      );
+      _extend(station);
+      _turn(station);
+      if (station.timeUtc == b.timeUtc) return;
+    }
+    _extend(b);
+  }
+
+  bool _needsHalving(LongitudeSample a, LongitudeSample b) =>
+      signedDegreesBetween(a.longitude, b.longitude).abs() > _maxMotionDegrees;
+
+  /// Halves `[from, to]` until it is no longer than [_boundaryTolerance], moving
+  /// the lower end while [isBefore] holds, and returns both ends.
+  (LongitudeSample, LongitudeSample) _bisect(
+    LongitudeSample from,
+    LongitudeSample to,
+    bool Function(LongitudeSample middle) isBefore,
+  ) {
+    var lower = from;
+    var upper = to;
+    while (upper.timeUtc.difference(lower.timeUtc) > _boundaryTolerance) {
+      final half = upper.timeUtc.difference(lower.timeUtc) ~/ 2;
+      final middle = _sample(lower.timeUtc.add(half));
+      if (isBefore(middle)) {
+        lower = middle;
+      } else {
+        upper = middle;
+      }
+    }
+    return (lower, upper);
+  }
+
+  void _extend(LongitudeSample next) => _open.add(next);
+
+  /// Closes the open segment at the stationary point [station], which is already
+  /// its last sample.
+  void _turn(LongitudeSample station) => _close(
+    StationaryBoundary(
+      timeUtc: station.timeUtc,
+      longitude: station.longitude,
+      turnsRetrograde: station.isRetrograde,
+    ),
+    station,
+  );
+
+  /// Closes the open segment at [boundary], whose [sample] is its last one and
+  /// opens the next.
+  void _close(SegmentBoundary boundary, LongitudeSample sample) {
+    _closed.add(
+      MotionSegment(
+        retrograde: _open.first.isRetrograde,
+        samples: _open,
+        closingBoundary: boundary,
+      ),
+    );
+    _open = [sample];
+  }
+}
