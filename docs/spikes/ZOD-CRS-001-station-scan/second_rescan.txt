@@ -1,0 +1,3 @@
+uranus: conjunctions 198, minutes rescanned at 1 s 222, reversals 0, min speed 0.007574 deg/day
+neptune reversal from 1920-08-03T23:26:43Z duration 570 s net -0.006572" longitude span 0.006572" nearest whole degree 971.5" away, lon 131.26987119
+neptune: conjunctions 200, minutes rescanned at 1 s 76, reversals 1, min speed -0.000374 deg/day

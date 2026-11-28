@@ -1,0 +1,21 @@
+flip at 1920-08-03T23:26:43Z lon 131.2698730134
+flip at 1920-08-03T23:36:14Z lon 131.2698711879
+flips 2, min speed -0.000374 at 1920-08-03T23:31:18Z
+negative stretch 9.5 minutes
+seconds where the longitude itself decreased: 571
+net longitude change across the stretch: -0.006572 arcsec
+hour  reported(default)  fd(default)  reported(NOGDEFL)
+ -6  0.039134  0.039134  0.037060
+ -5  0.039876  0.039874  0.037060
+ -4  0.040979  0.040979  0.037060
+ -3  0.042247  0.042199  0.037061
+ -2  0.040458  0.040459  0.037061
+ -1  0.025687  0.025669  0.037061
+  0  -0.000374  -0.000371  0.037061
+  1  0.025548  0.025465  0.037061
+  2  0.040477  0.040477  0.037061
+  3  0.042163  0.042200  0.037061
+  4  0.040992  0.040992  0.037062
+  5  0.039885  0.039880  0.037062
+  6  0.039140  0.039140  0.037062
+separation from the Sun at the minimum: lon 0.0001 deg, lat 0.0113 deg

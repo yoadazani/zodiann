@@ -1,0 +1,8 @@
+mercury  conjunctions 1267 (direct 634, retrograde 633) sign flips 0 min speed in direct windows 1.569622 deg/day at 2080-12-05 max change per minute 0.046921 deg/day
+venus    conjunctions 251 (direct 125, retrograde 126) sign flips 0 min speed in direct windows 1.228178 deg/day at 1984-06-14 max change per minute 0.001617 deg/day
+mars     conjunctions 95 (direct 95, retrograde 0) sign flips 0 min speed in direct windows 0.636188 deg/day at 1908-08-21 max change per minute 0.000378 deg/day
+jupiter  conjunctions 184 (direct 184, retrograde 0) sign flips 0 min speed in direct windows 0.202420 deg/day at 2032-01-01 max change per minute 0.005874 deg/day
+saturn   conjunctions 194 (direct 194, retrograde 0) sign flips 0 min speed in direct windows 0.090932 deg/day at 2079-01-15 max change per minute 0.000761 deg/day
+uranus   conjunctions 198 (direct 198, retrograde 0) sign flips 0 min speed in direct windows 0.008030 deg/day at 2029-06-04 max change per minute 0.023640 deg/day
+neptune  conjunctions 200 (direct 200, retrograde 0) sign flips 2 min speed in direct windows -0.000373 deg/day at 1920-08-03 max change per minute 0.003605 deg/day
+pluto    conjunctions 200 (direct 200, retrograde 0) sign flips 0 min speed in direct windows 0.007456 deg/day at 1930-07-12 max change per minute 0.000452 deg/day

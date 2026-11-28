@@ -1,0 +1,12 @@
+steps 28, bodies 10, jumps containing a whole degree: 0
+closest approach to a whole degree: 3.006" (uranus 1994-07-01 jump -0.00158")
+max |jump| sun      0.04249"
+max |jump| moon     0.62878"
+max |jump| mercury  0.08794"
+max |jump| venus    0.05243"
+max |jump| mars     0.03249"
+max |jump| jupiter  0.00969"
+max |jump| saturn   0.00508"
+max |jump| uranus   0.00250"
+max |jump| neptune  0.00158"
+max |jump| pluto    0.00152"
