@@ -1,6 +1,7 @@
 // ZOD-CRS-001: splitting a range into segments of motion in one direction.
 // Expected values come from the analytic motions themselves.
 import 'dart:isolate';
+import 'dart:math';
 
 import 'package:astro_core/astro_core.dart';
 import 'package:test/test.dart';
@@ -38,6 +39,33 @@ bool _offSixHourGrid(DateTime utc) =>
     utc.difference(epoch).inMicroseconds %
         const Duration(hours: 6).inMicroseconds !=
     0;
+
+/// A V-shaped speed `amplitude * (|s| - w)` with `s = t - c`: retrograde for
+/// `|s| < w`, reversing `amplitude * w * w` degrees, with its stations at
+/// `centre +/- amplitude * w * w / 2`.
+double _vLongitude(
+  double t, {
+  required double amplitude,
+  required double c,
+  required double w,
+  double centre = 40.5,
+}) {
+  final s = t - c;
+  return centre + amplitude * (s * s.abs() / 2 - w * s);
+}
+
+FunctionPort _vLoop({
+  required double amplitude,
+  required double c,
+  required double w,
+  double centre = 40.5,
+  bool Function(DateTime)? failWhen,
+}) => FunctionPort(
+  longitude: (t) =>
+      _vLongitude(t, amplitude: amplitude, c: c, w: w, centre: centre),
+  speed: (t) => amplitude * ((t - c).abs() - w),
+  failWhen: failWhen,
+);
 
 List<bool> _directions(SegmentSplitSuccess result) => [
   for (final segment in result.segments) segment.retrograde,
@@ -209,6 +237,75 @@ void main() {
       expect(last.retrograde, isFalse);
       expect(last.samples, hasLength(1));
       expect(last.start.timeUtc, day(_b));
+    });
+  });
+
+  group('dense sampling near stationary points', () {
+    test('a loop narrower than the base step is found', () {
+      const c = 1.125;
+      const w = 1 / 24;
+      final port = _vLoop(amplitude: 0.2, c: c, w: w);
+
+      final result = split(port, Body.mercury, 0, 3);
+
+      expect(_directions(result), [false, true, false]);
+      final stations = result.stationaryPoints;
+      expect(stations[0].timeUtc, _within(_second, day(c - w)));
+      expect(stations[1].timeUtc, _within(_second, day(c + w)));
+      expect(port.calls, lessThan(200));
+      for (var i = 0; i < 2; i++) {
+        final before = result.segments[i].samples;
+        final after = result.segments[i + 1].samples;
+        final station = stations[i].timeUtc;
+        expect(
+          before[before.length - 2].timeUtc,
+          _within(const Duration(seconds: 60), station),
+        );
+        expect(after[1].timeUtc, _within(const Duration(seconds: 60), station));
+      }
+    });
+
+    // The measured near-station accelerations (spike section 1) and the base
+    // step in days.
+    const measured = {
+      Body.mercury: (0.19699, 0.25),
+      Body.venus: (0.042446, 0.5),
+      Body.mars: (0.015133, 0.5),
+      Body.jupiter: (0.0035248, 1.0),
+      Body.saturn: (0.0019164, 1.0),
+      Body.uranus: (0.00097482, 1.0),
+      Body.neptune: (0.00060297, 1.0),
+      Body.pluto: (0.00062534, 1.0),
+    };
+    for (final MapEntry(key: body, value: (acceleration, step))
+        in measured.entries) {
+      test("every planet's loop is found at its measured acceleration: "
+          '${body.name}', () {
+        final c = 1 + 0.3 * step;
+        final w = sqrt(0.05 / 3600 / acceleration);
+
+        final result = split(
+          _vLoop(amplitude: acceleration, c: c, w: w),
+          body,
+          0,
+          3,
+        );
+
+        final stations = result.stationaryPoints;
+        expect(stations, hasLength(2));
+        expect(stations[0].timeUtc, _within(_second, day(c - w)));
+        expect(stations[1].timeUtc, _within(_second, day(c + w)));
+      });
+    }
+
+    test('a failure on a halved instant is returned', () {
+      final result = splitIntoSegments(
+        _vLoop(amplitude: 0.2, c: 1.125, w: 1 / 24, failWhen: _offSixHourGrid),
+        Body.mercury,
+        UtcRange(day(0), day(3)),
+      );
+
+      expect(result, isA<SegmentSplitFailure>());
     });
   });
 

@@ -44,7 +44,9 @@ const _boundaryTolerance = Duration(seconds: 1);
 ///
 /// * The range is walked on a grid of the body's base step that starts at
 ///   `range.start`; the last sample is `range.end`.
-/// * An interval in which the longitude moved more than 0.7° is halved.
+/// * An interval is halved, down to one minute, when the longitude moved more
+///   than 0.7°, or when the speed can reach zero inside it, so two sign
+///   changes cannot hide in a longer interval (R-1).
 /// * Where the speed changes sign, the stationary point is bisected to one
 ///   second. Its sample is the first one found with the new direction; it closes
 ///   one segment and opens the next.
@@ -70,7 +72,7 @@ SegmentSplitResult splitIntoSegments(
       ? maxStep
       : sampling.step;
   try {
-    return _Splitter(port, body).split(range, step);
+    return _Splitter(port, body, sampling.accelerationBound).split(range, step);
   } on _PortFailure catch (stop) {
     return SegmentSplitFailure(stop.failure);
   }
@@ -85,10 +87,13 @@ final class _PortFailure implements Exception {
 
 /// One split: the walk's open and closed segments.
 final class _Splitter {
-  _Splitter(this._port, this._body);
+  _Splitter(this._port, this._body, this._accelerationBound);
 
   final EphemerisPort _port;
   final Body _body;
+
+  /// The body's bound on `|dv/dt|` near a stationary point, deg/day².
+  final double _accelerationBound;
 
   /// The closed segments, in time order.
   final _closed = <MotionSegment>[];
@@ -147,8 +152,19 @@ final class _Splitter {
     _extend(b);
   }
 
-  bool _needsHalving(LongitudeSample a, LongitudeSample b) =>
-      signedDegreesBetween(a.longitude, b.longitude).abs() > _maxMotionDegrees;
+  /// The longitude moved too far, or the speed can be zero inside `[a, b]`: if
+  /// a speed whose rate of change is at most the bound is zero anywhere in the
+  /// interval, `|v_a| + |v_b|` cannot exceed `bound * length`. With a bound of
+  /// zero only speeds that are exactly zero at both ends are halved, which no
+  /// real body produces.
+  bool _needsHalving(LongitudeSample a, LongitudeSample b) {
+    final motion = signedDegreesBetween(a.longitude, b.longitude).abs();
+    final days =
+        b.timeUtc.difference(a.timeUtc).inMicroseconds /
+        Duration.microsecondsPerDay;
+    return motion > _maxMotionDegrees ||
+        a.speed.abs() + b.speed.abs() <= _accelerationBound * days;
+  }
 
   /// Halves `[from, to]` until it is no longer than [_boundaryTolerance], moving
   /// the lower end while [isBefore] holds, and returns both ends.
