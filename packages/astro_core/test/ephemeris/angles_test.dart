@@ -2,6 +2,16 @@ import 'package:astro_core/astro_core.dart';
 import 'package:test/test.dart';
 
 void main() {
+  group('signedDegreesBetween', () {
+    test('the signed angle takes the short way, across zero too', () {
+      expect(signedDegreesBetween(359.5, 0.5), closeTo(1, 1e-12));
+      expect(signedDegreesBetween(0.5, 359.5), closeTo(-1, 1e-12));
+      expect(signedDegreesBetween(10, 10), 0);
+      expect(signedDegreesBetween(0, 180), -180);
+      expect(() => signedDegreesBetween(0, double.nan), throwsArgumentError);
+    });
+  });
+
   group('normalizeDegrees', () {
     test('maps -1e-15 to 0.0 (the x % 360 == 360.0 edge)', () {
       expect((-1e-15) % 360, 360.0, reason: 'precondition: the Dart edge');

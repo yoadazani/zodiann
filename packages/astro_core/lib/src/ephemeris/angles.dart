@@ -14,3 +14,11 @@ double normalizeDegrees(double degrees) {
   final result = degrees % 360;
   return (result == 360 || result == 0) ? 0.0 : result;
 }
+
+/// The shortest signed angle from [from] to [to], in degrees, in `[-180, 180)`:
+/// positive when [to] is ahead of [from] in the direction of growing longitude.
+/// Across 0° it takes the short way.
+///
+/// Throws [ArgumentError] if the difference is NaN or infinite.
+double signedDegreesBetween(double from, double to) =>
+    normalizeDegrees(to - from + 180) - 180;

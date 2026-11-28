@@ -3,6 +3,7 @@ library;
 
 export 'src/aspects/aspect_kind.dart';
 export 'src/crossing.dart';
+export 'src/crossings/motion_segment.dart';
 export 'src/ephemeris/angles.dart';
 export 'src/ephemeris/body.dart';
 export 'src/ephemeris/ecliptic_position.dart';
