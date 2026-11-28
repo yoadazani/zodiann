@@ -119,7 +119,7 @@ final class SegmentSplitFailure extends SegmentSplitResult {
 }
 ```
 
-Doc comments state one direction per segment, ownership, the 0.0011″ resolution limit (stated as measured: Venus, sampled, host build, 1900 to 2100), and that the types are derived and never persisted. The ignored-reversal limit is added in Task 4, and "travel under 360°, at most one crossing of any whole degree" in Task 5, when each becomes true. The comment of `owns` adds: "It answers for an exact instant. A solver assigns a crossing by the samples that bracket it, and must not use this to discard a converged result of the segment's own bracket."
+Doc comments state one direction per segment, ownership, the two resolution limits of design section 6, as measured and not guaranteed by construction (up to 0.0011″ between the zero of the speed and the true turning point, measured on Venus, sampled, host build, 1900 to 2100; and the 46 ms backward TT step at 1972-01-01, Moon 0.027″), and that the types are derived and never persisted. The small-reversal rule (acceptance criterion 3's exception) is added in Task 4, and "travel under 360°, at most one crossing of any whole degree, within those two limits" in Task 5, when each becomes true. The comment of `owns` adds: "It answers for an exact instant. A solver assigns a crossing by the samples that bracket it, and must not use this to discard a converged result of the segment's own bracket."
 
 These types check only what is listed, and define no `==`, `hashCode` or `toString`: their longitude and speed come only from an already validated `EclipticPosition`, and nothing compares or prints them.
 
@@ -174,7 +174,8 @@ final epoch = DateTime.utc(2000);
 DateTime day(double d) => epoch.add(Duration(microseconds: (d * Duration.microsecondsPerDay).round()));
 double daysOf(DateTime t) => t.difference(epoch).inMicroseconds / Duration.microsecondsPerDay;
 
-/// A port made of two functions of days since [epoch]; [longitude] may leave [0, 360).
+/// A port made of two functions of days since [epoch]; [longitude] may leave
+/// [0, 360): the port answers `normalizeDegrees(longitude(daysOf(utc)))`.
 final class FunctionPort implements EphemerisPort {
   FunctionPort({required this.longitude, required this.speed, this.failWhen});
   final double Function(double d) longitude;
@@ -335,7 +336,7 @@ double _directed(LongitudeSample from, LongitudeSample to) =>
     (_open.first.isRetrograde ? -1 : 1) * signedDegreesBetween(from.longitude, to.longitude);
 ```
 
-The size of a reversal is that travel between the two stations, **never the difference of their longitudes**, which is just as small for a leg of almost a full circle. `_turn` first checks it, **only when the boundary that opened the open segment is stationary**, and drops the pair only if no whole degree lies between the two stations. Dropping such a pair cannot change how often any degree is crossed; a pair with a degree in it is kept, so each of its three segments crosses that degree once.
+The size of a reversal is that travel between the two stations, **never the difference of their longitudes**, which is just as small for a leg of almost a full circle. `_turn` first checks it, **only when the boundary that opened the open segment is stationary**, and drops the pair only if no whole degree lies between the two stations. Dropping such a pair cannot change how often any degree is crossed; a pair with a degree in it is kept, so each of its three segments crosses that degree at most once (once each when it lies strictly between the two stations).
 
 ```dart
 final previous = _closed.isEmpty ? null : _closed.last;
@@ -346,11 +347,15 @@ if (opened is StationaryBoundary &&
   // Undo the last turn: rejoin the segment before it, without the samples that moved the other way.
   _closed.removeLast();
   _open = [...previous!.samples.sublist(0, previous.samples.length - 1), station];
+  _travel = 0;
+  for (var i = 1; i < _open.length; i++) {
+    _travel += _directed(_open[i - 1], _open[i]);
+  }
   return;
 }
 ```
 
-`bool _containsWholeDegree(double a, double b)`: with `end = a + signedDegreesBetween(a, b)`, whether `min(a, end).ceil() <= max(a, end).floor()` (both ends included; correct across 0°).
+`bool _containsWholeDegree(double a, double b)`: `a.floor() != b.floor() || a == a.floorToDouble() || b == b.floorToDouble()` (both ends included, across 0° too). It is evaluated only after the travel check, so the two stations are under 0.01″ apart. Do not form `a + signedDegreesBetween(a, b)`, which can round an exactly whole end below itself. No test pins the endpoint inclusion: a station longitude exactly on a degree cannot be built reliably through the port.
 
 `_negligibleReversalDegrees = 0.01 / 3600`. The doc comments record the rule and why a degree keeps a reversal, the Neptune 1920-08-03 case, that the check uses the station longitudes (so the turning-point limit of design section 6 applies to it), and that a range starting or ending inside such a reversal reports the one station it contains.
 
@@ -406,7 +411,7 @@ void _extend(LongitudeSample next) {
 }
 ```
 
-A comment records why: the test is on the start longitude itself, so no rounding accumulates; `travelled > 270` tells the return from the start and stays clear of half a circle, where the shortest signed difference changes sign and rounding in the sum could report a return; the direction condition is defensive (it matters only if an interval held more than one sign change), and no test or mutation covers it. The doc comments state that a segment's travel is under 360°, short of it by at most one second of motion, so it crosses each whole degree at most once.
+A comment records why: the test is on the start longitude itself, so no rounding accumulates; `travelled > 270` tells the return from the start and stays clear of half a circle, where the shortest signed difference changes sign and rounding in the sum could report a return; the direction condition is defensive (it matters only if an interval held more than one sign change), and no test or mutation covers it. The doc comments state that a segment's travel is under 360°, short of it by at most one second of motion, so it crosses each whole degree at most once, except within the two resolution limits of design section 6.
 
 - [ ] **Step 1: Write the failing tests.** Every success calls `expectWellFormed`; the tests marked (C) also call `expectEveryCrossingOnce` with the analytic longitude.
 
@@ -426,7 +431,7 @@ A comment records why: the test is on the start longitude itself, so no rounding
     | 359.999999 (0.0036″ short) | stationary | `[false, true]` |
 
   * `'an ignored reversal around a completed revolution'` (C): `mercury`, `w = 3 / 1440`, `q = 1 + w`, centre longitude `lc = 370.25 + offset` for `offset` 0 and -0.5, `c = q + (lc - 10.25) / 0.2 - (q * q / 2 - w * q)`, days 0 to `c + 5`, `s = t - c`. Speed `min(0.2, 0.2 * (s.abs() - w))`. Longitude: for `s.abs() <= q`, `lc + 0.2 * (s * s.abs() / 2 - w * s)`; for `s > q`, `lc + 0.2 * (q * q / 2 - w * q) + 0.2 * (s - q)`; for `s < -q`, `lc - 0.2 * (q * q / 2 - w * q) + 0.2 * (s + q)`. Both offsets: 2 direct segments, one revolution boundary, no stationary points.
-  * `'half a circle from the start is not a revolution'`: `l = 1.5782 + 1.2t`, `v = 1.2`, `sun`, days 0 to 200: one direct segment, no boundaries.
+  * `'half a circle from the start is not a revolution'`: `l = 1.5782 + 1.2t`, `v = 1.2`, `sun`, days 0 to 200: one direct segment, no boundaries. It depends on rounding: at day 150 the summed travel is just over 180 and the start is exactly antipodal. If the 180 mutation survives, change the start longitude, not the threshold.
   * `'a revolution completing just after a sample'` (C): `v = 360 / 360.000005`, `l = 10.25 + v * t`, `sun`, days 0 to 400: two segments, one revolution boundary at day 360.
   * `'a failure while cutting a revolution is returned'`: `l = 10.25 + t`, `v = 1`, `sun`, days 0 to 400; `failWhen`: the instant is not a whole multiple of 12 h from `epoch`. `SegmentSplitFailure`.
 
@@ -513,4 +518,14 @@ Round 1's findings were judged resolved. The reviewer simulated the revised algo
 | M1 to M6 | Minor | Duplicate-sample guard untested; wording; APK fallback | Applied |
 | U1 | Needs user decision | Inside the resolution limits (design section 6) the ephemeris can pass a whole degree more than once within one segment, while acceptance criterion 4 states no exception | Decided: option (b) below |
 
-**U1, decided (2026-11-28): option (b)**, with the other two limits named in acceptance criterion 4. Options considered: (a) keep the algorithm and add the exception to criterion 4 (no whole degree lies in any limit for the primary source, 1900 to 2100, by sampled measurement; the backup is unmeasured); (b) also ignore a reversal under 0.01″ only when no whole degree lies between the two stations, which closes that limit by construction and leaves the 0.0011″ and 1972 limits under (a)'s wording; (c) close all three by construction, with stations at the longitude extremum and a further boundary at the 1972 step. The reviewer recommends (b).
+**U1, decided (2026-11-28): option (b)** (applied in `494f2a3`), with the other two limits named in acceptance criterion 4. Options considered: (a) keep the algorithm and add the exception to criterion 4 (no whole degree lies in any limit for the primary source, 1900 to 2100, by sampled measurement; the backup is unmeasured); (b) also ignore a reversal under 0.01″ only when no whole degree lies between the two stations, which closes that limit by construction and leaves the 0.0011″ and 1972 limits under (a)'s wording; (c) close all three by construction, with stations at the longitude extremum and a further boundary at the 1972 step. The reviewer recommends (b).
+
+### Revision cycle for U1, round 1 (2026-11-29, `plan-reviewer`, on `2385ee5..494f2a3`): approve after corrections
+
+The reviewer simulated the revised algorithm and tests; the previous round's findings were judged resolved.
+
+| ID | Severity | Finding | Done |
+|---|---|---|---|
+| I1 | Important | The whole-degree check could round an exactly whole station below itself | Applied: compares floors and exact values |
+| I2 | Important | Planned doc comments omitted the 1972 limit and used a stale term | Applied |
+| M1 to M6 | Minor | Rounding dependence of a fixture, three unqualified statements, a single-sample segment in the CRS-002 hand-off, the travel recomputation in the snippet, a task note | Applied |

@@ -12,7 +12,8 @@ retrograde (R-1, CRS-A2, CRS-A4).
 
 **Goals:** an ordered list of segments, each with at most one crossing of any
 whole zodiac degree; the stationary points, retrievable; no crossing duplicated
-or lost between segments; the same stations whatever the step.
+or lost between segments; the same stations whatever the step, for every
+reversal the sampling detects (section 6).
 
 **Non-goals:** finding crossing moments (CRS-002), the retrograde mark on a
 crossing (CRS-003), the range and row limits (CRS-004), isolate wiring
@@ -88,8 +89,10 @@ than a full circle.
    almost complete circle) **and** no whole degree lies between the two station
    longitudes (both ends included), both are dropped and the segments around them
    are joined, without the samples that move the other way. Dropping such a pair
-   cannot change how often any degree is crossed. If a degree lies in it, both
-   stations are kept, and each of the three segments crosses that degree once. A
+   cannot change how often any degree is crossed (within the turning-point limit
+   of section 6). If a degree lies in it, both
+   stations are kept, and each of the three segments crosses that degree at most
+   once (once each when it lies strictly between the two stations). A
    revolution boundary is never dropped and never counts as the first of such a
    pair. The one known case from 1900 to 2100 is Neptune on 1920-08-03 (0.0066″,
    behind the Sun, from the library's deflection model); it holds no whole degree,
@@ -127,6 +130,8 @@ than a full circle.
 
 * A segment moves in one direction over less than 360°, so it reaches each
   longitude at most once: **at most one crossing of any whole degree** (CRS-A2).
+  A segment holding an ignored reversal (step 4) passes the longitudes inside it
+  more than once; by that rule none is a whole degree.
 * A segment owns the instants from its start up to, **not including**, its
   closing boundary; the last segment also owns the range end
   (`MotionSegment.owns`). Every instant of the range has exactly one owner, so a
@@ -184,7 +189,7 @@ time-scale decision (section 4) allows.
 
 | Task | Hand-off |
 |---|---|
-| CRS-002 | Each segment has at most one crossing per whole degree; solve within the segment. The samples decide which segment holds a crossing: a degree belongs to the neighbouring pair that brackets it, the later sample's longitude excluded (included only at the range end). Keep the converged instant inside that bracket and before the closing boundary's instant, so a result within tolerance of a boundary is never returned as the boundary instant and then dropped; `owns` answers for exact instants only. A single-sample last segment is possible; stop on time resolution at time-scale steps; `maxStep` varies the step downward only |
+| CRS-002 | Each segment has at most one crossing per whole degree; solve within the segment. The samples decide which segment holds a crossing: a degree belongs to the neighbouring pair that brackets it, the later sample's longitude excluded (included only at the range end). Keep the converged instant inside that bracket and before the closing boundary's instant, so a result within tolerance of a boundary is never returned as the boundary instant and then dropped; `owns` answers for exact instants only. A single-sample last segment is possible, and if its longitude is a whole degree the crossing is its own; stop on time resolution at time-scale steps; `maxStep` varies the step downward only |
 | CRS-003 | The direction is `MotionSegment.retrograde` (direction of motion; the node's displayed mean ℞ stays with `Body.hasConstantMeanRetrograde`) |
 | CRS-004, NFR-001 | The backup library's state is not serialized across isolates (EPH-002 hand-off); a failure from any body must reach the caller |
 | EPH-005 | By speed sign, Neptune shows ℞ for 9.5 minutes on 1920-08-03; EPH-005 defines no speed rule that conflicts with `speed < 0` |
