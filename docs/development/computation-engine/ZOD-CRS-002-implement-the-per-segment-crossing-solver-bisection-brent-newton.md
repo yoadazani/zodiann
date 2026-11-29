@@ -6,7 +6,7 @@
 - **Category:** [Computation Engine](../README.md#computation-engine) (`computation-engine/`)
 - **Phase:** Phase 1
 - **Priority:** Critical
-- **Status:** Not Started
+- **Status:** In Progress
 - **Scope:** MVP
 
 ## Description
@@ -29,8 +29,8 @@ No direct design reference applies.
 ## Acceptance Criteria
 
 - [ ] T-CRS-1 passes: longitude at every reported crossing moment is within the defined tolerance of the requested degree.
-- [ ] T-CRS-3 passes: a crossing at the 359.9999→0 boundary reports degree 0.
-- [ ] Convergence is to 0.01 arcseconds (CRS-A3), independent of the initial step size used by ZOD-CRS-001.
+- [x] T-CRS-3 passes: a crossing at the 359.9999→0 boundary reports degree 0.
+- [x] Convergence is to 0.01 arcseconds (CRS-A3), independent of the initial step size used by ZOD-CRS-001.
 
 ## Dependencies
 
@@ -45,6 +45,9 @@ No direct design reference applies.
 
 ## Notes
 
+- **Status (2026-11-29):** implemented, verified on the host and independently reviewed; **In Progress until device verification passes** (owner decision, 2026-11-29). Criteria 2 and 3 are verified with synthetic ports; T-CRS-1 stays unticked until the production port is checked on a device. The device test `apps/astro_mobile/integration_test/crossing_solver_test.dart` has not been run: the app is present on the owner's phone, and nothing may overwrite it without the owner's approval. That run also closes ZOD-CRS-001 criterion 1.
+- **Departures from the text above (owner decisions, 2026-11-29):** corrections use the ephemeris speed (CRS-A1), not a rate measured over one minute; the core keeps the moment at full precision and only the screen and the export round it to the second (CRS-A5).
+- **Direction:** each result carries `retrograde` from the longitude; at a turning point exactly on a degree it is the direction after the turn, wherever the range ends. Design: [`docs/superpowers/specs/2026-11-29-zod-crs-002-crossing-solver-design.md`](../../superpowers/specs/2026-11-29-zod-crs-002-crossing-solver-design.md).
 - **From ZOD-CRS-001 (owner decision, 2026-11-29):** its acceptance criterion 1 ("the solver finds all three crossings of a degree the body passes three times") stays unticked until this task finds those moments. This task's plan includes that test (Mercury, April and May 2023, degree 40) and ticks it. After verification it sets ZOD-CRS-001 to Done in its task file, in `TASKS.md` and in `docs/PROGRESS.md` (Completed Tasks). The implemented, verified and reviewed splitter satisfies this task's dependency on ZOD-CRS-001 (owner decision, 2026-11-29). Hand-offs: ZOD-CRS-001 [design](../../superpowers/specs/2026-11-28-zod-crs-001-segment-splitting-design.md) section 9.
 
 ---

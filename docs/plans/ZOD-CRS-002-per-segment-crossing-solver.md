@@ -452,3 +452,7 @@ The round-2 corrections were not reviewed again (two rounds per cycle).
 ### Revision (2026-11-29)
 
 Direction and touch at range ends now look past the end, so they match a wider range (design section 4); device and downstream-task decisions recorded. This revision has no separate plan review; the independent review of the branch (Task 9) covers it.
+
+### After the code review (2026-11-29, `92ddc64`)
+
+A turn found from a range end counts only when the speed shows it (design section 4), so `findTurns` takes the ephemeris past a range end, and the look-past offsets live in `walk_points.dart`. A leap second that starts exactly on a degree and passes the next one fails.

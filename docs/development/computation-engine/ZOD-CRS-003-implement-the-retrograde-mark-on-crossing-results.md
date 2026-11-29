@@ -38,7 +38,8 @@ No direct design reference applies.
 
 ## Notes
 
-_No additional notes._
+- **From ZOD-CRS-002 (2026-11-29):** the mark is the event's `retrograde` from `findDegreeCrossings`, not `MotionSegment.retrograde`; near a turn the two can differ. This supersedes the wording of the first acceptance criterion, "inside a backward-moving segment". A crossing exactly at a turning point carries the direction after the turn (ZOD-CRS-002 design section 4). A `touch` and a `DegreeJump` need a display decision.
+- **Start condition (owner decision, 2026-11-29):** this task may start once ZOD-CRS-002 has its implementation, host tests and independent code review passed, although ZOD-CRS-002 stays In Progress until its device verification.
 
 ---
 
