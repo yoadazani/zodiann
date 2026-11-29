@@ -18,7 +18,12 @@ double daysOf(DateTime t) =>
 /// A port made of two functions of days since [epoch]; [longitude] may leave
 /// [0, 360): the port answers `normalizeDegrees(longitude(daysOf(utc)))`.
 final class FunctionPort implements EphemerisPort {
-  FunctionPort({required this.longitude, required this.speed, this.failWhen});
+  FunctionPort({
+    required this.longitude,
+    required this.speed,
+    this.failWhen,
+    this.covered,
+  });
 
   final double Function(double d) longitude;
   final double Function(double d) speed;
@@ -26,11 +31,15 @@ final class FunctionPort implements EphemerisPort {
   /// Instants answered with [OutOfCoveredRange].
   final bool Function(DateTime utc)? failWhen;
 
+  /// The [coveredRange] to claim, 1800 to 2400 when null.
+  final UtcRange? covered;
+
   /// The number of [position] calls.
   int calls = 0;
 
   @override
-  UtcRange get coveredRange => UtcRange(DateTime.utc(1800), DateTime.utc(2400));
+  UtcRange get coveredRange =>
+      covered ?? UtcRange(DateTime.utc(1800), DateTime.utc(2400));
 
   @override
   EphemerisResult position(Body body, DateTime utc) {
@@ -205,10 +214,20 @@ void expectEveryCrossingOnce(
     );
     joined.addAll(degrees);
   }
+  expect(joined, degreesAlongWalk(longitude, from, to, step: step));
+}
+
+/// The whole degrees passed by walking [longitude] (unwrapped, analytic) from
+/// [from] to [to] days in steps of [step].
+List<int> degreesAlongWalk(
+  double Function(double d) longitude,
+  double from,
+  double to, {
+  double step = 0.01,
+}) {
   final steps = ((to - from) / step).ceil();
-  final walk = [
+  return _degreesAlong([
     for (var i = 0; i < steps; i++) longitude(from + i * step),
     longitude(to),
-  ];
-  expect(joined, _degreesAlong(walk, includeLast: true));
+  ], includeLast: true);
 }

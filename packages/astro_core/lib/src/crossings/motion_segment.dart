@@ -143,9 +143,10 @@ final class MotionSegment {
   /// not including, [end] when a boundary closes it, and [end] included
   /// otherwise.
   ///
-  /// It answers for an exact instant. A solver assigns a crossing by the samples
-  /// that bracket it, and must not use this to discard a converged result of the
-  /// segment's own bracket.
+  /// `findDegreeCrossings` gives each event to the segment that owns its instant
+  /// (a jump's earlier instant). It looks between the samples too, so near a
+  /// turn, within the 0.0011 arcseconds between the zero of the speed and the
+  /// true turning point, one segment can hold two crossings of a degree.
   ///
   /// Throws [ArgumentError] if [utc] is not UTC.
   bool owns(DateTime utc) {
