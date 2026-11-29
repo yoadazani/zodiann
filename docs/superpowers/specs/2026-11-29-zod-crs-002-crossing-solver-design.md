@@ -108,37 +108,54 @@ there and nowhere else.
   *Before* is the side of the earlier end of the last step before the point whose
   earlier end is off the degree; *after* is the side of the later end of the first
   step from the point whose later end is off it. A touch needs both, on the same
-  side; it is false when either is missing, as at a range end.
+  side.
 * A pair that repeats time (section 6) is not such a step: it never supplies
   direction or touch.
+
+### Looking past a range end
+
+Direction and touch must not depend on where the range was cut. So when the points
+walked hold no *after* for a point exactly on a degree (the range ends there), the
+solver asks the port **past the range end**: 2 seconds after it, then 4, 8 and so
+on, up to 1 day, until the longitude is off the degree. That longitude's side is
+*after*. *Before* is found the same way, back from the range start. The first step,
+2 seconds, is longer than any time repeat (46 ms in 1972; a negative leap second
+would repeat 1 s).
+
+These points only describe a crossing already found: they add no crossing.
+
+| A probe | Result |
+|---|---|
+| falls outside the port's `coveredRange`, or the port answers `OutsideSupportedRange` | that side stays unknown; no failure. The supported range ends there, so no wider range exists to disagree |
+| gets any other failure | the search fails (section 7) |
+| finds the longitude still on the degree after 1 day | that side stays unknown |
 
 ### Direction of a crossing
 
 `retrograde` means the longitude is decreasing. One rule per kind of event:
 
-| Event | `retrograde` is the direction of |
+| Event | `retrograde` is the direction |
 |---|---|
-| A crossing found inside a pair, or a `DegreeJump` | that pair's step |
-| A point exactly on the degree, with a later step in the range that changes the longitude | **the first such step: the motion leaving the degree** |
-| A point exactly on the degree with no such later step (the range ends there) | the last earlier step that changes the longitude: the motion arriving |
-| A single-instant range | the segment |
+| A crossing found inside a pair, or a `DegreeJump` | of that pair's step |
+| A point exactly on the degree | **of leaving it**: from the degree to *after* |
+| The same, *after* unknown | of arriving: from *before* to the degree |
+| The same, both unknown | of the segment |
 
 **A crossing exactly at a turning point** therefore takes the direction **after**
-the turn:
+the turn, wherever the range was cut:
 
-| Turn exactly on the degree | `retrograde` | `touch` |
+| Turn exactly on the degree, inside the range or at either end of it | `retrograde` | `touch` |
 |---|---|---|
 | Forward, then backward (a highest point) | true | true |
 | Backward, then forward (a lowest point) | false | true |
-| The range starts at the turn | the direction after it | false |
-| The range ends at the turn | the direction **before** it: nothing after it is in the range | false |
 
 * It does not depend on which side of the turn the splitter put its stationary
   sample. So `retrograde` can differ from `segment.retrograde`: when the speed
   reaches zero after the true turn, the earlier segment owns the moment and the
   event still says the direction after the turn.
-* The last row is the one case that depends on the range: a wider range reports
-  the same instant as a touch with the opposite direction.
+* One side is unknown only at the end of what the port answers, or when the
+  longitude stays on the degree for a day. Then `touch` is false and the direction
+  comes from the known side. No wider range exists to disagree with the first.
 * A turn past the degree is not a crossing at the turn: it gives two crossings,
   each with the direction of its own step.
 
@@ -275,7 +292,7 @@ The result is sealed:
 | Result | When | Carries |
 |---|---|---|
 | Success | every requested crossing resolved | body, events in time order |
-| Ephemeris failure | the port failed for any instant (R-2) | the port's `EphemerisFailure` |
+| Ephemeris failure | the port failed for any instant asked of it (R-2), except a probe past a range end at the edge of what it answers (section 4) | the port's `EphemerisFailure` |
 | Unexplained jump | section 5, ending 2; or a time-step jump too large or holding two degrees (section 6) | body, degree, both instants and longitudes |
 
 * **All or nothing.** A failure returns no events, from the first problem met. A
@@ -331,7 +348,10 @@ And in synthetic or unmeasured cases only:
   place, after passing 0° and a turn, gives none. A turning point short of a degree
   by amounts up to 1″ gives none; exact gives one touch; over gives two. With the
   speed zero minutes before and after the true turn, doubled turns, across 0°, and
-  at a range end with no stationary point in the range. A speed that changes sign
+  at a range end with no stationary point in the range. A crossing on a range end
+  or a single instant has the direction and touch a wider range gives; the end of
+  the supported range, the port's coverage, a failing probe and a day on the
+  degree. A speed that changes sign
   while the longitude does not turn gives one crossing and no failure.
 * Time steps: leap-second and repeating pairs, with and without a degree; ranges
   starting and ending inside a repeat, each also starting or ending close enough
@@ -363,6 +383,12 @@ Task criteria: T-CRS-1 is the 0.01″ check on every `DegreeCrossing` (a
 independent of the splitting step is the `maxStep` tests.
 
 ### Phone testing: no data loss
+
+**Owner decisions, 2026-11-29:** device verification uses the owner's physical
+Android device only; no emulator is started; nothing uninstalls, overwrites or
+modifies the installed app or its data without the owner's explicit approval.
+ZOD-CRS-002 stays In Progress until device verification passes. Downstream tasks
+may start after implementation, host tests and independent code review pass.
 
 From the pinned Flutter tool's source: a device test run removes the app
 afterwards unless told not to, and if installing over an installed app fails, it

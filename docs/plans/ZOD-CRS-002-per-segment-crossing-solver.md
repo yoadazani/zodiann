@@ -22,7 +22,7 @@
 - Failures are all-or-nothing. No iteration cap, no weaker fallback result.
 - Nothing derived is persisted (DATA-2): no JSON on the new types.
 - Doc comments state behaviour and limits, as `motion_segment.dart` does. Prose has no approval history.
-- **Phone:** `com.zodiann.app` is present on the owner's phone. Nothing is run on it, and the check of design §9 is not bypassed. No emulator is started unless the owner asks.
+- **Device (owner decision, 2026-11-29):** the owner's physical Android device only. No emulator. Nothing uninstalls, overwrites or modifies the installed app or its data without the owner's explicit approval; `com.zodiann.app` is present, so no device command is run without it, and the check of design §9 is not bypassed. No command is given an `integration_test` path.
 - **Git:** commit locally with explicit staging after each task; never stage `grep.exe.stackdump`; **no push, pull request or merge**. Every commit message ends with the two attribution lines the session gives.
 
 ## Review Focus
@@ -235,7 +235,13 @@ This task walks the splitter samples only. Each stationary instant ends a run (d
   - `'the splitting step changes nothing'`: the same with `maxStep` null, 1 h and 7 h 13 min: same degrees and directions, each within 1 s of the first run.
   - `'a sample exactly on a degree is that instant'`: `39.5 + t`, Sun, 0..1 → `instant == day(0.5)`, longitude 40.0, forward, not a touch.
   - `'both range ends count'`: `39 + t`, 0..1 → 39 at `day(0)`, 40 at `day(1)`.
-  - `'a single instant exactly on a degree'` (focus 3): `39 + t`, 1..1 → one event, degree 40, `retrograde == segment.retrograde`.
+  - `'a single instant exactly on a degree'` (focus 3): `39 + t`, 1..1 → one event, degree 40, forward, not a touch.
+  - `'a turn on a range end has the answer of a wider range'`: `40 - 0.1 * (t - 1)^2`, speed `-0.2 * (t - 1)`, Sun, `{40}`, ranges 0..2, 0..1, 1..2 and 1..1 → in each one event at `day(1)`, retrograde, touch. Mirrored (`40 + 0.1 * (t - 1)^2`) → forward, touch.
+  - `'looking past a range end passes a plateau'`: longitude `39 + t` below 1, `40` for `1 <= t <= 1.0001`, else `40 - (t - 1.0001)`; speed 1 up to 1.0001, else -1; Sun, 0..1.00005 → one event at `day(1)`, retrograde, touch.
+  - `'a day on the degree leaves the far side unknown'`: longitude `39.5 + t` below 0.5, else `40`; speed 1; Sun, 0..1 → one forward event, not a touch.
+  - `'the supported range end is not looked past'`: `e = daysOf(SupportedDateRange.end)`; `SupportedRangeEphemeris` over the turn `40 - 0.1 * (t - e)^2`; split `UtcRange(day(e - 1), SupportedDateRange.end)` → success, one event, forward, not a touch.
+  - `'nothing outside the port coverage is asked'`: the turn at 1 on a `FunctionPort` with `covered: UtcRange(DateTime.utc(1800), day(1))` and `failWhen` after `day(1)`, 0..1 → success, forward, not a touch. (`FunctionPort` gains an optional `covered` parameter.)
+  - `'a failure past the range end inside the coverage fails the search'`: split the turn at 1 over 0..1, solve with the same port failing after `day(1)` → `CrossingEphemerisFailure`.
   - `'a plateau on a degree counts once'`: longitude `40.0` for `|t - 1| < 0.6`, else `40 + (t - 1 ∓ 0.6)`, speed 1, Sun, 0..2 → one forward event of 40, at `day(0.5)`.
   - `'a revolution cut does not end a run'`: straight lines between `(0, 10.00005)`, `(359.5, 369.9)`, `(360, 370.0001)`, `(360.5, 369.9999)`, `(361, 370.1)`, `(362, 371.1)`, speed 1, Sun, 0..362, `{10}` → exactly one event; the split has a `FullRevolutionBoundary`.
   - `'a single-sample last segment on a degree owns it'`: a hand-built split over port `40 - 0.5 * (1 - t)`, speed 0.5: first segment samples `[day 0 (39.5, speed 0.5), day 1 (40, speed -0.0)]` closed by `StationaryBoundary(day(1), 40, turnsRetrograde: true)`; second segment `retrograde: true`, samples `[the day 1 sample]`; `{40}` → one forward event at `day(1)`, not a touch, owned by the second segment.
@@ -244,9 +250,9 @@ This task walks the splitter samples only. Each stationary instant ends a run (d
   - `'a short value after 0 degrees and a turn reaches nothing'`: `M - k * (t - 10)^2` with `M = 40.99999999999999`, `k = (M + 0.5) / 100`, speed `-2k * (t - 10)`, Mercury, 0..20 → no event with degree 41.
   - `'the degree filter'`: `{12}` → only 12; `{}` → empty success and `port.calls` unchanged; `{-1}` and `{360}` → `ArgumentError`, calls unchanged.
 - [ ] **Step 2:** Run. Expected: compile error.
-- [ ] **Step 3:** Implement. The walk, per point in time order: (a) solve each requested, not yet taken degree of `degreesBetween(previous, current)` and emit it; (b) if the current instant ends a run, clear the taken set; (c) if the point is exactly on a requested, not taken degree and the previous point was not on it, emit it. The taken set holds unwrapped degrees. A port failure travels as a private exception and becomes `CrossingEphemerisFailure`; `BracketUnresolved` becomes `CrossingUnexplainedJump`.
+- [ ] **Step 3:** Implement. The walk, per point in time order: (a) solve each requested, not yet taken degree of `degreesBetween(previous, current)` and emit it; (b) if the current instant ends a run, clear the taken set; (c) if the point is exactly on a requested, not taken degree and the previous point was not on it, emit it. The taken set holds unwrapped degrees. A port failure travels as a private exception and becomes `CrossingEphemerisFailure`; `BracketUnresolved` becomes `CrossingUnexplainedJump`. Direction and touch of a point on a degree: design §4, including "Looking past a range end": when the walked points hold no step off the degree after it (or before it), probe 2 s, 4 s, 8 s … past the last point (before the first), the last probe at 1 day, anchored at that point; stop with that side unknown outside `port.coveredRange` (no call), on `OutsideSupportedRange`, or after 1 day; any other failure fails the search.
 - [ ] **Step 4:** Run the file and the package. Expected: pass.
-- [ ] **Step 5:** Mutations: compare unwrapped sums instead of `TurnPosition` (short value); never clear the taken set (three times); drop the taken set (ripple); include a pair's upper end in `degreesBetween` (a sample exactly on a degree); end a run at a revolution cut (a revolution cut does not end a run). Revert each.
+- [ ] **Step 5:** Mutations: compare unwrapped sums instead of `TurnPosition` (short value); never clear the taken set (three times); drop the taken set (ripple); include a pair's upper end in `degreesBetween` (a sample exactly on a degree); end a run at a revolution cut (a revolution cut does not end a run); never look past the range (a turn on a range end); probe 2 s only (passes a plateau); fail on `OutsideSupportedRange` (the supported range end); probe outside the coverage (outside the port coverage); treat any probe failure as unknown (a failure past the range end). Revert each.
 - [ ] **Step 6:** Commit `feat(ZOD-CRS-002): walk the segments and solve each crossing`.
 
 ### Task 5: Time steps
@@ -338,7 +344,7 @@ Trigger, window, search, de-duplication: design §4. A range-end window also sto
   - `'a window stops halfway to the next station'`: with `x = t - 1.1`, `w = 0.03`, longitude `40 + 0.2 * (x^3/3 - w^2*x - 2*w^3/3)`, speed `0.2 * (x^2 - w^2)` → a retrograde touch at `1.1 - w` and a forward crossing at `1.1 + 2w`.
   - `'a range-end window stops halfway to the nearest station'`: with `x = t - 1.1`, `w = 0.03`, longitude `40 + 0.2 * (x^3/3 - w^2*x + 2*w^3/3)`, speed `0.2 * (x + w) * (x - w - 0.003)`, `0.5`..`1.1 + w + 0.001` → the split has one stationary point; a forward crossing at `1.1 - 2w` and a forward touch at `1.1 + w`.
   - `'two searches that find one turn'`: `peak(d, t0: 1.1018, offset: -0.0003)`, 0.5..1.1019 → `d = 0` one touch; `d = 4e-10` two. For both, `findTurns` (over `walkPoints` with the bundled table, `{40}`) returns exactly one turn and `runEnds == {turns.single.timeUtc}`.
-  - `'a range ending or starting at the turn'`: `peak(0)`, 0.5..1.1 → one event, forward, no touch; 1.1..1.5 → retrograde, no touch.
+  - `'a range ending or starting at the turn'`: `peak(0)` over 0.5..1.1, 1.1..1.5 and 1.1..1.1 → one event, retrograde, touch; `trough(0)` over the same → forward, touch.
   - `'a turn beside a repeating step'`: `steppedPort` of `40 + delta - 0.1 * (t - 1.002)^2` with table `[(1, 10)]`, step `(1, -0.046)`, speed `-0.2 * (t - 1.002)` → `0` one touch; `1e-9` two.
   - `'a search never crosses a repeat'`: Task 5's repeat port, `findTurns` over `1 - 3600s`..`1 + 0.03s` and `1 - 0.04s`..1.04 → `turns` empty.
   - `'no search for a degree not asked for'` (focus 5): split `peak(0)`, solve `{39}` → no events and `port.calls` unchanged.
@@ -384,13 +390,14 @@ Same setup as `segment_splitting_test.dart` (production port, `installTestSwissD
 - [ ] **Step 3:** Measure port calls per crossing (calls made by `findDegreeCrossings` ÷ events, for Task 4's linear and three-crossing cases) for the NFR-004 hand-off, labelled as synthetic motion (a straight line solves in about one call).
 - [ ] **Step 4:** Task files:
   - CRS-002: status In Progress; tick "T-CRS-3 passes" and "Convergence is to 0.01 arcseconds … independent of the initial step size"; leave "T-CRS-1 passes" unticked; Notes: the departures of design §10, the direction table's rule in one sentence, and that device verification is outstanding.
-  - CRS-003: Notes: the mark is the event's `retrograde`, not `segment.retrograde`; this supersedes the wording of its first criterion, "inside a backward-moving segment"; a crossing exactly at a turn carries the direction after it, except a range ending there (design §4); a `touch` and a `DegreeJump` need a display decision.
+  - CRS-003: Notes: the mark is the event's `retrograde`, not `segment.retrograde`; this supersedes the wording of its first criterion, "inside a backward-moving segment"; a crossing exactly at a turn carries the direction after it and is a touch, wherever the range ends (design §4); a `touch` and a `DegreeJump` need a display decision.
+  - CRS-003 and CRS-004: Notes (owner decision, 2026-11-29): they may start once ZOD-CRS-002 has its implementation, host tests and independent code review passed, although it stays In Progress.
   - ZOD-CRS-001 is **not** changed: criterion 1 stays unticked and the task In Progress.
   - `TASKS.md`: CRS-002 In Progress.
 - [ ] **Step 5:** `docs/PROGRESS.md`: Current Task; Technical Decisions (design §10); Architecture Conventions ("**Degree crossings:** use `findDegreeCrossings`; handle both event kinds and both failures; take direction from the event"); Blockers (device verification outstanding: the app is on the owner's phone, design §9 forbids the run; CRS-001 criterion 1 waits on it); hand-offs of design §11 with the measured call counts; Verification with commands, counts and commit; Git State (not pushed).
 - [ ] **Step 6:** Commit `docs(ZOD-CRS-002): record implementation and host verification`. **Do not push.**
 
-**If the owner later makes a device available** under design §9 (or asks for the emulator): run `crossing_solver_test.dart` once, record the result, then tick T-CRS-1 and ZOD-CRS-001 criterion 1 and set that task Done (task file, `TASKS.md`, PROGRESS Completed Tasks). Until then those stay open.
+**When the owner approves a device run** on the physical device (design §9): run `crossing_solver_test.dart` once, record the result, then tick T-CRS-1 and ZOD-CRS-001 criterion 1, set ZOD-CRS-001 and ZOD-CRS-002 Done (task files, `TASKS.md`, PROGRESS Completed Tasks). Until then all of those stay open.
 
 ## Execution
 
@@ -398,8 +405,7 @@ Sequential, in one session: Tasks 4 to 6 change the same walk and each consumes 
 
 ## Open items
 
-- Whether ZOD-CRS-002 may be marked Done on host evidence alone, or waits for the device run.
-- Device verification: an x86_64 emulator holds no personal app and could run the test file; it is not started unless asked. On it the file runs by the PROGRESS convention for emulators (a debug APK built with `-t <test>`, read from logcat, or after confirming that the emulator accepts `flutter test -d`); design §9's command is the phone procedure. The same app-absence check applies to any device.
+- Device verification waits for the owner: the app is present on the physical device, and running the test there would overwrite it. ZOD-CRS-002 stays In Progress until it passes (owner decision, 2026-11-29).
 
 ## Plan review
 
@@ -442,3 +448,7 @@ Verdict: needs a user decision (the same open item). No Critical findings; every
 | U1 | Needs user decision | As in round 1 | Open |
 
 The round-2 corrections were not reviewed again (two rounds per cycle).
+
+### Revision (2026-11-29)
+
+Direction and touch at range ends now look past the end, so they match a wider range (design section 4); device and downstream-task decisions recorded. This revision has no separate plan review; the independent review of the branch (Task 9) covers it.
