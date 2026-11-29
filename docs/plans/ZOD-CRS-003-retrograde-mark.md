@@ -132,9 +132,13 @@ Tests, in `group('crossingsFrom', ...)`:
 ```dart
 final first = DateTime.utc(2026, 3, 1, 4, 5, 6, 700, 8);
 final second = DateTime.utc(2026, 3, 2, 9, 10, 11, 120, 13);
-LongitudeSample at(DateTime utc, double longitude) =>
-    LongitudeSample(timeUtc: utc, longitude: longitude, speed: 1);
+LongitudeSample at(DateTime utc, double longitude, {double speed = 1}) =>
+    LongitudeSample(timeUtc: utc, longitude: longitude, speed: speed);
 final segment = MotionSegment(retrograde: false, samples: [at(first, 359)]);
+// Deliberately inconsistent: the jump's segment and sample speeds say
+// retrograde, the event says forward. The row follows the event.
+final before = at(second, 359.9999, speed: -1);
+final back = MotionSegment(retrograde: true, samples: [before]);
 final rows = crossingsFrom(
   CrossingSearchSuccess(
     body: Body.venus,
@@ -150,9 +154,13 @@ final rows = crossingsFrom(
       DegreeJump(
         degree: 0,
         retrograde: false,
-        segment: segment,
-        before: at(second, 359.9999),
-        after: at(second.add(const Duration(microseconds: 1)), 0.0001),
+        segment: back,
+        before: before,
+        after: at(
+          second.add(const Duration(microseconds: 1)),
+          0.0001,
+          speed: -1,
+        ),
       ),
     ],
   ),
@@ -208,7 +216,9 @@ Replace the comment on `retrograde` with:
 
 ```dart
 /// Whether the longitude was decreasing at the crossing; for a turning point
-/// exactly on the degree, after it.
+/// exactly on the degree, after it. Where the ephemeris cannot be asked past
+/// that point (the end of its coverage or of the supported range), the
+/// arriving direction.
 ```
 
 - [ ] **Step 4: Run to verify they pass**
@@ -216,7 +226,7 @@ Replace the comment on `retrograde` with:
 Run: `cd packages/astro_core && dart test test/crossings/crossings_from_test.dart`, then `dart test`
 Expected: PASS, no failure in the package.
 
-- [ ] **Step 5: Mutation proofs.** Apply each alone, run the file, see the named test fail, restore. `git diff` of `crossings_from.dart` afterwards shows only the intended implementation.
+- [ ] **Step 5: Mutation proofs.** First `git add packages/astro_core/lib/src/crossings/crossings_from.dart`. Apply each mutation alone, run the file, see the named test fail, restore. Afterwards `git diff --exit-code -- packages/astro_core/lib/src/crossings/crossings_from.dart` prints nothing and the test file passes.
 
 | Mutation | Must fail |
 |---|---|
@@ -227,6 +237,9 @@ Expected: PASS, no failure in the package.
 | A growable list returned | 2 |
 | Rows in reverse order | 1, 3 |
 | Touches left out | 5 |
+| A jump's mark read from `segment.retrograde` or from a sample speed (before or after) | 1 |
+| `body: Body.sun` instead of the result's body | 1 |
+| `degree: (event.degree + 1) % 360` | 1 |
 
 - [ ] **Step 6: Commit** the four files: `feat(ZOD-CRS-003): build Crossing records with the retrograde mark`, with the mutation results in the body.
 
@@ -284,7 +297,7 @@ Test `'the rows match a one-minute scan across a retrograde loop'`: `expected = 
 Run: `cd packages/astro_core && dart test test/crossings/crossings_dense_scan_test.dart`
 Expected: PASS (it verifies Task 1; Step 3 shows it can fail).
 
-- [ ] **Step 3: Mutation proofs**, each alone on `crossings_from.dart`, then restored: `retrograde: false`; the first event skipped; `timeUtc` moved 2 minutes later. Each must fail the test.
+- [ ] **Step 3: Mutation proofs**, each alone on `crossings_from.dart`, then restored: `retrograde: false`; the first event skipped; `timeUtc` moved 2 minutes later. Each must fail the test. Afterwards `git diff --exit-code -- packages/astro_core/lib/src/crossings/crossings_from.dart` prints nothing and the Step 2 command passes.
 
 - [ ] **Step 4: Commit** `test(ZOD-CRS-003): compare the crossing rows with a one-minute scan`, with the mutation results in the body.
 
@@ -300,15 +313,15 @@ Expected: PASS (it verifies Task 1; Step 3 shows it can fail).
 |---|---|
 | ZOD-CRS-003 task file | Status **In Progress**. Tick criterion 1; leave criterion 2 unticked. Notes: what was verified and at which head; criterion 1 is read with the event's direction; touches and jumps are ordinary rows (design §4); criterion 2 stays open until ZOD-TST-007, which then sets this task Done |
 | `docs/development/TASKS.md` | ZOD-CRS-003: In Progress |
-| ZOD-CRS-004 task file, Notes | Call `crossingsFrom` on each body's success, after handling failures; merge by time; remove the duplicate on an instant two ranges share. Rows do not say touch or jump. Start condition: ZOD-CRS-003 implemented, host tests passing and code review passed (met) |
+| ZOD-CRS-004 task file, Notes | Call `crossingsFrom` on each body's success, after handling failures; merge by time; remove the duplicate on an instant two ranges share. Rows do not say touch or jump. Start condition: ZOD-CRS-003 implemented, host tests passing and code review passed (met). Its criterion 4 is T-CRS-2, authored by ZOD-TST-007, which depends on this task: settle at ZOD-CRS-004 planning how the two close |
 | ZOD-TST-007 task file, Notes | Its comparison closes ZOD-CRS-003 criterion 2: marks compared as well as counts and times; then tick it and set ZOD-CRS-003 Done in its task file, `TASKS.md` and PROGRESS. A touch is one row; near a turn and at a time step the oracle needs its own tolerance |
 | ZOD-TST-008 task file, Notes | T-CRS-1 applies to `DegreeCrossing`, not to the row of a jump |
-| ZOD-WHL-021 and ZOD-XLS-013 task files, Notes | A touch and a jump are ordinary rows; round to the second for display only; rounding a jump's moment to the nearest second shows the instant after the leap second |
+| ZOD-WHL-021 and ZOD-XLS-013 task files, Notes | A touch and a jump are ordinary rows; round to the second for display only; rounding a jump's moment to the nearest second shows the instant after the leap second; the node's rows are all retrograde, and the table and export show them as mean ℞ (spec "Retrograde") |
 | `docs/PROGRESS.md` | Current Task, Next Recommended Task, Blockers (criterion 2), Architecture Conventions under "Degree crossings" (build rows with `crossingsFrom`), Technical Decisions (touch and jump rows; criterion 2), Verification, Git State |
 
 Acceptance criteria and requirement text are not edited.
 
-- [ ] **Step 4: Commit, push, pull request** (workflow Section 8): `docs(ZOD-CRS-003): record verification and hand-offs`; `git push -u origin task/ZOD-CRS-003-retrograde-mark`; `gh pr create` into `main`, saying the task stays In Progress until ZOD-TST-007; then `docs(ZOD-CRS-003): record PR link` and push. No merge.
+- [ ] **Step 4: Commit, push, pull request** (workflow Section 8): `docs(ZOD-CRS-003): record verification and hand-offs`; before each push, search `git log -p origin/main..HEAD` for device identifiers and other personal data and stop if any is found; `git push -u origin task/ZOD-CRS-003-retrograde-mark`; `gh pr create` into `main`, saying the task stays In Progress until ZOD-TST-007; then `docs(ZOD-CRS-003): record PR link` and push. No merge.
 
 ## Acceptance criteria
 
@@ -324,3 +337,19 @@ Native, sequential, in the current session: the two code tasks depend on one ano
 ## Open items
 
 None.
+
+## Plan review
+
+### Round 1 (`c150e6e`)
+
+**Verdict:** approve after corrections. The reviewer ran the planned code and tests in a scratch copy: the tests passed and the listed mutations failed them.
+
+| ID | Severity | Finding | Done |
+|---|---|---|---|
+| I1 | Important | A jump's mark taken from its segment or a sample speed passed every test | Applied: test 1 makes them disagree with the event; mutation row added |
+| M1 | Minor | The restore check ran on an untracked file and could show nothing | Applied |
+| M2 | Minor | No mutation proof for `body` and `degree` | Applied |
+| M3 | Minor | "Mean ℞" for the node not handed to the display tasks | Applied |
+| M4 | Minor | No scan for personal data before pushing | Applied |
+| M5 | Minor | The `retrograde` comment ignored the arriving-direction case at a coverage end | Applied |
+| M6 | Minor | ZOD-CRS-004 criterion 4 and ZOD-TST-007 depend on each other | Applied: noted for ZOD-CRS-004 planning |
