@@ -38,7 +38,8 @@ void main() {
   final from = DateTime.utc(2020);
   final to = from.add(CrossingQuery.maxSpan);
 
-  /// Runs [query], which must succeed within the budget.
+  /// Runs [query], which must succeed within the budget, with every row inside
+  /// its range.
   CrossingQuerySuccess timed(String label, CrossingQuery query) {
     final watch = Stopwatch()..start();
     final result = queryCrossings(port, query);
@@ -49,6 +50,16 @@ void main() {
     print(
       'QUERY $label: ${success.total} crossings, ${success.rows.length} rows, '
       '${watch.elapsedMilliseconds} ms',
+    );
+    expect(
+      [
+        for (final row in success.rows)
+          if (row.timeUtc.isBefore(query.start) ||
+              row.timeUtc.isAfter(query.end))
+            row,
+      ],
+      isEmpty,
+      reason: '$label: rows outside ${query.start} to ${query.end}',
     );
     expect(watch.elapsed, lessThan(_budget), reason: label);
     return success;
