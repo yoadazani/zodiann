@@ -101,13 +101,42 @@ there and nowhere else.
   reports 0, never 359 or 360.
 * **Ownership:** an event belongs to the segment whose `owns` is true for its
   instant, so a moment exactly on a segment boundary belongs to the later segment.
-* **Direction:** each event carries `retrograde`, the sign of the longitude step
-  it was found in (the specification's "sign of the difference in the step"). A
-  point exactly on a degree takes the first later step that changes the longitude,
-  else the last earlier one, else its segment's direction.
+* **Direction** (owner decision, 2026-11-29): each event carries `retrograde`,
+  from the longitude (the specification's "sign of the difference in the step"),
+  as defined below.
 * **Touch:** the nearest points off the degree, before and after, are on the same
   side of it. False when either is missing, as at a range end.
 * A pair that repeats time (section 6) never supplies direction or touch.
+
+### Direction of a crossing
+
+`retrograde` means the longitude is decreasing. One rule per kind of event:
+
+| Event | `retrograde` is the direction of |
+|---|---|
+| A crossing found inside a pair, or a `DegreeJump` | that pair's step |
+| A point exactly on the degree, with a later step in the range that changes the longitude | **the first such step: the motion leaving the degree** |
+| A point exactly on the degree with no such later step (the range ends there) | the last earlier step that changes the longitude: the motion arriving |
+| A single-instant range | the segment |
+
+**A crossing exactly at a turning point** therefore takes the direction **after**
+the turn:
+
+| Turn exactly on the degree | `retrograde` | `touch` |
+|---|---|---|
+| Forward, then backward (a highest point) | true | true |
+| Backward, then forward (a lowest point) | false | true |
+| The range starts at the turn | the direction after it | false |
+| The range ends at the turn | the direction **before** it: nothing after it is in the range | false |
+
+* It does not depend on which side of the turn the splitter put its stationary
+  sample. So `retrograde` can differ from `segment.retrograde`: when the speed
+  reaches zero after the true turn, the earlier segment owns the moment and the
+  event still says the direction after the turn.
+* The last row is the one case that depends on the range: a wider range reports
+  the same instant as a touch with the opposite direction.
+* A turn past the degree is not a crossing at the turn: it gives two crossings,
+  each with the direction of its own step.
 
 ### Turning points near a whole degree
 
@@ -372,25 +401,15 @@ From the task and specification text (owner decisions, 2026-11-29):
 | `v` measured over one minute ("Degree crossings", task details) | The ephemeris speed | CRS-A1, in the accuracy section that overrides other computation rules; no extra calls |
 | "Display the resulting moment to the second" (CRS-A5) | The core keeps full precision; screen and export round | Rounding in the core could move the Moon up to 0.32″, past CRS-A3 |
 
-Design calls that differ from the ZOD-CRS-001 design, its code comments and the
-ZOD-CRS-003 task text:
+From the ZOD-CRS-001 design, its code comments and the ZOD-CRS-003 task text
+(owner decisions, 2026-11-29):
 
-| Earlier | Here | Why |
+| Earlier | Decided | Why |
 |---|---|---|
 | Brackets are neighbouring samples | Turning points and time-step instants are added | Neither a nearby turn nor a time step can be judged from the samples alone |
 | Brackets decide ownership; `owns` must not discard a result (`MotionSegment` comment) | Ownership is `owns(instant)`; the comment is updated | Added points have instants, not sample pairs; no result is discarded |
-| Direction is the segment's ("which direction the segment was moving", CRS-003) | The event's `retrograde`, from its longitude step | Near a turn the speed's segment and the longitude's direction can differ |
-
-**Open, to be confirmed: CRS-A2 inside the gap.** With ownership by `owns(instant)`,
-one segment can own two crossings of a degree when the zero of the speed is short
-of it and the true turn is past it. That happens only inside the 0.0011″ gap, the
-resolution limit ZOD-CRS-001 criterion 4 already names; no station from 1900 to
-2100 (primary source) comes near a degree there.
-
-| Choice | CRS-A2 | Ownership |
-|---|---|---|
-| (a) as written above | one segment can hold both crossings, inside the gap only | `owns(instant)` is true for every event |
-| (b) each crossing goes to the segment of its own run | one per segment, literally | `owns(instant)` is false for the crossing on the far side of the speed zero |
+| A segment crosses a degree at most once (CRS-A2) | Inside the 0.0011″ gap near a turn, one segment can own both crossings, each owned by the segment covering its time | The resolution limit ZOD-CRS-001 criterion 4 already names; no station from 1900 to 2100 (primary source) comes near a degree there |
+| Direction is the segment's ("which direction the segment was moving", CRS-003) | The event's `retrograde`, from the longitude (section 4) | Near a turn the speed's segment and the longitude's direction can differ |
 
 The ZOD-CRS-002 and ZOD-CRS-003 task files get notes; the owner edits the
 specification.
