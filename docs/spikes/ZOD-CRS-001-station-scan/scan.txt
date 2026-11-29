@@ -1,0 +1,29 @@
+
+real	40m4.846s
+user	0m0.015s
+sys	0m0.015s
+exit 0
+== PRODUCTION (SWIEPH|SPEED)
+sun      vmax 1.01986 vmin 0.95294 amax 0.00066898 nearA10 0 nearA02 0 changes 0 minGapDays -1.00 maxHourStep 0.0425 nonMono 0 (0") dipNoCross 0.953 multiStations 0 extremumGap 0"
+moon     vmax 15.39572 vmin 11.76000 amax 0.51483 nearA10 0 nearA02 0 changes 0 minGapDays -1.00 maxHourStep 0.6415 nonMono 0 (0") dipNoCross 11.8 multiStations 0 extremumGap 0"
+mercury  vmax 2.20274 vmin -1.38651 amax 0.22807 nearA10 0.19699 nearA02 0.19225 changes 1266 minGapDays 19.75 maxHourStep 0.0918 nonMono 0 (0") dipNoCross 1.56 multiStations 0 extremumGap 0"
+venus    vmax 1.25891 vmin -0.63276 amax 0.042449 nearA10 0.042446 nearA02 0.041717 changes 252 minGapDays 40.88 maxHourStep 0.0525 nonMono 0 (0") dipNoCross 1.22 multiStations 0 extremumGap 0.0011"
+mars     vmax 0.79140 vmin -0.40113 amax 0.040536 nearA10 0.015133 nearA02 0.015031 changes 188 minGapDays 59.92 maxHourStep 0.0330 nonMono 0 (0") dipNoCross 0.621 multiStations 0 extremumGap 0"
+jupiter  vmax 0.24238 vmin -0.13657 amax 0.44089 nearA10 0.0035248 nearA02 0.0035229 changes 368 minGapDays 117.46 maxHourStep 0.0101 nonMono 0 (0") dipNoCross 0.208 multiStations 0 extremumGap 0"
+saturn   vmax 0.13301 vmin -0.08283 amax 0.46283 nearA10 0.0019164 nearA02 0.0019164 changes 388 minGapDays 133.63 maxHourStep 0.0055 nonMono 0 (0") dipNoCross 0.0929 multiStations 0 extremumGap 1.08e-006"
+uranus   vmax 0.06659 vmin -0.04393 amax 0.90092 nearA10 0.00097482 nearA02 0.00096812 changes 398 minGapDays 149.00 maxHourStep 0.0028 nonMono 0 (0") dipNoCross 0.0139 multiStations 0 extremumGap 0"
+neptune  vmax 0.04235 vmin -0.02839 amax 0.57353 nearA10 0.00060297 nearA02 0.00060287 changes 400 minGapDays 156.38 maxHourStep 0.0018 nonMono 0 (0") dipNoCross 0.00784 multiStations 0 extremumGap 1.14e-006"
+pluto    vmax 0.04051 vmin -0.02827 amax 0.24362 nearA10 0.00062534 nearA02 0.00062534 changes 400 minGapDays 156.17 maxHourStep 0.0017 nonMono 0 (0") dipNoCross 0.00749 multiStations 0 extremumGap 0.000177"
+== NOGDEFL
+sun      vmax 1.01986 vmin 0.95294 amax 0.00066898 nearA10 0 nearA02 0 changes 0 minGapDays -1.00 maxHourStep 0.0425 nonMono 0 (0") dipNoCross 0.953 multiStations 0 extremumGap 0"
+moon     vmax 15.39572 vmin 11.76000 amax 0.51483 nearA10 0 nearA02 0 changes 0 minGapDays -1.00 maxHourStep 0.6415 nonMono 0 (0") dipNoCross 11.8 multiStations 0 extremumGap 0"
+mercury  vmax 2.20272 vmin -1.38651 amax 0.19866 nearA10 0.19699 nearA02 0.19225 changes 1266 minGapDays 19.75 maxHourStep 0.0918 nonMono 0 (0") dipNoCross 1.56 multiStations 0 extremumGap 0"
+venus    vmax 1.25891 vmin -0.63276 amax 0.042449 nearA10 0.042446 nearA02 0.041717 changes 252 minGapDays 40.88 maxHourStep 0.0525 nonMono 0 (0") dipNoCross 1.22 multiStations 0 extremumGap 0.0011"
+mars     vmax 0.79139 vmin -0.40113 amax 0.015133 nearA10 0.015133 nearA02 0.015031 changes 188 minGapDays 59.92 maxHourStep 0.0330 nonMono 0 (0") dipNoCross 0.621 multiStations 0 extremumGap 0"
+jupiter  vmax 0.24239 vmin -0.13657 amax 0.0035244 nearA10 0.0035244 nearA02 0.0035228 changes 368 minGapDays 117.46 maxHourStep 0.0101 nonMono 0 (0") dipNoCross 1e+009 multiStations 0 extremumGap 0"
+saturn   vmax 0.13035 vmin -0.08283 amax 0.0019161 nearA10 0.0019161 nearA02 0.0019161 changes 388 minGapDays 133.63 maxHourStep 0.0054 nonMono 0 (0") dipNoCross 1e+009 multiStations 0 extremumGap 1.14e-006"
+uranus   vmax 0.06319 vmin -0.04393 amax 0.00097475 nearA10 0.00097475 nearA02 0.00096812 changes 398 minGapDays 149.00 maxHourStep 0.0026 nonMono 0 (0") dipNoCross 1e+009 multiStations 0 extremumGap 0"
+neptune  vmax 0.03806 vmin -0.02839 amax 0.00060284 nearA10 0.00060284 nearA02 0.00060272 changes 400 minGapDays 156.38 maxHourStep 0.0016 nonMono 0 (0") dipNoCross 0.0378 multiStations 0 extremumGap 1.18e-006"
+pluto    vmax 0.04051 vmin -0.02827 amax 0.00063101 nearA10 0.0006249 nearA02 0.0006249 changes 400 minGapDays 156.17 maxHourStep 0.0017 nonMono 0 (0") dipNoCross 0.0258 multiStations 0 extremumGap 0.000177"
+
+[exited with code 0]

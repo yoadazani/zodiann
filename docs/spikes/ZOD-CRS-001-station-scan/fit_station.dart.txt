@@ -1,0 +1,53 @@
+// ZOD-CRS-001 planning (scratch): the Mercury station from hourly Horizons
+// longitudes: least-squares cubic, zero of its derivative.
+import 'dart:io';
+import 'dart:math';
+
+void main(List<String> args) {
+  for (final path in args) {
+    final lines = File(path).readAsLinesSync();
+    final from = lines.indexOf(r'$$SOE') + 1;
+    final to = lines.indexOf(r'$$EOE');
+    final lon = [
+      for (var i = from; i < to; i++) double.parse(lines[i].split(',')[3]),
+    ];
+    final n = lon.length, mid = (n - 1) / 2;
+    final x = [for (var i = 0; i < n; i++) (i - mid) / 12.0];
+    final m = List.generate(4, (_) => List.filled(5, 0.0));
+    for (var i = 0; i < n; i++) {
+      for (var r = 0; r < 4; r++) {
+        for (var c = 0; c < 4; c++) {
+          m[r][c] += pow(x[i], r + c);
+        }
+        m[r][4] += pow(x[i], r) * (lon[i] - lon[0]);
+      }
+    }
+    for (var c = 0; c < 4; c++) {
+      for (var r = 0; r < 4; r++) {
+        if (r == c) continue;
+        final f = m[r][c] / m[c][c];
+        for (var k = c; k < 5; k++) {
+          m[r][k] -= f * m[c][k];
+        }
+      }
+    }
+    final a = [for (var i = 0; i < 4; i++) m[i][4] / m[i][i]];
+    final qa = 3 * a[3], qb = 2 * a[2], qc = a[1];
+    final root = sqrt(qb * qb - 4 * qa * qc);
+    final candidates = [(-qb + root) / (2 * qa), (-qb - root) / (2 * qa)];
+    final t = candidates.reduce((p, q) => p.abs() < q.abs() ? p : q);
+    final hours = t * 12 + mid;
+    final value = lon[0] + a[0] + a[1] * t + a[2] * t * t + a[3] * t * t * t;
+    var maxResidual = 0.0;
+    for (var i = 0; i < n; i++) {
+      final fit =
+          lon[0] + a[0] + a[1] * x[i] + a[2] * pow(x[i], 2) + a[3] * pow(x[i], 3);
+      maxResidual = max(maxResidual, (fit - lon[i]).abs() * 3600);
+    }
+    print(
+      '$path first "${lines[from].split(',')[0].trim()}" + '
+      '${hours.toStringAsFixed(4)} h, longitude ${value.toStringAsFixed(6)}, '
+      'max residual ${maxResidual.toStringAsFixed(4)}"',
+    );
+  }
+}

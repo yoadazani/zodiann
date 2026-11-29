@@ -1,0 +1,10 @@
+body 0 before 279.6627114446 after 279.6627109023 jump -0.00195" speed 1.0190 nearestDegreeDist -1214.2" deltaT 42.2300 s
+body 1 before 101.6303167187 after 101.6303093488 jump -0.02653" speed 13.8467 nearestDegreeDist -1330.9" deltaT 42.2300 s
+body 2 before 257.1256130527 after 257.1256125349 jump -0.00186" speed 0.9729 nearestDegreeDist 452.2" deltaT 42.2300 s
+body 3 before 310.7907741720 after 310.7907735152 jump -0.00236" speed 1.2341 nearestDegreeDist -753.2" deltaT 42.2300 s
+body 4 before 3.3803136643 after 3.3803133203 jump -0.00124" speed 0.6463 nearestDegreeDist 1369.1" deltaT 42.2300 s
+body 5 before 262.3497570788 after 262.3497569608 jump -0.00042" speed 0.2218 nearestDegreeDist 1259.1" deltaT 42.2300 s
+body 6 before 60.4242259985 after 60.4242260269 jump 0.00010" speed -0.0533 nearestDegreeDist 1527.2" deltaT 42.2300 s
+body 7 before 198.0903966939 after 198.0903966828 jump -0.00004" speed 0.0208 nearestDegreeDist 325.4" deltaT 42.2300 s
+body 8 before 244.0991120177 after 244.0991120006 jump -0.00006" speed 0.0321 nearestDegreeDist 356.8" deltaT 42.2300 s
+body 9 before 182.0490427018 after 182.0490427006 jump -0.00000" speed 0.0021 nearestDegreeDist 176.6" deltaT 42.2300 s

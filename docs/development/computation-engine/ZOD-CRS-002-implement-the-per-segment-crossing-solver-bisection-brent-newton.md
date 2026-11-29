@@ -45,7 +45,7 @@ No direct design reference applies.
 
 ## Notes
 
-_No additional notes._
+- **From ZOD-CRS-001 (owner decision, 2026-11-29):** its acceptance criterion 1 ("the solver finds all three crossings of a degree the body passes three times") stays unticked until this task finds those moments. This task's plan includes that test (Mercury, April and May 2023, degree 40) and ticks it. After verification it sets ZOD-CRS-001 to Done in its task file, in `TASKS.md` and in `docs/PROGRESS.md` (Completed Tasks). The implemented, verified and reviewed splitter satisfies this task's dependency on ZOD-CRS-001 (owner decision, 2026-11-29). Hand-offs: ZOD-CRS-001 [design](../../superpowers/specs/2026-11-28-zod-crs-001-segment-splitting-design.md) section 9.
 
 ---
 
