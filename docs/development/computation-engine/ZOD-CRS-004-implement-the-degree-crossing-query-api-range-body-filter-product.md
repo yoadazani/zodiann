@@ -46,7 +46,7 @@ No direct design reference applies — this is the core API consumed by `design-
 
 ## Notes
 
-- **From ZOD-CRS-002 (2026-11-29):** call `splitIntoSegments`, then `findDegreeCrossings`, passing sign and degree filters as the degree set. Handle both event types (`DegreeCrossing`, `DegreeJump`) and both failures (`CrossingEphemerisFailure`, `CrossingUnexplainedJump`); never show a failure as an empty table. Two adjacent date ranges that share an end instant can each report a crossing on it: deduplicate when joining ranges.
+- **From ZOD-CRS-002 (2026-11-29):** call `splitIntoSegments`, then `findDegreeCrossings`, passing sign and degree filters as the degree set. Handle both event types (`DegreeCrossing`, `DegreeJump`) and all three failures (`CrossingEphemerisFailure`, `CrossingUnexplainedJump`, `CrossingUnshownReversal`); never show a failure as an empty table. Two adjacent date ranges that share an end instant can each report a crossing on it: deduplicate when joining ranges.
 - **Start condition (owner decision, 2026-11-29):** this task may start, as far as ZOD-CRS-002 is concerned, once ZOD-CRS-002 has its implementation, host tests and independent code review passed, although ZOD-CRS-002 stays In Progress until its device verification. Its other dependencies still apply.
 
 ---

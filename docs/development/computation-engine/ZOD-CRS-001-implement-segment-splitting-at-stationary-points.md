@@ -6,7 +6,7 @@
 - **Category:** [Computation Engine](../README.md#computation-engine) (`computation-engine/`)
 - **Phase:** Phase 1
 - **Priority:** Critical
-- **Status:** In Progress
+- **Status:** Done
 - **Scope:** MVP
 
 ## Description
@@ -27,7 +27,7 @@ No direct design reference applies.
 
 ## Acceptance Criteria
 
-- [ ] For a known retrograde body/period, the solver finds all three crossings of a degree the body passes three times (direct, then backward, then direct again).
+- [x] For a known retrograde body/period, the solver finds all three crossings of a degree the body passes three times (direct, then backward, then direct again).
 - [x] Stationary points are stored and retrievable (not just used internally and discarded).
 - [x] No segment contains an internal speed-sign change, other than a reversal under 0.01″ that contains no whole degree.
 - [x] Each segment contains at most one crossing of any whole zodiac degree (CRS-A2): it ends at a `StationaryBoundary`, at a `FullRevolutionBoundary`, or at the range end, and a revolution boundary is not a stationary point. Three exceptions, finer than the split resolves: the up to 0.0011″ between the zero of the speed and the true turning point; the 46 ms backward TT step at 1972-01-01 (Moon 0.027″); and a reversal the sampling cannot detect (shorter than 1 minute, or shorter than the body's base step with a speed changing faster than the body's bound).
@@ -51,6 +51,7 @@ No direct design reference applies.
 - **One crossing per segment (owner decision, 2026-11-28).** CRS-A2 holds for every returned segment, by splitting at completed revolutions as well as at stationary points; it is not read as a property between neighbouring samples. A segment owns its instants up to, not including, its closing boundary.
 - **Criterion 4's first two exceptions.** From 1900 to 2100 neither contains a whole degree with the primary source (nearest 1.18″ for a turning point, 176″ at the 1972 step); the device test checks this. The backup source was not measured.
 - **Sampling limit.** A reversal shorter than 1 minute, or shorter than the body's base step with an acceleration above the body's bound, can be missed. The sampled scans from 1900 to 2100 found one such reversal, Neptune's above, which holds no whole degree. This limit applies to criterion 3 as well as criterion 4.
+- **Criterion 1 verified (2026-11-29)** through ZOD-CRS-002 on a physical Android device: Mercury reaches 40° three times in April and May 2023, forward, retrograde, forward (`apps/astro_mobile/integration_test/crossing_solver_test.dart`, `e1cfd88`).
 - **Time-scale steps** ([record](../../decisions/ZOD-EPH-002-time-scale.md) section 4) add no segment boundary: no speed sign changes there and no jump contains a whole degree. ZOD-CRS-002 stops on time resolution.
 - **Speed glitches near solar conjunction** create no station from 1900 to 2100 except the case above ([measurements](../../spikes/ZOD-CRS-001-station-scan.md)).
 - Design: [`docs/superpowers/specs/2026-11-28-zod-crs-001-segment-splitting-design.md`](../../superpowers/specs/2026-11-28-zod-crs-001-segment-splitting-design.md).

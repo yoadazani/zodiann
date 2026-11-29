@@ -432,7 +432,9 @@ stops or removes the app. So no Flutter tool command touches the device.
    first-install and last-update times, recorded; `com.zodiann.app.devicetest`
    absent for every user of the device. If it is present, the run stops for the
    owner.
-5. `adb -s <device id> install -t <apk>`, which can only add the new package.
+5. `adb -s <device id> install -R -t <apk>`. `-R` asks Android not to replace a
+   package; the safety rests on steps 3 and 4, which together mean there is
+   nothing for the install to replace.
 6. Start it, `adb -s <device id> shell am start -n com.zodiann.app.devicetest/com.zodiann.app.MainActivity`,
    and read the process's log until the tests end. The device log is not cleared.
 7. Afterwards the recorded facts of `com.zodiann.app` must be unchanged.
