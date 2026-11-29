@@ -425,7 +425,7 @@ stops or removes the app. So no Flutter tool command touches the device.
    property `zodiannDeviceTest` is set. Without it, debug and release builds keep
    `com.zodiann.app`.
 2. Build on the computer, from `apps/astro_mobile`, with the pinned Flutter:
-   `ORG_GRADLE_PROJECT_zodiannDeviceTest=true <pinned Flutter>/bin/flutter build apk --debug --target-platform android-arm64 -t integration_test/<test file>`.
+   `<pinned Flutter>/bin/flutter build apk --debug --target-platform android-arm64 -PzodiannDeviceTest=true -t integration_test/<test file>`.
 3. Read the built package's id (`aapt2 dump packagename <apk>`). Anything but
    `com.zodiann.app.devicetest` stops the run.
 4. Read-only checks, failing closed: the installed `com.zodiann.app`'s version,

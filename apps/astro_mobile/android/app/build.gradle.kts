@@ -33,8 +33,8 @@ android {
         debug {
             // A device test build gets its own application id, so it installs
             // beside the app instead of over it, and the app and its data are
-            // left alone. Only with the `zodiannDeviceTest` property, for
-            // example ORG_GRADLE_PROJECT_zodiannDeviceTest=true; every other
+            // left alone. Only with the `zodiannDeviceTest` property, as in
+            // `flutter build apk -PzodiannDeviceTest=true`; every other
             // debug and release build keeps `applicationId`.
             if (providers.gradleProperty("zodiannDeviceTest").isPresent) {
                 applicationIdSuffix = ".devicetest"
