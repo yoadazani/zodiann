@@ -6,7 +6,7 @@
 - **Category:** [Computation Engine](../README.md#computation-engine) (`computation-engine/`)
 - **Phase:** Phase 1
 - **Priority:** Critical
-- **Status:** Not Started
+- **Status:** In Progress
 - **Scope:** MVP
 
 ## Description
@@ -28,10 +28,10 @@ No direct design reference applies.
 ## Acceptance Criteria
 
 - [ ] For a known retrograde body/period, the solver finds all three crossings of a degree the body passes three times (direct, then backward, then direct again).
-- [ ] Stationary points are stored and retrievable (not just used internally and discarded).
-- [ ] No segment contains an internal speed-sign change, other than a reversal under 0.01″ that contains no whole degree.
-- [ ] Each segment contains at most one crossing of any whole zodiac degree (CRS-A2): it ends at a `StationaryBoundary`, at a `FullRevolutionBoundary`, or at the range end, and a revolution boundary is not a stationary point. Three exceptions, finer than the split resolves: the up to 0.0011″ between the zero of the speed and the true turning point; the 46 ms backward TT step at 1972-01-01 (Moon 0.027″); and a reversal the sampling cannot detect (shorter than 1 minute, or shorter than the body's base step with a speed changing faster than the body's bound).
-- [ ] No crossing is duplicated or lost at a boundary that two segments share.
+- [x] Stationary points are stored and retrievable (not just used internally and discarded).
+- [x] No segment contains an internal speed-sign change, other than a reversal under 0.01″ that contains no whole degree.
+- [x] Each segment contains at most one crossing of any whole zodiac degree (CRS-A2): it ends at a `StationaryBoundary`, at a `FullRevolutionBoundary`, or at the range end, and a revolution boundary is not a stationary point. Three exceptions, finer than the split resolves: the up to 0.0011″ between the zero of the speed and the true turning point; the 46 ms backward TT step at 1972-01-01 (Moon 0.027″); and a reversal the sampling cannot detect (shorter than 1 minute, or shorter than the body's base step with a speed changing faster than the body's bound).
+- [x] No crossing is duplicated or lost at a boundary that two segments share.
 
 ## Dependencies
 
