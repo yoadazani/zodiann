@@ -56,9 +56,12 @@ port returned show `d` reached: one before it and one past it, or one exactly
 equal to it. Closeness to a degree never creates a crossing.
 
 **Exact comparison.** A position is a whole number of turns plus the port's
-longitude, kept as two values: the turn count changes by one when two
-neighbouring longitudes differ by more than 180°. A degree is the same pair. They
-are compared turns first, then longitude. No sum such as `l + 360k` and no shifted
+longitude, kept as two values. The turn count is taken from an anchor: the
+previous point for a walked point, the lower bracket end for a solver evaluation,
+the window's first instant for a search evaluation. It is the anchor's count, one
+more when the longitude is more than 180° below the anchor's, one less when it is
+more than 180° above. A degree is the same pair. They are compared turns first,
+then longitude. No sum such as `l + 360k` and no shifted
 difference such as `signedDegreesBetween` is ever used to decide "before",
 "equal" or "past", because both round (`40.99999999999999 + 360` equals `401`).
 This holds for samples, for the solver's evaluations and for the turning-point
@@ -76,9 +79,11 @@ The design uses two other small numbers, and neither can create a crossing:
 The solver walks one time-ordered list of points:
 
 * every sample of every segment (a shared boundary sample once);
-* for each step of the leap-second table inside the range, 1972-01-01 included,
-  the instant 1 µs before it and the step itself (only those inside the range);
+* for each entry of the leap-second table, 1972-01-01 included, the instant 1 µs
+  before it and the instant itself (only those inside the range);
 * the turning points found below.
+
+The list holds each instant once, wherever it came from.
 
 Each neighbouring pair of points that goes from one side of a degree to the other
 holds one crossing of it. A point exactly on a degree holds it; consecutive points
@@ -98,8 +103,11 @@ there and nowhere else.
   instant, so a moment exactly on a segment boundary belongs to the later segment.
 * **Direction:** each event carries `retrograde`, the sign of the longitude step
   it was found in (the specification's "sign of the difference in the step"). A
-  point exactly on a degree takes the step leaving it, or the step arriving when
-  it is the last point. A single-point range takes its segment's direction.
+  point exactly on a degree takes the first later step that changes the longitude,
+  else the last earlier one, else its segment's direction.
+* **Touch:** the nearest points off the degree, before and after, are on the same
+  side of it. False when either is missing, as at a range end.
+* A pair that repeats time (section 6) never supplies direction or touch.
 
 ### Turning points near a whole degree
 
@@ -117,18 +125,22 @@ The solver searches the longitude itself where a **requested** degree lies withi
 
 **Window:** outward from that instant (inward from a range end) to whichever comes
 first on each side: the first sample more than 1″ from its longitude (a
-revolution cut does not stop the walk), a range end, or halfway in time to a
-neighbouring stationary point.
+revolution cut does not stop the walk), a range end, halfway in time to a
+neighbouring stationary point, or the near point of a pair that repeats time
+(section 6). A search therefore never runs across a backward time step.
 
 **Search:** evaluate the window's ends and three equally spaced instants between
 them; keep the span between the neighbours of the best (of all tied bests); repeat
 until the span is 1 µs or stops shrinking. `E` is the best of every instant
-evaluated and every sample in the window; ties go to the earliest.
+evaluated and every sample in the window; ties go to the earliest. A search ends
+within about 120 evaluations; these are not part of the bound in section 5.
 
 **A turn exists** only when `E` is beyond both window ends. Then `E` joins the
 points walked and ends one run. Otherwise the longitude shows no turn there:
 nothing is added, and the surrounding pairs are solved as usual. This is not a
-failure.
+failure. When two searches for the same extreme (both highest or both lowest) have
+overlapping windows and each finds a turn, only the further one is kept, or the
+earlier on a tie.
 
 The ordinary rules then give the count, with no tolerance:
 
@@ -142,8 +154,9 @@ The splitter's segments and stationary points are not changed (CRS-A4).
 
 The search assumes one turning point in the window. No station from 1900 to 2100
 (primary source) is within 1.17″ of a whole degree, so the station search is not
-expected to run on real data there; synthetic ports prove it. The backup source
-was not measured.
+expected to run on real data there; synthetic ports prove it. The range-end search
+does run on real data, whenever a range end is within 1″ of a requested degree.
+The backup source was not measured.
 
 ## 5. Finding the moment
 
@@ -151,21 +164,23 @@ The bracket is a pair of points: the longitude is before `d` at the lower end an
 past it at the upper end. Every evaluation is strictly inside and replaces one
 end, so the bracket stays valid.
 
-1. First evaluation: linear interpolation between the ends; the middle if that is
-   not strictly inside.
+1. **Estimate:** linear interpolation between the ends; the middle if that is not
+   strictly inside.
 2. **Corrections**, at most three: `t ← t − (l(t) − d) ÷ v` from the latest point,
    with `v` the **ephemeris speed** there (CRS-A1) and the difference taken the
    short way round.
 3. A correction is **unsafe** when `v` is zero or against the step's direction,
    when the new instant is not strictly inside the bracket (checked in floating
-   point, before any conversion to a duration), or when the correction before it
-   did not at least halve the deviation. At the first unsafe one, corrections stop.
+   point before any conversion to a duration, and again after rounding to a
+   microsecond, as the estimate is), or when the correction before it did not at
+   least halve the deviation. At the first unsafe one, corrections stop.
 4. **Closing probe:** when a point is within 0.01″ and the bracket is wider than
-   1 second, the instant 0.5 s from it toward the other end is evaluated. At most
-   one probe is made toward each end.
+   1 second, the instant 0.5 s from it (from the latest, if several) toward the
+   other end is evaluated. At most one probe is made toward each end.
 5. Each evaluation is chosen in this order: the probe, if one is due, unused and
-   strictly inside; else a correction, if corrections have not stopped and fewer
-   than three have been made; else the middle of the bracket.
+   strictly inside; else the estimate, if not yet made; else a correction, if
+   corrections have not stopped and fewer than three have been made; else the
+   middle of the bracket.
 
 **It ends in exactly one of two ways:**
 
@@ -193,26 +208,27 @@ resolves about 40 µs (one Julian-day double), far inside both limits.
 They are two types of one sealed `CrossingEvent`, so every consumer must handle
 both and cannot read a jump as a crossing.
 
-**The time-step pairs.** The points 1 µs before a step and at it are handled by
-the kind of step:
+**The time-step pairs.** The pair of points 1 µs before a table entry and at it is
+handled by what it does, checked in this order:
 
-| Step | Rule |
+| The pair | Rule |
 |---|---|
-| **Raises** TAI − UTC (a leap second: every table entry after the first with a larger value) | If the pair passes `d`: a `DegreeCrossing` at whichever of the two is within 0.01″ (the earlier first), else a `DegreeJump` |
-| **Lowers** TT − UTC (1972-01-01, the table's first entry, 46 ms; a negative leap second would be one too) | The pair itself yields nothing. The stretch before and after repeats, and "once per run" reports a degree in it once |
+| **Repeats time:** its longitude moves against the sign of the speed at its earlier point (1972-01-01, where TT steps back 46 ms; a negative leap second would too) | The pair itself yields nothing. The stretch before and after repeats, and "once per run" reports a degree in it once |
+| Moves with the speed, at a **leap second** (an entry whose TAI − UTC is larger than the entry before it) | If it passes `d`: a `DegreeCrossing` at whichever of the two is within 0.01″ (the earlier first), else a `DegreeJump` |
+| Anything else, no movement included | An ordinary pair (section 5) |
 
-For either kind, a pair that passes a requested degree while its longitudes differ
-by more than 1.5 times the motion of one second, at the larger of the two speeds,
-ends in failure.
+In the first two cases, a pair that passes a requested degree while its longitudes
+differ by more than 1.5 times the motion of one second, at the larger of the two
+speeds, ends in failure.
 
-So with a lowering step:
+So with a repeating pair:
 
 * a range holding both instants of a repeated degree reports it once, the first;
 * a range holding only one of them, either one, reports that one;
 * nothing is reported backward.
 
-A pair passing `d` anywhere else is searched as in section 5; a jump there ends in
-failure.
+A pair passing `d` anywhere else is searched as in section 5; a jump there that
+leaves no usable point ends in failure.
 
 The 28 time-scale steps from 1900 to 2100 hold no whole degree with the primary
 source (ZOD-CRS-001 design section 7). Other discontinuities (delta T before 1972,
@@ -234,8 +250,9 @@ The result is sealed:
   has not met section 5. Every search shrinks a whole number of microseconds, so
   it always ends.
 * A degree outside 0 to 359 is an `ArgumentError`.
-* On the backup source, which converts time its own way, a small step there that
-  holds a degree would end in "unexplained jump". Not measured.
+* On the backup source, which converts time its own way, a step there that moves
+  with the motion, holds a degree and leaves no usable point would end in
+  "unexplained jump". Not measured.
 
 **Omissions that remain.** None can create a false crossing.
 
@@ -245,6 +262,15 @@ The result is sealed:
   0.0011″ gap.
 * In a reversal so small that a turn lies beyond halfway to the neighbouring
   stationary point, with a degree within that turn.
+
+And in synthetic or unmeasured cases only:
+
+* a turn wholly inside an inserted leap second, with both step points short of the
+  degree: the port returns no value reaching it;
+* a longitude reversal that the speed does not show: it gets no search and ends no
+  run, so a repeat crossing inside the run is dropped even if samples show it;
+* a turn separated from its stationary point or range end by a pair that repeats
+  time.
 
 ## 8. Output
 
@@ -273,9 +299,13 @@ The result is sealed:
   speed zero minutes before and after the true turn, doubled turns, across 0°, and
   at a range end with no stationary point in the range. A speed that changes sign
   while the longitude does not turn gives one crossing and no failure.
-* Time steps: raising and lowering, with and without a degree; ranges starting and
-  ending inside a lowering repeat; a revolution cut inside it; a jump away from a
-  step, and one too large for its step.
+* Time steps: leap-second and repeating pairs, with and without a degree; ranges
+  starting and ending inside a repeat, each also starting or ending close enough
+  to the degree that the range-end search runs; a stationary search beside a
+  repeat; a revolution cut inside it; an entry where the longitude does not step;
+  a jump away from a step, and one too large for its step.
+* Turn counts of solver and search evaluations on both sides of 0°; two searches
+  that find one turn; coinciding points.
 * Failures: each result of section 7, with no events returned.
 * Speeds that are zero, nearly zero, wrong in sign or in size (halving still
   converges); the evaluation bound; several `maxStep` values; degree filter. Each
@@ -291,6 +321,8 @@ The result is sealed:
 * Every body and the node over 2023 (the Moon over January 2023): every event a
   `DegreeCrossing` within 0.01″.
 * 1971-12-30 to 1972-01-03 and 2016-12-30 to 2017-01-03: no jump and no failure.
+* A range ending at one of the Mercury moments, so the range-end search runs: no
+  turn and no failure.
 
 Task criteria: T-CRS-1 is the 0.01″ check on every `DegreeCrossing` (a
 `DegreeJump` is not a crossing moment); T-CRS-3 is the 0° tests; convergence
@@ -311,10 +343,13 @@ uninstalls that app and tries again. `--no-uninstall` stops only the first.
    device, or output that cannot be read means "unknown": nothing is run.
 3. **Present in any form: nothing is run.** The owner decides what happens next.
    A build left by an earlier test run counts too.
-4. **Absent: exactly one command**, with the same device id:
-   `flutter test integration_test/<the new file> --no-uninstall -d <device id>`.
-   Never the whole `integration_test` directory (a second file installs over the
-   first, and the storage test deletes stores).
+4. **Absent: exactly one command**, run from `apps/astro_mobile` with the same
+   device id:
+   `<pinned Flutter>/bin/flutter test integration_test/<the new file> --no-uninstall -d <device id>`.
+   `<pinned Flutter>` is the `.fvmrc` version (3.50.0), whose source this procedure
+   rests on, never the Flutter on `PATH`; its `--version` is checked first. Never
+   the whole `integration_test` directory (a second file installs over the first,
+   and the storage test deletes stores).
 5. **Never on the phone:** `flutter run`, `flutter drive`, `flutter install`,
    Gradle connected tests, IDE run configurations, `adb install`, `adb uninstall`,
    `pm clear`.
@@ -337,14 +372,18 @@ From the task and specification text (owner decisions, 2026-11-29):
 | `v` measured over one minute ("Degree crossings", task details) | The ephemeris speed | CRS-A1, in the accuracy section that overrides other computation rules; no extra calls |
 | "Display the resulting moment to the second" (CRS-A5) | The core keeps full precision; screen and export round | Rounding in the core could move the Moon up to 0.32″, past CRS-A3 |
 
-From the ZOD-CRS-001 design and hand-offs:
+Design calls that differ from the ZOD-CRS-001 design, its code comments and the
+ZOD-CRS-003 task text:
 
 | Earlier | Here | Why |
 |---|---|---|
 | Brackets are neighbouring samples | Turning points and time-step instants are added | Neither a nearby turn nor a time step can be judged from the samples alone |
-| Direction is `MotionSegment.retrograde` (CRS-003) | The event's `retrograde`, from its longitude step | Near a turn the speed's segment and the longitude's direction can differ |
+| Brackets decide ownership; `owns` must not discard a result (`MotionSegment` comment) | Ownership is `owns(instant)`; the comment is updated | Added points have instants, not sample pairs; no result is discarded |
+| A segment crosses a degree at most once (CRS-A2) | Within the 0.0011″ gap near a turn, one segment can own both crossings | This is the resolution limit ZOD-CRS-001 already names; both moments are now reported |
+| Direction is the segment's ("which direction the segment was moving", CRS-003) | The event's `retrograde`, from its longitude step | Near a turn the speed's segment and the longitude's direction can differ |
 
-The task file gets a note for the first table; the owner edits the specification.
+The ZOD-CRS-002 and ZOD-CRS-003 task files get notes; the owner edits the
+specification.
 
 ## 11. Hand-offs
 
