@@ -219,7 +219,7 @@ List<Crossing> expectedRows(EphemerisPort port, CrossingQuery query) {
 | `'a filter asks the solver for those degrees only'` | `SingleBody(Body.sun)`, `linear(0.5, 1)`, days 0 to 360; for `(sign: leo)`, `(degreeInSign: 15)`, `(leo, 15)`, none | degrees of the rows are, in order, `120..149`; `[15, 45, …, 345]`; `[135]`; `[1..359, 0]` |
 | `'a range with no crossing is an empty success'` | `SingleBody(Body.sun)`, `linear(10.25, 0.001)`, days 0 to 1 | rows empty, total 0 |
 | `'a single instant on a degree is one row'` | `SingleBody(Body.sun)`, `linear(40, 1)`, `start == end == day(0)` | one row, degree 40, `timeUtc == day(0)`, total 1 |
-| `'the rows cannot be changed'` | `SingleBody(Body.sun)` successes | `rows.clear` throws `UnsupportedError`, also when capped |
+| `'the rows cannot be changed'` | `BodiesPort({Body.sun: linear(0.5, 1)})`, `SingleBody(Body.sun)`: days 0 to 100 (100 rows), and days 0 to 2600 (2,600 found, 2,500 returned) | `rows.clear` throws `UnsupportedError`, also when capped |
 | `'the leap-second table reaches the solver'` | `steppedPort` motion and `testTable` of `crossing_failures_test.dart`'s `'a jump with no known cause'` case, wrapped as the Moon of a `BodiesPort`, `SingleBody(Body.moon)`, `degreeInSign` 16 with `sign: gemini` (degree 76), days 2 to 4 | with `leapSeconds: testTable([(1, 10)])` the result is `CrossingQueryFailed` holding `CrossingUnexplainedJump`; with `leapSeconds: testTable([(1, 10), (2.5, 11)])` it is a success with one row of degree 76 |
 
 `group('row cap')`, port `BodiesPort({Body.moon: linear(0.5, 10)})`, `SingleBody(Body.moon)`, days `0` to `n / 10` (exactly `n` crossings):
@@ -242,7 +242,7 @@ List<Crossing> expectedRows(EphemerisPort port, CrossingQuery query) {
 | `'ten years from the end of 2090 passes 2100'` | `start = DateTime.utc(2090, 12, 31)`, `end = start + maxSpan` | `outsideSupportedRange` (precondition: `end` is after `SupportedDateRange.end`) |
 | `'one reason, in order'` | reversed and before 1900; before 1900 and longer than 3660 days; reversed with a 4000-day gap | `endBeforeStart`; `outsideSupportedRange`; `endBeforeStart` |
 
-`group('range ends')`, a bare `BodiesPort` (covered 1700 to 2500) with the Sun on a motion that is exactly 40 degrees at the end instant:
+`group('range ends')`, a bare `BodiesPort` (covered 1700 to 2500) with the Sun on a motion that is exactly 40 degrees at one end of the test's range:
 
 | Test | Setup | Assertions |
 |---|---|---|
@@ -395,7 +395,7 @@ Expected: all 5 tests pass. A timing at or over 20 seconds is a failed criterion
 |---|---|
 | ZOD-CRS-004 task file | Status **In Progress**. Tick criteria 1 and 3, and 2 only if the phone run passed; leave 4 unticked. Notes: what was verified and at which head; criterion 2 measured here, the mid-range check being ZOD-NFR-004's (the criterion's ZOD-NFR-003 measures the Square); criterion 4 closes with ZOD-TST-007, which then sets this task Done. The shared-instant duplicate notes from ZOD-CRS-002 and 003 do not arise inside one query, which never cuts its range; the duty passes to callers that join queries (ZOD-NFR-001, ZOD-TST-007) |
 | `docs/development/TASKS.md` | ZOD-CRS-004: In Progress |
-| ZOD-TST-007 task file, Notes | Compare against `queryCrossings` with `allRows: true`; it closes ZOD-CRS-004 criterion 4 as well as ZOD-CRS-003 criterion 2; set both Done. Start condition: ZOD-CRS-004 host tests and code review passed. `queryCrossings` rejects a span over 3,660 days, so a longer tested range is several queries: start each at the previous one's end instant and remove the duplicate row on that shared instant. Leave no gap between queries (such as a start one microsecond later): a degree passed in it would be reported by neither |
+| ZOD-TST-007 task file, Notes | Compare against `queryCrossings` with `allRows: true`; it closes ZOD-CRS-004 criterion 4 as well as ZOD-CRS-003 criterion 2; set both Done. Start condition: ZOD-CRS-004 host tests and code review passed. `queryCrossings` rejects a span over 3,660 days, so a longer tested range is several queries: start each at the previous one's end instant and remove each row repeated on that shared instant, matched on body, degree and instant. Leave no gap between queries (such as a start one microsecond later): a degree passed in it would be reported by neither |
 | ZOD-NFR-001 task file, Notes | Call `queryCrossings` inside the isolate and build the port there; `Isolate.run` takes the request and returns the result; progress and Stop are its own; if it cuts the range it must remove shared-instant duplicates and show the rows match; `Isolate.run` returns no isolate handle, so stopping a running computation (criterion 2) needs another mechanism; an optional per-body progress callback can be added to the query without breaking callers |
 | ZOD-NFR-004 task file, Notes | The timings of the phone run, labelled with device, debug build and range; if the run is outstanding, say that no timing exists yet |
 | ZOD-WHL-020 task file, Notes | Read `CrossingQuery.maxSpan`; the span is elapsed time, so local dates 3,660 calendar days apart can be an hour over across a clock change: adjust the end instant; handle each `CrossingQueryRejectionReason`, `outsideSupportedRange` using the `rangeOutsideSupported` message (FND-011 record, section 10); the default "today to one year ahead" is clamped near 2100 (FND-011 record, section 11) |
@@ -450,3 +450,15 @@ None. The phone run asks the owner before the device is touched (Task 5 Step 3).
 | M8 | Minor | No stop rule for other failing device tests | Applied |
 | M9 | Minor | No lint before the earlier commits | Applied |
 | M10 | Minor | Three hand-offs were incomplete | Applied |
+
+### Round 2 (`d85515d..2a3f72e`)
+
+**Verdict:** approve; no Critical or Important finding. Every round 1 correction was confirmed except as listed here.
+
+| ID | Severity | Finding | Done |
+|---|---|---|---|
+| R2-M1 | Minor | Stale wording above the range-end tests | Applied |
+| R2-M2 | Minor | One test still lacked its motion and range | Applied |
+| R2-M3 | Minor | "The duplicate row" was ambiguous for several bodies | Applied |
+
+**Open items:** none.
