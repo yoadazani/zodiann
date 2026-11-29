@@ -37,7 +37,7 @@
 
 ## Commands
 
-In Git Bash, `export PATH="/c/Users/user/fvm/versions/3.50.0/bin:$PATH"` first (`fvm` is not installed; never the global Flutter).
+In Git Bash, `export PATH="/c/Users/user/fvm/versions/3.50.0/bin:$PATH"` first (`fvm` is not callable from Git Bash; these are the binaries `fvm dart` runs; never the global Flutter).
 
 - One test file: `cd packages/astro_core && dart test test/crossings/<file>`
 - Package: `cd packages/astro_core && dart test`
@@ -155,7 +155,7 @@ test('degrees strictly between, in the order of travel', () {
 });
 ```
 
-  Also: `follow` keeps the turn at a difference of exactly 180; `TurnPosition.degree(-1)` is `(-1, 359.0)` and `degree(360)` is `(1, 0.0)`; `wholeDegree` of `(1, 0.0)` is 360 and of `(0, 40.5)` is null.
+  Also: `const TurnPosition(0, 0.5).follow(358.5)` equals `const TurnPosition(-1, 358.5)`; `follow` keeps the turn at a difference of exactly 180; `TurnPosition.degree(-1)` is `(-1, 359.0)` and `degree(360)` is `(1, 0.0)`; `wholeDegree` of `(1, 0.0)` is 360 and of `(0, 40.5)` is null.
 - [ ] **Step 2:** Run. Expected: compile error.
 - [ ] **Step 3:** Implement. `follow` compares `this.longitude - longitude > 180` (one more turn) and `longitude - this.longitude > 180` (one less).
 - [ ] **Step 4:** Run. Expected: pass.
@@ -183,14 +183,15 @@ BracketOutcome solveBracket(
 });
 ```
 
-Rules: design §5, in full. Decisions it leaves to the code: the latest point for a probe is by evaluation order, the original ends counting as oldest; corrections use `signedDegreesBetween(degree % 360, x.longitude)` only as the size of the deviation, never to choose a side; the rounded instant is checked again with `isAfter`/`isBefore`.
+Rules: design §5, in full. Decisions it leaves to the code: the latest point for a probe is by evaluation order, the original ends counting as oldest, and of the two original ends the lower counts as the later; the original lower end is a usable point although the search did not evaluate it; corrections use `signedDegreesBetween(degree % 360, x.longitude)` only as the size of the deviation, never to choose a side; the rounded instant is checked again with `isAfter`/`isBefore`.
 
 - [ ] **Step 1: Failing tests.** A helper builds a recording `Sampler` from `longitude(days)` and `speed(days)` using `day`/`daysOf` from `function_port.dart`, and solves `[day(0), day(1)]`.
   - `'T-CRS-1: a straight motion converges to the root'`: `l = 39.25 + t` → `BracketFound` within 1 s of `day(0.75)` and `0.01/3600` of 40; the same for `l = 40.75 - t`.
   - `'a longitude exactly on the degree ends the search'`: `l = 39.5 + t` → one evaluation, `at.longitude == 40.0`.
   - `'a flat stretch needs the one second bracket too'`: `l = 40 + 1e-7 * (t - 0.3)` (all within 0.01″) → within 1 s of `day(0.3)`.
   - `'every evaluation lies strictly inside the bracket'`: replay the recorded instants against the evolving ends for `l = 40 + 10 * (t - 0.3)^3` with speed `30 * (t - 0.3)^2`; each is strictly inside; result within 1 s of `day(0.3)`.
-  - `'a smooth motion needs few evaluations'`: `l = 39.3 + t + 0.01 * t*t`, speed `1 + 0.02t` → at most 5.
+  - `'a smooth motion needs few evaluations'`: `l = 39.3 + t + 0.01 * t*t`, speed `(1 + 0.02t) * 1.01` → at most 5.
+  - `'a correction that does not halve the deviation stops corrections'`: `l = 39.25 + t*t`, speed `200t` → the third evaluation is the middle of the bracket left by the first two.
   - `'an unusable speed falls back to halving'`: with `l = 39.25 + t*t` (speed given as `0`, as `-1`, as `1e-300`, and as `100 * 2t`) → found within 1 s of `day(sqrt(0.75))`, no exception; with speed `0` every evaluation after the estimate is the middle of the current bracket or a probe.
   - `'at most 45 evaluations'`: asserted for every case above.
   - `'a jump leaves the search unresolved'`: `l = t < 0.4 ? 39.9 : 40.1` → `BracketUnresolved`, `upper - lower` ≤ 1 µs, around `day(0.4)`.
@@ -199,7 +200,7 @@ Rules: design §5, in full. Decisions it leaves to the code: the latest point fo
 - [ ] **Step 2:** Run. Expected: compile error.
 - [ ] **Step 3:** Implement.
 - [ ] **Step 4:** Run. Expected: pass.
-- [ ] **Step 5:** Mutations, one at a time, each must fail a named test: drop the 1-second condition (flat stretch); drop the probe (few evaluations); accept the upper end (upper end); apply an unsafe correction without the inside check (unusable speed). Revert each.
+- [ ] **Step 5:** Mutations, one at a time, each must fail a named test: drop the 1-second condition (flat stretch); drop the probe (few evaluations); accept the upper end (upper end); apply an unsafe correction without the inside check (unusable speed); drop the halving rule (does not halve the deviation). Revert each.
 - [ ] **Step 6:** Commit `feat(ZOD-CRS-002): add the bracketed search`.
 
 ### Task 4: The walk and the entry point
@@ -235,7 +236,9 @@ This task walks the splitter samples only. Each stationary instant ends a run (d
   - `'a sample exactly on a degree is that instant'`: `39.5 + t`, Sun, 0..1 → `instant == day(0.5)`, longitude 40.0, forward, not a touch.
   - `'both range ends count'`: `39 + t`, 0..1 → 39 at `day(0)`, 40 at `day(1)`.
   - `'a single instant exactly on a degree'` (focus 3): `39 + t`, 1..1 → one event, degree 40, `retrograde == segment.retrograde`.
-  - `'a plateau on a degree counts once'`: longitude `40.0` for `|t - 1| < 0.3`, else `40 + (t - 1 ∓ 0.3)`, speed 1, 0..2 → 40 once, at the first sample on it.
+  - `'a plateau on a degree counts once'`: longitude `40.0` for `|t - 1| < 0.6`, else `40 + (t - 1 ∓ 0.6)`, speed 1, Sun, 0..2 → one forward event of 40, at `day(0.5)`.
+  - `'a revolution cut does not end a run'`: straight lines between `(0, 10.00005)`, `(359.5, 369.9)`, `(360, 370.0001)`, `(360.5, 369.9999)`, `(361, 370.1)`, `(362, 371.1)`, speed 1, Sun, 0..362, `{10}` → exactly one event; the split has a `FullRevolutionBoundary`.
+  - `'a single-sample last segment on a degree owns it'`: a hand-built split over port `40 - 0.5 * (1 - t)`, speed 0.5: first segment samples `[day 0 (39.5, speed 0.5), day 1 (40, speed -0.0)]` closed by `StationaryBoundary(day(1), 40, turnsRetrograde: true)`; second segment `retrograde: true`, samples `[the day 1 sample]`; `{40}` → one forward event at `day(1)`, not a touch, owned by the second segment.
   - `'samples that ripple across a degree give one crossing'` (focus 1): straight lines between `(0, 39.9)`, `(0.5, 40.0000001)`, `(1, 39.9999999)`, `(1.5, 40.1)`, `(2, 40.2)`, speed 0.2, Sun, 0..2 → 40 once, forward, no failure.
   - `'the Moon beside a revolution cut'` (focus 2): `359.999999 + 13 * t`, Moon, 0..30 → degree 0 exactly twice; the split has a `FullRevolutionBoundary`; no degree is 360.
   - `'a short value after 0 degrees and a turn reaches nothing'`: `M - k * (t - 10)^2` with `M = 40.99999999999999`, `k = (M + 0.5) / 100`, speed `-2k * (t - 10)`, Mercury, 0..20 → no event with degree 41.
@@ -243,7 +246,7 @@ This task walks the splitter samples only. Each stationary instant ends a run (d
 - [ ] **Step 2:** Run. Expected: compile error.
 - [ ] **Step 3:** Implement. The walk, per point in time order: (a) solve each requested, not yet taken degree of `degreesBetween(previous, current)` and emit it; (b) if the current instant ends a run, clear the taken set; (c) if the point is exactly on a requested, not taken degree and the previous point was not on it, emit it. The taken set holds unwrapped degrees. A port failure travels as a private exception and becomes `CrossingEphemerisFailure`; `BracketUnresolved` becomes `CrossingUnexplainedJump`.
 - [ ] **Step 4:** Run the file and the package. Expected: pass.
-- [ ] **Step 5:** Mutations: compare unwrapped sums instead of `TurnPosition` (short value); never clear the taken set (three times); drop the taken set (ripple); include a pair's upper end in `degreesBetween` (a sample exactly on a degree). Revert each.
+- [ ] **Step 5:** Mutations: compare unwrapped sums instead of `TurnPosition` (short value); never clear the taken set (three times); drop the taken set (ripple); include a pair's upper end in `degreesBetween` (a sample exactly on a degree); end a run at a revolution cut (a revolution cut does not end a run). Revert each.
 - [ ] **Step 6:** Commit `feat(ZOD-CRS-002): walk the segments and solve each crossing`.
 
 ### Task 5: Time steps
@@ -266,7 +269,7 @@ StepKind? stepKind(
 bool stepTooLarge(LongitudeSample before, LongitudeSample after);
 ```
 
-Test support: `LeapSecondTable testTable(List<(double day, int seconds)> entries)` (`validUntil: day(10000)`); `FunctionPort steppedPort(double Function(double) base, double speed, List<(double day, double seconds)> steps)` answering `base(d + offset(d))`, where `offset` sums the `seconds / 86400` of every step with `d >= day`.
+Test support: `LeapSecondTable testTable(List<(double day, int seconds)> entries)` (`validUntil: day(10000)`); `FunctionPort steppedPort(double Function(double d) base, double Function(double d) speed, List<(double day, double seconds)> steps, {bool Function(DateTime utc)? failWhen})` answering longitude `base(d + offset(d))` and speed `speed(d)`, where `offset` sums the `seconds / 86400` of every step with `d >= day`. Task 5 passes a constant speed, `(_) => v`.
 
 - [ ] **Step 1: Failing tests.** Moon, speed `v = 13`, base `l0 + v * t`.
   - Repeat: table `[(1, 10)]`, step `(1, -0.046)`, `l0 = 50 - v + v * 0.023 / 86400`, `s = 1 / 86400`, degrees `{50}`. Each range gives exactly one forward `DegreeCrossing`; "before" means `instant < day(1)`:
@@ -288,16 +291,17 @@ Test support: `LeapSecondTable testTable(List<(double day, int seconds)> entries
     - `'a degree outside the jump is an ordinary crossing'`: degrees `{80}`.
     - `'a range of only the two instants'` (focus 4): from `day(3) - 1 µs` to `day(3)` → the jump.
     - `'a jump too large for a leap second fails'`: step `(3, 5.0)` → `CrossingUnexplainedJump`, degree 76.
-    - `'a jump holding two degrees fails'`: speed `100000`, `x = 76 - 0.05`, range `3 - 2s`..`3 + 2s`, degrees `{76, 77}` → failure.
+    - `'a jump holding two degrees fails'`: speed `100000`, `x = 76 - 0.05`, range `3 - 2s`..`3 + 2s`, degrees `{76, 77}` → failure; degrees `{76}` → failure too.
+  - `'a repeating step too large fails'`: table `[(1, 10)]`, `l0 = 50 - v + v * 2.5 / 86400`, step `(1, -5.0)`, `1 - 3600s`..`1 + 3600s`, `{50}` → `CrossingUnexplainedJump`.
   - `'a jump away from the table fails'`: table `[(1, 10)]`, port step `(2.5, 1.0)` only, `l0 = 76 - v * (2.5 + 0.5 / 86400)`, range 2..4: `{76}` → failure; `{80}` → success.
   - `'an entry the port does not step at drops nothing'`: no port step, `l0 = 76 - v * (3 - 0.5e-6 / 86400)`, once with table `[(1, 10), (3, 11)]` and once `[(3, 10)]` → one crossing of 76 at `day(3) - 1 µs`.
   - `'a point on a degree beside a repeat takes its direction from the other steps'`: the repeat port with `l0 = 50 - v * (1 - 1e-6 / 86400)` and longitude exactly `50.0` at `day(1) - 1 µs` → one event there, forward, not a touch.
   - `'a failure at a step instant is returned'`: split with a good port, solve with the same port failing at `day(3) - 1 µs` → `CrossingEphemerisFailure`.
-  - `'the bundled table is the default'`: `walkPoints` over 2016-12-31T00Z..2017-01-01T12Z holds 2016-12-31T23:59:59.999999Z and 2017-01-01T00:00Z.
-- [ ] **Step 2:** Run. Expected: compile error for the support and `walk_points.dart`; no `DegreeJump` yet.
-- [ ] **Step 3:** Implement `walk_points.dart` (`stepKind`: motion against the sign of `before.speed` is `repeat`; else motion with it at an entry whose TAI − UTC exceeds the previous entry's is `leap`). In the walk: a `repeat` pair yields no crossing and never supplies direction or touch; a `leap` pair that passes a requested degree takes the usable side (earlier first) or emits `DegreeJump`; either kind, when it passes a requested degree and is too large (or a leap pair holds two degrees, requested or not), fails.
+  - `'the bundled table is the default'`: `z = 6210` (days from `epoch` to 2017-01-01); `steppedPort((d) => 76 - 13 * (z + 0.5 / 86400) + 13 * d, (_) => 13, [(z, 1.0)])`, Moon, `z - 1`..`z + 1`, `{76}`, no `leapSeconds` → one `DegreeJump`.
+- [ ] **Step 2:** Run. Expected: compile error for the support helpers and `walk_points.dart`.
+- [ ] **Step 3:** Implement `walk_points.dart` (`stepKind`: motion against the sign of `before.speed` is `repeat`; else motion with it at an entry whose TAI − UTC exceeds the previous entry's is `leap`). In the walk: a `repeat` pair yields no crossing; a `leap` pair that passes a requested degree takes the usable side (earlier first) or emits `DegreeJump`. Fail when a pair of either kind passes a requested degree and either it is too large, or it is a leap pair holding two or more whole degrees, counted whether requested or not. For a point exactly on a degree: its direction is that of the first non-repeat step at or after it whose two positions differ, else of the last earlier such step, else `segment.retrograde`; `before` is the side of the earlier end of the last non-repeat step before it whose earlier end is off the degree, `after` the side of the later end of the first non-repeat step at or after it whose later end is off the degree; it is a touch only when both exist and are equal.
 - [ ] **Step 4:** Run the file and the package. Expected: pass.
-- [ ] **Step 5:** Mutations: treat a repeat pair as ordinary; omit the step instants; skip the size check; skip the two-degree check; classify by table position instead of motion. Each fails a test above. Revert.
+- [ ] **Step 5:** Mutations: treat a repeat pair as ordinary (a repeated degree); omit the step instants (a range starting inside the repeat); skip the size check (too large for a leap second); size-check leap pairs only (a repeating step too large); skip the two-degree check, or count only requested degrees (two degrees); classify by table position, the first entry repeating and later increasing entries leaping (an entry the port does not step at); take `after` from the nearest point (a point beside a repeat); another default table (the bundled table). Each fails the named test. Revert.
 - [ ] **Step 6:** Commit `feat(ZOD-CRS-002): handle time-step discontinuities`.
 
 ### Task 6: Turning points
@@ -317,7 +321,7 @@ LongitudeSample? searchTurn(
   List<LongitudeSample> points, LeapSecondTable table, Set<int>? degrees);
 ```
 
-Trigger, window, search, de-duplication: design §4. Turns merge into the points by instant.
+Trigger, window, search, de-duplication: design §4. A range-end window also stops halfway to the nearest stationary point. When a halfway instant is a window end, `findTurns` samples it. Turns merge into the points by instant.
 
 - [ ] **Step 1: Failing tests.** `peak(delta, {t0 = 1.1, offset = 0})`: longitude `40 + delta - 0.1 * (t - t0)^2`, speed `-0.2 * (t - t0 - offset)`; `trough` mirrors both (`40 - delta + …`). Mercury, 0..2, degrees `{40}` unless said.
   - `'a turn exactly on a degree counts once, with the direction after it'`: `peak(0)` → one event at 1.1, `touch`, `retrograde`; `trough(0)` → `touch`, not retrograde.
@@ -329,7 +333,10 @@ Trigger, window, search, de-duplication: design §4. Turns merge into the points
   - `'a tiny reversal on a degree gives three'`: `40 + 0.2 * ((t-1.1)^3/3 - w^2*(t-1.1))`, speed `0.2 * ((t-1.1)^2 - w^2)`, `w = 0.01738` → `[F, T, F]` at `1.1 - sqrt(3)w`, `1.1`, `1.1 + sqrt(3)w`.
   - `'a speed change without a turn is not a failure'`: longitude `40 + 0.001 * (t - 1.1)`, speed `-0.001` for `1.09 < t < 1.11`, else `0.001` → the split has two stationary points; one forward event.
   - `'a turn just inside a range end'`: `peak(1e-8, t0: 1, offset: 0.0017)`, 0.5..1.001 → no stationary point in the split; two events. `'... a range start'`: offset `-0.0017`, 0.999..1.5 → two.
-  - `'two searches that find one turn'`: `peak(d, t0: 1.1018, offset: -0.0003)`, 0.5..1.1019 → `d = 0` one touch; `d = 4e-10` two.
+  - `'a trough just inside a range end'`: `trough(1e-8, t0: 1, offset: 0.0017)`, 0.5..1.001 → two events, `[retrograde, forward]`, at `1 ∓ sqrt(1e-7)`. `'... a range start'`: offset `-0.0017`, 0.999..1.5 → two.
+  - `'a stationary sample 0.3 arcseconds from the degree'`: `peak(0, offset: 0.03)` → one retrograde touch at 1.1.
+  - `'a window stops halfway to the next station'`: with `x = t - 1.1`, `w = 0.03`, longitude `40 + 0.2 * (x^3/3 - w^2*x - 2*w^3/3)`, speed `0.2 * (x^2 - w^2)` → a retrograde touch at `1.1 - w` and a forward crossing at `1.1 + 2w`.
+  - `'two searches that find one turn'`: `peak(d, t0: 1.1018, offset: -0.0003)`, 0.5..1.1019 → `d = 0` one touch; `d = 4e-10` two. For both, `findTurns` (over `walkPoints` with the bundled table, `{40}`) returns exactly one turn and `runEnds == {turns.single.timeUtc}`.
   - `'a range ending or starting at the turn'`: `peak(0)`, 0.5..1.1 → one event, forward, no touch; 1.1..1.5 → retrograde, no touch.
   - `'a turn beside a repeating step'`: `steppedPort` of `40 + delta - 0.1 * (t - 1.002)^2` with table `[(1, 10)]`, step `(1, -0.046)`, speed `-0.2 * (t - 1.002)` → `0` one touch; `1e-9` two.
   - `'a search never crosses a repeat'`: Task 5's repeat port, `findTurns` over `1 - 3600s`..`1 + 0.03s` and `1 - 0.04s`..1.04 → `turns` empty.
@@ -339,7 +346,7 @@ Trigger, window, search, de-duplication: design §4. Turns merge into the points
 - [ ] **Step 2:** Run. Expected: compile error; once stubbed to no turns, the exact-turn and offset cases fail.
 - [ ] **Step 3:** Implement. `searchTurn` compares with `TurnPosition` anchored at the window's first sample; each round evaluates the span's ends and three interior instants (quarters, whole microseconds, repeats removed), each instant asked of the port once, keeps the span between the neighbours of the first and last best, and stops at 1 µs or no change; the answer is the best of everything seen, earliest on a tie. `findDegreeCrossings` takes `runEnds` from `findTurns` in place of the stationary instants.
 - [ ] **Step 4:** Run the file and the package. Expected: pass.
-- [ ] **Step 5:** Mutations: no search; search stationary points only; accept a best at a window end; let a window cross a repeat; keep both of two turns; end runs at stationary instants even when a turn was found; take the arriving direction at an exact point. Each fails a test above. Revert.
+- [ ] **Step 5:** Mutations: no search (a turn exactly on a degree); search stationary points only (just inside a range end); search only the highest point at range ends (a trough inside a range end); trigger at 0.01″ (0.3 arcseconds); no halfway limit (halfway to the next station); accept a best at a window end; let a window cross a repeat; keep both of two turns, and also end a run at a stationary instant whose search found a turn (two searches); take the arriving direction at an exact point. Each fails a test above. Revert.
 - [ ] **Step 6:** Commit `feat(ZOD-CRS-002): find turning points near a whole degree`.
 
 ### Task 7: Failures and isolation
@@ -349,9 +356,9 @@ Trigger, window, search, de-duplication: design §4. Turns merge into the points
 - [ ] **Step 1: Tests** (they exercise behaviour Tasks 4 to 6 built; each must be shown able to fail by the mutation of Step 3):
   - `'a failure while solving is returned, with no events'`: split `10.25 + t`, solve the same port failing off the 12-hour grid → `CrossingEphemerisFailure` carrying the port's `OutOfCoveredRange` and instant.
   - `'a failure after earlier crossings still returns no events'`: fail from day 1.5 → failure.
-  - `'a jump with no known cause names the degree and both sides'`: `CrossingUnexplainedJump.body`, `.degree`, `.before.timeUtc`, `.after.timeUtc` at most 1 µs apart.
+  - `'a jump with no known cause names the degree and both sides'`: the port of `'a jump away from the table fails'`, 2..4, `{76}` → `CrossingUnexplainedJump` with body Moon, degree 76, and `before.timeUtc`, `after.timeUtc` at most 1 µs apart.
   - `'the search runs in an isolate'`: `Isolate.run` of Task 4's three-crossing case equals the direct result in degrees, instants and directions.
-- [ ] **Step 2:** Run. Expected: pass.
+- [ ] **Step 2:** Run. Expected: pass. The first two tests are shown able to fail by the mutation of Step 3; the others restate behaviour whose mutations are in Tasks 4 and 5.
 - [ ] **Step 3:** Mutation: return a success holding the events found before a failure → the second test fails. Revert; run the package.
 - [ ] **Step 4:** Commit `test(ZOD-CRS-002): cover failures and isolate use`.
 
@@ -373,10 +380,10 @@ Same setup as `segment_splitting_test.dart` (production port, `installTestSwissD
 
 - [ ] **Step 1:** Independent review of the whole branch by a fresh reviewer (`superpowers:requesting-code-review`, `git merge-base main HEAD`..`HEAD`), with this plan, the design, the Review Focus table and the ledger's rulings. Fix Critical and Important findings test-first.
 - [ ] **Step 2:** Gates on the final head. Expected: `dart run melos run lint` exit 0; `dart run melos run test` exit 0, with the 2,643 earlier tests plus the new ones and 4 skipped. Record counts.
-- [ ] **Step 3:** Measure port calls per crossing (calls made by `findDegreeCrossings` ÷ events, for Task 4's linear and three-crossing cases) for the NFR-004 hand-off.
+- [ ] **Step 3:** Measure port calls per crossing (calls made by `findDegreeCrossings` ÷ events, for Task 4's linear and three-crossing cases) for the NFR-004 hand-off, labelled as synthetic motion (a straight line solves in about one call).
 - [ ] **Step 4:** Task files:
   - CRS-002: status In Progress; tick "T-CRS-3 passes" and "Convergence is to 0.01 arcseconds … independent of the initial step size"; leave "T-CRS-1 passes" unticked; Notes: the departures of design §10, the direction table's rule in one sentence, and that device verification is outstanding.
-  - CRS-003: Notes: the mark is the event's `retrograde`, not `segment.retrograde`; a crossing exactly at a turn carries the direction after it, except a range ending there (design §4); a `touch` and a `DegreeJump` need a display decision.
+  - CRS-003: Notes: the mark is the event's `retrograde`, not `segment.retrograde`; this supersedes the wording of its first criterion, "inside a backward-moving segment"; a crossing exactly at a turn carries the direction after it, except a range ending there (design §4); a `touch` and a `DegreeJump` need a display decision.
   - ZOD-CRS-001 is **not** changed: criterion 1 stays unticked and the task In Progress.
   - `TASKS.md`: CRS-002 In Progress.
 - [ ] **Step 5:** `docs/PROGRESS.md`: Current Task; Technical Decisions (design §10); Architecture Conventions ("**Degree crossings:** use `findDegreeCrossings`; handle both event kinds and both failures; take direction from the event"); Blockers (device verification outstanding: the app is on the owner's phone, design §9 forbids the run; CRS-001 criterion 1 waits on it); hand-offs of design §11 with the measured call counts; Verification with commands, counts and commit; Git State (not pushed).
@@ -391,4 +398,31 @@ Sequential, in one session: Tasks 4 to 6 change the same walk and each consumes 
 ## Open items
 
 - Whether ZOD-CRS-002 may be marked Done on host evidence alone, or waits for the device run.
-- Device verification: an x86_64 emulator holds no personal app and could run the test file; it is not started unless asked.
+- Device verification: an x86_64 emulator holds no personal app and could run the test file; it is not started unless asked. On it the file runs by the PROGRESS convention for emulators (a debug APK built with `-t <test>`, read from logcat, or after confirming that the emulator accepts `flutter test -d`); design §9's command is the phone procedure. The same app-absence check applies to any device.
+
+## Plan review
+
+### Round 1 (2026-11-29, `85c1cfa`)
+
+Verdict: needs a user decision (the first open item). No Critical findings. The reviewer ran the synthetic tests and mutations on a scratch implementation with the real splitter.
+
+| ID | Severity | Finding | Done |
+|---|---|---|---|
+| I1 | Important | `steppedPort` could not express a varying speed | Applied |
+| I2 | Important | Touch beside a repeating pair undefined | Applied, in the design too |
+| I3 | Important | The "drop the probe" mutation failed no test | Applied: the smooth case's speed is 1% off |
+| I4 | Important | Two turn rules survived their mutations | Applied: `findTurns` assertions |
+| I5 | Important | The default-table test did not test the default | Applied: replaced |
+| I6 | Important | Three turn-search rules had no failing test | Applied: four tests, three mutations |
+| I7 | Important | Four walk, step and solver rules had no failing test | Applied |
+| M1 | Minor | Backward turn count untested in Task 2 | Applied |
+| M2 | Minor | The plateau test had one sample on the plateau | Applied |
+| M3 | Minor | Usable original ends unstated | Applied, in the design too |
+| M4 | Minor | Halfway limit for a range-end window undefined | Applied, in the design too |
+| M5 | Minor | Ambiguous mutation; wrong compile expectation | Applied |
+| M6 | Minor | Task 7 test without a port; overstated mutation claim | Applied |
+| M7 | Minor | No single-sample last segment test | Applied |
+| M8 | Minor | `fvm` wording | Applied |
+| M9 | Minor | Emulator run convention missing | Applied |
+| M10 | Minor | CRS-003 note and synthetic call count | Applied |
+| U1 | Needs user decision | CRS-002 Done on host evidence, or wait for a device | Open item; the plan keeps it In Progress |

@@ -104,9 +104,13 @@ there and nowhere else.
 * **Direction** (owner decision, 2026-11-29): each event carries `retrograde`,
   from the longitude (the specification's "sign of the difference in the step"),
   as defined below.
-* **Touch:** the nearest points off the degree, before and after, are on the same
-  side of it. False when either is missing, as at a range end.
-* A pair that repeats time (section 6) never supplies direction or touch.
+* **Touch:** the longitude comes from one side of the degree and goes back to it.
+  *Before* is the side of the earlier end of the last step before the point whose
+  earlier end is off the degree; *after* is the side of the later end of the first
+  step from the point whose later end is off it. A touch needs both, on the same
+  side; it is false when either is missing, as at a range end.
+* A pair that repeats time (section 6) is not such a step: it never supplies
+  direction or touch.
 
 ### Direction of a crossing
 
@@ -155,7 +159,8 @@ The solver searches the longitude itself where a **requested** degree lies withi
 **Window:** outward from that instant (inward from a range end) to whichever comes
 first on each side: the first sample more than 1″ from its longitude (a
 revolution cut does not stop the walk), a range end, halfway in time to a
-neighbouring stationary point, or the near point of a pair that repeats time
+neighbouring stationary point (for a range end, the nearest one), or the near point
+of a pair that repeats time
 (section 6). A search therefore never runs across a backward time step.
 
 **Search:** evaluate the window's ends and three equally spaced instants between
@@ -214,9 +219,9 @@ end, so the bracket stays valid.
 **It ends in exactly one of two ways:**
 
 1. **Crossing:** a longitude exactly equal to `d`; or a bracket no longer than
-   1 second holding a usable point. A **usable** point is an evaluated point of the
-   current bracket, other than the pair's upper end, within 0.01″. Of several, the
-   smallest deviation, then the earliest.
+   1 second holding a usable point. A **usable** point is an end of the current
+   bracket, the pair's original lower end included but not its upper end, within
+   0.01″. Of several, the smallest deviation, then the earliest.
 2. **Failure:** the bracket reaches 1 µs with no usable point (section 7).
 
 0.01″ alone is not enough: for slow bodies and near turning points the time could
