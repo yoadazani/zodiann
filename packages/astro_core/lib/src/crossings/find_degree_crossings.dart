@@ -12,6 +12,7 @@ import 'crossing_event.dart';
 import 'motion_segment.dart';
 import 'solve_bracket.dart';
 import 'turn_position.dart';
+import 'turn_search.dart';
 import 'walk_points.dart';
 
 /// The first and the longest look past a range end. The first is longer than any
@@ -131,7 +132,15 @@ final class _Walk {
   var _segment = 0;
 
   List<CrossingEvent> events() {
-    _points = walkPoints(_split, _table, _sample);
+    final walked = walkPoints(_split, _table, _sample);
+    final (:turns, :runEnds) = findTurns(
+      _sample,
+      _split,
+      walked,
+      _table,
+      _degrees,
+    );
+    _points = _merged(walked, turns);
     _steps = [
       null,
       for (var i = 1; i < _points.length; i++)
@@ -141,10 +150,6 @@ final class _Walk {
     for (var i = 1; i < _points.length; i++) {
       _positions.add(_positions.last.follow(_points[i].longitude));
     }
-    final runEnds = {
-      for (final point in _split.stationaryPoints) point.timeUtc,
-    };
-
     // The unwrapped degrees already reported in the current run.
     final taken = <int>{};
     for (var i = 0; i < _points.length; i++) {
@@ -160,6 +165,20 @@ final class _Walk {
       }
     }
     return _events;
+  }
+
+  /// [walked] with the [turns] added, each instant once.
+  List<LongitudeSample> _merged(
+    List<LongitudeSample> walked,
+    List<LongitudeSample> turns,
+  ) {
+    if (turns.isEmpty) return walked;
+    final instants = {for (final point in walked) point.timeUtc};
+    return [
+      ...walked,
+      for (final turn in turns)
+        if (instants.add(turn.timeUtc)) turn,
+    ]..sort((a, b) => a.timeUtc.compareTo(b.timeUtc));
   }
 
   bool _requested(int degree) => _degrees?.contains(degree % 360) ?? true;
