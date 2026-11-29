@@ -162,6 +162,36 @@ final class CrossingEphemerisFailure extends CrossingSearchFailure {
   String toString() => 'CrossingEphemerisFailure($failure)';
 }
 
+/// The longitude reaches [degree] a second time between two turning points: it
+/// reversed where the speed shows no turn, so the number of crossings cannot be
+/// told. Neither is a repeat of time. No real body does this away from the turns
+/// the search finds; it means the source's speed and longitude disagree, or a
+/// turn lies where the search cannot see it.
+final class CrossingUnshownReversal extends CrossingSearchFailure {
+  const CrossingUnshownReversal({
+    required this.body,
+    required this.degree,
+    required this.first,
+    required this.again,
+  });
+
+  final Body body;
+
+  /// The degree reached twice, 0 to 359.
+  final int degree;
+
+  /// When it was first reached, or the end of the interval it was reached in.
+  final DateTime first;
+
+  /// The point that shows it reached again.
+  final LongitudeSample again;
+
+  @override
+  String toString() =>
+      'CrossingUnshownReversal(${body.name} $degree° at $first and again by '
+      '${again.timeUtc} (${again.longitude}°))';
+}
+
 /// The longitude passes [degree] between [before] and [after] in a jump with no
 /// known cause, or one too large for its time step.
 final class CrossingUnexplainedJump extends CrossingSearchFailure {

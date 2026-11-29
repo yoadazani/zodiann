@@ -25,8 +25,9 @@ import 'walk_points.dart';
 ///
 /// A degree is reported only when longitudes the port returned reach it: one
 /// before it and one past it, or one exactly on it. They are compared without
-/// any rounding margin. Between two turning points a degree is reported once.
-/// The result is within 0.01 arcseconds and 1 second, relative to the port.
+/// any rounding margin. Between two turning points a degree is reached once; a
+/// repeat of time passes a stretch twice, and it is reported once. The result is
+/// within 0.01 arcseconds and 1 second, relative to the port.
 ///
 /// ## Direction
 ///
@@ -39,8 +40,10 @@ import 'walk_points.dart';
 ///
 /// ## Failures
 ///
-/// A port failure, or a longitude jumping over a degree for no known reason,
-/// returns a [CrossingSearchFailure] with no events. The function keeps no
+/// A port failure, a longitude jumping over a degree for no known reason, or one
+/// reaching a degree twice where no turn is shown ([CrossingUnshownReversal])
+/// returns a [CrossingSearchFailure] with no events. A reversal no sample and no
+/// search sees cannot be detected. The function keeps no
 /// state, so it can run in a background isolate (ARCH-1), and only
 /// [EphemerisPort.position] is called.
 ///
@@ -78,6 +81,13 @@ CrossingSearchResult findDegreeCrossings(
       before: stop.before,
       after: stop.after,
     );
+  } on _Reversal catch (stop) {
+    return CrossingUnshownReversal(
+      body: split.body,
+      degree: stop.degree,
+      first: stop.first,
+      again: stop.again,
+    );
   }
 }
 
@@ -95,6 +105,15 @@ final class _Unexplained implements Exception {
   final int degree;
   final LongitudeSample before;
   final LongitudeSample after;
+}
+
+/// Carries a reversal nothing shows out of the walk.
+final class _Reversal implements Exception {
+  const _Reversal(this.degree, this.first, this.again);
+
+  final int degree;
+  final DateTime first;
+  final LongitudeSample again;
 }
 
 /// Which side of a degree the longitude is on, near a point on it: 1 above, -1
@@ -124,6 +143,12 @@ final class _Walk {
   /// The segment that owns the latest event; events come in time order.
   var _segment = 0;
 
+  /// The unwrapped degrees reached in the current run, and when.
+  final _reached = <int, DateTime>{};
+
+  /// Those a repeat of time passes again, still to be reached once more.
+  final _repeated = <int>{};
+
   List<CrossingEvent> events() {
     final walked = walkPoints(_split, _table, _sample);
     final (:turns, :runEnds) = findTurns(
@@ -144,21 +169,36 @@ final class _Walk {
     for (var i = 1; i < _points.length; i++) {
       _positions.add(_positions.last.follow(_points[i].longitude));
     }
-    // The unwrapped degrees already reported in the current run.
-    final taken = <int>{};
     for (var i = 0; i < _points.length; i++) {
-      if (i > 0) _pair(i - 1, taken);
+      if (i > 0) _pair(i - 1);
       // The point ending a run belongs to the next one.
-      if (runEnds.contains(_points[i].timeUtc)) taken.clear();
+      if (runEnds.contains(_points[i].timeUtc)) {
+        _reached.clear();
+        _repeated.clear();
+      }
       final degree = _positions[i].wholeDegree;
       if (degree != null &&
           (i == 0 || _positions[i - 1].wholeDegree != degree) &&
           _requested(degree) &&
-          taken.add(degree)) {
+          _isNew(degree, _points[i].timeUtc, _points[i])) {
         _atPoint(i, degree);
       }
     }
     return _events;
+  }
+
+  /// Whether [degree], reached at [at] as [shownBy] shows, is to be reported:
+  /// true the first time in the run, false once more for a degree a repeat of
+  /// time passes again. Any other second time the longitude reversed where
+  /// nothing shows a turn, and the search fails.
+  bool _isNew(int degree, DateTime at, LongitudeSample shownBy) {
+    final first = _reached[degree];
+    if (first == null) {
+      _reached[degree] = at;
+      return true;
+    }
+    if (_repeated.remove(degree)) return false;
+    throw _Reversal(degree % 360, first, shownBy);
   }
 
   /// [walked] with the [turns] added, each instant once.
@@ -209,15 +249,24 @@ final class _Walk {
     return _split.segments[_segment];
   }
 
-  /// The degrees passed between the points [from] and `from + 1`, leaving out
-  /// those already in [taken].
-  void _pair(int from, Set<int> taken) {
+  /// The degrees passed between the points [from] and `from + 1`.
+  void _pair(int from) {
     final passed = degreesBetween(_positions[from], _positions[from + 1]);
     final requested = passed.where(_requested).toList();
-    if (requested.isEmpty) return;
     final before = _points[from];
     final after = _points[from + 1];
     final step = _steps[from + 1];
+    if (step == StepKind.repeat) {
+      // Those of the repeated stretch already reached will be reached again.
+      _repeated.addAll(
+        [
+          _positions[from].wholeDegree,
+          ...passed,
+          _positions[from + 1].wholeDegree,
+        ].nonNulls.where(_reached.containsKey),
+      );
+    }
+    if (requested.isEmpty) return;
     // A degree the earlier point is exactly on counts as one a leap second
     // holds: its crossing and a jump would share an instant.
     final onStart = _positions[from].wholeDegree == null ? 0 : 1;
@@ -229,7 +278,7 @@ final class _Walk {
     // The stretch a repeat of time passes again is crossed before or after it.
     if (step == StepKind.repeat) return;
     for (final degree in requested) {
-      if (!taken.add(degree)) continue;
+      if (!_isNew(degree, before.timeUtc, after)) continue;
       if (step == StepKind.leap) {
         _leap(from, degree);
       } else {

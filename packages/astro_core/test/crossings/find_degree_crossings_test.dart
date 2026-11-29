@@ -132,53 +132,66 @@ void main() {
       }
     });
 
-    test('samples that ripple across a degree give one crossing', () {
-      final port = FunctionPort(
-        longitude: straightLines([
-          (0, 39.9),
-          (0.5, 40.0000001),
-          (1, 39.9999999),
-          (1.5, 40.1),
-          (2, 40.2),
-        ]),
-        speed: (_) => 0.2,
-      );
+    // Up past 40, back below it and up again, while the speed says forward.
+    FunctionPort ripple({UtcRange? covered}) => FunctionPort(
+      longitude: straightLines([
+        (0, 39.9),
+        (0.5, 40.0000001),
+        (1, 39.9999999),
+        (1.5, 40.1),
+        (2, 40.2),
+      ]),
+      speed: (_) => 0.2,
+      covered: covered,
+    );
 
-      final events = eventsOf(port, Body.sun, 0, 2);
-
-      expect(_degrees(events), [40]);
-      expect(_directions(events), [false]);
-    });
-
-    for (final (from, to, directions) in const [
-      (0.0, 0.75, [false]),
-      (0.0, 0.9, [false]),
-      (0.0, 1.0, [false]),
-      // The first pass the range holds goes backward.
-      (0.5, 2.0, [true]),
-      // No sample of this range sees the dip.
-      (0.6, 2.0, <bool>[]),
+    for (final (from, to) in const [
+      (0.0, 2.0),
+      (0.0, 0.75),
+      (0.0, 0.9),
+      (0.0, 1.0),
+      (0.5, 2.0),
+      // No sample of this range sees the dip; the search from its start does.
+      (0.6, 2.0),
     ]) {
-      test('a range cut inside a ripple never doubles a degree: '
-          '$from to $to', () {
-        // The speed never changes sign, so the ripple is not a turn.
-        final port = FunctionPort(
-          longitude: straightLines([
-            (0, 39.9),
-            (0.5, 40.0000001),
-            (1, 39.9999999),
-            (1.5, 40.1),
-            (2, 40.2),
-          ]),
-          speed: (_) => 0.2,
+      test('a reversal the speed does not show fails: $from to $to', () {
+        final port = ripple();
+
+        final result = findDegreeCrossings(
+          port,
+          splitDays(port, Body.sun, from, to),
         );
 
-        final events = eventsOf(port, Body.sun, from, to);
-
-        expect(_degrees(events), [for (final _ in directions) 40]);
-        expect(_directions(events), directions);
+        expect(
+          result,
+          isA<CrossingUnshownReversal>()
+              .having((r) => r.body, 'body', Body.sun)
+              .having((r) => r.degree, 'degree', 40)
+              .having(
+                (r) => r.again.timeUtc.isAfter(r.first),
+                'again is later',
+                isTrue,
+              ),
+        );
       });
     }
+
+    test('a reversal that cannot be asked past the range end fails too', () {
+      final port = ripple(covered: UtcRange(DateTime.utc(1800), day(0.75)));
+
+      final result = findDegreeCrossings(
+        port,
+        splitDays(port, Body.sun, 0, 0.75),
+      );
+
+      expect(result, isA<CrossingUnshownReversal>());
+    });
+
+    test('an unshown reversal beside a degree not asked for is no failure', () {
+      final events = eventsOf(ripple(), Body.sun, 0, 2, degrees: {39});
+
+      expect(events, isEmpty);
+    });
 
     test('a short value after 0 degrees and a turn reaches nothing', () {
       const peak = 40.99999999999999;
@@ -404,7 +417,7 @@ void main() {
   });
 
   group('segments and revolutions', () {
-    test('a revolution cut does not end a run', () {
+    test('a reversal across a revolution cut is still seen', () {
       final port = FunctionPort(
         longitude: straightLines([
           (0, 10.00005),
@@ -423,9 +436,9 @@ void main() {
         reason: 'precondition',
       );
 
-      final events = eventsIn(findDegreeCrossings(port, split, degrees: {10}));
+      final result = findDegreeCrossings(port, split, degrees: {10});
 
-      expect(events, hasLength(1));
+      expect(result, isA<CrossingUnshownReversal>());
     });
 
     test('the Moon beside a revolution cut', () {

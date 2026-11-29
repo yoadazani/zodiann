@@ -93,21 +93,26 @@ LongitudeSample? searchTurn(
 /// range ends.
 typedef Beyond = LongitudeSample? Function(DateTime utc);
 
-/// A turn found by one search, and the window it was found in.
+/// A turn found by one search: whether the speed shows it, and the window it was
+/// found in.
 typedef _Found = ({
   LongitudeSample turn,
   bool highest,
+  bool shown,
   DateTime from,
   DateTime to,
 });
 
 /// The turns near the requested [degrees] (all when null), and the instants that
-/// end a run: every stationary point, at its turn where one is found, and every
-/// turn found near a range end.
+/// end a run.
 ///
-/// A turn found from a range end counts only when the speed shows it: at the end,
-/// or [beyond] it, the speed is zero or has changed sign. A longitude that
-/// ripples while the speed does not is no turn, wherever the range is cut.
+/// Every turn found is returned, to be walked. A run ends at every stationary
+/// point (at its turn where one is found) and at every turn the speed shows. A
+/// turn found from a range end is shown when the speed is zero or changes sign
+/// between it and the end, or [beyond] the end; where nothing past the end can
+/// be asked, when the speed is slowing to reach zero within a day. A turn that
+/// is not shown ends no run, so a degree it reaches twice is seen twice, and the
+/// search says so instead of dropping or doubling it.
 ///
 /// [points] are the walked points before any turn joins them.
 ({List<LongitudeSample> turns, Set<DateTime> runEnds}) findTurns(
@@ -166,7 +171,14 @@ final class _Turns {
       if (found == null) {
         runEnds.add(station.timeUtc);
       } else {
-        _found.add(found);
+        _found.add((
+          turn: found.turn,
+          highest: station.turnsRetrograde,
+          // A stationary point is where the speed shows it.
+          shown: true,
+          from: found.from,
+          to: found.to,
+        ));
       }
     }
     _searchRangeEnd(0, stations.firstOrNull, later: true);
@@ -174,8 +186,12 @@ final class _Turns {
 
     final turns = _distinct();
     return (
-      turns: turns,
-      runEnds: {...runEnds, for (final turn in turns) turn.timeUtc},
+      turns: [for (final found in turns) found.turn],
+      runEnds: {
+        ...runEnds,
+        for (final found in turns)
+          if (found.shown) found.turn.timeUtc,
+      },
     );
   }
 
@@ -200,22 +216,37 @@ final class _Turns {
         earlier: later ? end.timeUtc : limit,
         later: later ? limit : end.timeUtc,
       );
-      if (found != null && _speedTurnsBeyond(end, later ? -1 : 1)) {
-        _found.add(found);
-      }
+      if (found == null) continue;
+      _found.add((
+        turn: found.turn,
+        highest: highest,
+        shown: _speedShows(found.turn, end, later ? -1 : 1),
+        from: found.from,
+        to: found.to,
+      ));
     }
   }
 
-  /// Whether the speed is zero at the range end [end], or is zero or has changed
-  /// sign somewhere past it, later when [direction] is 1 and earlier when -1.
-  /// True too where nothing past the end can be asked.
-  bool _speedTurnsBeyond(LongitudeSample end, int direction) {
-    if (end.speed == 0) return true;
+  /// Whether the speed shows the [turn] found from the range end [end]: it is
+  /// zero or changes sign between them, or past the end, later when [direction]
+  /// is 1 and earlier when -1.
+  bool _speedShows(LongitudeSample turn, LongitudeSample end, int direction) {
+    if (turn.speed * end.speed <= 0) return true;
     for (final offset in probeOffsets) {
       final sample = _beyond(end.timeUtc.add(offset * direction));
-      if (sample == null || sample.speed * end.speed <= 0) return true;
+      if (sample == null) return _slowsToZero(turn, end);
+      if (sample.speed * end.speed <= 0) return true;
     }
     return false;
+  }
+
+  /// Whether the speed, going on as it does from [turn] to [end], reaches zero
+  /// within a day past [end]. A real turn does: its speed is zero minutes beyond.
+  bool _slowsToZero(LongitudeSample turn, LongitudeSample end) {
+    final slowing = turn.speed.abs() - end.speed.abs();
+    if (slowing <= 0) return false;
+    final elapsed = end.timeUtc.difference(turn.timeUtc).abs().inMicroseconds;
+    return elapsed * (end.speed.abs() / slowing) <= Duration.microsecondsPerDay;
   }
 
   DateTime _halfway(StationaryBoundary from, StationaryBoundary to) =>
@@ -231,7 +262,7 @@ final class _Turns {
 
   /// Searches the window around the point at [index]; null when it shows no
   /// turn.
-  _Found? _search(
+  ({LongitudeSample turn, DateTime from, DateTime to})? _search(
     int index,
     double longitude, {
     required bool highest,
@@ -245,12 +276,7 @@ final class _Turns {
     ];
     final turn = searchTurn(_sampleAt, window, highest: highest);
     if (turn == null) return null;
-    return (
-      turn: turn,
-      highest: highest,
-      from: window.first.timeUtc,
-      to: window.last.timeUtc,
-    );
+    return (turn: turn, from: window.first.timeUtc, to: window.last.timeUtc);
   }
 
   /// The samples from the point at [index] outward in [direction], nearest
@@ -294,8 +320,9 @@ final class _Turns {
   }
 
   /// The turns in time order, one for each extreme: of two found for the same
-  /// one in overlapping windows, the further, or the earlier of equals.
-  List<LongitudeSample> _distinct() {
+  /// one in overlapping windows, the further, or the earlier of equals. It is
+  /// shown when either was.
+  List<_Found> _distinct() {
     final kept = <_Found>[];
     for (final found in _found) {
       final same = kept.indexWhere(
@@ -314,12 +341,18 @@ final class _Turns {
           .follow(found.turn.longitude)
           .compareTo(anchor.follow(other.longitude));
       if (!found.highest) order = -order;
-      if (order > 0 ||
-          (order == 0 && found.turn.timeUtc.isBefore(other.timeUtc))) {
-        kept[same] = found;
-      }
+      final further =
+          order > 0 ||
+          (order == 0 && found.turn.timeUtc.isBefore(other.timeUtc));
+      final chosen = further ? found : kept[same];
+      kept[same] = (
+        turn: chosen.turn,
+        highest: chosen.highest,
+        shown: found.shown || kept[same].shown,
+        from: chosen.from,
+        to: chosen.to,
+      );
     }
-    return [for (final found in kept) found.turn]
-      ..sort((a, b) => a.timeUtc.compareTo(b.timeUtc));
+    return kept..sort((a, b) => a.turn.timeUtc.compareTo(b.turn.timeUtc));
   }
 }

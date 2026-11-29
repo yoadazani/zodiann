@@ -110,6 +110,52 @@ void main() {
       expect(events, hasLength(1));
     });
 
+    /// The repeat port with straight lines in place of its motion between the
+    /// first and last of [points]. Samples are hourly.
+    FunctionPort bent(List<(double, double)> points) {
+      final stepped = steppedPort((d) => _repeatStart + _v * d, (_) => _v, [
+        (1, -0.046),
+      ]);
+      final from = points.first.$1;
+      final to = points.last.$1;
+      final lines = straightLines([
+        (from, stepped.longitude(from)),
+        ...points.sublist(1, points.length - 1),
+        (to, stepped.longitude(to)),
+      ]);
+      return FunctionPort(
+        longitude: (d) => d > from && d < to ? lines(d) : stepped.longitude(d),
+        speed: stepped.speed,
+      );
+    }
+
+    test('a repeat forgives only the degrees it passes again', () {
+      // After the repeat, a reversal the speed does not show crosses 51.
+      final port = bent([
+        (1.02, 0),
+        (1 + 1 / 24, 51.01),
+        (1 + 2 / 24, 50.99),
+        (1 + 3 / 24, 51.2),
+        (1.14, 0),
+      ]);
+
+      final result = _search(port, 0, 1.2, {50, 51}, table: _repeatTable);
+
+      expect(
+        result,
+        isA<CrossingUnshownReversal>().having((r) => r.degree, 'degree', 51),
+      );
+    });
+
+    test('a repeat forgives one more crossing, not two', () {
+      // The repeated degree is crossed again an hour or two after the repeat.
+      final port = bent([(1.06, 0), (1 + 2 / 24, 49.9), (1.12, 0)]);
+
+      final result = _search(port, 0, 1.2, {50}, table: _repeatTable);
+
+      expect(result, isA<CrossingUnshownReversal>());
+    });
+
     test('a repeating step too large fails', () {
       const start = 50 - _v + _v * 2.5 * _s;
       final port = steppedPort((d) => start + _v * d, (_) => _v, [(1, -5.0)]);

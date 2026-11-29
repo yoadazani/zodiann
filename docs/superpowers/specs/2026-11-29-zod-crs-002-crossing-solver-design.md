@@ -92,10 +92,17 @@ section 6 says.
 
 **Once per run.** Every stationary point of the splitter ends a run: at the turning
 point `E` where the search below finds one, otherwise at the stationary instant.
-A turn found near a range end ends a run too; revolution cuts do not. Within a
-run, a degree on a given turn is reported once, the first time. The point that
-ends a run belongs to the later run, so a turning point on a degree is reported
-there and nowhere else.
+A turn found near a range end ends a run too when the speed shows it; revolution
+cuts do not. The point that ends a run belongs to the later run, so a turning
+point on a degree is reported there and nowhere else.
+
+Within a run the longitude moves one way, so it reaches a degree on a given turn
+once. **A second time is never dropped or reported silently:**
+
+* a degree of a stretch that a repeat of time passes again (section 6), already
+  reached before the repeat, may be reached once more, and is not reported again;
+* anything else means the longitude reversed where nothing shows a turn, and the
+  search fails (section 7).
 
 * The reported degree is the value reached, modulo 360: backward through 0°
   reports 0, never 359 or 360.
@@ -194,12 +201,16 @@ failure. When two searches for the same extreme (both highest or both lowest) ha
 overlapping windows and each finds a turn, only the more extreme one is kept, or
 the earlier on a tie.
 
-**A turn found from a range end counts only when the speed shows it:** the speed
-is zero at that end, or is zero or of the other sign at one of the probes past it
-(2 s doubling to 1 day, as above). Where nothing past the end can be asked, it
-counts; any other probe failure fails the search. Without this rule a ripple that
-the speed does not show would count as a turn only when a range happened to end
-inside it, and report its degree twice.
+**Every turn found joins the points walked.** It ends a run only when the speed
+shows it. A stationary point's turn always does. A turn found from a range end
+does when the speed is zero or changes sign between it and the end, or at one of
+the probes past the end (2 s doubling to 1 day, as above). Where nothing past the
+end can be asked, it does when the speed, going on as it does from the turn to the
+end, reaches zero within a day. Any other probe failure fails the search.
+
+A turn the speed does not show therefore ends no run, and a degree it passes twice
+is seen twice: the search fails, wherever the range was cut, instead of counting
+the reversal in one range and dropping it in another.
 
 The ordinary rules then give the count, with no tolerance:
 
@@ -272,7 +283,7 @@ handled by what it does, checked in this order:
 
 | The pair | Rule |
 |---|---|
-| **Repeats time:** its longitude moves against the sign of the speed at its earlier point (1972-01-01, where TT steps back 46 ms; a negative leap second would too) | The pair itself yields nothing. The stretch before and after repeats, and "once per run" reports a degree in it once |
+| **Repeats time:** its longitude moves against the sign of the speed at its earlier point (1972-01-01, where TT steps back 46 ms; a negative leap second would too) | The pair itself yields nothing. The stretch before and after repeats; a degree in it already reached may be reached once more, and is reported once |
 | Moves with the speed, at a **leap second** (an entry whose TAI − UTC is larger than the entry before it) | If it passes `d`: a `DegreeCrossing` at whichever of the two is within 0.01″ (the earlier first), else a `DegreeJump` |
 | Anything else, no movement included | An ordinary pair (section 5) |
 
@@ -303,6 +314,7 @@ The result is sealed:
 | Success | every requested crossing resolved | body, events in time order |
 | Ephemeris failure | the port failed for any instant asked of it (R-2), except a probe past a range end at the edge of what it answers (section 4) | the port's `EphemerisFailure` |
 | Unexplained jump | section 5, ending 2; or a time-step jump too large or holding two degrees (section 6) | body, degree, both instants and longitudes |
+| Unshown reversal | a requested degree reached a second time in a run, not by a repeat of time (section 4) | body, degree, when first reached, and the point showing it again |
 
 * **All or nothing.** A failure returns no events, from the first problem met. A
   table with a row missing would be wrong data shown as complete.
@@ -314,32 +326,22 @@ The result is sealed:
   with the motion, holds a degree and leaves no usable point would end in
   "unexplained jump". Not measured.
 
-**Omissions that remain.** None can create a false crossing.
+### What can still be missed or listed twice
 
-* Crossings inside a reversal the splitter's sampling cannot detect (shorter than
-  1 minute, or faster than the body's bound).
-* Inside an ignored reversal, a degree the longitude passes only within the
-  0.0011″ gap.
-* In a reversal so small that a turn lies beyond halfway to the neighbouring
-  stationary point, with a degree within that turn.
+No case creates a crossing that the port's longitudes do not show. "Real data"
+means Swiss Ephemeris, 1900 to 2100, as measured by ZOD-CRS-001: one reversal
+under 0.01″ (Neptune, 1920, no whole degree within 971″), and no stationary point
+within 1.17″ of a whole degree.
 
-**One possible double report**, in synthetic or unmeasured cases only: at the end
-of the supported range or of the port's coverage nothing past the range can be
-asked, so a turn found there counts. A ripple the speed does not show can then
-report its degree twice, once backward.
-
-And omissions in synthetic or unmeasured cases only:
-
-* a turn wholly inside an inserted leap second, with both step points short of the
-  degree: the port returns no value reaching it;
-* a longitude reversal that the speed does not show: it ends no run, so a degree
-  is reported once for it, however often samples show it passed. A range that
-  starts inside it reports the first pass it holds, or none when no sample of the
-  range sees one;
-* a turn near a range end whose stationary instant is more than a day past it, or
-  lies between two probes that show the same sign;
-* a turn separated from its stationary point or range end by a pair that repeats
-  time.
+| Case | Result | Why it is accepted |
+|---|---|---|
+| A reversal no sample and no search evaluates: shorter than the splitter's sampling (under 1 minute, or faster than the body's bound), or one the speed does not show lying between samples | its extra crossings are missed, silently | No sampled method can see it. On real data the speed shows every reversal found |
+| Inside an ignored reversal, a degree the longitude passes only within the 0.0011″ gap | one crossing instead of three | The only ignored reversal is 971″ from any degree |
+| A turn wholly inside an inserted leap second, both step points short of the degree | two crossings missed | The port returns no value reaching the degree. It needs a stationary point beside a leap second and on a degree: none is within 1.17″ of one |
+| A turn the search cannot see: beyond halfway to the next station in a tiny reversal, or cut off from its station by a repeat of time | an explicit failure if the points walked show the degree twice; otherwise its two crossings are missed | Needs a degree within 0.0011″ of a turn: no real station is within 1.17″ |
+| A real turn at a range end whose stationary instant is more than a day past it, or between two probes of one sign | an explicit failure, nothing missed | The measured gap is minutes (hours at most on the backup source, estimated) |
+| At the end of the supported range or coverage, a reversal the speed does not show while the speed happens to be slowing to zero within a day | counted as a turn: two crossings | Its data are those of a real turn; nothing the port can answer separates them |
+| Two ranges sharing an end instant, the longitude exactly on a degree there | both list it | Each range is inclusive; ZOD-CRS-004 removes the duplicate when it joins ranges |
 
 ## 8. Output
 
@@ -371,6 +373,10 @@ And omissions in synthetic or unmeasured cases only:
   the supported range, the port's coverage, a failing probe and a day on the
   degree. A speed that changes sign
   while the longitude does not turn gives one crossing and no failure.
+* **Nothing dropped or doubled:** a reversal the speed does not show fails in every
+  range that sees it, at coverage ends too; a real turn near a range end counts,
+  or fails when the speed cannot show it; a repeat forgives only the degrees it
+  passes again, and once.
 * Time steps: leap-second and repeating pairs, with and without a degree; ranges
   starting and ending inside a repeat, each also starting or ending close enough
   to the degree that the range-end search runs; a stationary search beside a
@@ -395,6 +401,8 @@ And omissions in synthetic or unmeasured cases only:
 * 1971-12-30 to 1972-01-03 and 2016-12-30 to 2017-01-03: no jump and no failure.
 * A range ending at one of the Mercury moments, so the range-end search runs: no
   turn and no failure.
+* Every body over the whole supported range (the Moon over sampled periods): no
+  failure and no jump.
 
 Task criteria: T-CRS-1 is the 0.01″ check on every `DegreeCrossing` (a
 `DegreeJump` is not a crossing moment); T-CRS-3 is the 0° tests; convergence
@@ -404,40 +412,38 @@ independent of the splitting step is the `maxStep` tests.
 
 **Owner decisions, 2026-11-29:** device verification uses the owner's physical
 Android device only; no emulator is started; nothing uninstalls, overwrites or
-modifies the installed app or its data without the owner's explicit approval.
-ZOD-CRS-002 stays In Progress until device verification passes. Downstream tasks
-may start after implementation, host tests and independent code review pass.
+modifies the installed app or its data without the owner's explicit approval. If
+testing needs it, a separate debug application id may be used; the production id
+stays unchanged. ZOD-CRS-002 stays In Progress until device verification passes.
 
 From the pinned Flutter tool's source: a device test run removes the app
-afterwards unless told not to, and if installing over an installed app fails, it
-uninstalls that app and tries again. `--no-uninstall` stops only the first.
+afterwards unless told not to; if installing over an installed app fails, it
+uninstalls that app; and it reads the application id from before the build when it
+stops or removes the app. So no Flutter tool command touches the device.
 
-1. **Check, read-only, immediately before the run:**
-   `adb -s <device id> shell pm list users`, then for every user listed
-   `adb -s <device id> shell pm list packages -u --user <n> com.zodiann.app`.
-   `-u` includes a removed app whose data was kept. Only the exact line
-   `package:com.zodiann.app` counts as present.
-2. **Fail closed.** A command that errors for any user, an offline or unauthorised
-   device, or output that cannot be read means "unknown": nothing is run.
-3. **Present in any form: nothing is run.** The owner decides what happens next.
-   A build left by an earlier test run counts too.
-4. **Absent: exactly one command**, run from `apps/astro_mobile` with the same
-   device id:
-   `<pinned Flutter>/bin/flutter test integration_test/<the new file> --no-uninstall -d <device id>`.
-   `<pinned Flutter>` is the `.fvmrc` version (3.50.0), whose source this procedure
-   rests on, never the Flutter on `PATH`; its `--version` is checked first. Never
-   the whole `integration_test` directory (a second file installs over the first,
-   and the storage test deletes stores).
-5. **Never on the phone:** `flutter run`, `flutter drive`, `flutter install`,
-   Gradle connected tests, IDE run configurations, `adb install`, `adb uninstall`,
+1. A debug build gets the id `com.zodiann.app.devicetest` **only** when the Gradle
+   property `zodiannDeviceTest` is set. Without it, debug and release builds keep
+   `com.zodiann.app`.
+2. Build on the computer, from `apps/astro_mobile`, with the pinned Flutter:
+   `ORG_GRADLE_PROJECT_zodiannDeviceTest=true <pinned Flutter>/bin/flutter build apk --debug --target-platform android-arm64 -t integration_test/<test file>`.
+3. Read the built package's id (`aapt2 dump packagename <apk>`). Anything but
+   `com.zodiann.app.devicetest` stops the run.
+4. Read-only checks, failing closed: the installed `com.zodiann.app`'s version,
+   first-install and last-update times, recorded; `com.zodiann.app.devicetest`
+   absent for every user of the device. If it is present, the run stops for the
+   owner.
+5. `adb -s <device id> install -t <apk>`, which can only add the new package.
+6. Start it, `adb -s <device id> shell am start -n com.zodiann.app.devicetest/com.zodiann.app.MainActivity`,
+   and read the process's log until the tests end. The device log is not cleared.
+7. Afterwards the recorded facts of `com.zodiann.app` must be unchanged.
+8. Never on the device: `flutter run`, `test`, `drive` or `install`, Gradle
+   connected tests, IDE run configurations, `adb install -r`, `adb uninstall`,
    `pm clear`.
-6. Nothing else may install the app between the check and the end of the run.
-7. The test build stays on the phone until the owner asks for its removal. A later
-   `flutter run` over it can uninstall it with whatever was entered in it; the
-   owner is told this.
-8. A rerun finds the test build present, so it needs the owner (step 3).
-9. If the test cannot be run under these rules, device verification stays
-   outstanding, and ZOD-CRS-001 criterion 1 stays open.
+9. The test app stays until the owner asks for its removal. While installed it
+   also answers `zodiann://` links. A rerun needs the owner to approve removing or
+   replacing it.
+10. If the test cannot be run under these rules, device verification stays
+    outstanding.
 
 Documents write `-d <device id>`, never the id.
 
@@ -468,7 +474,7 @@ specification.
 | Task | Hand-off |
 |---|---|
 | CRS-003 | The mark comes from the event's `retrograde`; CRS-003 decides what a touch and a jump show |
-| CRS-004 | Pass sign and degree filters as the degree set; merge bodies by time; handle both event types and surface both failure kinds, never as an empty table |
+| CRS-004 | Pass sign and degree filters as the degree set; merge bodies by time; handle both event types and surface every failure kind, never as an empty table; remove a duplicate on an instant two ranges share |
 | WHL-021, XLS-013 | Round to the second for display; decide how a jump and a touch are shown |
 | EPH-007 | The solver and the adapter receive the same leap-second table |
 | TST-007 | A touch counts once; near a turning point and at a time step the oracle needs its own tolerance |

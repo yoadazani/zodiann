@@ -280,6 +280,26 @@ void main() {
       }
     });
 
+    test(
+      'a turn a stationary point shows stays shown when a range end finds it '
+      'too',
+      () {
+        // The speed is zero before the turn, so nothing past the end shows it.
+        for (final (delta, end, count) in [
+          (0.0, 1.1003, 1),
+          (4e-10, 1.1001, 2),
+          (4e-10, 1.1003, 2),
+          (4e-10, 1.1007, 2),
+        ]) {
+          final port = _peak(delta, offset: -0.001);
+
+          final events = _at40(port, 0.5, end);
+
+          expect(events, hasLength(count), reason: '$delta to $end');
+        }
+      },
+    );
+
     test('a turn whose stationary instant cannot be asked still counts', () {
       // The port ends before the speed reaches zero.
       final peak = _peak(1e-8, t0: 1, offset: 0.0017);
@@ -292,6 +312,55 @@ void main() {
       final events = _at40(port, 0.5, 1.001);
 
       expect(_directions(events), [false, true]);
+    });
+
+    test('a turn the speed does not reach within a day past the end fails '
+        'instead of dropping a crossing', () {
+      // The speed is zero two days after the turn.
+      final port = _peak(1e-8, t0: 1, offset: 2);
+
+      final result = findDegreeCrossings(
+        port,
+        splitDays(port, Body.mercury, 0.5, 1.001),
+        degrees: {40},
+      );
+
+      expect(result, isA<CrossingUnshownReversal>());
+    });
+
+    test('at a coverage end, a speed that is not slowing shows no turn', () {
+      final peak = _peak(1e-8, t0: 1);
+      final port = FunctionPort(
+        longitude: peak.longitude,
+        speed: (_) => 1e-4,
+        covered: UtcRange(DateTime.utc(1800), day(1.001)),
+      );
+
+      final result = findDegreeCrossings(
+        port,
+        splitDays(port, Body.mercury, 0.5, 1.001),
+        degrees: {40},
+      );
+
+      expect(result, isA<CrossingUnshownReversal>());
+    });
+
+    test('at a coverage end, a speed slowing too gently shows no turn', () {
+      // Slowing so little that zero is far more than a day away.
+      final peak = _peak(1e-8, t0: 1);
+      final port = FunctionPort(
+        longitude: peak.longitude,
+        speed: (t) => 1e-4 - 1e-8 * (t - 0.5),
+        covered: UtcRange(DateTime.utc(1800), day(1.001)),
+      );
+
+      final result = findDegreeCrossings(
+        port,
+        splitDays(port, Body.mercury, 0.5, 1.001),
+        degrees: {40},
+      );
+
+      expect(result, isA<CrossingUnshownReversal>());
     });
 
     test('a failure while checking the speed past a range end is returned', () {
