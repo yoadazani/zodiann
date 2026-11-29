@@ -4,6 +4,7 @@ library;
 export 'src/aspects/aspect_kind.dart';
 export 'src/crossing.dart';
 export 'src/crossings/crossing_event.dart';
+export 'src/crossings/crossing_query.dart';
 export 'src/crossings/crossings_from.dart';
 export 'src/crossings/find_degree_crossings.dart';
 export 'src/crossings/motion_segment.dart';
