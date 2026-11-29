@@ -6,7 +6,7 @@
 - **Category:** [Computation Engine](../README.md#computation-engine) (`computation-engine/`)
 - **Phase:** Phase 1
 - **Priority:** High
-- **Status:** Not Started
+- **Status:** In Progress
 - **Scope:** MVP
 
 ## Description
@@ -26,9 +26,9 @@ No direct design reference applies — this is the core API consumed by `design-
 
 ## Acceptance Criteria
 
-- [ ] Requesting "all" never computes the Moon.
+- [x] Requesting "all" never computes the Moon.
 - [ ] A query spanning the full 3,660-day limit returns within the 2-second-per-year budget scaled appropriately (performance verified in ZOD-NFR-003/004).
-- [ ] The row cap (2,500) and the true total are both correctly reported for a query that exceeds the cap.
+- [x] The row cap (2,500) and the true total are both correctly reported for a query that exceeds the cap.
 - [ ] T-CRS-2 passes using this API end-to-end against the small-step-scan oracle.
 
 ## Dependencies
@@ -49,6 +49,10 @@ No direct design reference applies — this is the core API consumed by `design-
 - **From ZOD-CRS-002 (2026-11-29):** call `splitIntoSegments`, then `findDegreeCrossings`, passing sign and degree filters as the degree set. Handle both event types (`DegreeCrossing`, `DegreeJump`) and all three failures (`CrossingEphemerisFailure`, `CrossingUnexplainedJump`, `CrossingUnshownReversal`); never show a failure as an empty table. Two adjacent date ranges that share an end instant can each report a crossing on it: deduplicate when joining ranges.
 - **Start condition (owner decision, 2026-11-29):** met for ZOD-CRS-002, which is Done since 2026-11-29. Its other dependencies still apply.
 - **From ZOD-CRS-003 (2026-11-29):** call `crossingsFrom` on each body's success, after handling failures; merge by time; remove the duplicate on an instant two ranges share. Rows do not say touch or jump. Start condition: ZOD-CRS-003 implemented, host tests passing and code review passed (met, `6e6c9a3`). Criterion 4 here is T-CRS-2, authored by ZOD-TST-007, which depends on this task: settle at planning how the two close.
+- **Status (2026-11-29):** implemented and independently reviewed on `task/ZOD-CRS-004-crossing-query-api`; criteria 1 and 3 are verified by host tests and on a physical Android device (code head `fe56900`). The task stays In Progress.
+- **Criterion 2 is open (owner decision, 2026-11-29):** it has not been independently verified. Timings by the implementing session, one run each, Galaxy S22 Ultra, debug build, 3,660 days: phone awake, the Moon 1,986 ms capped and 2,073 ms with all rows, all except the Moon 1,289 ms; an earlier run with the phone asleep took 120,816 ms for the Moon and failed the 20-second limit (`docs/PROGRESS.md`, Verification). The mid-range measurement is ZOD-NFR-004's. The criterion also names ZOD-NFR-003, which measures the Square. This supersedes the line of design section 5 that closes this criterion by the device timing.
+- **Criterion 4** closes with ZOD-TST-007. This task is Done only when criteria 2 and 4 are both ticked.
+- **Shared-instant duplicates** (the ZOD-CRS-002 and 003 notes above) do not arise inside one query, which never cuts its range; the duty passes to callers that join queries (ZOD-NFR-001, ZOD-TST-007).
 
 ---
 

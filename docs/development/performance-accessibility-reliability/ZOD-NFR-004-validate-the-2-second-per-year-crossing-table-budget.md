@@ -37,7 +37,7 @@ No direct design reference applies.
 
 ## Notes
 
-_No additional notes._
+- **From ZOD-CRS-004 (2026-11-29):** ZOD-CRS-004 criterion 2 is open and names this task for its verification. Earlier timings, Galaxy S22 Ultra (not mid-range), debug build of `fe56900`, 3,660 days from 2020-01-01, every degree, one run each: phone awake, all except the Moon 1,289 ms (15,090 rows) and the Moon 1,986 ms capped, 2,073 ms with all rows (48,230 crossings); phone asleep, 7,252 ms and 120,816 ms. Time only while the phone is awake and the app is in front.
 
 ---
 

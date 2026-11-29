@@ -43,6 +43,7 @@ Build the filter controls for the degree table: body, date range (up to 3,660 da
 ## Notes
 
 - **From ZOD-L10-007 (2026-11-14):** the sign filter's state stores `ZodiacSign` values (JSON `ZodiacSign.name`), never a display name. Labels come from `signName`.
+- **From ZOD-CRS-004 (2026-11-29):** read `CrossingQuery.maxSpan`. The span is elapsed time, so local dates 3,660 calendar days apart can be an hour over across a clock change: adjust the end instant. Handle each `CrossingQueryRejectionReason`, `outsideSupportedRange` with the `rangeOutsideSupported` message ([record](../../decisions/ZOD-FND-011-ephemeris-data-file-coverage-range.md), section 10); the default "today to one year ahead" is clamped near 2100 (same record, sections 11 and 12).
 
 ---
 

@@ -41,6 +41,7 @@ No direct design reference applies.
 ## Notes
 
 - **From ZOD-CRS-003 (2026-11-29):** this comparison closes [ZOD-CRS-003](../computation-engine/ZOD-CRS-003-implement-the-retrograde-mark-on-crossing-results.md) criterion 2: compare the retrograde marks as well as counts and times, then tick it and set ZOD-CRS-003 Done in its task file, `TASKS.md` and `docs/PROGRESS.md`. A touch is one row. Near a turning point and at a time step the oracle needs its own tolerance.
+- **From ZOD-CRS-004 (2026-11-29):** compare against `queryCrossings` with `allRows: true`. This comparison closes ZOD-CRS-004 criterion 4 as well as ZOD-CRS-003 criterion 2: tick both; ZOD-CRS-003 is then Done, and ZOD-CRS-004 once its criterion 2 is ticked too. Start condition: ZOD-CRS-004 host tests and code review passed (met, `7a57df7`). `queryCrossings` rejects a span over 3,660 days, so a longer tested range is several queries: start each at the previous one's end instant and remove each row repeated on that shared instant, matched on body, degree and instant. Leave no gap between queries (such as a start one microsecond later): a degree passed in it would be reported by neither.
 
 ---
 
