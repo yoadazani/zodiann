@@ -103,7 +103,7 @@ All tasks in this section live in `packages/astro_core` and `packages/gann_core`
 | ZOD-EPH-007 | [Updatable Earth-rotation and leap-second data](computation-engine/ZOD-EPH-007-updatable-earth-rotation-and-leap-second-data.md) | Low | Not Started (deferred, post-MVP) |
 | ZOD-CRS-001 | [Implement segment splitting at stationary points](computation-engine/ZOD-CRS-001-implement-segment-splitting-at-stationary-points.md) | Critical | Done |
 | ZOD-CRS-002 | [Implement the per-segment crossing solver (bisection/Brent + Newton refinement)](computation-engine/ZOD-CRS-002-implement-the-per-segment-crossing-solver-bisection-brent-newton.md) | Critical | Done |
-| ZOD-CRS-003 | [Implement the retrograde mark on crossing results](computation-engine/ZOD-CRS-003-implement-the-retrograde-mark-on-crossing-results.md) | Medium | Not Started |
+| ZOD-CRS-003 | [Implement the retrograde mark on crossing results](computation-engine/ZOD-CRS-003-implement-the-retrograde-mark-on-crossing-results.md) | Medium | In Progress |
 | ZOD-CRS-004 | [Implement the degree-crossing query API (range, body filter, product limits)](computation-engine/ZOD-CRS-004-implement-the-degree-crossing-query-api-range-body-filter-product.md) | High | Not Started |
 | ZOD-ASP-001 | [Implement aspect detection between body pairs](computation-engine/ZOD-ASP-001-implement-aspect-detection-between-body-pairs.md) | High | Not Started |
 | ZOD-ASP-002 | [Implement aspect-orb configuration data flow](computation-engine/ZOD-ASP-002-implement-aspect-orb-configuration-data-flow.md) | Medium | Not Started |

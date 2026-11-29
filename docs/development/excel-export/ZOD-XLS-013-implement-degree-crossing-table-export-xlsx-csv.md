@@ -39,7 +39,7 @@ Export the wheel's degree-crossing results — all matching rows, not just the f
 
 ## Notes
 
-_No additional notes._
+- **From ZOD-CRS-003 (2026-11-29):** a touch and a leap-second jump are ordinary `Crossing` rows. Round to the second for the export only; rounding a jump's moment to the nearest second shows the instant after the leap second. The node's rows are all retrograde, and the export shows them as mean ℞ (spec "Retrograde").
 
 ---
 

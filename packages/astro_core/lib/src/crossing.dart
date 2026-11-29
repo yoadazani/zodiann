@@ -7,6 +7,11 @@ import 'ephemeris/body.dart';
 /// DATA-2: computation results are not saved because they can be
 /// recomputed). It deliberately has no JSON form, and a workspace
 /// architecture test fails if a storage layer refers to it.
+///
+/// `crossingsFrom` builds these from a search. Two kinds of its rows differ
+/// from that plain meaning: a touch carries the direction after the turn, and a
+/// degree passed inside a leap second is timed at the last instant before it,
+/// where the longitude is not within 0.01 arcseconds of the degree.
 final class Crossing {
   /// Throws [ArgumentError] if [timeUtc] is not UTC or [degree] is outside
   /// 0…359 (the absolute whole degree; T-CRS-3: never 360 or negative).
@@ -32,7 +37,10 @@ final class Crossing {
   /// The absolute whole degree crossed, 0…359.
   final int degree;
 
-  /// Whether the body was moving retrograde at the crossing.
+  /// Whether the longitude was decreasing at the crossing; for a turning point
+  /// exactly on the degree, after it. Where the ephemeris cannot be asked past
+  /// that point (the end of its coverage or of the supported range), the
+  /// arriving direction.
   final bool retrograde;
 
   @override

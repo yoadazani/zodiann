@@ -40,7 +40,7 @@ No direct design reference applies.
 
 ## Notes
 
-_No additional notes._
+- **From ZOD-CRS-003 (2026-11-29):** T-CRS-1 applies to a `DegreeCrossing`, not to the row of a leap-second jump, whose longitude is not within 0.01 arcseconds of the degree.
 
 ---
 
