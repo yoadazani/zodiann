@@ -89,6 +89,10 @@ LongitudeSample? searchTurn(
       : null;
 }
 
+/// The ephemeris beyond a range end, or null where the port or the supported
+/// range ends.
+typedef Beyond = LongitudeSample? Function(DateTime utc);
+
 /// A turn found by one search, and the window it was found in.
 typedef _Found = ({
   LongitudeSample turn,
@@ -101,19 +105,37 @@ typedef _Found = ({
 /// end a run: every stationary point, at its turn where one is found, and every
 /// turn found near a range end.
 ///
+/// A turn found from a range end counts only when the speed shows it: at the end,
+/// or [beyond] it, the speed is zero or has changed sign. A longitude that
+/// ripples while the speed does not is no turn, wherever the range is cut.
+///
 /// [points] are the walked points before any turn joins them.
 ({List<LongitudeSample> turns, Set<DateTime> runEnds}) findTurns(
   Sampler sampleAt,
   SegmentSplitSuccess split,
   List<LongitudeSample> points,
   LeapSecondTable table,
-  Set<int>? degrees,
-) => _Turns(sampleAt, points, table, degrees).find(split.stationaryPoints);
+  Set<int>? degrees, {
+  required Beyond beyond,
+}) => _Turns(
+  sampleAt,
+  beyond,
+  points,
+  table,
+  degrees,
+).find(split.stationaryPoints);
 
 final class _Turns {
-  _Turns(this._sampleAt, this._points, this._table, this._degrees);
+  _Turns(
+    this._sampleAt,
+    this._beyond,
+    this._points,
+    this._table,
+    this._degrees,
+  );
 
   final Sampler _sampleAt;
+  final Beyond _beyond;
   final List<LongitudeSample> _points;
   final LeapSecondTable _table;
   final Set<int>? _degrees;
@@ -130,18 +152,22 @@ final class _Turns {
       while (_points[index].timeUtc.isBefore(station.timeUtc)) {
         index++;
       }
-      final found =
-          _near(station.longitude) &&
-          _search(
-            index,
-            station.longitude,
-            highest: station.turnsRetrograde,
-            earlier: k == 0 ? null : _halfway(station, stations[k - 1]),
-            later: k == stations.length - 1
-                ? null
-                : _halfway(station, stations[k + 1]),
-          );
-      if (!found) runEnds.add(station.timeUtc);
+      final found = !_near(station.longitude)
+          ? null
+          : _search(
+              index,
+              station.longitude,
+              highest: station.turnsRetrograde,
+              earlier: k == 0 ? null : _halfway(station, stations[k - 1]),
+              later: k == stations.length - 1
+                  ? null
+                  : _halfway(station, stations[k + 1]),
+            );
+      if (found == null) {
+        runEnds.add(station.timeUtc);
+      } else {
+        _found.add(found);
+      }
     }
     _searchRangeEnd(0, stations.firstOrNull, later: true);
     _searchRangeEnd(_points.length - 1, stations.lastOrNull, later: false);
@@ -166,7 +192,7 @@ final class _Turns {
         ? null
         : end.timeUtc.add(nearest.timeUtc.difference(end.timeUtc) ~/ 2);
     for (final highest in [true, false]) {
-      _search(
+      final found = _search(
         index,
         end.longitude,
         highest: highest,
@@ -174,7 +200,22 @@ final class _Turns {
         earlier: later ? end.timeUtc : limit,
         later: later ? limit : end.timeUtc,
       );
+      if (found != null && _speedTurnsBeyond(end, later ? -1 : 1)) {
+        _found.add(found);
+      }
     }
+  }
+
+  /// Whether the speed is zero at the range end [end], or is zero or has changed
+  /// sign somewhere past it, later when [direction] is 1 and earlier when -1.
+  /// True too where nothing past the end can be asked.
+  bool _speedTurnsBeyond(LongitudeSample end, int direction) {
+    if (end.speed == 0) return true;
+    for (final offset in probeOffsets) {
+      final sample = _beyond(end.timeUtc.add(offset * direction));
+      if (sample == null || sample.speed * end.speed <= 0) return true;
+    }
+    return false;
   }
 
   DateTime _halfway(StationaryBoundary from, StationaryBoundary to) =>
@@ -188,8 +229,9 @@ final class _Turns {
         (_degrees?.contains(nearest.toInt() % 360) ?? true);
   }
 
-  /// Searches the window around the point at [index] and keeps the turn found.
-  bool _search(
+  /// Searches the window around the point at [index]; null when it shows no
+  /// turn.
+  _Found? _search(
     int index,
     double longitude, {
     required bool highest,
@@ -202,14 +244,13 @@ final class _Turns {
       ..._side(index, longitude, 1, later),
     ];
     final turn = searchTurn(_sampleAt, window, highest: highest);
-    if (turn == null) return false;
-    _found.add((
+    if (turn == null) return null;
+    return (
       turn: turn,
       highest: highest,
       from: window.first.timeUtc,
       to: window.last.timeUtc,
-    ));
-    return true;
+    );
   }
 
   /// The samples from the point at [index] outward in [direction], nearest

@@ -150,6 +150,36 @@ void main() {
       expect(_directions(events), [false]);
     });
 
+    for (final (from, to, directions) in const [
+      (0.0, 0.75, [false]),
+      (0.0, 0.9, [false]),
+      (0.0, 1.0, [false]),
+      // The first pass the range holds goes backward.
+      (0.5, 2.0, [true]),
+      // No sample of this range sees the dip.
+      (0.6, 2.0, <bool>[]),
+    ]) {
+      test('a range cut inside a ripple never doubles a degree: '
+          '$from to $to', () {
+        // The speed never changes sign, so the ripple is not a turn.
+        final port = FunctionPort(
+          longitude: straightLines([
+            (0, 39.9),
+            (0.5, 40.0000001),
+            (1, 39.9999999),
+            (1.5, 40.1),
+            (2, 40.2),
+          ]),
+          speed: (_) => 0.2,
+        );
+
+        final events = eventsOf(port, Body.sun, from, to);
+
+        expect(_degrees(events), [for (final _ in directions) 40]);
+        expect(_directions(events), directions);
+      });
+    }
+
     test('a short value after 0 degrees and a turn reaches nothing', () {
       const peak = 40.99999999999999;
       const k = (peak + 0.5) / 100;
@@ -340,6 +370,21 @@ void main() {
       final events = eventsOf(port, Body.sun, 0, 1, degrees: {40});
 
       expectCrossing(events.single, 40, 1, retrograde: false);
+    });
+
+    test('with nothing after it, a point takes the arriving direction', () {
+      // A lowest point at the coverage end. The speed turns forward before it,
+      // so the owning segment is forward while the longitude arrives falling.
+      final port = FunctionPort(
+        longitude: (t) => 40 + 0.1 * (t - 1) * (t - 1),
+        speed: (t) => 0.2 * (t - 0.997),
+        covered: UtcRange(DateTime.utc(1800), day(1)),
+      );
+
+      final events = eventsOf(port, Body.mercury, 0, 1, degrees: {40});
+
+      expectCrossing(events.single, 40, 1, retrograde: true);
+      expect(events.single.segment.retrograde, isFalse);
     });
 
     test(

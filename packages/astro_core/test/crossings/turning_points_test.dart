@@ -63,7 +63,7 @@ LongitudeSample Function(DateTime) _sampler(FunctionPort port) => (utc) {
   final sample = _sampler(port);
   return findTurns(sample, split, walkPoints(split, used, sample), used, {
     degree,
-  });
+  }, beyond: sample);
 }
 
 void main() {
@@ -263,9 +263,13 @@ void main() {
     });
 
     test('two searches that find one turn', () {
-      // The stationary search and the range-end search both reach the turn.
+      // The stationary search and the range-end search both reach the turn: the
+      // speed is zero before it, in the range, and again just past the end.
       for (final (delta, count) in [(0.0, 1), (4e-10, 2)]) {
-        final port = _peak(delta, t0: 1.1018, offset: -0.0003);
+        final port = FunctionPort(
+          longitude: (t) => 40 + delta - 0.1 * (t - 1.1018) * (t - 1.1018),
+          speed: (t) => (t - 1.1015) * (t - 1.1022),
+        );
 
         final events = _at40(port, 0.5, 1.1019);
         final found = _turnsOf(port, Body.mercury, 0.5, 1.1019);
@@ -274,6 +278,42 @@ void main() {
         expect(found.turns, hasLength(1), reason: '$delta');
         expect(found.runEnds, {found.turns.single.timeUtc}, reason: '$delta');
       }
+    });
+
+    test('a turn whose stationary instant cannot be asked still counts', () {
+      // The port ends before the speed reaches zero.
+      final peak = _peak(1e-8, t0: 1, offset: 0.0017);
+      final port = FunctionPort(
+        longitude: peak.longitude,
+        speed: peak.speed,
+        covered: UtcRange(DateTime.utc(1800), day(1.001)),
+      );
+
+      final events = _at40(port, 0.5, 1.001);
+
+      expect(_directions(events), [false, true]);
+    });
+
+    test('a failure while checking the speed past a range end is returned', () {
+      final split = splitDays(
+        _peak(1e-8, t0: 1, offset: 0.0017),
+        Body.mercury,
+        0.5,
+        1.001,
+      );
+
+      final result = findDegreeCrossings(
+        _peak(
+          1e-8,
+          t0: 1,
+          offset: 0.0017,
+          failWhen: (utc) => utc.isAfter(day(1.001)),
+        ),
+        split,
+        degrees: {40},
+      );
+
+      expect(result, isA<CrossingEphemerisFailure>());
     });
 
     test('a range ending or starting at the turn', () {
@@ -316,13 +356,14 @@ void main() {
     test('a search never crosses a repeat', () {
       const s = 1 / 86400;
       const start = 50 - 13 + 13 * 0.023 * s;
-      for (final (from, to) in const [
-        (1 - 3600 * s, 1 + 0.03 * s),
-        (1 - 0.04 * s, 1.04),
-      ]) {
-        final port = steppedPort((d) => start + 13 * d, (_) => 13, [
-          (1, -0.046),
-        ]);
+      // The speed turns just past the range end that is near the degree, so a
+      // turn found there would count.
+      for (final (from, to, speed)
+          in <(double, double, double Function(double))>[
+            (1 - 3600 * s, 1 + 0.03 * s, (d) => d < 1.0005 ? 13 : -13),
+            (1 - 0.04 * s, 1.04, (d) => d < 0.9995 ? -13 : 13),
+          ]) {
+        final port = steppedPort((d) => start + 13 * d, speed, [(1, -0.046)]);
 
         final found = _turnsOf(
           port,

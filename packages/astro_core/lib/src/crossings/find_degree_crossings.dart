@@ -2,8 +2,6 @@
 /// (ZOD-CRS-002, docs/superpowers/specs/2026-11-29-zod-crs-002-crossing-solver-design.md).
 library;
 
-import 'dart:math';
-
 import '../ephemeris/angles.dart';
 import '../ephemeris/ephemeris_port.dart';
 import '../ephemeris/ephemeris_result.dart';
@@ -14,11 +12,6 @@ import 'solve_bracket.dart';
 import 'turn_position.dart';
 import 'turn_search.dart';
 import 'walk_points.dart';
-
-/// The first and the longest look past a range end. The first is longer than any
-/// repeat of time: 46 ms in 1972, 1 s for a negative leap second.
-const _firstProbeSeconds = 2;
-const _lastProbeSeconds = 86400;
 
 /// Every moment the longitude of [split]'s body reaches a whole degree, in time
 /// order (CRS-A3, CRS-A5).
@@ -139,6 +132,7 @@ final class _Walk {
       walked,
       _table,
       _degrees,
+      beyond: _probe,
     );
     _points = _merged(walked, turns);
     _steps = [
@@ -193,6 +187,21 @@ final class _Walk {
         final EphemerisFailure failure => throw _PortFailure(failure),
       };
 
+  /// The ephemeris past a range end: null outside the port's coverage, and where
+  /// the supported range ends, as no wider range could be asked there either.
+  LongitudeSample? _probe(DateTime utc) {
+    if (!_port.coveredRange.contains(utc)) return null;
+    return switch (_port.position(_split.body, utc)) {
+      EphemerisSuccess(:final position) => LongitudeSample(
+        timeUtc: utc,
+        longitude: position.longitude,
+        speed: position.speed,
+      ),
+      OutsideSupportedRange() => null,
+      final EphemerisFailure failure => throw _PortFailure(failure),
+    };
+  }
+
   MotionSegment _owner(DateTime utc) {
     while (!_split.segments[_segment].owns(utc)) {
       _segment++;
@@ -209,9 +218,12 @@ final class _Walk {
     final before = _points[from];
     final after = _points[from + 1];
     final step = _steps[from + 1];
+    // A degree the earlier point is exactly on counts as one a leap second
+    // holds: its crossing and a jump would share an instant.
+    final onStart = _positions[from].wholeDegree == null ? 0 : 1;
     if (step != null &&
         (stepTooLarge(before, after) ||
-            (step == StepKind.leap && passed.length > 1))) {
+            (step == StepKind.leap && passed.length + onStart > 1))) {
       throw _Unexplained(requested.first % 360, before, after);
     }
     // The stretch a repeat of time passes again is crossed before or after it.
@@ -335,33 +347,19 @@ final class _Walk {
   }
 
   /// The side of the longitude beyond the range end at [end], later when
-  /// [direction] is 1 and earlier when -1: 2 seconds away, then doubling up to a
-  /// day, until it is off [degree]. Null where the port or the supported range
-  /// ends, and when it stays on the degree.
+  /// [direction] is 1 and earlier when -1, looking [probeOffsets] past it until
+  /// it is off [degree]. Null where the port or the supported range ends, and
+  /// when it stays on the degree.
   _Side? _lookPast(int end, TurnPosition degree, int direction) {
-    for (
-      var seconds = _firstProbeSeconds;
-      ;
-      seconds = min(seconds * 2, _lastProbeSeconds)
-    ) {
-      final instant = _points[end].timeUtc.add(
-        Duration(seconds: seconds * direction),
-      );
-      if (!_port.coveredRange.contains(instant)) return null;
-      switch (_port.position(_split.body, instant)) {
-        case EphemerisSuccess(:final position):
-          final side = _positions[end]
-              .follow(position.longitude)
-              .compareTo(degree)
-              .sign;
-          if (side != 0) return side;
-        // The supported range ends here: no wider range could say otherwise.
-        case OutsideSupportedRange():
-          return null;
-        case final EphemerisFailure failure:
-          throw _PortFailure(failure);
-      }
-      if (seconds == _lastProbeSeconds) return null;
+    for (final offset in probeOffsets) {
+      final sample = _probe(_points[end].timeUtc.add(offset * direction));
+      if (sample == null) return null;
+      final side = _positions[end]
+          .follow(sample.longitude)
+          .compareTo(degree)
+          .sign;
+      if (side != 0) return side;
     }
+    return null;
   }
 }

@@ -122,9 +122,10 @@ on, up to 1 day, until the longitude is off the degree. That longitude's side is
 2 seconds, is longer than any time repeat (46 ms in 1972; a negative leap second
 would repeat 1 s).
 
-These points only describe a crossing already found: they add no crossing.
+These points only describe: they add no crossing. The same probes check a turn
+found from a range end (below).
 
-| A probe | Result |
+| A probe | Result (for direction and touch) |
 |---|---|
 | falls outside the port's `coveredRange`, or the port answers `OutsideSupportedRange` | that side stays unknown; no failure. The supported range ends there, so no wider range exists to disagree |
 | gets any other failure | the search fails (section 7) |
@@ -192,6 +193,13 @@ nothing is added, and the surrounding pairs are solved as usual. This is not a
 failure. When two searches for the same extreme (both highest or both lowest) have
 overlapping windows and each finds a turn, only the more extreme one is kept, or
 the earlier on a tie.
+
+**A turn found from a range end counts only when the speed shows it:** the speed
+is zero at that end, or is zero or of the other sign at one of the probes past it
+(2 s doubling to 1 day, as above). Where nothing past the end can be asked, it
+counts; any other probe failure fails the search. Without this rule a ripple that
+the speed does not show would count as a turn only when a range happened to end
+inside it, and report its degree twice.
 
 The ordinary rules then give the count, with no tolerance:
 
@@ -270,7 +278,8 @@ handled by what it does, checked in this order:
 
 In the first two cases, a pair that passes a requested degree ends in failure when
 its longitudes differ by more than 1.5 times the motion of one second, at the
-larger of the two speeds. So does a leap-second jump that holds two whole degrees.
+larger of the two speeds. So does a leap-second jump that holds two whole degrees,
+a degree its earlier point is exactly on counted as one of them.
 
 So with a repeating pair:
 
@@ -318,8 +327,12 @@ And in synthetic or unmeasured cases only:
 
 * a turn wholly inside an inserted leap second, with both step points short of the
   degree: the port returns no value reaching it;
-* a longitude reversal that the speed does not show: it gets no search and ends no
-  run, so a repeat crossing inside the run is dropped even if samples show it;
+* a longitude reversal that the speed does not show: it ends no run, so a degree
+  is reported once for it, however often samples show it passed. A range that
+  starts inside it reports the first pass it holds, or none when no sample of the
+  range sees one;
+* a turn near a range end whose stationary instant is more than a day past it, or
+  lies between two probes that show the same sign;
 * a turn separated from its stationary point or range end by a pair that repeats
   time.
 

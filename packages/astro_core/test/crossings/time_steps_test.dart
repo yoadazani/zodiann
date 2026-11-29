@@ -228,6 +228,27 @@ void main() {
     });
   });
 
+  group('a leap second starting on a degree', () {
+    test('a jump from one degree past the next fails instead of throwing', () {
+      // 75 degrees exactly 1 microsecond before the step, and 76 inside it.
+      final pinned = daysOf(day(3).subtract(_microsecond));
+      final stepped = _leap(75, speed: 100000);
+      final port = FunctionPort(
+        longitude: (d) => d == pinned ? 75 : stepped.longitude(d),
+        speed: stepped.speed,
+      );
+
+      for (final degrees in [
+        {75, 76},
+        {76},
+      ]) {
+        final result = _search(port, 3 - 2 * _s, 3 + 2 * _s, degrees);
+
+        expect(result, isA<CrossingUnexplainedJump>(), reason: '$degrees');
+      }
+    });
+  });
+
   group('other jumps', () {
     test('a jump away from the table fails', () {
       const start = 76 - _v * (2.5 + 0.5 * _s);

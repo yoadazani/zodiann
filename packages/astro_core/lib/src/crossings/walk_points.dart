@@ -14,6 +14,14 @@ const _microsecond = Duration(microseconds: 1);
 /// The most a time step may move the longitude, in seconds of motion.
 const _largestStepSeconds = 1.5;
 
+/// How far past a range end the search looks: 2 seconds, then doubling, up to a
+/// day. The first is longer than any repeat of time: 46 ms in 1972, 1 s for a
+/// negative leap second.
+final List<Duration> probeOffsets = List.unmodifiable([
+  for (var s = 2; s < Duration.secondsPerDay; s *= 2) Duration(seconds: s),
+  const Duration(days: 1),
+]);
+
 /// What the pair of points around a table entry does.
 enum StepKind {
   /// Time goes back: a stretch of the longitude is passed twice, and the pair
