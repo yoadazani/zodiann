@@ -317,7 +317,7 @@ Expected: PASS (it verifies Task 1; Step 3 shows it can fail).
 | ZOD-TST-007 task file, Notes | Its comparison closes ZOD-CRS-003 criterion 2: marks compared as well as counts and times; then tick it and set ZOD-CRS-003 Done in its task file, `TASKS.md` and PROGRESS. A touch is one row; near a turn and at a time step the oracle needs its own tolerance |
 | ZOD-TST-008 task file, Notes | T-CRS-1 applies to `DegreeCrossing`, not to the row of a jump |
 | ZOD-WHL-021 and ZOD-XLS-013 task files, Notes | A touch and a jump are ordinary rows; round to the second for display only; rounding a jump's moment to the nearest second shows the instant after the leap second; the node's rows are all retrograde, and the table and export show them as mean ℞ (spec "Retrograde") |
-| `docs/PROGRESS.md` | Current Task, Next Recommended Task, Blockers (criterion 2), Architecture Conventions under "Degree crossings" (build rows with `crossingsFrom`), Technical Decisions (touch and jump rows; criterion 2), Verification, Git State |
+| `docs/PROGRESS.md` | Project Status (overall status and last update), Current Task, Next Recommended Task, Blockers (criterion 2), Architecture Conventions under "Degree crossings" (build rows with `crossingsFrom`), Technical Decisions (touch and jump rows; criterion 2), Verification, Git State |
 
 Acceptance criteria and requirement text are not edited.
 
