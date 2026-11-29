@@ -134,8 +134,12 @@ What a pass does not show:
   Neptune in 1920, is 0.0066″ and holds no degree);
 * iOS, the backup source, other phones or a release build.
 
-**Hand-off to ZOD-TST-017:** the real comparison runs only on a phone, so it
-cannot block a pull request; only the computer tests are in CI.
+**Departure from the specification:** "Automated tests in the pipeline" has all
+unit tests, T-CRS-2 among them, run on every change. The real comparison runs
+only on a phone, so it cannot block a pull request; only the computer tests are
+in CI. No CI comparison on a computer build is added.
+
+**Hand-off to ZOD-TST-017:** settle how Gate 1 treats this test.
 
 ## 7. Left to the builder
 

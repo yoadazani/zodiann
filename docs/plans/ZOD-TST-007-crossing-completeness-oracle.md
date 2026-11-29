@@ -19,7 +19,8 @@
 - Turn margin 0.05″. Time slack 1 second.
 - A difference is never removed by changing the scan, the comparison or the solver without a diagnosed cause; a production change is outside this task and raised first.
 - Phone: the ZOD-CRS-002 design section 9 rules; documents write `-d <device id>`, never the id.
-- Host commands run with `$HOME/fvm/versions/3.50.0/bin` on `PATH`.
+- Host commands run with `$HOME/fvm/versions/3.50.0/bin` on `PATH`. Android tools are not on it: `export PATH="$LOCALAPPDATA/Android/Sdk/build-tools/36.0.0:$LOCALAPPDATA/Android/Sdk/platform-tools:$PATH"`.
+- Before every commit, `dart run melos run lint` from the root exits 0 and the touched test files pass; the full `dart run melos run test` is Task 5.
 - Commits: `<type>(ZOD-TST-007): …` with the session's attribution trailers; explicit staging only.
 
 ## Review Focus
@@ -34,6 +35,7 @@
 
 Beyond the design's text:
 
+- **Departure from the specification:** "Automated tests in the pipeline" has all unit tests, T-CRS-2 among them, run on every change. The real comparison runs only on a phone. No CI slice on a computer build is added; ZOD-TST-017 settles how Gate 1 treats it. Task 7 records this in PROGRESS Technical Decisions and the ZOD-TST-017 notes.
 - The checks that the run compared something (`coverageProblem`) apply to both passes, not only the fine one.
 - The fine pass runs first: it is short, so a defect shows early.
 - Pieces and rows are produced lazily, so only one 3,660-day piece of rows is held (the Moon over 1900 to 2100 has nearly a million).
@@ -101,15 +103,15 @@ Iterable<ScannedCrossing> scanCrossings(
 | `samples the last instant when the step does not divide the range` | `10.3 + 0.3 * d`; 0..2.5; 1 day | one crossing: degree 11, `after == day(2)`, `until == day(2.5)` |
 | `passes several degrees in one step, both ways across 0` | `358.5 + 3 * d`, then `1.5 - 3 * d`; 0..1; 1 day | `[359, 0, 1]` forward; `[1, 0, 359]` retrograde |
 | `stops on a sample exactly on a whole degree` | `9.5 + 0.5 * d`; 0..2; 1 day | `throwsA(isA<ScanStopped>())` from `.toList()` |
-| `stops at a turn just short of the next degree` | three cases, step 1 day, range 3..7: `20 - 0.04 / 3600 - pow(d - 5, 2)`; `20 + 0.04 / 3600 + pow(d - 5, 2)`; `360 - 0.04 / 3600 - pow(d - 5, 2)`; and range 3..8 with `20 - 0.04 / 3600 + 0.25 - pow(d - 5.5, 2)` (two equal samples at days 5 and 6) | each throws `ScanStopped` |
+| `stops at a turn just short of the next degree` | three cases, step 1 day, range 3..7: `20 - 0.04 / 3600 - 0.3 * pow(d - 5, 2)`; `20 + 0.04 / 3600 + 0.3 * pow(d - 5, 2)` (0.3 so that neighbouring samples are not the same distance from a degree); `360 - 0.04 / 3600 - pow(d - 5, 2)`; and range 3..8 with `20 - 0.04 / 3600 + 0.25 - pow(d - 5.5, 2)` (two equal samples at days 5 and 6) | each throws `ScanStopped` |
 | `goes on at a turn farther than the margin` | `20 - 0.06 / 3600 - pow(d - 5, 2)`; 3..7; 1 day | degrees `[16, 17, 18, 19, 19, 18, 17, 16]` |
 | `counts both crossings of a turn just past a degree` | `20 + 0.01 / 3600 - pow(d - 5, 2)`; 3..7; 1 day | the two rows with degree 20 have retrograde `[false, true]` |
 | `stops when the port fails` | linear, `failWhen` after `day(1)`; 0..3; 1 day | throws `ScanStopped` |
 
-- [ ] **Step 2:** `cd apps/astro_mobile && flutter test test/crossings/crossing_scan_test.dart` — fails to compile (`scanCrossings` undefined).
+- [ ] **Step 2:** `cd apps/astro_mobile && flutter test test/crossings/crossing_scan_test.dart` — fails to compile (`crossing_scan.dart` missing).
 - [ ] **Step 3:** Implement `scanCrossings` (a `sync*` generator) with a header comment saying it is the test-only oracle of T-CRS-2, never the production method (R-1), and why the margin is 0.05″: a turn overshoots its samples by at most `a·h²/8`, 0.02″ at 10 minutes and 0.9°/day² (spike `ZOD-CRS-001-station-scan.md` section 1); the closest measured station is 1.18″ from a whole degree (section 8).
 - [ ] **Step 4:** Run the file: all pass.
-- [ ] **Step 5: Mutation proof**, one at a time, each restored, each must fail a test: floors differenced without `% 360`; downward `j` from 1; the whole-degree stop removed; the turn stop removed; the margin tested against the nearest degree instead of the one beyond; the final `to` sample dropped; the mark inverted. Record in the commit message.
+- [ ] **Step 5: Mutation proof**, one at a time, each restored, each must fail a test: floors differenced without `% 360`; downward `j` from 1; the whole-degree stop removed; the turn stop removed; the margin tested against the nearest degree instead of the one beyond; the margin tested on the later sample of the step that shows the change; equal samples forgetting the previous direction; a port failure ignored; the final `to` sample dropped; the mark inverted. Record in the commit message.
 - [ ] **Step 6: Commit** `test(ZOD-TST-007): add the dense-scan crossing oracle`.
 
 ---
@@ -124,7 +126,7 @@ Iterable<ScannedCrossing> scanCrossings(
 /// The query did not give every row.
 final class QueryStopped implements Exception {
   QueryStopped(this.message);
-  final String message;
+  final String message; // toString: 'QueryStopped: $message'
 }
 
 /// The rows of [body] from [from] to [to], lazy.
@@ -160,13 +162,14 @@ Query, on `SyntheticPort`:
 | `a crossing on the instant two pieces share is one row` | `200 + 0.0101 * (d - 3660)`, speed `0.0101`; `day(0)`..`day(7320)`; `Body.saturn` | precondition: `queryCrossings` over each 3,660-day half has a degree 200 row at `day(3660)`; `queryInPieces` degrees are `164..236` in order, once each; the 200 row is at `day(3660)` |
 | `the scan and the query agree across pieces` | the same; scan step 7 hours | `compareCrossings` gives `difference` null, `compared` 73 |
 | `the scan and the query agree on a retrograde loop` | Task 1's loop with its true speed `0.1 * (pow(d - 5, 2) - 4)`; 0..10; scan step 10 min; `Body.mercury` | `difference` null, `compared` 6, `retrograde` 1 |
+| `reports a crossing just after the shared instant, from the second piece` | `200 - 5e-12 + (d - 3660)`, speed `1`; `day(0)`..`day(3661)`; `Body.sun` | 3,661 rows; exactly one row with degree 200 has `timeUtc == day(3660)` |
 | `asks for every row` | `0.5 + 13 * d`, speed 13; 0..200; `Body.moon` | 2,600 rows |
-| `stops when the query is rejected or fails` | `from: DateTime.utc(1899)`; separately a port with `failWhen: (_) => true` | each `.toList()` throws `QueryStopped` |
+| `stops when the query is rejected or fails` | `from: DateTime.utc(1899)`, `to: DateTime.utc(1901)`; separately a port with `failWhen: (_) => true` | each `.toList()` throws `QueryStopped`; its `toString()` contains `CrossingQueryRejected` in the first case and `CrossingQueryFailed` in the second |
 
 - [ ] **Step 2:** `flutter test test/crossings/crossing_comparison_test.dart` — fails to compile.
 - [ ] **Step 3:** Implement both functions.
 - [ ] **Step 4:** Run `flutter test test/crossings`: all pass.
-- [ ] **Step 5: Mutation proof:** no shared-instant removal; `allRows: false`; a non-success treated as no rows; and in the comparison, each of the body, degree, mark, earlier-bound, later-bound, missing-row and extra-row checks removed in turn. Each must fail a test; restore; record.
+- [ ] **Step 5: Mutation proof:** no shared-instant removal; the next piece starting one microsecond after the previous end; every row at a later piece's start skipped; `allRows: false`; a non-success treated as no rows; and in the comparison, each of the body, degree, mark, earlier-bound, later-bound, missing-row and extra-row checks removed in turn. Each must fail a test; restore; record.
 - [ ] **Step 6: Commit** `test(ZOD-TST-007): compare the crossing query with the scan`.
 
 ---
@@ -197,13 +200,14 @@ String? coverageProblem(Body body, Comparison result);
   - `nothing selected means every body in both passes`: 22 runs; the first 11 fine, in `Body.values` order; the last 11 whole.
   - `one body and one pass select one run`: `selectRuns(body: 'moon', pass: 'whole')` is `[(pass: ScanPass.whole, body: Body.moon)]`; `body: 'moon'` alone gives 2; `pass: 'fine'` alone gives 11.
   - `an unknown name is an error`: `body: 'luna'` and `pass: 'full'` each throw `ArgumentError`.
-  - `coverage`: with `(compared, retrograde)` — null for sun (5, 0), moon (5, 0), node (5, 5), mars (5, 2); not null for sun (0, 0), sun (5, 1), moon (5, 1), node (5, 4), mars (5, 0), mars (5, 5), pluto (5, 0).
-- [ ] **Step 2:** Run it: fails to compile. **Step 3:** implement. **Step 4:** passes.
+  - `coverage`: with `(compared, retrograde)` — null for sun (5, 0), moon (5, 0), node (5, 5), mars (5, 2); not null for sun (0, 0), sun (5, 1), moon (5, 1), node (5, 4), mercury (5, 0), mercury (5, 5), mars (5, 0), mars (5, 5), pluto (5, 0).
+- [ ] **Step 2:** `cd apps/astro_mobile && flutter test test/crossings/crossing_runs_test.dart` fails to compile. **Step 3:** implement. **Step 4:** the same command passes.
 - [ ] **Step 5: Write the guard** in `/test/architecture/crossing_oracle_isolation_test.dart`, reusing `productionSources` from `production_sources.dart`. It defines `List<String> oracleImports(Map<String, String> sources)`: the paths with an `import`, `export` or `part` directive (to its `;`, so conditional URIs count) containing `integration_test/`, `crossing_scan.dart`, `crossing_comparison.dart` or `crossing_runs.dart`. Tests:
   - `the guard sees such an import` (fixture strings): a relative import, a package-style import, an export and a conditional import are reported; a comment naming the file and an unrelated import are not.
   - `no production file imports the crossing oracle`: sources non-empty and `oracleImports(productionSources(Directory('.')))` empty.
   - `the scan imports only the port, the body and the success type`: the directives of `apps/astro_mobile/integration_test/support/crossing_scan.dart`, whitespace collapsed, are exactly `dart:` imports (if any) and `import 'package:astro_core/astro_core.dart' show Body, EphemerisPort, EphemerisSuccess;`.
-- [ ] **Step 6:** From the root, `dart test test/architecture/crossing_oracle_isolation_test.dart`: passes. Prove it: add a temporary `import '../integration_test/support/crossing_scan.dart';` to a file in `apps/astro_mobile/lib` (the second test fails), and add `signedDegreesBetween` to the scan's `show` list (the third fails); restore both. Break `coverageProblem`'s node rule and `selectRuns`' unknown-name error (a test fails each time); restore; record.
+  - `the comparison imports only the query API`: likewise for `crossing_comparison.dart`: `dart:` imports (if any), `import 'package:astro_core/astro_core.dart' show Body, Crossing, CrossingQuery, CrossingQuerySuccess, EphemerisPort, SingleBody, queryCrossings;` and `import 'crossing_scan.dart';`, nothing else.
+- [ ] **Step 6:** From the root, `dart test test/architecture/crossing_oracle_isolation_test.dart`: passes. Prove it: add a temporary `import '../integration_test/support/crossing_scan.dart';` to a file in `apps/astro_mobile/lib` (the second test fails); add `signedDegreesBetween` to the scan's `show` list (the third fails) and to the comparison's (the fourth fails); restore each. Break, one at a time, each `coverageProblem` rule (nothing compared, retrograde Sun or Moon, node, planet without retrograde, planet without forward) and `selectRuns`' unknown-name error (a test fails each time); restore; record.
 - [ ] **Step 7: Commit** `test(ZOD-TST-007): define the comparison runs and keep the oracle out of production`.
 
 ---
@@ -232,7 +236,7 @@ Shape, following `crossing_query_test.dart`:
 
 ### Task 5: Review and host verification
 
-- [ ] **Step 1:** superpowers:requesting-code-review: one fresh reviewer over the whole branch. Fix important findings, test first for defects.
+- [ ] **Step 1:** superpowers:requesting-code-review: one fresh reviewer over `876a0d4..HEAD`, implementation only (code and tests). Fix important findings, test first for defects.
 - [ ] **Step 2:** From the root: `dart run melos run lint` exit 0; `dart run melos run test` exit 0. Record the counts and the head (the ZOD-CRS-004 baseline is 2,818 passed, 4 skipped; expect that plus this task's tests).
 - [ ] **Step 3:** `git diff --stat origin/main..HEAD -- ":(glob)**/lib/**"` is empty.
 
@@ -243,9 +247,9 @@ Shape, following `crossing_query_test.dart`:
 Needs the owner: the phone connected, awake and the app in front for about 20 minutes (screen timeout set by the owner; the run changes no device setting), and the installed `com.zodiann.app.devicetest` dealt with first.
 
 - [ ] **Step 1:** Build the reviewed head as in Task 4 step 3.
-- [ ] **Step 2:** Follow the ZOD-CRS-002 design section 9, steps 3 to 7, with this APK. The test app is already installed, so step 4 stops: ask the owner to remove it on the phone or to say how to replace it. No `adb uninstall` and nothing else from step 8's list.
-- [ ] **Step 3:** Before starting, tell the owner to keep the screen on. Stream `adb -s <device id> logcat -v time --pid=<pid>` to a file in the session scratchpad (never committed).
-- [ ] **Step 4:** Pass: `All tests passed!` with 23 tests, 22 `SCAN` lines, no `DIFFERENCE`. Record each line, the totals, the device model, Android version, ABI, the head, and that `com.zodiann.app`'s recorded facts are unchanged.
+- [ ] **Step 2:** Follow the ZOD-CRS-002 design section 9, steps 3 to 7, with this APK. The test app is already installed, so step 4 stops: ask the owner to remove it on the phone, wait, and confirm it is absent for every user. No `adb uninstall` and nothing else from step 8's list.
+- [ ] **Step 3:** Before starting, tell the owner to keep the screen on. Read the process id with `adb -s <device id> shell pidof com.zodiann.app.devicetest`, and stream `adb -s <device id> logcat -v time --pid=<pid>` to a file in the session scratchpad (never committed).
+- [ ] **Step 4:** Pass: `All tests passed!` with 23 tests, 22 `SCAN` lines, no `DIFFERENCE`. Record each line, the totals, the device model, Android version, ABI, the head, and that `com.zodiann.app`'s facts are the same before and after (absent counts as a fact).
 - [ ] **Step 5:** On anything else: a sleeping phone or a cut-off log is no result (say so and ask for a rerun). A `ScanStopped`, `QueryStopped`, difference or coverage problem is investigated with superpowers:systematic-debugging and reported before anything changes. If the phone run cannot happen or does not pass, Task 7 records the task **In Progress** with every criterion open.
 
 ---
@@ -257,9 +261,11 @@ Needs the owner: the phone connected, awake and the app in front for about 20 mi
 | ZOD-TST-007 task file | **Done**; tick the three criteria; Notes: head, device, counts, and the limits (design section 6, plus: no margin check on a turn inside the first or last step of a pass) |
 | ZOD-CRS-003 task file | Tick criterion 2; **Done** |
 | ZOD-CRS-004 task file | Tick criterion 4; stays **In Progress** (criterion 2) |
-| ZOD-TST-017 task file, Notes | T-CRS-2 and ACC-4 run only on a phone (`crossing_completeness_test.dart`), so they cannot block a pull request; the host tests cover only the oracle's own rules |
+| ZOD-TST-017 task file, Notes | T-CRS-2 and ACC-4 run only on a phone (`crossing_completeness_test.dart`), so they cannot block a pull request; the host tests cover only the oracle's own rules. This departs from the specification's "Automated tests in the pipeline" (all unit tests run on every change); this task's criterion 1 must settle how Gate 1 treats the test |
 | `docs/development/TASKS.md` | ZOD-TST-007 and ZOD-CRS-003 Done |
-| `docs/PROGRESS.md` | Project Status, Completed Tasks (both), Current Task, Next Recommended Task, Blockers (close the CRS-003 criterion 2 and CRS-004 criterion 4 entries; the device app now installed), Architecture Conventions under "Degree crossings" (rerun `crossing_completeness_test.dart` after a change to the splitter, solver, query, Swiss adapter or its data files), Technical Decisions, Verification, Git State |
+| `docs/PROGRESS.md` | Project Status, Completed Tasks (both), Current Task, Next Recommended Task, Blockers (close the CRS-003 criterion 2 and CRS-004 criterion 4 entries; the device app now installed), Architecture Conventions under "Degree crossings" (rerun `crossing_completeness_test.dart` after a change to the splitter, solver, query, Swiss adapter, its data files, the vendored library, or the time conversion and leap-second table), Technical Decisions, Verification, Git State |
+
+Without a passing run: the ZOD-TST-007 task file and `TASKS.md` say **In Progress**, nothing is ticked in any task file, and `PROGRESS.md` records what ran and what is open. The ZOD-TST-017 note is still written.
 
 - [ ] **Step 1:** Make the changes.
 - [ ] **Step 2:** Search `git log -p origin/main..HEAD` for device identifiers and other personal data; stop if any is found.
@@ -279,3 +285,24 @@ Needs the owner: the phone connected, awake and the app in front for about 20 mi
 - **Duration is an estimate** (about 118 million port calls at about 10 µs, from the ZOD-CRS-004 device timings; about 20 minutes). A much slower awake run is reported, not shortened.
 - **Ten minutes as a "very small step":** the closest double crossing implied by the measured stations is hours apart; the scan stops itself where a turn comes within the margin.
 - **The real comparison is not in CI** (hand-off to ZOD-TST-017).
+
+## Plan review
+
+### Round 1: needs user decision
+
+| ID | Severity | Finding | Done |
+|---|---|---|---|
+| I1 | Important | The turn-stop tests passed with the margin tested on the wrong sample | Applied: 0.3 coefficient in two motions; mutation added |
+| I2 | Important | Nothing tested a gap between query pieces | Applied: test just after the shared instant; two mutations |
+| I3 | Important | `QueryStopped` had no `toString`, losing the cause across the isolate | Applied, with assertions |
+| I4 | Important | Early commits had no lint gate | Applied in Global Constraints |
+| I5 | Important | `adb` and `aapt2` are not on `PATH` | Applied: `PATH` line |
+| M1 | Minor | Only the scan's imports were pinned | Applied: guard test for the comparison |
+| M2 | Minor | Mutation proofs incomplete | Applied; Mercury coverage cases added |
+| M3 | Minor | "Say how to replace" the test app had no permitted method | Applied |
+| M4 | Minor | `com.zodiann.app` is not installed; process id step missing | Applied |
+| M5 | Minor | Code review scope | Applied: implementation only |
+| M6 | Minor | Documents for a failed run not named | Applied |
+| M7 | Minor | Rerun convention missed time conversion and library | Applied |
+| M8 | Minor | Command and wording gaps | Applied |
+| D1 | Decision | A phone-only comparison departs from "Automated tests in the pipeline" | Keep the phone run; record the departure (Decisions, Task 7, design section 6) |
