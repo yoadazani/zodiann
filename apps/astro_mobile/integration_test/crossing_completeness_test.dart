@@ -97,7 +97,7 @@ void main() {
     return;
   }
 
-  for (final run in runs) {
+  void declare(ScanRun run) {
     final (:pass, :body) = run;
     test('${pass.name}: ${body.name}', () async {
       final watch = Stopwatch()..start();
@@ -113,6 +113,11 @@ void main() {
       expect(difference, isNull);
       expect(coverageProblem(body, result), isNull);
     }, timeout: _limit);
+  }
+
+  // The short checks first, so a defect shows before the long pass.
+  for (final run in runs.where((run) => run.pass == ScanPass.fine)) {
+    declare(run);
   }
 
   if (runs.contains((pass: ScanPass.fine, body: Body.mercury))) {
@@ -136,5 +141,9 @@ void main() {
       expect(result.difference, isNull);
       expect(result.compared, 3);
     }, timeout: _limit);
+  }
+
+  for (final run in runs.where((run) => run.pass == ScanPass.whole)) {
+    declare(run);
   }
 }

@@ -83,8 +83,10 @@ typedef Comparison = ({int compared, int retrograde, String? difference});
 
 /// Walks the scan and the rows of [body] together. A pair matches when the row
 /// is [body]'s, has the scanned degree and mark, and lies between the two
-/// samples, widened by one second. Stops at the first pair that does not, or
-/// when one side ends first.
+/// samples, widened by one second. Stops at the first pair that does not, when
+/// one side ends first, or when either side stops ([ScanStopped],
+/// [QueryStopped]), which is a difference too: the pairs matched before it are
+/// still counted.
 Comparison compareCrossings(
   Body body,
   Iterable<ScannedCrossing> scanned,
@@ -95,33 +97,41 @@ Comparison compareCrossings(
   var compared = 0;
   var retrograde = 0;
   var previous = 'none';
-  while (true) {
-    final hasScanned = expected.moveNext();
-    final hasRow = actual.moveNext();
-    if (!hasScanned && !hasRow) {
-      return (compared: compared, retrograde: retrograde, difference: null);
-    }
-    final String problem;
-    if (!hasRow) {
-      problem = 'the scan has ${expected.current}, the query has no more rows';
-    } else if (!hasScanned) {
-      problem = 'the query has ${actual.current}, the scan has no more';
-    } else if (_matches(body, expected.current, actual.current)) {
+  Comparison differs(String problem) => (
+    compared: compared,
+    retrograde: retrograde,
+    difference:
+        '${body.name}, pair $compared: $problem; previous match: $previous',
+  );
+  try {
+    while (true) {
+      final hasScanned = expected.moveNext();
+      final hasRow = actual.moveNext();
+      if (!hasScanned && !hasRow) {
+        return (compared: compared, retrograde: retrograde, difference: null);
+      }
+      if (!hasRow) {
+        return differs(
+          'the scan has ${expected.current}, the query has no more rows',
+        );
+      }
+      if (!hasScanned) {
+        return differs('the query has ${actual.current}, the scan has no more');
+      }
+      if (!_matches(body, expected.current, actual.current)) {
+        return differs(
+          'the scan has ${expected.current}, the query ${actual.current} '
+          '(${actual.current.retrograde ? 'retrograde' : 'forward'})',
+        );
+      }
       compared++;
       if (actual.current.retrograde) retrograde++;
       previous = '${actual.current}';
-      continue;
-    } else {
-      problem =
-          'the scan has ${expected.current}, the query ${actual.current} '
-          '(${actual.current.retrograde ? 'retrograde' : 'forward'})';
     }
-    return (
-      compared: compared,
-      retrograde: retrograde,
-      difference:
-          '${body.name}, pair $compared: $problem; previous match: $previous',
-    );
+  } on ScanStopped catch (stop) {
+    return differs('$stop');
+  } on QueryStopped catch (stop) {
+    return differs('$stop');
   }
 }
 

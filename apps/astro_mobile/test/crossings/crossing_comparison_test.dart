@@ -101,6 +101,46 @@ void main() {
         1,
       );
     });
+
+    group('reports a stop with the pairs matched before it', () {
+      void reports(
+        String name,
+        Iterable<ScannedCrossing> Function() scanned,
+        Iterable<Crossing> Function() rows,
+        String stop,
+      ) {
+        test(name, () {
+          final result = compareCrossings(Body.mercury, scanned(), rows());
+
+          expect(result.difference, allOf(contains('mercury'), contains(stop)));
+          expect(result.compared, 1);
+          expect(result.retrograde, 0);
+        });
+      }
+
+      Iterable<ScannedCrossing> stoppingScan() sync* {
+        yield _scanned.first;
+        throw ScanStopped('too near a degree');
+      }
+
+      Iterable<Crossing> stoppingQuery() sync* {
+        yield _first;
+        throw QueryStopped('no answer');
+      }
+
+      reports(
+        'of the scan',
+        stoppingScan,
+        () => [_first, _last],
+        'ScanStopped: too near a degree',
+      );
+      reports(
+        'of the query',
+        () => _scanned,
+        stoppingQuery,
+        'QueryStopped: no answer',
+      );
+    });
   });
 
   group('queryInPieces', () {
