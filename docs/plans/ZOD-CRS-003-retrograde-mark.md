@@ -226,7 +226,7 @@ Replace the comment on `retrograde` with:
 Run: `cd packages/astro_core && dart test test/crossings/crossings_from_test.dart`, then `dart test`
 Expected: PASS, no failure in the package.
 
-- [ ] **Step 5: Mutation proofs.** First `git add packages/astro_core/lib/src/crossings/crossings_from.dart`. Apply each mutation alone, run the file, see the named test fail, restore. Afterwards `git diff --exit-code -- packages/astro_core/lib/src/crossings/crossings_from.dart` prints nothing and the test file passes.
+- [ ] **Step 5: Mutation proofs.** First `git add :/packages/astro_core/lib/src/crossings/crossings_from.dart`. Apply each mutation alone, run the file, see the named test fail, restore. Afterwards `git diff --exit-code -- :/packages/astro_core/lib/src/crossings/crossings_from.dart` prints nothing and the test file passes.
 
 | Mutation | Must fail |
 |---|---|
@@ -238,7 +238,7 @@ Expected: PASS, no failure in the package.
 | Rows in reverse order | 1, 3 |
 | Touches left out | 5 |
 | A jump's mark read from `segment.retrograde` or from a sample speed (before or after) | 1 |
-| `body: Body.sun` instead of the result's body | 1 |
+| `body: Body.sun` instead of the result's body (with the import of `../ephemeris/body.dart` it needs; a file that fails to load does not count) | 1 |
 | `degree: (event.degree + 1) % 360` | 1 |
 
 - [ ] **Step 6: Commit** the four files: `feat(ZOD-CRS-003): build Crossing records with the retrograde mark`, with the mutation results in the body.
@@ -297,7 +297,7 @@ Test `'the rows match a one-minute scan across a retrograde loop'`: `expected = 
 Run: `cd packages/astro_core && dart test test/crossings/crossings_dense_scan_test.dart`
 Expected: PASS (it verifies Task 1; Step 3 shows it can fail).
 
-- [ ] **Step 3: Mutation proofs**, each alone on `crossings_from.dart`, then restored: `retrograde: false`; the first event skipped; `timeUtc` moved 2 minutes later. Each must fail the test. Afterwards `git diff --exit-code -- packages/astro_core/lib/src/crossings/crossings_from.dart` prints nothing and the Step 2 command passes.
+- [ ] **Step 3: Mutation proofs**, each alone on `crossings_from.dart`, then restored: `retrograde: false`; the first event skipped; `timeUtc` moved 2 minutes later. Each must fail the test. Afterwards `git diff --exit-code -- :/packages/astro_core/lib/src/crossings/crossings_from.dart` prints nothing and the Step 2 command passes.
 
 - [ ] **Step 4: Commit** `test(ZOD-CRS-003): compare the crossing rows with a one-minute scan`, with the mutation results in the body.
 
@@ -313,7 +313,7 @@ Expected: PASS (it verifies Task 1; Step 3 shows it can fail).
 |---|---|
 | ZOD-CRS-003 task file | Status **In Progress**. Tick criterion 1; leave criterion 2 unticked. Notes: what was verified and at which head; criterion 1 is read with the event's direction; touches and jumps are ordinary rows (design §4); criterion 2 stays open until ZOD-TST-007, which then sets this task Done |
 | `docs/development/TASKS.md` | ZOD-CRS-003: In Progress |
-| ZOD-CRS-004 task file, Notes | Call `crossingsFrom` on each body's success, after handling failures; merge by time; remove the duplicate on an instant two ranges share. Rows do not say touch or jump. Start condition: ZOD-CRS-003 implemented, host tests passing and code review passed (met). Its criterion 4 is T-CRS-2, authored by ZOD-TST-007, which depends on this task: settle at ZOD-CRS-004 planning how the two close |
+| ZOD-CRS-004 task file, Notes | Call `crossingsFrom` on each body's success, after handling failures; merge by time; remove the duplicate on an instant two ranges share. Rows do not say touch or jump. Start condition: ZOD-CRS-003 implemented, host tests passing and code review passed (met). Its criterion 4 is T-CRS-2, authored by ZOD-TST-007, which depends on ZOD-CRS-004: settle at ZOD-CRS-004 planning how the two close |
 | ZOD-TST-007 task file, Notes | Its comparison closes ZOD-CRS-003 criterion 2: marks compared as well as counts and times; then tick it and set ZOD-CRS-003 Done in its task file, `TASKS.md` and PROGRESS. A touch is one row; near a turn and at a time step the oracle needs its own tolerance |
 | ZOD-TST-008 task file, Notes | T-CRS-1 applies to `DegreeCrossing`, not to the row of a jump |
 | ZOD-WHL-021 and ZOD-XLS-013 task files, Notes | A touch and a jump are ordinary rows; round to the second for display only; rounding a jump's moment to the nearest second shows the instant after the leap second; the node's rows are all retrograde, and the table and export show them as mean ℞ (spec "Retrograde") |
@@ -353,3 +353,15 @@ None.
 | M4 | Minor | No scan for personal data before pushing | Applied |
 | M5 | Minor | The `retrograde` comment ignored the arriving-direction case at a coverage end | Applied |
 | M6 | Minor | ZOD-CRS-004 criterion 4 and ZOD-TST-007 depend on each other | Applied: noted for ZOD-CRS-004 planning |
+
+### Round 2 (`c150e6e..5991ea2`)
+
+**Verdict:** approve; no Critical or Important finding. Every round 1 correction was confirmed, and the planned code, tests and mutations behaved as stated in a scratch copy.
+
+| ID | Severity | Finding | Done |
+|---|---|---|---|
+| M7 | Minor | The restore checks used paths that fail silently from the package directory | Applied: repository-root paths |
+| M8 | Minor | The `body` mutation did not load without an import | Applied |
+| M9 | Minor | "This task" was ambiguous in the ZOD-CRS-004 note | Applied |
+
+**Open items:** none.
