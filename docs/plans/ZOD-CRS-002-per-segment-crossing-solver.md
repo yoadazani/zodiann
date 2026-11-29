@@ -37,7 +37,7 @@
 
 ## Commands
 
-In Git Bash, `export PATH="/c/Users/user/fvm/versions/3.50.0/bin:$PATH"` first (`fvm` is not callable from Git Bash; these are the binaries `fvm dart` runs; never the global Flutter).
+In Git Bash, `export PATH="$HOME/fvm/versions/3.50.0/bin:$PATH"` first (`fvm` is not callable from Git Bash; these are the binaries `fvm dart` runs; never the global Flutter).
 
 - One test file: `cd packages/astro_core && dart test test/crossings/<file>`
 - Package: `cd packages/astro_core && dart test`
