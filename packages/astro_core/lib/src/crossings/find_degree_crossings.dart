@@ -1,0 +1,275 @@
+/// Finds every moment a body reaches a whole degree in a split range
+/// (ZOD-CRS-002, docs/superpowers/specs/2026-11-29-zod-crs-002-crossing-solver-design.md).
+library;
+
+import 'dart:math';
+
+import '../ephemeris/ephemeris_port.dart';
+import '../ephemeris/ephemeris_result.dart';
+import '../time/leap_second_table.dart';
+import 'crossing_event.dart';
+import 'motion_segment.dart';
+import 'solve_bracket.dart';
+import 'turn_position.dart';
+
+/// The first and the longest look past a range end. The first is longer than any
+/// repeat of time: 46 ms in 1972, 1 s for a negative leap second.
+const _firstProbeSeconds = 2;
+const _lastProbeSeconds = 86400;
+
+/// Every moment the longitude of [split]'s body reaches a whole degree, in time
+/// order (CRS-A3, CRS-A5).
+///
+/// [port] must be the one that produced [split]. [degrees] limits the search to
+/// those degrees, 0 to 359; null asks for all of them, and an empty set returns
+/// an empty success without asking the port anything. [leapSeconds] is the table
+/// the port converts time with, [LeapSecondTable.bundled] when null.
+///
+/// ## What is a crossing
+///
+/// A degree is reported only when longitudes the port returned reach it: one
+/// before it and one past it, or one exactly on it. They are compared without
+/// any rounding margin. Between two turning points a degree is reported once.
+/// The result is within 0.01 arcseconds and 1 second, relative to the port.
+///
+/// ## Direction
+///
+/// An event's direction is that of the longitude: of the step it was found in,
+/// or, for an instant exactly on the degree, of the step leaving it. When the
+/// range ends there, the port is asked past the end, so that a crossing at a
+/// turning point has the same direction and touch wherever the range was cut.
+/// That is not possible where the port or the supported range ends; the arriving
+/// step decides then.
+///
+/// ## Failures
+///
+/// A port failure, or a longitude jumping over a degree for no known reason,
+/// returns a [CrossingSearchFailure] with no events. The function keeps no
+/// state, so it can run in a background isolate (ARCH-1), and only
+/// [EphemerisPort.position] is called.
+///
+/// Throws [ArgumentError] for a degree outside 0 to 359.
+CrossingSearchResult findDegreeCrossings(
+  EphemerisPort port,
+  SegmentSplitSuccess split, {
+  Set<int>? degrees,
+  LeapSecondTable? leapSeconds,
+}) {
+  for (final degree in degrees ?? const <int>{}) {
+    if (degree < 0 || degree > 359) {
+      throw ArgumentError.value(degree, 'degrees', 'must be in 0…359');
+    }
+  }
+  if (degrees != null && degrees.isEmpty) {
+    return CrossingSearchSuccess(body: split.body, events: const []);
+  }
+  try {
+    return CrossingSearchSuccess(
+      body: split.body,
+      events: _Walk(port, split, degrees).events(),
+    );
+  } on _PortFailure catch (stop) {
+    return CrossingEphemerisFailure(stop.failure);
+  } on _Unexplained catch (stop) {
+    return CrossingUnexplainedJump(
+      body: split.body,
+      degree: stop.degree,
+      before: stop.before,
+      after: stop.after,
+    );
+  }
+}
+
+/// Carries a port failure out of the walk.
+final class _PortFailure implements Exception {
+  const _PortFailure(this.failure);
+
+  final EphemerisFailure failure;
+}
+
+/// Carries an unexplained jump out of the walk.
+final class _Unexplained implements Exception {
+  const _Unexplained(this.degree, this.before, this.after);
+
+  final int degree;
+  final LongitudeSample before;
+  final LongitudeSample after;
+}
+
+/// Which side of a degree the longitude is on, near a point on it: 1 above, -1
+/// below.
+typedef _Side = int;
+
+/// One search: the walked points, their positions and the events found.
+final class _Walk {
+  _Walk(this._port, this._split, this._degrees);
+
+  final EphemerisPort _port;
+  final SegmentSplitSuccess _split;
+  final Set<int>? _degrees;
+
+  /// The points walked, in time order, each instant once.
+  late final List<LongitudeSample> _points;
+
+  /// The turn-counted position of each point.
+  late final List<TurnPosition> _positions;
+
+  final _events = <CrossingEvent>[];
+
+  /// The segment that owns the latest event; events come in time order.
+  var _segment = 0;
+
+  List<CrossingEvent> events() {
+    _points = [
+      for (var i = 0; i < _split.segments.length; i++)
+        ..._split.segments[i].samples.skip(i == 0 ? 0 : 1),
+    ];
+    _positions = [TurnPosition(0, _points.first.longitude)];
+    for (var i = 1; i < _points.length; i++) {
+      _positions.add(_positions.last.follow(_points[i].longitude));
+    }
+    final runEnds = {
+      for (final point in _split.stationaryPoints) point.timeUtc,
+    };
+
+    // The unwrapped degrees already reported in the current run.
+    final taken = <int>{};
+    for (var i = 0; i < _points.length; i++) {
+      if (i > 0) {
+        for (final degree in degreesBetween(_positions[i - 1], _positions[i])) {
+          if (_requested(degree) && taken.add(degree)) _solve(i - 1, degree);
+        }
+      }
+      // The point ending a run belongs to the next one.
+      if (runEnds.contains(_points[i].timeUtc)) taken.clear();
+      final degree = _positions[i].wholeDegree;
+      if (degree != null &&
+          (i == 0 || _positions[i - 1].wholeDegree != degree) &&
+          _requested(degree) &&
+          taken.add(degree)) {
+        _atPoint(i, degree);
+      }
+    }
+    return _events;
+  }
+
+  bool _requested(int degree) => _degrees?.contains(degree % 360) ?? true;
+
+  LongitudeSample _sample(DateTime utc) =>
+      switch (_port.position(_split.body, utc)) {
+        EphemerisSuccess(:final position) => LongitudeSample(
+          timeUtc: utc,
+          longitude: position.longitude,
+          speed: position.speed,
+        ),
+        final EphemerisFailure failure => throw _PortFailure(failure),
+      };
+
+  MotionSegment _owner(DateTime utc) {
+    while (!_split.segments[_segment].owns(utc)) {
+      _segment++;
+    }
+    return _split.segments[_segment];
+  }
+
+  /// The crossing of [degree] between the points [from] and `from + 1`.
+  void _solve(int from, int degree) {
+    final outcome = solveBracket(
+      _sample,
+      lower: _points[from],
+      lowerPosition: _positions[from],
+      upper: _points[from + 1],
+      degree: degree,
+    );
+    switch (outcome) {
+      case BracketFound(:final at):
+        _events.add(
+          DegreeCrossing(
+            degree: degree % 360,
+            retrograde: _positions[from + 1].compareTo(_positions[from]) < 0,
+            segment: _owner(at.timeUtc),
+            timeUtc: at.timeUtc,
+            longitude: at.longitude,
+            touch: false,
+          ),
+        );
+      case BracketUnresolved(:final lower, :final upper):
+        throw _Unexplained(degree % 360, lower, upper);
+    }
+  }
+
+  /// The crossing at the point [index], which is exactly on [degree].
+  void _atPoint(int index, int degree) {
+    final point = _points[index];
+    final target = TurnPosition.degree(degree);
+    final after = _sideAfter(index, target);
+    final before = _sideBefore(index, target);
+    final segment = _owner(point.timeUtc);
+    _events.add(
+      DegreeCrossing(
+        degree: degree % 360,
+        // Leaving the degree; else arriving at it.
+        retrograde: after != null
+            ? after < 0
+            : before != null
+            ? before > 0
+            : segment.retrograde,
+        segment: segment,
+        timeUtc: point.timeUtc,
+        longitude: point.longitude,
+        touch: before != null && before == after,
+      ),
+    );
+  }
+
+  /// The side of the first later point off [degree], looking past the range end
+  /// when there is none.
+  _Side? _sideAfter(int index, TurnPosition degree) {
+    for (var i = index + 1; i < _points.length; i++) {
+      final side = _positions[i].compareTo(degree).sign;
+      if (side != 0) return side;
+    }
+    return _lookPast(_points.length - 1, degree, 1);
+  }
+
+  /// The side of the last earlier point off [degree], looking before the range
+  /// start when there is none.
+  _Side? _sideBefore(int index, TurnPosition degree) {
+    for (var i = index - 1; i >= 0; i--) {
+      final side = _positions[i].compareTo(degree).sign;
+      if (side != 0) return side;
+    }
+    return _lookPast(0, degree, -1);
+  }
+
+  /// The side of the longitude beyond the range end at [end], later when
+  /// [direction] is 1 and earlier when -1: 2 seconds away, then doubling up to a
+  /// day, until it is off [degree]. Null where the port or the supported range
+  /// ends, and when it stays on the degree.
+  _Side? _lookPast(int end, TurnPosition degree, int direction) {
+    for (
+      var seconds = _firstProbeSeconds;
+      ;
+      seconds = min(seconds * 2, _lastProbeSeconds)
+    ) {
+      final instant = _points[end].timeUtc.add(
+        Duration(seconds: seconds * direction),
+      );
+      if (!_port.coveredRange.contains(instant)) return null;
+      switch (_port.position(_split.body, instant)) {
+        case EphemerisSuccess(:final position):
+          final side = _positions[end]
+              .follow(position.longitude)
+              .compareTo(degree)
+              .sign;
+          if (side != 0) return side;
+        // The supported range ends here: no wider range could say otherwise.
+        case OutsideSupportedRange():
+          return null;
+        case final EphemerisFailure failure:
+          throw _PortFailure(failure);
+      }
+      if (seconds == _lastProbeSeconds) return null;
+    }
+  }
+}
