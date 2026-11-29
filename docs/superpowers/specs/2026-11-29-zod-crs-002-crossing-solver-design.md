@@ -323,7 +323,12 @@ The result is sealed:
 * In a reversal so small that a turn lies beyond halfway to the neighbouring
   stationary point, with a degree within that turn.
 
-And in synthetic or unmeasured cases only:
+**One possible double report**, in synthetic or unmeasured cases only: at the end
+of the supported range or of the port's coverage nothing past the range can be
+asked, so a turn found there counts. A ripple the speed does not show can then
+report its degree twice, once backward.
+
+And omissions in synthetic or unmeasured cases only:
 
 * a turn wholly inside an inserted leap second, with both step points short of the
   degree: the port returns no value reaching it;
