@@ -113,8 +113,8 @@ A repository check fails if production code imports the scan or the comparison.
 
 A new device test, split so that one body and pass can be run and reported on its
 own. It prints each count and duration. The screen stays on and the app in front
-for the whole run. Before it: the phone connected, and the owner's approval to
-replace the installed test app.
+for the whole run. Before it: the phone connected, and the installed test app
+removed by the owner on the phone.
 
 ## 5. If a difference is found
 
