@@ -8,6 +8,7 @@ export 'src/crossings/crossing_query.dart';
 export 'src/crossings/crossings_from.dart';
 export 'src/crossings/find_degree_crossings.dart';
 export 'src/crossings/motion_segment.dart';
+export 'src/crossings/query_crossings.dart';
 export 'src/crossings/split_into_segments.dart';
 export 'src/ephemeris/angles.dart';
 export 'src/ephemeris/body.dart';
