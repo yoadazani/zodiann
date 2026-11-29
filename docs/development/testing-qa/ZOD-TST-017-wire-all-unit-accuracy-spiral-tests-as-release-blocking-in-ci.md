@@ -39,7 +39,7 @@ No direct design reference applies.
 
 ## Notes
 
-_No additional notes._
+- **From ZOD-TST-007 (2026-11-29):** T-CRS-2 and ACC-4 run only on a phone (`apps/astro_mobile/integration_test/crossing_completeness_test.dart`, about 22 minutes on a Galaxy S22 Ultra), so they cannot block a pull request; the host tests in CI cover only the oracle's own rules and its isolation. This departs from the specification's "Automated tests in the pipeline" (all unit tests run on every change; owner decision, 2026-11-29). Criterion 1 here must settle how Gate 1 treats the test.
 
 ---
 
