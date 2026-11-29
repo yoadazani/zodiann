@@ -79,9 +79,12 @@ final class FullRevolutionBoundary extends SegmentBoundary {
 /// (CRS-A2), except within the resolution limits below.
 ///
 /// Every sample but a closing stationary point has a speed sign equal to
-/// [retrograde]. The one exception: a reversal in which the body travels less
-/// than 0.01 arcseconds, with no whole degree in it, is ignored, so the segment
-/// around it can pass the longitudes inside it more than once.
+/// [retrograde].
+///
+/// The motion itself has one exception: a reversal in which the body travels less
+/// than 0.01 arcseconds, with no whole degree in it, is ignored. Its samples are
+/// dropped, so the rule on samples still holds, but the segment around it passes
+/// the longitudes inside it more than once.
 ///
 /// ## Ownership
 ///

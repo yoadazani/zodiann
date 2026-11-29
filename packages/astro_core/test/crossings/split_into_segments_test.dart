@@ -499,10 +499,13 @@ void main() {
           ? 40.0
           : longitude(t);
 
+      final directLongitude = pinned(f, 1 + small);
+      final mirroredLongitude = pinned(g, 1 - small);
+
       for (final body in [Body.sun, Body.mercury]) {
         final direct = split(
           FunctionPort(
-            longitude: pinned(f, 1 + small),
+            longitude: directLongitude,
             speed: (t) => 0.2 * ((t - 1).abs() - small),
           ),
           body,
@@ -511,7 +514,7 @@ void main() {
         );
         final mirrored = split(
           FunctionPort(
-            longitude: pinned(g, 1 - small),
+            longitude: mirroredLongitude,
             speed: (t) => -0.2 * ((t - 1).abs() - small),
           ),
           body,
@@ -525,6 +528,16 @@ void main() {
         expect(_directions(mirrored), [true, false, true], reason: body.name);
         expect(mirrored.stationaryPoints, hasLength(2), reason: body.name);
         expect(mirrored.stationaryPoints[0].longitude, 40.0);
+        // The degree on a station is counted once by the segments that share
+        // it. The walk follows the pinned motion, which holds exactly 40.0.
+        expectEveryCrossingOnce(direct, directLongitude, 0, 3, step: oneSecond);
+        expectEveryCrossingOnce(
+          mirrored,
+          mirroredLongitude,
+          0,
+          3,
+          step: oneSecond,
+        );
       }
     });
 
@@ -759,6 +772,34 @@ void main() {
       expect(kinds(result), ['revolution']);
       expect(result.boundaries.single.timeUtc, day(360));
     });
+
+    // The motion starts a hair past 10 degrees and is pinned to exactly 10.0
+    // where it comes back, so the cut lies exactly on a whole degree.
+    for (final (name, direction) in [('direct', 1.0), ('retrograde', -1.0)]) {
+      test('a whole degree exactly on a revolution cut belongs to the later '
+          'segment: $name', () {
+        final start = 10 + direction * 5e-6;
+        final back = 10 + direction * 360;
+        double longitude(double t) {
+          final value = start + direction * t;
+          return (value - back).abs() <= 1e-5 ? back : value;
+        }
+
+        final port = FunctionPort(
+          longitude: longitude,
+          speed: (_) => direction,
+        );
+
+        final result = split(port, Body.sun, 0, 400);
+
+        expect(kinds(result), ['revolution']);
+        expect(result.boundaries.single.longitude, 10.0);
+        final [before, after] = result.segments;
+        expect(crossedDegrees(before), isNot(contains(10)));
+        expect(crossedDegrees(after).where((d) => d == 10), hasLength(1));
+        expectEveryCrossingOnce(result, longitude, 0, 400);
+      });
+    }
 
     test('a failure while cutting a revolution is returned', () {
       final port = FunctionPort(
