@@ -35,7 +35,7 @@
 
 Beyond the design's text:
 
-- **Departure from the specification:** "Automated tests in the pipeline" has all unit tests, T-CRS-2 among them, run on every change. The real comparison runs only on a phone. No CI slice on a computer build is added; ZOD-TST-017 settles how Gate 1 treats it. Task 7 records this in PROGRESS Technical Decisions and the ZOD-TST-017 notes.
+- **Departure from the specification (owner decision, 2026-11-29):** "Automated tests in the pipeline" has all unit tests, T-CRS-2 among them, run on every change. The real comparison runs only on a phone. No CI slice on a computer build is added; ZOD-TST-017 settles how Gate 1 treats it. Task 7 records this in PROGRESS Technical Decisions and the ZOD-TST-017 notes.
 - The checks that the run compared something (`coverageProblem`) apply to both passes, not only the fine one.
 - The fine pass runs first: it is short, so a defect shows early.
 - Pieces and rows are produced lazily, so only one 3,660-day piece of rows is held (the Moon over 1900 to 2100 has nearly a million).
@@ -224,7 +224,7 @@ Shape, following `crossing_query_test.dart`:
 - `setUpAll`: install the test data and `setEphePath` once (it applies to every isolate).
 - `selectRuns(body: const String.fromEnvironment('SCAN_BODY'), pass: const String.fromEnvironment('SCAN_PASS'))`; an `ArgumentError` declares one test that fails with its message.
 - One test per run, named `'<pass>: <body>'`, `Timeout(Duration(minutes: 30))`. It calls a **top-level** function that wraps `Isolate.run` (so the closure captures only the run); inside the isolate the port is built and `compareCrossings(body, scanCrossings(...), queryInPieces(...))` runs over the pass's range and step.
-- Prints `SCAN <pass> <body>: <compared> crossings, <retrograde> retrograde, <ms> ms`, followed by `, DIFFERENCE <text>` when there is one; then expects `difference` null and `coverageProblem` null.
+- In the test body, after `Isolate.run` returns (never inside the isolate), prints `SCAN <pass> <body>: <compared> crossings, <retrograde> retrograde, <ms> ms`, followed by `, DIFFERENCE <text>` when there is one; then expects `difference` null and `coverageProblem` null.
 - One more test, `Mercury crosses 40 degrees three times in 2023`, declared when the selection holds fine Mercury: over `2023-04-01` to `2023-06-01` at 1 minute, the scanned crossings of 40 have marks `[false, true, false]` and `until` values `2023-04-10T21:09Z`, `2023-05-04T00:58Z`, `2023-05-25T18:08Z` (the ZOD-CRS-001 one-minute scan, independent of the solver); the query rows of 40 over the same range compare with them with no difference and `compared` 3. In an isolate too.
 
 - [ ] **Step 1:** Write the file.
