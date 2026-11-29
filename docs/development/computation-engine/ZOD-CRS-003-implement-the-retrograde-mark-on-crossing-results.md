@@ -6,7 +6,7 @@
 - **Category:** [Computation Engine](../README.md#computation-engine) (`computation-engine/`)
 - **Phase:** Phase 1
 - **Priority:** Medium
-- **Status:** Not Started
+- **Status:** In Progress
 - **Scope:** MVP
 
 ## Description
@@ -24,7 +24,7 @@ No direct design reference applies.
 
 ## Acceptance Criteria
 
-- [ ] A crossing found inside a backward-moving segment is marked retrograde; one in a forward segment is not.
+- [x] A crossing found inside a backward-moving segment is marked retrograde; one in a forward segment is not.
 - [ ] Covered by T-CRS-2 (no crossing is missing or mismarked across a retrograde period).
 
 ## Dependencies
@@ -40,6 +40,9 @@ No direct design reference applies.
 
 - **From ZOD-CRS-002 (2026-11-29):** the mark is the event's `retrograde` from `findDegreeCrossings`, not `MotionSegment.retrograde`; near a turn the two can differ. This supersedes the wording of the first acceptance criterion, "inside a backward-moving segment". A crossing exactly at a turning point carries the direction after the turn (ZOD-CRS-002 design section 4). A `touch` and a `DegreeJump` need a display decision.
 - **Start condition (owner decision, 2026-11-29):** met; ZOD-CRS-002 is Done since 2026-11-29.
+- **Status (2026-11-29):** `crossingsFrom` is implemented, verified on the host and independently reviewed (`6e6c9a3`). Criterion 1 is verified, read with the event's direction as the first note says. Design: [`docs/superpowers/specs/2026-11-29-zod-crs-003-retrograde-mark-design.md`](../../superpowers/specs/2026-11-29-zod-crs-003-retrograde-mark-design.md).
+- **Touch and jump:** both are ordinary rows (design section 4).
+- **Criterion 2 is open:** it closes with the comparison of [ZOD-TST-007](../testing-qa/ZOD-TST-007-author-the-dense-scan-crossing-completeness-oracle-t-crs-2-acc-4.md), which then sets this task Done. The synthetic one-minute comparison (`crossings_dense_scan_test.dart`) does not close it.
 
 ---
 

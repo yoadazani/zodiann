@@ -40,7 +40,7 @@ No direct design reference applies.
 
 ## Notes
 
-_No additional notes._
+- **From ZOD-CRS-003 (2026-11-29):** this comparison closes [ZOD-CRS-003](../computation-engine/ZOD-CRS-003-implement-the-retrograde-mark-on-crossing-results.md) criterion 2: compare the retrograde marks as well as counts and times, then tick it and set ZOD-CRS-003 Done in its task file, `TASKS.md` and `docs/PROGRESS.md`. A touch is one row. Near a turning point and at a time step the oracle needs its own tolerance.
 
 ---
 
