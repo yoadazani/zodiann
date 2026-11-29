@@ -16,8 +16,21 @@ to CRS-A3.
 bodies, merging (CRS-004); the dense-scan oracle (TST-007); rounding for display
 (WHL-021, XLS-013); isolate wiring (NFR-001).
 
-**Priority:** accuracy over speed. No iteration cap returns a result that has not
-met the stop rule, and the call counts below are estimates, not requirements.
+**Requirements (owner decisions, 2026-11-29):**
+
+1. Every solve keeps a valid bracket, and halving takes over when a correction is
+   unsafe.
+2. A turning point exactly on a whole degree counts once, never twice.
+3. A time-scale discontinuity never produces a silent false or missing crossing.
+4. Chronological order, boundary ownership and the 0° crossing meaning are
+   preserved.
+5. Accuracy takes priority over performance estimates: no iteration cap returns a
+   result that has not met the stop rule, and the call counts below are
+   estimates, not requirements.
+
+**Also decided (owner, 2026-11-29):** a moment needs 0.01″ **and** 1 second;
+corrections use the ephemeris speed; rounding to the second happens only on
+screen and in export.
 
 ## 2. Constraints
 
@@ -32,7 +45,7 @@ met the stop rule, and the call counts below are estimates, not requirements.
 
 | | Approach | Trade-off (calls per crossing are estimates) |
 |---|---|---|
-| A | **Chosen.** Linear estimate, up to 3 corrections inside a bracket, halving when a correction is unsafe | About 4 calls; uses the specification's correction formula |
+| A | **Chosen (owner decision, 2026-11-29).** Linear estimate, up to 3 corrections inside a bracket, halving when a correction is unsafe | About 4 calls; uses the specification's correction formula |
 | B | Brent's method | About 6; needs no speed; more intricate |
 | C | Halving only | About 18; simplest; ignores the formula |
 
@@ -54,20 +67,23 @@ whole degree not yet reached **in the segment's direction**.
 
 ### Turning points on a whole degree
 
-A stationary point is **on** degree `d` when its longitude is within **0.002″** of
-`d`. The margin covers the up to 0.0011″ between the zero of the speed and the
-true turning point, inside which the number of crossings cannot be known.
+A stationary point is **on** degree `d` when its longitude is within **0.0011″**
+of `d`: the largest measured gap between the zero of the speed and the true
+turning point (ZOD-CRS-001 spike, section 1). Inside it the body may reach `d`
+no times, once or twice, and the solver cannot know which.
 
 * Exactly **one** crossing is reported: at the stationary instant, owned by the
   later segment, marked `turningPoint`. Neither neighbouring segment reports
   that visit again.
 * Consecutive stationary points on the same visit (a tiny reversal on the degree)
   still give one, at the last of them.
-* A degree farther than 0.002″ follows the ordinary rules: not reached, or once
+* A degree farther than 0.0011″ follows the ordinary rules: not reached, or once
   in each segment that passes it.
 
-The nearest real station from 1900 to 2100 (primary source) is over 1″ from a
-whole degree, so this rule changes no known result.
+**Named exception:** inside the 0.0011″ band one crossing is reported, whatever
+the true count. No station from 1900 to 2100 (primary source) is within 1.17″ of
+a whole degree, so this changes no known result. The backup source was not
+measured.
 
 ## 5. Finding the moment
 
@@ -83,7 +99,8 @@ end, so the bracket stays valid.
    when the new point is not strictly inside the bracket, or when the previous
    correction did not at least halve the deviation. Then the bracket is halved.
 4. Once a point is within 0.01″ and the bracket is wider than 1 second, the point
-   0.5 s toward the other side is evaluated, to close the bracket.
+   0.5 s toward the other side is evaluated, to close the bracket. If that point
+   is not strictly inside the bracket, the bracket is halved instead.
 5. After the corrections, halving continues until done.
 
 **Done (`converged`):** a point within 0.01″ of `d`, inside a bracket no longer
@@ -119,11 +136,13 @@ design section 7), so these rules are proved on synthetic ports.
 | Kind | Longitude within | Instant accurate to |
 |---|---|---|
 | `converged` | 0.01″ | 1 s |
-| `turningPoint` | 0.002″ | the stationary instant (1 s). At a touch the longitude is flat, and instants minutes apart meet the degree equally well |
+| `turningPoint` | 0.0011″ | the stationary instant (1 s). At a touch the longitude is flat, and instants minutes apart meet the degree equally well |
 | `discontinuity` | the size of the jump (Moon up to about 0.55″) | 1 s |
 
-* A sealed result: success (body, moments in strictly increasing time order) or
-  failure (the port's `EphemerisFailure`).
+* A sealed result: success (body, moments in time order) or failure (the port's
+  `EphemerisFailure`). Instants never decrease. Two degrees can share an instant
+  only when one jump holds both, which needs a jump far larger than any real one;
+  they are then ordered in the direction of motion.
 * One entry point takes the port, a `SegmentSplitSuccess` and an optional set of
   degrees (all when absent). A degree outside 0 to 359 is an `ArgumentError`.
 * Derived, never persisted. It does not replace `Crossing`, which CRS-003 builds.
@@ -132,17 +151,19 @@ design section 7), so these rules are proved on synthetic ports.
 
 * **Host, synthetic ports with analytic answers.** Each crossing within 0.01″ and
   1 s of the analytic root; counts against an independent walk
-  (`expectEveryCrossingOnce` style); strictly increasing times; triple crossing;
+  (`expectEveryCrossingOnce` style); time order, a shared instant included;
+  triple crossing;
   every ownership edge (sample, station, revolution cut, range start and end,
   single-sample segment, an instant just before a boundary); 0° forward and
-  backward; turning points exact, just inside and just outside 0.002″, doubled,
+  backward; turning points exact, just inside and just outside 0.0011″, doubled,
   and across 0°; forward and backward time jumps with and without a degree;
   speeds that are zero, wrong in sign or wrong in size (halving still
   converges); several `maxStep` values; degree filter; port failure. Each rule has
   a mutation proof. Port calls per crossing are counted.
 * **Device (production port).** Mercury, April and May 2023, degree 40: three
-  moments, direct, retrograde, direct, each inside the minute the independent
-  one-minute scan found (10 April, 4 May, 25 May), each within 0.01″. This closes
+  moments, direct, retrograde, direct, each inside the minute found by the
+  ZOD-CRS-001 one-minute scan, which is independent of the solver but uses the
+  same library (10 April, 4 May, 25 May), each within 0.01″. This closes
   ZOD-CRS-001 criterion 1 and that task. All bodies over sampled periods: every
   moment within 0.01″. Around 1972-01-01 and a leap second: only `converged`.
 
@@ -150,9 +171,9 @@ Task criteria: T-CRS-1 is the 0.01″ check (discontinuities are its named
 exception, none with the primary source); T-CRS-3 is the 0° tests; convergence
 independent of the splitting step is the `maxStep` tests.
 
-## 9. Departures from the task text
+## 9. Departures from the task text (owner decisions, 2026-11-29)
 
-| Text | Here | Why |
+| Text | Decided | Why |
 |---|---|---|
 | `v` measured over one minute ("Degree crossings", task details) | The ephemeris speed | CRS-A1, in the accuracy section that overrides other computation rules; no extra calls |
 | "Display the resulting moment to the second" (CRS-A5) | The core keeps full precision; screen and export round | Rounding in the core could move the Moon about 0.27″, past CRS-A3 |
