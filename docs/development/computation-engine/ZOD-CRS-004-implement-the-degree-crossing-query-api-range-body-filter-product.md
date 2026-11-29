@@ -53,6 +53,7 @@ No direct design reference applies — this is the core API consumed by `design-
 - **Criterion 2 is open (owner decision, 2026-11-29):** it has not been independently verified. Timings by the implementing session, one run each, Galaxy S22 Ultra, debug build, 3,660 days: phone awake, the Moon 1,986 ms capped and 2,073 ms with all rows, all except the Moon 1,289 ms; an earlier run with the phone asleep took 120,816 ms for the Moon and failed the 20-second limit (`docs/PROGRESS.md`, Verification). The mid-range measurement is ZOD-NFR-004's. The criterion also names ZOD-NFR-003, which measures the Square. This supersedes the line of design section 5 that closes this criterion by the device timing.
 - **Criterion 4** closes with ZOD-TST-007. This task is Done only when criteria 2 and 4 are both ticked.
 - **Shared-instant duplicates** (the ZOD-CRS-002 and 003 notes above) do not arise inside one query, which never cuts its range; the duty passes to callers that join queries (ZOD-NFR-001, ZOD-TST-007).
+- **Downstream start condition (owner decision, 2026-11-29):** dependent tasks may start once this task's implementation, host tests and independent code review have passed (met). It stays In Progress until criteria 2 and 4 are satisfied.
 
 ---
 

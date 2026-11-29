@@ -38,6 +38,7 @@ No direct design reference applies.
 ## Notes
 
 - **From ZOD-CRS-004 (2026-11-29):** ZOD-CRS-004 criterion 2 is open and names this task for its verification. Earlier timings, Galaxy S22 Ultra (not mid-range), debug build of `fe56900`, 3,660 days from 2020-01-01, every degree, one run each: phone awake, all except the Moon 1,289 ms (15,090 rows) and the Moon 1,986 ms capped, 2,073 ms with all rows (48,230 crossings); phone asleep, 7,252 ms and 120,816 ms. Time only while the phone is awake and the app is in front.
+- **Start condition (owner decision, 2026-11-29):** this task may start once ZOD-CRS-004 has its implementation, host tests and independent code review passed, even while its criteria 2 and 4 are open (met, `7a57df7`; `fe56900` changed the device test only). Its other dependencies still apply.
 
 ---
 

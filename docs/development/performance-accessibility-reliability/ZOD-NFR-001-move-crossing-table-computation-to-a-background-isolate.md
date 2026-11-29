@@ -40,6 +40,7 @@ No direct design reference applies to the mechanism; the resulting UI is [ZOD-UI
 ## Notes
 
 - **From ZOD-CRS-004 (2026-11-29):** call `queryCrossings` inside the isolate and build the port there; `Isolate.run` takes the request and returns the result; progress and Stop are this task's. If it cuts the range it must remove shared-instant duplicates and show the rows match. `Isolate.run` returns no isolate handle, so stopping a running computation (criterion 2) needs another mechanism; an optional per-body progress callback can be added to the query without breaking callers.
+- **Start condition (owner decision, 2026-11-29):** this task may start once ZOD-CRS-004 has its implementation, host tests and independent code review passed, even while its criteria 2 and 4 are open (met, `7a57df7`; `fe56900` changed the device test only). Its other dependencies still apply.
 
 ---
 

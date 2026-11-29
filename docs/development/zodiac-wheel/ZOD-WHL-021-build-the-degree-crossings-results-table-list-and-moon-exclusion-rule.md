@@ -54,6 +54,7 @@ Render the filtered, sorted crossing results, with the "Moon excluded from All" 
 - **Button touch target (ZOD-UI-004, D3 / U2):** `ZodiannButton` takes max(drawn, 44) layout height and max(drawn width, 44) width. A container sized by its content grows by 6 (small) / 2 (regular) px per side compared with the mockup unless its padding absorbs the margin (e.g. the crossings panel head 56 → 68). Very short labels (small "OK", "1") get transparent side margins.
 - **From ZOD-CRS-003 (2026-11-29):** a touch and a leap-second jump are ordinary `Crossing` rows. Round to the second for display only; rounding a jump's moment to the nearest second shows the instant after the leap second. The node's rows are all retrograde, and the table shows them as mean ℞ (spec "Retrograde").
 - **From ZOD-CRS-004 (2026-11-29):** call `queryCrossings`. Show `total`, not the row count; never show `CrossingQueryRejected` or `CrossingQueryFailed` as an empty table; a failure holding `OutsideSupportedRange` or `OutOfCoveredRange` uses the ZOD-FND-011 messages. Under filters that always set a degree the 2,500 cap is not reached (estimate, about 1,600 rows at most).
+- **Start condition (owner decision, 2026-11-29):** this task may start once ZOD-CRS-004 has its implementation, host tests and independent code review passed, even while its criteria 2 and 4 are open (met, `7a57df7`; `fe56900` changed the device test only). Its other dependencies still apply.
 
 ---
 

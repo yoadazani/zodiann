@@ -41,6 +41,7 @@ Export the wheel's degree-crossing results — all matching rows, not just the f
 
 - **From ZOD-CRS-003 (2026-11-29):** a touch and a leap-second jump are ordinary `Crossing` rows. Round to the second for the export only; rounding a jump's moment to the nearest second shows the instant after the leap second. The node's rows are all retrograde, and the export shows them as mean ℞ (spec "Retrograde").
 - **From ZOD-CRS-004 (2026-11-29):** ask `queryCrossings` for `allRows: true`; a range over 3,660 days is rejected.
+- **Start condition (owner decision, 2026-11-29):** this task may start once ZOD-CRS-004 has its implementation, host tests and independent code review passed, even while its criteria 2 and 4 are open (met, `7a57df7`; `fe56900` changed the device test only). Its other dependencies still apply.
 
 ---
 
