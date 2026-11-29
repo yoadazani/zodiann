@@ -298,10 +298,10 @@ Test support: `LeapSecondTable testTable(List<(double day, int seconds)> entries
   - `'a point on a degree beside a repeat takes its direction from the other steps'`: the repeat port with `l0 = 50 - v * (1 - 1e-6 / 86400)` and longitude exactly `50.0` at `day(1) - 1 µs` → one event there, forward, not a touch.
   - `'a failure at a step instant is returned'`: split with a good port, solve with the same port failing at `day(3) - 1 µs` → `CrossingEphemerisFailure`.
   - `'the bundled table is the default'`: `z = 6210` (days from `epoch` to 2017-01-01); `steppedPort((d) => 76 - 13 * (z + 0.5 / 86400) + 13 * d, (_) => 13, [(z, 1.0)])`, Moon, `z - 1`..`z + 1`, `{76}`, no `leapSeconds` → one `DegreeJump`.
-- [ ] **Step 2:** Run. Expected: compile error for the support helpers and `walk_points.dart`.
+- [ ] **Step 2:** Run. Expected: compile error while `testTable` and `steppedPort` are missing; once they exist, the jump, repeating-pair and default-table cases fail.
 - [ ] **Step 3:** Implement `walk_points.dart` (`stepKind`: motion against the sign of `before.speed` is `repeat`; else motion with it at an entry whose TAI − UTC exceeds the previous entry's is `leap`). In the walk: a `repeat` pair yields no crossing; a `leap` pair that passes a requested degree takes the usable side (earlier first) or emits `DegreeJump`. Fail when a pair of either kind passes a requested degree and either it is too large, or it is a leap pair holding two or more whole degrees, counted whether requested or not. For a point exactly on a degree: its direction is that of the first non-repeat step at or after it whose two positions differ, else of the last earlier such step, else `segment.retrograde`; `before` is the side of the earlier end of the last non-repeat step before it whose earlier end is off the degree, `after` the side of the later end of the first non-repeat step at or after it whose later end is off the degree; it is a touch only when both exist and are equal.
 - [ ] **Step 4:** Run the file and the package. Expected: pass.
-- [ ] **Step 5:** Mutations: treat a repeat pair as ordinary (a repeated degree); omit the step instants (a range starting inside the repeat); skip the size check (too large for a leap second); size-check leap pairs only (a repeating step too large); skip the two-degree check, or count only requested degrees (two degrees); classify by table position, the first entry repeating and later increasing entries leaping (an entry the port does not step at); take `after` from the nearest point (a point beside a repeat); another default table (the bundled table). Each fails the named test. Revert.
+- [ ] **Step 5:** Mutations: treat a repeat pair as ordinary (a range starting inside the repeat); omit the step instants (a range starting inside the repeat); skip the size check (too large for a leap second); size-check leap pairs only (a repeating step too large); skip the two-degree check, or count only requested degrees (two degrees); classify by table position, the first entry repeating and later increasing entries leaping (an entry the port does not step at); take `after` from the nearest point (a point beside a repeat); another default table (the bundled table). Each fails the named test. Revert.
 - [ ] **Step 6:** Commit `feat(ZOD-CRS-002): handle time-step discontinuities`.
 
 ### Task 6: Turning points
@@ -336,6 +336,7 @@ Trigger, window, search, de-duplication: design §4. A range-end window also sto
   - `'a trough just inside a range end'`: `trough(1e-8, t0: 1, offset: 0.0017)`, 0.5..1.001 → two events, `[retrograde, forward]`, at `1 ∓ sqrt(1e-7)`. `'... a range start'`: offset `-0.0017`, 0.999..1.5 → two.
   - `'a stationary sample 0.3 arcseconds from the degree'`: `peak(0, offset: 0.03)` → one retrograde touch at 1.1.
   - `'a window stops halfway to the next station'`: with `x = t - 1.1`, `w = 0.03`, longitude `40 + 0.2 * (x^3/3 - w^2*x - 2*w^3/3)`, speed `0.2 * (x^2 - w^2)` → a retrograde touch at `1.1 - w` and a forward crossing at `1.1 + 2w`.
+  - `'a range-end window stops halfway to the nearest station'`: with `x = t - 1.1`, `w = 0.03`, longitude `40 + 0.2 * (x^3/3 - w^2*x + 2*w^3/3)`, speed `0.2 * (x + w) * (x - w - 0.003)`, `0.5`..`1.1 + w + 0.001` → the split has one stationary point; a forward crossing at `1.1 - 2w` and a forward touch at `1.1 + w`.
   - `'two searches that find one turn'`: `peak(d, t0: 1.1018, offset: -0.0003)`, 0.5..1.1019 → `d = 0` one touch; `d = 4e-10` two. For both, `findTurns` (over `walkPoints` with the bundled table, `{40}`) returns exactly one turn and `runEnds == {turns.single.timeUtc}`.
   - `'a range ending or starting at the turn'`: `peak(0)`, 0.5..1.1 → one event, forward, no touch; 1.1..1.5 → retrograde, no touch.
   - `'a turn beside a repeating step'`: `steppedPort` of `40 + delta - 0.1 * (t - 1.002)^2` with table `[(1, 10)]`, step `(1, -0.046)`, speed `-0.2 * (t - 1.002)` → `0` one touch; `1e-9` two.
@@ -346,7 +347,7 @@ Trigger, window, search, de-duplication: design §4. A range-end window also sto
 - [ ] **Step 2:** Run. Expected: compile error; once stubbed to no turns, the exact-turn and offset cases fail.
 - [ ] **Step 3:** Implement. `searchTurn` compares with `TurnPosition` anchored at the window's first sample; each round evaluates the span's ends and three interior instants (quarters, whole microseconds, repeats removed), each instant asked of the port once, keeps the span between the neighbours of the first and last best, and stops at 1 µs or no change; the answer is the best of everything seen, earliest on a tie. `findDegreeCrossings` takes `runEnds` from `findTurns` in place of the stationary instants.
 - [ ] **Step 4:** Run the file and the package. Expected: pass.
-- [ ] **Step 5:** Mutations: no search (a turn exactly on a degree); search stationary points only (just inside a range end); search only the highest point at range ends (a trough inside a range end); trigger at 0.01″ (0.3 arcseconds); no halfway limit (halfway to the next station); accept a best at a window end; let a window cross a repeat; keep both of two turns, and also end a run at a stationary instant whose search found a turn (two searches); take the arriving direction at an exact point. Each fails a test above. Revert.
+- [ ] **Step 5:** Mutations: no search (a turn exactly on a degree); search stationary points only (just inside a range end); search only the highest point at range ends (a trough inside a range end); trigger at 0.01″ (0.3 arcseconds); no halfway limit (halfway to the next station); no halfway limit at a range end (a range-end window stops halfway); accept a best at a window end (a search never crosses a repeat); let a window cross a repeat (a search never crosses a repeat); keep both of two turns, and also end a run at a stationary instant whose search found a turn (two searches); take the arriving direction at an exact point (a turn exactly on a degree). Each fails the named test. Revert.
 - [ ] **Step 6:** Commit `feat(ZOD-CRS-002): find turning points near a whole degree`.
 
 ### Task 7: Failures and isolation
@@ -359,7 +360,7 @@ Trigger, window, search, de-duplication: design §4. A range-end window also sto
   - `'a jump with no known cause names the degree and both sides'`: the port of `'a jump away from the table fails'`, 2..4, `{76}` → `CrossingUnexplainedJump` with body Moon, degree 76, and `before.timeUtc`, `after.timeUtc` at most 1 µs apart.
   - `'the search runs in an isolate'`: `Isolate.run` of Task 4's three-crossing case equals the direct result in degrees, instants and directions.
 - [ ] **Step 2:** Run. Expected: pass. The first two tests are shown able to fail by the mutation of Step 3; the others restate behaviour whose mutations are in Tasks 4 and 5.
-- [ ] **Step 3:** Mutation: return a success holding the events found before a failure → the second test fails. Revert; run the package.
+- [ ] **Step 3:** Mutation: return a success holding the events found before a failure → the first two tests fail. Revert; run the package.
 - [ ] **Step 4:** Commit `test(ZOD-CRS-002): cover failures and isolate use`.
 
 ### Task 8: Device test file, written and not run
@@ -426,3 +427,18 @@ Verdict: needs a user decision (the first open item). No Critical findings. The 
 | M9 | Minor | Emulator run convention missing | Applied |
 | M10 | Minor | CRS-003 note and synthetic call count | Applied |
 | U1 | Needs user decision | CRS-002 Done on host evidence, or wait for a device | Open item; the plan keeps it In Progress |
+
+### Round 2 (2026-11-29, `85c1cfa..cffcea6`)
+
+Verdict: needs a user decision (the same open item). No Critical findings; every round-1 finding resolved except as listed here.
+
+| ID | Severity | Finding | Done |
+|---|---|---|---|
+| R2-I1 | Important | The range-end halfway limit had no failing test | Applied: the reviewer's test and mutation, which they ran |
+| R2-I2 | Important | A Task 5 mutation named a test that does not fail | Applied |
+| R2-M1 | Minor | Stale expected output in Task 5 Step 2 | Applied |
+| R2-M2 | Minor | Three Task 6 mutations named no test | Applied |
+| R2-M3 | Minor | Task 7 Steps 2 and 3 disagreed | Applied |
+| U1 | Needs user decision | As in round 1 | Open |
+
+The round-2 corrections were not reviewed again (two rounds per cycle).
