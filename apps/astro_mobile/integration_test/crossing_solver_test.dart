@@ -1,9 +1,11 @@
 // ZOD-CRS-002: the degree-crossing search against the production port (Swiss
 // Ephemeris behind the product-range guard).
 //
-// Run only on a device that does not hold the app, under the no-data-loss rules
-// of docs/superpowers/specs/2026-11-29-zod-crs-002-crossing-solver-design.md,
-// section 9 (`-d <device id>`, `--no-uninstall`).
+// Run only under the no-data-loss rules of
+// docs/superpowers/specs/2026-11-29-zod-crs-002-crossing-solver-design.md,
+// section 9: build it with the `zodiannDeviceTest` Gradle property, which gives
+// the APK its own application id, and install and start that with adb. No
+// Flutter tool command touches the device.
 //
 // Expected values:
 // * the three Mercury crossings of 40 degrees in 2023 lie in the minutes found
@@ -121,6 +123,47 @@ void main() {
       expect(events, isNotEmpty, reason: body.name);
     }
   }, timeout: const Timeout(Duration(minutes: 10)));
+
+  test('no failure over the supported range', () {
+    // The longest range the product asks for.
+    const chunk = Duration(days: 3660);
+    final whole = <(DateTime, DateTime)>[
+      for (
+        var from = SupportedDateRange.start;
+        from.isBefore(SupportedDateRange.end);
+        from = from.add(chunk)
+      )
+        (
+          from,
+          from.add(chunk).isAfter(SupportedDateRange.end)
+              ? SupportedDateRange.end
+              : from.add(chunk),
+        ),
+    ];
+    // The Moon over its first, a middle and its last period: the middle one
+    // holds the 1972 step and the first leap seconds.
+    final middle = DateTime.utc(1969);
+    final moon = [whole.first, (middle, middle.add(chunk)), whole.last];
+
+    for (final body in Body.values) {
+      var found = 0;
+      var largest = 0.0;
+      final watch = Stopwatch()..start();
+      for (final (from, to) in body == Body.moon ? moon : whole) {
+        final events = search(body, from, to);
+        final deviation = checkCrossings(body, events);
+        if (deviation > largest) largest = deviation;
+        found += events.length;
+      }
+      // ignore: avoid_print
+      print(
+        'SUPPORTED ${body.name}: $found crossings in '
+        '${watch.elapsedMilliseconds} ms, largest deviation '
+        '${largest.toStringAsFixed(4)}"',
+      );
+      expect(found, greaterThan(0), reason: body.name);
+    }
+  }, timeout: const Timeout(Duration(minutes: 30)));
 
   test('no jump and no failure at the time steps', () {
     for (final body in Body.values) {
