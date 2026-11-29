@@ -139,8 +139,8 @@ within about 120 evaluations; these are not part of the bound in section 5.
 points walked and ends one run. Otherwise the longitude shows no turn there:
 nothing is added, and the surrounding pairs are solved as usual. This is not a
 failure. When two searches for the same extreme (both highest or both lowest) have
-overlapping windows and each finds a turn, only the further one is kept, or the
-earlier on a tie.
+overlapping windows and each finds a turn, only the more extreme one is kept, or
+the earlier on a tie.
 
 The ordinary rules then give the count, with no tolerance:
 
@@ -217,9 +217,9 @@ handled by what it does, checked in this order:
 | Moves with the speed, at a **leap second** (an entry whose TAI − UTC is larger than the entry before it) | If it passes `d`: a `DegreeCrossing` at whichever of the two is within 0.01″ (the earlier first), else a `DegreeJump` |
 | Anything else, no movement included | An ordinary pair (section 5) |
 
-In the first two cases, a pair that passes a requested degree while its longitudes
-differ by more than 1.5 times the motion of one second, at the larger of the two
-speeds, ends in failure.
+In the first two cases, a pair that passes a requested degree ends in failure when
+its longitudes differ by more than 1.5 times the motion of one second, at the
+larger of the two speeds. So does a leap-second jump that holds two whole degrees.
 
 So with a repeating pair:
 
@@ -242,7 +242,7 @@ The result is sealed:
 |---|---|---|
 | Success | every requested crossing resolved | body, events in time order |
 | Ephemeris failure | the port failed for any instant (R-2) | the port's `EphemerisFailure` |
-| Unexplained jump | section 5, ending 2; or a time-step jump too large (section 6) | body, degree, both instants and longitudes |
+| Unexplained jump | section 5, ending 2; or a time-step jump too large or holding two degrees (section 6) | body, degree, both instants and longitudes |
 
 * **All or nothing.** A failure returns no events, from the first problem met. A
   table with a row missing would be wrong data shown as complete.
@@ -379,8 +379,18 @@ ZOD-CRS-003 task text:
 |---|---|---|
 | Brackets are neighbouring samples | Turning points and time-step instants are added | Neither a nearby turn nor a time step can be judged from the samples alone |
 | Brackets decide ownership; `owns` must not discard a result (`MotionSegment` comment) | Ownership is `owns(instant)`; the comment is updated | Added points have instants, not sample pairs; no result is discarded |
-| A segment crosses a degree at most once (CRS-A2) | Within the 0.0011″ gap near a turn, one segment can own both crossings | This is the resolution limit ZOD-CRS-001 already names; both moments are now reported |
 | Direction is the segment's ("which direction the segment was moving", CRS-003) | The event's `retrograde`, from its longitude step | Near a turn the speed's segment and the longitude's direction can differ |
+
+**Open, to be confirmed: CRS-A2 inside the gap.** With ownership by `owns(instant)`,
+one segment can own two crossings of a degree when the zero of the speed is short
+of it and the true turn is past it. That happens only inside the 0.0011″ gap, the
+resolution limit ZOD-CRS-001 criterion 4 already names; no station from 1900 to
+2100 (primary source) comes near a degree there.
+
+| Choice | CRS-A2 | Ownership |
+|---|---|---|
+| (a) as written above | one segment can hold both crossings, inside the gap only | `owns(instant)` is true for every event |
+| (b) each crossing goes to the segment of its own run | one per segment, literally | `owns(instant)` is false for the crossing on the far side of the speed zero |
 
 The ZOD-CRS-002 and ZOD-CRS-003 task files get notes; the owner edits the
 specification.
