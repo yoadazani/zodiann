@@ -4,6 +4,7 @@ library;
 
 import 'dart:math';
 
+import '../ephemeris/angles.dart';
 import '../ephemeris/ephemeris_port.dart';
 import '../ephemeris/ephemeris_result.dart';
 import '../time/leap_second_table.dart';
@@ -11,6 +12,7 @@ import 'crossing_event.dart';
 import 'motion_segment.dart';
 import 'solve_bracket.dart';
 import 'turn_position.dart';
+import 'walk_points.dart';
 
 /// The first and the longest look past a range end. The first is longer than any
 /// repeat of time: 46 ms in 1972, 1 s for a negative leap second.
@@ -66,7 +68,12 @@ CrossingSearchResult findDegreeCrossings(
   try {
     return CrossingSearchSuccess(
       body: split.body,
-      events: _Walk(port, split, degrees).events(),
+      events: _Walk(
+        port,
+        split,
+        degrees,
+        leapSeconds ?? LeapSecondTable.bundled,
+      ).events(),
     );
   } on _PortFailure catch (stop) {
     return CrossingEphemerisFailure(stop.failure);
@@ -102,11 +109,12 @@ typedef _Side = int;
 
 /// One search: the walked points, their positions and the events found.
 final class _Walk {
-  _Walk(this._port, this._split, this._degrees);
+  _Walk(this._port, this._split, this._degrees, this._table);
 
   final EphemerisPort _port;
   final SegmentSplitSuccess _split;
   final Set<int>? _degrees;
+  final LeapSecondTable _table;
 
   /// The points walked, in time order, each instant once.
   late final List<LongitudeSample> _points;
@@ -114,15 +122,20 @@ final class _Walk {
   /// The turn-counted position of each point.
   late final List<TurnPosition> _positions;
 
+  /// What the pair ending at each point does across a time step.
+  late final List<StepKind?> _steps;
+
   final _events = <CrossingEvent>[];
 
   /// The segment that owns the latest event; events come in time order.
   var _segment = 0;
 
   List<CrossingEvent> events() {
-    _points = [
-      for (var i = 0; i < _split.segments.length; i++)
-        ..._split.segments[i].samples.skip(i == 0 ? 0 : 1),
+    _points = walkPoints(_split, _table, _sample);
+    _steps = [
+      null,
+      for (var i = 1; i < _points.length; i++)
+        stepKind(_points[i - 1], _points[i], _table),
     ];
     _positions = [TurnPosition(0, _points.first.longitude)];
     for (var i = 1; i < _points.length; i++) {
@@ -135,11 +148,7 @@ final class _Walk {
     // The unwrapped degrees already reported in the current run.
     final taken = <int>{};
     for (var i = 0; i < _points.length; i++) {
-      if (i > 0) {
-        for (final degree in degreesBetween(_positions[i - 1], _positions[i])) {
-          if (_requested(degree) && taken.add(degree)) _solve(i - 1, degree);
-        }
-      }
+      if (i > 0) _pair(i - 1, taken);
       // The point ending a run belongs to the next one.
       if (runEnds.contains(_points[i].timeUtc)) taken.clear();
       final degree = _positions[i].wholeDegree;
@@ -170,6 +179,68 @@ final class _Walk {
       _segment++;
     }
     return _split.segments[_segment];
+  }
+
+  /// The degrees passed between the points [from] and `from + 1`, leaving out
+  /// those already in [taken].
+  void _pair(int from, Set<int> taken) {
+    final passed = degreesBetween(_positions[from], _positions[from + 1]);
+    final requested = passed.where(_requested).toList();
+    if (requested.isEmpty) return;
+    final before = _points[from];
+    final after = _points[from + 1];
+    final step = _steps[from + 1];
+    if (step != null &&
+        (stepTooLarge(before, after) ||
+            (step == StepKind.leap && passed.length > 1))) {
+      throw _Unexplained(requested.first % 360, before, after);
+    }
+    // The stretch a repeat of time passes again is crossed before or after it.
+    if (step == StepKind.repeat) return;
+    for (final degree in requested) {
+      if (!taken.add(degree)) continue;
+      if (step == StepKind.leap) {
+        _leap(from, degree);
+      } else {
+        _solve(from, degree);
+      }
+    }
+  }
+
+  /// A leap second passing [degree] between the points [from] and `from + 1`: a
+  /// crossing at whichever is within the tolerance, the earlier first, else a
+  /// jump.
+  void _leap(int from, int degree) {
+    final before = _points[from];
+    final after = _points[from + 1];
+    final retrograde = _positions[from + 1].compareTo(_positions[from]) < 0;
+    for (final point in [before, after]) {
+      final deviation = signedDegreesBetween(
+        (degree % 360).toDouble(),
+        point.longitude,
+      );
+      if (deviation.abs() > crossingTolerance) continue;
+      _events.add(
+        DegreeCrossing(
+          degree: degree % 360,
+          retrograde: retrograde,
+          segment: _owner(point.timeUtc),
+          timeUtc: point.timeUtc,
+          longitude: point.longitude,
+          touch: false,
+        ),
+      );
+      return;
+    }
+    _events.add(
+      DegreeJump(
+        degree: degree % 360,
+        retrograde: retrograde,
+        segment: _owner(before.timeUtc),
+        before: before,
+        after: after,
+      ),
+    );
   }
 
   /// The crossing of [degree] between the points [from] and `from + 1`.
@@ -223,9 +294,10 @@ final class _Walk {
   }
 
   /// The side of the first later point off [degree], looking past the range end
-  /// when there is none.
+  /// when there is none. A step that repeats time says nothing.
   _Side? _sideAfter(int index, TurnPosition degree) {
     for (var i = index + 1; i < _points.length; i++) {
+      if (_steps[i] == StepKind.repeat) continue;
       final side = _positions[i].compareTo(degree).sign;
       if (side != 0) return side;
     }
@@ -236,6 +308,7 @@ final class _Walk {
   /// start when there is none.
   _Side? _sideBefore(int index, TurnPosition degree) {
     for (var i = index - 1; i >= 0; i--) {
+      if (_steps[i + 1] == StepKind.repeat) continue;
       final side = _positions[i].compareTo(degree).sign;
       if (side != 0) return side;
     }

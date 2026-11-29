@@ -75,6 +75,36 @@ void expectCrossing(
   expect(crossing.segment.owns(crossing.timeUtc), isTrue, reason: reason);
 }
 
+/// A leap-second table with an entry at each `(day, TAI - UTC)`.
+LeapSecondTable testTable(List<(double, int)> entries) => LeapSecondTable(
+  steps: [
+    for (final (at, seconds) in entries)
+      LeapSecondStep(from: day(at), taiMinusUtcSeconds: seconds),
+  ],
+  validUntil: day(10000),
+  source: 'test',
+  bulletin: 'test',
+);
+
+/// A port whose clock steps: from day `at` on, the motion [base] is read
+/// `seconds` later, for each `(at, seconds)` in [steps].
+FunctionPort steppedPort(
+  double Function(double d) base,
+  double Function(double d) speed,
+  List<(double, double)> steps, {
+  bool Function(DateTime utc)? failWhen,
+}) => FunctionPort(
+  longitude: (d) {
+    var offset = 0.0;
+    for (final (at, seconds) in steps) {
+      if (d >= at) offset += seconds / 86400;
+    }
+    return base(d + offset);
+  },
+  speed: speed,
+  failWhen: failWhen,
+);
+
 /// Straight lines between `(day, longitude)` points, held flat outside them.
 double Function(double d) straightLines(List<(double, double)> points) => (d) {
   if (d <= points.first.$1) return points.first.$2;
