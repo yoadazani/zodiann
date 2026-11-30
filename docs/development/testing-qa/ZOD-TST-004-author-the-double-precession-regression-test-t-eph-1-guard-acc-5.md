@@ -40,7 +40,8 @@ No direct design reference applies.
 
 ## Notes
 
-_No additional notes._
+- **2026-11-27, from ZOD-TST-001:** build on `apps/astro_mobile/integration_test/swiss_ephemeris_accuracy_test.dart` and the shared copy `horizons_reference.dart`. *(Plan: the host test replays `horizons_reference.dart`, and its guard pins the device gate.)*
+- **2026-11-30 (owner decision):** the regression test covers the astronomy-engine backup as well as the primary source.
 
 ---
 
