@@ -1,7 +1,9 @@
 /// Zodiann computation core: degree crossings, aspects and the EphemerisPort interface. Pure Dart — must never depend on Flutter or import dart:ui (ARCH-2).
 library;
 
+export 'src/aspects/aspect.dart';
 export 'src/aspects/aspect_kind.dart';
+export 'src/aspects/find_aspects.dart';
 export 'src/crossing.dart';
 export 'src/crossings/crossing_event.dart';
 export 'src/crossings/crossing_query.dart';
