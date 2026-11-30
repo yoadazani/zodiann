@@ -300,7 +300,7 @@ The spec's principle is explicit: **every formula requires an automated test tha
 | ZOD-TST-005 | [Author the astronomy-engine backup comparison suite (ACC-2)](testing-qa/ZOD-TST-005-author-the-astronomy-engine-backup-comparison-suite-acc-2.md) | High | Not Started |
 | ZOD-TST-006 | [Author the Astrolog cross-check (ACC-3)](testing-qa/ZOD-TST-006-author-the-astrolog-cross-check-acc-3.md) | Medium | Not Started |
 | ZOD-TST-007 | [Author the dense-scan crossing-completeness oracle (T-CRS-2 / ACC-4)](testing-qa/ZOD-TST-007-author-the-dense-scan-crossing-completeness-oracle-t-crs-2-acc-4.md) | Critical | Done |
-| ZOD-TST-008 | [Author the crossing-solver accuracy and boundary tests (T-CRS-1, T-CRS-3)](testing-qa/ZOD-TST-008-author-the-crossing-solver-accuracy-and-boundary-tests-t-crs-1-t-crs-3.md) | Critical | Not Started |
+| ZOD-TST-008 | [Author the crossing-solver accuracy and boundary tests (T-CRS-1, T-CRS-3)](testing-qa/ZOD-TST-008-author-the-crossing-solver-accuracy-and-boundary-tests-t-crs-1-t-crs-3.md) | Critical | Done |
 | ZOD-TST-009 | [Author the aspect boundary-value test suite (T-ASP-1)](testing-qa/ZOD-TST-009-author-the-aspect-boundary-value-test-suite-t-asp-1.md) | High | Not Started |
 | ZOD-TST-010 | [Author the Gann spiral/direction test suite (T-GAN-1, T-GAN-3)](testing-qa/ZOD-TST-010-author-the-gann-spiral-direction-test-suite-t-gan-1-t-gan-3.md) | Critical | Done |
 | ZOD-TST-011 | [Author the ring highlight-count test (T-GAN-2)](testing-qa/ZOD-TST-011-author-the-ring-highlight-count-test-t-gan-2.md) | Critical | Done |
