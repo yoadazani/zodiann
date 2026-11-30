@@ -226,7 +226,7 @@ The comment also says: the pages give days without a time of day or time zone; t
 
 ### Task 5: Independent review
 
-- [ ] One fresh reviewer reviews the whole branch (`main..HEAD`): correctness, spec and task criteria, test strength. Fix Critical and Important findings test-first, rerun Task 4 step 2, and record the reviewed head.
+- [ ] One fresh reviewer reviews the implementation, every code and test change in `main..HEAD`: correctness, spec and task criteria, test strength. Fix Critical and Important findings test-first, rerun Task 4 step 2, and record the reviewed head.
 
 ---
 
