@@ -23,4 +23,5 @@ export 'src/ephemeris/utc_range.dart';
 export 'src/time/delta_t_status.dart';
 export 'src/time/ephemeris_time.dart';
 export 'src/time/leap_second_table.dart';
+export 'src/zodiac/zodiac_position.dart';
 export 'src/zodiac/zodiac_sign.dart';
