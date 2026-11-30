@@ -6,7 +6,7 @@
 - **Category:** [Testing & QA](../README.md#testing-qa) (`testing-qa/`)
 - **Phase:** Phase 1
 - **Priority:** Critical
-- **Status:** Not Started
+- **Status:** Done
 - **Scope:** MVP
 
 ## Description
@@ -24,8 +24,8 @@ No direct design reference applies.
 
 ## Acceptance Criteria
 
-- [ ] Deliberately reintroducing a precession correction into a test double of the computation causes this test to fail clearly, not marginally.
-- [ ] This test is marked in the suite as permanent/non-removable (comment or tag), per ACC-5's explicit "remains mandatory" instruction.
+- [x] Deliberately reintroducing a precession correction into a test double of the computation causes this test to fail clearly, not marginally. *(`apps/astro_mobile/test/accuracy/double_precession_test.dart`: a double adding or subtracting IAU 1976 precession from J2000, B1950 or J1900, over the primary source and the backup, fails the judgement, off by at least 0.13 degrees on every row ten Julian years or more from its epoch.)*
+- [x] This test is marked in the suite as permanent/non-removable (comment or tag), per ACC-5's explicit "remains mandatory" instruction. *(Header comment `PERMANENT (ACC-5)`; `test/architecture/double_precession_guard_test.dart` fails the build when the test or the device T-EPH-1 gate is removed or skipped, or when the test is loosened.)*
 
 ## Dependencies
 
