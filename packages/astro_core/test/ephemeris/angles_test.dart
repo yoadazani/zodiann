@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:astro_core/astro_core.dart';
 import 'package:test/test.dart';
 
@@ -9,6 +11,45 @@ void main() {
       expect(signedDegreesBetween(10, 10), 0);
       expect(signedDegreesBetween(0, 180), -180);
       expect(() => signedDegreesBetween(0, double.nan), throwsArgumentError);
+    });
+  });
+
+  group('degreesApart', () {
+    double up(double x) {
+      final data = ByteData(8)..setFloat64(0, x);
+      data.setInt64(0, data.getInt64(0) + 1);
+      return data.getFloat64(0);
+    }
+
+    test('is the short way round, 0 to 180, in either order', () {
+      for (final (a, b, apart) in <(double, double, double)>[
+        (10, 10, 0),
+        (0, 64, 64),
+        (0, 180, 180),
+        (0, 181, 179),
+        (356, 4, 8),
+        (359.5, 0.5, 1),
+        (-10, 10, 20),
+        (370, 0, 10),
+      ]) {
+        expect(degreesApart(a, b), apart, reason: '$a $b');
+        expect(degreesApart(b, a), apart, reason: '$b $a');
+      }
+    });
+
+    test('keeps the last bit of a difference from 0', () {
+      for (final edge in <double>[8, 64, 96, 126]) {
+        final x = up(edge);
+        expect(degreesApart(x, 0), x, reason: '$x');
+        expect(degreesApart(0, x), x, reason: '$x');
+      }
+    });
+
+    test('refuses a non-finite angle', () {
+      for (final bad in [double.nan, double.infinity]) {
+        expect(() => degreesApart(bad, 0), throwsArgumentError);
+        expect(() => degreesApart(0, bad), throwsArgumentError);
+      }
     });
   });
 
