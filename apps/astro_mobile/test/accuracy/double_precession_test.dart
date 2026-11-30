@@ -218,11 +218,16 @@ double _errorAt(EphemerisPort port, _Row row) {
   return _signed((result as EphemerisSuccess).position.longitude, row.expected);
 }
 
+/// The rows the judgement rejects, with their errors.
+List<(_Row, double)> _offRows(EphemerisPort port, List<_Row> rows) => [
+  for (final (row, error) in _errors(port, rows))
+    if (error.abs() > row.tolerance) (row, error),
+];
+
 void _expectNoAddedCorrection(EphemerisPort port, List<_Row> rows) {
   final off = [
-    for (final (row, error) in _errors(port, rows))
-      if (error.abs() > row.tolerance)
-        '${row.body.name} ${row.utc.toIso8601String()}: $error degrees',
+    for (final (row, error) in _offRows(port, rows))
+      '${row.body.name} ${row.utc.toIso8601String()}: $error degrees',
   ];
   expect(
     off,
@@ -361,13 +366,22 @@ void main() {
               ),
             );
 
+            bool isFar(_Row row) =>
+                row.utc.difference(epoch).abs() >= _tenJulianYears;
+
+            // The judgement itself rejects every row far from the epoch, so a
+            // loosened tolerance fails here.
+            expect(
+              _offRows(bad, rows).where((entry) => isFar(entry.$1)),
+              hasLength(farRows[source]),
+            );
+
             // Clearly, not marginally: every row far from the epoch is off by
             // hundreds of times the 1 arcsecond tolerance.
             final errors = _errors(bad, rows);
             final far = [
               for (final (row, error) in errors)
-                if (row.utc.difference(epoch).abs() >= _tenJulianYears)
-                  error.abs(),
+                if (isFar(row)) error.abs(),
             ];
             expect(far, hasLength(farRows[source]));
             expect(far, everyElement(greaterThanOrEqualTo(0.13)));

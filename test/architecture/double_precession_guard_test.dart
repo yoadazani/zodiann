@@ -25,6 +25,10 @@ const _pinned = [
   'fails clearly',
   'const _replayTolerance = 1e-9;',
   'const _nodeTolerance = 0.01;',
+  // Where the tolerances are used.
+  'tolerance: _replayTolerance,',
+  'tolerance: _nodeTolerance,',
+  'if (error.abs() > row.tolerance)',
 ];
 
 /// Any way of switching a test off, or of running only some of them.
