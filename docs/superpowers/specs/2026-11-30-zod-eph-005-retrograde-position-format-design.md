@@ -21,10 +21,17 @@ neither could finish first. Both are implemented on one branch and close togethe
 | B. ZOD-EPH-005 alone, criterion 1 open | EPH-005 stays unfinished while later tasks depend on it | Rejected |
 | C. Move T-EPH-3 out of EPH-005's criteria | Changes an acceptance criterion | Rejected |
 
-## Calls made in design
+## Owner decision (2026-11-30): the real check runs on the phone only
 
-Items 1 to 3 were put to the owner with the approaches and not changed; items 4
-to 7 are new calls, to be checked with the plan.
+The real Swiss Ephemeris library is built only for Android, so T-EPH-3's
+comparison with the published table runs only on a phone. CI runs the classifier
+tests and the same judgement against a stand-in port. This departs from the
+specification's "Automated tests in the pipeline" (all unit tests run on every
+change). The alternative, a committed set of Swiss speeds replayed in CI, was
+rejected: it would cover the vendored source but not the Dart adapter or the
+phone build.
+
+## Calls made in design
 
 1. **Motion has three states** (`direct`, `retrograde`, `meanRetrograde`), so the
    wheel cannot put ℞ on the node by accident (WH-5). The node is decided by
@@ -44,7 +51,7 @@ to 7 are new calls, to be checked with the plan.
 5. **Published source:** SkyEye by Obliquity (L. M. Stockman and D. Harper),
    computed from JPL DE406, which is not the app's ephemeris or code. Only its
    "stationary in ecliptic longitude" lines are used; its right-ascension stations
-   fall one or two days away. Windows: Venus 2023-07-23 to 2023-09-04, Mercury
+   are separate events, on the same day or up to two days away. Windows: Venus 2023-07-23 to 2023-09-04, Mercury
    2023-04-21 to 2023-05-15 and 2023-08-23 to 2023-09-15.
 6. **The station days are not asserted.** The pages give no time of day or time
    zone. Each day is sampled at 12:00 UTC from 30 days before a retrograde station

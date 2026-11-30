@@ -19,6 +19,8 @@
 - `astro_core` stays pure Dart with no localization and no display words.
 - Do not edit `lib/src/crossings/**`, `lib/src/crossing.dart`, the ephemeris packages or any app `lib/` file. (A change to the crossing or Swiss code would require rerunning the dense-scan phone comparison.)
 - No task criterion is reworded.
+- Before every commit, `dart run melos run lint` from the root exits 0 and the touched host test files pass. The full `dart run melos run test` is Task 4 step 2, and again after any review fix.
+- T-EPH-3 against the real ephemeris runs only on a phone (owner decision, 2026-11-30); CI runs the classifier tests and the judgement against a stand-in port. This departs from the specification's "Automated tests in the pipeline".
 - Documents write `-d <device id>`, never the id. Physical phone only; no Flutter tool command touches it.
 
 ## Review Focus
@@ -43,7 +45,7 @@
 | Create `apps/astro_mobile/test/retrograde/retrograde_windows_test.dart` | Judgement on the host |
 | Create `apps/astro_mobile/integration_test/retrograde_marking_test.dart` | T-EPH-3 on the phone |
 
-All commands use the pinned SDK (`$HOME/fvm/versions/3.50.0/bin` on `PATH`).
+All commands use the pinned SDK, prepended so that it wins over the global Flutter: `export PATH="$HOME/fvm/versions/3.50.0/bin:$PATH"`. Android tools are not on `PATH`; for Task 6 also: `export PATH="$(cygpath -u "$LOCALAPPDATA")/Android/Sdk/build-tools/36.0.0:$(cygpath -u "$LOCALAPPDATA")/Android/Sdk/platform-tools:$PATH"`.
 
 ---
 
@@ -116,7 +118,7 @@ The only constructor reachable from outside is the factory (the generative one i
 | `-10` | pisces 20 0 |
 
   - `'rejects NaN and infinite longitudes'`: `double.nan`, `double.infinity`, `double.negativeInfinity` throw `ArgumentError`.
-  - `'writes the degree unpadded and the minute in two digits'`: `degreeMinute` of `227.0665` is `'17°03′'`; of `0.0` is `'0°00′'`; of `29 + 59.99 / 60` is `'29°59′'`; `'17°03′'.runes` ends with `0x2032`.
+  - `'writes the degree unpadded and the minute in two digits'`: `degreeMinute` of `227.0665` is `'17°03′'`; of `0.0` is `'0°00′'`; of `29 + 59.99 / 60` is `'29°59′'`; `fromLongitude(227.0665).degreeMinute.runes` equals `[0x31, 0x37, 0xB0, 0x30, 0x33, 0x2032]`.
   - `'equal positions are equal'`: `fromLongitude(227.0665) == fromLongitude(227.0660)` with equal `hashCode`; unequal to `227.09`, to `228.0665` and to `257.0665`.
 
 - [ ] **Step 2: Write the exact sweep** in `test/accuracy/zodiac_position_exact_test.dart` (imports `show ZodiacPosition`). The oracle uses no floating-point arithmetic: read the double's bits as `l = mantissa × 2^exponent` (here the exponent is always negative when `l < 360`), and compute `⌊l·60⌋` as `(BigInt.from(mantissa) * BigInt.from(60)) >> -exponent` (zero gives 0); then `total ~/ 1800`, `total % 1800 ~/ 60`, `total % 60`. Test `'matches exact arithmetic around every whole minute'`: for `t` in `0..21600`, take the double `t / 60` and its neighbours up to 4 steps each way (only upward from `t = 0`, since stepping the bits of `0.0` downward does not give a number), skip values of at least 360, compare `(sign.index, degree, minute)` with the oracle, collect differences, expect the list empty and the number of values checked greater than 190,000.
@@ -149,7 +151,8 @@ Export from `astro_core.dart`.
 - Produces:
 
 ```dart
-/// One published retrograde period: the UTC calendar days of its two stations.
+/// One published retrograde period: the published calendar days of its two
+/// stations (the source names no time zone), held as UTC midnights.
 final class RetrogradeWindow {
   RetrogradeWindow(this.body, {required this.retrogradeDay, required this.directDay});
   final Body body;
@@ -177,12 +180,12 @@ RetrogradeJudgement judgeRetrogradeWindow(EphemerisPort port, RetrogradeWindow w
 
 The comment also says: the pages give days without a time of day or time zone; their right-ascension stations are different lines and are not used.
 
-**Judgement rules:** sample 12:00 UTC of every day from `retrogradeDay − 30` to `directDay + 30` inclusive, skipping the two station days. Required motion: `retrograde` for days strictly between the station days, otherwise `direct`. `asserted` counts the samples, `retrograde` those that require retrograde. A mismatch line is `'<body> <instant>: expected <motion>, got <motion>'`, or `'<body> <instant>: <result>'` when the port does not return `EphemerisSuccess`.
+**Judgement rules:** sample 12:00 UTC of every day from `retrogradeDay − 30` to `directDay + 30` inclusive, skipping the two station days. Required motion: `retrograde` for days strictly between the station days, otherwise `direct`. `asserted` counts the samples, `retrograde` those that require retrograde. A mismatch line is `'${body.name} ${instant.toIso8601String()}: expected ${required.name}, got ${actual.name}'`, or `'${body.name} ${instant.toIso8601String()}: $result'` when the port does not return `EphemerisSuccess`.
 
-- [ ] **Step 1: Write the failing host test.** A stand-in `EphemerisPort` takes two station instants: speed `-0.5` when `retroFrom <= t < directFrom`, else `1.0`; `coveredRange` is 1900 to 2101; `meanAscendingNode` throws `UnimplementedError`; an optional flag makes `position` return `OutOfCoveredRange`.
+- [ ] **Step 1: Write the failing host test.** A stand-in `EphemerisPort` takes two station instants: speed `-0.5` when `retroFrom <= t < directFrom`, else `1.0`; `coveredRange` is 1900 to 2101; `meanAscendingNode` throws `UnimplementedError`; an optional flag makes `position` return `OutOfCoveredRange`. It also takes the expected `Body` and returns `OutOfCoveredRange` for any other; each window's port is built with `window.body`.
   - `'the table holds the three published windows'`: bodies, days, in the order Venus, Mercury (April), Mercury (August).
-  - `'stations anywhere inside the published days match'`: for each window and each of (00:00, 12:00, 23:59) on both station days: no mismatches; `(asserted, retrograde)` is `(102, 42)`, `(83, 23)`, `(82, 22)`.
-  - `'a station one day early or late is reported'`: for each window, four ports: retrograde station at `retrogradeDay − 1 day 06:00` and `+ 1 day 18:00`; direct station at `directDay − 1 day 06:00` and `+ 1 day 18:00` (the other station at 12:00 of its day). Each gives exactly 1 mismatch, whose line names the neighbouring day at 12:00.
+  - `'stations anywhere inside the published days match'`: for each window, all nine combinations of 00:00, 12:00 and 23:59 for the retrograde station on its day and the direct station on its day: no mismatches; `(asserted, retrograde)` is `(102, 42)`, `(83, 23)`, `(82, 22)`.
+  - `'a station one day early or late is reported'`: for each window, four ports: retrograde station at `retrogradeDay − 1 day 06:00` and `+ 1 day 18:00`; direct station at `directDay − 1 day 06:00` and `+ 1 day 18:00` (the other station at 12:00 of its day). Each gives exactly 1 mismatch, whose line contains the `toIso8601String()` of the neighbouring day at 12:00 UTC (for example `2023-07-22T12:00:00.000Z`).
   - `'a port that only ever answers direct fails'`: Venus, speed always `1.0`: 42 mismatches.
   - `'a port failure is a mismatch'`: Venus with the failure flag: 102 mismatches.
 - [ ] **Step 2:** In `apps/astro_mobile`: `flutter test test/retrograde/retrograde_windows_test.dart`. Expected: compile failure, the support file does not exist.
@@ -199,7 +202,7 @@ The comment also says: the pages give days without a time of day or time zone; t
 **Interfaces:** Consumes `publishedRetrogradeWindows`, `judgeRetrogradeWindow`, `installTestSwissData` (`support/swiss_data.dart`), and the production port `SupportedRangeEphemeris(SwissEphemeris(source: NativeSwissCalculationSource(binding)))`, set up as `integration_test/crossing_query_test.dart` does.
 
 - [ ] **Step 1: Write the device test.** The header comment names T-EPH-3, the phone-only rule (CRS-002 design section 9) and that CI does not run it. Four tests:
-  - One per window, named with the body and `retrogradeDay`: judge it, print `RETRO <body> <retrogradeDay>: <asserted> samples, <retrograde> retrograde, <n> mismatches`, expect `mismatches` empty and the counts of Task 3 (written as literals per window).
+  - One per window, named with the body and `retrogradeDay`: judge it, print `RETRO <body> <retrogradeDay>: <asserted> samples, <retrograde> retrograde, <n> mismatches` (with `// ignore: avoid_print`), expect `mismatches` empty and the counts of Task 3 (written as literals per window).
   - `'the node is mean retrograde on the real port'`: position of `Body.node` at 2023-08-01T12:00Z is `EphemerisSuccess`, and `motionOf` gives `BodyMotion.meanRetrograde`.
 - [ ] **Step 2:** From the root: `dart run melos run lint` exit 0 (analyzes `integration_test/`); `dart run melos run test` exit 0. Record counts and the head.
 - [ ] **Step 3: Mutation proof** (one at a time; run the named tests, expect failure, restore, rerun green; record each in the commit message):
@@ -233,7 +236,7 @@ Needs the owner: the phone connected and awake with the app in front (a few minu
 
 - [ ] **Step 1:** Follow the ZOD-CRS-002 design, section 9 "Phone testing: no data loss", steps 1 to 10, exactly. Build from `apps/astro_mobile`: `flutter build apk --debug --target-platform android-arm64 -PzodiannDeviceTest=true -t integration_test/retrograde_marking_test.dart`; require package id `com.zodiann.app.devicetest`.
 - [ ] **Step 2:** Section 9 step 4 stops while the old test app is present: ask the owner to remove it on the phone, wait, confirm it is absent for every user. Record the facts of `com.zodiann.app` (absent counts as a fact). No `adb uninstall`.
-- [ ] **Step 3:** Install and start as section 9 steps 5 and 6 (`-d <device id>` in documents). Stream the process log to the session scratchpad (never committed).
+- [ ] **Step 3:** Install and start as section 9 steps 5 and 6 (`-d <device id>` in documents). Before `am start`, tell the owner to keep the screen on. Directly after it, read the process id with `adb -s <device id> shell pidof com.zodiann.app.devicetest`, and stream `adb -s <device id> logcat -v time --pid=<pid>` to a file in the session scratchpad (never committed).
 - [ ] **Step 4:** Pass: `All tests passed!` with 4 tests and three `RETRO` lines reading `102 samples, 42 retrograde, 0 mismatches`, `83 samples, 23 retrograde, 0 mismatches`, `82 samples, 22 retrograde, 0 mismatches`. Confirm the facts of `com.zodiann.app` are unchanged. Record the device model, Android version, ABI and head.
 - [ ] **Step 5:** On anything else: a sleeping phone or cut-off log is no result (ask for a rerun). A mismatch is investigated with superpowers:systematic-debugging and reported to the owner. **The published days, margins and counts are not changed to make the run pass.** Without a passing run both tasks are recorded **In Progress**.
 
@@ -251,12 +254,13 @@ Needs the owner: the phone connected and awake with the app in front (a few minu
 | ZOD-WHL-009 task file | Note: readout and chips use `ZodiacPosition` and `degreeMinute`; check the string in the Hebrew layout |
 | ZOD-WHL-018 task file | Note: same; the three motion labels map from `BodyMotion` and are localized there |
 | ZOD-WHL-021, ZOD-XLS-013 task files | Note: a row's sign and degree come from `Crossing.degree`, not from splitting the longitude at the crossing moment, which can sit just below the degree |
-| `docs/PROGRESS.md` | Project Status, Completed Tasks, Current Task, Next Recommended Task, Blockers (the installed test app is now this build), Technical Decisions (grouping; design items 1 to 7), Verification, Git State. Architecture Conventions, new "Positions and motion": use `motionOf` and `ZodiacPosition`, never `speed < 0` for a mark or `% 30` / a floored minute in UI or export code; rerun `retrograde_marking_test.dart` after a change to `motionOf`, the Swiss adapter, its data files, the vendored library or the time conversion |
+| ZOD-TST-017 task file, Notes | T-EPH-3's comparison with the published table runs only on a phone (`apps/astro_mobile/integration_test/retrograde_marking_test.dart`), so it cannot block a pull request; CI runs only the classifier tests and the judgement against a stand-in port. This departs from the specification's "Automated tests in the pipeline" (all unit tests run on every change; owner decision, 2026-11-30). Criterion 1 there must settle how Gate 1 treats the test |
+| `docs/PROGRESS.md` | Project Status, Completed Tasks, Current Task, Next Recommended Task, Blockers (the installed test app is now this build), Technical Decisions (grouping; phone-only T-EPH-3 and its departure from the specification; design items 1 to 7), Verification, Git State. Architecture Conventions, new "Positions and motion": use `motionOf` and `ZodiacPosition`, never `speed < 0` for a mark or `% 30` / a floored minute in UI or export code; rerun `retrograde_marking_test.dart` after a change to `motionOf`, the Swiss adapter, its data files, the vendored library or the time conversion |
 
-- [ ] **Step 1:** Apply the table; no requirement or criterion text is rewritten.
+- [ ] **Step 1:** Apply the table; no requirement or criterion text is rewritten. Without a passing phone run: both task files and `TASKS.md` say **In Progress**, nothing is ticked, `PROGRESS.md` records what ran and what is open, and the hand-off notes, the ZOD-TST-017 note and the departure in Technical Decisions are still written.
 - [ ] **Step 2:** `git status --short`, `git diff --stat`; stage only this task's files; commit `docs(ZOD-EPH-005): record verification and hand-offs`.
-- [ ] **Step 3:** `git push -u origin task/ZOD-EPH-005-ZOD-TST-003-retrograde-position-format`; `gh pr create` into `main`. Never push `backup/ZOD-CRS-001-unpublished`. Do not merge.
-- [ ] **Step 4:** Add the PR link to PROGRESS Git State, commit `docs(ZOD-EPH-005): record PR link`, push.
+- [ ] **Step 3:** Search `git log -p origin/main..HEAD` for device identifiers and other personal data; stop if any is found. Then `git push -u origin task/ZOD-EPH-005-ZOD-TST-003-retrograde-position-format`; `gh pr create` into `main`. Never push `backup/ZOD-CRS-001-unpublished`. Do not merge.
+- [ ] **Step 4:** Add the PR link to PROGRESS Git State, commit `docs(ZOD-EPH-005): record PR link`, scan again as in step 3, push.
 
 ---
 
