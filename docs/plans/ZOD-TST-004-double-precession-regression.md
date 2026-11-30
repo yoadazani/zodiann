@@ -27,7 +27,7 @@
 2. A correction added to one body only: each (body, instant) row is judged alone (mutant M3).
 3. A correction that vanishes at its own reference epoch, so rows near it pass: the detectable rows are counted per epoch, and the rows must span the range of each source.
 4. A changed flag word (J2000, sidereal, no nutation) instead of added arithmetic: the primary replay refuses any word but 258 (mutant M4).
-5. A precession added in `bootstrapOverrides`, in `productionEphemerisDependencies` or above the port (feature code): not covered by this task.
+5. A precession added in `bootstrapOverrides`, in `productionEphemerisDependencies` or above the port (feature code): not covered by this task, and no task file currently owns such a check.
 
 ## Decisions
 
@@ -58,7 +58,7 @@
 
 Paths: `../../integration_test/horizons_reference.dart` is an import relative to the test file; `../../packages/astro_core/test/fixtures/swiss_mean_node.json` is a `File` path relative to the working directory `apps/astro_mobile` (as in `horizons_reference_match_test.dart`).
 
-Imports: `dart:convert`, `dart:io`, `flutter_test`, `flutter_riverpod`; `package:astro_mobile/src/di/ephemeris_wiring.dart`, `.../di/ephemeris_providers.dart`, `.../ephemeris/ephemeris_status.dart`; `astro_core` with `show Body, EclipticPosition, EphemerisPort, EphemerisResult, EphemerisSuccess, SupportedRangeEphemeris, UtcRange`; `ephemeris_swiss` with `show SwissCalcResult, SwissCalculationSource`; `ephemeris_astronomy` with `show BodyState, BodyStateSource`.
+Imports: `dart:convert`, `dart:io`, `flutter_test`, `flutter_riverpod`; `package:astro_mobile/src/di/ephemeris_wiring.dart` with `show EphemerisDependencies, ephemerisOverrides`, `.../di/ephemeris_providers.dart` with `show ephemerisPortProvider, ephemerisStatusProvider`, `.../ephemeris/ephemeris_status.dart` with `show ActiveEphemerisSource`; `astro_core` with `show Body, EclipticPosition, EphemerisPort, EphemerisResult, EphemerisSuccess, SupportedRangeEphemeris, UtcRange`; `ephemeris_swiss` with `show SwissCalcResult, SwissCalculationSource`; `ephemeris_astronomy` with `show BodyState, BodyStateSource`.
 
 - [ ] **Step 1: Write the header comment.**
 
@@ -172,13 +172,13 @@ Afterwards `git status --short` shows no file under any `lib/`.
 
 **Files:** create `test/architecture/double_precession_guard_test.dart`.
 
-**Interfaces — produces:** `List<String> permanenceProblems(String? source, {required String mustContain})`: `['missing']` for a null source; otherwise `'lacks "<mustContain>"'` when absent and `'disabled'` when `RegExp(r'\bskip\s*:|@Skip\b|\bSkip\(|@TestOn\b|\bsolo\s*:|markTestSkipped')` matches the source. `mustContain` is searched in the source with every line whose first non-blank characters are `//` removed, except when `mustContain` itself starts with `//` (the marker), which is searched in the whole source.
+**Interfaces — produces:** `List<String> permanenceProblems(String? source, {required String mustContain})`: `['missing']` for a null source; otherwise `'lacks "<mustContain>"'` when absent and `'disabled'` when `RegExp(r'\bskip\s*:|@Skip\b|\bSkip\(|@TestOn\b|\bsolo\s*:|markTestSkipped')` matches the source. `mustContain` is searched in the source with every line whose first non-blank characters are `//` removed, and then every block comment removed (`RegExp(r'/\*.*?\*/', dotAll: true)`), except when `mustContain` itself starts with `//` (the marker), which is searched in the whole source.
 
 - [ ] **Step 1: Write the guard** (imports only `dart:io` and `package:test`; header: ZOD-TST-004, ACC-5).
 
 | Test name | Assertions |
 |---|---|
-| `the guard sees a removed, unmarked, commented-out or skipped test` | `permanenceProblems(null, mustContain: 'x')` is `['missing']`; `('y', 'x')` is `['lacks "x"']`; `('// x', 'x')` is `['lacks "x"']`; `('// x', '// x')` is `[]`; with `mustContain: 'x'`, each of `'x skip: true'`, `"@Skip('r') x"`, `"x onPlatform: {'windows': Skip()}"`, `"@TestOn('vm') x"`, `'x solo: true'`, `"x markTestSkipped('r')"` gives `['disabled']`; `'x'` gives `[]` |
+| `the guard sees a removed, unmarked, commented-out or skipped test` | `permanenceProblems(null, mustContain: 'x')` is `['missing']`; `('y', 'x')` is `['lacks "x"']`; `('// x', 'x')` is `['lacks "x"']`; `('/* x\n */', 'x')` is `['lacks "x"']`; `('// x', '// x')` is `[]`; with `mustContain: 'x'`, each of `'x skip: true'`, `"@Skip('r') x"`, `"x onPlatform: {'windows': Skip()}"`, `"@TestOn('vm') x"`, `'x solo: true'`, `"x markTestSkipped('r')"` gives `['disabled']`; `'x'` gives `[]` |
 | `ACC-5: the double-precession regression test stays in the suite` | for `apps/astro_mobile/test/accuracy/double_precession_test.dart` (a missing file reads as null), the problems collected over each string below are empty |
 | `ACC-5: the device gate T-EPH-1 stays in the suite` | `apps/astro_mobile/integration_test/swiss_ephemeris_accuracy_test.dart` with `"'T-EPH-1 / ACC-1: "`: no problems |
 
@@ -238,3 +238,5 @@ const _nodeTolerance = 0.01;
 | M3 | Minor | Where to bind the port; a mis-binding is swallowed | Applied |
 | M4 | Minor | Imports and path bases | Applied |
 | M5 | Minor | The ZOD-TST-001 hand-off note and the CI wording | Applied: task file note, Task 3 |
+
+**Round 2 (revision `c840922..a41175f`): approve.** No Critical or Important finding, nothing needing a user decision. The row counts, mutant counts and thresholds matched an independent simulation. Minor, all applied: R1 (the guard also ignores block comments), R2 (the "fails clearly" tests require the judgement's own failure message), R3 (`show` lists for the app imports), R4 (the wording of the backup rationale in PROGRESS), R5 (no task owns the uncovered areas). Open items: none.
