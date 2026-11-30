@@ -98,7 +98,7 @@ All tasks in this section live in `packages/astro_core` and `packages/gann_core`
 | ZOD-EPH-002 | [Implement the Swiss Ephemeris `EphemerisPort` adapter (data-file mode)](computation-engine/ZOD-EPH-002-implement-the-swiss-ephemeris-ephemerisport-adapter-data-file-mode.md) | Critical | Done |
 | ZOD-EPH-003 | [Implement the Swiss Ephemeris built-in (Moshier) fallback mode](computation-engine/ZOD-EPH-003-implement-the-swiss-ephemeris-built-in-moshier-fallback-mode.md) | Medium | Not Started |
 | ZOD-EPH-004 | [Spike + implement the astronomy-engine `EphemerisPort` adapter (backup/oracle)](computation-engine/ZOD-EPH-004-spike-implement-the-astronomy-engine-ephemerisport-adapter-backup.md) | High | Completed (Android and host; iOS in ZOD-IOS-001) |
-| ZOD-EPH-005 | [Implement retrograde detection and position formatting](computation-engine/ZOD-EPH-005-implement-retrograde-detection-and-position-formatting.md) | High | Not Started |
+| ZOD-EPH-005 | [Implement retrograde detection and position formatting](computation-engine/ZOD-EPH-005-implement-retrograde-detection-and-position-formatting.md) | High | Done |
 | ZOD-EPH-006 | [Align the backup source's time-scale conversion with the primary source](computation-engine/ZOD-EPH-006-align-the-backup-source-time-scale-conversion-with-the-primary.md) | Medium | Not Started |
 | ZOD-EPH-007 | [Updatable Earth-rotation and leap-second data](computation-engine/ZOD-EPH-007-updatable-earth-rotation-and-leap-second-data.md) | Low | Not Started (deferred, post-MVP) |
 | ZOD-CRS-001 | [Implement segment splitting at stationary points](computation-engine/ZOD-CRS-001-implement-segment-splitting-at-stationary-points.md) | Critical | Done |
@@ -295,7 +295,7 @@ The spec's principle is explicit: **every formula requires an automated test tha
 |---|---|---|---|
 | ZOD-TST-001 | [Build the JPL Horizons reference dataset (T-EPH-1 / ACC-1)](testing-qa/ZOD-TST-001-build-the-jpl-horizons-reference-dataset-t-eph-1-acc-1.md) | Critical | Done |
 | ZOD-TST-002 | [Author the mean-node formula exactness test (T-EPH-2)](testing-qa/ZOD-TST-002-author-the-mean-node-formula-exactness-test-t-eph-2.md) | Critical | Done |
-| ZOD-TST-003 | [Author the retrograde-marking regression test (T-EPH-3)](testing-qa/ZOD-TST-003-author-the-retrograde-marking-regression-test-t-eph-3.md) | High | Not Started |
+| ZOD-TST-003 | [Author the retrograde-marking regression test (T-EPH-3)](testing-qa/ZOD-TST-003-author-the-retrograde-marking-regression-test-t-eph-3.md) | High | Done |
 | ZOD-TST-004 | [Author the double-precession regression test (T-EPH-1 guard / ACC-5)](testing-qa/ZOD-TST-004-author-the-double-precession-regression-test-t-eph-1-guard-acc-5.md) | Critical | Not Started |
 | ZOD-TST-005 | [Author the astronomy-engine backup comparison suite (ACC-2)](testing-qa/ZOD-TST-005-author-the-astronomy-engine-backup-comparison-suite-acc-2.md) | High | Not Started |
 | ZOD-TST-006 | [Author the Astrolog cross-check (ACC-3)](testing-qa/ZOD-TST-006-author-the-astrolog-cross-check-acc-3.md) | Medium | Not Started |

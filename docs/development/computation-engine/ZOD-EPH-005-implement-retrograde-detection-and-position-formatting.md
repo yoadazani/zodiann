@@ -6,7 +6,7 @@
 - **Category:** [Computation Engine](../README.md#computation-engine) (`computation-engine/`)
 - **Phase:** Phase 1
 - **Priority:** High
-- **Status:** Not Started
+- **Status:** Done
 - **Scope:** MVP
 
 ## Description
@@ -25,9 +25,9 @@ No direct design reference applies — pure computation; the resulting formatted
 
 ## Acceptance Criteria
 
-- [ ] T-EPH-3 passes: retrograde marking matches a published Venus or Mercury retrograde window.
-- [ ] Minute is floored, never rounded — verified with a value whose true minute fraction is e.g. .99.
-- [ ] Sign/degree/minute decomposition is exact at both the 0° and 29°59′ boundary of a sign.
+- [x] T-EPH-3 passes: retrograde marking matches a published Venus or Mercury retrograde window.
+- [x] Minute is floored, never rounded — verified with a value whose true minute fraction is e.g. .99.
+- [x] Sign/degree/minute decomposition is exact at both the 0° and 29°59′ boundary of a sign.
 
 ## Dependencies
 
@@ -43,6 +43,7 @@ No direct design reference applies — pure computation; the resulting formatted
 ## Notes
 
 - **From ZOD-L10-007 (2026-11-14):** the stable sign key is `ZodiacSign` in `astro_core` (L-9). The decomposition returns `ZodiacSign.values[(normalizeDegrees(l) / 30).floor()]`. Don't define another sign key. Names come from `ZodiannLocalizations.signName`.
+- **Done 2026-11-30, together with ZOD-TST-003** (criterion 1 is the test that task writes). API in `astro_core`: `motionOf(Body, EclipticPosition)` gives `BodyMotion.direct`, `retrograde` or `meanRetrograde` (the node); `ZodiacPosition.fromLongitude(l)` gives `sign`, `degree`, `minute` and `degreeMinute` (`17°03′`). The minute is the exact floor of the stored number, so a longitude stored a hair below a whole minute shows the minute before it. Evidence: code head `d5c2e41`; host tests, mutants M1 to M9 and the phone run (Galaxy A51, Android 13, 4 tests passed) are in PROGRESS, Verification. Limits: CI does not run the real-ephemeris T-EPH-3; station days are checked to a day, not a time; iOS is not verified.
 
 ---
 
