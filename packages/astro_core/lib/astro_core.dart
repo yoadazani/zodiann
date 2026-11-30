@@ -12,6 +12,7 @@ export 'src/crossings/query_crossings.dart';
 export 'src/crossings/split_into_segments.dart';
 export 'src/ephemeris/angles.dart';
 export 'src/ephemeris/body.dart';
+export 'src/ephemeris/body_motion.dart';
 export 'src/ephemeris/ecliptic_position.dart';
 export 'src/ephemeris/ephemeris_port.dart';
 export 'src/ephemeris/ephemeris_result.dart';
