@@ -28,8 +28,8 @@ comparison with the published table runs only on a phone. CI runs the classifier
 tests and the same judgement against a stand-in port. This departs from the
 specification's "Automated tests in the pipeline" (all unit tests run on every
 change). The alternative, a committed set of Swiss speeds replayed in CI, was
-rejected: it would cover the vendored source but not the Dart adapter or the
-phone build.
+rejected: it would check numbers recorded earlier from the vendored source, not the
+library, the Dart adapter or the phone build as they are at each change.
 
 ## Calls made in design
 

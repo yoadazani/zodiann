@@ -201,7 +201,7 @@ The comment also says: the pages give days without a time of day or time zone; t
 
 **Interfaces:** Consumes `publishedRetrogradeWindows`, `judgeRetrogradeWindow`, `installTestSwissData` (`support/swiss_data.dart`), and the production port `SupportedRangeEphemeris(SwissEphemeris(source: NativeSwissCalculationSource(binding)))`, set up as `integration_test/crossing_query_test.dart` does.
 
-- [ ] **Step 1: Write the device test.** The header comment names T-EPH-3, the phone-only rule (CRS-002 design section 9) and that CI does not run it. Four tests:
+- [ ] **Step 1: Write the device test.** The header comment names T-EPH-3, the phone-only decision of 2026-11-30 (this task's design), the no-data-loss procedure (CRS-002 design section 9) and that CI does not run it. Four tests:
   - One per window, named with the body and `retrogradeDay`: judge it, print `RETRO <body> <retrogradeDay>: <asserted> samples, <retrograde> retrograde, <n> mismatches` (with `// ignore: avoid_print`), expect `mismatches` empty and the counts of Task 3 (written as literals per window).
   - `'the node is mean retrograde on the real port'`: position of `Body.node` at 2023-08-01T12:00Z is `EphemerisSuccess`, and `motionOf` gives `BodyMotion.meanRetrograde`.
 - [ ] **Step 2:** From the root: `dart run melos run lint` exit 0 (analyzes `integration_test/`); `dart run melos run test` exit 0. Record counts and the head.
@@ -257,7 +257,7 @@ Needs the owner: the phone connected and awake with the app in front (a few minu
 | ZOD-TST-017 task file, Notes | T-EPH-3's comparison with the published table runs only on a phone (`apps/astro_mobile/integration_test/retrograde_marking_test.dart`), so it cannot block a pull request; CI runs only the classifier tests and the judgement against a stand-in port. This departs from the specification's "Automated tests in the pipeline" (all unit tests run on every change; owner decision, 2026-11-30). Criterion 1 there must settle how Gate 1 treats the test |
 | `docs/PROGRESS.md` | Project Status, Completed Tasks, Current Task, Next Recommended Task, Blockers (the installed test app is now this build), Technical Decisions (grouping; phone-only T-EPH-3 and its departure from the specification; design items 1 to 7), Verification, Git State. Architecture Conventions, new "Positions and motion": use `motionOf` and `ZodiacPosition`, never `speed < 0` for a mark or `% 30` / a floored minute in UI or export code; rerun `retrograde_marking_test.dart` after a change to `motionOf`, the Swiss adapter, its data files, the vendored library or the time conversion |
 
-- [ ] **Step 1:** Apply the table; no requirement or criterion text is rewritten. Without a passing phone run: both task files and `TASKS.md` say **In Progress**, nothing is ticked, `PROGRESS.md` records what ran and what is open, and the hand-off notes, the ZOD-TST-017 note and the departure in Technical Decisions are still written.
+- [ ] **Step 1:** Apply the table; no requirement or criterion text is rewritten. Without a passing phone run: both task files and `TASKS.md` say **In Progress**, nothing is ticked, `PROGRESS.md` records what ran and what is open, and the hand-off notes, the ZOD-TST-017 note and the departure in Technical Decisions are still written. In that case neither task is added to Completed Tasks, and Blockers names whichever test app is actually installed.
 - [ ] **Step 2:** `git status --short`, `git diff --stat`; stage only this task's files; commit `docs(ZOD-EPH-005): record verification and hand-offs`.
 - [ ] **Step 3:** Search `git log -p origin/main..HEAD` for device identifiers and other personal data; stop if any is found. Then `git push -u origin task/ZOD-EPH-005-ZOD-TST-003-retrograde-position-format`; `gh pr create` into `main`. Never push `backup/ZOD-CRS-001-unpublished`. Do not merge.
 - [ ] **Step 4:** Add the PR link to PROGRESS Git State, commit `docs(ZOD-EPH-005): record PR link`, scan again as in step 3, push.
@@ -283,3 +283,30 @@ Sequential, in this session (superpowers:executing-plans): the tasks share one n
 - A published day and the adapter could disagree near a station. The one-day margin allows for any time zone; a mismatch is reported, not adjusted away.
 - The phone run needs the owner to remove the installed test app.
 - Limits: station days are checked to a day, not a time; CI does not run the real ephemeris; iOS is not verified.
+
+## Plan review
+
+**Round 1 (commit `58c8add`): needs user decision.** No Critical finding.
+
+| ID | Severity | Finding | Outcome |
+|---|---|---|---|
+| D1 | Decision | The real-ephemeris T-EPH-3 runs only on a phone, against the specification's pipeline rule | Owner: phone only; recorded as a departure |
+| I1 | Important | Android tools not on `PATH`; pinned SDK must come first | Applied |
+| I2 | Important | Commits without a lint gate | Applied |
+| I3 | Important | No ZOD-TST-017 note or recorded departure | Applied |
+| I4 | Important | No device-identifier scan before pushing | Applied |
+| I5 | Important | Mismatch line format ambiguous | Applied |
+| M1 to M9 | Minor | Log capture, print ignore, test combinations, stand-in body check, doc wording, source wording, text test, incomplete-run records, approval history in the design | Applied |
+
+**Round 2 (range `58c8add..7962c69`): approve.** No Critical or Important finding.
+
+| ID | Severity | Finding | Outcome |
+|---|---|---|---|
+| M1 | Minor | Device test header cited the wrong source for the phone-only rule | Applied |
+| M2 | Minor | The design overstated what a CI replay would cover | Applied |
+| M3 | Minor | Records for an incomplete run could list tasks as completed | Applied |
+
+The reviewer re-derived the table values and sample counts, ran the minute
+algorithm against exact arithmetic, and checked the six station days on the
+SkyEye pages and against JPL Horizons (all six stations are at least 13 hours from
+the nearest asserted sample). Nothing is open.
