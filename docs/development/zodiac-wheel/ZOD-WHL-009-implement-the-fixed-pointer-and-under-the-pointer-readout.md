@@ -43,6 +43,7 @@ Draw the fixed pointer at 12 o'clock (which never moves — the wheel rotates un
 ## Notes
 
 - **From ZOD-L10-007 (2026-11-14):** the sign under the pointer is a `ZodiacSign`; display it with `ZodiannLocalizations.signName`. Never keep or compare a display name.
+- **From ZOD-EPH-005 (2026-11-30):** the readout and the chips use `ZodiacPosition.fromLongitude` and its `degreeMinute`; check the string in the Hebrew layout.
 
 ---
 

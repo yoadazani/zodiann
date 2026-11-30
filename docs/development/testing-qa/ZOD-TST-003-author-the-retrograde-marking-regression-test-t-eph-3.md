@@ -6,7 +6,7 @@
 - **Category:** [Testing & QA](../README.md#testing-qa) (`testing-qa/`)
 - **Phase:** Phase 1
 - **Priority:** High
-- **Status:** In Progress
+- **Status:** Done
 - **Scope:** MVP
 
 ## Description
@@ -24,8 +24,8 @@ No direct design reference applies.
 
 ## Acceptance Criteria
 
-- [ ] Test fails if retrograde detection logic (ZOD-EPH-005) is broken or inverted.
-- [ ] Covers at least one full retrograde cycle (direct → retrograde → direct).
+- [x] Test fails if retrograde detection logic (ZOD-EPH-005) is broken or inverted.
+- [x] Covers at least one full retrograde cycle (direct → retrograde → direct).
 
 ## Dependencies
 
@@ -37,7 +37,7 @@ No direct design reference applies.
 
 ## Notes
 
-_No additional notes._
+- **Done 2026-11-30, together with ZOD-EPH-005.** Published table: SkyEye (Obliquity, JPL DE406) stations in ecliptic longitude, Venus 2023-07-23 to 09-04, Mercury 2023-04-21 to 05-15 and 08-23 to 09-15, each judged from 30 days before to 30 days after, station days left out (`integration_test/support/retrograde_windows.dart`). Criterion 1: with `motionOf` inverted (M2) or always direct (M4) the same judgement fails on the host; criterion 2: the three windows. Phone run (code head `d5c2e41`): 102, 83 and 82 samples (42, 23, 22 retrograde), no mismatch. The comparison with the Swiss Ephemeris runs only on a phone (`integration_test/retrograde_marking_test.dart`).
 
 ---
 
