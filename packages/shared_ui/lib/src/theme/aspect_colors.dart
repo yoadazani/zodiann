@@ -1,3 +1,4 @@
+import 'package:astro_core/astro_core.dart' show AspectKind;
 import 'package:material_ui/material_ui.dart';
 
 /// The MASTER.md §2.3 "Zodiac", aspects colour tokens, one field per token (ARCH-7).
@@ -19,6 +20,13 @@ final class AspectColors extends ThemeExtension<AspectColors> {
 
   /// `asp-hard`.
   final Color hard;
+
+  /// The colour [kind] is drawn in (spec "Aspects", WH-6).
+  Color colorFor(AspectKind kind) => switch (kind) {
+    AspectKind.conjunction => conj,
+    AspectKind.sextile || AspectKind.trine => soft,
+    AspectKind.square || AspectKind.opposition => hard,
+  };
 
   /// Every colour token under its MASTER name, in MASTER order.
   Map<String, Color> get tokens => {
