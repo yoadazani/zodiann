@@ -26,7 +26,7 @@
 
 Each is pinned by a test or outside this task:
 
-1. A degree passed inside a leap second: its row is not within 0.01″. Excluded from T-CRS-1; behaviour pinned by `test/crossings/time_steps_test.dart`, and at 0° by T-CRS-3.
+1. A degree passed inside a leap second, with neither side within 0.01″, gives a `DegreeJump` whose row is not within 0.01″. Excluded from T-CRS-1; behaviour pinned by `test/crossings/time_steps_test.dart`, and at 0° by T-CRS-3.
 2. Precision on the shipped ephemeris: checked only on a device (`crossing_solver_test.dart`), so a pull request is not blocked by it.
 3. Precision on the astronomy-engine backup: not verified, and the ZOD-TST-005 task file does not mention crossings.
 4. A reversal near 0° finer than the split resolves: the limits stated on `MotionSegment`, pinned by `split_into_segments_test.dart`.
@@ -35,9 +35,9 @@ Each is pinned by a test or outside this task:
 ## Decisions
 
 - **Host suites with synthetic motion, no device run.** The task asks for "standalone unit tests distinct from the end-to-end ACC/T-CRS-2 suites", and these run in the `Core` CI job on every pull request. The real-ephemeris T-CRS-1 check already exists in `integration_test/crossing_solver_test.dart` (verified in ZOD-CRS-002; the solver, the splitter, that test and `ephemeris_swiss/lib` are unchanged since its merge `b69959e`).
-- **What the new suites add** over the ZOD-CRS-002 tests: the longitude is judged on the motion itself at the reported instant (the existing helper reads the longitude the solver reported); curved, body-like motions with hundreds of degrees, where the existing T-CRS-1 cases are straight lines; a wrong speed size, which leaves only the bracket to converge; the public query path; a start at exactly 359.9999°, the largest double below 360°, samples exactly on 0°, several turns both ways, and a turn on 0°.
+- **What the new suites add** over the ZOD-CRS-002 tests: the longitude is judged on the motion itself at the reported instant (the existing helper reads the longitude the solver reported); curved, body-like motions with hundreds of degrees, where the existing T-CRS-1 cases are straight lines; a wrong speed size, which leaves only the bracket to converge; the public query path; a start at exactly 359.9999°, the largest double below 360°, samples exactly on 0°, several turns both ways, a turn on 0° and one just past it, a leap second passing 0°, and the specification's input 359.9°.
 - **No TDD red phase:** the behaviour exists since ZOD-CRS-002. Each suite is shown able to fail by mutants of a scratch copy of the code instead.
-- **Longitudes wrapped by hand (a convention change):** "Degree crossings" in PROGRESS says to compare longitudes with `signedDegreesBetween`, never by subtraction, with `crossing_scan.dart` as the one exception, while "Accuracy tests" forbids production helpers in expectations. Both suites follow the second, so that the check shares no angle helper with the code it checks; Task 3 adds them to the exception.
+- **Longitudes wrapped by hand (a convention change):** "Degree crossings" in PROGRESS says to compare longitudes with `signedDegreesBetween`, never by subtraction, with `crossing_scan.dart` as the one exception, while "Accuracy tests" forbids production helpers in expectations. Both suites follow the second, so that no judgement shares an angle helper with the code it checks (the `FunctionPort` stand-in still normalises its answers with `normalizeDegrees`); `horizons_reference_test.dart`, `mean_node_vs_swiss_test.dart` and `t_eph_2_mean_node_test.dart` already wrap by hand. Task 3 amends the convention.
 
 ## File Structure
 
@@ -70,6 +70,9 @@ In a scratch directory: copy `packages/astro_core/lib`, `test/crossings/{functio
 | M14 | `zodiac/zodiac_position.dart` | `normalized.round() % 360` instead of `floor()` | T-CRS-3 |
 | M15 | `crossings/find_degree_crossings.dart` | `_leap`: both events take `degree: degree` | T-CRS-3 |
 | M16 | same | the turns are not walked: `_points = walked` | T-CRS-3 |
+| M17 | `crossings/turn_search.dart` | `searchTurn` compares `a.longitude` with `b.longitude`, without the turn anchor | T-CRS-3 |
+| M18 | same | `_near`: `contains(nearest.toInt())` without `% 360` | T-CRS-3 |
+| M19 | same | `_near`: `(longitude - nearest % 360).abs()` instead of `signedDegreesBetween` | T-CRS-3 |
 
 ---
 
@@ -104,7 +107,7 @@ Motions, each `base + rate*d + swing*sin(2πd/period)` with its exact derivative
 | `Pluto, slow, with stations` | pluto | 358.1 | 0.004 | 0.9 | 367 | 10..800 |
 | `the node, retrograde` | node | 5.2 | -0.053 | 0 | 1 | 10..210 |
 
-One test per motion and per speed factor 1 and 3 (10 tests), named `T-CRS-1: <name>` and `T-CRS-1: <name>, with the speed 3.0 times`; the port reports `factor * speed(d)` (comment: with a speed of the wrong size the corrections cannot help, and the bracket alone has to converge). Each test:
+One test per motion and per speed factor 1 and 3 (10 tests), named `T-CRS-1: <name>` and `T-CRS-1: <name>, the speed 3.0 times`; the port reports `factor * speed(d)` (comment: with a speed of the wrong size the corrections cannot help, and the bracket alone has to converge). Each test:
 
 ```dart
 final expected = degreesAlongWalk(longitude, from, to, step: 0.001);
@@ -162,20 +165,20 @@ A local helper runs the search over `[from, to]` days (optional `degrees` and `l
 | `the degree of a longitude is its floor` | `ZodiacPosition.fromLongitude` | 359.9999 is `(pisces, 29)`; each of 0.0, 360.0 and -1e-15 is `(aries, 0)` |
 
 - [ ] **Step 2:** `dart test test/accuracy/t_crs_3_zero_boundary_test.dart` — 22 pass.
-- [ ] **Step 3: Mutation proof** M5 to M16: each fails the suite.
+- [ ] **Step 3: Mutation proof** M5 to M19: each fails the suite.
 - [ ] **Step 4: Commit** `test(ZOD-TST-008): add the T-CRS-3 zero boundary suite`, listing the mutants in the body.
 
 ---
 
 ### Task 3: Review, verification, documentation
 
-- [ ] **Step 1:** superpowers:requesting-code-review, one fresh reviewer over the whole branch; resolve important findings.
+- [ ] **Step 1:** superpowers:requesting-code-review, one fresh reviewer over the whole branch; resolve important findings. If a fix changes a suite, rerun that suite's mutants.
 - [ ] **Step 2: Verify** (superpowers:verification-before-completion), one process at a time, recording exit codes and counts:
   - `dart test test/accuracy/t_crs_1_crossing_precision_test.dart` — 10 pass.
   - `dart test test/accuracy/t_crs_3_zero_boundary_test.dart` — 22 pass.
-  - from the root: `dart run melos run lint` and `dart run melos run test` — exit 0; record the counts and the code head. If the run is interrupted, run only the packages not yet run, one at a time.
+  - from the root: `dart run melos run lint` and `dart run melos run test` — exit 0; record the counts and the code head. If the run is interrupted, run only the packages not yet run, one at a time. Run it again after any later fix to code or tests.
   - The `Core`, `Lint` and `Full suite` checks also run on the pull request.
-- [ ] **Step 3: Documents.** Task file: Status Done, both criteria ticked with the file names. `TASKS.md`: the row to Done. `PROGRESS.md`: Completed Tasks (commands, results, code head), Current Task, Next Recommended Task, Verification, Git State, the Project Status line, the "Degree crossings" convention (the two suites also wrap by hand) and a Technical Decisions row for it. ZOD-TST-017 Notes: T-CRS-1 and T-CRS-3 are the two files above, run by `Core`; T-CRS-1 on the shipped ephemeris runs only on a device.
+- [ ] **Step 3: Documents.** Task file: Status Done, both criteria ticked with the file names. `TASKS.md`: the row to Done. `PROGRESS.md`: Completed Tasks (commands, results, code head), Current Task, Next Recommended Task, Verification, Git State, the Project Status line, a Technical Decisions row, and in the "Degree crossings" convention this sentence for the exception: "The exceptions are test code that wraps by hand so that it shares no angle helper with the code it checks: the scan `crossing_scan.dart` (ZOD-TST-007) and the accuracy suites in `packages/astro_core/test/accuracy/`." ZOD-TST-017 Notes: T-CRS-1 and T-CRS-3 are the two files above, run by `Core`; T-CRS-1 on the shipped ephemeris runs only on a device.
 - [ ] **Step 4:** Commit `docs(ZOD-TST-008): record verification`, push, open the pull request into `main`, record its link (`docs(ZOD-TST-008): record PR link`) and push.
 
 ## Plan review
@@ -194,3 +197,5 @@ A local helper runs the search over `[from, to]` days (optional `degrees` and `l
 | M4 | Minor | An out-of-scope item named no owner | Applied |
 
 Added by the orchestrator: the hand-written longitude wrap departs from the "Degree crossings" convention, so it is now a recorded decision with a documentation step.
+
+**Round 2 (revision `d23141d..8828769`): approve.** No Critical or Important finding. Minor, all applied: R1 (Review Focus 1 wording), R2 (the wrap decision's scope and precedent, and the convention sentence), R3 (the list of what the suites add), R4 (mutants M17 to M19), R5 (reruns after later fixes), R6 (a test name). Open items: none.
