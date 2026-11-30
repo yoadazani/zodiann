@@ -6,7 +6,7 @@
 - **Category:** [Testing & QA](../README.md#testing-qa) (`testing-qa/`)
 - **Phase:** Phase 1
 - **Priority:** Critical
-- **Status:** Not Started
+- **Status:** Done
 - **Scope:** MVP
 
 ## Description
@@ -24,8 +24,8 @@ No direct design reference applies.
 
 ## Acceptance Criteria
 
-- [ ] T-CRS-1 and T-CRS-3 both exist as named, independently runnable tests.
-- [ ] T-CRS-3's boundary case is constructed deliberately (not hoped to occur incidentally in other test data).
+- [x] T-CRS-1 and T-CRS-3 both exist as named, independently runnable tests. *(`packages/astro_core/test/accuracy/t_crs_1_crossing_precision_test.dart`, 10 tests, and `t_crs_3_zero_boundary_test.dart`, 22 tests; each runs by its path, or by name with `dart test test/accuracy -n T-CRS-1` or `-n T-CRS-3`.)*
+- [x] T-CRS-3's boundary case is constructed deliberately (not hoped to occur incidentally in other test data). *(Synthetic motions that start at 359.9999°, at 0.0001° and at the largest double below 360°, sample exactly 0°, or turn on or just past it; the cases from 359.9999°, from the largest double below 360° and sampling exactly 0° also assert that longitude on the port.)*
 
 ## Dependencies
 
