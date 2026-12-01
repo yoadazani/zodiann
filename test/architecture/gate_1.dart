@@ -360,7 +360,11 @@ String gateSection(String markdown) {
 
 /// The Melos scripts `melos run test` is made of.
 const _testScripts = {
-  'test:dart': 'dart run melos exec --dir-exists=test --no-flutter "dart test"',
+  'test:prepare': 'dart test --version',
+  'test:dart':
+      'dart run melos exec --dir-exists=test --no-flutter '
+      '--ignore=ephemeris_astronomy "dart test" && '
+      'dart run melos exec --scope=ephemeris_astronomy "dart test"',
   'test:flutter':
       'dart run melos exec --dir-exists=test --flutter "flutter test"',
 };

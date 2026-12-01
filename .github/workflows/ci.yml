@@ -129,11 +129,25 @@ jobs:
           flutter pub get
           git checkout -- packages/shared_ui/lib/l10n
           test -z "$(git status --porcelain)" || { git status --short; exit 1; }
+      # ZOD-FND-016: keeps only the folder where the sqlite3 build hook stores its
+      # download. The hook still checks the file's SHA-256 on every use and
+      # downloads again when it differs; docs/ci.md section 1.
+      - name: Reuse the downloaded SQLite library
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .dart_tool/hooks_runner/shared/sqlite3
+          key: sqlite3-${{ runner.os }}-${{ hashFiles('pubspec.lock') }}
+          restore-keys: sqlite3-${{ runner.os }}-
       - name: Full test suite
         run: dart run tool/ci/timed.dart full-suite --budget-seconds 240 -- dart run melos run test
       - name: Show the timing
         if: always()
         run: test -f build/ci-timing.csv && cat build/ci-timing.csv || true
+      - name: Show the reused files
+        if: always()
+        run: |
+          ls -l --time-style=full-iso .dart_tool/dartdev/bin/test/bin/test.dart.snapshot .dart_tool/hooks_runner/shared/sqlite3/build/*/sqlite3.dll || true
+          sha256sum .dart_tool/hooks_runner/shared/sqlite3/build/*/sqlite3.dll || true
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
