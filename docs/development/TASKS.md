@@ -43,7 +43,7 @@ Phase 1 Foundations ─► Phase 2 Zodiac wheel ─► Phase 3 Gann square ─�
 
 | Folder | Area | Tasks |
 |---|---|---|
-| [`foundations-architecture/`](foundations-architecture/) | Foundations & Architecture | 15 |
+| [`foundations-architecture/`](foundations-architecture/) | Foundations & Architecture | 16 |
 | [`computation-engine/`](computation-engine/) | Computation Engine | 16 |
 | [`shared-ui-design-system/`](shared-ui-design-system/) | Shared UI & Design System | 15 |
 | [`navigation/`](navigation/) | Navigation & App Shell | 5 |
@@ -58,7 +58,7 @@ Phase 1 Foundations ─► Phase 2 Zodiac wheel ─► Phase 3 Gann square ─�
 | [`release-preparation/`](release-preparation/) | Release Preparation | 7 |
 | [`optional-extensions/`](optional-extensions/) | Optional Extensions | 12 |
 | [`ios/tasks/`](ios/tasks/) | iOS (platform-specific work split from the folders above) | 11 |
-| | **Total** | **219** (208 shared and Android, 11 iOS) |
+| | **Total** | **220** (209 shared and Android, 11 iOS) |
 
 See [`README.md`](README.md#what-each-folder-contains) for a one-paragraph description of what each folder covers.
 
@@ -87,6 +87,7 @@ See [`README.md`](README.md#what-each-folder-contains) for a one-paragraph descr
 | ZOD-FND-013 | [Establish the design-token theme skeleton (dark + light `ColorScheme`)](foundations-architecture/ZOD-FND-013-establish-the-design-token-theme-skeleton-dark-light-colorscheme.md) | Critical | Done |
 | ZOD-FND-014 | [Set up `go_router` navigation scaffold](foundations-architecture/ZOD-FND-014-set-up-go-router-navigation-scaffold.md) | High | Done |
 | ZOD-FND-015 | [Apply the AGPL decision to the repository](foundations-architecture/ZOD-FND-015-apply-the-agpl-decision-to-the-repository.md) | High | Done |
+| ZOD-FND-016 | [Make the CI checks reliable](foundations-architecture/ZOD-FND-016-make-the-ci-checks-reliable.md) | High | Not Started |
 
 ### Computation Engine (`computation-engine/`)
 
@@ -502,11 +503,11 @@ These don't block a specific task the way the decisions above do, but each has a
 
 ## 7. MVP vs. Future Extensions overview
 
-206 of 219 tasks are **MVP** scope (195 shared and Android, 11 iOS) (required for the first shipping version, phases 1–4). One is **deferred post-MVP** (ZOD-EPH-007, kept in `computation-engine/`; owner decision 2026-11-25). 12 are **Optional Extension** scope — every one of them lives in [`optional-extensions/`](optional-extensions/) and none should be started before Phase 4 is complete and Gate 3 (§6.3) has been decided, per the roadmap.
+207 of 220 tasks are **MVP** scope (196 shared and Android, 11 iOS) (required for the first shipping version, phases 1–4). One is **deferred post-MVP** (ZOD-EPH-007, kept in `computation-engine/`; owner decision 2026-11-25). 12 are **Optional Extension** scope — every one of them lives in [`optional-extensions/`](optional-extensions/) and none should be started before Phase 4 is complete and Gate 3 (§6.3) has been decided, per the roadmap.
 
 | Folder | MVP tasks | Optional Extension tasks |
 |---|---|---|
-| [`foundations-architecture/`](foundations-architecture/) | 15 | 0 |
+| [`foundations-architecture/`](foundations-architecture/) | 16 | 0 |
 | [`computation-engine/`](computation-engine/) | 15 (plus 1 deferred) | 0 |
 | [`shared-ui-design-system/`](shared-ui-design-system/) | 15 | 0 |
 | [`navigation/`](navigation/) | 5 | 0 |
