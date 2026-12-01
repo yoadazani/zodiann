@@ -203,6 +203,77 @@ void main() {
     test('full runs melos run test', () {
       expect(_commands(_asMap(jobs['full'])), contains('melos run test'));
     });
+
+    // ZOD-FND-016: the cache only stores the folder where the sqlite3 build
+    // hook keeps its download. The hook still checks the file's SHA-256 on
+    // every use, so nothing here may hand it a file it did not check.
+    test('full restores the SQLite library before the tests', () {
+      final steps = _steps(_asMap(jobs['full']));
+      int indexWhere(bool Function(Map<String, Object?>) test) =>
+          steps.indexWhere(test);
+      bool runs(Map<String, Object?> step, String text) =>
+          ((step['run'] as String?) ?? '').contains(text);
+
+      final caches = [
+        for (final step in steps)
+          if ((step['uses'] as String?)?.startsWith('actions/cache@') ?? false)
+            step,
+      ];
+      expect(caches, hasLength(1));
+      final cache = caches.single;
+      expect(cache.containsKey('if'), isFalse);
+      expect(_asMap(cache['with']), {
+        'path': '.dart_tool/hooks_runner/shared/sqlite3',
+        'key': r"sqlite3-${{ runner.os }}-${{ hashFiles('pubspec.lock') }}",
+        'restore-keys': r'sqlite3-${{ runner.os }}-',
+      });
+      final at = steps.indexOf(cache);
+      expect(at, greaterThan(indexWhere((s) => runs(s, 'flutter pub get'))));
+      expect(at, lessThan(indexWhere((s) => runs(s, 'melos run test'))));
+    });
+
+    test('nothing else in full touches the SQLite folder or the cache', () {
+      const shown = 'Show the reused files';
+      const banned = [
+        'cp',
+        'mv',
+        'rm',
+        'curl',
+        'wget',
+        '>',
+        'tee',
+        'unzip',
+        'tar',
+        'Invoke-',
+        'cache',
+      ];
+      final steps = _steps(_asMap(jobs['full']));
+      for (final step in steps) {
+        final uses = (step['uses'] as String?) ?? '';
+        expect(uses, isNot(startsWith('actions/cache/')), reason: uses);
+        final text = [
+          step['name'],
+          step['run'],
+          step['with'],
+          step['env'],
+        ].join('\n');
+        if (uses.startsWith('actions/cache@') || step['name'] == shown) {
+          continue;
+        }
+        expect(text, isNot(contains('hooks_runner')), reason: '$step');
+      }
+      final shows = steps.where((step) => step['name'] == shown).toList();
+      expect(shows, hasLength(1));
+      final run = shows.single['run'] as String;
+      expect(shows.single['if'], 'always()');
+      for (final word in banned) {
+        expect(run, isNot(contains(word)), reason: word);
+      }
+      expect(
+        steps.indexOf(shows.single),
+        greaterThan(steps.indexWhere((s) => s['name'] == 'Full test suite')),
+      );
+    });
     test(
       'full applies the 240 s runtime budget (O3: 1.5 x 144 s, rounded up)',
       () {
