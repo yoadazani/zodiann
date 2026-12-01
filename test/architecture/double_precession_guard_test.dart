@@ -6,6 +6,8 @@ import 'dart:io';
 
 import 'package:test/test.dart';
 
+import 'permanence.dart';
+
 const _regression =
     'apps/astro_mobile/test/accuracy/double_precession_test.dart';
 
@@ -31,56 +33,12 @@ const _pinned = [
   'if (error.abs() > row.tolerance)',
 ];
 
-/// Any way of switching a test off, or of running only some of them.
-final _disabled = RegExp(
-  r'\bskip\s*:|@Skip\b|\bSkip\(|@TestOn\b|\bsolo\s*:|markTestSkipped',
-);
-
-final _lineComment = RegExp(r'^\s*//.*$', multiLine: true);
-
-final _blockComment = RegExp(r'/\*.*?\*/', dotAll: true);
-
-/// What is wrong with [source], which must contain [mustContain] outside its
-/// comments, unless [mustContain] is itself a comment. A null [source] is a
-/// missing file.
-List<String> permanenceProblems(String? source, {required String mustContain}) {
-  if (source == null) return ['missing'];
-  final searched = mustContain.startsWith('//')
-      ? source
-      : source.replaceAll(_lineComment, '').replaceAll(_blockComment, '');
-  return [
-    if (!searched.contains(mustContain)) 'lacks "$mustContain"',
-    if (_disabled.hasMatch(source)) 'disabled',
-  ];
-}
-
 String? _read(String path) {
   final file = File(path);
   return file.existsSync() ? file.readAsStringSync() : null;
 }
 
 void main() {
-  test('the guard sees a removed, unmarked, commented-out or skipped test', () {
-    expect(permanenceProblems(null, mustContain: 'x'), ['missing']);
-    expect(permanenceProblems('y', mustContain: 'x'), ['lacks "x"']);
-    expect(permanenceProblems('// x', mustContain: 'x'), ['lacks "x"']);
-    expect(permanenceProblems('/* x\n */', mustContain: 'x'), ['lacks "x"']);
-    expect(permanenceProblems('// x', mustContain: '// x'), isEmpty);
-    for (final source in [
-      'x skip: true',
-      "@Skip('r') x",
-      "x onPlatform: {'windows': Skip()}",
-      "@TestOn('vm') x",
-      'x solo: true',
-      "x markTestSkipped('r')",
-    ]) {
-      expect(permanenceProblems(source, mustContain: 'x'), [
-        'disabled',
-      ], reason: source);
-    }
-    expect(permanenceProblems('x', mustContain: 'x'), isEmpty);
-  });
-
   test('ACC-5: the double-precession regression test stays in the suite', () {
     final source = _read(_regression);
 
