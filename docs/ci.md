@@ -109,7 +109,7 @@ iOS or Android builds and any macOS runner (outstanding from ZOD-FND-005 and ZOD
 
 ## 9. Gate 1
 
-Gate 1 is the roadmap's "the core passes every accuracy test" (ZOD-TST-017). Mechanically it is the files below. Those in `Core` and `Full suite` run on every pull request, and the `main` ruleset (section 7) requires those checks, so **a pull request that breaks one of them cannot merge**. The phone-only files cannot block a pull request; they are the release checklist. The same list is in `test/architecture/gate_1.dart`, and `test/architecture/gate_1_guard_test.dart` fails the build when a listed file is missing, switched off, loses the piece of source it is listed with, or is not named here; when an accuracy test under a `test/accuracy/` folder is not listed; or when a test script, a test step of the workflow or a `dart_test.yaml` would run less.
+Gate 1 is the roadmap's "the core passes every accuracy test" (ZOD-TST-017). Mechanically it is the files below. Those in `Core` and `Full suite` run on every pull request, and the `main` ruleset (section 7) requires those checks, so **a pull request that breaks one of them cannot merge**. The phone-only files cannot block a pull request; they are the release checklist. The same list is in `test/architecture/gate_1.dart`, and `test/architecture/gate_1_guard_test.dart` fails the build when a listed file is missing, switched off, loses the piece of source it is listed with, or is not named here; when an accuracy test under a `test/accuracy/` folder is not listed; or when a test script, a test step of the workflow or a `dart_test.yaml` would run less, or the workflow names a `MELOS_` setting other than `MELOS_SDK_PATH`, or `DART_TEST_CONFIG`.
 
 ### What CI proves, and what only a phone proves
 

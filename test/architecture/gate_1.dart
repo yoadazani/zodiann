@@ -374,6 +374,12 @@ const _testRuns = [
       'dart run melos run test',
 ];
 
+/// A setting that makes Melos or package:test run less than it is asked to,
+/// wherever the workflow names it; the SDK path is the one allowed.
+final _narrowingSetting = RegExp(
+  r'\b(MELOS_(?!SDK_PATH\b)\w+|DART_TEST_CONFIG)\b',
+);
+
 /// How the pipeline would run less than the whole group: [pubspec] is the root
 /// one (the Melos scripts), [workflow] the CI workflow, and [testConfigs] the
 /// `dart_test.yaml` files of the workspace.
@@ -408,6 +414,10 @@ List<String> pipelineProblems({
         'pubspec.yaml: $name must run exactly `$command`',
     for (final run in _testRuns)
       if (!runs.contains(run)) '.github/workflows/ci.yml: no step runs `$run`',
+    for (final setting in {
+      for (final match in _narrowingSetting.allMatches(workflow)) match[0]!,
+    })
+      '.github/workflows/ci.yml: $setting can leave tests out',
     for (final path in testConfigs)
       '$path: a test configuration can leave tests out',
   ];

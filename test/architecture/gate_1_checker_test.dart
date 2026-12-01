@@ -164,6 +164,32 @@ void main() {
       expect(narrowed, isNot(_workflow), reason: from);
       expect(problems(workflow: narrowed), hasLength(1), reason: to);
     }
+    // A setting can narrow the run without any command changing.
+    for (final narrowed in [
+      'env:\n  MELOS_PACKAGES: astro_core\n$_workflow',
+      _workflow.replaceFirst(
+        '  full:\n',
+        '  full:\n    env:\n      MELOS_PACKAGES: astro_core\n',
+      ),
+      _workflow.replaceFirst(
+        '      - run: $_fullLine',
+        '      - env:\n          MELOS_PACKAGES: astro_core\n'
+            '        run: $_fullLine',
+      ),
+      _workflow.replaceFirst(
+        '      - run: $_fullLine',
+        '      - run: echo "MELOS_PACKAGES=astro_core" >> "\$GITHUB_ENV"\n'
+            '      - run: $_fullLine',
+      ),
+      'env:\n  DART_TEST_CONFIG: narrow.yaml\n$_workflow',
+    ]) {
+      expect(narrowed, isNot(_workflow));
+      expect(problems(workflow: narrowed), hasLength(1), reason: narrowed);
+    }
+    expect(
+      problems(workflow: 'env:\n  MELOS_SDK_PATH: /sdk\n$_workflow'),
+      isEmpty,
+    );
     expect(problems(testConfigs: ['dart_test.yaml']), [
       startsWith('dart_test.yaml: '),
     ]);
