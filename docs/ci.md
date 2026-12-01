@@ -16,7 +16,7 @@ The L-8 test is `test/architecture/l10n_key_parity_test.dart` › `every languag
 
 **`gcc` in `Full suite` (ZOD-TST-006, ZOD-TST-017).** Two tests compile C and run it, each once per run: `packages/ephemeris_swiss/test/accuracy/swiss_host_accuracy_test.dart` (the vendored Swiss Ephemeris source) and `packages/ephemeris_astronomy/test/accuracy/acc_2_backup_horizons_test.dart` (the shim and the vendored astronomy-engine). Each fails, and is not skipped, if `gcc` is missing. On `windows-latest` the Swiss one found `x86_64-w64-mingw32` GCC 15.2.0 (MinGW-Builds), already on `PATH`, so the workflow installs nothing. A local `melos run test` needs `gcc` too. The Swiss file was `astrolog_cross_check_test.dart` until ZOD-TST-017.
 
-**It costs step time.** `melos run test` runs the pure-Dart packages first and the Flutter packages after the last of them ends, so a slow pure-Dart package delays the whole step. Measured, with how long `ephemeris_swiss` ran past the next-latest pure-Dart package:
+**It costs step time.** `melos run test` runs the pure-Dart packages first and the Flutter packages after the last of them ends, so a slow pure-Dart package delays the whole step. Since ZOD-FND-016 `melos run test` first compiles the shared test runner (`test:prepare`), and `ephemeris_astronomy` runs after the other pure-Dart packages, so its whole time is added (about 9 s on a development computer; [the record](decisions/ZOD-FND-016-ci-reliability.md) section 3). The table below is from before that change. Measured, with how long `ephemeris_swiss` ran past the next-latest pure-Dart package:
 
 | Run | Code | Compiles in the file | `ephemeris_swiss` ended after the next package | Timed step (budget 240 s) |
 |---|---|---|---|---|
@@ -37,7 +37,7 @@ In run 46685253431 both host compiles used GCC 15.2.0, `ephemeris_astronomy` (wh
 
 Attempt 1 of run 46666780544 failed without a test failure: `ephemeris_astronomy` crashed before reporting any test with `FileSystemException: File closed` on `dart_native_assets_*\concatenated.dill`, and the Flutter packages did not run. The same commit passed on a rerun of the failed job. The cause is not confirmed.
 
-The step also varies widely between runs without this test (135.6 to 234.7 s over 14 earlier runs), so one run under the budget does not show that every run will be: `ephemeris_swiss` is still the last pure-Dart package to end.
+The step also varies widely between runs without this test (135.6 to 234.7 s over 14 earlier runs), so one run under the budget does not show that every run will be: `ephemeris_swiss` was the last pure-Dart package to end (before ZOD-FND-016, which runs `ephemeris_astronomy` after it).
 
 Setup in each job: checkout; read the Flutter version from `.fvmrc`; install that SDK; export `MELOS_SDK_PATH` (Melos 8.10.1 prefers it over `sdkPath: .fvm/flutter_sdk`, which does not exist on a runner); `flutter pub get`; restore the tracked generated l10n files (`git checkout -- packages/shared_ui/lib/l10n`, because a root pub get deletes them); fail if `git status --porcelain` is not empty. Plain `dart pub get` cannot resolve the Flutter members, and `dart run melos bootstrap` needs Melos resolved first, so setup uses `flutter pub get`.
 
@@ -65,6 +65,7 @@ Reproduce a job locally with the pinned SDK first on `PATH` (the shell's own `da
 export PATH=/c/Users/user/fvm/versions/3.50.0/bin:$PATH   # the .fvmrc SDK
 export MELOS_SDK_PATH=/c/Users/user/fvm/versions/3.50.0
 flutter pub get && git checkout -- packages/shared_ui/lib/l10n
+dart run melos run test   # test:prepare (compile the test runner once), test:dart (ephemeris_astronomy last), test:flutter
 dart run tool/ci/timed.dart analyze-core -- dart analyze --fatal-warnings --fatal-infos packages/astro_core packages/gann_core
 ```
 
@@ -115,7 +116,7 @@ iOS or Android builds and any macOS runner (outstanding from ZOD-FND-005 and ZOD
 
 ## 9. Gate 1
 
-Gate 1 is the roadmap's "the core passes every accuracy test" (ZOD-TST-017). Mechanically it is the files below. Those in `Core` and `Full suite` run on every pull request, and the `main` ruleset (section 7) requires those checks, so **a pull request that breaks one of them cannot merge**. The phone-only files cannot block a pull request; they are the release checklist. The same list is in `test/architecture/gate_1.dart`, and `test/architecture/gate_1_guard_test.dart` fails the build when a listed file is missing, switched off, loses the piece of source it is listed with, or is not named here; when an accuracy test under a `test/accuracy/` folder is not listed; or when a test script, a test step of the workflow or a `dart_test.yaml` would run less, or the workflow names a `MELOS_` setting other than `MELOS_SDK_PATH`, or `DART_TEST_CONFIG`; or a package under `apps/` or `packages/` is missing from the root `workspace:` list.
+Gate 1 is the roadmap's "the core passes every accuracy test" (ZOD-TST-017). Mechanically it is the files below. Those in `Core` and `Full suite` run on every pull request, and the `main` ruleset (section 7) requires those checks, so **a pull request that breaks one of them cannot merge**. The phone-only files cannot block a pull request; they are the release checklist. The same list is in `test/architecture/gate_1.dart`, and `test/architecture/gate_1_guard_test.dart` fails the build when a listed file is missing, switched off, loses the piece of source it is listed with, or is not named here; when an accuracy test under a `test/accuracy/` folder is not listed; or when a test script, a test step of the workflow or a `dart_test.yaml` would run less (the guard also pins `test:prepare`, which compiles the test runner once, and the split of `test:dart` that keeps the two packages with build hooks apart, ZOD-FND-016), or the workflow names a `MELOS_` setting other than `MELOS_SDK_PATH`, or `DART_TEST_CONFIG`; or a package under `apps/` or `packages/` is missing from the root `workspace:` list.
 
 ### What CI proves, and what only a phone proves
 

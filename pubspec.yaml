@@ -76,14 +76,25 @@ melos:
         - launcher:check
         - analyze
         - format:check
+    test:prepare:
+      description: >-
+        Compile the shared Dart test runner once, before any package's tests
+        start, so that no concurrent `dart test` replaces it (ZOD-FND-016,
+        docs/decisions/ZOD-FND-016-ci-reliability.md section 2).
+      run: dart test --version
     test:dart:
-      description: Run tests in pure-Dart packages that have a test/ directory.
-      run: dart run melos exec --dir-exists=test --no-flutter "dart test"
+      description: >-
+        Run tests in pure-Dart packages that have a test/ directory.
+        ephemeris_astronomy runs last and alone, because it and ephemeris_swiss
+        are the two packages with build hooks and must not run together
+        (ZOD-FND-016, docs/decisions/ZOD-FND-016-ci-reliability.md section 3).
+      run: dart run melos exec --dir-exists=test --no-flutter --ignore=ephemeris_astronomy "dart test" && dart run melos exec --scope=ephemeris_astronomy "dart test"
     test:flutter:
       description: Run tests in Flutter packages that have a test/ directory.
       run: dart run melos exec --dir-exists=test --flutter "flutter test"
     test:
       description: Run all tests across the workspace.
       steps:
+        - test:prepare
         - test:dart
         - test:flutter

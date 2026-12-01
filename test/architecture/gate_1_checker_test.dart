@@ -25,15 +25,19 @@ workspace:
   - packages/gann_core
 melos:
   scripts:
+    test:prepare:
+      description: p
+      run: dart test --version
     test:dart:
       description: d
-      run: dart run melos exec --dir-exists=test --no-flutter "dart test"
+      run: dart run melos exec --dir-exists=test --no-flutter --ignore=ephemeris_astronomy "dart test" && dart run melos exec --scope=ephemeris_astronomy "dart test"
     test:flutter:
       description: f
       run: dart run melos exec --dir-exists=test --flutter "flutter test"
     test:
       description: t
       steps:
+        - test:prepare
         - test:dart
         - test:flutter
 ''';
@@ -151,6 +155,14 @@ void main() {
     expect(problems(), isEmpty);
     for (final (from, to) in [
       ('        - test:flutter\n', ''),
+      ('        - test:prepare\n', ''),
+      (
+        '        - test:prepare\n        - test:dart\n',
+        '        - test:dart\n        - test:prepare\n',
+      ),
+      ('run: dart test --version', 'run: dart test --help'),
+      ('--ignore=ephemeris_astronomy ', ''),
+      (' && dart run melos exec --scope=ephemeris_astronomy "dart test"', ''),
       ('"dart test"', '"dart test -x slow"'),
       ('"flutter test"', '"flutter test --name x"'),
       (
