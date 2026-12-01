@@ -6,7 +6,7 @@
 - **Category:** [Testing & QA](../README.md#testing-qa) (`testing-qa/`)
 - **Phase:** Phase 1
 - **Priority:** Medium
-- **Status:** In Progress
+- **Status:** Done
 - **Scope:** MVP
 
 ## Description
@@ -24,7 +24,7 @@ No direct design reference applies.
 
 ## Acceptance Criteria
 
-- [x] Comparison fixture exists and runs in CI. *(`packages/astro_core/test/fixtures/astrolog_reference.json`; `astro_core/test/accuracy/astrolog_reference_test.dart` checks it and the node in `Core`; `ephemeris_swiss/test/accuracy/astrolog_cross_check_test.dart` compares the app's adapter, over the vendored library compiled with `gcc`, in `Full suite`: passed on `windows-latest` in [run 46650110192](https://github.com/yoadazani/zodiann/actions/runs/46650110192) at `4a40cc4`. The Android library itself is compared only on a phone: Galaxy A51, 2 of 2, at `a910a5e`.)*
+- [x] Comparison fixture exists and runs in CI. *(`packages/astro_core/test/fixtures/astrolog_reference.json`; `astro_core/test/accuracy/astrolog_reference_test.dart` checks it and the node in `Core`; `ephemeris_swiss/test/accuracy/astrolog_cross_check_test.dart` compares the app's adapter, over the vendored library compiled with `gcc`, in `Full suite`: passed on `windows-latest` in [run 46662103436](https://github.com/yoadazani/zodiann/actions/runs/46662103436) at `f875e4e`, where the library is compiled once and the `Full suite` timed step was 178.9 s of 240 s. The Android library itself is compared only on a phone: Galaxy A51, 2 of 2, at `a910a5e`.)*
 - [x] Any gap beyond the 1-arcsecond threshold has a written explanation attached (comment or linked doc), not a loosened tolerance. *([Record](../../decisions/ZOD-TST-006-astrolog-cross-check.md), section 3: Astrolog's default time convention (39 rows, pinned by a test) and the lunar node (nutation plus the specification's formula, each part tested). At matched time all ten bodies are within 1 arcsecond with no exception.)*
 
 ## Dependencies
