@@ -6,7 +6,7 @@
 - **Category:** [Testing & QA](../README.md#testing-qa) (`testing-qa/`)
 - **Phase:** Phase 1, ongoing
 - **Priority:** Critical
-- **Status:** In Progress
+- **Status:** Done
 - **Scope:** MVP
 
 ## Description
@@ -24,8 +24,8 @@ No direct design reference applies.
 
 ## Acceptance Criteria
 
-- [ ] A PR that breaks any Gate-1 test that CI runs cannot merge; the phone-only comparisons are on the release checklist and must pass on the release head. *(Reworded 2026-12-01, product-owner decision; original wording: "A PR that breaks any Gate-1 test cannot merge.")*
-- [ ] The Gate-1 check group is documented (e.g., in the CI config or a short README) so its scope is unambiguous.
+- [x] A PR that breaks any Gate-1 test that CI runs cannot merge; the phone-only comparisons are on the release checklist and must pass on the release head. *(Reworded 2026-12-01, product-owner decision; original wording: "A PR that breaks any Gate-1 test cannot merge.")* *(T-EPH-1 / ACC-1, T-EPH-3 and ACC-2 run in `Full suite` over libraries built on the runner; `test/architecture/gate_1_guard_test.dart` pins the group and the pipeline; the `main` ruleset requires an up-to-date branch and the three checks from GitHub Actions. Proof at `05c50ab`: a passing PR was mergeable ([#83](https://github.com/yoadazani/zodiann/pull/83), `CLEAN`) and three broken ones were `BLOCKED` ([#84](https://github.com/yoadazani/zodiann/pull/84) to [#86](https://github.com/yoadazani/zodiann/pull/86)), `docs/ci.md` section 9. The release checklist is in that section and in a ZOD-REL-007 note. Final code `693e0a5`: [run 46695744008](https://github.com/yoadazani/zodiann/actions/runs/46695744008) passed, timed step 174.3 s.)*
+- [x] The Gate-1 check group is documented (e.g., in the CI config or a short README) so its scope is unambiguous. *(`docs/ci.md` section 9: every file, where it runs, what it proves, and the phone-only checklist; the same list is `test/architecture/gate_1.dart`, and the guard fails if a listed file is not named in that section.)*
 
 ## Dependencies
 
@@ -50,6 +50,7 @@ No direct design reference applies.
 - **CI observation (2026-12-01), cause not confirmed:** on `main` at `1a13997` ([run 46666780544](https://github.com/yoadazani/zodiann/actions/runs/46666780544)), attempt 1 of `Full suite` failed: `ephemeris_astronomy` crashed about 19 s after starting, before reporting any test, with `FileSystemException: File closed, path = '...\dart_native_assets_f94d41f\concatenated.dill'`, and the Flutter packages did not run. Attempt 2 (failed jobs only, same commit) passed (2,998 passed, 4 skipped; timed step 222.4 s of 240 s). `ephemeris_swiss`, which compiles C, was running at the same time. It matters here because these checks are release-blocking.
 
 - **Product-owner decisions (2026-12-01):** (1) T-EPH-1 / ACC-1, T-EPH-3 and ACC-2 are also to run in CI over host-built libraries; T-CRS-1 on the real ephemeris, T-CRS-2 / ACC-4 against real output and the checks of the Android build, binding and lock stay phone runs on a release checklist, a departure from "Automated tests in the pipeline"; (2) Gate 1 is a documented group inside `Core` and `Full suite`, with no new check; (3) the `main` ruleset requires an up-to-date branch and pins the three required checks to the GitHub Actions app; (4) criterion 1 is reworded accordingly (above). Plan: [`../../plans/ZOD-TST-017-gate-1-release-blocking.md`](../../plans/ZOD-TST-017-gate-1-release-blocking.md).
+- **Completion (2026-12-01):** Done at code head `693e0a5`. Gate 1 is enforced for the tests CI runs, once the pull request is merged. This is not a claim that the phone checklist ran on this head: it did not. Last recorded phone runs: `swiss_ephemeris_accuracy_test` and `swiss_mean_node_test`, ZOD-TST-001 at `6b7d3e5`; `backup_suite_test` (with `astronomy_accuracy_test`), ZOD-EPH-006 at `e5dff46`; `astrolog_cross_check_test`, ZOD-TST-006 at `a910a5e`; `retrograde_marking_test`, ZOD-EPH-005 + ZOD-TST-003 (2026-11-30); `crossing_solver_test`, ZOD-CRS-002 at `e1cfd88`; `crossing_completeness_test`, ZOD-TST-007 (2026-11-29).
 
 ---
 
