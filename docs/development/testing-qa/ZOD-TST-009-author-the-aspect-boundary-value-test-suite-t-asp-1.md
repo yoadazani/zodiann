@@ -37,7 +37,12 @@ No direct design reference applies.
 
 ## Notes
 
-_No additional notes._
+- **From ZOD-ASP-001 (2026-12-01):**
+  - **API (`astro_core`):** `aspectBetween(first, second, orbs:)` and `findAspects(positions, orbs:)`; the angle and default orb are on `AspectKind`.
+  - The edges in `packages/astro_core/test/aspects/find_aspects_test.dart` are that task's own tests. This task's suite goes in `test/accuracy/`, takes literal values from the specification, loops per row, fails when a row has no case, and closes ZOD-ASP-001 criterion 1.
+  - Build boundary pairs whose separation is exact in doubles (one body at 0°, or whole degrees such as 358° and edge − 2). The rule has no tolerance, so an arbitrary decimal pair on an edge can fall outside: 10.1° and 18.1° are `8.000000000000002°` apart.
+  - Conjunction −8° and opposition +8° are not reachable separations (Δ is in `[0, 180]`); they give the same Δ as the reachable edges.
+  - It may start once ZOD-ASP-001's implementation, host tests and independent code review have passed (its other dependencies still apply).
 
 ---
 

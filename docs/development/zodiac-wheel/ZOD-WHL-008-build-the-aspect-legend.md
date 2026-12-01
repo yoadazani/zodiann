@@ -40,7 +40,7 @@ Build the small legend explaining the three chord colors, positioned beside the 
 
 ## Notes
 
-_No additional notes._
+- **From ZOD-ASP-001 (2026-12-01):** take the three swatch colours from `AspectColors.colorFor` (`shared_ui`), the same mapping the chords use.
 
 ---
 

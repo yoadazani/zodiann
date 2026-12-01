@@ -41,7 +41,12 @@ Draw a line between each pair of bodies (excluding the node) whose angle falls w
 
 ## Notes
 
-_No additional notes._
+- **From ZOD-ASP-001 (2026-12-01):**
+  - Build a `Map<Body, EclipticPosition>` from the `EphemerisSuccess` results of `EphemerisPort.position` for the visible bodies, and call `findAspects` (`astro_core`). Do not recompute aspects.
+  - Colour each chord with `AspectColors.colorFor(aspect.kind)` (`shared_ui`).
+  - A body whose position failed is absent from the map, and `findAspects` cannot tell: show the failure, so a partial chart is not presented as complete.
+  - Check criterion 3's boundary cases with pairs whose separation is exact in doubles (the rule has no tolerance).
+  - It may start once ZOD-ASP-001's implementation, host tests and independent code review have passed (its other dependencies still apply).
 
 ---
 

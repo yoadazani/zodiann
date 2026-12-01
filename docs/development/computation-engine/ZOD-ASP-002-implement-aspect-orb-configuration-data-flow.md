@@ -42,6 +42,7 @@ Connect `UserSettings.orbs` (if editing is approved — see D-1 below) or the fi
 
 - This task touches an item flagged **needing approval** in `design-reference/zodiann/DESIGN_DECISIONS.md` — confirm the interpretation above with the product owner before implementing.
 - This task is **blocked on an open product decision** — see `TASKS.md` §6 "Open decisions and blockers" before proceeding.
+- **From ZOD-ASP-001 (2026-12-01):** pass `orbs` (`Map<AspectKind, double>`) to `findAspects` (`astro_core`); a missing key is the table default (`AspectKind.defaultOrb`). The detection refuses only a negative or non-finite orb, so set the orb limits here. It may start once ZOD-ASP-001's implementation, host tests and independent code review have passed (its other dependencies still apply).
 
 ---
 

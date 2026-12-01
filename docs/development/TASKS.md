@@ -105,7 +105,7 @@ All tasks in this section live in `packages/astro_core` and `packages/gann_core`
 | ZOD-CRS-002 | [Implement the per-segment crossing solver (bisection/Brent + Newton refinement)](computation-engine/ZOD-CRS-002-implement-the-per-segment-crossing-solver-bisection-brent-newton.md) | Critical | Done |
 | ZOD-CRS-003 | [Implement the retrograde mark on crossing results](computation-engine/ZOD-CRS-003-implement-the-retrograde-mark-on-crossing-results.md) | Medium | Done |
 | ZOD-CRS-004 | [Implement the degree-crossing query API (range, body filter, product limits)](computation-engine/ZOD-CRS-004-implement-the-degree-crossing-query-api-range-body-filter-product.md) | High | In Progress |
-| ZOD-ASP-001 | [Implement aspect detection between body pairs](computation-engine/ZOD-ASP-001-implement-aspect-detection-between-body-pairs.md) | High | Not Started |
+| ZOD-ASP-001 | [Implement aspect detection between body pairs](computation-engine/ZOD-ASP-001-implement-aspect-detection-between-body-pairs.md) | High | In Progress |
 | ZOD-ASP-002 | [Implement aspect-orb configuration data flow](computation-engine/ZOD-ASP-002-implement-aspect-orb-configuration-data-flow.md) | Medium | Not Started |
 | ZOD-GAN-001 | [Implement the Gann spiral position formulas (k, j, i, θ)](computation-engine/ZOD-GAN-001-implement-the-gann-spiral-position-formulas-k-j-i.md) | Critical | Done |
 | ZOD-GAN-002 | [Implement Gann highlight classification (blue/yellow/gray)](computation-engine/ZOD-GAN-002-implement-gann-highlight-classification-blue-yellow-gray.md) | Critical | Done |
