@@ -27,6 +27,8 @@ The L-8 test is `test/architecture/l10n_key_parity_test.dart` › `every languag
 | 46666780544, attempt 2 | `1a13997` (`main`, after PR #81) | 1 | 3 s later | 222.4 s |
 | [46685253431](https://github.com/yoadazani/zodiann/actions/runs/46685253431) | `7a01349` (ZOD-TST-017: the new comparisons) | 1 | 5 s later | 146.3 s |
 
+Later runs with the new comparisons took 200.7 s (run [46686358321](https://github.com/yoadazani/zodiann/actions/runs/46686358321), passed) and, on `a77d663`, 232.0 s and **252.1 s, over** (run [46691284016](https://github.com/yoadazani/zodiann/actions/runs/46691284016), attempts 1 and 2). Both attempts failed without a test failure: `shared_storage` did not run because the `sqlite3` package's build hook could not download its precompiled library from GitHub (`Unexpected response code: 618 jwt:expired`). In attempt 2 the pure-Dart packages took about 69 s, `ephemeris_swiss` ending 1 s after the next one, and the Flutter packages about 177 s.
+
 In run 46685253431 both host compiles used GCC 15.2.0, `ephemeris_astronomy` (which compiles the astronomy shim since ZOD-TST-017) ended 7 s before `ephemeris_swiss`, and the worst differences were 0.5598″ (T-EPH-1, Uranus) and 17.5894″ (ACC-2, Neptune).
 
 Attempt 1 of run 46666780544 failed without a test failure: `ephemeris_astronomy` crashed before reporting any test with `FileSystemException: File closed` on `dart_native_assets_*\concatenated.dill`, and the Flutter packages did not run. The same commit passed on a rerun of the failed job. The cause is not confirmed.
