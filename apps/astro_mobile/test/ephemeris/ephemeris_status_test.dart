@@ -1,13 +1,15 @@
-// ZOD-EPH-002: what the app reports about the active source. The time basis and
-// the delta T data status describe the primary source only; both come from the
-// pure functions in astro_core, never from an adapter's type.
+// ZOD-EPH-002, ZOD-EPH-006: what the app reports about the active source. The
+// time basis is the same for the primary source and the backup, which convert
+// time the same way; the delta T data status describes the primary source only.
+// Both come from the pure functions in astro_core, never from an adapter's type.
 import 'package:astro_core/astro_core.dart';
 import 'package:astro_mobile/src/ephemeris/ephemeris_status.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  group('the primary source', () {
-    const status = EphemerisStatus(ActiveEphemerisSource.primary);
+  group('the primary source and the backup', () {
+    const primary = EphemerisStatus(ActiveEphemerisSource.primary);
+    const backup = EphemerisStatus(ActiveEphemerisSource.backup);
 
     for (final (utc, basis, data) in [
       (
@@ -32,20 +34,12 @@ void main() {
       ),
     ]) {
       test('at $utc', () {
-        expect(status.timeBasisAt(utc), basis);
-        expect(status.dataStatusAt(utc), data);
+        expect(primary.timeBasisAt(utc), basis);
+        expect(backup.timeBasisAt(utc), basis);
+        expect(primary.dataStatusAt(utc), data);
+        expect(backup.dataStatusAt(utc), isNull);
       });
     }
-  });
-
-  test('the backup uses its own delta T and reports no data status', () {
-    const status = EphemerisStatus(ActiveEphemerisSource.backup);
-
-    expect(
-      status.timeBasisAt(DateTime.utc(2030)),
-      ReportedTimeBasis.backupOwnDeltaT,
-    );
-    expect(status.dataStatusAt(DateTime.utc(2030)), isNull);
   });
 
   test('with no source there is nothing to report', () {
