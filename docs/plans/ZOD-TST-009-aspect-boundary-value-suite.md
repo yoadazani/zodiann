@@ -121,7 +121,7 @@ for (final kind in AspectKind.values) {
 ```
 
 - [ ] **Step 2:** In `packages/astro_core`: `dart test test/accuracy/t_asp_1_aspect_boundary_test.dart`, then `dart test test/accuracy -n T-ASP-1`. Expected: each 21 passed. A failure is a finding about the code or the construction: investigate it (superpowers:systematic-debugging); do not change a literal to make it pass, and stop and report if production disagrees with the specification.
-- [ ] **Step 3: Mutation proof.** Run every command of this step in `packages/astro_core`. `dart format` the new test file and `git add` it first, so `git checkout -- <path>` restores any mutated file from the index. One mutant at a time: edit, confirm with `git diff --stat`, run the Step 2 file, expect a non-zero exit with failing tests (a compile or load error does not count), restore with `git checkout -- <file>`. If a mutant leaves the suite passing, stop, strengthen the suite and rerun Steps 2 and 3, or report it; never drop or reword the mutant. The mutated files are under `lib/src/`.
+- [ ] **Step 3: Mutation proof.** Run every command of this step in `packages/astro_core`. `dart format` the new test file and `git add` it first, so `git checkout -- <path>` restores any mutated file from the index. One mutant at a time: edit, confirm with `git diff --stat`, run the Step 2 file, expect a non-zero exit with failing tests (a compile or load error does not count), restore with `git checkout -- <file>`. If a mutant leaves the suite passing, restore the mutated file first, then strengthen the suite and rerun Steps 2 and 3 (with the new test count), or stop and report it; never drop or reword the mutant. The mutated files are under `lib/src/`.
 
 | Mutant | File | Change |
 |---|---|---|
@@ -135,7 +135,7 @@ for (final kind in AspectKind.values) {
 | M16 | `aspects/find_aspects.dart` | `findAspects` passes `orbs: {AspectKind.sextile: 5}` to `aspectBetween` |
 | M17 | `aspects/aspect_kind.dart` | a sixth value after opposition: `quincunx(angle: 150, defaultOrb: 3)` |
 
-  For M17 the failures must name `quincunx` (the coverage test and its four cases). Then, with the mutant still applied, add `AspectKind.quincunx: (angle: 150, orb: 3),` to `_specRows`, rerun: all 25 pass (a new row needs only its literal line). Restore both files. While M17 is applied, `shared_ui` (`AspectColors.colorFor`) does not compile: run only the Step 2 file, not lint. After the last mutant: `git diff --exit-code -- lib test` exits 0 and the suite passes (21).
+  For M17 the failures must name `quincunx` (the coverage test and its four cases). Then, with the mutant still applied, add `AspectKind.quincunx: (angle: 150, orb: 3),` to `_specRows`, rerun: all 25 pass (a new row needs only its literal line). Restore both files. While M17 is applied, `shared_ui` (`AspectColors.colorFor`, `ZodiannEntityNames.aspectName`) does not compile: run only the Step 2 file, not lint. After the last mutant: `git diff --exit-code -- lib test` exits 0 and the suite passes (21).
 - [ ] **Step 4:** `dart run melos run lint` from the root, re-add the test file if it changed, then **commit** `test(ZOD-TST-009): add the T-ASP-1 aspect boundary-value suite`, with each mutant's failing-test count in the body.
 
 ---
@@ -143,7 +143,7 @@ for (final kind in AspectKind.values) {
 ### Task 2: Review, verification and records
 
 - [ ] **Step 1: Independent review** of the whole branch by a fresh reviewer (superpowers:requesting-code-review); fix important findings. A changed suite reruns Task 1 Steps 2 and 3.
-- [ ] **Step 2: Verify** (superpowers:verification-before-completion), one process at a time, recording counts, exit codes and the code head: `dart run melos run lint`; in `packages/astro_core`, `dart test test/accuracy -n T-ASP-1` (21 passed); from the root, `dart run melos exec --concurrency=1 --dir-exists=test --no-flutter -- dart test` (includes the whole `astro_core` package and the root `test/architecture`) and `dart run melos exec --concurrency=1 --dir-exists=test --flutter -- flutter test`. If a run is interrupted, rerun only what did not run, one package at a time. Run it again after any later fix to code or tests. `git diff --stat main -- '*/lib/*'` is empty. Then check `git status --short` and restore deleted l10n files as in Global Constraints.
+- [ ] **Step 2: Verify** (superpowers:verification-before-completion), one process at a time, recording counts, exit codes and the code head: `dart run melos run lint`; in `packages/astro_core`, `dart test test/accuracy -n T-ASP-1` (21 passed); from the root, `dart run melos exec --concurrency=1 --dir-exists=test --no-flutter -- dart test` (includes the whole `astro_core` package and the root `test/architecture`) and `dart run melos exec --concurrency=1 --dir-exists=test --flutter -- flutter test`. If a run is interrupted, rerun only what did not run, one package at a time. Run it again after any later fix to code or tests. Expected: every command exits 0 with no failing test. From the root, `git diff --stat main -- '*/lib/*'` prints nothing (inside a package this pathspec matches nothing and proves nothing). Then check `git status --short` and restore deleted l10n files as in Global Constraints.
 - [ ] **Step 3: Records.**
   - ZOD-TST-009: tick both criteria with the evidence (file, test count, M17); status Done; mirror in `TASKS.md`.
   - ZOD-ASP-001: tick criterion 1, replacing its "Open until …" remark with the evidence (the criterion's wording is unchanged); status Done; mirror in `TASKS.md`.
@@ -166,3 +166,15 @@ for (final kind in AspectKind.values) {
 | M4 | Minor | The reason given for the 2⁻³⁰° step was only partly true | Applied |
 | M5 | Minor | "Covered with no other test change" lacked its conditions | Applied |
 | M6 | Minor | `findAspects` was said to be what the app calls; nothing calls it yet | Applied |
+
+### Round 2 (2026-12-01): approve
+
+Round 1's findings are resolved.
+
+| ID | Severity | Finding | Done |
+|---|---|---|---|
+| R2-M1 | Minor | The `lib/` diff check had no working directory; the full runs had no expected result | Applied |
+| R2-M2 | Minor | A surviving mutant was not restored before the suite was changed | Applied |
+| R2-M3 | Minor | The M17 compile break named only one of two switches | Applied |
+
+Open items: none.
