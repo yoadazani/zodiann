@@ -7,10 +7,13 @@
 // test/architecture/double_precession_guard_test.dart pins this file.
 //
 // Limit: the JPL Horizons dataset is replayed in place of the native
-// calculation sources. Those classes, the FFI bindings and the real
-// libraries' frame are checked only by the device gates
+// calculation sources. Those classes, the FFI bindings and the Android
+// libraries are checked only by the device gates
 // integration_test/swiss_ephemeris_accuracy_test.dart (T-EPH-1 / ACC-1) and
-// integration_test/astronomy_accuracy_test.dart (ACC-2).
+// integration_test/astronomy_accuracy_test.dart (ACC-2). The libraries' frame
+// is also compared in CI over host builds, by
+// packages/ephemeris_swiss/test/accuracy/swiss_host_accuracy_test.dart and
+// packages/ephemeris_astronomy/test/accuracy/acc_2_backup_horizons_test.dart.
 //
 // Every expected value is a literal or comes from the reference data: no
 // production constant or angle helper takes part in a judgement.

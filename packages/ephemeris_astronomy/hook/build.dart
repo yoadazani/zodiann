@@ -3,9 +3,11 @@
 // Dart native assets. It builds for Android only, as ZOD-FND-003's hook does.
 //
 // For any other target (the host that runs `dart test` / `flutter test`, and
-// iOS, which stays deferred) it adds no asset and returns at once, so host
-// tests never need a C toolchain. Host code may import the native bindings (the
-// app wiring does) but must not call them.
+// iOS, which stays deferred) it adds no asset and returns at once, so no host
+// test may rely on a native call of this asset. Host code may import the native
+// bindings (the app wiring does) but must not call them. One host test,
+// test/accuracy/acc_2_backup_horizons_test.dart (ZOD-TST-017), compiles the
+// shim itself with `gcc` and runs it as a program, so it needs `gcc`.
 import 'package:code_assets/code_assets.dart';
 import 'package:hooks/hooks.dart';
 import 'package:logging/logging.dart';
