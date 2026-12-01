@@ -44,7 +44,7 @@ No direct design reference applies.
 
 ## Notes
 
-- **Product-owner decisions (2026-12-01):** (1) the SQLite library is cached in CI; the package's source and its hash check are unchanged; (2) the second race, on `.dart_tool/native_assets.yaml`, is removed by running the two packages with build hooks one after the other; (3) nothing is reported to the Dart project. Plan: [`../../plans/ZOD-FND-016-ci-reliability.md`](../../plans/ZOD-FND-016-ci-reliability.md).
+- **Product-owner decisions (2026-12-01):** (1) the SQLite library is cached in CI; the package's source and its hash check are unchanged; (2) the second race, on `.dart_tool/native_assets.yaml`, is removed by running the two packages with build hooks one after the other; (3) nothing is reported to the Dart project; (4) the 240 s `Full suite` budget stays, and a run over it in this task is recorded and brought back with the timings. Plan: [`../../plans/ZOD-FND-016-ci-reliability.md`](../../plans/ZOD-FND-016-ci-reliability.md).
 
 ---
 

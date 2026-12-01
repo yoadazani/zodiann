@@ -13,14 +13,14 @@
 ## Global Constraints
 
 - Criteria, from the task file: (1) `melos run test` compiles the test runner once before any `dart test` runs, nothing replaces it while the tests run, and the two packages with build hooks never run at the same time; (2) a CI run that restores the cache uses the cached SQLite library without downloading it, and a cached file that fails the hash check is not used; (3) a guard fails if the preparation step is removed or moved, if the two packages with build hooks would run together again, or if the cache step is removed or moved after the tests, and the new action is pinned to a commit; (4) causes, decisions and remaining risks are recorded.
-- No change under any `lib/`, `hook/`, `native/` or `assets/`; no test, tolerance or check is removed or weakened. The `Full suite` budget stays 240 s. The ruleset is not touched.
+- No change under any `lib/`, `hook/`, `native/` or `assets/`; no test, tolerance or check is removed or weakened. The `Full suite` budget stays 240 s (D6). The ruleset is not touched.
 - The one new action is `actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9` (v6.1.0, released 2026-06-26). No new pub dependency.
 - SDK commands call the pinned SDK by path: in Git Bash from the repository root, `export PATH="$HOME/fvm/versions/3.50.0/bin:$PATH"; export MELOS_SDK_PATH="$HOME/fvm/versions/3.50.0"`; never call `fvm.bat` in that shell (its launcher can report success for a failing run).
-- Experiments run in a **new** folder with a short name directly under the session scratchpad (long paths make `native_lock_guard_test.dart` fail there), filled with `git archive HEAD | tar -x`. Remove nothing through a shell variable or a command substitution; leave scratch folders in place.
+- Experiments run in a **new** folder directly under the session scratchpad, filled with `git archive HEAD | tar -x`. In a folder that runs `test:dart`, after `flutter pub get --offline` and from that folder, run `mv apps/astro_mobile/ios/Flutter/ephemeral apps/astro_mobile/ios/Flutter/.ephemeral`: under the scratchpad that generated, untracked folder passes Windows' 260-character limit whatever the folder name, so `native_lock_guard_test.dart` fails; the guard skips names that start with a dot. Remove nothing through a shell variable or a command substitution; leave scratch folders in place.
 - Run `test/architecture` with `dart test`. One local test run at a time, except where a step runs the project's own concurrent test script.
 - Mutations are restored before each commit and listed in its body. Commit messages are `<type>(ZOD-FND-016): <summary>` plus the session's attribution trailers; staging is by explicit path.
 - The repository is public: no device identifiers or user-profile paths. Scan before every push; push by branch name only.
-- A CI check that fails without a failing test, or a `Full suite` timed step over 240 s, stops the work for the owner: no rerun without approval. Never merge the pull request.
+- A CI check that fails without a failing test stops the work for the owner: no rerun beyond the one of Task 3 Step 3 without approval. A `Full suite` timed step over 240 s is recorded and handled by D6. Never merge the pull request.
 - A local run **of the unchanged code** whose only unexpected failure is one of the two races is recorded and run once more; a second occurrence stops the work. With the changes in place, either race stops the work: the fix has failed.
 
 ## Decisions
@@ -32,6 +32,7 @@
 | D3 | `Core` is unchanged: it runs on Linux, where the runner is published in one atomic rename. `Lint` runs no tests. |
 | D4 | The `native_assets.yaml` race is removed: the `test:dart` script runs `dart run melos exec --dir-exists=test --no-flutter --ignore=ephemeris_astronomy "dart test" && dart run melos exec --scope=ephemeris_astronomy "dart test"`. One script keeps `test:dart` meaning every pure-Dart package. Nothing is reported to the Dart project. |
 | D5 | The branch is pushed and a draft pull request into `main` opened after Task 2, to show the cache on the runner. The cache evidence needs one rerun of the `Full suite` job. |
+| D6 | The 240 s budget is a warning and is not changed here. A timed step over it in this task's runs is recorded, the evidence runs continue, and the timings go to the owner to reconsider the budget. |
 
 ## Measured while planning
 
@@ -42,7 +43,7 @@
 | The same after the preparation step, twice | Never replaced; `package_config.json` unchanged; 37 and 44 s |
 | SQLite: download blocked, no cache / cached / changed cached file | Fails / 19 tests pass / fails |
 | The `native_assets.yaml` race after root preparation, file absent | 2 of 12 real `test:dart` runs (record section 3) |
-| The split run of D4 | 34 s + 7 s, against 37 to 43 s at once |
+| The two parts of D4 run as two commands in a scratch folder (the first failed on the long-path test only, so the chained script would have skipped the second) | 34 s + 7 s, against 37 to 43 s at once |
 | A `&&` Melos script: first part fails / second part fails | Exit 1 and the second part not run / exit 1 |
 | `Full suite` timed step, last four passing runs | 174.3, 211.2, 208.8, 210.8 s |
 
@@ -67,14 +68,14 @@
 
 - [ ] **Step 1: Write the failing test.** In the checker's `_pubspec` fixture add `test:prepare` to the scripts and the `test` steps, and give `test:dart` the D4 string. Narrowed cases, each expecting exactly one problem: the `- test:prepare` step removed; the step moved after `- test:dart`; its command changed to `dart test --help`; `--ignore=ephemeris_astronomy ` removed from `test:dart`; the `&& …` half removed from `test:dart`. Keep the existing `-x slow` case, applied to one `"dart test"`.
 - [ ] **Step 2: Run** `dart test test/architecture/gate_1_checker_test.dart`. Expected: `'the checker sees a narrowed pipeline'` fails.
-- [ ] **Step 3: Change `_testScripts`.** Run `gate_1_checker_test.dart` and `gate_1_guard_test.dart`. Expected: the checker passes; `'the pipeline runs the whole suite'` fails naming the test script and `test:dart`.
+- [ ] **Step 3: Change `_testScripts`.** Run `gate_1_checker_test.dart` and `gate_1_guard_test.dart`. Expected: the checker passes; `'the pipeline runs the whole suite'` fails with three problems: the test script, `test:prepare` and `test:dart`.
 - [ ] **Step 4: Change `pubspec.yaml`** (both scripts, each description naming this task and why; the step). Run `dart test test/architecture`. Expected: all pass.
-- [ ] **Step 5: Show it on the real suite.** No commit before Step 8. Each trial is a new scratch folder filled with `git archive HEAD`; for the changed trials copy `pubspec.yaml`, `test/architecture/gate_1.dart` and `test/architecture/gate_1_checker_test.dart` from the checkout over it; the control uses the unchanged archive. In each: `flutter pub get --offline`, copy `packages/shared_ui/lib/l10n` from the checkout (a root resolve deletes it). Write this watcher in the scratchpad and run it on the folder's `.dart_tool/dartdev/bin/test/bin/test.dart.snapshot` while the scripts run: every 2 ms it reads `File.statSync` (the `modified` time, the `changed` time and the size), counts each new (`modified`, `changed`, size) value as one publication and each change from present to absent as one miss, until a stop file appears.
+- [ ] **Step 5: Show it on the real suite.** No commit before Step 8. Each trial is a new scratch folder filled with `git archive HEAD`; for the changed trials copy `pubspec.yaml`, `test/architecture/gate_1.dart` and `test/architecture/gate_1_checker_test.dart` from the checkout over it; the control uses the unchanged archive. In each: `flutter pub get --offline`, the `.ephemeral` rename of the global constraints, copy `packages/shared_ui/lib/l10n` from the checkout (a root resolve deletes it). Write this watcher in the scratchpad and run it on the folder's `.dart_tool/dartdev/bin/test/bin/test.dart.snapshot` while the scripts run: every 2 ms it reads `File.statSync` (the `modified` time, the `changed` time and the size), counts each new (`modified`, `changed`, size) value as one publication and each change from present to absent as one miss, until a stop file appears.
   - Control, `dart run melos run test:dart`: expect more than one publication.
-  - Three changed trials, `dart run melos run test:prepare`, then, with the watcher started, `dart run melos run test:dart`: expect exactly 1 publication seen (the file as prepared), 0 misses, `package_config.json` unchanged, neither race message, and `ephemeris_astronomy`'s output only after the other packages ended.
-  - Record counts and times. The evidence is the log and the watcher, not the exit code: a test that fails only in the scratch folder is reported, not fixed.
-- [ ] **Step 6: Prove the failures show.** One at a time, restored after each (remove a temporary file by its literal path): remove `- test:prepare` from `pubspec.yaml` → the guard fails; set its command to `dart test --no-such-flag` → `dart run melos run test` exits non-zero before any package's tests; a temporary failing test `packages/astro_core/test/zz_fail_test.dart` → `dart run melos run test:dart` exits non-zero; the same in `packages/ephemeris_astronomy/test/` → exits non-zero.
-- [ ] **Step 7: Update `docs/ci.md`** as listed under Files: what the two changes are for, one line each pointing to the record.
+  - Three changed trials, `dart run melos run test:prepare`, then, with the watcher started, `dart run melos run test:dart`: expect exactly 1 publication seen (the file as prepared), 0 misses, `package_config.json` unchanged, neither race message, both `melos exec` runs in the log with the script exiting 0, and `ephemeris_astronomy`'s output only after the other packages ended.
+  - Record counts and times. In the control the evidence is the watcher, not the exit code. A changed trial counts only if the second `melos exec` ran, because a failed first part skips it. Any other test that fails only in a scratch folder is reported; its cause is removed in the scratch copy only, never in the checkout, and the trial is repeated in a new folder.
+- [ ] **Step 6: Prove the failures show.** One at a time, restored after each by reversing the edit, never with `git checkout` (Step 4 is not committed yet; remove a temporary file by its literal path): remove `- test:prepare` from `pubspec.yaml` → the guard fails; set its command to `dart test --no-such-flag` → `dart run melos run test` exits non-zero before any package's tests; a temporary failing test `packages/astro_core/test/zz_fail_test.dart` → `dart run melos run test:dart` exits non-zero; the same in `packages/ephemeris_astronomy/test/` → exits non-zero.
+- [ ] **Step 7: Update `docs/ci.md`** as listed under Files: what the two changes are for, one line each pointing to the record. In section 1, say in "It costs step time" that `ephemeris_astronomy` runs after the other pure-Dart packages, so its whole time is added, and put the "`ephemeris_swiss` is still the last" sentence in the past tense, as true before this task.
 - [ ] **Step 8:** `dart run melos run lint` and `dart run melos run test`; both exit 0, record the counts. Commit `fix(ZOD-FND-016): compile the test runner first and keep the hook packages apart`.
 
 ### Task 2: Keep the SQLite library between CI runs
@@ -101,7 +102,7 @@
 - [ ] **Step 1:** Scan `git log -p origin/main..HEAD`. `git push -u origin task/ZOD-FND-016-ci-reliability`; open a **draft** pull request into `main`.
 - [ ] **Step 2: First run** (no cache yet). Expect all three checks to pass; in `Full suite`: the cache step reports no cache found, the post step reports it saved, `Show the reused files` lists both files, the listed runner time is earlier than the first package test line of `Full test suite` in the job log, and `ephemeris_astronomy` runs after the other pure-Dart packages. Record the timed step.
 - [ ] **Step 3: Second run**, only after the Step 2 job succeeded and its post step reported the save (otherwise stop), with nothing pushed in between: `gh run rerun <run id> --job <Full suite job id>`, once. Expect: the cache restored; the listed `sqlite3.dll` time earlier than this job's start (the restored file, not a new download); the check passes. Record the timed step.
-- [ ] **Step 4:** Add both runs to the timing table of `docs/ci.md` section 1. Commit `docs(ZOD-FND-016): record the CI runs with the cache`.
+- [ ] **Step 4:** Add both runs to the timing table of `docs/ci.md` section 1, saying how long `ephemeris_astronomy` ran alone and whether either run passed 240 s. Commit `docs(ZOD-FND-016): record the CI runs with the cache`.
 
 ### Task 4: Review, verification and records
 
@@ -126,7 +127,8 @@
 - The crash was never reproduced naturally on the development computer, and its onset is unexplained; only many runs show it is gone.
 - The hook packages are kept apart by name: a third pure-Dart package with hooks would race again, and no guard notices.
 - A first run after a cache miss still downloads. GitHub drops caches unused for seven days. A pull request sees its own caches and those saved on `main`; the first run on `main` after the merge saves it there.
-- `Full suite` has run at 208 to 252 s against its 240 s warning budget on slow runners; the preparation step adds one compile that the concurrent packages previously did several times, and `ephemeris_astronomy` now runs alone after the other pure-Dart packages (a few seconds locally, unmeasured in CI).
+- `Full suite` has run at 208 to 252 s against its 240 s warning budget on slow runners; the preparation step adds one compile that the concurrent packages previously did several times, and `ephemeris_astronomy` now runs alone after the other pure-Dart packages. In seven CI logs since ZOD-TST-017 it took 32 to 52 s while sharing the runner, build hook and shim compile included, inside a pure-Dart phase of 45 to 69 s that it did not end. Alone it should be shorter; this is unmeasured. An estimated 20 to 40 s more on a step whose last three passing runs took 208.8 to 211.2 s can take it over 240 s (D6). Locally the difference was a few seconds.
+- A failure in the first part of `test:dart` skips `ephemeris_astronomy`'s tests in that run; the check still fails.
 - Starting `dart test` outside `melos run test` on a clean Windows checkout can still race.
 
 ## Execution
@@ -150,5 +152,17 @@ Sequential, in this session (`executing-plans`): four short tasks that share two
 | M5 | Minor | Two parts of `docs/ci.md` missed | Applied |
 | M6 | Minor | An expectation that could not be checked | Applied |
 | M7 | Minor | No reason for calling the SDK by path | Applied |
-| M8 | Minor | Long scratch paths fail a test | Applied |
+| M8 | Minor | Long scratch paths fail a test | Not resolved by a short name; corrected in round 2 |
 | U1 | Decision | The second race | Decided: run the hook packages one after the other (D4) |
+
+**Round 2** (focused, `bbc3b2b..1d60fd2`): needed a product decision; every round 1 finding resolved but M8. 1 Critical, 1 Important, 4 Minor, all applied. No open item.
+
+| ID | Severity | Finding | Done |
+|---|---|---|---|
+| R2-C1 | Critical | The scratch trials could not show the split: a long generated path fails a test first | Applied: the rename, and when a trial counts |
+| R2-I1 | Important | The CI cost of D4 was understated | Applied: plan and record |
+| R2-M1 | Minor | Incomplete expected output | Applied |
+| R2-M2 | Minor | A skipped second half was not recorded | Applied |
+| R2-M3 | Minor | Stale `docs/ci.md` sentences | Applied |
+| R2-M4 | Minor | Restoring a mutation could lose uncommitted work | Applied |
+| R2-U1 | Decision | The 240 s budget against the cost of D4 | Decided: keep D4; record an overrun (D6) |
