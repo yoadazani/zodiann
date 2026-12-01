@@ -35,6 +35,7 @@
 | D6 | The rows where the default run differs from the app by more than 1″ are pinned as a literal set of 39 rows (Task 3), so a new or a vanished gap fails. |
 | D7 | A **draft** pull request into `main` is opened right after Task 3 (owner), so `gcc` on `windows-latest` and the `Full suite` time are proved before Task 4. A failing check, a missing `gcc` or a timed step over 240 s stops the work for the owner. |
 | D8 | The phone run uses the **Galaxy A51** only (owner). `com.zodiann.app.devicetest` may be uninstalled from it after its identity is verified; nothing else is removed, and the Galaxy S22 Ultra gets no command at all (owner). |
+| D9 | The host library is compiled **once** per run of the cross-check test, to bring the `Full suite` step back under 240 s (owner, after the final CI run took 248.7 s). The budget, the workflow and what the test judges are unchanged (Task 6). |
 
 ## Measured while planning (host trial, all 64 instants; the implementation must reproduce them)
 
@@ -75,6 +76,7 @@ Facts about Astrolog from its v8.00 source and the trial:
 | `packages/ephemeris_swiss/tool/calc_grid.c` | create | host calculator for the adapter's calls |
 | `packages/ephemeris_swiss/test/astrolog_tool_test.dart` | create | the tool's rules, with a fake runner |
 | `packages/ephemeris_swiss/test/support/host_swiss_source.dart` | create | the adapter over the host-compiled library |
+| `packages/ephemeris_swiss/tool/horizons/swiss_host.dart`, `test/horizons_fetch_test.dart` | modify (Task 6) | compile once, run many times |
 | `packages/ephemeris_swiss/test/accuracy/astrolog_cross_check_test.dart` | create | ACC-3, ten bodies, CI |
 | `packages/ephemeris_swiss/pubspec.yaml`, `hook/build.dart` | modify | dev dependency; comment |
 | `packages/astro_core/test/fixtures/astrolog_reference.json` | create (generated) | Astrolog's output |
@@ -335,10 +337,65 @@ sun (5):     2099-12-31T23:59:59Z 2100-01-01T00:00:00Z 2100-01-01T12:00:00Z 2100
 - [x] **Step 5:** task file (criteria ticked with evidence: criterion 1 = `Core` fixture and node checks plus the `Full suite` comparison; criterion 2 = the record and the three explanation tests), status in the task file and `TASKS.md`, a `PROGRESS.md` entry, a `PROGRESS.md` → Blockers device-apps update (which test build the A51 now holds, which one was removed under D8, and that the S22 Ultra was not touched), decisions D1 to D4 in the task file's Notes and under `PROGRESS.md` → Technical Decisions (the decisions only), the rerun convention ("regenerate the fixture (Windows, the pinned download) and the device copy after a change to `reference_dates.json`, the Horizons dataset's instants or `jdTt`, a leap-table change among them, or the pin; rerun the host suite and the phone test after a change to the adapter, its flags, the data files, the vendored library or the time conversion; a node formula change needs only `Core`; `Full suite` and a local `melos run test` need `gcc`"), and a note in ZOD-TST-017: the ten-body ACC-3 runs in `Full suite` (needs `gcc`), the node part also in `Core`, the Android library only on a phone.
 - [ ] **Step 6:** commit, run the scan of Task 3 Step 8 (same `PATH` export, patterns, checks and stop rule; the A51 serial of Task 4 Step 7 among the serials), push to the draft PR of Task 3, replace its partial-work description with the final one (it stays a draft; no merge), and **wait on `gh pr checks --watch`** (rerun it if no checks are reported yet) and read the timed step from the log of the run for the pushed head, as in Task 3 Step 8 (`full-suite,<seconds>,0`, at most 240; a passing check alone does not prove it): `Full suite` must pass on `windows-latest` and its timed step stay within 240 s. If `gcc` is not found there or the budget is exceeded, stop and report; do not skip or move the test without the owner.
 
+---
+
+### Task 6: Compile the host library once (D9)
+
+**Why.** The final CI run at `52df4c8` (run 46655882383) passed every check, but its `full-suite` step took 248.7 s of 240 s. `melos run test` runs the pure-Dart packages before the Flutter packages, and `ephemeris_swiss`, which compiled the library three times (adapter positions, delta T, empty folder), had become the last of the first group: it ended about 25 s (run 46650110192, 195.3 s) and about 35 s (the final run) after the next package. The same step ranged 135.6 to 234.7 s over 14 earlier runs.
+
+**Files** (under `packages/ephemeris_swiss`): modify `tool/horizons/swiss_host.dart`, `tool/calc_grid.c`, `test/support/host_swiss_source.dart`, `test/accuracy/astrolog_cross_check_test.dart`, `test/horizons_fetch_test.dart` (new tests only), and the header sentence of `hook/build.dart` only if it no longer holds. No change under any `lib/` or `native/`, to a fixture, a tolerance, the pinned rows, the workflow, the budget or a device test.
+
+**Interfaces:**
+
+```dart
+// tool/horizons/swiss_host.dart
+/// A host tool compiled once.
+final class SwissHostTool {
+  /// The non-empty output lines, trimmed. Throws [StateError] on a non-zero exit.
+  List<String> run(List<String> arguments);
+  /// Removes the build folder.
+  void delete();
+}
+
+/// Throws [StateError], leaving no build folder, if compiling exits non-zero.
+SwissHostTool compileSwissHostTool(Uri packageRoot, String cFileName, {ProcessRunner run = Process.runSync});
+```
+
+`runSwissHostTool` becomes compile, run, delete (in `finally`); its signature, compiler flags, source list, call order and errors are unchanged, so its existing tests are not edited. `libraryDeltaTSeconds` and `tt_grid.c` are unchanged (the Horizons tools use them).
+
+- `calc_grid.c` accepts a third kind, `dt`: `dt <julian day UT> 0 <flags>` calls `swe_deltat_ex(julian day, flags, serr)` and prints `<seconds %.17g> 0 <flags>|`; as in `tt_grid.c`, any warning text exits 1. The usage text and header name the kind.
+- `test/support/host_swiss_source.dart`: the function `hostAdapterPositions` is replaced by
+
+```dart
+/// calc_grid compiled once, answering any number of runs.
+final class HostSwissLibrary {
+  HostSwissLibrary(Uri packageRoot, {ProcessRunner run = Process.runSync});
+  HostAdapterRun adapterPositions(List<DateTime> instants, Iterable<Body> bodies, {String? dataDirectory});
+  /// With the packaged files and SEFLG_SWIEPH, in seconds, one per instant read as UT.
+  List<double> deltaTSeconds(List<DateTime> instants);
+  void delete();
+}
+```
+
+`HostAdapterRun`, `HostRequest` and the `SE_EPHE_PATH` refusal are unchanged.
+
+- The test creates one `HostSwissLibrary` in `setUpAll` (after printing the compiler lines), with a runner that counts the calls whose executable is `gcc` and passes every call to `Process.runSync`; deletes it in `tearDownAll`; takes the delta T from it; and the empty-folder test uses the same instance and then asserts that the count is 1. The six test names are unchanged; the import of `libraryDeltaTSeconds` is removed.
+
+- [ ] **Step 1: Write the failing tests.** In `horizons_fetch_test.dart`, group `the host helper`, with its fake `runner`: `a compiled tool is compiled once and run many times` (three calls in order: `gcc`, then the same executable with `['a']` and with `['b']`; both runs' lines returned; after `delete` the executable's folder does not exist) and `a failed compile leaves no build folder` (`StateError`; one call; the folder of its `-o` argument does not exist). In the cross-check test, the changes above.
+- [ ] **Step 2:** `(cd packages/ephemeris_swiss && dart test test/horizons_fetch_test.dart test/accuracy/astrolog_cross_check_test.dart)`. Expected: both files fail to load (the new names do not exist).
+- [ ] **Step 3: Implement.**
+- [ ] **Step 4:** the same command passes; the cross-check file prints the same worst values as before (Moon 0.000025″, residual 0.000055″, the same rows above 0.9″). The unchanged residual is the check that `dt` gives `tt_grid`'s delta T. Record the file's run time (before: about 26 s).
+- [ ] **Step 5: Fault proofs**, each alone, observed, restored: `calc_grid.c` printing delta T plus one second for `dt` → the request-time and explanation tests; `adapterPositions` compiling again on each call → the empty-folder test's count; `!result.usedSwissEphemerisFiles` removed from `SwissEphemeris.position` → the empty-folder test; `delete` doing nothing → `a compiled tool is compiled once and run many times`.
+- [ ] **Step 6:** `dart run melos run lint`, `dart test test/architecture` and the whole `ephemeris_swiss` suite exit 0 (211 tests); `git diff --stat 52df4c8 -- '*/lib/**' native apps packages/astro_core` is empty. The other packages' results at `fa51e7a` and the phone result at `a910a5e` stand: nothing they run changed.
+- [ ] **Step 7: Commit** `test(ZOD-TST-006): compile the host library once`, with the fault proofs.
+- [ ] **Step 8: Focused independent review** of the commits after `52df4c8` by a reviewer other than the implementing session; fix important findings test-first.
+- [ ] **Step 9: Measure in CI.** Run the scan of Task 3 Step 8, push once to the draft PR (no merge), wait on `gh pr checks --watch` and read the log of the run for the pushed head as in Task 3 Step 8. Pass: every check passes and `full-suite,<seconds>,0` is at most 240. Report the step time and, from the log, when `ephemeris_swiss` ended against the next-latest pure-Dart package. **Over 240 s, or a failing check, stops the work for the owner. The run is not repeated to get a better time.**
+- [ ] **Step 10: Correct the records** with the measured figures: `docs/ci.md` (the file is on the pure-Dart group's path; remove the claim that it only ran alongside; state all three runs and the new one), `PROGRESS.md`, the task file, `TASKS.md`, this plan and the PR text; commit, scan, push, and confirm that run's checks and step time the same way.
+
 ## Risks
 
 - `windows-latest` lists `gcc` 15.2.0 in its image notes, which do not say it is on `PATH`, and GCC 14 and later make some old warnings errors by default; only the CI run of Task 3 Step 8 proves that it is found and compiles the vendored source.
-- CI time: the `Full suite` timed step on `main` was 195.6 s of 240 s (run 46630909233). Task 3 compiles the library three times (positions, delta T, empty folder); one compile took 7.3 s locally.
+- CI time: the `Full suite` timed step on `main` was 195.6 s of 240 s (run 46630909233). Task 3 compiled the library three times (positions, delta T, empty folder); one compile took 7.3 s locally. Task 6 makes it once. The step also varies by tens of seconds between runs, so one compile does not guarantee the budget.
 - The local compiler is older (TDM-GCC 5.1.0); it already compiled the vendored source for ZOD-TST-001 and for the planning trial.
 - Regeneration needs Windows and the exact download; a new Astrolog release at the same URL means a deliberate repin.
 

@@ -6,7 +6,7 @@
 - **Category:** [Testing & QA](../README.md#testing-qa) (`testing-qa/`)
 - **Phase:** Phase 1
 - **Priority:** Medium
-- **Status:** Done
+- **Status:** In Progress
 - **Scope:** MVP
 
 ## Description
