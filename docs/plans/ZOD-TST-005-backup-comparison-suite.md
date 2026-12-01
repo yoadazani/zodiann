@@ -76,11 +76,10 @@ Tasks are sequential in one session; none justifies a subagent.
     ];
     expect(horizonsReference, hasLength(640));
     expect(refused, hasLength(30));
-    expect({for (final r in refused) r.utc}, {
-      '2100-07-01T00:00:00Z',
-      '2100-12-31T00:00:00Z',
-      '2100-12-31T23:59:59Z',
-    });
+    expect(
+      {for (final r in refused) r.utc},
+      {'2100-07-01T00:00:00Z', '2100-12-31T00:00:00Z', '2100-12-31T23:59:59Z'},
+    );
     expect({for (final r in refused) '${r.body}|${r.utc}'}, hasLength(30));
     final port = AstronomyEphemeris(source: _UnusedSource());
     for (final row in refused) {
@@ -192,7 +191,7 @@ void main() {
 - [ ] **Step 2: Show that it can fail.** Temporarily set `_toleranceDegrees = 0.001`.
 
 Run: `(cd packages/ephemeris_astronomy && fvm.bat dart test test/mean_node_vs_swiss_test.dart)`
-Expected: FAIL, two tests: the judgement test (at 0.001 it rejects the 0.0099 and 359.999/0.002 cases) and the node test, which lists 20 instants (the largest difference is 0.0021604° at 1899-12-31T12:00:00Z).
+Expected: FAIL, two tests: the judgement test (it stops at the 0.0099 case; at 0.001 the 359.999/0.002 case would be rejected too) and the node test, which lists 20 instants (the largest difference is 0.0021604° at 1899-12-31T12:00:00Z).
 
 - [ ] **Step 3: Restore `0.01` and run again.**
 
@@ -211,7 +210,8 @@ git commit -m "test(ZOD-TST-005): check the backup's mean node against Swiss Eph
 **Files:**
 - Create: `packages/ephemeris_swiss/test/horizons_download_test.dart`
 - Delete: `packages/ephemeris_astronomy/tool/fetch_horizons_reference.dart`, `packages/ephemeris_astronomy/test/horizons_backup_tool_test.dart`
-- Modify (comments only): `packages/ephemeris_swiss/tool/horizons/download.dart`, `apps/astro_mobile/integration_test/astronomy_reference_longitudes.dart`, `apps/astro_mobile/test/astronomy_reference_longitudes_match_test.dart`, `packages/ephemeris_astronomy/test/reference_fixture_test.dart`
+- Modify: `packages/ephemeris_swiss/tool/horizons/download.dart` (delete `checkHorizonsHeader`; comments)
+- Modify (comments only): `apps/astro_mobile/integration_test/astronomy_reference_longitudes.dart`, `apps/astro_mobile/test/astronomy_reference_longitudes_match_test.dart`, `packages/ephemeris_astronomy/test/reference_fixture_test.dart`
 
 **Interfaces:**
 - Keeps in `download.dart`: `HorizonsResponse`, `horizonsRequestTimeout`, `horizonsHttpGet`, `horizonsOutputRefusal`, `downloadHorizonsAnswer` and `backupInstants(List<String>)` (still imported by `packages/ephemeris_astronomy/tool/gen_pre1972_time.dart`).
@@ -240,7 +240,7 @@ Expected: 4 tests passed.
 
 - [ ] **Step 4: Check that nothing refers to the removed code** and that the data is unchanged.
 
-Run: `git grep -nE "horizons_backup_tool|ephemeris_astronomy/tool/fetch_horizons_reference|Backup reference tools|checkHorizonsHeader" -- ':/' ':!:/docs'`
+Run: `git grep -nE "horizons_backup_tool|ephemeris_astronomy/tool/fetch_horizons_reference|Backup reference tools|checkHorizonsHeader" -- ':/' ':!/docs'`
 Expected: no output (exit 1).
 
 Run: `git diff HEAD --stat -- ':/packages/ephemeris_astronomy/test/fixtures'`
@@ -265,7 +265,7 @@ git commit -m "refactor(ZOD-TST-005): remove the backup Horizons fetch tool"
 ### Task 4: Verification, review and records
 
 **Files:**
-- Modify: the task file, `docs/development/testing-qa/ZOD-TST-001-build-the-jpl-horizons-reference-dataset-t-eph-1-acc-1.md`, `docs/development/TASKS.md`, `docs/PROGRESS.md`, `docs/superpowers/specs/2026-11-26-zod-tst-001-horizons-reference-design.md` (sections 10 to 12)
+- Modify: the task file, `docs/development/testing-qa/ZOD-TST-001-build-the-jpl-horizons-reference-dataset-t-eph-1-acc-1.md`, `docs/development/TASKS.md`, `docs/PROGRESS.md`, `docs/superpowers/specs/2026-11-26-zod-tst-001-horizons-reference-design.md` (sections 4 and 10 to 12)
 
 - [ ] **Step 1: Run the host verification** at the code head and record exit codes and counts.
 
@@ -296,7 +296,7 @@ Explain any other count before going on.
 - [ ] **Step 2: Check that the phone evidence still applies** (D4). Run from the repository root (`cd "$(git rev-parse --show-toplevel)"`). With
 
 ```bash
-P="apps/astro_mobile/integration_test apps/astro_mobile/lib apps/astro_mobile/android apps/astro_mobile/pubspec.yaml packages/ephemeris_astronomy/lib packages/ephemeris_astronomy/hook packages/ephemeris_astronomy/pubspec.yaml packages/ephemeris_swiss/lib packages/ephemeris_swiss/hook packages/ephemeris_swiss/assets packages/ephemeris_swiss/pubspec.yaml packages/astro_core/lib packages/astro_core/pubspec.yaml packages/shared_storage/lib packages/shared_storage/pubspec.yaml packages/gann_core/lib packages/gann_core/pubspec.yaml native pubspec.yaml pubspec.lock .fvmrc"
+P="apps/astro_mobile/integration_test apps/astro_mobile/lib apps/astro_mobile/android apps/astro_mobile/pubspec.yaml packages/ephemeris_astronomy/lib packages/ephemeris_astronomy/hook packages/ephemeris_astronomy/pubspec.yaml packages/ephemeris_swiss/lib packages/ephemeris_swiss/hook packages/ephemeris_swiss/assets packages/ephemeris_swiss/pubspec.yaml packages/astro_core/lib packages/astro_core/pubspec.yaml packages/shared_storage/lib packages/shared_storage/pubspec.yaml packages/gann_core/lib packages/gann_core/pubspec.yaml packages/shared_ui/lib packages/shared_ui/assets packages/shared_ui/pubspec.yaml native pubspec.yaml pubspec.lock .fvmrc"
 git diff --stat e5dff46..HEAD -- $P
 git status --short
 git diff --stat HEAD -- $P
@@ -312,9 +312,10 @@ Expected: the only changed path is `astronomy_reference_longitudes.dart`; the la
   - Task file: status Done, tick the criterion, with the evidence (the phone run at `e5dff46`; the host tests of Tasks 1 and 2).
   - `TASKS.md`: status Done.
   - `TASKS.md` section 5.3, the ZOD-EPH-004 entry, append: "*Update (ZOD-TST-005):* closed for the backup: ZOD-EPH-006 aligned its time conversion, and ACC-2 is judged on the 61 in-range instants; it is not validated after 2100-01-01T12:00Z."
-  - TST-001 design, after the "open for ZOD-TST-005" statements of sections 10 and 11: "Update (ZOD-TST-005): closed. ZOD-EPH-006 aligned the time conversion; ACC-2 covers the 61 in-range instants." Under the section 12 Backup tools limit: "Update (ZOD-TST-005): the Backup fetch tools are removed (the TT tool by ZOD-EPH-006, the UT tool by ZOD-TST-005); the UT fixture is frozen."
+  - TST-001 design, after the "open for ZOD-TST-005" statements of sections 10 and 11: "Update (ZOD-TST-005): closed. ZOD-EPH-006 aligned the time conversion; ACC-2 covers the 61 in-range instants." Under the section 12 Backup tools limit: "Update (ZOD-TST-005): the Backup fetch tools are removed (the TT tool by ZOD-EPH-006, the UT tool by ZOD-TST-005); the UT fixture is frozen." After section 4's "The backup keeps its own two fixtures until ZOD-TST-005.": "Update (ZOD-TST-005): the TT fixture was removed by ZOD-EPH-006; the UT fixture stays, frozen."
   - TST-001 task file, a new dated note: ZOD-TST-005 removed the Backup UT fetch tool instead of hardening it (ZOD-EPH-006 removed the TT tool); the UT fixture is frozen.
   - `PROGRESS.md`: Project Status, Current Task, Completed Tasks, Next Recommended Task, Technical Decisions (anything execution changed), Verification (commands, counts, head, how the phone evidence was reused), Git State. Limits to state: the backup is not validated after 2100-01-01T12:00Z; ACC-2's ten-body gate runs on a phone only and is outside the pipeline's automated tests (ZOD-EPH-004 D3; left to ZOD-TST-017); iOS and x86_64 unverified; the frozen UT fixture limit under Risks and Limits.
+  - `PROGRESS.md`, at the TST-001 entry's "Deferred review minors (TST-001)" and "Hand-offs (TST-001)" (c), append: "*Update (ZOD-TST-005):* the items about the Backup fetch tools and `checkHorizonsHeader` are closed by removal."
 
 - [ ] **Step 5: Commit, push and open the pull request** (workflow Section 8), after checking `git log -p origin/main..HEAD` for device identifiers.
 
@@ -355,4 +356,19 @@ The node (D3) is an addition recorded in the task's Notes, not a criterion.
 | M6 | Minor | evidence and limit wording | applied |
 
 Needs user decision: none.
+
+### Round 2, focused (revision `0e84431..9ab006a`): approve after corrections
+
+Every round 1 finding was confirmed resolved.
+
+| ID | Severity | Finding | Done |
+|---|---|---|---|
+| R2-C1 | Critical | the Task 3 reference check had an invalid exclude pathspec | applied: `':!/docs'` |
+| R2-M1 | Minor | Task 3 file list still called `download.dart` comment-only | applied |
+| R2-M2 | Minor | the Task 1 test block was not formatter-clean | applied |
+| R2-M3 | Minor | the evidence check omitted `shared_ui` | applied |
+| R2-M4 | Minor | three older statements would stay stale | applied: Task 4 Step 4 |
+| R2-M5 | Minor | Task 2 red-run wording | applied |
+
+Needs user decision: none. Open items: none.
 
