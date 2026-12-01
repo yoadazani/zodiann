@@ -37,13 +37,21 @@ extern "C" {
  */
 int zodiann_body_state(int body, double ut_days, double* out);
 
+/*
+ * The same state at the TT instant `tt_days` (days of Terrestrial Time since
+ * J2000), for a caller that converts to TT itself (ZOD-EPH-006). The same body
+ * ids, buffer and status rules as zodiann_body_state; a non-finite `tt_days`
+ * gives ASTRO_INVALID_PARAMETER.
+ */
+int zodiann_body_state_tt(int body, double tt_days, double* out);
+
 /* Test-only functions (Task 3 Step 1b). Each caller owns a buffer of exactly
  * the stated number of doubles; Dart mirrors the lengths as `moonSeriesLength`
  * and `moonStateLength`. */
 #define ZODIANN_MOON_SERIES_LENGTH 9
 #define ZODIANN_MOON_STATE_LENGTH 12
 
-/* D12: the length of the time test hook below; Dart mirrors it as
+/* D12: the length of each time test hook below; Dart mirrors it as
  * `timeStateLength`. */
 #define ZODIANN_TIME_STATE_LENGTH 2
 
@@ -55,11 +63,17 @@ int zodiann_test_moon_series(double centuries_tt, double* out);
  * velocities in AU per day. */
 int zodiann_test_moon_state(double ut_days, double* out);
 
-/* out: the UT days since J2000, then the TT days since J2000 that the
- * production path assigns to `ut_days` (the shim's single conversion helper).
+/* out: the UT days since J2000, then the TT days since J2000 that the UT path
+ * (zodiann_body_state) assigns to `ut_days`, through that path's helper.
  * Returns 0, or a non-zero status and writes nothing for a NULL `out` or a
  * non-finite `ut_days`. */
 int zodiann_test_time_for_ut(double ut_days, double* out);
+
+/* out: the solved UT days since J2000, then the TT days since J2000 that the TT
+ * path (zodiann_body_state_tt) builds for `tt_days`, through that path's helper.
+ * Returns 0, or a non-zero status and writes nothing for a NULL `out` or a
+ * non-finite `tt_days`. */
+int zodiann_test_time_for_tt(double tt_days, double* out);
 
 #ifdef __cplusplus
 }

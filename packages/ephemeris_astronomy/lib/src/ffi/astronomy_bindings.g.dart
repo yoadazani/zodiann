@@ -11,6 +11,13 @@ external int zodiann_body_state(
   ffi.Pointer<ffi.Double> out,
 );
 
+@ffi.Native<ffi.Int Function(ffi.Int, ffi.Double, ffi.Pointer<ffi.Double>)>()
+external int zodiann_body_state_tt(
+  int body,
+  double tt_days,
+  ffi.Pointer<ffi.Double> out,
+);
+
 @ffi.Native<ffi.Int Function(ffi.Double, ffi.Pointer<ffi.Double>)>()
 external int zodiann_test_moon_series(
   double centuries_tt,
@@ -20,6 +27,12 @@ external int zodiann_test_moon_series(
 @ffi.Native<ffi.Int Function(ffi.Double, ffi.Pointer<ffi.Double>)>()
 external int zodiann_test_moon_state(
   double ut_days,
+  ffi.Pointer<ffi.Double> out,
+);
+
+@ffi.Native<ffi.Int Function(ffi.Double, ffi.Pointer<ffi.Double>)>()
+external int zodiann_test_time_for_tt(
+  double tt_days,
   ffi.Pointer<ffi.Double> out,
 );
 

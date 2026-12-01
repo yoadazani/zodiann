@@ -79,16 +79,48 @@ List<String> bannedCalls(String cSource) {
   ];
 }
 
-// ZOD-EPH-004 D12: the UTC-to-TT conversion has one site. The shim converts
-// through `zodiann_time_from_ut` only, so the test hook converts the way the
-// production path does. These scans make that a structural fact for the
-// project-authored sources. Residual limit (stated, not hidden): upstream's
-// own Astronomy_AddDays re-derives TT from UT internally; that is upstream
-// behaviour and is not guarded here.
+// ZOD-EPH-004 D12 and ZOD-EPH-006: the shim builds a time in two places only.
+// `zodiann_time_from_ut` is the one site of the library's UT-to-TT conversion;
+// `zodiann_time_from_tt` builds a time for a TT the app supplies, through that
+// helper, and is the one place allowed to set `.tt`. The test hooks use the same
+// helpers as the production paths. These scans make that a structural fact for
+// the project-authored sources. `Astronomy_TerrestrialTime` is banned because
+// its loop does not end for some inputs, and `Astronomy_SetDeltaTFunction`
+// because it is global state and the TT helper relies on the default delta T.
+// Residual limit (stated, not hidden): upstream's own Astronomy_AddDays
+// re-derives TT from UT internally; that is upstream behaviour and is not
+// guarded here.
 
 final _bannedTimeCall = RegExp(
-  r'\b(Astronomy_(?:TimeFromTt|MakeTime|CurrentTime))\s*\(',
+  r'\b(Astronomy_(?:TimeFromTt|MakeTime|CurrentTime|TerrestrialTime'
+  r'|SetDeltaTFunction))\s*\(',
 );
+final _ttHelperBodyStart = RegExp(
+  r'\bastro_time_t\s+zodiann_time_from_tt\s*\([^)]*\)\s*\{',
+);
+final _ttHelperWrite = RegExp(r'\bt\.tt\s*=\s*tt_days\s*;');
+
+/// [code] (comments and strings already removed) with the one allowed write
+/// blanked: the first `t.tt = tt_days;` inside the body of
+/// `zodiann_time_from_tt`.
+String _withoutAllowedTtWrite(String code) {
+  final start = _ttHelperBodyStart.firstMatch(code);
+  if (start == null) return code;
+  var depth = 1;
+  var end = start.end;
+  while (end < code.length && depth > 0) {
+    if (code[end] == '{') depth++;
+    if (code[end] == '}') depth--;
+    end++;
+  }
+  final body = code.substring(start.end, end);
+  return code.replaceRange(
+    start.end,
+    end,
+    body.replaceFirst(_ttHelperWrite, ' '),
+  );
+}
+
 const _assignOp = r'(?:[-+*/%&|^]|<<|>>)?=(?!=)';
 final _fieldAssign = RegExp(r'(?:\.|->)(?:tt|ut)\s*' + _assignOp);
 final _fieldIncrement = RegExp(r'(?:\.|->)(?:tt|ut)\s*(?:\+\+|--)');
@@ -96,14 +128,16 @@ final _fieldPrefixIncrement = RegExp(
   r'(?:\+\+|--)\s*[A-Za-z_]\w*(?:\s*(?:\.|->)\s*\w+)*\s*(?:\.|->)\s*(?:tt|ut)\b',
 );
 
-/// The time calls and field writes found in [cSource] that would change the
-/// TT after the single conversion, after comments and strings are removed:
-/// `Astronomy_TimeFromTt`, `Astronomy_MakeTime`, `Astronomy_CurrentTime`, and
-/// any assignment (`=`, `+=`, `-=`, `*=`, `/=`, `%=`, `&=`, `|=`, `^=`,
-/// `<<=`, `>>=`, `++`, `--`) to a `.tt` or `.ut` field. Reads and `==`
-/// comparisons are allowed (`zodiann_moon_rate.c` reads `time.tt`).
+/// The time calls and field writes found in [cSource] that would bypass the two
+/// time helpers, after comments and strings are removed:
+/// `Astronomy_TimeFromTt`, `Astronomy_MakeTime`, `Astronomy_CurrentTime`,
+/// `Astronomy_TerrestrialTime`, `Astronomy_SetDeltaTFunction`, and any
+/// assignment (`=`, `+=`, `-=`, `*=`, `/=`, `%=`, `&=`, `|=`, `^=`, `<<=`,
+/// `>>=`, `++`, `--`) to a `.tt` or `.ut` field, except the one
+/// `t.tt = tt_days;` inside `zodiann_time_from_tt`. Reads and `==` comparisons
+/// are allowed (`zodiann_moon_rate.c` reads `time.tt`).
 List<String> bannedTimeCalls(String cSource) {
-  final code = stripCommentsAndStrings(cSource);
+  final code = _withoutAllowedTtWrite(stripCommentsAndStrings(cSource));
   return [
     for (final m in _bannedTimeCall.allMatches(code)) m.group(1)!,
     for (final m in _fieldAssign.allMatches(code)) m.group(0)!.trim(),
@@ -130,3 +164,16 @@ int helperDefinitionCount(String cSource) =>
 /// How many times `zodiann_time_from_ut` is called, its definition excluded.
 int helperCallCount(String cSource) =>
     callCount(cSource, 'zodiann_time_from_ut') - helperDefinitionCount(cSource);
+
+final _ttHelperDefinition = RegExp(
+  r'\bastro_time_t\s+zodiann_time_from_tt\s*\(',
+);
+
+/// How many times `zodiann_time_from_tt` is defined or declared.
+int ttHelperDefinitionCount(String cSource) =>
+    _ttHelperDefinition.allMatches(stripCommentsAndStrings(cSource)).length;
+
+/// How many times `zodiann_time_from_tt` is called, its definition excluded.
+int ttHelperCallCount(String cSource) =>
+    callCount(cSource, 'zodiann_time_from_tt') -
+    ttHelperDefinitionCount(cSource);
