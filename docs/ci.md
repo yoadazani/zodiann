@@ -24,6 +24,9 @@ The L-8 test is `test/architecture/l10n_key_parity_test.dart` › `every languag
 | 46650110192 | `4a40cc4` | 3 | 25 s later | 195.3 s |
 | 46655882383 | `52df4c8` | 3 | 35 s later | **248.7 s, over** |
 | 46662103436 | `f875e4e` | 1 | 9 s later | 178.9 s |
+| 46666780544, attempt 2 | `1a13997` (`main`, after PR #81) | 1 | 3 s later | 222.4 s |
+
+Attempt 1 of run 46666780544 failed without a test failure: `ephemeris_astronomy` crashed before reporting any test with `FileSystemException: File closed` on `dart_native_assets_*\concatenated.dill`, and the Flutter packages did not run. The same commit passed on a rerun of the failed job. The cause is not confirmed.
 
 The step also varies widely between runs without this test (135.6 to 234.7 s over 14 earlier runs), so one run under the budget does not show that every run will be: `ephemeris_swiss` is still the last pure-Dart package to end.
 
