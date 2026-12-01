@@ -208,6 +208,7 @@ void main() {
       'noFiles': 0.0001,
     };
     final calls = <(String, String)>[];
+    final withoutFiles = <List<String>>[];
     String run(List<String> arguments, {required bool withDataFiles}) {
       final kind = !withDataFiles
           ? 'noFiles'
@@ -217,6 +218,7 @@ void main() {
           ? 'matched'
           : 'userDefault';
       calls.add((kind, arguments[1]));
+      if (!withDataFiles) withoutFiles.add(arguments);
       return _shifted(shifts[kind]!);
     }
 
@@ -235,6 +237,12 @@ void main() {
       ('userDefault', '2451546.000000000'),
       ('meanEquinoxNode', '2451546.000742870'),
       ('noFiles', '2451546.000742870'),
+    ]);
+    // The no-files run is a control only if it is the matched run in every
+    // switch: at another time it would differ even with the same ephemeris.
+    expect(withoutFiles, [
+      astrologArguments(AstrologRun.matched, '2451545.000742870'),
+      astrologArguments(AstrologRun.matched, '2451546.000742870'),
     ]);
     expect(reference['version'], 1);
     expect(reference['referenceDatesVersion'], 2);
