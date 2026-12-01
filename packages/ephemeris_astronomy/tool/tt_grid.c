@@ -8,8 +8,10 @@
  *   ./tt_grid 0 36525.5
  *
  * It includes the same unmodified upstream file the shim includes, and calls
- * the same function the shim's single conversion helper calls. The device test
- * pins the result against the device's own hook (zodiann_test_time_for_ut).
+ * the same function the shim's UT helper calls. tool/gen_pre1972_time.dart
+ * (ZOD-EPH-006) compiles it to write the pre-1972 time table, and the device
+ * test pins the result against the device's own hook
+ * (zodiann_test_time_for_ut).
  */
 #include <stdio.h>
 #include <stdlib.h>
