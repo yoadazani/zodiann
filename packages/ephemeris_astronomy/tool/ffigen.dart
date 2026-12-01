@@ -15,6 +15,9 @@ import 'package:ffigen/ffigen.dart';
 /// The C functions bound.
 const _functions = {
   'zodiann_body_state',
+  // ZOD-EPH-006: the Terrestrial Time entry and, test-only, its time hook.
+  'zodiann_body_state_tt',
+  'zodiann_test_time_for_tt',
   // Test-only (Task 3 Step 1b).
   'zodiann_test_moon_series',
   'zodiann_test_moon_state',

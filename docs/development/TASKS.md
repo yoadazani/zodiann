@@ -99,7 +99,7 @@ All tasks in this section live in `packages/astro_core` and `packages/gann_core`
 | ZOD-EPH-003 | [Implement the Swiss Ephemeris built-in (Moshier) fallback mode](computation-engine/ZOD-EPH-003-implement-the-swiss-ephemeris-built-in-moshier-fallback-mode.md) | Medium | Not Started |
 | ZOD-EPH-004 | [Spike + implement the astronomy-engine `EphemerisPort` adapter (backup/oracle)](computation-engine/ZOD-EPH-004-spike-implement-the-astronomy-engine-ephemerisport-adapter-backup.md) | High | Completed (Android and host; iOS in ZOD-IOS-001) |
 | ZOD-EPH-005 | [Implement retrograde detection and position formatting](computation-engine/ZOD-EPH-005-implement-retrograde-detection-and-position-formatting.md) | High | Done |
-| ZOD-EPH-006 | [Align the backup source's time-scale conversion with the primary source](computation-engine/ZOD-EPH-006-align-the-backup-source-time-scale-conversion-with-the-primary.md) | Medium | Not Started |
+| ZOD-EPH-006 | [Align the backup source's time-scale conversion with the primary source](computation-engine/ZOD-EPH-006-align-the-backup-source-time-scale-conversion-with-the-primary.md) | Medium | Done |
 | ZOD-EPH-007 | [Updatable Earth-rotation and leap-second data](computation-engine/ZOD-EPH-007-updatable-earth-rotation-and-leap-second-data.md) | Low | Not Started (deferred, post-MVP) |
 | ZOD-CRS-001 | [Implement segment splitting at stationary points](computation-engine/ZOD-CRS-001-implement-segment-splitting-at-stationary-points.md) | Critical | Done |
 | ZOD-CRS-002 | [Implement the per-segment crossing solver (bisection/Brent + Newton refinement)](computation-engine/ZOD-CRS-002-implement-the-per-segment-crossing-solver-bisection-brent-newton.md) | Critical | Done |

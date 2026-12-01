@@ -40,7 +40,7 @@ Surface [ZOD-EPH-002](../computation-engine/ZOD-EPH-002-implement-the-swiss-ephe
 
 ## Notes
 
-_No additional notes._
+- **From ZOD-EPH-006 (2026-12-01):** the astronomy-engine backup reports the same time basis as the primary (`ephemerisStatusProvider`); `backupOwnDeltaT` no longer exists. The delta T data status is still reported for the primary only.
 
 ---
 

@@ -22,9 +22,6 @@ enum ReportedTimeBasis {
 
   /// After the table's validity end: continuous UTC is assumed.
   assumedContinuousUtc,
-
-  /// The backup's own delta T model (until ZOD-EPH-006).
-  backupOwnDeltaT,
 }
 
 /// What the app can report about positions: the active source, and for an
@@ -36,26 +33,29 @@ final class EphemerisStatus {
 
   final ActiveEphemerisSource source;
 
-  /// The time basis at [utc], or null when no source is available.
+  /// The time basis at [utc], or null when no source is available. The primary
+  /// source and the backup convert time the same way (ZOD-EPH-006), so they
+  /// report the same basis. Before the leap-second table each applies its own
+  /// library's historical delta T.
   ///
   /// Throws [ArgumentError] if [utc] is not UTC.
   ReportedTimeBasis? timeBasisAt(DateTime utc) {
     _requireUtc(utc);
     return switch (source) {
-      ActiveEphemerisSource.primary => switch (ephemerisTimeFor(utc)) {
+      ActiveEphemerisSource.primary ||
+      ActiveEphemerisSource.backup => switch (ephemerisTimeFor(utc)) {
         UniversalTime() => ReportedTimeBasis.historicalDeltaT,
         TerrestrialTime(basis: TtBasis.publishedLeapSeconds) =>
           ReportedTimeBasis.publishedLeapSeconds,
         TerrestrialTime(basis: TtBasis.assumedContinuousUtc) =>
           ReportedTimeBasis.assumedContinuousUtc,
       },
-      ActiveEphemerisSource.backup => ReportedTimeBasis.backupOwnDeltaT,
       ActiveEphemerisSource.none => null,
     };
   }
 
   /// The delta T data status at [utc] for the primary source; null for any
-  /// other, because it describes the primary source's data.
+  /// other, because it describes the delta T table inside the Swiss library.
   ///
   /// Throws [ArgumentError] if [utc] is not UTC.
   DeltaTStatus? dataStatusAt(DateTime utc) {

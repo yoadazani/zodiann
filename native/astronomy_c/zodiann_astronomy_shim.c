@@ -39,16 +39,49 @@ static double zodiann_degrees_in_circle(double degrees)
 }
 
 /*
- * The one UTC-to-TT conversion of the shim (ZOD-EPH-004 D12). Every entry point,
- * the test hook zodiann_test_time_for_ut included, converts through this
- * function, so the hook reports exactly the TT the production path uses; a
- * host guard requires that it is the only caller of Astronomy_TimeFromDays and
- * that nothing edits the time afterwards. Defined before its first use, with no
- * separate prototype (the guard counts definitions).
+ * The shim builds times in two helpers only (ZOD-EPH-004 D12, ZOD-EPH-006).
+ *
+ *   UT path: the app gives Universal Time (before the leap-second table) and
+ *            the library's own delta T gives TT: zodiann_time_from_ut.
+ *   TT path: the app gives Terrestrial Time (its own conversion, from 1972):
+ *            zodiann_time_from_tt, below.
+ *
+ * Each entry point and its test hook go through the same helper, so a hook
+ * reports exactly the time its production path uses. A host guard requires that
+ * zodiann_time_from_ut is the only caller of Astronomy_TimeFromDays and that
+ * nothing sets a time field except the one write in zodiann_time_from_tt. Both
+ * are defined before their first use, with no separate prototype (the guard
+ * counts definitions).
  */
 static astro_time_t zodiann_time_from_ut(double ut_days)
 {
     return Astronomy_TimeFromDays(ut_days);
+}
+
+/*
+ * The time for a TT the app supplies. The library re-derives TT from UT while it
+ * back-dates for light time (Astronomy_AddDays), so the time needs a UT whose
+ * delta T lands on the wanted TT: it is solved here in three fixed steps (delta
+ * T changes by less than one part in a million, so each step gains six digits).
+ * The upstream function that solves this, Astronomy_TerrestrialTime, is not
+ * used: its loop does not end for some inputs. TT is then set to exactly the
+ * requested value, because the library's delta T jumps between its polynomials
+ * and where it jumps upward some TT values have no matching UT (up to 9.9 ms in
+ * January 1986). The solved UT is not civil time; it is read only by that
+ * back-dating. Calling Astronomy_DeltaT_EspenakMeeus matches the library's
+ * delta T only because the guard bans Astronomy_SetDeltaTFunction.
+ */
+static astro_time_t zodiann_time_from_tt(double tt_days)
+{
+    astro_time_t t;
+    double ut = tt_days;
+    int i;
+
+    for (i = 0; i < 3; ++i)
+        ut = tt_days - Astronomy_DeltaT_EspenakMeeus(ut) / 86400.0;
+    t = zodiann_time_from_ut(ut);
+    t.tt = tt_days;
+    return t;
 }
 
 /*
@@ -57,9 +90,8 @@ static astro_time_t zodiann_time_from_ut(double ut_days)
  * series and its analytic derivative, in ECT (zodiann_moon_rate.c). Writes out
  * only on success.
  */
-static int zodiann_moon_body_state(double ut_days, double* out)
+static int zodiann_moon_body_state(astro_time_t t, double* out)
 {
-    astro_time_t t = zodiann_time_from_ut(ut_days);
     astro_spherical_t sphere = Astronomy_EclipticGeoMoon(t);
     double r_ecm[3], v_ecm[3], r_ect[3], v_ect[3];
     int i;
@@ -77,25 +109,22 @@ static int zodiann_moon_body_state(double ut_days, double* out)
     return 0;
 }
 
-int zodiann_body_state(int body, double ut_days, double* out)
+/* One body's state at the time `t`, for both entry points. The arguments are
+ * already checked. Writes out only on success. */
+static int zodiann_state_at(int body, astro_time_t t, double* out)
 {
     double s[ZODIANN_BODY_STATE_LENGTH];
-    astro_time_t t, t_retarded;
+    astro_time_t t_retarded;
     astro_vector_t geo, geo_geometric, r, vel_eqj, v;
     double dist, taudot, rhat_x, rhat_y, rhat_z;
     astro_state_vector_t body_state, earth_state;
     astro_rotation_t rot;
     int i;
 
-    if (out == NULL || body < 0 || body >= ZODIANN_BODY_COUNT || !isfinite(ut_days))
-        return ASTRO_INVALID_PARAMETER;
-
     /* The Moon returns here, before any Astronomy_BaryState call: its velocity
      * is project-authored and never comes from upstream's GeoMoonState. */
     if (body == ZODIANN_BODY_MOON)
-        return zodiann_moon_body_state(ut_days, out);
-
-    t = zodiann_time_from_ut(ut_days);
+        return zodiann_moon_body_state(t, out);
 
     /* Apparent geocentric position (light time and aberration), EQJ. */
     geo = Astronomy_GeoVector(kShimBodies[body], t, ABERRATION);
@@ -119,7 +148,7 @@ int zodiann_body_state(int body, double ut_days, double* out)
     dist = sqrt(geo_geometric.x * geo_geometric.x +
                 geo_geometric.y * geo_geometric.y +
                 geo_geometric.z * geo_geometric.z);
-    t_retarded = zodiann_time_from_ut(ut_days - dist / C_AUDAY);
+    t_retarded = zodiann_time_from_ut(t.ut - dist / C_AUDAY);
 
     /* Velocity of the body at t - tau and of the Earth at t, barycentric EQJ,
      * AU per day. */
@@ -178,6 +207,25 @@ int zodiann_body_state(int body, double ut_days, double* out)
     return 0;
 }
 
+static int zodiann_arguments_ok(int body, double days, const double* out)
+{
+    return out != NULL && body >= 0 && body < ZODIANN_BODY_COUNT && isfinite(days);
+}
+
+int zodiann_body_state(int body, double ut_days, double* out)
+{
+    if (!zodiann_arguments_ok(body, ut_days, out))
+        return ASTRO_INVALID_PARAMETER;
+    return zodiann_state_at(body, zodiann_time_from_ut(ut_days), out);
+}
+
+int zodiann_body_state_tt(int body, double tt_days, double* out)
+{
+    if (!zodiann_arguments_ok(body, tt_days, out))
+        return ASTRO_INVALID_PARAMETER;
+    return zodiann_state_at(body, zodiann_time_from_tt(tt_days), out);
+}
+
 /* Test-only (Task 3 Step 1b): the series value path against upstream's own
  * CalcMoon, with the analytic rates. Layout: ours lon, lat, dist (rad, rad,
  * AU), our rates per TT century (rad, rad, AU), upstream lon, lat, dist. */
@@ -224,9 +272,9 @@ int zodiann_test_moon_state(double ut_days, double* out)
     return 0;
 }
 
-/* Test-only (D12): the time the production path assigns to `ut_days`, through
- * the same helper. out[0] the UT days since J2000, out[1] the TT days since
- * J2000. Writes nothing unless it returns 0. */
+/* Test-only (D12): the time the UT path (zodiann_body_state) assigns to
+ * `ut_days`, through the same helper. out[0] the UT days since J2000, out[1] the
+ * TT days since J2000. Writes nothing unless it returns 0. */
 int zodiann_test_time_for_ut(double ut_days, double* out)
 {
     astro_time_t t;
@@ -234,6 +282,21 @@ int zodiann_test_time_for_ut(double ut_days, double* out)
     if (out == NULL || !isfinite(ut_days))
         return ASTRO_INVALID_PARAMETER;
     t = zodiann_time_from_ut(ut_days);
+    out[0] = t.ut;
+    out[1] = t.tt;
+    return 0;
+}
+
+/* Test-only (ZOD-EPH-006): the time the TT path (zodiann_body_state_tt) builds
+ * for `tt_days`, through the same helper. out[0] the solved UT days, out[1] the
+ * TT days, both since J2000. Writes nothing unless it returns 0. */
+int zodiann_test_time_for_tt(double tt_days, double* out)
+{
+    astro_time_t t;
+
+    if (out == NULL || !isfinite(tt_days))
+        return ASTRO_INVALID_PARAMETER;
+    t = zodiann_time_from_tt(tt_days);
     out[0] = t.ut;
     out[1] = t.tt;
     return 0;

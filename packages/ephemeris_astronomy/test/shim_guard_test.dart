@@ -90,6 +90,34 @@ const char* note = "Astronomy_AddDays(t, dt) is banned";
       ]);
     });
 
+    test('bans Astronomy_TerrestrialTime (its loop does not end for some '
+        'inputs) and Astronomy_SetDeltaTFunction (global state)', () {
+      expect(bannedTimeCalls('t = Astronomy_TerrestrialTime(x);'), [
+        'Astronomy_TerrestrialTime',
+      ]);
+      expect(bannedTimeCalls('Astronomy_SetDeltaTFunction(f);'), [
+        'Astronomy_SetDeltaTFunction',
+      ]);
+    });
+
+    test('allows t.tt = tt_days once, inside the TT helper', () {
+      expect(bannedTimeCalls(_ttHelper('t.tt = tt_days;')), isEmpty);
+    });
+
+    test('bans that write elsewhere, a second copy, and any other write in '
+        'the TT helper', () {
+      for (final code in [
+        't.tt = tt_days;',
+        'void f(void) { t.tt = tt_days; }',
+        '${_ttHelper('t.tt = tt_days;')}void f(void) { t.tt = tt_days; }',
+        _ttHelper('t.tt = tt_days; t.tt = tt_days;'),
+        _ttHelper('t.tt = tt_days + 1;'),
+        _ttHelper('t.ut = tt_days;'),
+      ]) {
+        expect(bannedTimeCalls(code), isNotEmpty, reason: code);
+      }
+    });
+
     test('bans every kind of assignment to a .tt or .ut field', () {
       for (final code in [
         't.tt = 1.0;',
@@ -148,21 +176,50 @@ const char* note = "Astronomy_AddDays(t, dt) is banned";
       expect(helperDefinitionCount(source), 2);
     });
 
-    test('the shim sources have one TimeFromDays call, five helper calls, '
-        'one helper definition and no banned time call', () {
+    // Five UT-helper calls: the retarded instant, the UT entry, the TT
+    // helper, the Moon-state hook and the UT hook. Two TT-helper calls:
+    // the TT entry and the TT hook.
+    test('the shim sources have one TimeFromDays call, one definition of '
+        'each time helper, five UT-helper calls, two TT-helper calls and no '
+        'banned time call', () {
       var timeFromDays = 0;
       var helperCalls = 0;
       var helperDefinitions = 0;
+      var ttCalls = 0;
+      var ttDefinitions = 0;
       for (final file in _projectSources()) {
         final text = file.readAsStringSync();
         timeFromDays += callCount(text, 'Astronomy_TimeFromDays');
         helperCalls += helperCallCount(text);
         helperDefinitions += helperDefinitionCount(text);
+        ttCalls += ttHelperCallCount(text);
+        ttDefinitions += ttHelperDefinitionCount(text);
         expect(bannedTimeCalls(text), isEmpty, reason: file.path);
       }
       expect(timeFromDays, 1);
       expect(helperDefinitions, 1);
       expect(helperCalls, 5);
+      expect(ttDefinitions, 1);
+      expect(ttCalls, 2);
+    });
+
+    test('the TT helper builds through the UT helper and is defined after '
+        'it and before its own first use', () {
+      final code = stripCommentsAndStrings(
+        File('../../native/astronomy_c/zodiann_astronomy_shim.c')
+            .readAsStringSync(),
+      );
+      final utDefinition = RegExp(r'astro_time_t\s+zodiann_time_from_ut\s*\(')
+          .firstMatch(code);
+      final definition = RegExp(
+        r'astro_time_t\s+zodiann_time_from_tt\s*\([^)]*\)\s*\{([^}]*)\}',
+      ).firstMatch(code);
+      expect(definition, isNotNull);
+      expect(definition!.group(1), contains('zodiann_time_from_ut'));
+      expect(utDefinition!.start, lessThan(definition.start));
+      final first = RegExp(r'\bzodiann_time_from_tt\s*\(').firstMatch(code)!;
+      expect(first.start, greaterThanOrEqualTo(definition.start));
+      expect(first.start, lessThan(definition.end));
     });
 
     test('the helper body holds the TimeFromDays call and is defined before '
@@ -223,6 +280,11 @@ const char* note = "Astronomy_AddDays(t, dt) is banned";
     }
   });
 }
+
+/// A TT helper whose loop-free body is [statement].
+String _ttHelper(String statement) =>
+    'static astro_time_t zodiann_time_from_tt(double tt_days)\n'
+    '{ astro_time_t t; $statement return t; }\n';
 
 List<File> _projectSources() =>
     Directory('../../native/astronomy_c')

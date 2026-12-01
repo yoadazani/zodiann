@@ -43,10 +43,11 @@ const Map<Body, int> shimBodyIds = {
 /// The J2000 epoch, 2000-01-01T12:00:00Z, in microseconds since the Unix epoch.
 const int _j2000Microseconds = 946728000000000;
 
-/// Days since J2000 (2000-01-01T12:00Z) of the UTC instant [utc], the `ut`
-/// argument of the library's `Astronomy_TimeFromDays`. The integer
-/// microseconds are subtracted before the division, so no precision is lost
-/// to a large floating-point day number.
+/// Days since J2000 (2000-01-01T12:00Z) of [utc]: the `ut` argument of the
+/// library's `Astronomy_TimeFromDays`, and, for an instant already shifted by
+/// TT − UTC, the days of TT since J2000. The integer microseconds are
+/// subtracted before the division, so no precision is lost to a large
+/// floating-point day number.
 ///
 /// Throws [ArgumentError] if [utc] is not UTC.
 double daysSinceJ2000(DateTime utc) {
@@ -114,7 +115,13 @@ final class BodyState {
 /// Where the adapter gets a body's state. The native implementation is device
 /// only; host tests inject a fake.
 abstract interface class BodyStateSource {
-  /// The state of [body] at the UTC instant [utc]. Throws [ArgumentError] if
-  /// [utc] is not UTC or if [body] is [Body.node].
+  /// The state of [body] at the instant [utc], read as Universal Time: the
+  /// library applies its own delta T. Throws [ArgumentError] if [utc] is not
+  /// UTC or if [body] is [Body.node].
   BodyState bodyState(Body body, DateTime utc);
+
+  /// The state of [body] at [ttDaysSinceJ2000], days of Terrestrial Time since
+  /// J2000, for a caller that has converted to TT itself. Throws
+  /// [ArgumentError] if [body] is [Body.node].
+  BodyState bodyStateTt(Body body, double ttDaysSinceJ2000);
 }

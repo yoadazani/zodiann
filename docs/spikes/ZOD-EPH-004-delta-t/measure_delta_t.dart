@@ -5,6 +5,9 @@
 //
 //   dart run docs/spikes/ZOD-EPH-004-delta-t/measure_delta_t.dart
 //
+// It runs only at commit 2ed8ad7 or earlier: ZOD-EPH-006 removed the fixture it
+// reads.
+//
 // * Astronomy Engine: the fixture's `deltaTSeconds` (packages/
 //   ephemeris_astronomy/test/fixtures/reference_longitudes_tt.json), which the
 //   device test pins against the device's own hook.

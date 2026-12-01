@@ -48,10 +48,18 @@ import 'longitude_rate.dart';
 ///
 /// ## Time
 ///
-/// The library converts the UTC instant to TT with its own delta T model,
-/// which differs from other sources' for future dates: at UTC instants the
-/// Moon can differ from Horizons by up to 78.6 arcseconds at 2100
-/// (`docs/spikes/ZOD-EPH-004-delta-t.md`).
+/// The same conversion as the Swiss Ephemeris adapter (ZOD-EPH-006,
+/// `docs/decisions/ZOD-EPH-006-backup-time-scale.md`). From the start of the
+/// leap-second table (1972) the UTC instant is converted to Terrestrial Time
+/// with the published leap seconds; from the table's validity end the last
+/// offset is held, on the labelled assumption that UTC stays continuous. See
+/// `ephemerisTimeFor`.
+///
+/// **Before 1972 the UTC input is treated as Universal Time and this library
+/// applies its own delta T**, which differs from the Swiss one by at most 1.21
+/// seconds (about 0.7 arcseconds of Moon motion). Terrestrial Time as a
+/// function of UTC therefore has small steps there at the joins of the
+/// library's delta T polynomials, and one of 26 milliseconds at 1972-01-01.
 ///
 /// ## Threading
 ///
@@ -71,9 +79,10 @@ import 'longitude_rate.dart';
 final class AstronomyEphemeris
     with MeanAscendingNodeFormula
     implements EphemerisPort {
-  AstronomyEphemeris({required this._source});
+  AstronomyEphemeris({required this._source, this._leapSeconds});
 
   final BodyStateSource _source;
+  final LeapSecondTable? _leapSeconds;
 
   static final UtcRange _coveredRange = UtcRange(
     DateTime.utc(1899, 12, 31, 12),
@@ -97,7 +106,15 @@ final class AstronomyEphemeris
     }
     // One call per position: the speed is derived from this state's own
     // vectors, never from a second call at a neighbouring instant.
-    final state = _source.bodyState(body, utc);
+    final state = switch (ephemerisTimeFor(utc, table: _leapSeconds)) {
+      UniversalTime() => _source.bodyState(body, utc),
+      // The offset is added in integer microseconds before the one conversion
+      // to floating days.
+      TerrestrialTime(:final ttMinusUtc) => _source.bodyStateTt(
+        body,
+        daysSinceJ2000(utc.add(ttMinusUtc)),
+      ),
+    };
     final speed = eclipticLongitudeRateDegreesPerDay(
       x: state.x,
       y: state.y,

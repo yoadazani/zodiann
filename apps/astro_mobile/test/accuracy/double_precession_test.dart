@@ -98,22 +98,36 @@ final class _ReplaySwiss implements SwissCalculationSource {
       _answer(_tt[(tjdTt.toStringAsFixed(9), body)], flags);
 }
 
-/// The Horizons dataset in place of the astronomy-engine shim.
+/// Days since J2000 (2000-01-01T12:00, 946728000000000 microseconds after the
+/// Unix epoch) of [instant].
+double _daysSinceJ2000(DateTime instant) =>
+    (instant.microsecondsSinceEpoch - 946728000000000) / 86400000000;
+
+/// The Horizons dataset in place of the astronomy-engine shim: before 1972 it is
+/// asked in UT, from 1972 at the Terrestrial Time of the row, as days since
+/// J2000. Anything else is an error.
 final class _ReplayBackup implements BodyStateSource {
-  _ReplayBackup()
-    : _longitudes = {
-        for (final row in horizonsReference)
-          (Body.fromJson(row.body), DateTime.parse(row.utc)):
-              row.longitudeDegrees,
-      };
+  _ReplayBackup() {
+    for (final row in horizonsReference) {
+      final utc = DateTime.parse(row.utc);
+      final body = Body.fromJson(row.body);
+      if (utc.isBefore(DateTime.utc(1972))) {
+        _ut[(body, utc)] = row.longitudeDegrees;
+      } else {
+        final tt = utc.add(
+          Duration(microseconds: (row.ttMinusUtSeconds * 1e6).round()),
+        );
+        _tt[(body, _daysSinceJ2000(tt))] = row.longitudeDegrees;
+      }
+    }
+  }
 
-  final Map<(Body, DateTime), double> _longitudes;
+  final _ut = <(Body, DateTime), double>{};
+  final _tt = <(Body, double), double>{};
 
-  @override
-  BodyState bodyState(Body body, DateTime utc) {
-    final longitude = _longitudes[(body, utc)];
+  BodyState _answer(double? longitude, Body body, Object instant) {
     if (longitude == null) {
-      throw StateError('no reference row for ${body.name} at $utc');
+      throw StateError('no reference row for ${body.name} at $instant');
     }
     // The vectors only feed the speed, which is not judged here.
     return BodyState(
@@ -126,6 +140,14 @@ final class _ReplayBackup implements BodyStateSource {
       vz: 0,
     );
   }
+
+  @override
+  BodyState bodyState(Body body, DateTime utc) =>
+      _answer(_ut[(body, utc)], body, utc);
+
+  @override
+  BodyState bodyStateTt(Body body, double ttDaysSinceJ2000) =>
+      _answer(_tt[(body, ttDaysSinceJ2000)], body, ttDaysSinceJ2000);
 }
 
 /// The port the app binds when startup selects [source].

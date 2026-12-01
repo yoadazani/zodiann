@@ -18,7 +18,12 @@ import 'support/port_consumer.dart';
 /// shim's own longitude), moving at 0.01 radians per day.
 final class _FixedSource implements BodyStateSource {
   @override
-  BodyState bodyState(Body body, DateTime utc) => const BodyState(
+  BodyState bodyState(Body body, DateTime utc) => _fixed;
+
+  @override
+  BodyState bodyStateTt(Body body, double ttDaysSinceJ2000) => _fixed;
+
+  static const _fixed = BodyState(
     longitude: 123.456,
     x: 1,
     y: 0,

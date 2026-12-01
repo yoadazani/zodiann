@@ -13,15 +13,36 @@ final class _FakeSource implements BodyStateSource {
 
   final BodyState state;
   final Object? error;
+
+  /// Every call's body, on either path.
   final List<Body> calls = [];
+
+  /// The Universal Time calls and the Terrestrial Time calls.
+  final List<(Body, DateTime)> ut = [];
+  final List<(Body, double)> tt = [];
 
   @override
   BodyState bodyState(Body body, DateTime utc) {
+    ut.add((body, utc));
+    return _answer(body);
+  }
+
+  @override
+  BodyState bodyStateTt(Body body, double ttDaysSinceJ2000) {
+    tt.add((body, ttDaysSinceJ2000));
+    return _answer(body);
+  }
+
+  BodyState _answer(Body body) {
     calls.add(body);
     if (error != null) throw error!;
     return state;
   }
 }
+
+/// Days since J2000 of the TT that is [utc] plus [offsetMicroseconds].
+double _ttDays(DateTime utc, int offsetMicroseconds) =>
+    daysSinceJ2000(utc.add(Duration(microseconds: offsetMicroseconds)));
 
 /// Longitude 100 degrees, on the x axis, moving at one degree per day.
 BodyState _state({double longitude = 100.0}) => BodyState(
@@ -201,6 +222,66 @@ void main() {
         source: _FakeSource(_state(), error: StateError('status 8')),
       );
       expect(() => port.position(Body.pluto, _inRange), throwsStateError);
+    });
+  });
+
+  group('the time the source is asked at (ZOD-EPH-006)', () {
+    test('before 1972 every body goes to the UT call with the instant', () {
+      final source = _FakeSource(_state());
+      final port = AstronomyEphemeris(source: source);
+      final instants = [
+        DateTime.utc(1899, 12, 31, 12),
+        DateTime.utc(1971, 12, 31, 23, 59, 59, 999, 999),
+      ];
+      for (final utc in instants) {
+        for (final body in _physicalBodies) {
+          _success(port.position(body, utc));
+        }
+      }
+      expect(source.ut, [
+        for (final utc in instants)
+          for (final body in _physicalBodies) (body, utc),
+      ]);
+      expect(source.tt, isEmpty);
+    });
+
+    test('from 1972 the TT of the leap-second table goes to the TT call', () {
+      final source = _FakeSource(_state());
+      final port = AstronomyEphemeris(source: source);
+      final start = DateTime.utc(1972);
+      final now = DateTime.utc(2026, 11, 21, 6);
+      for (final utc in [start, now, _end]) {
+        _success(port.position(Body.moon, utc));
+      }
+      expect(source.tt, [
+        (Body.moon, _ttDays(start, 42184000)),
+        (Body.moon, _ttDays(now, 69184000)),
+        (Body.moon, _ttDays(_end, 69184000)),
+      ]);
+      expect(source.ut, isEmpty);
+    });
+
+    test('a different leap table changes the TT passed', () {
+      final source = _FakeSource(_state());
+      final port = AstronomyEphemeris(
+        source: source,
+        leapSeconds: LeapSecondTable(
+          steps: [
+            LeapSecondStep(from: DateTime.utc(1972), taiMinusUtcSeconds: 50),
+          ],
+          validUntil: DateTime.utc(1973),
+          source: 'test',
+          bulletin: 'test',
+        ),
+      );
+      final covered = DateTime.utc(1972, 6);
+      final held = DateTime.utc(2000);
+      _success(port.position(Body.sun, covered));
+      _success(port.position(Body.sun, held));
+      expect(source.tt, [
+        (Body.sun, _ttDays(covered, 82184000)),
+        (Body.sun, _ttDays(held, 82184000)),
+      ]);
     });
   });
 }
