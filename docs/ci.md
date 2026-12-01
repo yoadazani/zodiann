@@ -95,9 +95,11 @@ Decision (2026-11-20, option 1 of three): run `Full suite` on `windows-latest`, 
 
 On `ubuntu-latest` two tests failed, both in `packages/feature_wheel/test/canvas/degree_scale_fidelity_test.dart`: "compact dark matches the Chrome reference" (mean 1.341, ceiling 1.15) and "compact light" (mean 1.749, ceiling 1.5). Everything else in the suite passed. The ceilings were calibrated on Windows (measured 0.75 and 0.98). The Linux measurements of the other checks equal the Windows ones for ticks and label radius (tick centroid 0.046, tick tip 0.5, label radius 0.765) and differ slightly for label centroids (compact dark 0.68 against 0.46; desktop 1.22 against 1.08); the desktop means (0.96, 1.26) are at or below the Windows values. This points to the small compact labels' text rasterisation, not to geometry. It has not been isolated by a label-only measurement. No tolerance, golden or hash was changed (owner decision O1). Options and the recommendation are in the task report.
 
-## 7. Ruleset on `main` (owner decision O2)
+## 7. Ruleset on `main` (owner decision O2; tightened by ZOD-TST-017)
 
-Created 2026-11-20 with `gh api -X POST repos/yoadazani/zodiann/rulesets`, id `27719587`, named `main protection`, enforcement `active`, target `refs/heads/main`, **no bypass actors**, exactly three rules: `non_fast_forward`; `pull_request` (required approving reviews 0, a sole owner cannot approve their own PR; no code-owner, last-push, stale-review or thread rule); `required_status_checks` with `Core`, `Lint`, `Full suite` (not strict). No deletion, update, linear-history or signature rule. Read-back diff against the posted JSON: the same rules and parameters; GitHub added defaults that were not set: `allowed_merge_methods` (merge, squash, rebase), `require_extra_approval_for_unattributed_changes: true`, `required_reviewers: []`, `do_not_enforce_on_create: false`. The required checks carry no `integration_id`, so a commit status with one of those names from any source that can write statuses would also satisfy a check; pinning the GitHub Actions app is possible hardening and was not part of the approved O2. Before creation: no ruleset existed and `branches/main/protection` returned 404.
+**Current (since 2026-12-01).** Two parameters of `required_status_checks` changed: `strict_required_status_checks_policy` is `true` (a pull request must contain the latest `main` before it can merge), and `Core`, `Lint` and `Full suite` each carry `integration_id` `15368`, the GitHub Actions app, so a commit status with the same name from another source no longer satisfies them. Applied with `gh api -X PUT repos/yoadazani/zodiann/rulesets/27719587` and read back identical to what was sent; nothing else changed. The way back is the same `PUT` with `strict_required_status_checks_policy: false` and the three contexts without an `integration_id`. The strict rule is verified by read-back only: no pull request behind `main` has been tried. The control and blocking proofs are in section 9.
+
+**As created.** Created 2026-11-20 with `gh api -X POST repos/yoadazani/zodiann/rulesets`, id `27719587`, named `main protection`, enforcement `active`, target `refs/heads/main`, **no bypass actors**, exactly three rules: `non_fast_forward`; `pull_request` (required approving reviews 0, a sole owner cannot approve their own PR; no code-owner, last-push, stale-review or thread rule); `required_status_checks` with `Core`, `Lint`, `Full suite` (not strict). No deletion, update, linear-history or signature rule. Read-back diff against the posted JSON: the same rules and parameters; GitHub added defaults that were not set: `allowed_merge_methods` (merge, squash, rebase), `require_extra_approval_for_unattributed_changes: true`, `required_reviewers: []`, `do_not_enforce_on_create: false`. As created, the required checks carried no `integration_id`; pinning the GitHub Actions app was not part of the approved O2. Before creation: no ruleset existed and `branches/main/protection` returned 404.
 
 Blocking proof: on the proof PR with a failing core test, `mergeStateStatus` was `BLOCKED`; `gh pr merge --merge` was refused ("base branch policy prohibits the merge") and `gh pr merge --merge --admin` was refused ("2 of 3 required status checks are failing"); the PR stayed open until it was closed unmerged. The same result was observed again on the final configuration (section 5, the "final configuration" row). The task's own PR (#41) was marked ready and merged after its three checks passed (merge commit `b042b8d`).
 
@@ -200,6 +202,17 @@ A new version of a library also reruns T-EPH-1 and T-EPH-2 before merging (the s
 ### Changing the group
 
 A new Gate 1 test is listed in `test/architecture/gate_1.dart` and in the tables above, with the check that runs it.
+
+### Blocking proof (2026-12-01)
+
+Pull requests against `main` from the task branch at `05c50ab`, under the ruleset of section 7. No merge was attempted; each was closed unmerged and its branch deleted.
+
+| PR | Change | Result | Merge state |
+|---|---|---|---|
+| [#83](https://github.com/yoadazani/zodiann/pull/83), control | an empty commit | `Core`, `Lint` and `Full suite` passed ([run](https://github.com/yoadazani/zodiann/actions/runs/46686358321)) | `CLEAN` |
+| [#84](https://github.com/yoadazani/zodiann/pull/84) | the spiral's direction reversed in `gann_core` | `Core` and `Full suite` failed on the T-GAN-1 tests (T-GAN-3 and spiral unit tests too); `Lint` passed ([run](https://github.com/yoadazani/zodiann/actions/runs/46687670377)) | `BLOCKED` |
+| [#85](https://github.com/yoadazani/zodiann/pull/85) | 0.02° added to the backup's longitude in the C shim | **only the host ACC-2 test** failed, in `Full suite`; `Core` and `Lint` passed ([run](https://github.com/yoadazani/zodiann/actions/runs/46687699326)). Before ZOD-TST-017 no test in CI compiled the shim | `BLOCKED` |
+| [#86](https://github.com/yoadazani/zodiann/pull/86) | the T-ASP-1 group switched off | `Core` and `Full suite` failed in the guard (`every Gate 1 test is present and runs`); `Lint` passed ([run](https://github.com/yoadazani/zodiann/actions/runs/46687720552)) | `BLOCKED` |
 
 ### Limits
 
