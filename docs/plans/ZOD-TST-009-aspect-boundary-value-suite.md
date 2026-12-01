@@ -33,10 +33,10 @@
 
 - **Edges are signed: `angle − orb` and `angle + orb` for every row.** Conjunction −8° and opposition 188° are not separations Δ can have (Δ is in `[0, 180]`); built as longitudes they give Δ 8° and Δ 172°. They are still tested, so every row is tested on both sides as the task says.
 - **"Just outside" is a step away from the angle,** on both sides. The task text writes `angle ± orb + ε`; a literal `+ ε` on a lower edge would move inside the orb.
-- **The step** from an anchor of 0° is one double; from 2° and 358° it is 2⁻³⁰°, because a one-double step on a small longitude is lost in the subtraction from a longitude near 360°.
+- **The step** from an anchor of 0° is one double. From 358° a one-double step on the small other longitude is lost in the subtraction on most edges, so 358° uses 2⁻³⁰°; 2° uses the same step for uniformity.
 - **Anchors 0°, 2°, 358°,** each in both orders, so pairs on both sides of 0° are judged. All boundary values are exact in doubles.
-- **Each pair is judged through `findAspects` (two bodies) and `aspectBetween`,** which must agree. The task asks for a body pair; `findAspects` is what the app calls, `aspectBetween` takes the longitudes.
-- **Coverage of a new row:** tests are generated from `AspectKind.values` and look the kind up in the literal table. A new kind fails until its row is copied from the specification, and is then covered with no other test change. The expected values cannot come from production, so this one line is the manual part.
+- **Each pair is judged through `findAspects` (two bodies) and `aspectBetween`,** which must agree. The task asks for a body pair; `findAspects` is the chart entry point features are to use (PROGRESS, "Aspects"), `aspectBetween` takes the longitudes.
+- **Coverage of a new row:** tests are generated from `AspectKind.values` and look the kind up in the literal table. A new kind fails until its row is copied from the specification, and is then covered with no other test change. The expected values cannot come from production, so this one line is the manual part. This assumes the new row, like the five present ones, has boundaries exact in doubles at these anchors, no stepped longitude outside `[0, 360)` and no overlap with another row; otherwise its cases fail and the suite needs a change.
 - **Out of scope:** caller orbs (ZOD-ASP-002), the node, first-match order and the pair list stay in ZOD-ASP-001's `test/aspects/`.
 - **No failing-test-first step:** the behaviour already exists, so the suite is proven by mutants.
 - **Host only, run by CI `Core`** (`dart test` over `astro_core`). Pure arithmetic: nothing to check on a device.
@@ -121,7 +121,7 @@ for (final kind in AspectKind.values) {
 ```
 
 - [ ] **Step 2:** In `packages/astro_core`: `dart test test/accuracy/t_asp_1_aspect_boundary_test.dart`, then `dart test test/accuracy -n T-ASP-1`. Expected: each 21 passed. A failure is a finding about the code or the construction: investigate it (superpowers:systematic-debugging); do not change a literal to make it pass, and stop and report if production disagrees with the specification.
-- [ ] **Step 3: Mutation proof.** `git add` the new test file first, so `git checkout -- <path>` restores any mutated file from the index. One mutant at a time: edit, confirm with `git diff --stat`, run the Step 2 file, expect a non-zero exit with failing tests (a compile or load error does not count), restore with `git checkout -- <file>`. Files are under `packages/astro_core/lib/src/`.
+- [ ] **Step 3: Mutation proof.** Run every command of this step in `packages/astro_core`. `dart format` the new test file and `git add` it first, so `git checkout -- <path>` restores any mutated file from the index. One mutant at a time: edit, confirm with `git diff --stat`, run the Step 2 file, expect a non-zero exit with failing tests (a compile or load error does not count), restore with `git checkout -- <file>`. If a mutant leaves the suite passing, stop, strengthen the suite and rerun Steps 2 and 3, or report it; never drop or reword the mutant. The mutated files are under `lib/src/`.
 
 | Mutant | File | Change |
 |---|---|---|
@@ -135,18 +135,34 @@ for (final kind in AspectKind.values) {
 | M16 | `aspects/find_aspects.dart` | `findAspects` passes `orbs: {AspectKind.sextile: 5}` to `aspectBetween` |
 | M17 | `aspects/aspect_kind.dart` | a sixth value after opposition: `quincunx(angle: 150, defaultOrb: 3)` |
 
-  For M17 the failures must name `quincunx` (the coverage test and its four cases). Then, with the mutant still applied, add `AspectKind.quincunx: (angle: 150, orb: 3),` to `_specRows`, rerun: all 25 pass (a new row needs only its literal line). Restore both files. After the last mutant: `git diff --exit-code -- lib test` exits 0 and the suite passes (21).
-- [ ] **Step 4:** `dart run melos run lint` from the root, then **commit** `test(ZOD-TST-009): add the T-ASP-1 aspect boundary-value suite`, with each mutant's failing-test count in the body.
+  For M17 the failures must name `quincunx` (the coverage test and its four cases). Then, with the mutant still applied, add `AspectKind.quincunx: (angle: 150, orb: 3),` to `_specRows`, rerun: all 25 pass (a new row needs only its literal line). Restore both files. While M17 is applied, `shared_ui` (`AspectColors.colorFor`) does not compile: run only the Step 2 file, not lint. After the last mutant: `git diff --exit-code -- lib test` exits 0 and the suite passes (21).
+- [ ] **Step 4:** `dart run melos run lint` from the root, re-add the test file if it changed, then **commit** `test(ZOD-TST-009): add the T-ASP-1 aspect boundary-value suite`, with each mutant's failing-test count in the body.
 
 ---
 
 ### Task 2: Review, verification and records
 
 - [ ] **Step 1: Independent review** of the whole branch by a fresh reviewer (superpowers:requesting-code-review); fix important findings. A changed suite reruns Task 1 Steps 2 and 3.
-- [ ] **Step 2: Verify** (superpowers:verification-before-completion), one process at a time, recording counts and exit codes: `dart run melos run lint`; in `packages/astro_core`, `dart test` (the whole package) and `dart test test/accuracy -n T-ASP-1`; from the root, `dart test test/architecture`. `git diff --stat main -- '*/lib/*'` is empty. No other package's tests are run: the branch adds one `astro_core` test file and documents.
+- [ ] **Step 2: Verify** (superpowers:verification-before-completion), one process at a time, recording counts, exit codes and the code head: `dart run melos run lint`; in `packages/astro_core`, `dart test test/accuracy -n T-ASP-1` (21 passed); from the root, `dart run melos exec --concurrency=1 --dir-exists=test --no-flutter -- dart test` (includes the whole `astro_core` package and the root `test/architecture`) and `dart run melos exec --concurrency=1 --dir-exists=test --flutter -- flutter test`. If a run is interrupted, rerun only what did not run, one package at a time. Run it again after any later fix to code or tests. `git diff --stat main -- '*/lib/*'` is empty. Then check `git status --short` and restore deleted l10n files as in Global Constraints.
 - [ ] **Step 3: Records.**
   - ZOD-TST-009: tick both criteria with the evidence (file, test count, M17); status Done; mirror in `TASKS.md`.
   - ZOD-ASP-001: tick criterion 1, replacing its "Open until …" remark with the evidence (the criterion's wording is unchanged); status Done; mirror in `TASKS.md`.
   - ZOD-TST-017, a dated note: T-ASP-1 is `packages/astro_core/test/accuracy/t_asp_1_aspect_boundary_test.dart`, run by `Core` on every pull request; it has no device part.
   - `PROGRESS.md`: Project Status, Completed Tasks (both tasks), Current Task, Next Recommended Task, Verification, Git State, and a Technical Decisions entry "ZOD-TST-009 decisions (<date>)": signed edges judged away from the angle; the suite's literal table and its coverage rule; mutants instead of a failing test first.
 - [ ] **Step 4: Commit** `docs(ZOD-TST-009): record verification`, push, open the PR into `main`, record its link (workflow Section 8).
+
+---
+
+## Plan review
+
+### Round 1 (2026-12-01): approve after corrections
+
+| ID | Severity | Finding | Done |
+|---|---|---|---|
+| I1 | Important | The full workspace test run the quality-gate convention requires was dropped | Applied: Task 2 Step 2 |
+| M1 | Minor | The mutation proof had no working directory, so its restore check could pass without checking | Applied |
+| M2 | Minor | No rule for a surviving mutant; a reformatted file could stay staged | Applied: Steps 3 and 4 |
+| M3 | Minor | M17 breaks `shared_ui` compilation while applied | Applied |
+| M4 | Minor | The reason given for the 2⁻³⁰° step was only partly true | Applied |
+| M5 | Minor | "Covered with no other test change" lacked its conditions | Applied |
+| M6 | Minor | `findAspects` was said to be what the app calls; nothing calls it yet | Applied |
