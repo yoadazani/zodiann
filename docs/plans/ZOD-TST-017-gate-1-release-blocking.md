@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task, sequentially in one session. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Make a pull request that breaks a Gate 1 test unmergeable, and document exactly which tests Gate 1 is.
+**Goal:** Make a pull request that breaks a Gate 1 test that CI runs unmergeable, and document exactly which tests Gate 1 is.
 
 **Architecture:** The three required checks already block merging. This task (1) runs T-EPH-1 / ACC-1, T-EPH-3 and ACC-2 in `Full suite` over the vendored C libraries compiled on the runner with `gcc`, (2) adds a root guard holding the Gate 1 manifest, so a listed test cannot be removed, skipped or dropped from the pipeline unnoticed, (3) documents the group and the phone-only release checklist, and (4) tightens the `main` ruleset and proves the blocking on GitHub.
 
@@ -14,7 +14,7 @@
 
 - Criterion 1: "A PR that breaks any Gate-1 test that CI runs cannot merge; the phone-only comparisons are on the release checklist and must pass on the release head." Criterion 2: "The Gate-1 check group is documented (e.g., in the CI config or a short README) so its scope is unambiguous."
 - Tolerances are unchanged and never loosened: ACC-1 one arcsecond; ACC-2 one arcminute; node 0.01°.
-- No change under any `lib/`, `hook/` (a comment aside), `native/` or `assets/`, and none to a fixture or an existing tolerance or expectation. Temporary mutation proofs are restored before each commit.
+- No change under any `lib/`, `hook/` (comments aside), `native/` or `assets/`, and none to a fixture or an existing tolerance or expectation. Temporary mutation proofs are restored before each commit.
 - Each commit that adds or changes a test lists in its body every mutation run for it and the tests that mutation failed (the `PROGRESS.md` convention).
 - No new dependency and no new action. `.github/workflows/ci.yml` is unchanged. The `Full suite` budget stays 240 s.
 - The host tests need `gcc` on `PATH` and fail, never skip, without it.
@@ -53,7 +53,7 @@ Host trial, gcc 5.1.0 x86_64 on the development computer; library values at the 
 
 ## Review Focus
 
-1. `gcc` is missing or the compile fails: the test fails with the compiler's output and leaves no build folder (Task 2 Step 1; the Swiss side is pinned by `horizons_tool_test.dart`).
+1. `gcc` is missing or the compile fails: the test fails with the compiler's output and leaves no build folder (Task 2 Step 1; the Swiss side is pinned by `horizons_fetch_test.dart`).
 2. A host tool prints fewer lines than asked: `StateError`, never a partial comparison (Task 2 Step 1).
 3. A Gate 1 test file is renamed, moved, skipped or commented out: the guard names it (Task 3).
 4. A new file under a `test/accuracy/` folder is not in the manifest: the guard fails (Task 3).
@@ -114,7 +114,7 @@ Then `git status --short` shows nothing under any `lib/`.
 - Create: `packages/ephemeris_astronomy/tool/state_grid.c`
 - Create: `packages/ephemeris_astronomy/test/support/host_astronomy_source.dart`
 - Create: `packages/ephemeris_astronomy/test/accuracy/acc_2_backup_horizons_test.dart`
-- Modify (header comment only): `apps/astro_mobile/test/backup_reference_test.dart`
+- Modify (comments only): `apps/astro_mobile/test/backup_reference_test.dart`, `apps/astro_mobile/test/accuracy/double_precession_test.dart`, `packages/ephemeris_astronomy/hook/build.dart`
 
 **Interfaces:**
 - Consumes: `AstronomyEphemeris`, `BodyStateSource`, `BodyState.fromBuffer`, `shimBodyIds`, `daysSinceJ2000`; `native/astronomy_c/zodiann_astronomy_shim.{c,h}`.
@@ -145,7 +145,7 @@ Then `git status --short` shows nothing under any `lib/`.
 
 Then `git status --short` shows nothing under `lib/` or `native/`.
 
-- [ ] **Step 6:** In the header of `backup_reference_test.dart` say that ACC-2 also runs in `Full suite` over the host-built library (name the file), the Android build and binding staying phone only. Then `dart analyze --fatal-infos packages/ephemeris_astronomy apps/astro_mobile`, `dart format --output=none --set-exit-if-changed packages/ephemeris_astronomy apps/astro_mobile`, and the package's whole suite `(cd packages/ephemeris_astronomy && dart test)`. Expected: clean and all pass.
+- [ ] **Step 6:** In the header of `backup_reference_test.dart` say that ACC-2 also runs in `Full suite` over the host-built library (name the file), the Android build and binding staying phone only. In `double_precession_test.dart` leave line 1 (`// PERMANENT (ACC-5)…`) unchanged and reword the Limit paragraph: the native calculation sources, the FFI bindings and the Android libraries are checked only by the two device gates; the libraries' frame is also compared in `Full suite` over host builds by `swiss_host_accuracy_test.dart` and `acc_2_backup_horizons_test.dart` (full paths). In `ephemeris_astronomy/hook/build.dart` replace "so host tests never need a C toolchain" with: no host test may rely on a native call of this asset; one host test, `test/accuracy/acc_2_backup_horizons_test.dart` (ZOD-TST-017), compiles the shim itself with `gcc` and runs it as a program, so it needs `gcc`. Then `dart analyze --fatal-infos packages/ephemeris_astronomy apps/astro_mobile`, `dart format --output=none --set-exit-if-changed packages/ephemeris_astronomy apps/astro_mobile`, and the package's whole suite `(cd packages/ephemeris_astronomy && dart test)`. Expected: clean and all pass.
 
 - [ ] **Step 7: Commit** `test(ZOD-TST-017): run ACC-2 over the host astronomy library`, the body listing M4 and M5 and what each failed.
 
@@ -231,7 +231,7 @@ Then `git status --short` shows nothing under `lib/` or `native/`.
 
 - [ ] **Step 2: Run** `dart test test/architecture/gate_1_checker_test.dart test/architecture/gate_1_guard_test.dart`. Expected: compile error, `gate_1.dart` does not exist.
 
-- [ ] **Step 3: Write `permanence.dart` and `gate_1.dart`**; switch the double-precession guard to the import. Move its test `'the guard sees a removed, unmarked, commented-out or skipped test'` to `permanence_test.dart`, adding the fixture `"x testOn: 'windows'"` (seen failing before the pattern gains `testOn`).
+- [ ] **Step 3: Write `permanence.dart` and `gate_1.dart`**; switch the double-precession guard to the import. Move its test `'the guard sees a removed, unmarked, commented-out or skipped test'` to `permanence_test.dart` and add the fixture `"x testOn: 'windows'"` with the pattern still unchanged; run `dart test test/architecture/permanence_test.dart` and see it fail on that fixture; then add `\btestOn\s*:` to `_disabled` and see it pass.
 
 - [ ] **Step 4: Run** the Step 2 command and `dart test test/architecture/permanence_test.dart`. Expected: the checker and permanence tests pass; in the guard file only the documentation test fails, naming every listed path.
 
@@ -240,7 +240,7 @@ Then `git status --short` shows nothing under `lib/` or `native/`.
     - what Gate 1 means mechanically, and what blocks a merge (the required checks and the ruleset);
     - one table per run (`Core`, `Full suite`) with each path, the IDs it belongs to and a "What it proves" column;
     - a per-ID table of what CI proves and what only the phone proves. T-CRS-1: CI synthetic motion only, the shipped ephemeris on the phone. T-CRS-2 / ACC-4: CI the synthetic dense scan, oracle isolation and harness rules only, the real comparison on the phone. T-EPH-1, T-EPH-3, ACC-1, ACC-2, ACC-3, ACC-5: CI the app's Dart over host-built libraries or replayed data, the Android build, binding and lock on the phone. T-EPH-2, T-CRS-3, T-ASP-1, T-GAN-1 to 4, T-FMT-1: CI;
-    - **the release checklist** of phone-only files, which must pass on the release head, pointing to the phone procedure in `docs/superpowers/specs/2026-11-29-zod-crs-002-crossing-solver-design.md` section 9. It is also due before merging a change to:
+    - **the release checklist** of phone-only files, listing every phone file by its full repository path (the trigger table may use short names), which must pass on the release head, pointing to the phone procedure in `docs/superpowers/specs/2026-11-29-zod-crs-002-crossing-solver-design.md` section 9. It is also due before merging a change to:
 
       | Changed | Phone files |
       |---|---|
@@ -258,7 +258,7 @@ Then `git status --short` shows nothing under `lib/` or `native/`.
 
 - [ ] **Step 6: Run** `dart test test/architecture`. Expected: all pass.
 
-- [ ] **Step 7: Prove the guard on the real repository.** One at a time, expect the named failure, restore: add `skip: true` to the `T-ASP-1` group; rename `t_gan_2_ring_counts_test.dart`; remove the `ACC-2` host entry's test file; add an empty `packages/astro_core/test/accuracy/zz_test.dart`; add `--exclude-tags=slow` to `test:dart`; add `packages/gann_core/dart_test.yaml`; delete one path from section 9; rename the guard's live test (fails `ci_workflow_test`).
+- [ ] **Step 7: Prove the guard on the real repository.** One at a time, expect the named failure, restore: add `skip: true` to the `T-ASP-1` group; rename `t_gan_2_ring_counts_test.dart`; remove `packages/ephemeris_astronomy/test/accuracy/acc_2_backup_horizons_test.dart`; add an empty `packages/astro_core/test/accuracy/zz_test.dart`; add `--exclude-tags=slow` to `test:dart`; add `packages/gann_core/dart_test.yaml`; delete every mention of one path from section 9; rename the guard's live test (fails `ci_workflow_test`).
 
 - [ ] **Step 8:** `dart run melos run lint` and `dart run melos run test`. Expected: both exit 0. Record the counts. (If memory stops the run, run only the unrun packages, one at a time.)
 
@@ -279,7 +279,7 @@ Changes a repository setting and opens pull requests on GitHub, as D4 and criter
 - [ ] **Step 2:** Build `after.json` with the same query followed by
   `| (.rules[] | select(.type=="required_status_checks") | .parameters) |= (.strict_required_status_checks_policy=true | .required_status_checks |= map(.integration_id=15368))`,
   compare the two files (only those fields differ), then `gh api -X PUT repos/yoadazani/zodiann/rulesets/27719587 --input after.json`.
-- [ ] **Step 3:** Read the ruleset back and diff it with `after.json`. Then a **control** pull request proves a passing change is still mergeable: branch `proof/ZOD-TST-017-0` (task branch head plus one empty commit), **not** draft (a draft reports `DRAFT`), titled `[proof, do not merge] ZOD-TST-017 0`. When its three checks pass, expect `gh pr view <n> --json mergeStateStatus,statusCheckRollup` to report `CLEAN`. Record it, close it, delete the branch; never merge. If all three checks succeed and the state is not `CLEAN`, restore `before.json` with the same `PUT` and stop.
+- [ ] **Step 3:** Read the ruleset back and diff it with `after.json`. Before creating each proof branch (this one and Step 4's), `git fetch origin` and `git merge-base --is-ancestor origin/main HEAD`; if it fails, stop and report. If `mergeStateStatus` is `UNKNOWN`, query again until it is not, and judge only the settled value. Then a **control** pull request proves a passing change is still mergeable: branch `proof/ZOD-TST-017-0` (task branch head plus one empty commit), **not** draft (a draft reports `DRAFT`), titled `[proof, do not merge] ZOD-TST-017 0`. When its three checks pass, expect `gh pr view <n> --json mergeStateStatus,statusCheckRollup` to report `CLEAN`. Record it, close it, delete the branch; never merge. If all three checks succeed and the state is not `CLEAN`, restore `before.json` with the same `PUT` and stop.
 - [ ] **Step 4:** Three proof pull requests, each a one-commit branch `proof/ZOD-TST-017-<n>` from the task branch head, **not** draft, titled `[proof, do not merge] ZOD-TST-017 <n>`:
 
 | n | Change | Expected |
@@ -295,11 +295,12 @@ Changes a repository setting and opens pull requests on GitHub, as D4 and criter
 ### Task 6: Review, verification and records
 
 - [ ] **Step 1:** `requesting-code-review`: one fresh reviewer over the whole branch from `1a13997`, scoped to the implementation. Resolve Critical and Important findings, defects test-first.
-- [ ] **Step 2:** `verification-before-completion` on the final code head: `dart run melos run lint`, `dart run melos run test`, both exit 0 with counts; the final CI run green and under 240 s; `git diff --stat 1a13997..HEAD -- 'apps/*/lib/*' 'packages/*/lib/*' 'apps/*/assets/*' 'packages/*/assets/*' 'packages/*/hook/*' native .github` shows only `packages/ephemeris_swiss/hook/build.dart` (the comment). The `/*` is needed: without it the wildcard pathspecs match nothing.
+- [ ] **Step 2:** `verification-before-completion` on the final code head: `dart run melos run lint`, `dart run melos run test`, both exit 0 with counts; the final CI run green and under 240 s; `git diff --stat 1a13997..HEAD -- 'apps/*/lib/*' 'packages/*/lib/*' 'apps/*/assets/*' 'packages/*/assets/*' 'packages/*/hook/*' native .github` shows only `packages/ephemeris_astronomy/hook/build.dart` and `packages/ephemeris_swiss/hook/build.dart` (comments only). The `/*` is needed: without it the wildcard pathspecs match nothing.
 - [ ] **Step 3: Records** (no further requirement or criterion text is rewritten):
   - Task file: tick both criteria with evidence; status Done.
   - `docs/development/TASKS.md`: the status; in 6.3 add to the Gate 1 line "mechanics: [`docs/ci.md`](../ci.md) section 9". Gate 1 being enforced is not a claim that the phone checklist ran on this head; say so, naming the last verified phone run of each file from `PROGRESS.md`.
   - `docs/development/release-preparation/ZOD-REL-007-final-specification-coverage-verification-pass.md`: a dated Note that the release checklist in `docs/ci.md` section 9 is part of release verification and must pass on the release head.
+  - `docs/decisions/ZOD-EPH-006-backup-time-scale.md` (the "ACC-2 runs on a phone only" hand-off row) and the ZOD-TST-006 task file's criterion evidence (the old test path) are kept as history; add to each a short dated note naming the host ACC-2 test and the renamed file.
   - `docs/PROGRESS.md`: Project Status, Current Task, Completed Tasks, Next Recommended Task, Blockers, Technical Decisions (D1 to D8 and the departure), Verification, Git State, and Architecture Conventions: add that a new core accuracy test is listed in `gate_1.dart` and `docs/ci.md`; amend "Degree crossings" per D7; update "Positions and motion" and "Astrolog reference" to name the host runs.
 - [ ] **Step 4:** Commit, scan, push, mark the pull request ready only if the owner asks, and add the PR link to Git State in a follow-up commit.
 
@@ -350,3 +351,16 @@ Sequential, in this session (`executing-plans`): the tasks depend on each other 
 | M7 | Minor | Node-test port and run count | Applied |
 | M8 | Minor | Decisions not in the task file | Applied: dated Note in the task file |
 | U1 | Decision | Criterion 1 and the status under D2 | Decided: criterion reworded (D8) |
+
+**Round 2** (focused, `7290ffb..d679eda`): approve after corrections; every round 1 finding resolved except I5, partly (R2-I2). No Critical; 2 Important, 6 Minor. All applied. No open item.
+
+| ID | Severity | Finding | Done |
+|---|---|---|---|
+| R2-I1 | Important | The backup hook comment would become false | Applied: Task 2, constraints, Task 6 Step 2 |
+| R2-I2 | Important | The ACC-5 test header would become wrong | Applied: Task 2 Step 6 |
+| R2-M1 | Minor | `UNKNOWN` or `BEHIND` states would trigger restore or stop | Applied |
+| R2-M2 | Minor | Wrong test file cited in Review Focus 1 | Applied |
+| R2-M3 | Minor | The `testOn` failing run was not a step | Applied |
+| R2-M4 | Minor | Ambiguous Step 5 and 7 wording | Applied |
+| R2-M5 | Minor | Two records would go stale | Applied: dated notes in Task 6 |
+| R2-M6 | Minor | Goal wider than the criterion | Applied |
