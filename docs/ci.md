@@ -10,9 +10,22 @@ One workflow, `.github/workflows/ci.yml`, on `push` to `main` and `pull_request`
 |---|---|---|
 | `Core` | `dart analyze --fatal-warnings --fatal-infos packages/astro_core packages/gann_core`; `dart test` in those two packages (`melos exec --scope`); `dart test test/architecture` (ARCH-2 no-Flutter guard, L-8 key parity, and the other root guards) | 5 min: the sum of the three timed steps, setup excluded (a warning, never a failure) |
 | `Lint` | `melos run lint` (`l10n:check`, `icons:check`, `launcher:check`, `analyze`, `format:check`) | none |
-| `Full suite` | `melos run test` (every package; Flutter widget and pixel tests) | 4 min (240 s): 1.5 times the first green run's 144.0 s test step, rounded up to the next whole minute (O3). SDK install and workspace setup (about 2 min) are outside the timed step |
+| `Full suite` | `melos run test` (every package; Flutter widget and pixel tests; one test compiles C and needs `gcc` on `PATH`, below) | 4 min (240 s): 1.5 times the first green run's 144.0 s test step, rounded up to the next whole minute (O3). SDK install and workspace setup (about 2 min) are outside the timed step |
 
 The L-8 test is `test/architecture/l10n_key_parity_test.dart` › `every language has exactly the template's keys` (ZOD-L10-014). It reads `packages/shared_ui/l10n.yaml`, compares every `app_*.arb` to the template, and fails listing `<file> is missing: <keys>` and `<file> has keys not in <template>: <keys>`. `arb_keys_test.dart` proves that file-reading path on fixture packages. Mutation proof: deleting `signAries` from `app_he.arb` fails with `app_he.arb is missing: signAries`; deleting it from `app_en.arb` fails with `app_he.arb has keys not in app_en.arb: signAries` (both restored). It runs in `Core` (`dart test test/architecture`) and in `Full suite` (the root is the Melos package `zodiann_workspace`).
+
+**`gcc` in `Full suite` (ZOD-TST-006).** `packages/ephemeris_swiss/test/accuracy/astrolog_cross_check_test.dart` compiles the vendored Swiss Ephemeris source with `gcc`, once per run, and runs it; it fails, and is not skipped, if `gcc` is missing. On `windows-latest` it found `x86_64-w64-mingw32` GCC 15.2.0 (MinGW-Builds), already on `PATH`, so the workflow installs nothing. A local `melos run test` needs `gcc` too.
+
+**It costs step time.** `melos run test` runs the pure-Dart packages first and the Flutter packages after the last of them ends, so a slow pure-Dart package delays the whole step. Measured, with how long `ephemeris_swiss` ran past the next-latest pure-Dart package:
+
+| Run | Code | Compiles in the file | `ephemeris_swiss` ended after the next package | Timed step (budget 240 s) |
+|---|---|---|---|---|
+| 46630909233 | `main` before the test | none | it was not last | 195.6 s |
+| 46650110192 | `4a40cc4` | 3 | 25 s later | 195.3 s |
+| 46655882383 | `52df4c8` | 3 | 35 s later | **248.7 s, over** |
+| 46662103436 | `f875e4e` | 1 | 9 s later | 178.9 s |
+
+The step also varies widely between runs without this test (135.6 to 234.7 s over 14 earlier runs), so one run under the budget does not show that every run will be: `ephemeris_swiss` is still the last pure-Dart package to end.
 
 Setup in each job: checkout; read the Flutter version from `.fvmrc`; install that SDK; export `MELOS_SDK_PATH` (Melos 8.10.1 prefers it over `sdkPath: .fvm/flutter_sdk`, which does not exist on a runner); `flutter pub get`; restore the tracked generated l10n files (`git checkout -- packages/shared_ui/lib/l10n`, because a root pub get deletes them); fail if `git status --porcelain` is not empty. Plain `dart pub get` cannot resolve the Flutter members, and `dart run melos bootstrap` needs Melos resolved first, so setup uses `flutter pub get`.
 

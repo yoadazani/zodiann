@@ -399,6 +399,77 @@ void main() {
       );
     });
 
+    /// The build folder of the compile in the first call: the folder of its
+    /// `-o` argument.
+    Directory buildFolder() => File(calls.first.$2[5]).parent;
+
+    _offlineTest(
+      'a compiled tool is compiled once and run many times',
+      () async {
+        final tool = compileSwissHostTool(
+          root,
+          'tt_grid.c',
+          run: (executable, arguments) {
+            calls.add((executable, arguments));
+            return ProcessResult(0, 0, arguments.first, '');
+          },
+        );
+
+        expect(tool.run(['a']), ['a']);
+        expect(tool.run(['b']), ['b']);
+
+        final executable = calls.first.$2[5];
+        expect(
+          [for (final (name, _) in calls) name],
+          ['gcc', executable, executable],
+        );
+        expect(calls[1].$2, ['a']);
+        expect(calls[2].$2, ['b']);
+        expect(buildFolder().existsSync(), isTrue);
+        tool.delete();
+        expect(buildFolder().existsSync(), isFalse);
+      },
+    );
+
+    _offlineTest('a failed compile leaves no build folder', () async {
+      expect(
+        () => compileSwissHostTool(
+          root,
+          'tt_grid.c',
+          run: runner(compileExit: 1),
+        ),
+        throwsStateError,
+      );
+      expect(calls, hasLength(1));
+      expect(buildFolder().existsSync(), isFalse);
+    });
+
+    _offlineTest('a failed run still removes the build folder', () async {
+      expect(
+        () => runSwissHostTool(root, 'tt_grid.c', [], run: runner(runExit: 1)),
+        throwsStateError,
+      );
+      expect(buildFolder().existsSync(), isFalse);
+    });
+
+    _offlineTest(
+      'a compiler that cannot start leaves no build folder',
+      () async {
+        expect(
+          () => compileSwissHostTool(
+            root,
+            'tt_grid.c',
+            run: (executable, arguments) {
+              calls.add((executable, arguments));
+              throw ProcessException(executable, arguments);
+            },
+          ),
+          throwsA(isA<ProcessException>()),
+        );
+        expect(buildFolder().existsSync(), isFalse);
+      },
+    );
+
     _offlineTest('the delta T is asked at each UT Julian day', () async {
       final instants = [DateTime.utc(1953, 11, 18), DateTime.utc(1956, 9, 10)];
       final seconds = libraryDeltaTSeconds(

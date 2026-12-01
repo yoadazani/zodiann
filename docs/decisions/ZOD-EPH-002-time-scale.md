@@ -76,6 +76,8 @@ Scientific implications: geocentric positions for a given UTC instant no longer 
 
 **Update 2026-12-01 (ZOD-EPH-006):** the backup now uses this conversion from 1972, with the same basis labels, and treats the input as Universal Time with its own library's delta T before 1972 ([record](ZOD-EPH-006-backup-time-scale.md)). The rows above that say it keeps its own ΔT are historical.
 
+**Update 2026-12-01 (ZOD-TST-006):** the ZOD-TST-006 row is checked. Astrolog 8.00 reads civil time as Universal Time and adds the library's delta T; its default positions differ from the app's by up to 15.02 arcseconds (the Moon, 2100-12-31), all of it the convention gap of section 3 ([record](ZOD-TST-006-astrolog-cross-check.md), explained gap (a)).
+
 ## 8. Related owner decisions for ZOD-EPH-002 (2026-11-25)
 
 * Native calls use one shared library state with a lock, in a project-authored C file; vendored sources unchanged.

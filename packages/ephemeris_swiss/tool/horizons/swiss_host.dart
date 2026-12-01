@@ -25,18 +25,44 @@ const _librarySources = [
   'swehel.c',
 ];
 
+/// A host tool compiled once.
+final class SwissHostTool {
+  SwissHostTool._(this._name, this._executable, this._workDir, this._run);
+
+  final String _name;
+  final String _executable;
+  final Directory _workDir;
+  final ProcessRunner _run;
+
+  /// Runs the tool with [arguments] and returns the non-empty lines of its
+  /// standard output, trimmed. Throws [StateError] if it exits non-zero.
+  List<String> run(List<String> arguments) {
+    final result = _run(_executable, arguments);
+    if (result.exitCode != 0) {
+      throw StateError('$_name failed: ${result.stderr}');
+    }
+    return [
+      for (final line in (result.stdout as String).split('\n'))
+        if (line.trim().isNotEmpty) line.trim(),
+    ];
+  }
+
+  /// Removes the build folder.
+  void delete() => _workDir.deleteSync(recursive: true);
+}
+
 /// Compiles `tool/[cFileName]` of the package at [packageRoot] against the
-/// vendored source, runs it with [arguments], and returns the non-empty lines of
-/// its standard output, trimmed.
+/// vendored source.
 ///
-/// Throws [StateError] if compiling or running exits non-zero.
-List<String> runSwissHostTool(
+/// Throws [StateError] if compiling exits non-zero; leaves no build folder
+/// then, or when the process runner throws (for example `gcc` cannot start).
+SwissHostTool compileSwissHostTool(
   Uri packageRoot,
-  String cFileName,
-  List<String> arguments, {
+  String cFileName, {
   ProcessRunner run = Process.runSync,
 }) {
   final workDir = Directory.systemTemp.createTempSync('swiss_host_tool');
+  var compiled = false;
   try {
     final upstream = packageRoot.resolve('../../native/swisseph/upstream/');
     final executable =
@@ -57,16 +83,29 @@ List<String> runSwissHostTool(
     if (compile.exitCode != 0) {
       throw StateError('gcc failed:\n${compile.stdout}\n${compile.stderr}');
     }
-    final result = run(executable, arguments);
-    if (result.exitCode != 0) {
-      throw StateError('$cFileName failed: ${result.stderr}');
-    }
-    return [
-      for (final line in (result.stdout as String).split('\n'))
-        if (line.trim().isNotEmpty) line.trim(),
-    ];
+    compiled = true;
+    return SwissHostTool._(cFileName, executable, workDir, run);
   } finally {
-    workDir.deleteSync(recursive: true);
+    if (!compiled) workDir.deleteSync(recursive: true);
+  }
+}
+
+/// Compiles `tool/[cFileName]` as [compileSwissHostTool] does, runs it once
+/// with [arguments], removes the build, and returns the non-empty lines of its
+/// standard output, trimmed.
+///
+/// Throws [StateError] if compiling or running exits non-zero.
+List<String> runSwissHostTool(
+  Uri packageRoot,
+  String cFileName,
+  List<String> arguments, {
+  ProcessRunner run = Process.runSync,
+}) {
+  final tool = compileSwissHostTool(packageRoot, cFileName, run: run);
+  try {
+    return tool.run(arguments);
+  } finally {
+    tool.delete();
   }
 }
 

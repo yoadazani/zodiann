@@ -19,6 +19,8 @@ dependencies:
   native_toolchain_c: ^0.19.4
 
 dev_dependencies:
+  # ZOD-TST-006: the generator checks the Astrolog download.
+  crypto: ^3.0.8
   # ZOD-FND-003: generates lib/src/ffi/swisseph_bindings.g.dart
   # (`dart run tool/ffigen.dart`; needs libclang).
   ffigen: ^23.0.0

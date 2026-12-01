@@ -1,0 +1,6379 @@
+{
+  "version": 1,
+  "referenceDatesVersion": 2,
+  "horizonsDatasetVersion": 1,
+  "generatedOn": "2026-12-01",
+  "toleranceArcseconds": 1,
+  "astrolog": {
+    "version": "8.00",
+    "archiveUrl": "https://www.astrolog.org/ftp/ast80cli.zip",
+    "archiveSha256": "0f35b75b002a20aeea71554cc096f105febba5c73a7fa495b11a6b59af38d6d8",
+    "fileSha256": {
+      "astrolog.exe": "80b30f757434d2884a354e2ee12c1b56802816ef1e1613291e84027581d4c811",
+      "astrolog.as": "682399329ce42e4f0f75218b7aaedb0705a3293f9f8133cf87c0dd2226b3469d",
+      "ephem/sepl_18.se1": "20aa1c1d68d98895493aef8a4d67d596823309d55078f6d7a9bdbe0d0c7e8d80",
+      "ephem/semo_18.se1": "1aca59fbd7f73d3882768a847890304261051c5ed965b952b4c9d7c5951833a4"
+    },
+    "swissEphemeris": "2.10.03"
+  },
+  "runs": {
+    "matched": [
+      "-qj",
+      "<jdTt>",
+      "-Yz0",
+      "0",
+      "-sd",
+      "=b0",
+      "=b1",
+      "_s",
+      "_Yn",
+      "_YT",
+      "_YV",
+      "_Yn0",
+      "-R0",
+      "-R",
+      "Sun",
+      "Moo",
+      "Mer",
+      "Ven",
+      "Mar",
+      "Jup",
+      "Sat",
+      "Ura",
+      "Nep",
+      "Plu",
+      "Nor",
+      "-v"
+    ],
+    "userDefault": [
+      "-qj",
+      "<jdUt>",
+      "-sd",
+      "=b0",
+      "=b1",
+      "_s",
+      "_Yn",
+      "_YT",
+      "_YV",
+      "_Yn0",
+      "-R0",
+      "-R",
+      "Sun",
+      "Moo",
+      "Mer",
+      "Ven",
+      "Mar",
+      "Jup",
+      "Sat",
+      "Ura",
+      "Nep",
+      "Plu",
+      "Nor",
+      "-v"
+    ],
+    "meanEquinoxNode": [
+      "-qj",
+      "<jdTt>",
+      "-Yz0",
+      "0",
+      "-sd",
+      "=b0",
+      "=b1",
+      "_s",
+      "_Yn",
+      "_YT",
+      "_YV",
+      "=Yn0",
+      "-R0",
+      "-R",
+      "Sun",
+      "Moo",
+      "Mer",
+      "Ven",
+      "Mar",
+      "Jup",
+      "Sat",
+      "Ura",
+      "Nep",
+      "Plu",
+      "Nor",
+      "-v"
+    ]
+  },
+  "entries": [
+    {
+      "body": "sun",
+      "utc": "1899-12-31T12:00:00Z",
+      "jdTt": "2415019.999977374",
+      "jdUt": "2415020.000000000",
+      "matchedDegrees": 279.64343993859,
+      "matchedSpeedDegreesPerDay": 1.0198344,
+      "defaultDegrees": 279.64343993859
+    },
+    {
+      "body": "moon",
+      "utc": "1899-12-31T12:00:00Z",
+      "jdTt": "2415019.999977374",
+      "jdUt": "2415020.000000000",
+      "matchedDegrees": 265.29704729447,
+      "matchedSpeedDegreesPerDay": 14.15135,
+      "defaultDegrees": 265.29704729447
+    },
+    {
+      "body": "mercury",
+      "utc": "1899-12-31T12:00:00Z",
+      "jdTt": "2415019.999977374",
+      "jdUt": "2415020.000000000",
+      "matchedDegrees": 258.36287751068,
+      "matchedSpeedDegreesPerDay": 1.262842,
+      "defaultDegrees": 258.36287751068
+    },
+    {
+      "body": "venus",
+      "utc": "1899-12-31T12:00:00Z",
+      "jdTt": "2415019.999977374",
+      "jdUt": "2415020.000000000",
+      "matchedDegrees": 305.7526459965,
+      "matchedSpeedDegreesPerDay": 1.2436667,
+      "defaultDegrees": 305.7526459965
+    },
+    {
+      "body": "mars",
+      "utc": "1899-12-31T12:00:00Z",
+      "jdTt": "2415019.999977374",
+      "jdUt": "2415020.000000000",
+      "matchedDegrees": 283.48261227971,
+      "matchedSpeedDegreesPerDay": 0.7700965,
+      "defaultDegrees": 283.48261227971
+    },
+    {
+      "body": "jupiter",
+      "utc": "1899-12-31T12:00:00Z",
+      "jdTt": "2415019.999977374",
+      "jdUt": "2415020.000000000",
+      "matchedDegrees": 241.03799331304,
+      "matchedSpeedDegreesPerDay": 0.1961862,
+      "defaultDegrees": 241.03799331304
+    },
+    {
+      "body": "saturn",
+      "utc": "1899-12-31T12:00:00Z",
+      "jdTt": "2415019.999977374",
+      "jdUt": "2415020.000000000",
+      "matchedDegrees": 267.65859585655,
+      "matchedSpeedDegreesPerDay": 0.11649,
+      "defaultDegrees": 267.65859585655
+    },
+    {
+      "body": "uranus",
+      "utc": "1899-12-31T12:00:00Z",
+      "jdTt": "2415019.999977374",
+      "jdUt": "2415020.000000000",
+      "matchedDegrees": 250.11158566825,
+      "matchedSpeedDegreesPerDay": 0.0555554,
+      "defaultDegrees": 250.11158566825
+    },
+    {
+      "body": "neptune",
+      "utc": "1899-12-31T12:00:00Z",
+      "jdTt": "2415019.999977374",
+      "jdUt": "2415020.000000000",
+      "matchedDegrees": 85.23233550155,
+      "matchedSpeedDegreesPerDay": -0.0272813,
+      "defaultDegrees": 85.23233550155
+    },
+    {
+      "body": "pluto",
+      "utc": "1899-12-31T12:00:00Z",
+      "jdTt": "2415019.999977374",
+      "jdUt": "2415020.000000000",
+      "matchedDegrees": 75.26010911899,
+      "matchedSpeedDegreesPerDay": -0.0173503,
+      "defaultDegrees": 75.26010911899
+    },
+    {
+      "body": "sun",
+      "utc": "1900-01-01T00:00:00Z",
+      "jdTt": "2415020.499977392",
+      "jdUt": "2415020.500000000",
+      "matchedDegrees": 280.15336140059,
+      "matchedSpeedDegreesPerDay": 1.01985,
+      "defaultDegrees": 280.15336140059
+    },
+    {
+      "body": "moon",
+      "utc": "1900-01-01T00:00:00Z",
+      "jdTt": "2415020.499977392",
+      "jdUt": "2415020.500000000",
+      "matchedDegrees": 272.41633228606,
+      "matchedSpeedDegreesPerDay": 14.322848,
+      "defaultDegrees": 272.41633228606
+    },
+    {
+      "body": "mercury",
+      "utc": "1900-01-01T00:00:00Z",
+      "jdTt": "2415020.499977392",
+      "jdUt": "2415020.500000000",
+      "matchedDegrees": 258.99777003967,
+      "matchedSpeedDegreesPerDay": 1.2765993,
+      "defaultDegrees": 258.99777003967
+    },
+    {
+      "body": "venus",
+      "utc": "1900-01-01T00:00:00Z",
+      "jdTt": "2415020.499977392",
+      "jdUt": "2415020.500000000",
+      "matchedDegrees": 306.37443966842,
+      "matchedSpeedDegreesPerDay": 1.2435091,
+      "defaultDegrees": 306.37443966842
+    },
+    {
+      "body": "mars",
+      "utc": "1900-01-01T00:00:00Z",
+      "jdTt": "2415020.499977392",
+      "jdUt": "2415020.500000000",
+      "matchedDegrees": 283.86774268973,
+      "matchedSpeedDegreesPerDay": 0.7704248,
+      "defaultDegrees": 283.86774268973
+    },
+    {
+      "body": "jupiter",
+      "utc": "1900-01-01T00:00:00Z",
+      "jdTt": "2415020.499977392",
+      "jdUt": "2415020.500000000",
+      "matchedDegrees": 241.13594575438,
+      "matchedSpeedDegreesPerDay": 0.1956219,
+      "defaultDegrees": 241.13594575438
+    },
+    {
+      "body": "saturn",
+      "utc": "1900-01-01T00:00:00Z",
+      "jdTt": "2415020.499977392",
+      "jdUt": "2415020.500000000",
+      "matchedDegrees": 267.71680869544,
+      "matchedSpeedDegreesPerDay": 0.11636,
+      "defaultDegrees": 267.71680869544
+    },
+    {
+      "body": "uranus",
+      "utc": "1900-01-01T00:00:00Z",
+      "jdTt": "2415020.499977392",
+      "jdUt": "2415020.500000000",
+      "matchedDegrees": 250.13931460513,
+      "matchedSpeedDegreesPerDay": 0.0553593,
+      "defaultDegrees": 250.13931460513
+    },
+    {
+      "body": "neptune",
+      "utc": "1900-01-01T00:00:00Z",
+      "jdTt": "2415020.499977392",
+      "jdUt": "2415020.500000000",
+      "matchedDegrees": 85.21871477175,
+      "matchedSpeedDegreesPerDay": -0.0272012,
+      "defaultDegrees": 85.21871477175
+    },
+    {
+      "body": "pluto",
+      "utc": "1900-01-01T00:00:00Z",
+      "jdTt": "2415020.499977392",
+      "jdUt": "2415020.500000000",
+      "matchedDegrees": 75.25145451453,
+      "matchedSpeedDegreesPerDay": -0.0172676,
+      "defaultDegrees": 75.25145451453
+    },
+    {
+      "body": "sun",
+      "utc": "1905-01-01T00:00:00Z",
+      "jdTt": "2416846.500057206",
+      "jdUt": "2416846.500000000",
+      "matchedDegrees": 279.92486586524,
+      "matchedSpeedDegreesPerDay": 1.0195476,
+      "defaultDegrees": 279.92486586477
+    },
+    {
+      "body": "moon",
+      "utc": "1905-01-01T00:00:00Z",
+      "jdTt": "2416846.500057206",
+      "jdUt": "2416846.500000000",
+      "matchedDegrees": 220.3363103106,
+      "matchedSpeedDegreesPerDay": 13.905205,
+      "defaultDegrees": 220.33631030412
+    },
+    {
+      "body": "mercury",
+      "utc": "1905-01-01T00:00:00Z",
+      "jdTt": "2416846.500057206",
+      "jdUt": "2416846.500000000",
+      "matchedDegrees": 279.10709823642,
+      "matchedSpeedDegreesPerDay": -1.3610284,
+      "defaultDegrees": 279.10709823705
+    },
+    {
+      "body": "venus",
+      "utc": "1905-01-01T00:00:00Z",
+      "jdTt": "2416846.500057206",
+      "jdUt": "2416846.500000000",
+      "matchedDegrees": 322.23779380781,
+      "matchedSpeedDegreesPerDay": 1.1804385,
+      "defaultDegrees": 322.23779380726
+    },
+    {
+      "body": "mars",
+      "utc": "1905-01-01T00:00:00Z",
+      "jdTt": "2416846.500057206",
+      "jdUt": "2416846.500000000",
+      "matchedDegrees": 203.38883118878,
+      "matchedSpeedDegreesPerDay": 0.5295455,
+      "defaultDegrees": 203.38883118854
+    },
+    {
+      "body": "jupiter",
+      "utc": "1905-01-01T00:00:00Z",
+      "jdTt": "2416846.500057206",
+      "jdUt": "2416846.500000000",
+      "matchedDegrees": 20.69071972727,
+      "matchedSpeedDegreesPerDay": 0.0550288,
+      "defaultDegrees": 20.69071972724
+    },
+    {
+      "body": "saturn",
+      "utc": "1905-01-01T00:00:00Z",
+      "jdTt": "2416846.500057206",
+      "jdUt": "2416846.500000000",
+      "matchedDegrees": 318.55104581009,
+      "matchedSpeedDegreesPerDay": 0.1028155,
+      "defaultDegrees": 318.55104581004
+    },
+    {
+      "body": "uranus",
+      "utc": "1905-01-01T00:00:00Z",
+      "jdTt": "2416846.500057206",
+      "jdUt": "2416846.500000000",
+      "matchedDegrees": 270.68858218764,
+      "matchedSpeedDegreesPerDay": 0.0598192,
+      "defaultDegrees": 270.68858218761
+    },
+    {
+      "body": "neptune",
+      "utc": "1905-01-01T00:00:00Z",
+      "jdTt": "2416846.500057206",
+      "jdUt": "2416846.500000000",
+      "matchedDegrees": 96.69310205184,
+      "matchedSpeedDegreesPerDay": -0.0283085,
+      "defaultDegrees": 96.69310205186
+    },
+    {
+      "body": "pluto",
+      "utc": "1905-01-01T00:00:00Z",
+      "jdTt": "2416846.500057206",
+      "jdUt": "2416846.500000000",
+      "matchedDegrees": 80.34588833079,
+      "matchedSpeedDegreesPerDay": -0.0182596,
+      "defaultDegrees": 80.3458883308
+    },
+    {
+      "body": "sun",
+      "utc": "1910-01-01T00:00:00Z",
+      "jdTt": "2418672.500129142",
+      "jdUt": "2418672.500000000",
+      "matchedDegrees": 279.70680221483,
+      "matchedSpeedDegreesPerDay": 1.0191123,
+      "defaultDegrees": 279.70680221483
+    },
+    {
+      "body": "moon",
+      "utc": "1910-01-01T00:00:00Z",
+      "jdTt": "2418672.500129142",
+      "jdUt": "2418672.500000000",
+      "matchedDegrees": 161.49345798381,
+      "matchedSpeedDegreesPerDay": 12.306789,
+      "defaultDegrees": 161.49345798381
+    },
+    {
+      "body": "mercury",
+      "utc": "1910-01-01T00:00:00Z",
+      "jdTt": "2418672.500129142",
+      "jdUt": "2418672.500000000",
+      "matchedDegrees": 295.69832303106,
+      "matchedSpeedDegreesPerDay": 1.5204515,
+      "defaultDegrees": 295.69832303106
+    },
+    {
+      "body": "venus",
+      "utc": "1910-01-01T00:00:00Z",
+      "jdTt": "2418672.500129142",
+      "jdUt": "2418672.500000000",
+      "matchedDegrees": 322.79064652889,
+      "matchedSpeedDegreesPerDay": 0.6677128,
+      "defaultDegrees": 322.79064652889
+    },
+    {
+      "body": "mars",
+      "utc": "1910-01-01T00:00:00Z",
+      "jdTt": "2418672.500129142",
+      "jdUt": "2418672.500000000",
+      "matchedDegrees": 17.86196953482,
+      "matchedSpeedDegreesPerDay": 0.5229082,
+      "defaultDegrees": 17.86196953482
+    },
+    {
+      "body": "jupiter",
+      "utc": "1910-01-01T00:00:00Z",
+      "jdTt": "2418672.500129142",
+      "jdUt": "2418672.500000000",
+      "matchedDegrees": 193.27529159569,
+      "matchedSpeedDegreesPerDay": 0.0862927,
+      "defaultDegrees": 193.27529159569
+    },
+    {
+      "body": "saturn",
+      "utc": "1910-01-01T00:00:00Z",
+      "jdTt": "2418672.500129142",
+      "jdUt": "2418672.500000000",
+      "matchedDegrees": 16.50872875274,
+      "matchedSpeedDegreesPerDay": 0.0222001,
+      "defaultDegrees": 16.50872875274
+    },
+    {
+      "body": "uranus",
+      "utc": "1910-01-01T00:00:00Z",
+      "jdTt": "2418672.500129142",
+      "jdUt": "2418672.500000000",
+      "matchedDegrees": 290.4910795467,
+      "matchedSpeedDegreesPerDay": 0.0584704,
+      "defaultDegrees": 290.4910795467
+    },
+    {
+      "body": "neptune",
+      "utc": "1910-01-01T00:00:00Z",
+      "jdTt": "2418672.500129142",
+      "jdUt": "2418672.500000000",
+      "matchedDegrees": 108.17707734314,
+      "matchedSpeedDegreesPerDay": -0.027922,
+      "defaultDegrees": 108.17707734314
+    },
+    {
+      "body": "pluto",
+      "utc": "1910-01-01T00:00:00Z",
+      "jdTt": "2418672.500129142",
+      "jdUt": "2418672.500000000",
+      "matchedDegrees": 85.60589546289,
+      "matchedSpeedDegreesPerDay": -0.0191309,
+      "defaultDegrees": 85.60589546289
+    },
+    {
+      "body": "sun",
+      "utc": "1912-06-30T06:00:00Z",
+      "jdTt": "2419583.750166892",
+      "jdUt": "2419583.750000000",
+      "matchedDegrees": 98.05265268714,
+      "matchedSpeedDegreesPerDay": 0.9530116,
+      "defaultDegrees": 98.05265268714
+    },
+    {
+      "body": "moon",
+      "utc": "1912-06-30T06:00:00Z",
+      "jdTt": "2419583.750166892",
+      "jdUt": "2419583.750000000",
+      "matchedDegrees": 285.61612126407,
+      "matchedSpeedDegreesPerDay": 11.964056,
+      "defaultDegrees": 285.61612126407
+    },
+    {
+      "body": "mercury",
+      "utc": "1912-06-30T06:00:00Z",
+      "jdTt": "2419583.750166892",
+      "jdUt": "2419583.750000000",
+      "matchedDegrees": 112.44016827439,
+      "matchedSpeedDegreesPerDay": 1.9028303,
+      "defaultDegrees": 112.44016827439
+    },
+    {
+      "body": "venus",
+      "utc": "1912-06-30T06:00:00Z",
+      "jdTt": "2419583.750166892",
+      "jdUt": "2419583.750000000",
+      "matchedDegrees": 96.43737619566,
+      "matchedSpeedDegreesPerDay": 1.2284665,
+      "defaultDegrees": 96.43737619566
+    },
+    {
+      "body": "mars",
+      "utc": "1912-06-30T06:00:00Z",
+      "jdTt": "2419583.750166892",
+      "jdUt": "2419583.750000000",
+      "matchedDegrees": 139.68217805373,
+      "matchedSpeedDegreesPerDay": 0.6071984,
+      "defaultDegrees": 139.68217805373
+    },
+    {
+      "body": "jupiter",
+      "utc": "1912-06-30T06:00:00Z",
+      "jdTt": "2419583.750166892",
+      "jdUt": "2419583.750000000",
+      "matchedDegrees": 247.18821157075,
+      "matchedSpeedDegreesPerDay": -0.0935451,
+      "defaultDegrees": 247.18821157075
+    },
+    {
+      "body": "saturn",
+      "utc": "1912-06-30T06:00:00Z",
+      "jdTt": "2419583.750166892",
+      "jdUt": "2419583.750000000",
+      "matchedDegrees": 59.24665968136,
+      "matchedSpeedDegreesPerDay": 0.1104745,
+      "defaultDegrees": 59.24665968136
+    },
+    {
+      "body": "uranus",
+      "utc": "1912-06-30T06:00:00Z",
+      "jdTt": "2419583.750166892",
+      "jdUt": "2419583.750000000",
+      "matchedDegrees": 302.42466699859,
+      "matchedSpeedDegreesPerDay": -0.0351195,
+      "defaultDegrees": 302.42466699859
+    },
+    {
+      "body": "neptune",
+      "utc": "1912-06-30T06:00:00Z",
+      "jdTt": "2419583.750166892",
+      "jdUt": "2419583.750000000",
+      "matchedDegrees": 112.91173385097,
+      "matchedSpeedDegreesPerDay": 0.0361094,
+      "defaultDegrees": 112.91173385097
+    },
+    {
+      "body": "pluto",
+      "utc": "1912-06-30T06:00:00Z",
+      "jdTt": "2419583.750166892",
+      "jdUt": "2419583.750000000",
+      "matchedDegrees": 88.73555605347,
+      "matchedSpeedDegreesPerDay": 0.0238028,
+      "defaultDegrees": 88.73555605347
+    },
+    {
+      "body": "sun",
+      "utc": "1915-01-01T00:00:00Z",
+      "jdTt": "2420498.500202448",
+      "jdUt": "2420498.500000000",
+      "matchedDegrees": 279.49412621894,
+      "matchedSpeedDegreesPerDay": 1.0190097,
+      "defaultDegrees": 279.49412621894
+    },
+    {
+      "body": "moon",
+      "utc": "1915-01-01T00:00:00Z",
+      "jdTt": "2420498.500202448",
+      "jdUt": "2420498.500000000",
+      "matchedDegrees": 93.60526576523,
+      "matchedSpeedDegreesPerDay": 12.429143,
+      "defaultDegrees": 93.60526576523
+    },
+    {
+      "body": "mercury",
+      "utc": "1915-01-01T00:00:00Z",
+      "jdTt": "2420498.500202448",
+      "jdUt": "2420498.500000000",
+      "matchedDegrees": 276.74830127212,
+      "matchedSpeedDegreesPerDay": 1.5936233,
+      "defaultDegrees": 276.74830127212
+    },
+    {
+      "body": "venus",
+      "utc": "1915-01-01T00:00:00Z",
+      "jdTt": "2420498.500202448",
+      "jdUt": "2420498.500000000",
+      "matchedDegrees": 240.47652088765,
+      "matchedSpeedDegreesPerDay": 0.4763867,
+      "defaultDegrees": 240.47652088765
+    },
+    {
+      "body": "mars",
+      "utc": "1915-01-01T00:00:00Z",
+      "jdTt": "2420498.500202448",
+      "jdUt": "2420498.500000000",
+      "matchedDegrees": 277.45723332101,
+      "matchedSpeedDegreesPerDay": 0.7612741,
+      "defaultDegrees": 277.45723332101
+    },
+    {
+      "body": "jupiter",
+      "utc": "1915-01-01T00:00:00Z",
+      "jdTt": "2420498.500202448",
+      "jdUt": "2420498.500000000",
+      "matchedDegrees": 322.37312162592,
+      "matchedSpeedDegreesPerDay": 0.2068539,
+      "defaultDegrees": 322.37312162592
+    },
+    {
+      "body": "saturn",
+      "utc": "1915-01-01T00:00:00Z",
+      "jdTt": "2420498.500202448",
+      "jdUt": "2420498.500000000",
+      "matchedDegrees": 87.98692104657,
+      "matchedSpeedDegreesPerDay": -0.0800554,
+      "defaultDegrees": 87.98692104657
+    },
+    {
+      "body": "uranus",
+      "utc": "1915-01-01T00:00:00Z",
+      "jdTt": "2420498.500202448",
+      "jdUt": "2420498.500000000",
+      "matchedDegrees": 309.85939408795,
+      "matchedSpeedDegreesPerDay": 0.052236,
+      "defaultDegrees": 309.85939408795
+    },
+    {
+      "body": "neptune",
+      "utc": "1915-01-01T00:00:00Z",
+      "jdTt": "2420498.500202448",
+      "jdUt": "2420498.500000000",
+      "matchedDegrees": 119.59347633338,
+      "matchedSpeedDegreesPerDay": -0.0260655,
+      "defaultDegrees": 119.59347633338
+    },
+    {
+      "body": "pluto",
+      "utc": "1915-01-01T00:00:00Z",
+      "jdTt": "2420498.500202448",
+      "jdUt": "2420498.500000000",
+      "matchedDegrees": 91.0287499012,
+      "matchedSpeedDegreesPerDay": -0.0198097,
+      "defaultDegrees": 91.0287499012
+    },
+    {
+      "body": "sun",
+      "utc": "1920-01-01T00:00:00Z",
+      "jdTt": "2422324.500250308",
+      "jdUt": "2422324.500000000",
+      "matchedDegrees": 279.2814599813,
+      "matchedSpeedDegreesPerDay": 1.0191699,
+      "defaultDegrees": 279.2814599813
+    },
+    {
+      "body": "moon",
+      "utc": "1920-01-01T00:00:00Z",
+      "jdTt": "2422324.500250308",
+      "jdUt": "2422324.500000000",
+      "matchedDegrees": 32.08153703724,
+      "matchedSpeedDegreesPerDay": 14.179219,
+      "defaultDegrees": 32.08153703724
+    },
+    {
+      "body": "mercury",
+      "utc": "1920-01-01T00:00:00Z",
+      "jdTt": "2422324.500250308",
+      "jdUt": "2422324.500000000",
+      "matchedDegrees": 259.71404926474,
+      "matchedSpeedDegreesPerDay": 1.3668424,
+      "defaultDegrees": 259.71404926474
+    },
+    {
+      "body": "venus",
+      "utc": "1920-01-01T00:00:00Z",
+      "jdTt": "2422324.500250308",
+      "jdUt": "2422324.500000000",
+      "matchedDegrees": 236.02569454334,
+      "matchedSpeedDegreesPerDay": 1.1693219,
+      "defaultDegrees": 236.02569454334
+    },
+    {
+      "body": "mars",
+      "utc": "1920-01-01T00:00:00Z",
+      "jdTt": "2422324.500250308",
+      "jdUt": "2422324.500000000",
+      "matchedDegrees": 196.50736389987,
+      "matchedSpeedDegreesPerDay": 0.4884211,
+      "defaultDegrees": 196.50736389987
+    },
+    {
+      "body": "jupiter",
+      "utc": "1920-01-01T00:00:00Z",
+      "jdTt": "2422324.500250308",
+      "jdUt": "2422324.500000000",
+      "matchedDegrees": 137.00257546301,
+      "matchedSpeedDegreesPerDay": -0.0832954,
+      "defaultDegrees": 137.00257546301
+    },
+    {
+      "body": "saturn",
+      "utc": "1920-01-01T00:00:00Z",
+      "jdTt": "2422324.500250308",
+      "jdUt": "2422324.500000000",
+      "matchedDegrees": 161.61099333155,
+      "matchedSpeedDegreesPerDay": -0.0159893,
+      "defaultDegrees": 161.61099333155
+    },
+    {
+      "body": "uranus",
+      "utc": "1920-01-01T00:00:00Z",
+      "jdTt": "2422324.500250308",
+      "jdUt": "2422324.500000000",
+      "matchedDegrees": 328.96729004597,
+      "matchedSpeedDegreesPerDay": 0.0417843,
+      "defaultDegrees": 328.96729004597
+    },
+    {
+      "body": "neptune",
+      "utc": "1920-01-01T00:00:00Z",
+      "jdTt": "2422324.500250308",
+      "jdUt": "2422324.500000000",
+      "matchedDegrees": 130.96090417168,
+      "matchedSpeedDegreesPerDay": -0.0229403,
+      "defaultDegrees": 130.96090417168
+    },
+    {
+      "body": "pluto",
+      "utc": "1920-01-01T00:00:00Z",
+      "jdTt": "2422324.500250308",
+      "jdUt": "2422324.500000000",
+      "matchedDegrees": 96.67855259906,
+      "matchedSpeedDegreesPerDay": -0.0204188,
+      "defaultDegrees": 96.67855259906
+    },
+    {
+      "body": "sun",
+      "utc": "1925-01-01T00:00:00Z",
+      "jdTt": "2424151.500275417",
+      "jdUt": "2424151.500000000",
+      "matchedDegrees": 280.07803725478,
+      "matchedSpeedDegreesPerDay": 1.0195064,
+      "defaultDegrees": 280.07803725478
+    },
+    {
+      "body": "moon",
+      "utc": "1925-01-01T00:00:00Z",
+      "jdTt": "2424151.500275417",
+      "jdUt": "2424151.500000000",
+      "matchedDegrees": 358.38139372032,
+      "matchedSpeedDegreesPerDay": 13.194585,
+      "defaultDegrees": 358.38139372032
+    },
+    {
+      "body": "mercury",
+      "utc": "1925-01-01T00:00:00Z",
+      "jdTt": "2424151.500275417",
+      "jdUt": "2424151.500000000",
+      "matchedDegrees": 269.65923025282,
+      "matchedSpeedDegreesPerDay": -0.979791,
+      "defaultDegrees": 269.65923025282
+    },
+    {
+      "body": "venus",
+      "utc": "1925-01-01T00:00:00Z",
+      "jdTt": "2424151.500275417",
+      "jdUt": "2424151.500000000",
+      "matchedDegrees": 252.63774879412,
+      "matchedSpeedDegreesPerDay": 1.2442139,
+      "defaultDegrees": 252.63774879412
+    },
+    {
+      "body": "mars",
+      "utc": "1925-01-01T00:00:00Z",
+      "jdTt": "2424151.500275417",
+      "jdUt": "2424151.500000000",
+      "matchedDegrees": 7.62031643345,
+      "matchedSpeedDegreesPerDay": 0.6169783,
+      "defaultDegrees": 7.62031643345
+    },
+    {
+      "body": "jupiter",
+      "utc": "1925-01-01T00:00:00Z",
+      "jdTt": "2424151.500275417",
+      "jdUt": "2424151.500000000",
+      "matchedDegrees": 273.14982537731,
+      "matchedSpeedDegreesPerDay": 0.2288743,
+      "defaultDegrees": 273.14982537731
+    },
+    {
+      "body": "saturn",
+      "utc": "1925-01-01T00:00:00Z",
+      "jdTt": "2424151.500275417",
+      "jdUt": "2424151.500000000",
+      "matchedDegrees": 222.06341411432,
+      "matchedSpeedDegreesPerDay": 0.0814982,
+      "defaultDegrees": 222.06341411432
+    },
+    {
+      "body": "uranus",
+      "utc": "1925-01-01T00:00:00Z",
+      "jdTt": "2424151.500275417",
+      "jdUt": "2424151.500000000",
+      "matchedDegrees": 348.10546929791,
+      "matchedSpeedDegreesPerDay": 0.0288127,
+      "defaultDegrees": 348.10546929791
+    },
+    {
+      "body": "neptune",
+      "utc": "1925-01-01T00:00:00Z",
+      "jdTt": "2424151.500275417",
+      "jdUt": "2424151.500000000",
+      "matchedDegrees": 142.22380928538,
+      "matchedSpeedDegreesPerDay": -0.0191384,
+      "defaultDegrees": 142.22380928538
+    },
+    {
+      "body": "pluto",
+      "utc": "1925-01-01T00:00:00Z",
+      "jdTt": "2424151.500275417",
+      "jdUt": "2424151.500000000",
+      "matchedDegrees": 102.53822357807,
+      "matchedSpeedDegreesPerDay": -0.0208858,
+      "defaultDegrees": 102.53822357807
+    },
+    {
+      "body": "sun",
+      "utc": "1930-01-01T00:00:00Z",
+      "jdTt": "2425977.500282672",
+      "jdUt": "2425977.500000000",
+      "matchedDegrees": 279.85796287967,
+      "matchedSpeedDegreesPerDay": 1.0196642,
+      "defaultDegrees": 279.85796288014
+    },
+    {
+      "body": "moon",
+      "utc": "1930-01-01T00:00:00Z",
+      "jdTt": "2425977.500282672",
+      "jdUt": "2425977.500000000",
+      "matchedDegrees": 290.86230197242,
+      "matchedSpeedDegreesPerDay": 11.869022,
+      "defaultDegrees": 290.86230197794
+    },
+    {
+      "body": "mercury",
+      "utc": "1930-01-01T00:00:00Z",
+      "jdTt": "2425977.500282672",
+      "jdUt": "2425977.500000000",
+      "matchedDegrees": 298.09031077512,
+      "matchedSpeedDegreesPerDay": 1.3655799,
+      "defaultDegrees": 298.09031077576
+    },
+    {
+      "body": "venus",
+      "utc": "1930-01-01T00:00:00Z",
+      "jdTt": "2425977.500282672",
+      "jdUt": "2425977.500000000",
+      "matchedDegrees": 271.0625366675,
+      "matchedSpeedDegreesPerDay": 1.2580679,
+      "defaultDegrees": 271.06253666809
+    },
+    {
+      "body": "mars",
+      "utc": "1930-01-01T00:00:00Z",
+      "jdTt": "2425977.500282672",
+      "jdUt": "2425977.500000000",
+      "matchedDegrees": 271.91743084931,
+      "matchedSpeedDegreesPerDay": 0.7522176,
+      "defaultDegrees": 271.91743084966
+    },
+    {
+      "body": "jupiter",
+      "utc": "1930-01-01T00:00:00Z",
+      "jdTt": "2425977.500282672",
+      "jdUt": "2425977.500000000",
+      "matchedDegrees": 67.88253323067,
+      "matchedSpeedDegreesPerDay": -0.0968299,
+      "defaultDegrees": 67.88253323063
+    },
+    {
+      "body": "saturn",
+      "utc": "1930-01-01T00:00:00Z",
+      "jdTt": "2425977.500282672",
+      "jdUt": "2425977.500000000",
+      "matchedDegrees": 273.71218788777,
+      "matchedSpeedDegreesPerDay": 0.1179124,
+      "defaultDegrees": 273.71218788783
+    },
+    {
+      "body": "uranus",
+      "utc": "1930-01-01T00:00:00Z",
+      "jdTt": "2425977.500282672",
+      "jdUt": "2425977.500000000",
+      "matchedDegrees": 7.5472786965,
+      "matchedSpeedDegreesPerDay": 0.0127517,
+      "defaultDegrees": 7.5472786965
+    },
+    {
+      "body": "neptune",
+      "utc": "1930-01-01T00:00:00Z",
+      "jdTt": "2425977.500282672",
+      "jdUt": "2425977.500000000",
+      "matchedDegrees": 153.40249811429,
+      "matchedSpeedDegreesPerDay": -0.0139595,
+      "defaultDegrees": 153.40249811429
+    },
+    {
+      "body": "pluto",
+      "utc": "1930-01-01T00:00:00Z",
+      "jdTt": "2425977.500282672",
+      "jdUt": "2425977.500000000",
+      "matchedDegrees": 108.72392601682,
+      "matchedSpeedDegreesPerDay": -0.0210131,
+      "defaultDegrees": 108.72392601681
+    },
+    {
+      "body": "sun",
+      "utc": "1935-01-01T00:00:00Z",
+      "jdTt": "2427803.500279712",
+      "jdUt": "2427803.500000000",
+      "matchedDegrees": 279.64491286089,
+      "matchedSpeedDegreesPerDay": 1.0195457,
+      "defaultDegrees": 279.64491286089
+    },
+    {
+      "body": "moon",
+      "utc": "1935-01-01T00:00:00Z",
+      "jdTt": "2427803.500279712",
+      "jdUt": "2427803.500000000",
+      "matchedDegrees": 223.84781294442,
+      "matchedSpeedDegreesPerDay": 13.35998,
+      "defaultDegrees": 223.84781294442
+    },
+    {
+      "body": "mercury",
+      "utc": "1935-01-01T00:00:00Z",
+      "jdTt": "2427803.500279712",
+      "jdUt": "2427803.500000000",
+      "matchedDegrees": 280.16201912766,
+      "matchedSpeedDegreesPerDay": 1.610175,
+      "defaultDegrees": 280.16201912766
+    },
+    {
+      "body": "venus",
+      "utc": "1935-01-01T00:00:00Z",
+      "jdTt": "2427803.500279712",
+      "jdUt": "2427803.500000000",
+      "matchedDegrees": 290.01991342017,
+      "matchedSpeedDegreesPerDay": 1.2562291,
+      "defaultDegrees": 290.01991342017
+    },
+    {
+      "body": "mars",
+      "utc": "1935-01-01T00:00:00Z",
+      "jdTt": "2427803.500279712",
+      "jdUt": "2427803.500000000",
+      "matchedDegrees": 189.70124045439,
+      "matchedSpeedDegreesPerDay": 0.4360733,
+      "defaultDegrees": 189.70124045439
+    },
+    {
+      "body": "jupiter",
+      "utc": "1935-01-01T00:00:00Z",
+      "jdTt": "2427803.500279712",
+      "jdUt": "2427803.500000000",
+      "matchedDegrees": 226.8470061431,
+      "matchedSpeedDegreesPerDay": 0.1704207,
+      "defaultDegrees": 226.8470061431
+    },
+    {
+      "body": "saturn",
+      "utc": "1935-01-01T00:00:00Z",
+      "jdTt": "2427803.500279712",
+      "jdUt": "2427803.500000000",
+      "matchedDegrees": 324.99596372387,
+      "matchedSpeedDegreesPerDay": 0.0968689,
+      "defaultDegrees": 324.99596372387
+    },
+    {
+      "body": "uranus",
+      "utc": "1935-01-01T00:00:00Z",
+      "jdTt": "2427803.500279712",
+      "jdUt": "2427803.500000000",
+      "matchedDegrees": 27.50984186933,
+      "matchedSpeedDegreesPerDay": -0.0046861,
+      "defaultDegrees": 27.50984186933
+    },
+    {
+      "body": "neptune",
+      "utc": "1935-01-01T00:00:00Z",
+      "jdTt": "2427803.500279712",
+      "jdUt": "2427803.500000000",
+      "matchedDegrees": 164.52481859836,
+      "matchedSpeedDegreesPerDay": -0.008147,
+      "defaultDegrees": 164.52481859836
+    },
+    {
+      "body": "pluto",
+      "utc": "1935-01-01T00:00:00Z",
+      "jdTt": "2427803.500279712",
+      "jdUt": "2427803.500000000",
+      "matchedDegrees": 115.2925157811,
+      "matchedSpeedDegreesPerDay": -0.020914,
+      "defaultDegrees": 115.2925157811
+    },
+    {
+      "body": "sun",
+      "utc": "1940-01-01T00:00:00Z",
+      "jdTt": "2429629.500282729",
+      "jdUt": "2429629.500000000",
+      "matchedDegrees": 279.41887723895,
+      "matchedSpeedDegreesPerDay": 1.0191569,
+      "defaultDegrees": 279.41887723848
+    },
+    {
+      "body": "moon",
+      "utc": "1940-01-01T00:00:00Z",
+      "jdTt": "2429629.500282729",
+      "jdUt": "2429629.500000000",
+      "matchedDegrees": 173.66977727416,
+      "matchedSpeedDegreesPerDay": 14.21486,
+      "defaultDegrees": 173.66977726754
+    },
+    {
+      "body": "mercury",
+      "utc": "1940-01-01T00:00:00Z",
+      "jdTt": "2429629.500282729",
+      "jdUt": "2429629.500000000",
+      "matchedDegrees": 262.16891929539,
+      "matchedSpeedDegreesPerDay": 1.442542,
+      "defaultDegrees": 262.16891929472
+    },
+    {
+      "body": "venus",
+      "utc": "1940-01-01T00:00:00Z",
+      "jdTt": "2429629.500282729",
+      "jdUt": "2429629.500000000",
+      "matchedDegrees": 308.29657462201,
+      "matchedSpeedDegreesPerDay": 1.2386691,
+      "defaultDegrees": 308.29657462143
+    },
+    {
+      "body": "mars",
+      "utc": "1940-01-01T00:00:00Z",
+      "jdTt": "2429629.500282729",
+      "jdUt": "2429629.500000000",
+      "matchedDegrees": 357.96389563776,
+      "matchedSpeedDegreesPerDay": 0.6773246,
+      "defaultDegrees": 357.96389563744
+    },
+    {
+      "body": "jupiter",
+      "utc": "1940-01-01T00:00:00Z",
+      "jdTt": "2429629.500282729",
+      "jdUt": "2429629.500000000",
+      "matchedDegrees": 1.15341403235,
+      "matchedSpeedDegreesPerDay": 0.1179751,
+      "defaultDegrees": 1.1534140323
+    },
+    {
+      "body": "saturn",
+      "utc": "1940-01-01T00:00:00Z",
+      "jdTt": "2429629.500282729",
+      "jdUt": "2429629.500000000",
+      "matchedDegrees": 24.43005215001,
+      "matchedSpeedDegreesPerDay": 0.0072628,
+      "defaultDegrees": 24.43005215001
+    },
+    {
+      "body": "uranus",
+      "utc": "1940-01-01T00:00:00Z",
+      "jdTt": "2429629.500282729",
+      "jdUt": "2429629.500000000",
+      "matchedDegrees": 48.26457270588,
+      "matchedSpeedDegreesPerDay": -0.0215598,
+      "defaultDegrees": 48.26457270589
+    },
+    {
+      "body": "neptune",
+      "utc": "1940-01-01T00:00:00Z",
+      "jdTt": "2429629.500282729",
+      "jdUt": "2429629.500000000",
+      "matchedDegrees": 175.51397330485,
+      "matchedSpeedDegreesPerDay": -0.001983,
+      "defaultDegrees": 175.51397330485
+    },
+    {
+      "body": "pluto",
+      "utc": "1940-01-01T00:00:00Z",
+      "jdTt": "2429629.500282729",
+      "jdUt": "2429629.500000000",
+      "matchedDegrees": 122.25608494663,
+      "matchedSpeedDegreesPerDay": -0.0204058,
+      "defaultDegrees": 122.25608494663
+    },
+    {
+      "body": "sun",
+      "utc": "1945-01-01T00:00:00Z",
+      "jdTt": "2431456.500313088",
+      "jdUt": "2431456.500000000",
+      "matchedDegrees": 280.21989072165,
+      "matchedSpeedDegreesPerDay": 1.0189808,
+      "defaultDegrees": 280.21989072165
+    },
+    {
+      "body": "moon",
+      "utc": "1945-01-01T00:00:00Z",
+      "jdTt": "2431456.500313088",
+      "jdUt": "2431456.500000000",
+      "matchedDegrees": 128.86488121636,
+      "matchedSpeedDegreesPerDay": 12.653436,
+      "defaultDegrees": 128.86488121636
+    },
+    {
+      "body": "mercury",
+      "utc": "1945-01-01T00:00:00Z",
+      "jdTt": "2431456.500313088",
+      "jdUt": "2431456.500000000",
+      "matchedDegrees": 262.84271966526,
+      "matchedSpeedDegreesPerDay": -0.2447338,
+      "defaultDegrees": 262.84271966526
+    },
+    {
+      "body": "venus",
+      "utc": "1945-01-01T00:00:00Z",
+      "jdTt": "2431456.500313088",
+      "jdUt": "2431456.500000000",
+      "matchedDegrees": 324.47822784847,
+      "matchedSpeedDegreesPerDay": 1.1556072,
+      "defaultDegrees": 324.47822784847
+    },
+    {
+      "body": "mars",
+      "utc": "1945-01-01T00:00:00Z",
+      "jdTt": "2431456.500313088",
+      "jdUt": "2431456.500000000",
+      "matchedDegrees": 266.42316738026,
+      "matchedSpeedDegreesPerDay": 0.7413537,
+      "defaultDegrees": 266.42316738026
+    },
+    {
+      "body": "jupiter",
+      "utc": "1945-01-01T00:00:00Z",
+      "jdTt": "2431456.500313088",
+      "jdUt": "2431456.500000000",
+      "matchedDegrees": 177.29664546861,
+      "matchedSpeedDegreesPerDay": 0.0355499,
+      "defaultDegrees": 177.29664546861
+    },
+    {
+      "body": "saturn",
+      "utc": "1945-01-01T00:00:00Z",
+      "jdTt": "2431456.500313088",
+      "jdUt": "2431456.500000000",
+      "matchedDegrees": 97.07279594621,
+      "matchedSpeedDegreesPerDay": -0.0823827,
+      "defaultDegrees": 97.07279594621
+    },
+    {
+      "body": "uranus",
+      "utc": "1945-01-01T00:00:00Z",
+      "jdTt": "2431456.500313088",
+      "jdUt": "2431456.500000000",
+      "matchedDegrees": 69.97104356063,
+      "matchedSpeedDegreesPerDay": -0.0348095,
+      "defaultDegrees": 69.97104356063
+    },
+    {
+      "body": "neptune",
+      "utc": "1945-01-01T00:00:00Z",
+      "jdTt": "2431456.500313088",
+      "jdUt": "2431456.500000000",
+      "matchedDegrees": 186.42055109519,
+      "matchedSpeedDegreesPerDay": 0.003873,
+      "defaultDegrees": 186.42055109519
+    },
+    {
+      "body": "pluto",
+      "utc": "1945-01-01T00:00:00Z",
+      "jdTt": "2431456.500313088",
+      "jdUt": "2431456.500000000",
+      "matchedDegrees": 129.72637677119,
+      "matchedSpeedDegreesPerDay": -0.0195235,
+      "defaultDegrees": 129.72637677119
+    },
+    {
+      "body": "sun",
+      "utc": "1950-01-01T00:00:00Z",
+      "jdTt": "2433282.500334864",
+      "jdUt": "2433282.500000000",
+      "matchedDegrees": 280.00485560055,
+      "matchedSpeedDegreesPerDay": 1.019067,
+      "defaultDegrees": 280.00485560007
+    },
+    {
+      "body": "moon",
+      "utc": "1950-01-01T00:00:00Z",
+      "jdTt": "2433282.500334864",
+      "jdUt": "2433282.500000000",
+      "matchedDegrees": 61.41543431635,
+      "matchedSpeedDegreesPerDay": 12.199116,
+      "defaultDegrees": 61.41543431067
+    },
+    {
+      "body": "mercury",
+      "utc": "1950-01-01T00:00:00Z",
+      "jdTt": "2433282.500334864",
+      "jdUt": "2433282.500000000",
+      "matchedDegrees": 299.4472778595,
+      "matchedSpeedDegreesPerDay": 1.0712559,
+      "defaultDegrees": 299.447277859
+    },
+    {
+      "body": "venus",
+      "utc": "1950-01-01T00:00:00Z",
+      "jdTt": "2433282.500334864",
+      "jdUt": "2433282.500000000",
+      "matchedDegrees": 316.97950293143,
+      "matchedSpeedDegreesPerDay": 0.354106,
+      "defaultDegrees": 316.97950293127
+    },
+    {
+      "body": "mars",
+      "utc": "1950-01-01T00:00:00Z",
+      "jdTt": "2433282.500334864",
+      "jdUt": "2433282.500000000",
+      "matchedDegrees": 182.21122300209,
+      "matchedSpeedDegreesPerDay": 0.3678399,
+      "defaultDegrees": 182.21122300192
+    },
+    {
+      "body": "jupiter",
+      "utc": "1950-01-01T00:00:00Z",
+      "jdTt": "2433282.500334864",
+      "jdUt": "2433282.500000000",
+      "matchedDegrees": 306.50536035331,
+      "matchedSpeedDegreesPerDay": 0.2251926,
+      "defaultDegrees": 306.5053603532
+    },
+    {
+      "body": "saturn",
+      "utc": "1950-01-01T00:00:00Z",
+      "jdTt": "2433282.500334864",
+      "jdUt": "2433282.500000000",
+      "matchedDegrees": 169.43744103724,
+      "matchedSpeedDegreesPerDay": -0.0033409,
+      "defaultDegrees": 169.43744103724
+    },
+    {
+      "body": "uranus",
+      "utc": "1950-01-01T00:00:00Z",
+      "jdTt": "2433282.500334864",
+      "jdUt": "2433282.500000000",
+      "matchedDegrees": 92.68280897871,
+      "matchedSpeedDegreesPerDay": -0.0425857,
+      "defaultDegrees": 92.68280897873
+    },
+    {
+      "body": "neptune",
+      "utc": "1950-01-01T00:00:00Z",
+      "jdTt": "2433282.500334864",
+      "jdUt": "2433282.500000000",
+      "matchedDegrees": 197.26606685717,
+      "matchedSpeedDegreesPerDay": 0.0101701,
+      "defaultDegrees": 197.26606685717
+    },
+    {
+      "body": "pluto",
+      "utc": "1950-01-01T00:00:00Z",
+      "jdTt": "2433282.500334864",
+      "jdUt": "2433282.500000000",
+      "matchedDegrees": 137.79839244085,
+      "matchedSpeedDegreesPerDay": -0.0178441,
+      "defaultDegrees": 137.79839244086
+    },
+    {
+      "body": "sun",
+      "utc": "1950-12-31T23:59:59Z",
+      "jdTt": "2433647.500327797",
+      "jdUt": "2433647.499988426",
+      "matchedDegrees": 279.75343979521,
+      "matchedSpeedDegreesPerDay": 1.0192534,
+      "defaultDegrees": 279.75343979473
+    },
+    {
+      "body": "moon",
+      "utc": "1950-12-31T23:59:59Z",
+      "jdTt": "2433647.500327797",
+      "jdUt": "2433647.499988426",
+      "matchedDegrees": 187.05626775922,
+      "matchedSpeedDegreesPerDay": 13.462863,
+      "defaultDegrees": 187.05626775295
+    },
+    {
+      "body": "mercury",
+      "utc": "1950-12-31T23:59:59Z",
+      "jdTt": "2433647.500327797",
+      "jdUt": "2433647.499988426",
+      "matchedDegrees": 281.78435453908,
+      "matchedSpeedDegreesPerDay": -1.3365014,
+      "defaultDegrees": 281.78435453971
+    },
+    {
+      "body": "venus",
+      "utc": "1950-12-31T23:59:59Z",
+      "jdTt": "2433647.500327797",
+      "jdUt": "2433647.499988426",
+      "matchedDegrees": 291.36096778241,
+      "matchedSpeedDegreesPerDay": 1.2555524,
+      "defaultDegrees": 291.36096778182
+    },
+    {
+      "body": "mars",
+      "utc": "1950-12-31T23:59:59Z",
+      "jdTt": "2433647.500327797",
+      "jdUt": "2433647.499988426",
+      "matchedDegrees": 313.03203538566,
+      "matchedSpeedDegreesPerDay": 0.7862869,
+      "defaultDegrees": 313.03203538529
+    },
+    {
+      "body": "jupiter",
+      "utc": "1950-12-31T23:59:59Z",
+      "jdTt": "2433647.500327797",
+      "jdUt": "2433647.499988426",
+      "matchedDegrees": 334.69168009188,
+      "matchedSpeedDegreesPerDay": 0.1861043,
+      "defaultDegrees": 334.69168009179
+    },
+    {
+      "body": "saturn",
+      "utc": "1950-12-31T23:59:59Z",
+      "jdTt": "2433647.500327797",
+      "jdUt": "2433647.499988426",
+      "matchedDegrees": 182.25254325579,
+      "matchedSpeedDegreesPerDay": 0.0201984,
+      "defaultDegrees": 182.25254325578
+    },
+    {
+      "body": "uranus",
+      "utc": "1950-12-31T23:59:59Z",
+      "jdTt": "2433647.500327797",
+      "jdUt": "2433647.499988426",
+      "matchedDegrees": 97.35130014592,
+      "matchedSpeedDegreesPerDay": -0.0431635,
+      "defaultDegrees": 97.35130014594
+    },
+    {
+      "body": "neptune",
+      "utc": "1950-12-31T23:59:59Z",
+      "jdTt": "2433647.500327797",
+      "jdUt": "2433647.499988426",
+      "matchedDegrees": 199.41857607537,
+      "matchedSpeedDegreesPerDay": 0.0114881,
+      "defaultDegrees": 199.41857607536
+    },
+    {
+      "body": "pluto",
+      "utc": "1950-12-31T23:59:59Z",
+      "jdTt": "2433647.500327797",
+      "jdUt": "2433647.499988426",
+      "matchedDegrees": 139.49161502862,
+      "matchedSpeedDegreesPerDay": -0.0173738,
+      "defaultDegrees": 139.49161502863
+    },
+    {
+      "body": "sun",
+      "utc": "1953-11-18T00:00:00Z",
+      "jdTt": "2434699.500353845",
+      "jdUt": "2434699.500000000",
+      "matchedDegrees": 235.35829705189,
+      "matchedSpeedDegreesPerDay": 1.0084387,
+      "defaultDegrees": 235.35829705189
+    },
+    {
+      "body": "moon",
+      "utc": "1953-11-18T00:00:00Z",
+      "jdTt": "2434699.500353845",
+      "jdUt": "2434699.500000000",
+      "matchedDegrees": 14.36178678432,
+      "matchedSpeedDegreesPerDay": 14.811192,
+      "defaultDegrees": 14.36178678432
+    },
+    {
+      "body": "mercury",
+      "utc": "1953-11-18T00:00:00Z",
+      "jdTt": "2434699.500353845",
+      "jdUt": "2434699.500000000",
+      "matchedDegrees": 227.93900452241,
+      "matchedSpeedDegreesPerDay": -1.0877965,
+      "defaultDegrees": 227.93900452241
+    },
+    {
+      "body": "venus",
+      "utc": "1953-11-18T00:00:00Z",
+      "jdTt": "2434699.500353845",
+      "jdUt": "2434699.500000000",
+      "matchedDegrees": 217.81050630161,
+      "matchedSpeedDegreesPerDay": 1.2523,
+      "defaultDegrees": 217.81050630161
+    },
+    {
+      "body": "mars",
+      "utc": "1953-11-18T00:00:00Z",
+      "jdTt": "2434699.500353845",
+      "jdUt": "2434699.500000000",
+      "matchedDegrees": 190.15919766903,
+      "matchedSpeedDegreesPerDay": 0.6167597,
+      "defaultDegrees": 190.15919766903
+    },
+    {
+      "body": "jupiter",
+      "utc": "1953-11-18T00:00:00Z",
+      "jdTt": "2434699.500353845",
+      "jdUt": "2434699.500000000",
+      "matchedDegrees": 84.62141524539,
+      "matchedSpeedDegreesPerDay": -0.1041476,
+      "defaultDegrees": 84.62141524539
+    },
+    {
+      "body": "saturn",
+      "utc": "1953-11-18T00:00:00Z",
+      "jdTt": "2434699.500353845",
+      "jdUt": "2434699.500000000",
+      "matchedDegrees": 213.14415931813,
+      "matchedSpeedDegreesPerDay": 0.1151997,
+      "defaultDegrees": 213.14415931813
+    },
+    {
+      "body": "uranus",
+      "utc": "1953-11-18T00:00:00Z",
+      "jdTt": "2434699.500353845",
+      "jdUt": "2434699.500000000",
+      "matchedDegrees": 112.9364700194,
+      "matchedSpeedDegreesPerDay": -0.0171643,
+      "defaultDegrees": 112.9364700194
+    },
+    {
+      "body": "neptune",
+      "utc": "1953-11-18T00:00:00Z",
+      "jdTt": "2434699.500353845",
+      "jdUt": "2434699.500000000",
+      "matchedDegrees": 204.76232091131,
+      "matchedSpeedDegreesPerDay": 0.0331375,
+      "defaultDegrees": 204.76232091131
+    },
+    {
+      "body": "pluto",
+      "utc": "1953-11-18T00:00:00Z",
+      "jdTt": "2434699.500353845",
+      "jdUt": "2434699.500000000",
+      "matchedDegrees": 145.00016555169,
+      "matchedSpeedDegreesPerDay": 0.0043555,
+      "defaultDegrees": 145.00016555169
+    },
+    {
+      "body": "sun",
+      "utc": "1955-01-01T00:00:00Z",
+      "jdTt": "2435108.500359609",
+      "jdUt": "2435108.500000000",
+      "matchedDegrees": 279.7937830546,
+      "matchedSpeedDegreesPerDay": 1.0193455,
+      "defaultDegrees": 279.7937830546
+    },
+    {
+      "body": "moon",
+      "utc": "1955-01-01T00:00:00Z",
+      "jdTt": "2435108.500359609",
+      "jdUt": "2435108.500000000",
+      "matchedDegrees": 358.89789108928,
+      "matchedSpeedDegreesPerDay": 13.669991,
+      "defaultDegrees": 358.89789108928
+    },
+    {
+      "body": "mercury",
+      "utc": "1955-01-01T00:00:00Z",
+      "jdTt": "2435108.500359609",
+      "jdUt": "2435108.500000000",
+      "matchedDegrees": 283.60706475621,
+      "matchedSpeedDegreesPerDay": 1.6223719,
+      "defaultDegrees": 283.60706475621
+    },
+    {
+      "body": "venus",
+      "utc": "1955-01-01T00:00:00Z",
+      "jdTt": "2435108.500359609",
+      "jdUt": "2435108.500000000",
+      "matchedDegrees": 235.83665408177,
+      "matchedSpeedDegreesPerDay": 0.7463308,
+      "defaultDegrees": 235.83665408177
+    },
+    {
+      "body": "mars",
+      "utc": "1955-01-01T00:00:00Z",
+      "jdTt": "2435108.500359609",
+      "jdUt": "2435108.500000000",
+      "matchedDegrees": 349.81124367241,
+      "matchedSpeedDegreesPerDay": 0.7187195,
+      "defaultDegrees": 349.81124367241
+    },
+    {
+      "body": "jupiter",
+      "utc": "1955-01-01T00:00:00Z",
+      "jdTt": "2435108.500359609",
+      "jdUt": "2435108.500000000",
+      "matchedDegrees": 116.85051109247,
+      "matchedSpeedDegreesPerDay": -0.1238936,
+      "defaultDegrees": 116.85051109247
+    },
+    {
+      "body": "saturn",
+      "utc": "1955-01-01T00:00:00Z",
+      "jdTt": "2435108.500359609",
+      "jdUt": "2435108.500000000",
+      "matchedDegrees": 228.34083655647,
+      "matchedSpeedDegreesPerDay": 0.0891074,
+      "defaultDegrees": 228.34083655647
+    },
+    {
+      "body": "uranus",
+      "utc": "1955-01-01T00:00:00Z",
+      "jdTt": "2435108.500359609",
+      "jdUt": "2435108.500000000",
+      "matchedDegrees": 116.3292186553,
+      "matchedSpeedDegreesPerDay": -0.0411478,
+      "defaultDegrees": 116.3292186553
+    },
+    {
+      "body": "neptune",
+      "utc": "1955-01-01T00:00:00Z",
+      "jdTt": "2435108.500359609",
+      "jdUt": "2435108.500000000",
+      "matchedDegrees": 208.00442568573,
+      "matchedSpeedDegreesPerDay": 0.0161466,
+      "defaultDegrees": 208.00442568573
+    },
+    {
+      "body": "pluto",
+      "utc": "1955-01-01T00:00:00Z",
+      "jdTt": "2435108.500359609",
+      "jdUt": "2435108.500000000",
+      "matchedDegrees": 146.53908178091,
+      "matchedSpeedDegreesPerDay": -0.0152804,
+      "defaultDegrees": 146.53908178091
+    },
+    {
+      "body": "sun",
+      "utc": "1956-09-10T00:00:00Z",
+      "jdTt": "2435726.500365315",
+      "jdUt": "2435726.500000000",
+      "matchedDegrees": 167.25499905726,
+      "matchedSpeedDegreesPerDay": 0.9724158,
+      "defaultDegrees": 167.25499905726
+    },
+    {
+      "body": "moon",
+      "utc": "1956-09-10T00:00:00Z",
+      "jdTt": "2435726.500365315",
+      "jdUt": "2435726.500000000",
+      "matchedDegrees": 234.33498503113,
+      "matchedSpeedDegreesPerDay": 12.715528,
+      "defaultDegrees": 234.33498503113
+    },
+    {
+      "body": "mercury",
+      "utc": "1956-09-10T00:00:00Z",
+      "jdTt": "2435726.500365315",
+      "jdUt": "2435726.500000000",
+      "matchedDegrees": 191.55142747187,
+      "matchedSpeedDegreesPerDay": 0.3413511,
+      "defaultDegrees": 191.55142747187
+    },
+    {
+      "body": "venus",
+      "utc": "1956-09-10T00:00:00Z",
+      "jdTt": "2435726.500365315",
+      "jdUt": "2435726.500000000",
+      "matchedDegrees": 121.63977439663,
+      "matchedSpeedDegreesPerDay": 1.0239133,
+      "defaultDegrees": 121.63977439663
+    },
+    {
+      "body": "mars",
+      "utc": "1956-09-10T00:00:00Z",
+      "jdTt": "2435726.500365315",
+      "jdUt": "2435726.500000000",
+      "matchedDegrees": 348.3982916711,
+      "matchedSpeedDegreesPerDay": -0.2768853,
+      "defaultDegrees": 348.3982916711
+    },
+    {
+      "body": "jupiter",
+      "utc": "1956-09-10T00:00:00Z",
+      "jdTt": "2435726.500365315",
+      "jdUt": "2435726.500000000",
+      "matchedDegrees": 163.24055553906,
+      "matchedSpeedDegreesPerDay": 0.2165822,
+      "defaultDegrees": 163.24055553906
+    },
+    {
+      "body": "saturn",
+      "utc": "1956-09-10T00:00:00Z",
+      "jdTt": "2435726.500365315",
+      "jdUt": "2435726.500000000",
+      "matchedDegrees": 237.50795429664,
+      "matchedSpeedDegreesPerDay": 0.0631158,
+      "defaultDegrees": 237.50795429664
+    },
+    {
+      "body": "uranus",
+      "utc": "1956-09-10T00:00:00Z",
+      "jdTt": "2435726.500365315",
+      "jdUt": "2435726.500000000",
+      "matchedDegrees": 125.28648118389,
+      "matchedSpeedDegreesPerDay": 0.0493847,
+      "defaultDegrees": 125.28648118389
+    },
+    {
+      "body": "neptune",
+      "utc": "1956-09-10T00:00:00Z",
+      "jdTt": "2435726.500365315",
+      "jdUt": "2435726.500000000",
+      "matchedDegrees": 208.6420805801,
+      "matchedSpeedDegreesPerDay": 0.029701,
+      "defaultDegrees": 208.6420805801
+    },
+    {
+      "body": "pluto",
+      "utc": "1956-09-10T00:00:00Z",
+      "jdTt": "2435726.500365315",
+      "jdUt": "2435726.500000000",
+      "matchedDegrees": 148.92464197931,
+      "matchedSpeedDegreesPerDay": 0.0313477,
+      "defaultDegrees": 148.92464197931
+    },
+    {
+      "body": "sun",
+      "utc": "1960-01-01T00:00:00Z",
+      "jdTt": "2436934.500383681",
+      "jdUt": "2436934.500000000",
+      "matchedDegrees": 279.57481515676,
+      "matchedSpeedDegreesPerDay": 1.0197336,
+      "defaultDegrees": 279.57481515629
+    },
+    {
+      "body": "moon",
+      "utc": "1960-01-01T00:00:00Z",
+      "jdTt": "2436934.500383681",
+      "jdUt": "2436934.500000000",
+      "matchedDegrees": 310.26494111278,
+      "matchedSpeedDegreesPerDay": 14.55165,
+      "defaultDegrees": 310.26494110601
+    },
+    {
+      "body": "mercury",
+      "utc": "1960-01-01T00:00:00Z",
+      "jdTt": "2436934.500383681",
+      "jdUt": "2436934.500000000",
+      "matchedDegrees": 264.95910173091,
+      "matchedSpeedDegreesPerDay": 1.4926529,
+      "defaultDegrees": 264.95910173021
+    },
+    {
+      "body": "venus",
+      "utc": "1960-01-01T00:00:00Z",
+      "jdTt": "2436934.500383681",
+      "jdUt": "2436934.500000000",
+      "matchedDegrees": 238.37392990606,
+      "matchedSpeedDegreesPerDay": 1.1919999,
+      "defaultDegrees": 238.37392990551
+    },
+    {
+      "body": "mars",
+      "utc": "1960-01-01T00:00:00Z",
+      "jdTt": "2436934.500383681",
+      "jdUt": "2436934.500000000",
+      "matchedDegrees": 260.30669249678,
+      "matchedSpeedDegreesPerDay": 0.7294755,
+      "defaultDegrees": 260.30669249644
+    },
+    {
+      "body": "jupiter",
+      "utc": "1960-01-01T00:00:00Z",
+      "jdTt": "2436934.500383681",
+      "jdUt": "2436934.500000000",
+      "matchedDegrees": 258.73849816814,
+      "matchedSpeedDegreesPerDay": 0.2186509,
+      "defaultDegrees": 258.73849816804
+    },
+    {
+      "body": "saturn",
+      "utc": "1960-01-01T00:00:00Z",
+      "jdTt": "2436934.500383681",
+      "jdUt": "2436934.500000000",
+      "matchedDegrees": 279.45633465009,
+      "matchedSpeedDegreesPerDay": 0.1179029,
+      "defaultDegrees": 279.45633465003
+    },
+    {
+      "body": "uranus",
+      "utc": "1960-01-01T00:00:00Z",
+      "jdTt": "2436934.500383681",
+      "jdUt": "2436934.500000000",
+      "matchedDegrees": 140.53884094844,
+      "matchedSpeedDegreesPerDay": -0.0295409,
+      "defaultDegrees": 140.53884094845
+    },
+    {
+      "body": "neptune",
+      "utc": "1960-01-01T00:00:00Z",
+      "jdTt": "2436934.500383681",
+      "jdUt": "2436934.500000000",
+      "matchedDegrees": 218.69118593971,
+      "matchedSpeedDegreesPerDay": 0.0217665,
+      "defaultDegrees": 218.6911859397
+    },
+    {
+      "body": "pluto",
+      "utc": "1960-01-01T00:00:00Z",
+      "jdTt": "2436934.500383681",
+      "jdUt": "2436934.500000000",
+      "matchedDegrees": 156.03118196941,
+      "matchedSpeedDegreesPerDay": -0.0115591,
+      "defaultDegrees": 156.03118196942
+    },
+    {
+      "body": "sun",
+      "utc": "1965-01-01T00:00:00Z",
+      "jdTt": "2438761.500413560",
+      "jdUt": "2438761.500000000",
+      "matchedDegrees": 280.36765704282,
+      "matchedSpeedDegreesPerDay": 1.019645,
+      "defaultDegrees": 280.36765704282
+    },
+    {
+      "body": "moon",
+      "utc": "1965-01-01T00:00:00Z",
+      "jdTt": "2438761.500413560",
+      "jdUt": "2438761.500000000",
+      "matchedDegrees": 260.11511974715,
+      "matchedSpeedDegreesPerDay": 11.813511,
+      "defaultDegrees": 260.11511974715
+    },
+    {
+      "body": "mercury",
+      "utc": "1965-01-01T00:00:00Z",
+      "jdTt": "2438761.500413560",
+      "jdUt": "2438761.500000000",
+      "matchedDegrees": 259.18347162163,
+      "matchedSpeedDegreesPerDay": 0.4016088,
+      "defaultDegrees": 259.18347162163
+    },
+    {
+      "body": "venus",
+      "utc": "1965-01-01T00:00:00Z",
+      "jdTt": "2438761.500413560",
+      "jdUt": "2438761.500000000",
+      "matchedDegrees": 255.84044452918,
+      "matchedSpeedDegreesPerDay": 1.2485321,
+      "defaultDegrees": 255.84044452918
+    },
+    {
+      "body": "mars",
+      "utc": "1965-01-01T00:00:00Z",
+      "jdTt": "2438761.500413560",
+      "jdUt": "2438761.500000000",
+      "matchedDegrees": 173.81651689863,
+      "matchedSpeedDegreesPerDay": 0.2793432,
+      "defaultDegrees": 173.81651689863
+    },
+    {
+      "body": "jupiter",
+      "utc": "1965-01-01T00:00:00Z",
+      "jdTt": "2438761.500413560",
+      "jdUt": "2438761.500000000",
+      "matchedDegrees": 46.25735958377,
+      "matchedSpeedDegreesPerDay": -0.0326224,
+      "defaultDegrees": 46.25735958377
+    },
+    {
+      "body": "saturn",
+      "utc": "1965-01-01T00:00:00Z",
+      "jdTt": "2438761.500413560",
+      "jdUt": "2438761.500000000",
+      "matchedDegrees": 331.28944632515,
+      "matchedSpeedDegreesPerDay": 0.0911687,
+      "defaultDegrees": 331.28944632515
+    },
+    {
+      "body": "uranus",
+      "utc": "1965-01-01T00:00:00Z",
+      "jdTt": "2438761.500413560",
+      "jdUt": "2438761.500000000",
+      "matchedDegrees": 164.78333102862,
+      "matchedSpeedDegreesPerDay": -0.0109315,
+      "defaultDegrees": 164.78333102862
+    },
+    {
+      "body": "neptune",
+      "utc": "1965-01-01T00:00:00Z",
+      "jdTt": "2438761.500413560",
+      "jdUt": "2438761.500000000",
+      "matchedDegrees": 229.31916702002,
+      "matchedSpeedDegreesPerDay": 0.0262743,
+      "defaultDegrees": 229.31916702002
+    },
+    {
+      "body": "pluto",
+      "utc": "1965-01-01T00:00:00Z",
+      "jdTt": "2438761.500413560",
+      "jdUt": "2438761.500000000",
+      "matchedDegrees": 166.2831497854,
+      "matchedSpeedDegreesPerDay": -0.0071167,
+      "defaultDegrees": 166.2831497854
+    },
+    {
+      "body": "sun",
+      "utc": "1969-07-20T20:17:00Z",
+      "jdTt": "2440423.345598802",
+      "jdUt": "2440423.345138889",
+      "matchedDegrees": 117.91074306799,
+      "matchedSpeedDegreesPerDay": 0.954652,
+      "defaultDegrees": 117.91074306843
+    },
+    {
+      "body": "moon",
+      "utc": "1969-07-20T20:17:00Z",
+      "jdTt": "2440423.345598802",
+      "jdUt": "2440423.345138889",
+      "matchedDegrees": 187.87376119452,
+      "matchedSpeedDegreesPerDay": 12.727489,
+      "defaultDegrees": 187.87376120046
+    },
+    {
+      "body": "mercury",
+      "utc": "1969-07-20T20:17:00Z",
+      "jdTt": "2440423.345598802",
+      "jdUt": "2440423.345138889",
+      "matchedDegrees": 115.84291121119,
+      "matchedSpeedDegreesPerDay": 2.1347704,
+      "defaultDegrees": 115.84291121218
+    },
+    {
+      "body": "venus",
+      "utc": "1969-07-20T20:17:00Z",
+      "jdTt": "2440423.345598802",
+      "jdUt": "2440423.345138889",
+      "matchedDegrees": 75.0374221717,
+      "matchedSpeedDegreesPerDay": 1.1009059,
+      "defaultDegrees": 75.03742217221
+    },
+    {
+      "body": "mars",
+      "utc": "1969-07-20T20:17:00Z",
+      "jdTt": "2440423.345598802",
+      "jdUt": "2440423.345138889",
+      "matchedDegrees": 242.77329537939,
+      "matchedSpeedDegreesPerDay": 0.1673818,
+      "defaultDegrees": 242.77329537946
+    },
+    {
+      "body": "jupiter",
+      "utc": "1969-07-20T20:17:00Z",
+      "jdTt": "2440423.345598802",
+      "jdUt": "2440423.345138889",
+      "matchedDegrees": 180.74624163067,
+      "matchedSpeedDegreesPerDay": 0.146103,
+      "defaultDegrees": 180.74624163074
+    },
+    {
+      "body": "saturn",
+      "utc": "1969-07-20T20:17:00Z",
+      "jdTt": "2440423.345598802",
+      "jdUt": "2440423.345138889",
+      "matchedDegrees": 38.09799854144,
+      "matchedSpeedDegreesPerDay": 0.0528667,
+      "defaultDegrees": 38.09799854147
+    },
+    {
+      "body": "uranus",
+      "utc": "1969-07-20T20:17:00Z",
+      "jdTt": "2440423.345598802",
+      "jdUt": "2440423.345138889",
+      "matchedDegrees": 180.69002343217,
+      "matchedSpeedDegreesPerDay": 0.0364066,
+      "defaultDegrees": 180.69002343218
+    },
+    {
+      "body": "neptune",
+      "utc": "1969-07-20T20:17:00Z",
+      "jdTt": "2440423.345598802",
+      "jdUt": "2440423.345138889",
+      "matchedDegrees": 236.0229227562,
+      "matchedSpeedDegreesPerDay": -0.0092664,
+      "defaultDegrees": 236.0229227562
+    },
+    {
+      "body": "pluto",
+      "utc": "1969-07-20T20:17:00Z",
+      "jdTt": "2440423.345598802",
+      "jdUt": "2440423.345138889",
+      "matchedDegrees": 173.00719224864,
+      "matchedSpeedDegreesPerDay": 0.0238648,
+      "defaultDegrees": 173.00719224865
+    },
+    {
+      "body": "sun",
+      "utc": "1970-01-01T00:00:00Z",
+      "jdTt": "2440587.500465062",
+      "jdUt": "2440587.500000000",
+      "matchedDegrees": 280.15628400228,
+      "matchedSpeedDegreesPerDay": 1.0192531,
+      "defaultDegrees": 280.15628400228
+    },
+    {
+      "body": "moon",
+      "utc": "1970-01-01T00:00:00Z",
+      "jdTt": "2440587.500465062",
+      "jdUt": "2440587.500000000",
+      "matchedDegrees": 190.69904936425,
+      "matchedSpeedDegreesPerDay": 12.54759,
+      "defaultDegrees": 190.69904936425
+    },
+    {
+      "body": "mercury",
+      "utc": "1970-01-01T00:00:00Z",
+      "jdTt": "2440587.500465062",
+      "jdUt": "2440587.500000000",
+      "matchedDegrees": 299.02146815817,
+      "matchedSpeedDegreesPerDay": 0.5621645,
+      "defaultDegrees": 299.02146815817
+    },
+    {
+      "body": "venus",
+      "utc": "1970-01-01T00:00:00Z",
+      "jdTt": "2440587.500465062",
+      "jdUt": "2440587.500000000",
+      "matchedDegrees": 274.45326695688,
+      "matchedSpeedDegreesPerDay": 1.2583191,
+      "defaultDegrees": 274.45326695688
+    },
+    {
+      "body": "mars",
+      "utc": "1970-01-01T00:00:00Z",
+      "jdTt": "2440587.500465062",
+      "jdUt": "2440587.500000000",
+      "matchedDegrees": 342.23625008976,
+      "matchedSpeedDegreesPerDay": 0.7457598,
+      "defaultDegrees": 342.23625008976
+    },
+    {
+      "body": "jupiter",
+      "utc": "1970-01-01T00:00:00Z",
+      "jdTt": "2440587.500465062",
+      "jdUt": "2440587.500000000",
+      "matchedDegrees": 212.32502062561,
+      "matchedSpeedDegreesPerDay": 0.1367608,
+      "defaultDegrees": 212.32502062561
+    },
+    {
+      "body": "saturn",
+      "utc": "1970-01-01T00:00:00Z",
+      "jdTt": "2440587.500465062",
+      "jdUt": "2440587.500000000",
+      "matchedDegrees": 32.06231105622,
+      "matchedSpeedDegreesPerDay": -0.0054221,
+      "defaultDegrees": 32.06231105622
+    },
+    {
+      "body": "uranus",
+      "utc": "1970-01-01T00:00:00Z",
+      "jdTt": "2440587.500465062",
+      "jdUt": "2440587.500000000",
+      "matchedDegrees": 188.72063075743,
+      "matchedSpeedDegreesPerDay": 0.0116235,
+      "defaultDegrees": 188.72063075743
+    },
+    {
+      "body": "neptune",
+      "utc": "1970-01-01T00:00:00Z",
+      "jdTt": "2440587.500465062",
+      "jdUt": "2440587.500000000",
+      "matchedDegrees": 239.88586553985,
+      "matchedSpeedDegreesPerDay": 0.0304569,
+      "defaultDegrees": 239.88586553985
+    },
+    {
+      "body": "pluto",
+      "utc": "1970-01-01T00:00:00Z",
+      "jdTt": "2440587.500465062",
+      "jdUt": "2440587.500000000",
+      "matchedDegrees": 177.39217394228,
+      "matchedSpeedDegreesPerDay": -0.0009437,
+      "defaultDegrees": 177.39217394228
+    },
+    {
+      "body": "sun",
+      "utc": "1971-12-31T23:59:59Z",
+      "jdTt": "2441317.500477199",
+      "jdUt": "2441317.499988426",
+      "matchedDegrees": 279.66269965069,
+      "matchedSpeedDegreesPerDay": 1.0190015,
+      "defaultDegrees": 279.66269965069
+    },
+    {
+      "body": "moon",
+      "utc": "1971-12-31T23:59:59Z",
+      "jdTt": "2441317.500477199",
+      "jdUt": "2441317.499988426",
+      "matchedDegrees": 101.63015645646,
+      "matchedSpeedDegreesPerDay": 13.846735,
+      "defaultDegrees": 101.63015645646
+    },
+    {
+      "body": "mercury",
+      "utc": "1971-12-31T23:59:59Z",
+      "jdTt": "2441317.500477199",
+      "jdUt": "2441317.499988426",
+      "matchedDegrees": 257.12560179184,
+      "matchedSpeedDegreesPerDay": 0.9729455,
+      "defaultDegrees": 257.12560179184
+    },
+    {
+      "body": "venus",
+      "utc": "1971-12-31T23:59:59Z",
+      "jdTt": "2441317.500477199",
+      "jdUt": "2441317.499988426",
+      "matchedDegrees": 310.79075988837,
+      "matchedSpeedDegreesPerDay": 1.2341353,
+      "defaultDegrees": 310.79075988837
+    },
+    {
+      "body": "mars",
+      "utc": "1971-12-31T23:59:59Z",
+      "jdTt": "2441317.500477199",
+      "jdUt": "2441317.499988426",
+      "matchedDegrees": 3.38030618398,
+      "matchedSpeedDegreesPerDay": 0.6462996,
+      "defaultDegrees": 3.38030618398
+    },
+    {
+      "body": "jupiter",
+      "utc": "1971-12-31T23:59:59Z",
+      "jdTt": "2441317.500477199",
+      "jdUt": "2441317.499988426",
+      "matchedDegrees": 262.34975451168,
+      "matchedSpeedDegreesPerDay": 0.2218015,
+      "defaultDegrees": 262.34975451168
+    },
+    {
+      "body": "saturn",
+      "utc": "1971-12-31T23:59:59Z",
+      "jdTt": "2441317.500477199",
+      "jdUt": "2441317.499988426",
+      "matchedDegrees": 60.42422661597,
+      "matchedSpeedDegreesPerDay": -0.0533477,
+      "defaultDegrees": 60.42422661597
+    },
+    {
+      "body": "uranus",
+      "utc": "1971-12-31T23:59:59Z",
+      "jdTt": "2441317.500477199",
+      "jdUt": "2441317.499988426",
+      "matchedDegrees": 198.09039645334,
+      "matchedSpeedDegreesPerDay": 0.0207817,
+      "defaultDegrees": 198.09039645334
+    },
+    {
+      "body": "neptune",
+      "utc": "1971-12-31T23:59:59Z",
+      "jdTt": "2441317.500477199",
+      "jdUt": "2441317.499988426",
+      "matchedDegrees": 244.09911164646,
+      "matchedSpeedDegreesPerDay": 0.0320769,
+      "defaultDegrees": 244.09911164646
+    },
+    {
+      "body": "pluto",
+      "utc": "1971-12-31T23:59:59Z",
+      "jdTt": "2441317.500477199",
+      "jdUt": "2441317.499988426",
+      "matchedDegrees": 182.04904267708,
+      "matchedSpeedDegreesPerDay": 0.002134,
+      "defaultDegrees": 182.04904267708
+    },
+    {
+      "body": "sun",
+      "utc": "1972-01-01T00:00:00Z",
+      "jdTt": "2441317.500488241",
+      "jdUt": "2441317.500000000",
+      "matchedDegrees": 279.66271090274,
+      "matchedSpeedDegreesPerDay": 1.0190015,
+      "defaultDegrees": 279.66271144463
+    },
+    {
+      "body": "moon",
+      "utc": "1972-01-01T00:00:00Z",
+      "jdTt": "2441317.500488241",
+      "jdUt": "2441317.500000000",
+      "matchedDegrees": 101.63030935525,
+      "matchedSpeedDegreesPerDay": 13.846732,
+      "defaultDegrees": 101.63031671871
+    },
+    {
+      "body": "mercury",
+      "utc": "1972-01-01T00:00:00Z",
+      "jdTt": "2441317.500488241",
+      "jdUt": "2441317.500000000",
+      "matchedDegrees": 257.12561253532,
+      "matchedSpeedDegreesPerDay": 0.9729461,
+      "defaultDegrees": 257.12561305272
+    },
+    {
+      "body": "venus",
+      "utc": "1972-01-01T00:00:00Z",
+      "jdTt": "2441317.500488241",
+      "jdUt": "2441317.500000000",
+      "matchedDegrees": 310.79077351576,
+      "matchedSpeedDegreesPerDay": 1.2341353,
+      "defaultDegrees": 310.79077417204
+    },
+    {
+      "body": "mars",
+      "utc": "1972-01-01T00:00:00Z",
+      "jdTt": "2441317.500488241",
+      "jdUt": "2441317.500000000",
+      "matchedDegrees": 3.38031332061,
+      "matchedSpeedDegreesPerDay": 0.6462996,
+      "defaultDegrees": 3.38031366432
+    },
+    {
+      "body": "jupiter",
+      "utc": "1972-01-01T00:00:00Z",
+      "jdTt": "2441317.500488241",
+      "jdUt": "2441317.500000000",
+      "matchedDegrees": 262.34975696087,
+      "matchedSpeedDegreesPerDay": 0.2218015,
+      "defaultDegrees": 262.34975707882
+    },
+    {
+      "body": "saturn",
+      "utc": "1972-01-01T00:00:00Z",
+      "jdTt": "2441317.500488241",
+      "jdUt": "2441317.500000000",
+      "matchedDegrees": 60.4242260269,
+      "matchedSpeedDegreesPerDay": -0.0533477,
+      "defaultDegrees": 60.42422599853
+    },
+    {
+      "body": "uranus",
+      "utc": "1972-01-01T00:00:00Z",
+      "jdTt": "2441317.500488241",
+      "jdUt": "2441317.500000000",
+      "matchedDegrees": 198.09039668282,
+      "matchedSpeedDegreesPerDay": 0.0207817,
+      "defaultDegrees": 198.09039669387
+    },
+    {
+      "body": "neptune",
+      "utc": "1972-01-01T00:00:00Z",
+      "jdTt": "2441317.500488241",
+      "jdUt": "2441317.500000000",
+      "matchedDegrees": 244.09911200066,
+      "matchedSpeedDegreesPerDay": 0.0320769,
+      "defaultDegrees": 244.09911201772
+    },
+    {
+      "body": "pluto",
+      "utc": "1972-01-01T00:00:00Z",
+      "jdTt": "2441317.500488241",
+      "jdUt": "2441317.500000000",
+      "matchedDegrees": 182.04904270063,
+      "matchedSpeedDegreesPerDay": 0.002134,
+      "defaultDegrees": 182.04904270176
+    },
+    {
+      "body": "sun",
+      "utc": "1975-01-01T00:00:00Z",
+      "jdTt": "2442413.500534537",
+      "jdUt": "2442413.500000000",
+      "matchedDegrees": 279.93455464747,
+      "matchedSpeedDegreesPerDay": 1.0189029,
+      "defaultDegrees": 279.93454630735
+    },
+    {
+      "body": "moon",
+      "utc": "1975-01-01T00:00:00Z",
+      "jdTt": "2442413.500534537",
+      "jdUt": "2442413.500000000",
+      "matchedDegrees": 139.18846262708,
+      "matchedSpeedDegreesPerDay": 14.849451,
+      "defaultDegrees": 139.18834107845
+    },
+    {
+      "body": "mercury",
+      "utc": "1975-01-01T00:00:00Z",
+      "jdTt": "2442413.500534537",
+      "jdUt": "2442413.500000000",
+      "matchedDegrees": 287.04348408433,
+      "matchedSpeedDegreesPerDay": 1.6273805,
+      "defaultDegrees": 287.04347076356
+    },
+    {
+      "body": "venus",
+      "utc": "1975-01-01T00:00:00Z",
+      "jdTt": "2442413.500534537",
+      "jdUt": "2442413.500000000",
+      "matchedDegrees": 293.38092624668,
+      "matchedSpeedDegreesPerDay": 1.2545297,
+      "defaultDegrees": 293.38091597795
+    },
+    {
+      "body": "mars",
+      "utc": "1975-01-01T00:00:00Z",
+      "jdTt": "2442413.500534537",
+      "jdUt": "2442413.500000000",
+      "matchedDegrees": 254.95927837789,
+      "matchedSpeedDegreesPerDay": 0.7167111,
+      "defaultDegrees": 254.95927251141
+    },
+    {
+      "body": "jupiter",
+      "utc": "1975-01-01T00:00:00Z",
+      "jdTt": "2442413.500534537",
+      "jdUt": "2442413.500000000",
+      "matchedDegrees": 343.31487083818,
+      "matchedSpeedDegreesPerDay": 0.1676189,
+      "defaultDegrees": 343.31486946617
+    },
+    {
+      "body": "saturn",
+      "utc": "1975-01-01T00:00:00Z",
+      "jdTt": "2442413.500534537",
+      "jdUt": "2442413.500000000",
+      "matchedDegrees": 105.87445693303,
+      "matchedSpeedDegreesPerDay": -0.081958,
+      "defaultDegrees": 105.87445760387
+    },
+    {
+      "body": "uranus",
+      "utc": "1975-01-01T00:00:00Z",
+      "jdTt": "2442413.500534537",
+      "jdUt": "2442413.500000000",
+      "matchedDegrees": 211.87780951181,
+      "matchedSpeedDegreesPerDay": 0.0323898,
+      "defaultDegrees": 211.87780924668
+    },
+    {
+      "body": "neptune",
+      "utc": "1975-01-01T00:00:00Z",
+      "jdTt": "2442413.500534537",
+      "jdUt": "2442413.500000000",
+      "matchedDegrees": 250.43341043985,
+      "matchedSpeedDegreesPerDay": 0.0338047,
+      "defaultDegrees": 250.43341016315
+    },
+    {
+      "body": "pluto",
+      "utc": "1975-01-01T00:00:00Z",
+      "jdTt": "2442413.500534537",
+      "jdUt": "2442413.500000000",
+      "matchedDegrees": 189.22269672757,
+      "matchedSpeedDegreesPerDay": 0.0063131,
+      "defaultDegrees": 189.22269667592
+    },
+    {
+      "body": "sun",
+      "utc": "1980-01-01T00:00:00Z",
+      "jdTt": "2444239.500592407",
+      "jdUt": "2444239.500000000",
+      "matchedDegrees": 279.71497758919,
+      "matchedSpeedDegreesPerDay": 1.0189192,
+      "defaultDegrees": 279.71496997962
+    },
+    {
+      "body": "moon",
+      "utc": "1980-01-01T00:00:00Z",
+      "jdTt": "2444239.500592407",
+      "jdUt": "2444239.500000000",
+      "matchedDegrees": 83.15791737463,
+      "matchedSpeedDegreesPerDay": 13.216451,
+      "defaultDegrees": 83.15781867052
+    },
+    {
+      "body": "mercury",
+      "utc": "1980-01-01T00:00:00Z",
+      "jdTt": "2444239.500592407",
+      "jdUt": "2444239.500000000",
+      "matchedDegrees": 267.95627522894,
+      "matchedSpeedDegreesPerDay": 1.5270207,
+      "defaultDegrees": 267.95626382449
+    },
+    {
+      "body": "venus",
+      "utc": "1980-01-01T00:00:00Z",
+      "jdTt": "2444239.500592407",
+      "jdUt": "2444239.500000000",
+      "matchedDegrees": 311.39744316236,
+      "matchedSpeedDegreesPerDay": 1.2328458,
+      "defaultDegrees": 311.39743395499
+    },
+    {
+      "body": "mars",
+      "utc": "1980-01-01T00:00:00Z",
+      "jdTt": "2444239.500592407",
+      "jdUt": "2444239.500000000",
+      "matchedDegrees": 163.97132079022,
+      "matchedSpeedDegreesPerDay": 0.1726835,
+      "defaultDegrees": 163.9713195005
+    },
+    {
+      "body": "jupiter",
+      "utc": "1980-01-01T00:00:00Z",
+      "jdTt": "2444239.500592407",
+      "jdUt": "2444239.500000000",
+      "matchedDegrees": 160.19805794948,
+      "matchedSpeedDegreesPerDay": -0.0173332,
+      "defaultDegrees": 160.19805807894
+    },
+    {
+      "body": "saturn",
+      "utc": "1980-01-01T00:00:00Z",
+      "jdTt": "2444239.500592407",
+      "jdUt": "2444239.500000000",
+      "matchedDegrees": 176.98700049678,
+      "matchedSpeedDegreesPerDay": 0.0108971,
+      "defaultDegrees": 176.98700041539
+    },
+    {
+      "body": "uranus",
+      "utc": "1980-01-01T00:00:00Z",
+      "jdTt": "2444239.500592407",
+      "jdUt": "2444239.500000000",
+      "matchedDegrees": 234.04759323559,
+      "matchedSpeedDegreesPerDay": 0.0480508,
+      "defaultDegrees": 234.04759287673
+    },
+    {
+      "body": "neptune",
+      "utc": "1980-01-01T00:00:00Z",
+      "jdTt": "2444239.500592407",
+      "jdUt": "2444239.500000000",
+      "matchedDegrees": 260.92279415437,
+      "matchedSpeedDegreesPerDay": 0.0362079,
+      "defaultDegrees": 260.92279388396
+    },
+    {
+      "body": "pluto",
+      "utc": "1980-01-01T00:00:00Z",
+      "jdTt": "2444239.500592407",
+      "jdUt": "2444239.500000000",
+      "matchedDegrees": 201.60735733717,
+      "matchedSpeedDegreesPerDay": 0.0141242,
+      "defaultDegrees": 201.60735723168
+    },
+    {
+      "body": "sun",
+      "utc": "1985-01-01T00:00:00Z",
+      "jdTt": "2446066.500627130",
+      "jdUt": "2446066.500000000",
+      "matchedDegrees": 280.51643298273,
+      "matchedSpeedDegreesPerDay": 1.0192354,
+      "defaultDegrees": 280.51643486792
+    },
+    {
+      "body": "moon",
+      "utc": "1985-01-01T00:00:00Z",
+      "jdTt": "2446066.500627130",
+      "jdUt": "2446066.500000000",
+      "matchedDegrees": 29.70099133188,
+      "matchedSpeedDegreesPerDay": 11.896175,
+      "defaultDegrees": 29.70101333512
+    },
+    {
+      "body": "mercury",
+      "utc": "1985-01-01T00:00:00Z",
+      "jdTt": "2446066.500627130",
+      "jdUt": "2446066.500000000",
+      "matchedDegrees": 257.97385228314,
+      "matchedSpeedDegreesPerDay": 0.8411191,
+      "defaultDegrees": 257.97385383885
+    },
+    {
+      "body": "venus",
+      "utc": "1985-01-01T00:00:00Z",
+      "jdTt": "2446066.500627130",
+      "jdUt": "2446066.500000000",
+      "matchedDegrees": 326.35441770281,
+      "matchedSpeedDegreesPerDay": 1.1221357,
+      "defaultDegrees": 326.3544197783
+    },
+    {
+      "body": "mars",
+      "utc": "1985-01-01T00:00:00Z",
+      "jdTt": "2446066.500627130",
+      "jdUt": "2446066.500000000",
+      "matchedDegrees": 335.13947298315,
+      "matchedSpeedDegreesPerDay": 0.7640668,
+      "defaultDegrees": 335.1394743964
+    },
+    {
+      "body": "jupiter",
+      "utc": "1985-01-01T00:00:00Z",
+      "jdTt": "2446066.500627130",
+      "jdUt": "2446066.500000000",
+      "matchedDegrees": 291.4572937223,
+      "matchedSpeedDegreesPerDay": 0.2319262,
+      "defaultDegrees": 291.45729415128
+    },
+    {
+      "body": "saturn",
+      "utc": "1985-01-01T00:00:00Z",
+      "jdTt": "2446066.500627130",
+      "jdUt": "2446066.500000000",
+      "matchedDegrees": 234.73039467201,
+      "matchedSpeedDegreesPerDay": 0.0951202,
+      "defaultDegrees": 234.73039484794
+    },
+    {
+      "body": "uranus",
+      "utc": "1985-01-01T00:00:00Z",
+      "jdTt": "2446066.500627130",
+      "jdUt": "2446066.500000000",
+      "matchedDegrees": 255.36545140919,
+      "matchedSpeedDegreesPerDay": 0.0569209,
+      "defaultDegrees": 255.36545151447
+    },
+    {
+      "body": "neptune",
+      "utc": "1985-01-01T00:00:00Z",
+      "jdTt": "2446066.500627130",
+      "jdUt": "2446066.500000000",
+      "matchedDegrees": 271.48505651819,
+      "matchedSpeedDegreesPerDay": 0.0374831,
+      "defaultDegrees": 271.48505658752
+    },
+    {
+      "body": "pluto",
+      "utc": "1985-01-01T00:00:00Z",
+      "jdTt": "2446066.500627130",
+      "jdUt": "2446066.500000000",
+      "matchedDegrees": 214.36078430795,
+      "matchedSpeedDegreesPerDay": 0.0210737,
+      "defaultDegrees": 214.36078434693
+    },
+    {
+      "body": "sun",
+      "utc": "1990-01-01T00:00:00Z",
+      "jdTt": "2447892.500661852",
+      "jdUt": "2447892.500000000",
+      "matchedDegrees": 280.30451946882,
+      "matchedSpeedDegreesPerDay": 1.0195031,
+      "defaultDegrees": 280.30451560061
+    },
+    {
+      "body": "moon",
+      "utc": "1990-01-01T00:00:00Z",
+      "jdTt": "2447892.500661852",
+      "jdUt": "2447892.500000000",
+      "matchedDegrees": 326.55738495023,
+      "matchedSpeedDegreesPerDay": 13.371444,
+      "defaultDegrees": 326.55733421618
+    },
+    {
+      "body": "mercury",
+      "utc": "1990-01-01T00:00:00Z",
+      "jdTt": "2447892.500661852",
+      "jdUt": "2447892.500000000",
+      "matchedDegrees": 295.7954496255,
+      "matchedSpeedDegreesPerDay": -0.1961068,
+      "defaultDegrees": 295.79545036953
+    },
+    {
+      "body": "venus",
+      "utc": "1990-01-01T00:00:00Z",
+      "jdTt": "2447892.500661852",
+      "jdUt": "2447892.500000000",
+      "matchedDegrees": 306.2818465507,
+      "matchedSpeedDegreesPerDay": -0.1092675,
+      "defaultDegrees": 306.28184696499
+    },
+    {
+      "body": "mars",
+      "utc": "1990-01-01T00:00:00Z",
+      "jdTt": "2447892.500661852",
+      "jdUt": "2447892.500000000",
+      "matchedDegrees": 249.64827707895,
+      "matchedSpeedDegreesPerDay": 0.7034859,
+      "defaultDegrees": 249.64827440982
+    },
+    {
+      "body": "jupiter",
+      "utc": "1990-01-01T00:00:00Z",
+      "jdTt": "2447892.500661852",
+      "jdUt": "2447892.500000000",
+      "matchedDegrees": 95.21609944051,
+      "matchedSpeedDegreesPerDay": -0.1347389,
+      "defaultDegrees": 95.21609995173
+    },
+    {
+      "body": "saturn",
+      "utc": "1990-01-01T00:00:00Z",
+      "jdTt": "2447892.500661852",
+      "jdUt": "2447892.500000000",
+      "matchedDegrees": 285.5983745945,
+      "matchedSpeedDegreesPerDay": 0.1182243,
+      "defaultDegrees": 285.59837414593
+    },
+    {
+      "body": "uranus",
+      "utc": "1990-01-01T00:00:00Z",
+      "jdTt": "2447892.500661852",
+      "jdUt": "2447892.500000000",
+      "matchedDegrees": 275.75542617252,
+      "matchedSpeedDegreesPerDay": 0.0600489,
+      "defaultDegrees": 275.75542594468
+    },
+    {
+      "body": "neptune",
+      "utc": "1990-01-01T00:00:00Z",
+      "jdTt": "2447892.500661852",
+      "jdUt": "2447892.500000000",
+      "matchedDegrees": 282.01915027031,
+      "matchedSpeedDegreesPerDay": 0.0379118,
+      "defaultDegrees": 282.01915012647
+    },
+    {
+      "body": "pluto",
+      "utc": "1990-01-01T00:00:00Z",
+      "jdTt": "2447892.500661852",
+      "jdUt": "2447892.500000000",
+      "matchedDegrees": 227.07939813265,
+      "matchedSpeedDegreesPerDay": 0.02756,
+      "defaultDegrees": 227.07939802809
+    },
+    {
+      "body": "sun",
+      "utc": "1995-01-01T00:00:00Z",
+      "jdTt": "2449718.500708148",
+      "jdUt": "2449718.500000000",
+      "matchedDegrees": 280.08991236869,
+      "matchedSpeedDegreesPerDay": 1.0197375,
+      "defaultDegrees": 280.08990767145
+    },
+    {
+      "body": "moon",
+      "utc": "1995-01-01T00:00:00Z",
+      "jdTt": "2449718.500708148",
+      "jdUt": "2449718.500000000",
+      "matchedDegrees": 273.76499875998,
+      "matchedSpeedDegreesPerDay": 14.942298,
+      "defaultDegrees": 273.76492993095
+    },
+    {
+      "body": "mercury",
+      "utc": "1995-01-01T00:00:00Z",
+      "jdTt": "2449718.500708148",
+      "jdUt": "2449718.500000000",
+      "matchedDegrees": 290.42972224524,
+      "matchedSpeedDegreesPerDay": 1.6202685,
+      "defaultDegrees": 290.42971478165
+    },
+    {
+      "body": "venus",
+      "utc": "1995-01-01T00:00:00Z",
+      "jdTt": "2449718.500708148",
+      "jdUt": "2449718.500000000",
+      "matchedDegrees": 233.85708090794,
+      "matchedSpeedDegreesPerDay": 0.9131644,
+      "defaultDegrees": 233.85707670154
+    },
+    {
+      "body": "mars",
+      "utc": "1995-01-01T00:00:00Z",
+      "jdTt": "2449718.500708148",
+      "jdUt": "2449718.500000000",
+      "matchedDegrees": 152.64603288153,
+      "matchedSpeedDegreesPerDay": 0.0241979,
+      "defaultDegrees": 152.64603276987
+    },
+    {
+      "body": "jupiter",
+      "utc": "1995-01-01T00:00:00Z",
+      "jdTt": "2449718.500708148",
+      "jdUt": "2449718.500000000",
+      "matchedDegrees": 244.73185685045,
+      "matchedSpeedDegreesPerDay": 0.2007064,
+      "defaultDegrees": 244.73185592591
+    },
+    {
+      "body": "saturn",
+      "utc": "1995-01-01T00:00:00Z",
+      "jdTt": "2449718.500708148",
+      "jdUt": "2449718.500000000",
+      "matchedDegrees": 337.99068943201,
+      "matchedSpeedDegreesPerDay": 0.0831338,
+      "defaultDegrees": 337.99068904906
+    },
+    {
+      "body": "uranus",
+      "utc": "1995-01-01T00:00:00Z",
+      "jdTt": "2449718.500708148",
+      "jdUt": "2449718.500000000",
+      "matchedDegrees": 295.47248478118,
+      "matchedSpeedDegreesPerDay": 0.0575541,
+      "defaultDegrees": 295.47248451607
+    },
+    {
+      "body": "neptune",
+      "utc": "1995-01-01T00:00:00Z",
+      "jdTt": "2449718.500708148",
+      "jdUt": "2449718.500000000",
+      "matchedDegrees": 292.56795311033,
+      "matchedSpeedDegreesPerDay": 0.0372791,
+      "defaultDegrees": 292.56795293861
+    },
+    {
+      "body": "pluto",
+      "utc": "1995-01-01T00:00:00Z",
+      "jdTt": "2449718.500708148",
+      "jdUt": "2449718.500000000",
+      "matchedDegrees": 239.52293692372,
+      "matchedSpeedDegreesPerDay": 0.0324322,
+      "defaultDegrees": 239.52293677433
+    },
+    {
+      "body": "sun",
+      "utc": "1999-12-31T23:59:59Z",
+      "jdTt": "2451544.500731296",
+      "jdUt": "2451544.499988426",
+      "matchedDegrees": 279.85920677708,
+      "matchedSpeedDegreesPerDay": 1.0193831,
+      "defaultDegrees": 279.85920258322
+    },
+    {
+      "body": "moon",
+      "utc": "1999-12-31T23:59:59Z",
+      "jdTt": "2451544.500731296",
+      "jdUt": "2451544.499988426",
+      "matchedDegrees": 217.29319566555,
+      "matchedSpeedDegreesPerDay": 12.103139,
+      "defaultDegrees": 217.2931458718
+    },
+    {
+      "body": "mercury",
+      "utc": "1999-12-31T23:59:59Z",
+      "jdTt": "2451544.500731296",
+      "jdUt": "2451544.499988426",
+      "matchedDegrees": 271.11179499548,
+      "matchedSpeedDegreesPerDay": 1.553635,
+      "defaultDegrees": 271.11178860355
+    },
+    {
+      "body": "venus",
+      "utc": "1999-12-31T23:59:59Z",
+      "jdTt": "2451544.500731296",
+      "jdUt": "2451544.499988426",
+      "matchedDegrees": 240.96140166764,
+      "matchedSpeedDegreesPerDay": 1.2084671,
+      "defaultDegrees": 240.96139669579
+    },
+    {
+      "body": "mars",
+      "utc": "1999-12-31T23:59:59Z",
+      "jdTt": "2451544.500731296",
+      "jdUt": "2451544.499988426",
+      "matchedDegrees": 327.57546383907,
+      "matchedSpeedDegreesPerDay": 0.7756577,
+      "defaultDegrees": 327.57546064807
+    },
+    {
+      "body": "jupiter",
+      "utc": "1999-12-31T23:59:59Z",
+      "jdTt": "2451544.500731296",
+      "jdUt": "2451544.499988426",
+      "matchedDegrees": 25.23312902893,
+      "matchedSpeedDegreesPerDay": 0.0390695,
+      "defaultDegrees": 25.2331288682
+    },
+    {
+      "body": "saturn",
+      "utc": "1999-12-31T23:59:59Z",
+      "jdTt": "2451544.500731296",
+      "jdUt": "2451544.499988426",
+      "matchedDegrees": 40.40586450004,
+      "matchedSpeedDegreesPerDay": -0.020858,
+      "defaultDegrees": 40.40586458586
+    },
+    {
+      "body": "uranus",
+      "utc": "1999-12-31T23:59:59Z",
+      "jdTt": "2451544.500731296",
+      "jdUt": "2451544.499988426",
+      "matchedDegrees": 314.78407138702,
+      "matchedSpeedDegreesPerDay": 0.0501197,
+      "defaultDegrees": 314.78407118082
+    },
+    {
+      "body": "neptune",
+      "utc": "1999-12-31T23:59:59Z",
+      "jdTt": "2451544.500731296",
+      "jdUt": "2451544.499988426",
+      "matchedDegrees": 303.17525514534,
+      "matchedSpeedDegreesPerDay": 0.0354605,
+      "defaultDegrees": 303.17525499945
+    },
+    {
+      "body": "pluto",
+      "utc": "1999-12-31T23:59:59Z",
+      "jdTt": "2451544.500731296",
+      "jdUt": "2451544.499988426",
+      "matchedDegrees": 251.43717152648,
+      "matchedSpeedDegreesPerDay": 0.0352758,
+      "defaultDegrees": 251.43717138135
+    },
+    {
+      "body": "sun",
+      "utc": "2000-01-01T00:00:00Z",
+      "jdTt": "2451544.500742870",
+      "jdUt": "2451544.500000000",
+      "matchedDegrees": 279.85921857543,
+      "matchedSpeedDegreesPerDay": 1.0193831,
+      "defaultDegrees": 279.85921438157
+    },
+    {
+      "body": "moon",
+      "utc": "2000-01-01T00:00:00Z",
+      "jdTt": "2451544.500742870",
+      "jdUt": "2451544.500000000",
+      "matchedDegrees": 217.29333574742,
+      "matchedSpeedDegreesPerDay": 12.103137,
+      "defaultDegrees": 217.29328595368
+    },
+    {
+      "body": "mercury",
+      "utc": "2000-01-01T00:00:00Z",
+      "jdTt": "2451544.500742870",
+      "jdUt": "2451544.500000000",
+      "matchedDegrees": 271.11181297712,
+      "matchedSpeedDegreesPerDay": 1.553635,
+      "defaultDegrees": 271.11180658559
+    },
+    {
+      "body": "venus",
+      "utc": "2000-01-01T00:00:00Z",
+      "jdTt": "2451544.500742870",
+      "jdUt": "2451544.500000000",
+      "matchedDegrees": 240.96141565443,
+      "matchedSpeedDegreesPerDay": 1.2084671,
+      "defaultDegrees": 240.96141068258
+    },
+    {
+      "body": "mars",
+      "utc": "2000-01-01T00:00:00Z",
+      "jdTt": "2451544.500742870",
+      "jdUt": "2451544.500000000",
+      "matchedDegrees": 327.57547281669,
+      "matchedSpeedDegreesPerDay": 0.7756577,
+      "defaultDegrees": 327.57546962549
+    },
+    {
+      "body": "jupiter",
+      "utc": "2000-01-01T00:00:00Z",
+      "jdTt": "2451544.500742870",
+      "jdUt": "2451544.500000000",
+      "matchedDegrees": 25.23312948113,
+      "matchedSpeedDegreesPerDay": 0.0390695,
+      "defaultDegrees": 25.23312932036
+    },
+    {
+      "body": "saturn",
+      "utc": "2000-01-01T00:00:00Z",
+      "jdTt": "2451544.500742870",
+      "jdUt": "2451544.500000000",
+      "matchedDegrees": 40.40586425864,
+      "matchedSpeedDegreesPerDay": -0.020858,
+      "defaultDegrees": 40.40586434445
+    },
+    {
+      "body": "uranus",
+      "utc": "2000-01-01T00:00:00Z",
+      "jdTt": "2451544.500742870",
+      "jdUt": "2451544.500000000",
+      "matchedDegrees": 314.78407196711,
+      "matchedSpeedDegreesPerDay": 0.0501197,
+      "defaultDegrees": 314.78407176091
+    },
+    {
+      "body": "neptune",
+      "utc": "2000-01-01T00:00:00Z",
+      "jdTt": "2451544.500742870",
+      "jdUt": "2451544.500000000",
+      "matchedDegrees": 303.17525555576,
+      "matchedSpeedDegreesPerDay": 0.0354606,
+      "defaultDegrees": 303.17525540987
+    },
+    {
+      "body": "pluto",
+      "utc": "2000-01-01T00:00:00Z",
+      "jdTt": "2451544.500742870",
+      "jdUt": "2451544.500000000",
+      "matchedDegrees": 251.43717193477,
+      "matchedSpeedDegreesPerDay": 0.0352758,
+      "defaultDegrees": 251.43717178964
+    },
+    {
+      "body": "sun",
+      "utc": "2000-01-01T12:00:00Z",
+      "jdTt": "2451545.000742870",
+      "jdUt": "2451545.000000000",
+      "matchedDegrees": 280.36892285922,
+      "matchedSpeedDegreesPerDay": 1.0194342,
+      "defaultDegrees": 280.3689186699
+    },
+    {
+      "body": "moon",
+      "utc": "2000-01-01T12:00:00Z",
+      "jdTt": "2451545.000742870",
+      "jdUt": "2451545.000000000",
+      "matchedDegrees": 223.32380084743,
+      "matchedSpeedDegreesPerDay": 12.021303,
+      "defaultDegrees": 223.32375144635
+    },
+    {
+      "body": "mercury",
+      "utc": "2000-01-01T12:00:00Z",
+      "jdTt": "2451545.000742870",
+      "jdUt": "2451545.000000000",
+      "matchedDegrees": 271.88928344163,
+      "matchedSpeedDegreesPerDay": 1.5562581,
+      "defaultDegrees": 271.88927704617
+    },
+    {
+      "body": "venus",
+      "utc": "2000-01-01T12:00:00Z",
+      "jdTt": "2451545.000742870",
+      "jdUt": "2451545.000000000",
+      "matchedDegrees": 241.56579335148,
+      "matchedSpeedDegreesPerDay": 1.209043,
+      "defaultDegrees": 241.56578838289
+    },
+    {
+      "body": "mars",
+      "utc": "2000-01-01T12:00:00Z",
+      "jdTt": "2451545.000742870",
+      "jdUt": "2451545.000000000",
+      "matchedDegrees": 327.96330571344,
+      "matchedSpeedDegreesPerDay": 0.775674,
+      "defaultDegrees": 327.96330252579
+    },
+    {
+      "body": "jupiter",
+      "utc": "2000-01-01T12:00:00Z",
+      "jdTt": "2451545.000742870",
+      "jdUt": "2451545.000000000",
+      "matchedDegrees": 25.25308734645,
+      "matchedSpeedDegreesPerDay": 0.0407612,
+      "defaultDegrees": 25.25308717895
+    },
+    {
+      "body": "saturn",
+      "utc": "2000-01-01T12:00:00Z",
+      "jdTt": "2451545.000742870",
+      "jdUt": "2451545.000000000",
+      "matchedDegrees": 40.39566341323,
+      "matchedSpeedDegreesPerDay": -0.0199451,
+      "defaultDegrees": 40.3956634952
+    },
+    {
+      "body": "uranus",
+      "utc": "2000-01-01T12:00:00Z",
+      "jdTt": "2451545.000742870",
+      "jdUt": "2451545.000000000",
+      "matchedDegrees": 314.80918792927,
+      "matchedSpeedDegreesPerDay": 0.0503435,
+      "defaultDegrees": 314.80918772238
+    },
+    {
+      "body": "neptune",
+      "utc": "2000-01-01T12:00:00Z",
+      "jdTt": "2451545.000742870",
+      "jdUt": "2451545.000000000",
+      "matchedDegrees": 303.19301337154,
+      "matchedSpeedDegreesPerDay": 0.0355701,
+      "defaultDegrees": 303.19301322536
+    },
+    {
+      "body": "pluto",
+      "utc": "2000-01-01T12:00:00Z",
+      "jdTt": "2451545.000742870",
+      "jdUt": "2451545.000000000",
+      "matchedDegrees": 251.45477943973,
+      "matchedSpeedDegreesPerDay": 0.0351529,
+      "defaultDegrees": 251.45477929527
+    },
+    {
+      "body": "sun",
+      "utc": "2000-12-31T23:59:59Z",
+      "jdTt": "2451910.500731296",
+      "jdUt": "2451910.499988426",
+      "matchedDegrees": 280.63339462869,
+      "matchedSpeedDegreesPerDay": 1.0193762,
+      "defaultDegrees": 280.63339353502
+    },
+    {
+      "body": "moon",
+      "utc": "2000-12-31T23:59:59Z",
+      "jdTt": "2451910.500731296",
+      "jdUt": "2451910.499988426",
+      "matchedDegrees": 348.70559816084,
+      "matchedSpeedDegreesPerDay": 12.08624,
+      "defaultDegrees": 348.70558519372
+    },
+    {
+      "body": "mercury",
+      "utc": "2000-12-31T23:59:59Z",
+      "jdTt": "2451910.500731296",
+      "jdUt": "2451910.499988426",
+      "matchedDegrees": 284.27148140134,
+      "matchedSpeedDegreesPerDay": 1.6222653,
+      "defaultDegrees": 284.27147966044
+    },
+    {
+      "body": "venus",
+      "utc": "2000-12-31T23:59:59Z",
+      "jdTt": "2451910.500731296",
+      "jdUt": "2451910.499988426",
+      "matchedDegrees": 326.96674063068,
+      "matchedSpeedDegreesPerDay": 1.1049009,
+      "defaultDegrees": 326.96673944526
+    },
+    {
+      "body": "mars",
+      "utc": "2000-12-31T23:59:59Z",
+      "jdTt": "2451910.500731296",
+      "jdUt": "2451910.499988426",
+      "matchedDegrees": 214.93781113706,
+      "matchedSpeedDegreesPerDay": 0.5848702,
+      "defaultDegrees": 214.93781050942
+    },
+    {
+      "body": "jupiter",
+      "utc": "2000-12-31T23:59:59Z",
+      "jdTt": "2451910.500731296",
+      "jdUt": "2451910.499988426",
+      "matchedDegrees": 62.19016103255,
+      "matchedSpeedDegreesPerDay": -0.0803501,
+      "defaultDegrees": 62.19016111875
+    },
+    {
+      "body": "saturn",
+      "utc": "2000-12-31T23:59:59Z",
+      "jdTt": "2451910.500731296",
+      "jdUt": "2451910.499988426",
+      "matchedDegrees": 54.59105530632,
+      "matchedSpeedDegreesPerDay": -0.0432148,
+      "defaultDegrees": 54.5910553527
+    },
+    {
+      "body": "uranus",
+      "utc": "2000-12-31T23:59:59Z",
+      "jdTt": "2451910.500731296",
+      "jdUt": "2451910.499988426",
+      "matchedDegrees": 318.65002713412,
+      "matchedSpeedDegreesPerDay": 0.0485353,
+      "defaultDegrees": 318.65002708205
+    },
+    {
+      "body": "neptune",
+      "utc": "2000-12-31T23:59:59Z",
+      "jdTt": "2451910.500731296",
+      "jdUt": "2451910.499988426",
+      "matchedDegrees": 305.32723409443,
+      "matchedSpeedDegreesPerDay": 0.0351589,
+      "defaultDegrees": 305.32723405671
+    },
+    {
+      "body": "pluto",
+      "utc": "2000-12-31T23:59:59Z",
+      "jdTt": "2451910.500731296",
+      "jdUt": "2451910.499988426",
+      "matchedDegrees": 253.76813575064,
+      "matchedSpeedDegreesPerDay": 0.0354271,
+      "defaultDegrees": 253.76813571263
+    },
+    {
+      "body": "sun",
+      "utc": "2005-01-01T00:00:00Z",
+      "jdTt": "2453371.500742870",
+      "jdUt": "2453371.500000000",
+      "matchedDegrees": 280.66622454839,
+      "matchedSpeedDegreesPerDay": 1.0190415,
+      "defaultDegrees": 280.66623049137
+    },
+    {
+      "body": "moon",
+      "utc": "2005-01-01T00:00:00Z",
+      "jdTt": "2453371.500742870",
+      "jdUt": "2453371.500000000",
+      "matchedDegrees": 159.29424091666,
+      "matchedSpeedDegreesPerDay": 12.150083,
+      "defaultDegrees": 159.29431177524
+    },
+    {
+      "body": "mercury",
+      "utc": "2005-01-01T00:00:00Z",
+      "jdTt": "2453371.500742870",
+      "jdUt": "2453371.500000000",
+      "matchedDegrees": 258.40144639289,
+      "matchedSpeedDegreesPerDay": 1.1168759,
+      "defaultDegrees": 258.40145290638
+    },
+    {
+      "body": "venus",
+      "utc": "2005-01-01T00:00:00Z",
+      "jdTt": "2453371.500742870",
+      "jdUt": "2453371.500000000",
+      "matchedDegrees": 259.1001681331,
+      "matchedSpeedDegreesPerDay": 1.2513169,
+      "defaultDegrees": 259.10017543078
+    },
+    {
+      "body": "mars",
+      "utc": "2005-01-01T00:00:00Z",
+      "jdTt": "2453371.500742870",
+      "jdUt": "2453371.500000000",
+      "matchedDegrees": 244.34965196617,
+      "matchedSpeedDegreesPerDay": 0.688697,
+      "defaultDegrees": 244.34965598269
+    },
+    {
+      "body": "jupiter",
+      "utc": "2005-01-01T00:00:00Z",
+      "jdTt": "2453371.500742870",
+      "jdUt": "2453371.500000000",
+      "matchedDegrees": 197.28776884645,
+      "matchedSpeedDegreesPerDay": 0.0950272,
+      "defaultDegrees": 197.28776940064
+    },
+    {
+      "body": "saturn",
+      "utc": "2005-01-01T00:00:00Z",
+      "jdTt": "2453371.500742870",
+      "jdUt": "2453371.500000000",
+      "matchedDegrees": 114.93049951803,
+      "matchedSpeedDegreesPerDay": -0.078407,
+      "defaultDegrees": 114.93049906076
+    },
+    {
+      "body": "uranus",
+      "utc": "2005-01-01T00:00:00Z",
+      "jdTt": "2453371.500742870",
+      "jdUt": "2453371.500000000",
+      "matchedDegrees": 333.91165552167,
+      "matchedSpeedDegreesPerDay": 0.0394352,
+      "defaultDegrees": 333.91165575165
+    },
+    {
+      "body": "neptune",
+      "utc": "2005-01-01T00:00:00Z",
+      "jdTt": "2453371.500742870",
+      "jdUt": "2453371.500000000",
+      "matchedDegrees": 313.84664713088,
+      "matchedSpeedDegreesPerDay": 0.0329447,
+      "defaultDegrees": 313.84664732301
+    },
+    {
+      "body": "pluto",
+      "utc": "2005-01-01T00:00:00Z",
+      "jdTt": "2453371.500742870",
+      "jdUt": "2453371.500000000",
+      "matchedDegrees": 262.72398491525,
+      "matchedSpeedDegreesPerDay": 0.0362645,
+      "defaultDegrees": 262.72398512675
+    },
+    {
+      "body": "sun",
+      "utc": "2010-01-01T00:00:00Z",
+      "jdTt": "2455197.500766018",
+      "jdUt": "2455197.500000000",
+      "matchedDegrees": 280.45116439793,
+      "matchedSpeedDegreesPerDay": 1.0188337,
+      "defaultDegrees": 280.45116305718
+    },
+    {
+      "body": "moon",
+      "utc": "2010-01-01T00:00:00Z",
+      "jdTt": "2455197.500766018",
+      "jdUt": "2455197.500000000",
+      "matchedDegrees": 103.24440541563,
+      "matchedSpeedDegreesPerDay": 15.034606,
+      "defaultDegrees": 103.2443856307
+    },
+    {
+      "body": "mercury",
+      "utc": "2010-01-01T00:00:00Z",
+      "jdTt": "2455197.500766018",
+      "jdUt": "2455197.500000000",
+      "matchedDegrees": 288.99588755984,
+      "matchedSpeedDegreesPerDay": -1.0158572,
+      "defaultDegrees": 288.99588889641
+    },
+    {
+      "body": "venus",
+      "utc": "2010-01-01T00:00:00Z",
+      "jdTt": "2455197.500766018",
+      "jdUt": "2455197.500000000",
+      "matchedDegrees": 277.84996847698,
+      "matchedSpeedDegreesPerDay": 1.2582803,
+      "defaultDegrees": 277.84996682113
+    },
+    {
+      "body": "mars",
+      "utc": "2010-01-01T00:00:00Z",
+      "jdTt": "2455197.500766018",
+      "jdUt": "2455197.500000000",
+      "matchedDegrees": 138.81750012047,
+      "matchedSpeedDegreesPerDay": -0.1543598,
+      "defaultDegrees": 138.81750032363
+    },
+    {
+      "body": "jupiter",
+      "utc": "2010-01-01T00:00:00Z",
+      "jdTt": "2455197.500766018",
+      "jdUt": "2455197.500000000",
+      "matchedDegrees": 326.35886226856,
+      "matchedSpeedDegreesPerDay": 0.2022964,
+      "defaultDegrees": 326.35886200238
+    },
+    {
+      "body": "saturn",
+      "utc": "2010-01-01T00:00:00Z",
+      "jdTt": "2455197.500766018",
+      "jdUt": "2455197.500000000",
+      "matchedDegrees": 184.50657988635,
+      "matchedSpeedDegreesPerDay": 0.0229947,
+      "defaultDegrees": 184.5065798561
+    },
+    {
+      "body": "uranus",
+      "utc": "2010-01-01T00:00:00Z",
+      "jdTt": "2455197.500766018",
+      "jdUt": "2455197.500000000",
+      "matchedDegrees": 353.09009348679,
+      "matchedSpeedDegreesPerDay": 0.0252596,
+      "defaultDegrees": 353.09009345355
+    },
+    {
+      "body": "neptune",
+      "utc": "2010-01-01T00:00:00Z",
+      "jdTt": "2455197.500766018",
+      "jdUt": "2455197.500000000",
+      "matchedDegrees": 324.5820952299,
+      "matchedSpeedDegreesPerDay": 0.0293148,
+      "defaultDegrees": 324.58209519132
+    },
+    {
+      "body": "pluto",
+      "utc": "2010-01-01T00:00:00Z",
+      "jdTt": "2455197.500766018",
+      "jdUt": "2455197.500000000",
+      "matchedDegrees": 273.30882436002,
+      "matchedSpeedDegreesPerDay": 0.0361504,
+      "defaultDegrees": 273.30882431245
+    },
+    {
+      "body": "sun",
+      "utc": "2012-06-12T00:00:00Z",
+      "jdTt": "2456090.500766018",
+      "jdUt": "2456090.500000000",
+      "matchedDegrees": 81.43732510509,
+      "matchedSpeedDegreesPerDay": 0.9557005,
+      "defaultDegrees": 81.43733116555
+    },
+    {
+      "body": "moon",
+      "utc": "2012-06-12T00:00:00Z",
+      "jdTt": "2456090.500766018",
+      "jdUt": "2456090.500000000",
+      "matchedDegrees": 357.77413058967,
+      "matchedSpeedDegreesPerDay": 12.30017,
+      "defaultDegrees": 357.77420858966
+    },
+    {
+      "body": "mercury",
+      "utc": "2012-06-12T00:00:00Z",
+      "jdTt": "2456090.500766018",
+      "jdUt": "2456090.500000000",
+      "matchedDegrees": 98.61871572923,
+      "matchedSpeedDegreesPerDay": 1.8131889,
+      "defaultDegrees": 98.61872722764
+    },
+    {
+      "body": "venus",
+      "utc": "2012-06-12T00:00:00Z",
+      "jdTt": "2456090.500766018",
+      "jdUt": "2456090.500000000",
+      "matchedDegrees": 72.14481545407,
+      "matchedSpeedDegreesPerDay": -0.5579836,
+      "defaultDegrees": 72.14481191543
+    },
+    {
+      "body": "mars",
+      "utc": "2012-06-12T00:00:00Z",
+      "jdTt": "2456090.500766018",
+      "jdUt": "2456090.500000000",
+      "matchedDegrees": 169.4386366974,
+      "matchedSpeedDegreesPerDay": 0.4510933,
+      "defaultDegrees": 169.43863955807
+    },
+    {
+      "body": "jupiter",
+      "utc": "2012-06-12T00:00:00Z",
+      "jdTt": "2456090.500766018",
+      "jdUt": "2456090.500000000",
+      "matchedDegrees": 60.06294610916,
+      "matchedSpeedDegreesPerDay": 0.2278411,
+      "defaultDegrees": 60.06294755397
+    },
+    {
+      "body": "saturn",
+      "utc": "2012-06-12T00:00:00Z",
+      "jdTt": "2456090.500766018",
+      "jdUt": "2456090.500000000",
+      "matchedDegrees": 202.91025909539,
+      "matchedSpeedDegreesPerDay": -0.0218992,
+      "defaultDegrees": 202.91025895652
+    },
+    {
+      "body": "uranus",
+      "utc": "2012-06-12T00:00:00Z",
+      "jdTt": "2456090.500766018",
+      "jdUt": "2456090.500000000",
+      "matchedDegrees": 8.1470218376,
+      "matchedSpeedDegreesPerDay": 0.0247115,
+      "defaultDegrees": 8.14702199431
+    },
+    {
+      "body": "neptune",
+      "utc": "2012-06-12T00:00:00Z",
+      "jdTt": "2456090.500766018",
+      "jdUt": "2456090.500000000",
+      "matchedDegrees": 333.13755844506,
+      "matchedSpeedDegreesPerDay": -0.003884,
+      "defaultDegrees": 333.13755842043
+    },
+    {
+      "body": "pluto",
+      "utc": "2012-06-12T00:00:00Z",
+      "jdTt": "2456090.500766018",
+      "jdUt": "2456090.500000000",
+      "matchedDegrees": 278.70086525817,
+      "matchedSpeedDegreesPerDay": -0.0238975,
+      "defaultDegrees": 278.70086510662
+    },
+    {
+      "body": "sun",
+      "utc": "2015-01-01T00:00:00Z",
+      "jdTt": "2457023.500777592",
+      "jdUt": "2457023.500000000",
+      "matchedDegrees": 280.23044357928,
+      "matchedSpeedDegreesPerDay": 1.0189777,
+      "defaultDegrees": 280.23044900707
+    },
+    {
+      "body": "moon",
+      "utc": "2015-01-01T00:00:00Z",
+      "jdTt": "2457023.500777592",
+      "jdUt": "2457023.500000000",
+      "matchedDegrees": 50.61704341246,
+      "matchedSpeedDegreesPerDay": 13.199422,
+      "defaultDegrees": 50.61711372183
+    },
+    {
+      "body": "mercury",
+      "utc": "2015-01-01T00:00:00Z",
+      "jdTt": "2457023.500777592",
+      "jdUt": "2457023.500000000",
+      "matchedDegrees": 293.65609469122,
+      "matchedSpeedDegreesPerDay": 1.5873861,
+      "defaultDegrees": 293.65610314672
+    },
+    {
+      "body": "venus",
+      "utc": "2015-01-01T00:00:00Z",
+      "jdTt": "2457023.500777592",
+      "jdUt": "2457023.500000000",
+      "matchedDegrees": 296.7219884856,
+      "matchedSpeedDegreesPerDay": 1.2529577,
+      "defaultDegrees": 296.72199515967
+    },
+    {
+      "body": "mars",
+      "utc": "2015-01-01T00:00:00Z",
+      "jdTt": "2457023.500777592",
+      "jdUt": "2457023.500000000",
+      "matchedDegrees": 321.05091348583,
+      "matchedSpeedDegreesPerDay": 0.7828812,
+      "defaultDegrees": 321.05091765587
+    },
+    {
+      "body": "jupiter",
+      "utc": "2015-01-01T00:00:00Z",
+      "jdTt": "2457023.500777592",
+      "jdUt": "2457023.500000000",
+      "matchedDegrees": 141.75882534201,
+      "matchedSpeedDegreesPerDay": -0.0734276,
+      "defaultDegrees": 141.7588249509
+    },
+    {
+      "body": "saturn",
+      "utc": "2015-01-01T00:00:00Z",
+      "jdTt": "2457023.500777592",
+      "jdUt": "2457023.500000000",
+      "matchedDegrees": 240.86629213805,
+      "matchedSpeedDegreesPerDay": 0.1009736,
+      "defaultDegrees": 240.86629267591
+    },
+    {
+      "body": "uranus",
+      "utc": "2015-01-01T00:00:00Z",
+      "jdTt": "2457023.500777592",
+      "jdUt": "2457023.500000000",
+      "matchedDegrees": 12.61336342538,
+      "matchedSpeedDegreesPerDay": 0.008706,
+      "defaultDegrees": 12.61336347175
+    },
+    {
+      "body": "neptune",
+      "utc": "2015-01-01T00:00:00Z",
+      "jdTt": "2457023.500777592",
+      "jdUt": "2457023.500000000",
+      "matchedDegrees": 335.38454932274,
+      "matchedSpeedDegreesPerDay": 0.0246586,
+      "defaultDegrees": 335.38454945409
+    },
+    {
+      "body": "pluto",
+      "utc": "2015-01-01T00:00:00Z",
+      "jdTt": "2457023.500777592",
+      "jdUt": "2457023.500000000",
+      "matchedDegrees": 283.16492103402,
+      "matchedSpeedDegreesPerDay": 0.0348841,
+      "defaultDegrees": 283.16492121984
+    },
+    {
+      "body": "sun",
+      "utc": "2020-01-01T00:00:00Z",
+      "jdTt": "2458849.500800741",
+      "jdUt": "2458849.500000000",
+      "matchedDegrees": 280.00950515147,
+      "matchedSpeedDegreesPerDay": 1.0194544,
+      "defaultDegrees": 280.00950724214
+    },
+    {
+      "body": "moon",
+      "utc": "2020-01-01T00:00:00Z",
+      "jdTt": "2458849.500800741",
+      "jdUt": "2458849.500000000",
+      "matchedDegrees": 346.13839035946,
+      "matchedSpeedDegreesPerDay": 11.910597,
+      "defaultDegrees": 346.13841478539
+    },
+    {
+      "body": "mercury",
+      "utc": "2020-01-01T00:00:00Z",
+      "jdTt": "2458849.500800741",
+      "jdUt": "2458849.500000000",
+      "matchedDegrees": 274.38332755196,
+      "matchedSpeedDegreesPerDay": 1.5748552,
+      "defaultDegrees": 274.38333078164
+    },
+    {
+      "body": "venus",
+      "utc": "2020-01-01T00:00:00Z",
+      "jdTt": "2458849.500800741",
+      "jdUt": "2458849.500000000",
+      "matchedDegrees": 314.40950575839,
+      "matchedSpeedDegreesPerDay": 1.2257248,
+      "defaultDegrees": 314.40950827203
+    },
+    {
+      "body": "mars",
+      "utc": "2020-01-01T00:00:00Z",
+      "jdTt": "2458849.500800741",
+      "jdUt": "2458849.500000000",
+      "matchedDegrees": 238.38462102236,
+      "matchedSpeedDegreesPerDay": 0.6724156,
+      "defaultDegrees": 238.38462240146
+    },
+    {
+      "body": "jupiter",
+      "utc": "2020-01-01T00:00:00Z",
+      "jdTt": "2458849.500800741",
+      "jdUt": "2458849.500000000",
+      "matchedDegrees": 276.67035149368,
+      "matchedSpeedDegreesPerDay": 0.2304334,
+      "defaultDegrees": 276.67035196625
+    },
+    {
+      "body": "saturn",
+      "utc": "2020-01-01T00:00:00Z",
+      "jdTt": "2458849.500800741",
+      "jdUt": "2458849.500000000",
+      "matchedDegrees": 291.39497050924,
+      "matchedSpeedDegreesPerDay": 0.1169702,
+      "defaultDegrees": 291.39497074912
+    },
+    {
+      "body": "uranus",
+      "utc": "2020-01-01T00:00:00Z",
+      "jdTt": "2458849.500800741",
+      "jdUt": "2458849.500000000",
+      "matchedDegrees": 32.69405213614,
+      "matchedSpeedDegreesPerDay": -0.0087361,
+      "defaultDegrees": 32.69405211822
+    },
+    {
+      "body": "neptune",
+      "utc": "2020-01-01T00:00:00Z",
+      "jdTt": "2458849.500800741",
+      "jdUt": "2458849.500000000",
+      "matchedDegrees": 346.26453476356,
+      "matchedSpeedDegreesPerDay": 0.0192559,
+      "defaultDegrees": 346.26453480305
+    },
+    {
+      "body": "pluto",
+      "utc": "2020-01-01T00:00:00Z",
+      "jdTt": "2458849.500800741",
+      "jdUt": "2458849.500000000",
+      "matchedDegrees": 292.38561520725,
+      "matchedSpeedDegreesPerDay": 0.0329248,
+      "defaultDegrees": 292.38561527477
+    },
+    {
+      "body": "sun",
+      "utc": "2023-08-01T00:00:00Z",
+      "jdTt": "2460157.500800741",
+      "jdUt": "2460157.500000000",
+      "matchedDegrees": 128.52528999956,
+      "matchedSpeedDegreesPerDay": 0.956072,
+      "defaultDegrees": 128.52528944306
+    },
+    {
+      "body": "moon",
+      "utc": "2023-08-01T00:00:00Z",
+      "jdTt": "2460157.500800741",
+      "jdUt": "2460157.500000000",
+      "matchedDegrees": 297.48900408712,
+      "matchedSpeedDegreesPerDay": 15.188457,
+      "defaultDegrees": 297.48899524629
+    },
+    {
+      "body": "mercury",
+      "utc": "2023-08-01T00:00:00Z",
+      "jdTt": "2460157.500800741",
+      "jdUt": "2460157.500000000",
+      "matchedDegrees": 154.2290326405,
+      "matchedSpeedDegreesPerDay": 1.3103497,
+      "defaultDegrees": 154.2290318778
+    },
+    {
+      "body": "venus",
+      "utc": "2023-08-01T00:00:00Z",
+      "jdTt": "2460157.500800741",
+      "jdUt": "2460157.500000000",
+      "matchedDegrees": 147.02437457379,
+      "matchedSpeedDegreesPerDay": -0.351579,
+      "defaultDegrees": 147.02437477839
+    },
+    {
+      "body": "mars",
+      "utc": "2023-08-01T00:00:00Z",
+      "jdTt": "2460157.500800741",
+      "jdUt": "2460157.500000000",
+      "matchedDegrees": 163.23471915425,
+      "matchedSpeedDegreesPerDay": 0.6221632,
+      "defaultDegrees": 163.2347187921
+    },
+    {
+      "body": "jupiter",
+      "utc": "2023-08-01T00:00:00Z",
+      "jdTt": "2460157.500800741",
+      "jdUt": "2460157.500000000",
+      "matchedDegrees": 43.68233086852,
+      "matchedSpeedDegreesPerDay": 0.1056852,
+      "defaultDegrees": 43.68233080701
+    },
+    {
+      "body": "saturn",
+      "utc": "2023-08-01T00:00:00Z",
+      "jdTt": "2460157.500800741",
+      "jdUt": "2460157.500000000",
+      "matchedDegrees": 335.71283035792,
+      "matchedSpeedDegreesPerDay": -0.0624815,
+      "defaultDegrees": 335.71283039429
+    },
+    {
+      "body": "uranus",
+      "utc": "2023-08-01T00:00:00Z",
+      "jdTt": "2460157.500800741",
+      "jdUt": "2460157.500000000",
+      "matchedDegrees": 52.74879994384,
+      "matchedSpeedDegreesPerDay": 0.0229218,
+      "defaultDegrees": 52.7487999305
+    },
+    {
+      "body": "neptune",
+      "utc": "2023-08-01T00:00:00Z",
+      "jdTt": "2460157.500800741",
+      "jdUt": "2460157.500000000",
+      "matchedDegrees": 357.43430149115,
+      "matchedSpeedDegreesPerDay": -0.0156573,
+      "defaultDegrees": 357.43430150027
+    },
+    {
+      "body": "pluto",
+      "utc": "2023-08-01T00:00:00Z",
+      "jdTt": "2460157.500800741",
+      "jdUt": "2460157.500000000",
+      "matchedDegrees": 298.89334415954,
+      "matchedSpeedDegreesPerDay": -0.0233343,
+      "defaultDegrees": 298.89334417312
+    },
+    {
+      "body": "sun",
+      "utc": "2023-10-15T00:00:00Z",
+      "jdTt": "2460232.500800741",
+      "jdUt": "2460232.500000000",
+      "matchedDegrees": 201.37713187324,
+      "matchedSpeedDegreesPerDay": 0.9909949,
+      "defaultDegrees": 201.37713110721
+    },
+    {
+      "body": "moon",
+      "utc": "2023-10-15T00:00:00Z",
+      "jdTt": "2460232.500800741",
+      "jdUt": "2460232.500000000",
+      "matchedDegrees": 204.26146449578,
+      "matchedSpeedDegreesPerDay": 12.398874,
+      "defaultDegrees": 204.26145491147
+    },
+    {
+      "body": "mercury",
+      "utc": "2023-10-15T00:00:00Z",
+      "jdTt": "2460232.500800741",
+      "jdUt": "2460232.500000000",
+      "matchedDegrees": 197.61888183576,
+      "matchedSpeedDegreesPerDay": 1.7364458,
+      "defaultDegrees": 197.61888049346
+    },
+    {
+      "body": "venus",
+      "utc": "2023-10-15T00:00:00Z",
+      "jdTt": "2460232.500800741",
+      "jdUt": "2460232.500000000",
+      "matchedDegrees": 155.27548339237,
+      "matchedSpeedDegreesPerDay": 0.9182712,
+      "defaultDegrees": 155.27548268255
+    },
+    {
+      "body": "mars",
+      "utc": "2023-10-15T00:00:00Z",
+      "jdTt": "2460232.500800741",
+      "jdUt": "2460232.500000000",
+      "matchedDegrees": 211.91580236485,
+      "matchedSpeedDegreesPerDay": 0.6780102,
+      "defaultDegrees": 211.91580184075
+    },
+    {
+      "body": "jupiter",
+      "utc": "2023-10-15T00:00:00Z",
+      "jdTt": "2460232.500800741",
+      "jdUt": "2460232.500000000",
+      "matchedDegrees": 43.0033978975,
+      "matchedSpeedDegreesPerDay": -0.1178235,
+      "defaultDegrees": 43.00339798858
+    },
+    {
+      "body": "saturn",
+      "utc": "2023-10-15T00:00:00Z",
+      "jdTt": "2460232.500800741",
+      "jdUt": "2460232.500000000",
+      "matchedDegrees": 330.8616707244,
+      "matchedSpeedDegreesPerDay": -0.0337516,
+      "defaultDegrees": 330.86167075048
+    },
+    {
+      "body": "uranus",
+      "utc": "2023-10-15T00:00:00Z",
+      "jdTt": "2460232.500800741",
+      "jdUt": "2460232.500000000",
+      "matchedDegrees": 52.21981563635,
+      "matchedSpeedDegreesPerDay": -0.0338668,
+      "defaultDegrees": 52.21981566253
+    },
+    {
+      "body": "neptune",
+      "utc": "2023-10-15T00:00:00Z",
+      "jdTt": "2460232.500800741",
+      "jdUt": "2460232.500000000",
+      "matchedDegrees": 355.59524814459,
+      "matchedSpeedDegreesPerDay": -0.0242322,
+      "defaultDegrees": 355.59524816332
+    },
+    {
+      "body": "pluto",
+      "utc": "2023-10-15T00:00:00Z",
+      "jdTt": "2460232.500800741",
+      "jdUt": "2460232.500000000",
+      "matchedDegrees": 297.89562325401,
+      "matchedSpeedDegreesPerDay": 0.0019207,
+      "defaultDegrees": 297.89562325253
+    },
+    {
+      "body": "sun",
+      "utc": "2024-12-31T23:59:59Z",
+      "jdTt": "2460676.500789167",
+      "jdUt": "2460676.499988426",
+      "matchedDegrees": 280.81360112053,
+      "matchedSpeedDegreesPerDay": 1.0196486,
+      "defaultDegrees": 280.81359894637
+    },
+    {
+      "body": "moon",
+      "utc": "2024-12-31T23:59:59Z",
+      "jdTt": "2460676.500789167",
+      "jdUt": "2460676.499988426",
+      "matchedDegrees": 293.91345298563,
+      "matchedSpeedDegreesPerDay": 13.44412,
+      "defaultDegrees": 293.91342431922
+    },
+    {
+      "body": "mercury",
+      "utc": "2024-12-31T23:59:59Z",
+      "jdTt": "2460676.500789167",
+      "jdUt": "2460676.499988426",
+      "matchedDegrees": 259.86996582609,
+      "matchedSpeedDegreesPerDay": 1.2864393,
+      "defaultDegrees": 259.86996308319
+    },
+    {
+      "body": "venus",
+      "utc": "2024-12-31T23:59:59Z",
+      "jdTt": "2460676.500789167",
+      "jdUt": "2460676.499988426",
+      "matchedDegrees": 327.71209923759,
+      "matchedSpeedDegreesPerDay": 1.0736213,
+      "defaultDegrees": 327.71209694836
+    },
+    {
+      "body": "mars",
+      "utc": "2024-12-31T23:59:59Z",
+      "jdTt": "2460676.500789167",
+      "jdUt": "2460676.499988426",
+      "matchedDegrees": 121.91792593512,
+      "matchedSpeedDegreesPerDay": -0.3279946,
+      "defaultDegrees": 121.91792663453
+    },
+    {
+      "body": "jupiter",
+      "utc": "2024-12-31T23:59:59Z",
+      "jdTt": "2460676.500789167",
+      "jdUt": "2460676.499988426",
+      "matchedDegrees": 73.21546168948,
+      "matchedSpeedDegreesPerDay": -0.1064656,
+      "defaultDegrees": 73.21546191653
+    },
+    {
+      "body": "saturn",
+      "utc": "2024-12-31T23:59:59Z",
+      "jdTt": "2460676.500789167",
+      "jdUt": "2460676.499988426",
+      "matchedDegrees": 344.52406997261,
+      "matchedSpeedDegreesPerDay": 0.0756229,
+      "defaultDegrees": 344.52406981137
+    },
+    {
+      "body": "uranus",
+      "utc": "2024-12-31T23:59:59Z",
+      "jdTt": "2460676.500789167",
+      "jdUt": "2460676.499988426",
+      "matchedDegrees": 53.63582799104,
+      "matchedSpeedDegreesPerDay": -0.024377,
+      "defaultDegrees": 53.63582804302
+    },
+    {
+      "body": "neptune",
+      "utc": "2024-12-31T23:59:59Z",
+      "jdTt": "2460676.500789167",
+      "jdUt": "2460676.499988426",
+      "matchedDegrees": 357.2978223167,
+      "matchedSpeedDegreesPerDay": 0.0138063,
+      "defaultDegrees": 357.29782228726
+    },
+    {
+      "body": "pluto",
+      "utc": "2024-12-31T23:59:59Z",
+      "jdTt": "2460676.500789167",
+      "jdUt": "2460676.499988426",
+      "matchedDegrees": 301.06481085765,
+      "matchedSpeedDegreesPerDay": 0.0306955,
+      "defaultDegrees": 301.0648107922
+    },
+    {
+      "body": "sun",
+      "utc": "2025-01-01T00:00:00Z",
+      "jdTt": "2460676.500800741",
+      "jdUt": "2460676.500000000",
+      "matchedDegrees": 280.81361292195,
+      "matchedSpeedDegreesPerDay": 1.0196486,
+      "defaultDegrees": 280.8136107478
+    },
+    {
+      "body": "moon",
+      "utc": "2025-01-01T00:00:00Z",
+      "jdTt": "2460676.500800741",
+      "jdUt": "2460676.500000000",
+      "matchedDegrees": 293.91360858803,
+      "matchedSpeedDegreesPerDay": 13.444123,
+      "defaultDegrees": 293.91357992164
+    },
+    {
+      "body": "mercury",
+      "utc": "2025-01-01T00:00:00Z",
+      "jdTt": "2460676.500800741",
+      "jdUt": "2460676.500000000",
+      "matchedDegrees": 259.86998071545,
+      "matchedSpeedDegreesPerDay": 1.2864396,
+      "defaultDegrees": 259.86997797232
+    },
+    {
+      "body": "venus",
+      "utc": "2025-01-01T00:00:00Z",
+      "jdTt": "2460676.500800741",
+      "jdUt": "2460676.500000000",
+      "matchedDegrees": 327.71211166369,
+      "matchedSpeedDegreesPerDay": 1.0736212,
+      "defaultDegrees": 327.71210937446
+    },
+    {
+      "body": "mars",
+      "utc": "2025-01-01T00:00:00Z",
+      "jdTt": "2460676.500800741",
+      "jdUt": "2460676.500000000",
+      "matchedDegrees": 121.91792213924,
+      "matchedSpeedDegreesPerDay": -0.3279947,
+      "defaultDegrees": 121.91792283864
+    },
+    {
+      "body": "jupiter",
+      "utc": "2025-01-01T00:00:00Z",
+      "jdTt": "2460676.500800741",
+      "jdUt": "2460676.500000000",
+      "matchedDegrees": 73.21546045725,
+      "matchedSpeedDegreesPerDay": -0.1064656,
+      "defaultDegrees": 73.21546068425
+    },
+    {
+      "body": "saturn",
+      "utc": "2025-01-01T00:00:00Z",
+      "jdTt": "2460676.500800741",
+      "jdUt": "2460676.500000000",
+      "matchedDegrees": 344.52407084787,
+      "matchedSpeedDegreesPerDay": 0.0756229,
+      "defaultDegrees": 344.52407068662
+    },
+    {
+      "body": "uranus",
+      "utc": "2025-01-01T00:00:00Z",
+      "jdTt": "2460676.500800741",
+      "jdUt": "2460676.500000000",
+      "matchedDegrees": 53.6358277089,
+      "matchedSpeedDegreesPerDay": -0.024377,
+      "defaultDegrees": 53.63582776088
+    },
+    {
+      "body": "neptune",
+      "utc": "2025-01-01T00:00:00Z",
+      "jdTt": "2460676.500800741",
+      "jdUt": "2460676.500000000",
+      "matchedDegrees": 357.29782247649,
+      "matchedSpeedDegreesPerDay": 0.0138063,
+      "defaultDegrees": 357.29782244705
+    },
+    {
+      "body": "pluto",
+      "utc": "2025-01-01T00:00:00Z",
+      "jdTt": "2460676.500800741",
+      "jdUt": "2460676.500000000",
+      "matchedDegrees": 301.06481121292,
+      "matchedSpeedDegreesPerDay": 0.0306955,
+      "defaultDegrees": 301.06481114747
+    },
+    {
+      "body": "sun",
+      "utc": "2026-11-12T00:00:00Z",
+      "jdTt": "2461356.500800741",
+      "jdUt": "2461356.500000000",
+      "matchedDegrees": 229.610966826,
+      "matchedSpeedDegreesPerDay": 1.005903,
+      "defaultDegrees": 229.6109624651
+    },
+    {
+      "body": "moon",
+      "utc": "2026-11-12T00:00:00Z",
+      "jdTt": "2461356.500800741",
+      "jdUt": "2461356.500000000",
+      "matchedDegrees": 259.84483491865,
+      "matchedSpeedDegreesPerDay": 11.966627,
+      "defaultDegrees": 259.84478303965
+    },
+    {
+      "body": "mercury",
+      "utc": "2026-11-12T00:00:00Z",
+      "jdTt": "2461356.500800741",
+      "jdUt": "2461356.500000000",
+      "matchedDegrees": 215.29666325165,
+      "matchedSpeedDegreesPerDay": -0.3192025,
+      "defaultDegrees": 215.29666463562
+    },
+    {
+      "body": "venus",
+      "utc": "2026-11-12T00:00:00Z",
+      "jdTt": "2461356.500800741",
+      "jdUt": "2461356.500000000",
+      "matchedDegrees": 202.94621576396,
+      "matchedSpeedDegreesPerDay": -0.0820359,
+      "defaultDegrees": 202.94621611994
+    },
+    {
+      "body": "mars",
+      "utc": "2026-11-12T00:00:00Z",
+      "jdTt": "2461356.500800741",
+      "jdUt": "2461356.500000000",
+      "matchedDegrees": 143.94936529239,
+      "matchedSpeedDegreesPerDay": 0.4635411,
+      "defaultDegrees": 143.94936328269
+    },
+    {
+      "body": "jupiter",
+      "utc": "2026-11-12T00:00:00Z",
+      "jdTt": "2461356.500800741",
+      "jdUt": "2461356.500000000",
+      "matchedDegrees": 145.51245872373,
+      "matchedSpeedDegreesPerDay": 0.0940696,
+      "defaultDegrees": 145.5124583159
+    },
+    {
+      "body": "saturn",
+      "utc": "2026-11-12T00:00:00Z",
+      "jdTt": "2461356.500800741",
+      "jdUt": "2461356.500000000",
+      "matchedDegrees": 8.6674710065,
+      "matchedSpeedDegreesPerDay": -0.0489011,
+      "defaultDegrees": 8.66747121851
+    },
+    {
+      "body": "uranus",
+      "utc": "2026-11-12T00:00:00Z",
+      "jdTt": "2461356.500800741",
+      "jdUt": "2461356.500000000",
+      "matchedDegrees": 64.25287853108,
+      "matchedSpeedDegreesPerDay": -0.0402042,
+      "defaultDegrees": 64.25287870538
+    },
+    {
+      "body": "neptune",
+      "utc": "2026-11-12T00:00:00Z",
+      "jdTt": "2461356.500800741",
+      "jdUt": "2461356.500000000",
+      "matchedDegrees": 1.87729560772,
+      "matchedSpeedDegreesPerDay": -0.016414,
+      "defaultDegrees": 1.87729567888
+    },
+    {
+      "body": "pluto",
+      "utc": "2026-11-12T00:00:00Z",
+      "jdTt": "2461356.500800741",
+      "jdUt": "2461356.500000000",
+      "matchedDegrees": 303.23981031144,
+      "matchedSpeedDegreesPerDay": 0.0126941,
+      "defaultDegrees": 303.2398102564
+    },
+    {
+      "body": "sun",
+      "utc": "2030-01-01T00:00:00Z",
+      "jdTt": "2462502.500800741",
+      "jdUt": "2462502.500000000",
+      "matchedDegrees": 280.60234699954,
+      "matchedSpeedDegreesPerDay": 1.0195439,
+      "defaultDegrees": 280.6023480896
+    },
+    {
+      "body": "moon",
+      "utc": "2030-01-01T00:00:00Z",
+      "jdTt": "2462502.500800741",
+      "jdUt": "2462502.500000000",
+      "matchedDegrees": 238.42156994391,
+      "matchedSpeedDegreesPerDay": 14.60303,
+      "defaultDegrees": 238.42158555687
+    },
+    {
+      "body": "mercury",
+      "utc": "2030-01-01T00:00:00Z",
+      "jdTt": "2462502.500800741",
+      "jdUt": "2462502.500000000",
+      "matchedDegrees": 279.4569539875,
+      "matchedSpeedDegreesPerDay": -1.3626571,
+      "defaultDegrees": 279.45695253062
+    },
+    {
+      "body": "venus",
+      "utc": "2030-01-01T00:00:00Z",
+      "jdTt": "2462502.500800741",
+      "jdUt": "2462502.500000000",
+      "matchedDegrees": 289.54708084633,
+      "matchedSpeedDegreesPerDay": -0.5500394,
+      "defaultDegrees": 289.54708025829
+    },
+    {
+      "body": "mars",
+      "utc": "2030-01-01T00:00:00Z",
+      "jdTt": "2462502.500800741",
+      "jdUt": "2462502.500000000",
+      "matchedDegrees": 314.70133438862,
+      "matchedSpeedDegreesPerDay": 0.7861168,
+      "defaultDegrees": 314.70133522911
+    },
+    {
+      "body": "jupiter",
+      "utc": "2030-01-01T00:00:00Z",
+      "jdTt": "2462502.500800741",
+      "jdUt": "2462502.500000000",
+      "matchedDegrees": 230.57452104952,
+      "matchedSpeedDegreesPerDay": 0.1760267,
+      "defaultDegrees": 230.57452123771
+    },
+    {
+      "body": "saturn",
+      "utc": "2030-01-01T00:00:00Z",
+      "jdTt": "2462502.500800741",
+      "jdUt": "2462502.500000000",
+      "matchedDegrees": 48.39778584431,
+      "matchedSpeedDegreesPerDay": -0.0334037,
+      "defaultDegrees": 48.3977858086
+    },
+    {
+      "body": "uranus",
+      "utc": "2030-01-01T00:00:00Z",
+      "jdTt": "2462502.500800741",
+      "jdUt": "2462502.500000000",
+      "matchedDegrees": 75.55762353288,
+      "matchedSpeedDegreesPerDay": -0.0372931,
+      "defaultDegrees": 75.55762349301
+    },
+    {
+      "body": "neptune",
+      "utc": "2030-01-01T00:00:00Z",
+      "jdTt": "2462502.500800741",
+      "jdUt": "2462502.500000000",
+      "matchedDegrees": 8.37815351829,
+      "matchedSpeedDegreesPerDay": 0.0073491,
+      "defaultDegrees": 8.37815352614
+    },
+    {
+      "body": "pluto",
+      "utc": "2030-01-01T00:00:00Z",
+      "jdTt": "2462502.500800741",
+      "jdUt": "2462502.500000000",
+      "matchedDegrees": 309.16486708896,
+      "matchedSpeedDegreesPerDay": 0.0280288,
+      "defaultDegrees": 309.16486711893
+    },
+    {
+      "body": "sun",
+      "utc": "2035-01-01T00:00:00Z",
+      "jdTt": "2464328.500800741",
+      "jdUt": "2464328.500000000",
+      "matchedDegrees": 280.37353386134,
+      "matchedSpeedDegreesPerDay": 1.0191189,
+      "defaultDegrees": 280.3735494726
+    },
+    {
+      "body": "moon",
+      "utc": "2035-01-01T00:00:00Z",
+      "jdTt": "2464328.500800741",
+      "jdUt": "2464328.500000000",
+      "matchedDegrees": 185.62871504228,
+      "matchedSpeedDegreesPerDay": 12.451764,
+      "defaultDegrees": 185.62890578328
+    },
+    {
+      "body": "mercury",
+      "utc": "2035-01-01T00:00:00Z",
+      "jdTt": "2464328.500800741",
+      "jdUt": "2464328.500000000",
+      "matchedDegrees": 296.5727290939,
+      "matchedSpeedDegreesPerDay": 1.5096742,
+      "defaultDegrees": 296.57275221977
+    },
+    {
+      "body": "venus",
+      "utc": "2035-01-01T00:00:00Z",
+      "jdTt": "2464328.500800741",
+      "jdUt": "2464328.500000000",
+      "matchedDegrees": 233.51838128438,
+      "matchedSpeedDegreesPerDay": 1.0171712,
+      "defaultDegrees": 233.51839686581
+    },
+    {
+      "body": "mars",
+      "utc": "2035-01-01T00:00:00Z",
+      "jdTt": "2464328.500800741",
+      "jdUt": "2464328.500000000",
+      "matchedDegrees": 233.08368278555,
+      "matchedSpeedDegreesPerDay": 0.6551766,
+      "defaultDegrees": 233.08369282188
+    },
+    {
+      "body": "jupiter",
+      "utc": "2035-01-01T00:00:00Z",
+      "jdTt": "2464328.500800741",
+      "jdUt": "2464328.500000000",
+      "matchedDegrees": 5.83203596731,
+      "matchedSpeedDegreesPerDay": 0.10634,
+      "defaultDegrees": 5.83203759627
+    },
+    {
+      "body": "saturn",
+      "utc": "2035-01-01T00:00:00Z",
+      "jdTt": "2464328.500800741",
+      "jdUt": "2464328.500000000",
+      "matchedDegrees": 123.58181485606,
+      "matchedSpeedDegreesPerDay": -0.0718786,
+      "defaultDegrees": 123.58181375499
+    },
+    {
+      "body": "uranus",
+      "utc": "2035-01-01T00:00:00Z",
+      "jdTt": "2464328.500800741",
+      "jdUt": "2464328.500000000",
+      "matchedDegrees": 98.45450510903,
+      "matchedSpeedDegreesPerDay": -0.0431443,
+      "defaultDegrees": 98.45450444813
+    },
+    {
+      "body": "neptune",
+      "utc": "2035-01-01T00:00:00Z",
+      "jdTt": "2464328.500800741",
+      "jdUt": "2464328.500000000",
+      "matchedDegrees": 19.5622410886,
+      "matchedSpeedDegreesPerDay": 0.0006729,
+      "defaultDegrees": 19.56224109891
+    },
+    {
+      "body": "pluto",
+      "utc": "2035-01-01T00:00:00Z",
+      "jdTt": "2464328.500800741",
+      "jdUt": "2464328.500000000",
+      "matchedDegrees": 316.81692373905,
+      "matchedSpeedDegreesPerDay": 0.0251412,
+      "defaultDegrees": 316.81692412418
+    },
+    {
+      "body": "sun",
+      "utc": "2040-01-01T00:00:00Z",
+      "jdTt": "2466154.500800741",
+      "jdUt": "2466154.500000000",
+      "matchedDegrees": 280.15729976862,
+      "matchedSpeedDegreesPerDay": 1.0188575,
+      "defaultDegrees": 280.15733061497
+    },
+    {
+      "body": "moon",
+      "utc": "2040-01-01T00:00:00Z",
+      "jdTt": "2466154.500800741",
+      "jdUt": "2466154.500000000",
+      "matchedDegrees": 116.15185859052,
+      "matchedSpeedDegreesPerDay": 11.928034,
+      "defaultDegrees": 116.15221971698
+    },
+    {
+      "body": "mercury",
+      "utc": "2040-01-01T00:00:00Z",
+      "jdTt": "2466154.500800741",
+      "jdUt": "2466154.500000000",
+      "matchedDegrees": 277.73457415134,
+      "matchedSpeedDegreesPerDay": 1.5925315,
+      "defaultDegrees": 277.73462236579
+    },
+    {
+      "body": "venus",
+      "utc": "2040-01-01T00:00:00Z",
+      "jdTt": "2466154.500800741",
+      "jdUt": "2466154.500000000",
+      "matchedDegrees": 243.74275477788,
+      "matchedSpeedDegreesPerDay": 1.2203601,
+      "defaultDegrees": 243.7427917246
+    },
+    {
+      "body": "mars",
+      "utc": "2040-01-01T00:00:00Z",
+      "jdTt": "2466154.500800741",
+      "jdUt": "2466154.500000000",
+      "matchedDegrees": 102.48641931598,
+      "matchedSpeedDegreesPerDay": -0.3980977,
+      "defaultDegrees": 102.48640726355
+    },
+    {
+      "body": "jupiter",
+      "utc": "2040-01-01T00:00:00Z",
+      "jdTt": "2466154.500800741",
+      "jdUt": "2466154.500000000",
+      "matchedDegrees": 181.45558757852,
+      "matchedSpeedDegreesPerDay": 0.0489382,
+      "defaultDegrees": 181.45558906014
+    },
+    {
+      "body": "saturn",
+      "utc": "2040-01-01T00:00:00Z",
+      "jdTt": "2466154.500800741",
+      "jdUt": "2466154.500000000",
+      "matchedDegrees": 191.6545647328,
+      "matchedSpeedDegreesPerDay": 0.0360079,
+      "defaultDegrees": 191.65456582294
+    },
+    {
+      "body": "uranus",
+      "utc": "2040-01-01T00:00:00Z",
+      "jdTt": "2466154.500800741",
+      "jdUt": "2466154.500000000",
+      "matchedDegrees": 122.25319146874,
+      "matchedSpeedDegreesPerDay": -0.0392676,
+      "defaultDegrees": 122.25319027989
+    },
+    {
+      "body": "neptune",
+      "utc": "2040-01-01T00:00:00Z",
+      "jdTt": "2466154.500800741",
+      "jdUt": "2466154.500000000",
+      "matchedDegrees": 30.83748560181,
+      "matchedSpeedDegreesPerDay": -0.0058676,
+      "defaultDegrees": 30.83748542415
+    },
+    {
+      "body": "pluto",
+      "utc": "2040-01-01T00:00:00Z",
+      "jdTt": "2466154.500800741",
+      "jdUt": "2466154.500000000",
+      "matchedDegrees": 324.04161675672,
+      "matchedSpeedDegreesPerDay": 0.0222885,
+      "defaultDegrees": 324.04161743147
+    },
+    {
+      "body": "sun",
+      "utc": "2045-01-01T00:00:00Z",
+      "jdTt": "2467981.500800741",
+      "jdUt": "2467981.500000000",
+      "matchedDegrees": 280.96492575634,
+      "matchedSpeedDegreesPerDay": 1.0189396,
+      "defaultDegrees": 280.96497261133
+    },
+    {
+      "body": "moon",
+      "utc": "2045-01-01T00:00:00Z",
+      "jdTt": "2467981.500800741",
+      "jdUt": "2467981.500000000",
+      "matchedDegrees": 66.76123183096,
+      "matchedSpeedDegreesPerDay": 14.711311,
+      "defaultDegrees": 66.76190831707
+    },
+    {
+      "body": "mercury",
+      "utc": "2045-01-01T00:00:00Z",
+      "jdTt": "2467981.500800741",
+      "jdUt": "2467981.500000000",
+      "matchedDegrees": 262.00484578511,
+      "matchedSpeedDegreesPerDay": 1.390928,
+      "defaultDegrees": 262.00490974537
+    },
+    {
+      "body": "venus",
+      "utc": "2045-01-01T00:00:00Z",
+      "jdTt": "2467981.500800741",
+      "jdUt": "2467981.500000000",
+      "matchedDegrees": 262.40200597374,
+      "matchedSpeedDegreesPerDay": 1.2535628,
+      "defaultDegrees": 262.40206361753
+    },
+    {
+      "body": "mars",
+      "utc": "2045-01-01T00:00:00Z",
+      "jdTt": "2467981.500800741",
+      "jdUt": "2467981.500000000",
+      "matchedDegrees": 308.53057335565,
+      "matchedSpeedDegreesPerDay": 0.7865168,
+      "defaultDegrees": 308.5306095228
+    },
+    {
+      "body": "jupiter",
+      "utc": "2045-01-01T00:00:00Z",
+      "jdTt": "2467981.500800741",
+      "jdUt": "2467981.500000000",
+      "matchedDegrees": 310.45423682563,
+      "matchedSpeedDegreesPerDay": 0.2222803,
+      "defaultDegrees": 310.45424704699
+    },
+    {
+      "body": "saturn",
+      "utc": "2045-01-01T00:00:00Z",
+      "jdTt": "2467981.500800741",
+      "jdUt": "2467981.500000000",
+      "matchedDegrees": 247.10087857164,
+      "matchedSpeedDegreesPerDay": 0.1054771,
+      "defaultDegrees": 247.10088342191
+    },
+    {
+      "body": "uranus",
+      "utc": "2045-01-01T00:00:00Z",
+      "jdTt": "2467981.500800741",
+      "jdUt": "2467981.500000000",
+      "matchedDegrees": 146.48039823111,
+      "matchedSpeedDegreesPerDay": -0.0263497,
+      "defaultDegrees": 146.48039701944
+    },
+    {
+      "body": "neptune",
+      "utc": "2045-01-01T00:00:00Z",
+      "jdTt": "2467981.500800741",
+      "jdUt": "2467981.500000000",
+      "matchedDegrees": 42.16791125328,
+      "matchedSpeedDegreesPerDay": -0.0115011,
+      "defaultDegrees": 42.16791072442
+    },
+    {
+      "body": "pluto",
+      "utc": "2045-01-01T00:00:00Z",
+      "jdTt": "2467981.500800741",
+      "jdUt": "2467981.500000000",
+      "matchedDegrees": 330.95331225535,
+      "matchedSpeedDegreesPerDay": 0.0197585,
+      "defaultDegrees": 330.95331316403
+    },
+    {
+      "body": "sun",
+      "utc": "2049-05-11T00:00:00Z",
+      "jdTt": "2469572.500800741",
+      "jdUt": "2469572.500000000",
+      "matchedDegrees": 50.75820668342,
+      "matchedSpeedDegreesPerDay": 0.9662889,
+      "defaultDegrees": 50.7582649474
+    },
+    {
+      "body": "moon",
+      "utc": "2049-05-11T00:00:00Z",
+      "jdTt": "2469572.500800741",
+      "jdUt": "2469572.500000000",
+      "matchedDegrees": 150.98954785293,
+      "matchedSpeedDegreesPerDay": 12.208931,
+      "defaultDegrees": 150.99028401064
+    },
+    {
+      "body": "mercury",
+      "utc": "2049-05-11T00:00:00Z",
+      "jdTt": "2469572.500800741",
+      "jdUt": "2469572.500000000",
+      "matchedDegrees": 45.3758475757,
+      "matchedSpeedDegreesPerDay": -0.5775438,
+      "defaultDegrees": 45.37581275181
+    },
+    {
+      "body": "venus",
+      "utc": "2049-05-11T00:00:00Z",
+      "jdTt": "2469572.500800741",
+      "jdUt": "2469572.500000000",
+      "matchedDegrees": 5.63875817414,
+      "matchedSpeedDegreesPerDay": 0.839804,
+      "defaultDegrees": 5.63880881153
+    },
+    {
+      "body": "mars",
+      "utc": "2049-05-11T00:00:00Z",
+      "jdTt": "2469572.500800741",
+      "jdUt": "2469572.500000000",
+      "matchedDegrees": 76.72043445104,
+      "matchedSpeedDegreesPerDay": 0.6730488,
+      "defaultDegrees": 76.72047503355
+    },
+    {
+      "body": "jupiter",
+      "utc": "2049-05-11T00:00:00Z",
+      "jdTt": "2469572.500800741",
+      "jdUt": "2469572.500000000",
+      "matchedDegrees": 91.02712808631,
+      "matchedSpeedDegreesPerDay": 0.1989257,
+      "defaultDegrees": 91.02714008085
+    },
+    {
+      "body": "saturn",
+      "utc": "2049-05-11T00:00:00Z",
+      "jdTt": "2469572.500800741",
+      "jdUt": "2469572.500000000",
+      "matchedDegrees": 297.38966307784,
+      "matchedSpeedDegreesPerDay": -0.0075461,
+      "defaultDegrees": 297.38966262282
+    },
+    {
+      "body": "uranus",
+      "utc": "2049-05-11T00:00:00Z",
+      "jdTt": "2469572.500800741",
+      "jdUt": "2469572.500000000",
+      "matchedDegrees": 161.83742948419,
+      "matchedSpeedDegreesPerDay": -0.0071672,
+      "defaultDegrees": 161.83742905203
+    },
+    {
+      "body": "neptune",
+      "utc": "2049-05-11T00:00:00Z",
+      "jdTt": "2469572.500800741",
+      "jdUt": "2469572.500000000",
+      "matchedDegrees": 53.44793164015,
+      "matchedSpeedDegreesPerDay": 0.0375307,
+      "defaultDegrees": 53.44793390313
+    },
+    {
+      "body": "pluto",
+      "utc": "2049-05-11T00:00:00Z",
+      "jdTt": "2469572.500800741",
+      "jdUt": "2469572.500000000",
+      "matchedDegrees": 339.22771942495,
+      "matchedSpeedDegreesPerDay": 0.0115122,
+      "defaultDegrees": 339.2277201191
+    },
+    {
+      "body": "sun",
+      "utc": "2050-01-01T00:00:00Z",
+      "jdTt": "2469807.500800741",
+      "jdUt": "2469807.500000000",
+      "matchedDegrees": 280.74837569937,
+      "matchedSpeedDegreesPerDay": 1.0191191,
+      "defaultDegrees": 280.74843935557
+    },
+    {
+      "body": "moon",
+      "utc": "2050-01-01T00:00:00Z",
+      "jdTt": "2469807.500800741",
+      "jdUt": "2469807.500000000",
+      "matchedDegrees": 18.67558978906,
+      "matchedSpeedDegreesPerDay": 13.494242,
+      "defaultDegrees": 18.67643266495
+    },
+    {
+      "body": "mercury",
+      "utc": "2050-01-01T00:00:00Z",
+      "jdTt": "2469807.500800741",
+      "jdUt": "2469807.500000000",
+      "matchedDegrees": 270.05948213079,
+      "matchedSpeedDegreesPerDay": -0.9571374,
+      "defaultDegrees": 270.05942234645
+    },
+    {
+      "body": "venus",
+      "utc": "2050-01-01T00:00:00Z",
+      "jdTt": "2469807.500800741",
+      "jdUt": "2469807.500000000",
+      "matchedDegrees": 281.24803136845,
+      "matchedSpeedDegreesPerDay": 1.2583606,
+      "defaultDegrees": 281.24810996798
+    },
+    {
+      "body": "mars",
+      "utc": "2050-01-01T00:00:00Z",
+      "jdTt": "2469807.500800741",
+      "jdUt": "2469807.500000000",
+      "matchedDegrees": 227.71468731846,
+      "matchedSpeedDegreesPerDay": 0.6354203,
+      "defaultDegrees": 227.71472700811
+    },
+    {
+      "body": "jupiter",
+      "utc": "2050-01-01T00:00:00Z",
+      "jdTt": "2469807.500800741",
+      "jdUt": "2469807.500000000",
+      "matchedDegrees": 121.69154257129,
+      "matchedSpeedDegreesPerDay": -0.1182773,
+      "defaultDegrees": 121.6915351835
+    },
+    {
+      "body": "saturn",
+      "utc": "2050-01-01T00:00:00Z",
+      "jdTt": "2469807.500800741",
+      "jdUt": "2469807.500000000",
+      "matchedDegrees": 297.57426616868,
+      "matchedSpeedDegreesPerDay": 0.1156459,
+      "defaultDegrees": 297.57427339215
+    },
+    {
+      "body": "uranus",
+      "utc": "2050-01-01T00:00:00Z",
+      "jdTt": "2469807.500800741",
+      "jdUt": "2469807.500000000",
+      "matchedDegrees": 170.73251625012,
+      "matchedSpeedDegreesPerDay": -0.0059187,
+      "defaultDegrees": 170.73251588044
+    },
+    {
+      "body": "neptune",
+      "utc": "2050-01-01T00:00:00Z",
+      "jdTt": "2469807.500800741",
+      "jdUt": "2469807.500000000",
+      "matchedDegrees": 53.60342445569,
+      "matchedSpeedDegreesPerDay": -0.0171791,
+      "defaultDegrees": 53.60342338265
+    },
+    {
+      "body": "pluto",
+      "utc": "2050-01-01T00:00:00Z",
+      "jdTt": "2469807.500800741",
+      "jdUt": "2469807.500000000",
+      "matchedDegrees": 337.53304709469,
+      "matchedSpeedDegreesPerDay": 0.0168606,
+      "defaultDegrees": 337.53304814796
+    },
+    {
+      "body": "sun",
+      "utc": "2055-01-01T00:00:00Z",
+      "jdTt": "2471633.500800741",
+      "jdUt": "2471633.500000000",
+      "matchedDegrees": 280.52376765676,
+      "matchedSpeedDegreesPerDay": 1.0195336,
+      "defaultDegrees": 280.52384896799
+    },
+    {
+      "body": "moon",
+      "utc": "2055-01-01T00:00:00Z",
+      "jdTt": "2471633.500800741",
+      "jdUt": "2471633.500000000",
+      "matchedDegrees": 314.60280088796,
+      "matchedSpeedDegreesPerDay": 12.038163,
+      "defaultDegrees": 314.60376097117
+    },
+    {
+      "body": "mercury",
+      "utc": "2055-01-01T00:00:00Z",
+      "jdTt": "2471633.500800741",
+      "jdUt": "2471633.500000000",
+      "matchedDegrees": 298.91175093943,
+      "matchedSpeedDegreesPerDay": 1.3510433,
+      "defaultDegrees": 298.91185868929
+    },
+    {
+      "body": "venus",
+      "utc": "2055-01-01T00:00:00Z",
+      "jdTt": "2471633.500800741",
+      "jdUt": "2471633.500000000",
+      "matchedDegrees": 300.03417705119,
+      "matchedSpeedDegreesPerDay": 1.2510446,
+      "defaultDegrees": 300.03427682627
+    },
+    {
+      "body": "mars",
+      "utc": "2055-01-01T00:00:00Z",
+      "jdTt": "2471633.500800741",
+      "jdUt": "2471633.500000000",
+      "matchedDegrees": 81.21641426469,
+      "matchedSpeedDegreesPerDay": -0.2931301,
+      "defaultDegrees": 81.21639088671
+    },
+    {
+      "body": "jupiter",
+      "utc": "2055-01-01T00:00:00Z",
+      "jdTt": "2471633.500800741",
+      "jdUt": "2471633.500000000",
+      "matchedDegrees": 262.48744714189,
+      "matchedSpeedDegreesPerDay": 0.2208678,
+      "defaultDegrees": 262.48746475683
+    },
+    {
+      "body": "saturn",
+      "utc": "2055-01-01T00:00:00Z",
+      "jdTt": "2471633.500800741",
+      "jdUt": "2471633.500000000",
+      "matchedDegrees": 351.49920881304,
+      "matchedSpeedDegreesPerDay": 0.0653715,
+      "defaultDegrees": 351.4992140266
+    },
+    {
+      "body": "uranus",
+      "utc": "2055-01-01T00:00:00Z",
+      "jdTt": "2471633.500800741",
+      "jdUt": "2471633.500000000",
+      "matchedDegrees": 194.53386161588,
+      "matchedSpeedDegreesPerDay": 0.0166902,
+      "defaultDegrees": 194.53386294696
+    },
+    {
+      "body": "neptune",
+      "utc": "2055-01-01T00:00:00Z",
+      "jdTt": "2471633.500800741",
+      "jdUt": "2471633.500000000",
+      "matchedDegrees": 65.05461596448,
+      "matchedSpeedDegreesPerDay": -0.0218956,
+      "defaultDegrees": 65.05461421821
+    },
+    {
+      "body": "pluto",
+      "utc": "2055-01-01T00:00:00Z",
+      "jdTt": "2471633.500800741",
+      "jdUt": "2471633.500000000",
+      "matchedDegrees": 343.81225512465,
+      "matchedSpeedDegreesPerDay": 0.0141258,
+      "defaultDegrees": 343.812256251
+    },
+    {
+      "body": "sun",
+      "utc": "2060-01-01T00:00:00Z",
+      "jdTt": "2473459.500800741",
+      "jdUt": "2473459.500000000",
+      "matchedDegrees": 280.3023628219,
+      "matchedSpeedDegreesPerDay": 1.019533,
+      "defaultDegrees": 280.30246262577
+    },
+    {
+      "body": "moon",
+      "utc": "2060-01-01T00:00:00Z",
+      "jdTt": "2473459.500800741",
+      "jdUt": "2473459.500000000",
+      "matchedDegrees": 247.23304015995,
+      "matchedSpeedDegreesPerDay": 12.81301,
+      "defaultDegrees": 247.23429445006
+    },
+    {
+      "body": "mercury",
+      "utc": "2060-01-01T00:00:00Z",
+      "jdTt": "2473459.500800741",
+      "jdUt": "2473459.500000000",
+      "matchedDegrees": 281.13944654501,
+      "matchedSpeedDegreesPerDay": 1.608108,
+      "defaultDegrees": 281.13960396544
+    },
+    {
+      "body": "venus",
+      "utc": "2060-01-01T00:00:00Z",
+      "jdTt": "2473459.500800741",
+      "jdUt": "2473459.500000000",
+      "matchedDegrees": 317.30761318678,
+      "matchedSpeedDegreesPerDay": 1.2158508,
+      "defaultDegrees": 317.3077322087
+    },
+    {
+      "body": "mars",
+      "utc": "2060-01-01T00:00:00Z",
+      "jdTt": "2473459.500800741",
+      "jdUt": "2473459.500000000",
+      "matchedDegrees": 301.70635078467,
+      "matchedSpeedDegreesPerDay": 0.7841527,
+      "defaultDegrees": 301.70642754682
+    },
+    {
+      "body": "jupiter",
+      "utc": "2060-01-01T00:00:00Z",
+      "jdTt": "2473459.500800741",
+      "jdUt": "2473459.500000000",
+      "matchedDegrees": 51.16558761883,
+      "matchedSpeedDegreesPerDay": -0.0486566,
+      "defaultDegrees": 51.16558285577
+    },
+    {
+      "body": "saturn",
+      "utc": "2060-01-01T00:00:00Z",
+      "jdTt": "2473459.500800741",
+      "jdUt": "2473459.500000000",
+      "matchedDegrees": 57.1547761495,
+      "matchedSpeedDegreesPerDay": -0.0476036,
+      "defaultDegrees": 57.15477148951
+    },
+    {
+      "body": "uranus",
+      "utc": "2060-01-01T00:00:00Z",
+      "jdTt": "2473459.500800741",
+      "jdUt": "2473459.500000000",
+      "matchedDegrees": 217.47706495989,
+      "matchedSpeedDegreesPerDay": 0.0365761,
+      "defaultDegrees": 217.4770685404
+    },
+    {
+      "body": "neptune",
+      "utc": "2060-01-01T00:00:00Z",
+      "jdTt": "2473459.500800741",
+      "jdUt": "2473459.500000000",
+      "matchedDegrees": 76.55834742659,
+      "matchedSpeedDegreesPerDay": -0.0253817,
+      "defaultDegrees": 76.55834494192
+    },
+    {
+      "body": "pluto",
+      "utc": "2060-01-01T00:00:00Z",
+      "jdTt": "2473459.500800741",
+      "jdUt": "2473459.500000000",
+      "matchedDegrees": 349.87867993864,
+      "matchedSpeedDegreesPerDay": 0.011447,
+      "defaultDegrees": 349.87868105942
+    },
+    {
+      "body": "sun",
+      "utc": "2061-07-28T18:30:00Z",
+      "jdTt": "2474034.271634074",
+      "jdUt": "2474034.270833333",
+      "matchedDegrees": 126.21513231664,
+      "matchedSpeedDegreesPerDay": 0.9556683,
+      "defaultDegrees": 126.21523149822
+    },
+    {
+      "body": "moon",
+      "utc": "2061-07-28T18:30:00Z",
+      "jdTt": "2474034.271634074",
+      "jdUt": "2474034.270833333",
+      "matchedDegrees": 264.71739754092,
+      "matchedSpeedDegreesPerDay": 11.995283,
+      "defaultDegrees": 264.71864244093
+    },
+    {
+      "body": "mercury",
+      "utc": "2061-07-28T18:30:00Z",
+      "jdTt": "2474034.271634074",
+      "jdUt": "2474034.270833333",
+      "matchedDegrees": 131.56586797105,
+      "matchedSpeedDegreesPerDay": 2.0310691,
+      "defaultDegrees": 131.56607875939
+    },
+    {
+      "body": "venus",
+      "utc": "2061-07-28T18:30:00Z",
+      "jdTt": "2474034.271634074",
+      "jdUt": "2474034.270833333",
+      "matchedDegrees": 161.01388278836,
+      "matchedSpeedDegreesPerDay": 1.1860858,
+      "defaultDegrees": 161.01400588322
+    },
+    {
+      "body": "mars",
+      "utc": "2061-07-28T18:30:00Z",
+      "jdTt": "2474034.271634074",
+      "jdUt": "2474034.270833333",
+      "matchedDegrees": 208.6806210351,
+      "matchedSpeedDegreesPerDay": 0.5465983,
+      "defaultDegrees": 208.68067776243
+    },
+    {
+      "body": "jupiter",
+      "utc": "2061-07-28T18:30:00Z",
+      "jdTt": "2474034.271634074",
+      "jdUt": "2474034.270833333",
+      "matchedDegrees": 112.02916709774,
+      "matchedSpeedDegreesPerDay": 0.2214965,
+      "defaultDegrees": 112.02919008516
+    },
+    {
+      "body": "saturn",
+      "utc": "2061-07-28T18:30:00Z",
+      "jdTt": "2474034.271634074",
+      "jdUt": "2474034.270833333",
+      "matchedDegrees": 86.79755400355,
+      "matchedSpeedDegreesPerDay": 0.1104995,
+      "defaultDegrees": 86.79756547145
+    },
+    {
+      "body": "uranus",
+      "utc": "2061-07-28T18:30:00Z",
+      "jdTt": "2474034.271634074",
+      "jdUt": "2474034.270833333",
+      "matchedDegrees": 218.86883790239,
+      "matchedSpeedDegreesPerDay": 0.0104458,
+      "defaultDegrees": 218.86883898648
+    },
+    {
+      "body": "neptune",
+      "utc": "2061-07-28T18:30:00Z",
+      "jdTt": "2474034.271634074",
+      "jdUt": "2474034.270833333",
+      "matchedDegrees": 82.18493406936,
+      "matchedSpeedDegreesPerDay": 0.0287336,
+      "defaultDegrees": 82.18493705141
+    },
+    {
+      "body": "pluto",
+      "utc": "2061-07-28T18:30:00Z",
+      "jdTt": "2474034.271634074",
+      "jdUt": "2474034.270833333",
+      "matchedDegrees": 354.02264470508,
+      "matchedSpeedDegreesPerDay": -0.0123677,
+      "defaultDegrees": 354.02264342145
+    },
+    {
+      "body": "sun",
+      "utc": "2065-01-01T00:00:00Z",
+      "jdTt": "2475286.500800741",
+      "jdUt": "2475286.500000000",
+      "matchedDegrees": 281.11305804224,
+      "matchedSpeedDegreesPerDay": 1.0192905,
+      "defaultDegrees": 281.11317722199
+    },
+    {
+      "body": "moon",
+      "utc": "2065-01-01T00:00:00Z",
+      "jdTt": "2475286.500800741",
+      "jdUt": "2475286.500000000",
+      "matchedDegrees": 204.3712349528,
+      "matchedSpeedDegreesPerDay": 14.258104,
+      "defaultDegrees": 204.37290207225
+    },
+    {
+      "body": "mercury",
+      "utc": "2065-01-01T00:00:00Z",
+      "jdTt": "2475286.500800741",
+      "jdUt": "2475286.500000000",
+      "matchedDegrees": 264.57026656203,
+      "matchedSpeedDegreesPerDay": 1.4583974,
+      "defaultDegrees": 264.57043708407
+    },
+    {
+      "body": "venus",
+      "utc": "2065-01-01T00:00:00Z",
+      "jdTt": "2475286.500800741",
+      "jdUt": "2475286.500000000",
+      "matchedDegrees": 328.33266387558,
+      "matchedSpeedDegreesPerDay": 1.0009323,
+      "defaultDegrees": 328.33278090886
+    },
+    {
+      "body": "mars",
+      "utc": "2065-01-01T00:00:00Z",
+      "jdTt": "2475286.500800741",
+      "jdUt": "2475286.500000000",
+      "matchedDegrees": 222.27056683046,
+      "matchedSpeedDegreesPerDay": 0.6138727,
+      "defaultDegrees": 222.27063860708
+    },
+    {
+      "body": "jupiter",
+      "utc": "2065-01-01T00:00:00Z",
+      "jdTt": "2475286.500800741",
+      "jdUt": "2475286.500000000",
+      "matchedDegrees": 216.13399100494,
+      "matchedSpeedDegreesPerDay": 0.1435201,
+      "defaultDegrees": 216.13400778596
+    },
+    {
+      "body": "saturn",
+      "utc": "2065-01-01T00:00:00Z",
+      "jdTt": "2475286.500800741",
+      "jdUt": "2475286.500000000",
+      "matchedDegrees": 132.48919483553,
+      "matchedSpeedDegreesPerDay": -0.0632696,
+      "defaultDegrees": 132.48918743778
+    },
+    {
+      "body": "uranus",
+      "utc": "2065-01-01T00:00:00Z",
+      "jdTt": "2475286.500800741",
+      "jdUt": "2475286.500000000",
+      "matchedDegrees": 239.53302246237,
+      "matchedSpeedDegreesPerDay": 0.0502927,
+      "defaultDegrees": 239.53302834281
+    },
+    {
+      "body": "neptune",
+      "utc": "2065-01-01T00:00:00Z",
+      "jdTt": "2475286.500800741",
+      "jdUt": "2475286.500000000",
+      "matchedDegrees": 88.0646707626,
+      "matchedSpeedDegreesPerDay": -0.0274953,
+      "defaultDegrees": 88.06466754772
+    },
+    {
+      "body": "pluto",
+      "utc": "2065-01-01T00:00:00Z",
+      "jdTt": "2475286.500800741",
+      "jdUt": "2475286.500000000",
+      "matchedDegrees": 355.72140473878,
+      "matchedSpeedDegreesPerDay": 0.0091969,
+      "defaultDegrees": 355.72140581458
+    },
+    {
+      "body": "sun",
+      "utc": "2070-01-01T00:00:00Z",
+      "jdTt": "2477112.500800741",
+      "jdUt": "2477112.500000000",
+      "matchedDegrees": 280.88969983746,
+      "matchedSpeedDegreesPerDay": 1.0188444,
+      "defaultDegrees": 280.88983928089
+    },
+    {
+      "body": "moon",
+      "utc": "2070-01-01T00:00:00Z",
+      "jdTt": "2477112.500800741",
+      "jdUt": "2477112.500000000",
+      "matchedDegrees": 152.73359664868,
+      "matchedSpeedDegreesPerDay": 13.231813,
+      "defaultDegrees": 152.73540760824
+    },
+    {
+      "body": "mercury",
+      "utc": "2070-01-01T00:00:00Z",
+      "jdTt": "2477112.500800741",
+      "jdUt": "2477112.500000000",
+      "matchedDegrees": 263.36888799802,
+      "matchedSpeedDegreesPerDay": -0.2151419,
+      "defaultDegrees": 263.36885855429
+    },
+    {
+      "body": "venus",
+      "utc": "2070-01-01T00:00:00Z",
+      "jdTt": "2477112.500800741",
+      "jdUt": "2477112.500000000",
+      "matchedDegrees": 269.87509366677,
+      "matchedSpeedDegreesPerDay": -0.5122102,
+      "defaultDegrees": 269.87502356451
+    },
+    {
+      "body": "mars",
+      "utc": "2070-01-01T00:00:00Z",
+      "jdTt": "2477112.500800741",
+      "jdUt": "2477112.500000000",
+      "matchedDegrees": 61.19515260893,
+      "matchedSpeedDegreesPerDay": -0.0439769,
+      "defaultDegrees": 61.19514659
+    },
+    {
+      "body": "jupiter",
+      "utc": "2070-01-01T00:00:00Z",
+      "jdTt": "2477112.500800741",
+      "jdUt": "2477112.500000000",
+      "matchedDegrees": 347.51195486,
+      "matchedSpeedDegreesPerDay": 0.159951,
+      "defaultDegrees": 347.51197675157
+    },
+    {
+      "body": "saturn",
+      "utc": "2070-01-01T00:00:00Z",
+      "jdTt": "2477112.500800741",
+      "jdUt": "2477112.500000000",
+      "matchedDegrees": 198.86262354347,
+      "matchedSpeedDegreesPerDay": 0.0467434,
+      "defaultDegrees": 198.86262994093
+    },
+    {
+      "body": "uranus",
+      "utc": "2070-01-01T00:00:00Z",
+      "jdTt": "2477112.500800741",
+      "jdUt": "2477112.500000000",
+      "matchedDegrees": 260.62017354898,
+      "matchedSpeedDegreesPerDay": 0.0582419,
+      "defaultDegrees": 260.62018152024
+    },
+    {
+      "body": "neptune",
+      "utc": "2070-01-01T00:00:00Z",
+      "jdTt": "2477112.500800741",
+      "jdUt": "2477112.500000000",
+      "matchedDegrees": 99.54494711652,
+      "matchedSpeedDegreesPerDay": -0.0283475,
+      "defaultDegrees": 99.54494323675
+    },
+    {
+      "body": "pluto",
+      "utc": "2070-01-01T00:00:00Z",
+      "jdTt": "2477112.500800741",
+      "jdUt": "2477112.500000000",
+      "matchedDegrees": 1.36566527372,
+      "matchedSpeedDegreesPerDay": 0.0067423,
+      "defaultDegrees": 1.36566619618
+    },
+    {
+      "body": "sun",
+      "utc": "2075-01-01T00:00:00Z",
+      "jdTt": "2478938.500800741",
+      "jdUt": "2478938.500000000",
+      "matchedDegrees": 280.67065870836,
+      "matchedSpeedDegreesPerDay": 1.0188242,
+      "defaultDegrees": 280.67081943571
+    },
+    {
+      "body": "moon",
+      "utc": "2075-01-01T00:00:00Z",
+      "jdTt": "2478938.500800741",
+      "jdUt": "2478938.500000000",
+      "matchedDegrees": 85.39709344449,
+      "matchedSpeedDegreesPerDay": 11.858169,
+      "defaultDegrees": 85.39896416223
+    },
+    {
+      "body": "mercury",
+      "utc": "2075-01-01T00:00:00Z",
+      "jdTt": "2478938.500800741",
+      "jdUt": "2478938.500000000",
+      "matchedDegrees": 300.1950364932,
+      "matchedSpeedDegreesPerDay": 1.0513429,
+      "defaultDegrees": 300.19520234953
+    },
+    {
+      "body": "venus",
+      "utc": "2075-01-01T00:00:00Z",
+      "jdTt": "2478938.500800741",
+      "jdUt": "2478938.500000000",
+      "matchedDegrees": 234.25476550542,
+      "matchedSpeedDegreesPerDay": 1.0846671,
+      "defaultDegrees": 234.25493661998
+    },
+    {
+      "body": "mars",
+      "utc": "2075-01-01T00:00:00Z",
+      "jdTt": "2478938.500800741",
+      "jdUt": "2478938.500000000",
+      "matchedDegrees": 295.77812204721,
+      "matchedSpeedDegreesPerDay": 0.779946,
+      "defaultDegrees": 295.77824508962
+    },
+    {
+      "body": "jupiter",
+      "utc": "2075-01-01T00:00:00Z",
+      "jdTt": "2478938.500800741",
+      "jdUt": "2478938.500000000",
+      "matchedDegrees": 164.59343998882,
+      "matchedSpeedDegreesPerDay": -0.0065275,
+      "defaultDegrees": 164.59343895902
+    },
+    {
+      "body": "saturn",
+      "utc": "2075-01-01T00:00:00Z",
+      "jdTt": "2478938.500800741",
+      "jdUt": "2478938.500000000",
+      "matchedDegrees": 253.10277771863,
+      "matchedSpeedDegreesPerDay": 0.1095747,
+      "defaultDegrees": 253.1027950049
+    },
+    {
+      "body": "uranus",
+      "utc": "2075-01-01T00:00:00Z",
+      "jdTt": "2478938.500800741",
+      "jdUt": "2478938.500000000",
+      "matchedDegrees": 280.8372672461,
+      "matchedSpeedDegreesPerDay": 0.059446,
+      "defaultDegrees": 280.83727662411
+    },
+    {
+      "body": "neptune",
+      "utc": "2075-01-01T00:00:00Z",
+      "jdTt": "2478938.500800741",
+      "jdUt": "2478938.500000000",
+      "matchedDegrees": 111.01757797599,
+      "matchedSpeedDegreesPerDay": -0.027681,
+      "defaultDegrees": 111.01757360909
+    },
+    {
+      "body": "pluto",
+      "utc": "2075-01-01T00:00:00Z",
+      "jdTt": "2478938.500800741",
+      "jdUt": "2478938.500000000",
+      "matchedDegrees": 6.838901422,
+      "matchedSpeedDegreesPerDay": 0.0044101,
+      "defaultDegrees": 6.83890211774
+    },
+    {
+      "body": "sun",
+      "utc": "2080-01-01T00:00:00Z",
+      "jdTt": "2480764.500800741",
+      "jdUt": "2480764.500000000",
+      "matchedDegrees": 280.45613935387,
+      "matchedSpeedDegreesPerDay": 1.0191444,
+      "defaultDegrees": 280.45632243119
+    },
+    {
+      "body": "moon",
+      "utc": "2080-01-01T00:00:00Z",
+      "jdTt": "2480764.500800741",
+      "jdUt": "2480764.500000000",
+      "matchedDegrees": 18.26296461458,
+      "matchedSpeedDegreesPerDay": 13.242071,
+      "defaultDegrees": 18.26534340275
+    },
+    {
+      "body": "mercury",
+      "utc": "2080-01-01T00:00:00Z",
+      "jdTt": "2480764.500800741",
+      "jdUt": "2480764.500000000",
+      "matchedDegrees": 284.57895478543,
+      "matchedSpeedDegreesPerDay": 1.6190484,
+      "defaultDegrees": 284.57924562778
+    },
+    {
+      "body": "venus",
+      "utc": "2080-01-01T00:00:00Z",
+      "jdTt": "2480764.500800741",
+      "jdUt": "2480764.500000000",
+      "matchedDegrees": 246.66929580643,
+      "matchedSpeedDegreesPerDay": 1.2297613,
+      "defaultDegrees": 246.66951671852
+    },
+    {
+      "body": "mars",
+      "utc": "2080-01-01T00:00:00Z",
+      "jdTt": "2480764.500800741",
+      "jdUt": "2480764.500000000",
+      "matchedDegrees": 216.08194946323,
+      "matchedSpeedDegreesPerDay": 0.5888862,
+      "defaultDegrees": 216.08205524965
+    },
+    {
+      "body": "jupiter",
+      "utc": "2080-01-01T00:00:00Z",
+      "jdTt": "2480764.500800741",
+      "jdUt": "2480764.500000000",
+      "matchedDegrees": 295.06258549081,
+      "matchedSpeedDegreesPerDay": 0.2311761,
+      "defaultDegrees": 295.06262701887
+    },
+    {
+      "body": "saturn",
+      "utc": "2080-01-01T00:00:00Z",
+      "jdTt": "2480764.500800741",
+      "jdUt": "2480764.500000000",
+      "matchedDegrees": 303.45916240432,
+      "matchedSpeedDegreesPerDay": 0.112809,
+      "defaultDegrees": 303.45918266914
+    },
+    {
+      "body": "uranus",
+      "utc": "2080-01-01T00:00:00Z",
+      "jdTt": "2480764.500800741",
+      "jdUt": "2480764.500000000",
+      "matchedDegrees": 300.47939739634,
+      "matchedSpeedDegreesPerDay": 0.0561851,
+      "defaultDegrees": 300.47940748935
+    },
+    {
+      "body": "neptune",
+      "utc": "2080-01-01T00:00:00Z",
+      "jdTt": "2480764.500800741",
+      "jdUt": "2480764.500000000",
+      "matchedDegrees": 122.42402832777,
+      "matchedSpeedDegreesPerDay": -0.0257326,
+      "defaultDegrees": 122.42402370517
+    },
+    {
+      "body": "pluto",
+      "utc": "2080-01-01T00:00:00Z",
+      "jdTt": "2480764.500800741",
+      "jdUt": "2480764.500000000",
+      "matchedDegrees": 12.16519950289,
+      "matchedSpeedDegreesPerDay": 0.0021389,
+      "defaultDegrees": 12.16519988744
+    },
+    {
+      "body": "sun",
+      "utc": "2085-01-01T00:00:00Z",
+      "jdTt": "2482591.500800741",
+      "jdUt": "2482591.500000000",
+      "matchedDegrees": 281.26457593697,
+      "matchedSpeedDegreesPerDay": 1.0193155,
+      "defaultDegrees": 281.26478240427
+    },
+    {
+      "body": "moon",
+      "utc": "2085-01-01T00:00:00Z",
+      "jdTt": "2482591.500800741",
+      "jdUt": "2482591.500000000",
+      "matchedDegrees": 345.20493812097,
+      "matchedSpeedDegreesPerDay": 14.236342,
+      "defaultDegrees": 345.20782175177
+    },
+    {
+      "body": "mercury",
+      "utc": "2085-01-01T00:00:00Z",
+      "jdTt": "2482591.500800741",
+      "jdUt": "2482591.500000000",
+      "matchedDegrees": 267.42653578874,
+      "matchedSpeedDegreesPerDay": 1.5031066,
+      "defaultDegrees": 267.42684024996
+    },
+    {
+      "body": "venus",
+      "utc": "2085-01-01T00:00:00Z",
+      "jdTt": "2482591.500800741",
+      "jdUt": "2482591.500000000",
+      "matchedDegrees": 265.73488424531,
+      "matchedSpeedDegreesPerDay": 1.255565,
+      "defaultDegrees": 265.73513856561
+    },
+    {
+      "body": "mars",
+      "utc": "2085-01-01T00:00:00Z",
+      "jdTt": "2482591.500800741",
+      "jdUt": "2482591.500000000",
+      "matchedDegrees": 44.04047197608,
+      "matchedSpeedDegreesPerDay": 0.2152,
+      "defaultDegrees": 44.04051556609
+    },
+    {
+      "body": "jupiter",
+      "utc": "2085-01-01T00:00:00Z",
+      "jdTt": "2482591.500800741",
+      "jdUt": "2482591.500000000",
+      "matchedDegrees": 100.4761462001,
+      "matchedSpeedDegreesPerDay": -0.1355951,
+      "defaultDegrees": 100.47611873463
+    },
+    {
+      "body": "saturn",
+      "utc": "2085-01-01T00:00:00Z",
+      "jdTt": "2482591.500800741",
+      "jdUt": "2482591.500000000",
+      "matchedDegrees": 358.30777446347,
+      "matchedSpeedDegreesPerDay": 0.0560208,
+      "defaultDegrees": 358.30778581074
+    },
+    {
+      "body": "uranus",
+      "utc": "2085-01-01T00:00:00Z",
+      "jdTt": "2482591.500800741",
+      "jdUt": "2482591.500000000",
+      "matchedDegrees": 319.7883065014,
+      "matchedSpeedDegreesPerDay": 0.0482849,
+      "defaultDegrees": 319.78831628176
+    },
+    {
+      "body": "neptune",
+      "utc": "2085-01-01T00:00:00Z",
+      "jdTt": "2482591.500800741",
+      "jdUt": "2482591.500000000",
+      "matchedDegrees": 133.74382811179,
+      "matchedSpeedDegreesPerDay": -0.0227187,
+      "defaultDegrees": 133.74382350997
+    },
+    {
+      "body": "pluto",
+      "utc": "2085-01-01T00:00:00Z",
+      "jdTt": "2482591.500800741",
+      "jdUt": "2482591.500000000",
+      "matchedDegrees": 17.39184736269,
+      "matchedSpeedDegreesPerDay": 0.0003748,
+      "defaultDegrees": 17.39184743838
+    },
+    {
+      "body": "sun",
+      "utc": "2090-01-01T00:00:00Z",
+      "jdTt": "2484417.500800741",
+      "jdUt": "2484417.500000000",
+      "matchedDegrees": 281.04216053425,
+      "matchedSpeedDegreesPerDay": 1.0195212,
+      "defaultDegrees": 281.04239147335
+    },
+    {
+      "body": "moon",
+      "utc": "2090-01-01T00:00:00Z",
+      "jdTt": "2484417.500800741",
+      "jdUt": "2484417.500000000",
+      "matchedDegrees": 282.93607402194,
+      "matchedSpeedDegreesPerDay": 12.294194,
+      "defaultDegrees": 282.93885886415
+    },
+    {
+      "body": "mercury",
+      "utc": "2090-01-01T00:00:00Z",
+      "jdTt": "2484417.500800741",
+      "jdUt": "2484417.500000000",
+      "matchedDegrees": 259.84237016194,
+      "matchedSpeedDegreesPerDay": 0.4264092,
+      "defaultDegrees": 259.84246675396
+    },
+    {
+      "body": "venus",
+      "utc": "2090-01-01T00:00:00Z",
+      "jdTt": "2484417.500800741",
+      "jdUt": "2484417.500000000",
+      "matchedDegrees": 284.64194031711,
+      "matchedSpeedDegreesPerDay": 1.2582336,
+      "defaultDegrees": 284.64222532841
+    },
+    {
+      "body": "mars",
+      "utc": "2090-01-01T00:00:00Z",
+      "jdTt": "2484417.500800741",
+      "jdUt": "2484417.500000000",
+      "matchedDegrees": 289.99450299678,
+      "matchedSpeedDegreesPerDay": 0.7742325,
+      "defaultDegrees": 289.9946783736
+    },
+    {
+      "body": "jupiter",
+      "utc": "2090-01-01T00:00:00Z",
+      "jdTt": "2484417.500800741",
+      "jdUt": "2484417.500000000",
+      "matchedDegrees": 248.41761856543,
+      "matchedSpeedDegreesPerDay": 0.2046876,
+      "defaultDegrees": 248.41766493064
+    },
+    {
+      "body": "saturn",
+      "utc": "2090-01-01T00:00:00Z",
+      "jdTt": "2484417.500800741",
+      "jdUt": "2484417.500000000",
+      "matchedDegrees": 65.41138412602,
+      "matchedSpeedDegreesPerDay": -0.0583089,
+      "defaultDegrees": 65.41137091807
+    },
+    {
+      "body": "uranus",
+      "utc": "2090-01-01T00:00:00Z",
+      "jdTt": "2484417.500800741",
+      "jdUt": "2484417.500000000",
+      "matchedDegrees": 338.86580271981,
+      "matchedSpeedDegreesPerDay": 0.0363976,
+      "defaultDegrees": 338.86581096451
+    },
+    {
+      "body": "neptune",
+      "utc": "2090-01-01T00:00:00Z",
+      "jdTt": "2484417.500800741",
+      "jdUt": "2484417.500000000",
+      "matchedDegrees": 145.02324238607,
+      "matchedSpeedDegreesPerDay": -0.0183308,
+      "defaultDegrees": 145.02323823378
+    },
+    {
+      "body": "pluto",
+      "utc": "2090-01-01T00:00:00Z",
+      "jdTt": "2484417.500800741",
+      "jdUt": "2484417.500000000",
+      "matchedDegrees": 22.47408106128,
+      "matchedSpeedDegreesPerDay": -0.0016327,
+      "defaultDegrees": 22.47408069106
+    },
+    {
+      "body": "sun",
+      "utc": "2095-01-01T00:00:00Z",
+      "jdTt": "2486243.500800741",
+      "jdUt": "2486243.500000000",
+      "matchedDegrees": 280.81113096155,
+      "matchedSpeedDegreesPerDay": 1.0192635,
+      "defaultDegrees": 280.81138737972
+    },
+    {
+      "body": "moon",
+      "utc": "2095-01-01T00:00:00Z",
+      "jdTt": "2486243.500800741",
+      "jdUt": "2486243.500000000",
+      "matchedDegrees": 214.62337613982,
+      "matchedSpeedDegreesPerDay": 12.348017,
+      "defaultDegrees": 214.62648256537
+    },
+    {
+      "body": "mercury",
+      "utc": "2095-01-01T00:00:00Z",
+      "jdTt": "2486243.500800741",
+      "jdUt": "2486243.500000000",
+      "matchedDegrees": 299.66024709037,
+      "matchedSpeedDegreesPerDay": 0.5355762,
+      "defaultDegrees": 299.6603818221
+    },
+    {
+      "body": "venus",
+      "utc": "2095-01-01T00:00:00Z",
+      "jdTt": "2486243.500800741",
+      "jdUt": "2486243.500000000",
+      "matchedDegrees": 303.30931952693,
+      "matchedSpeedDegreesPerDay": 1.2479676,
+      "defaultDegrees": 303.30963348053
+    },
+    {
+      "body": "mars",
+      "utc": "2095-01-01T00:00:00Z",
+      "jdTt": "2486243.500800741",
+      "jdUt": "2486243.500000000",
+      "matchedDegrees": 210.32179434758,
+      "matchedSpeedDegreesPerDay": 0.5600947,
+      "defaultDegrees": 210.3219352517
+    },
+    {
+      "body": "jupiter",
+      "utc": "2095-01-01T00:00:00Z",
+      "jdTt": "2486243.500800741",
+      "jdUt": "2486243.500000000",
+      "matchedDegrees": 30.21921885533,
+      "matchedSpeedDegreesPerDay": 0.0247443,
+      "defaultDegrees": 30.21922508046
+    },
+    {
+      "body": "saturn",
+      "utc": "2095-01-01T00:00:00Z",
+      "jdTt": "2486243.500800741",
+      "jdUt": "2486243.500000000",
+      "matchedDegrees": 140.79097214865,
+      "matchedSpeedDegreesPerDay": -0.0522238,
+      "defaultDegrees": 140.79095901055
+    },
+    {
+      "body": "uranus",
+      "utc": "2095-01-01T00:00:00Z",
+      "jdTt": "2486243.500800741",
+      "jdUt": "2486243.500000000",
+      "matchedDegrees": 358.11644605926,
+      "matchedSpeedDegreesPerDay": 0.0214319,
+      "defaultDegrees": 358.11645145097
+    },
+    {
+      "body": "neptune",
+      "utc": "2095-01-01T00:00:00Z",
+      "jdTt": "2486243.500800741",
+      "jdUt": "2486243.500000000",
+      "matchedDegrees": 156.18309697657,
+      "matchedSpeedDegreesPerDay": -0.0131046,
+      "defaultDegrees": 156.18309367979
+    },
+    {
+      "body": "pluto",
+      "utc": "2095-01-01T00:00:00Z",
+      "jdTt": "2486243.500800741",
+      "jdUt": "2486243.500000000",
+      "matchedDegrees": 27.47563193629,
+      "matchedSpeedDegreesPerDay": -0.0035875,
+      "defaultDegrees": 27.47563103418
+    },
+    {
+      "body": "sun",
+      "utc": "2099-12-31T23:59:59Z",
+      "jdTt": "2488069.500789167",
+      "jdUt": "2488069.499988426",
+      "matchedDegrees": 280.60413111315,
+      "matchedSpeedDegreesPerDay": 1.0188924,
+      "defaultDegrees": 280.60441411533
+    },
+    {
+      "body": "moon",
+      "utc": "2099-12-31T23:59:59Z",
+      "jdTt": "2488069.500789167",
+      "jdUt": "2488069.499988426",
+      "matchedDegrees": 157.41139531624,
+      "matchedSpeedDegreesPerDay": 14.011901,
+      "defaultDegrees": 157.41528719176
+    },
+    {
+      "body": "mercury",
+      "utc": "2099-12-31T23:59:59Z",
+      "jdTt": "2488069.500789167",
+      "jdUt": "2488069.499988426",
+      "matchedDegrees": 288.00570347038,
+      "matchedSpeedDegreesPerDay": 1.6228716,
+      "defaultDegrees": 288.00615423018
+    },
+    {
+      "body": "venus",
+      "utc": "2099-12-31T23:59:59Z",
+      "jdTt": "2488069.500789167",
+      "jdUt": "2488069.499988426",
+      "matchedDegrees": 320.07042148806,
+      "matchedSpeedDegreesPerDay": 1.2027378,
+      "defaultDegrees": 320.070755554
+    },
+    {
+      "body": "mars",
+      "utc": "2099-12-31T23:59:59Z",
+      "jdTt": "2488069.500789167",
+      "jdUt": "2488069.499988426",
+      "matchedDegrees": 29.52530494468,
+      "matchedSpeedDegreesPerDay": 0.4066401,
+      "defaultDegrees": 29.52541789111
+    },
+    {
+      "body": "jupiter",
+      "utc": "2099-12-31T23:59:59Z",
+      "jdTt": "2488069.500789167",
+      "jdUt": "2488069.499988426",
+      "matchedDegrees": 201.20627750374,
+      "matchedSpeedDegreesPerDay": 0.1063189,
+      "defaultDegrees": 201.20630703417
+    },
+    {
+      "body": "saturn",
+      "utc": "2099-12-31T23:59:59Z",
+      "jdTt": "2488069.500789167",
+      "jdUt": "2488069.499988426",
+      "matchedDegrees": 205.63161922834,
+      "matchedSpeedDegreesPerDay": 0.0579934,
+      "defaultDegrees": 205.63163533609
+    },
+    {
+      "body": "uranus",
+      "utc": "2099-12-31T23:59:59Z",
+      "jdTt": "2488069.500789167",
+      "jdUt": "2488069.499988426",
+      "matchedDegrees": 17.74117581223,
+      "matchedSpeedDegreesPerDay": 0.0045451,
+      "defaultDegrees": 17.74117707464
+    },
+    {
+      "body": "neptune",
+      "utc": "2099-12-31T23:59:59Z",
+      "jdTt": "2488069.500789167",
+      "jdUt": "2488069.499988426",
+      "matchedDegrees": 167.29050042136,
+      "matchedSpeedDegreesPerDay": -0.0071912,
+      "defaultDegrees": 167.29049842388
+    },
+    {
+      "body": "pluto",
+      "utc": "2099-12-31T23:59:59Z",
+      "jdTt": "2488069.500789167",
+      "jdUt": "2488069.499988426",
+      "matchedDegrees": 32.40298278927,
+      "matchedSpeedDegreesPerDay": -0.0054217,
+      "defaultDegrees": 32.40298128244
+    },
+    {
+      "body": "sun",
+      "utc": "2100-01-01T00:00:00Z",
+      "jdTt": "2488069.500800741",
+      "jdUt": "2488069.500000000",
+      "matchedDegrees": 280.60414290582,
+      "matchedSpeedDegreesPerDay": 1.0188924,
+      "defaultDegrees": 280.604425908
+    },
+    {
+      "body": "moon",
+      "utc": "2100-01-01T00:00:00Z",
+      "jdTt": "2488069.500800741",
+      "jdUt": "2488069.500000000",
+      "matchedDegrees": 157.41155749014,
+      "matchedSpeedDegreesPerDay": 14.011901,
+      "defaultDegrees": 157.41544936585
+    },
+    {
+      "body": "mercury",
+      "utc": "2100-01-01T00:00:00Z",
+      "jdTt": "2488069.500800741",
+      "jdUt": "2488069.500000000",
+      "matchedDegrees": 288.00572225336,
+      "matchedSpeedDegreesPerDay": 1.6228717,
+      "defaultDegrees": 288.00617301317
+    },
+    {
+      "body": "venus",
+      "utc": "2100-01-01T00:00:00Z",
+      "jdTt": "2488069.500800741",
+      "jdUt": "2488069.500000000",
+      "matchedDegrees": 320.07043540857,
+      "matchedSpeedDegreesPerDay": 1.2027378,
+      "defaultDegrees": 320.07076947451
+    },
+    {
+      "body": "mars",
+      "utc": "2100-01-01T00:00:00Z",
+      "jdTt": "2488069.500800741",
+      "jdUt": "2488069.500000000",
+      "matchedDegrees": 29.52530965124,
+      "matchedSpeedDegreesPerDay": 0.4066401,
+      "defaultDegrees": 29.52542259769
+    },
+    {
+      "body": "jupiter",
+      "utc": "2100-01-01T00:00:00Z",
+      "jdTt": "2488069.500800741",
+      "jdUt": "2488069.500000000",
+      "matchedDegrees": 201.20627873427,
+      "matchedSpeedDegreesPerDay": 0.1063189,
+      "defaultDegrees": 201.20630826469
+    },
+    {
+      "body": "saturn",
+      "utc": "2100-01-01T00:00:00Z",
+      "jdTt": "2488069.500800741",
+      "jdUt": "2488069.500000000",
+      "matchedDegrees": 205.63161989955,
+      "matchedSpeedDegreesPerDay": 0.0579934,
+      "defaultDegrees": 205.63163600731
+    },
+    {
+      "body": "uranus",
+      "utc": "2100-01-01T00:00:00Z",
+      "jdTt": "2488069.500800741",
+      "jdUt": "2488069.500000000",
+      "matchedDegrees": 17.74117586483,
+      "matchedSpeedDegreesPerDay": 0.0045451,
+      "defaultDegrees": 17.74117712725
+    },
+    {
+      "body": "neptune",
+      "utc": "2100-01-01T00:00:00Z",
+      "jdTt": "2488069.500800741",
+      "jdUt": "2488069.500000000",
+      "matchedDegrees": 167.29050033812,
+      "matchedSpeedDegreesPerDay": -0.0071912,
+      "defaultDegrees": 167.29049834065
+    },
+    {
+      "body": "pluto",
+      "utc": "2100-01-01T00:00:00Z",
+      "jdTt": "2488069.500800741",
+      "jdUt": "2488069.500000000",
+      "matchedDegrees": 32.40298272648,
+      "matchedSpeedDegreesPerDay": -0.0054217,
+      "defaultDegrees": 32.40298121965
+    },
+    {
+      "body": "sun",
+      "utc": "2100-01-01T12:00:00Z",
+      "jdTt": "2488070.000800741",
+      "jdUt": "2488070.000000000",
+      "matchedDegrees": 281.1136018658,
+      "matchedSpeedDegreesPerDay": 1.0189447,
+      "defaultDegrees": 281.11388489009
+    },
+    {
+      "body": "moon",
+      "utc": "2100-01-01T12:00:00Z",
+      "jdTt": "2488070.000800741",
+      "jdUt": "2488070.000000000",
+      "matchedDegrees": 164.42370313247,
+      "matchedSpeedDegreesPerDay": 14.035697,
+      "defaultDegrees": 164.42760172173
+    },
+    {
+      "body": "mercury",
+      "utc": "2100-01-01T12:00:00Z",
+      "jdTt": "2488070.000800741",
+      "jdUt": "2488070.000000000",
+      "matchedDegrees": 288.81758864912,
+      "matchedSpeedDegreesPerDay": 1.6245875,
+      "defaultDegrees": 288.81803989752
+    },
+    {
+      "body": "venus",
+      "utc": "2100-01-01T12:00:00Z",
+      "jdTt": "2488070.000800741",
+      "jdUt": "2488070.000000000",
+      "matchedDegrees": 320.6716515311,
+      "matchedSpeedDegreesPerDay": 1.2021281,
+      "defaultDegrees": 320.67198543666
+    },
+    {
+      "body": "mars",
+      "utc": "2100-01-01T12:00:00Z",
+      "jdTt": "2488070.000800741",
+      "jdUt": "2488070.000000000",
+      "matchedDegrees": 29.7292930002,
+      "matchedSpeedDegreesPerDay": 0.4092884,
+      "defaultDegrees": 29.72940668527
+    },
+    {
+      "body": "jupiter",
+      "utc": "2100-01-01T12:00:00Z",
+      "jdTt": "2488070.000800741",
+      "jdUt": "2488070.000000000",
+      "matchedDegrees": 201.25912733998,
+      "matchedSpeedDegreesPerDay": 0.105075,
+      "defaultDegrees": 201.2591565257
+    },
+    {
+      "body": "saturn",
+      "utc": "2100-01-01T12:00:00Z",
+      "jdTt": "2488070.000800741",
+      "jdUt": "2488070.000000000",
+      "matchedDegrees": 205.66042478433,
+      "matchedSpeedDegreesPerDay": 0.0572266,
+      "defaultDegrees": 205.66044067958
+    },
+    {
+      "body": "uranus",
+      "utc": "2100-01-01T12:00:00Z",
+      "jdTt": "2488070.000800741",
+      "jdUt": "2488070.000000000",
+      "matchedDegrees": 17.74355511797,
+      "matchedSpeedDegreesPerDay": 0.0049725,
+      "defaultDegrees": 17.74355649915
+    },
+    {
+      "body": "neptune",
+      "utc": "2100-01-01T12:00:00Z",
+      "jdTt": "2488070.000800741",
+      "jdUt": "2488070.000000000",
+      "matchedDegrees": 167.28683469058,
+      "matchedSpeedDegreesPerDay": -0.0074706,
+      "defaultDegrees": 167.28683261546
+    },
+    {
+      "body": "pluto",
+      "utc": "2100-01-01T12:00:00Z",
+      "jdTt": "2488070.000800741",
+      "jdUt": "2488070.000000000",
+      "matchedDegrees": 32.4003126981,
+      "matchedSpeedDegreesPerDay": -0.005252,
+      "defaultDegrees": 32.40031123858
+    },
+    {
+      "body": "sun",
+      "utc": "2100-07-01T00:00:00Z",
+      "jdTt": "2488250.500800741",
+      "jdUt": "2488250.500000000",
+      "matchedDegrees": 99.31636333034,
+      "matchedSpeedDegreesPerDay": 0.9536817,
+      "defaultDegrees": 99.31663075526
+    },
+    {
+      "body": "moon",
+      "utc": "2100-07-01T00:00:00Z",
+      "jdTt": "2488250.500800741",
+      "jdUt": "2488250.500000000",
+      "matchedDegrees": 25.72597318369,
+      "matchedSpeedDegreesPerDay": 11.833741,
+      "defaultDegrees": 25.72929152219
+    },
+    {
+      "body": "mercury",
+      "utc": "2100-07-01T00:00:00Z",
+      "jdTt": "2488250.500800741",
+      "jdUt": "2488250.500000000",
+      "matchedDegrees": 78.28397498644,
+      "matchedSpeedDegreesPerDay": 0.6878523,
+      "defaultDegrees": 78.2841678723
+    },
+    {
+      "body": "venus",
+      "utc": "2100-07-01T00:00:00Z",
+      "jdTt": "2488250.500800741",
+      "jdUt": "2488250.500000000",
+      "matchedDegrees": 55.68037911268,
+      "matchedSpeedDegreesPerDay": 0.7369654,
+      "defaultDegrees": 55.68058576835
+    },
+    {
+      "body": "mars",
+      "utc": "2100-07-01T00:00:00Z",
+      "jdTt": "2488250.500800741",
+      "jdUt": "2488250.500000000",
+      "matchedDegrees": 132.98549404267,
+      "matchedSpeedDegreesPerDay": 0.6186528,
+      "defaultDegrees": 132.98566752118
+    },
+    {
+      "body": "jupiter",
+      "utc": "2100-07-01T00:00:00Z",
+      "jdTt": "2488250.500800741",
+      "jdUt": "2488250.500000000",
+      "matchedDegrees": 193.96896870712,
+      "matchedSpeedDegreesPerDay": 0.0614452,
+      "defaultDegrees": 193.96898593734
+    },
+    {
+      "body": "saturn",
+      "utc": "2100-07-01T00:00:00Z",
+      "jdTt": "2488250.500800741",
+      "jdUt": "2488250.500000000",
+      "matchedDegrees": 199.96573268507,
+      "matchedSpeedDegreesPerDay": 0.0139346,
+      "defaultDegrees": 199.96573659268
+    },
+    {
+      "body": "uranus",
+      "utc": "2100-07-01T00:00:00Z",
+      "jdTt": "2488250.500800741",
+      "jdUt": "2488250.500000000",
+      "matchedDegrees": 25.30959007934,
+      "matchedSpeedDegreesPerDay": 0.0240965,
+      "defaultDegrees": 25.30959683632
+    },
+    {
+      "body": "neptune",
+      "utc": "2100-07-01T00:00:00Z",
+      "jdTt": "2488250.500800741",
+      "jdUt": "2488250.500000000",
+      "matchedDegrees": 164.89925423643,
+      "matchedSpeedDegreesPerDay": 0.0188415,
+      "defaultDegrees": 164.89925951992
+    },
+    {
+      "body": "pluto",
+      "utc": "2100-07-01T00:00:00Z",
+      "jdTt": "2488250.500800741",
+      "jdUt": "2488250.500000000",
+      "matchedDegrees": 35.11229110482,
+      "matchedSpeedDegreesPerDay": 0.0116394,
+      "defaultDegrees": 35.11229436935
+    },
+    {
+      "body": "sun",
+      "utc": "2100-12-31T00:00:00Z",
+      "jdTt": "2488433.500800741",
+      "jdUt": "2488433.500000000",
+      "matchedDegrees": 279.34427645493,
+      "matchedSpeedDegreesPerDay": 1.0194989,
+      "defaultDegrees": 279.34456508759
+    },
+    {
+      "body": "moon",
+      "utc": "2100-12-31T00:00:00Z",
+      "jdTt": "2488433.500800741",
+      "jdUt": "2488433.500000000",
+      "matchedDegrees": 279.35755384211,
+      "matchedSpeedDegreesPerDay": 14.737797,
+      "defaultDegrees": 279.36172628335
+    },
+    {
+      "body": "mercury",
+      "utc": "2100-12-31T00:00:00Z",
+      "jdTt": "2488433.500800741",
+      "jdUt": "2488433.500000000",
+      "matchedDegrees": 296.87569315442,
+      "matchedSpeedDegreesPerDay": 1.4345017,
+      "defaultDegrees": 296.87609927795
+    },
+    {
+      "body": "venus",
+      "utc": "2100-12-31T00:00:00Z",
+      "jdTt": "2488433.500800741",
+      "jdUt": "2488433.500000000",
+      "matchedDegrees": 264.5611172223,
+      "matchedSpeedDegreesPerDay": 1.2562615,
+      "defaultDegrees": 264.56147288499
+    },
+    {
+      "body": "mars",
+      "utc": "2100-12-31T00:00:00Z",
+      "jdTt": "2488433.500800741",
+      "jdUt": "2488433.500000000",
+      "matchedDegrees": 253.29565348048,
+      "matchedSpeedDegreesPerDay": 0.7106251,
+      "defaultDegrees": 253.29585466713
+    },
+    {
+      "body": "jupiter",
+      "utc": "2100-12-31T00:00:00Z",
+      "jdTt": "2488433.500800741",
+      "jdUt": "2488433.500000000",
+      "matchedDegrees": 226.83726346888,
+      "matchedSpeedDegreesPerDay": 0.1708297,
+      "defaultDegrees": 226.8373118328
+    },
+    {
+      "body": "saturn",
+      "utc": "2100-12-31T00:00:00Z",
+      "jdTt": "2488433.500800741",
+      "jdUt": "2488433.500000000",
+      "matchedDegrees": 216.87996770358,
+      "matchedSpeedDegreesPerDay": 0.0759929,
+      "defaultDegrees": 216.87998921799
+    },
+    {
+      "body": "uranus",
+      "utc": "2100-12-31T00:00:00Z",
+      "jdTt": "2488433.500800741",
+      "jdUt": "2488433.500000000",
+      "matchedDegrees": 21.73106471217,
+      "matchedSpeedDegreesPerDay": 0.0000925,
+      "defaultDegrees": 21.73106473836
+    },
+    {
+      "body": "neptune",
+      "utc": "2100-12-31T00:00:00Z",
+      "jdTt": "2488433.500800741",
+      "jdUt": "2488433.500000000",
+      "matchedDegrees": 169.5084857372,
+      "matchedSpeedDegreesPerDay": -0.0052477,
+      "defaultDegrees": 169.50848425143
+    },
+    {
+      "body": "pluto",
+      "utc": "2100-12-31T00:00:00Z",
+      "jdTt": "2488433.500800741",
+      "jdUt": "2488433.500000000",
+      "matchedDegrees": 33.38462299052,
+      "matchedSpeedDegreesPerDay": -0.0061272,
+      "defaultDegrees": 33.38462125529
+    },
+    {
+      "body": "sun",
+      "utc": "2100-12-31T23:59:59Z",
+      "jdTt": "2488434.500789167",
+      "jdUt": "2488434.499988426",
+      "matchedDegrees": 280.3637782597,
+      "matchedSpeedDegreesPerDay": 1.0195215,
+      "defaultDegrees": 280.364066914
+    },
+    {
+      "body": "moon",
+      "utc": "2100-12-31T23:59:59Z",
+      "jdTt": "2488434.500789167",
+      "jdUt": "2488434.499988426",
+      "matchedDegrees": 293.94514549831,
+      "matchedSpeedDegreesPerDay": 14.418723,
+      "defaultDegrees": 293.94922781585
+    },
+    {
+      "body": "mercury",
+      "utc": "2100-12-31T23:59:59Z",
+      "jdTt": "2488434.500789167",
+      "jdUt": "2488434.499988426",
+      "matchedDegrees": 298.2941186657,
+      "matchedSpeedDegreesPerDay": 1.401386,
+      "defaultDegrees": 298.29451543442
+    },
+    {
+      "body": "venus",
+      "utc": "2100-12-31T23:59:59Z",
+      "jdTt": "2488434.500789167",
+      "jdUt": "2488434.499988426",
+      "matchedDegrees": 265.81737974869,
+      "matchedSpeedDegreesPerDay": 1.2562914,
+      "defaultDegrees": 265.8177354385
+    },
+    {
+      "body": "mars",
+      "utc": "2100-12-31T23:59:59Z",
+      "jdTt": "2488434.500789167",
+      "jdUt": "2488434.499988426",
+      "matchedDegrees": 254.00657793602,
+      "matchedSpeedDegreesPerDay": 0.7112381,
+      "defaultDegrees": 254.0067793068
+    },
+    {
+      "body": "jupiter",
+      "utc": "2100-12-31T23:59:59Z",
+      "jdTt": "2488434.500789167",
+      "jdUt": "2488434.499988426",
+      "matchedDegrees": 227.00728704362,
+      "matchedSpeedDegreesPerDay": 0.1692152,
+      "defaultDegrees": 227.00733495296
+    },
+    {
+      "body": "saturn",
+      "utc": "2100-12-31T23:59:59Z",
+      "jdTt": "2488434.500789167",
+      "jdUt": "2488434.499988426",
+      "matchedDegrees": 216.95529301978,
+      "matchedSpeedDegreesPerDay": 0.0746559,
+      "defaultDegrees": 216.95531415672
+    },
+    {
+      "body": "uranus",
+      "utc": "2100-12-31T23:59:59Z",
+      "jdTt": "2488434.500789167",
+      "jdUt": "2488434.499988426",
+      "matchedDegrees": 21.73158783798,
+      "matchedSpeedDegreesPerDay": 0.0009529,
+      "defaultDegrees": 21.73158810776
+    },
+    {
+      "body": "neptune",
+      "utc": "2100-12-31T23:59:59Z",
+      "jdTt": "2488434.500789167",
+      "jdUt": "2488434.499988426",
+      "matchedDegrees": 169.50295101898,
+      "matchedSpeedDegreesPerDay": -0.0058221,
+      "defaultDegrees": 169.50294937046
+    },
+    {
+      "body": "pluto",
+      "utc": "2100-12-31T23:59:59Z",
+      "jdTt": "2488434.500789167",
+      "jdUt": "2488434.499988426",
+      "matchedDegrees": 33.37866290097,
+      "matchedSpeedDegreesPerDay": -0.0057884,
+      "defaultDegrees": 33.3786612611
+    }
+  ],
+  "node": [
+    {
+      "utc": "1899-12-31T12:00:00Z",
+      "jdTt": "2415019.999977374",
+      "jdUt": "2415020.000000000",
+      "matchedDegrees": 259.18775978765,
+      "meanEquinoxDegrees": 259.18294139923,
+      "defaultDegrees": 259.18775978765
+    },
+    {
+      "utc": "1900-01-01T00:00:00Z",
+      "jdTt": "2415020.499977392",
+      "jdUt": "2415020.500000000",
+      "matchedDegrees": 259.16130708969,
+      "meanEquinoxDegrees": 259.15646445848,
+      "defaultDegrees": 259.16130708969
+    },
+    {
+      "utc": "1905-01-01T00:00:00Z",
+      "jdTt": "2416846.500057206",
+      "jdUt": "2416846.500000000",
+      "matchedDegrees": 162.46129178385,
+      "meanEquinoxDegrees": 162.46268123005,
+      "defaultDegrees": 162.46129178385
+    },
+    {
+      "utc": "1910-01-01T00:00:00Z",
+      "jdTt": "2418672.500129142",
+      "jdUt": "2418672.500000000",
+      "matchedDegrees": 65.76478506296,
+      "meanEquinoxDegrees": 65.76890874552,
+      "defaultDegrees": 65.76478506296
+    },
+    {
+      "utc": "1912-06-30T06:00:00Z",
+      "jdTt": "2419583.750166892",
+      "jdUt": "2419583.750000000",
+      "matchedDegrees": 17.51342869821,
+      "meanEquinoxDegrees": 17.51469554657,
+      "defaultDegrees": 17.51342869821
+    },
+    {
+      "utc": "1915-01-01T00:00:00Z",
+      "jdTt": "2420498.500202448",
+      "jdUt": "2420498.500000000",
+      "matchedDegrees": 329.07767398789,
+      "meanEquinoxDegrees": 329.07514651689,
+      "defaultDegrees": 329.07767398789
+    },
+    {
+      "utc": "1920-01-01T00:00:00Z",
+      "jdTt": "2422324.500250308",
+      "jdUt": "2422324.500000000",
+      "matchedDegrees": 232.38527450327,
+      "meanEquinoxDegrees": 232.38139596536,
+      "defaultDegrees": 232.38527450327
+    },
+    {
+      "utc": "1925-01-01T00:00:00Z",
+      "jdTt": "2424151.500275417",
+      "jdUt": "2424151.500000000",
+      "matchedDegrees": 135.63147443744,
+      "meanEquinoxDegrees": 135.63470309858,
+      "defaultDegrees": 135.63147443744
+    },
+    {
+      "utc": "1930-01-01T00:00:00Z",
+      "jdTt": "2425977.500282672",
+      "jdUt": "2425977.500000000",
+      "matchedDegrees": 38.93819465029,
+      "meanEquinoxDegrees": 38.94097536689,
+      "defaultDegrees": 38.93819465029
+    },
+    {
+      "utc": "1935-01-01T00:00:00Z",
+      "jdTt": "2427803.500279712",
+      "jdUt": "2427803.500000000",
+      "matchedDegrees": 302.25127025082,
+      "meanEquinoxDegrees": 302.24725851035,
+      "defaultDegrees": 302.25127025082
+    },
+    {
+      "utc": "1940-01-01T00:00:00Z",
+      "jdTt": "2429629.500282729",
+      "jdUt": "2429629.500000000",
+      "matchedDegrees": 205.55579106645,
+      "meanEquinoxDegrees": 205.55355167297,
+      "defaultDegrees": 205.55579106648
+    },
+    {
+      "utc": "1945-01-01T00:00:00Z",
+      "jdTt": "2431456.500313088",
+      "jdUt": "2431456.500000000",
+      "matchedDegrees": 108.80254247885,
+      "meanEquinoxDegrees": 108.80689989622,
+      "defaultDegrees": 108.80254247885
+    },
+    {
+      "utc": "1950-01-01T00:00:00Z",
+      "jdTt": "2433282.500334864",
+      "jdUt": "2433282.500000000",
+      "matchedDegrees": 12.11229517919,
+      "meanEquinoxDegrees": 12.11321274687,
+      "defaultDegrees": 12.11229517922
+    },
+    {
+      "utc": "1950-12-31T23:59:59Z",
+      "jdTt": "2433647.500327797",
+      "jdUt": "2433647.499988426",
+      "matchedDegrees": 352.78573243577,
+      "meanEquinoxDegrees": 352.78506792701,
+      "defaultDegrees": 352.7857324358
+    },
+    {
+      "utc": "1953-11-18T00:00:00Z",
+      "jdTt": "2434699.500353845",
+      "jdUt": "2434699.500000000",
+      "matchedDegrees": 297.08143370323,
+      "meanEquinoxDegrees": 297.07764764223,
+      "defaultDegrees": 297.08143370323
+    },
+    {
+      "utc": "1955-01-01T00:00:00Z",
+      "jdTt": "2435108.500359609",
+      "jdUt": "2435108.500000000",
+      "matchedDegrees": 275.42437571781,
+      "meanEquinoxDegrees": 275.41953578039,
+      "defaultDegrees": 275.42437571781
+    },
+    {
+      "utc": "1956-09-10T00:00:00Z",
+      "jdTt": "2435726.500365315",
+      "jdUt": "2435726.500000000",
+      "matchedDegrees": 242.69845395119,
+      "meanEquinoxDegrees": 242.69407694673,
+      "defaultDegrees": 242.69845395119
+    },
+    {
+      "utc": "1960-01-01T00:00:00Z",
+      "jdTt": "2436934.500383681",
+      "jdUt": "2436934.500000000",
+      "matchedDegrees": 178.72595199237,
+      "meanEquinoxDegrees": 178.72586919108,
+      "defaultDegrees": 178.72595199237
+    },
+    {
+      "utc": "1965-01-01T00:00:00Z",
+      "jdTt": "2438761.500413560",
+      "jdUt": "2438761.500000000",
+      "matchedDegrees": 81.97465559879,
+      "meanEquinoxDegrees": 81.97925883118,
+      "defaultDegrees": 81.97465559879
+    },
+    {
+      "utc": "1969-07-20T20:17:00Z",
+      "jdTt": "2440423.345598802",
+      "jdUt": "2440423.345138889",
+      "matchedDegrees": 353.97895913019,
+      "meanEquinoxDegrees": 353.97823553951,
+      "defaultDegrees": 353.97895913016
+    },
+    {
+      "utc": "1970-01-01T00:00:00Z",
+      "jdTt": "2440587.500465062",
+      "jdUt": "2440587.500000000",
+      "matchedDegrees": 345.28686609452,
+      "meanEquinoxDegrees": 345.28561148241,
+      "defaultDegrees": 345.28686609452
+    },
+    {
+      "utc": "1971-12-31T23:59:59Z",
+      "jdTt": "2441317.500477199",
+      "jdUt": "2441317.499988426",
+      "matchedDegrees": 306.63329063644,
+      "meanEquinoxDegrees": 306.62933740709,
+      "defaultDegrees": 306.63329063644
+    },
+    {
+      "utc": "1972-01-01T00:00:00Z",
+      "jdTt": "2441317.500488241",
+      "jdUt": "2441317.500000000",
+      "matchedDegrees": 306.63329005226,
+      "meanEquinoxDegrees": 306.62933682237,
+      "defaultDegrees": 306.63329002412
+    },
+    {
+      "utc": "1975-01-01T00:00:00Z",
+      "jdTt": "2442413.500534537",
+      "jdUt": "2442413.500000000",
+      "matchedDegrees": 248.59665125616,
+      "meanEquinoxDegrees": 248.5919735278,
+      "defaultDegrees": 248.59665168954
+    },
+    {
+      "utc": "1980-01-01T00:00:00Z",
+      "jdTt": "2444239.500592407",
+      "jdUt": "2444239.500000000",
+      "matchedDegrees": 151.89616495098,
+      "meanEquinoxDegrees": 151.89834653502,
+      "defaultDegrees": 151.89616534621
+    },
+    {
+      "utc": "1985-01-01T00:00:00Z",
+      "jdTt": "2446066.500627130",
+      "jdUt": "2446066.500000000",
+      "matchedDegrees": 55.14798555836,
+      "meanEquinoxDegrees": 55.1517773334,
+      "defaultDegrees": 55.1479854604
+    },
+    {
+      "utc": "1990-01-01T00:00:00Z",
+      "jdTt": "2447892.500661852",
+      "jdUt": "2447892.500000000",
+      "matchedDegrees": 318.4614616108,
+      "meanEquinoxDegrees": 318.45817227105,
+      "defaultDegrees": 318.46146181171
+    },
+    {
+      "utc": "1995-01-01T00:00:00Z",
+      "jdTt": "2449718.500708148",
+      "jdUt": "2449718.500000000",
+      "matchedDegrees": 221.76796518608,
+      "meanEquinoxDegrees": 221.76457694746,
+      "defaultDegrees": 221.7679654298
+    },
+    {
+      "utc": "1999-12-31T23:59:59Z",
+      "jdTt": "2451544.500731296",
+      "jdUt": "2451544.499988426",
+      "matchedDegrees": 125.06712346446,
+      "meanEquinoxDegrees": 125.07099320274,
+      "defaultDegrees": 125.06712368233
+    },
+    {
+      "utc": "2000-01-01T00:00:00Z",
+      "jdTt": "2451544.500742870",
+      "jdUt": "2451544.500000000",
+      "matchedDegrees": 125.06712285155,
+      "meanEquinoxDegrees": 125.07099258986,
+      "defaultDegrees": 125.06712306942
+    },
+    {
+      "utc": "2000-01-01T12:00:00Z",
+      "jdTt": "2451545.000742870",
+      "jdUt": "2451545.000000000",
+      "matchedDegrees": 125.04064583901,
+      "meanEquinoxDegrees": 125.04451570668,
+      "defaultDegrees": 125.04064605662
+    },
+    {
+      "utc": "2000-12-31T23:59:59Z",
+      "jdTt": "2451910.500731296",
+      "jdUt": "2451910.499988426",
+      "matchedDegrees": 105.6854339586,
+      "meanEquinoxDegrees": 105.68991492928,
+      "defaultDegrees": 105.68543401543
+    },
+    {
+      "utc": "2005-01-01T00:00:00Z",
+      "jdTt": "2453371.500742870",
+      "jdUt": "2453371.500000000",
+      "matchedDegrees": 28.32240822082,
+      "meanEquinoxDegrees": 28.32446666475,
+      "defaultDegrees": 28.32240791195
+    },
+    {
+      "utc": "2010-01-01T00:00:00Z",
+      "jdTt": "2455197.500766018",
+      "jdUt": "2455197.500000000",
+      "matchedDegrees": 291.63547271206,
+      "meanEquinoxDegrees": 291.63090363614,
+      "defaultDegrees": 291.63547278167
+    },
+    {
+      "utc": "2012-06-12T00:00:00Z",
+      "jdTt": "2456090.500766018",
+      "jdUt": "2456090.500000000",
+      "matchedDegrees": 244.3474736084,
+      "meanEquinoxDegrees": 244.34320166248,
+      "defaultDegrees": 244.34747327249
+    },
+    {
+      "utc": "2015-01-01T00:00:00Z",
+      "jdTt": "2457023.500777592",
+      "jdUt": "2457023.500000000",
+      "matchedDegrees": 194.93870489906,
+      "meanEquinoxDegrees": 194.93735157778,
+      "defaultDegrees": 194.93870461708
+    },
+    {
+      "utc": "2020-01-01T00:00:00Z",
+      "jdTt": "2458849.500800741",
+      "jdUt": "2458849.500000000",
+      "matchedDegrees": 98.23922768704,
+      "meanEquinoxDegrees": 98.24380926527,
+      "defaultDegrees": 98.23922757843
+    },
+    {
+      "utc": "2023-08-01T00:00:00Z",
+      "jdTt": "2460157.500800741",
+      "jdUt": "2460157.500000000",
+      "matchedDegrees": 28.97843082984,
+      "meanEquinoxDegrees": 28.98031522778,
+      "defaultDegrees": 28.97843086065
+    },
+    {
+      "utc": "2023-10-15T00:00:00Z",
+      "jdTt": "2460232.500800741",
+      "jdUt": "2460232.500000000",
+      "matchedDegrees": 25.0064511251,
+      "meanEquinoxDegrees": 25.00878476753,
+      "defaultDegrees": 25.00645116605
+    },
+    {
+      "utc": "2024-12-31T23:59:59Z",
+      "jdTt": "2460676.500789167",
+      "jdUt": "2460676.499988426",
+      "matchedDegrees": 1.49738045207,
+      "meanEquinoxDegrees": 1.49732541373,
+      "defaultDegrees": 1.4973805649
+    },
+    {
+      "utc": "2025-01-01T00:00:00Z",
+      "jdTt": "2460676.500800741",
+      "jdUt": "2460676.500000000",
+      "matchedDegrees": 1.49737983966,
+      "meanEquinoxDegrees": 1.49732480084,
+      "defaultDegrees": 1.49737995249
+    },
+    {
+      "utc": "2026-11-12T00:00:00Z",
+      "jdTt": "2461356.500800741",
+      "jdUt": "2461356.500000000",
+      "matchedDegrees": 325.49102411581,
+      "meanEquinoxDegrees": 325.48878369712,
+      "defaultDegrees": 325.49102434526
+    },
+    {
+      "utc": "2030-01-01T00:00:00Z",
+      "jdTt": "2462502.500800741",
+      "jdUt": "2462502.500000000",
+      "matchedDegrees": 264.80865170341,
+      "meanEquinoxDegrees": 264.80380444164,
+      "defaultDegrees": 264.80865164684
+    },
+    {
+      "utc": "2035-01-01T00:00:00Z",
+      "jdTt": "2464328.500800741",
+      "jdUt": "2464328.500000000",
+      "matchedDegrees": 168.10943149519,
+      "meanEquinoxDegrees": 168.11029444551,
+      "defaultDegrees": 168.10943068377
+    },
+    {
+      "utc": "2040-01-01T00:00:00Z",
+      "jdTt": "2466154.500800741",
+      "jdUt": "2466154.500000000",
+      "matchedDegrees": 71.41246459469,
+      "meanEquinoxDegrees": 71.41679481378,
+      "defaultDegrees": 71.41246299239
+    },
+    {
+      "utc": "2045-01-01T00:00:00Z",
+      "jdTt": "2467981.500800741",
+      "jdUt": "2467981.500000000",
+      "matchedDegrees": 334.6724172361,
+      "meanEquinoxDegrees": 334.67035183267,
+      "defaultDegrees": 334.67241480344
+    },
+    {
+      "utc": "2049-05-11T00:00:00Z",
+      "jdTt": "2469572.500800741",
+      "jdUt": "2469572.500000000",
+      "matchedDegrees": 250.42523872153,
+      "meanEquinoxDegrees": 250.42099477896,
+      "defaultDegrees": 250.42523552742
+    },
+    {
+      "utc": "2050-01-01T00:00:00Z",
+      "jdTt": "2469807.500800741",
+      "jdUt": "2469807.500000000",
+      "matchedDegrees": 237.98108726659,
+      "meanEquinoxDegrees": 237.97687293978,
+      "defaultDegrees": 237.9810839585
+    },
+    {
+      "utc": "2055-01-01T00:00:00Z",
+      "jdTt": "2471633.500800741",
+      "jdUt": "2471633.500000000",
+      "matchedDegrees": 141.28054775663,
+      "meanEquinoxDegrees": 141.28340441543,
+      "defaultDegrees": 141.28054353421
+    },
+    {
+      "utc": "2060-01-01T00:00:00Z",
+      "jdTt": "2473459.500800741",
+      "jdUt": "2473459.500000000",
+      "matchedDegrees": 44.58670654394,
+      "meanEquinoxDegrees": 44.58994626122,
+      "defaultDegrees": 44.58670136354
+    },
+    {
+      "utc": "2061-07-28T18:30:00Z",
+      "jdTt": "2474034.271634074",
+      "jdUt": "2474034.270833333",
+      "matchedDegrees": 14.15287333564,
+      "meanEquinoxDegrees": 14.15370551503,
+      "defaultDegrees": 14.1528678432
+    },
+    {
+      "utc": "2065-01-01T00:00:00Z",
+      "jdTt": "2475286.500800741",
+      "jdUt": "2475286.500000000",
+      "matchedDegrees": 307.84733908662,
+      "meanEquinoxDegrees": 307.84354478578,
+      "defaultDegrees": 307.84733289488
+    },
+    {
+      "utc": "2070-01-01T00:00:00Z",
+      "jdTt": "2477112.500800741",
+      "jdUt": "2477112.500000000",
+      "matchedDegrees": 211.15282891012,
+      "meanEquinoxDegrees": 211.15010738138,
+      "defaultDegrees": 211.15282166155
+    },
+    {
+      "utc": "2075-01-01T00:00:00Z",
+      "jdTt": "2478938.500800741",
+      "jdUt": "2478938.500000000",
+      "matchedDegrees": 114.45240191497,
+      "meanEquinoxDegrees": 114.45668035139,
+      "defaultDegrees": 114.4523935658
+    },
+    {
+      "utc": "2080-01-01T00:00:00Z",
+      "jdTt": "2480764.500800741",
+      "jdUt": "2480764.500000000",
+      "matchedDegrees": 17.76189703324,
+      "meanEquinoxDegrees": 17.7632636968,
+      "defaultDegrees": 17.76188751877
+    },
+    {
+      "utc": "2085-01-01T00:00:00Z",
+      "jdTt": "2482591.500800741",
+      "jdUt": "2482591.500000000",
+      "matchedDegrees": 281.02176186243,
+      "meanEquinoxDegrees": 281.01690374945,
+      "defaultDegrees": 281.02175113321
+    },
+    {
+      "utc": "2090-01-01T00:00:00Z",
+      "jdTt": "2484417.500800741",
+      "jdUt": "2484417.500000000",
+      "matchedDegrees": 184.3240469365,
+      "meanEquinoxDegrees": 184.32350785607,
+      "defaultDegrees": 184.32403494731
+    },
+    {
+      "utc": "2095-01-01T00:00:00Z",
+      "jdTt": "2486243.500800741",
+      "jdUt": "2486243.500000000",
+      "matchedDegrees": 87.6254129324,
+      "meanEquinoxDegrees": 87.63012234215,
+      "defaultDegrees": 87.62539960991
+    },
+    {
+      "utc": "2099-12-31T23:59:59Z",
+      "jdTt": "2488069.500789167",
+      "jdUt": "2488069.499988426",
+      "matchedDegrees": 350.93766153957,
+      "meanEquinoxDegrees": 350.93674782253,
+      "defaultDegrees": 350.93764682962
+    },
+    {
+      "utc": "2100-01-01T00:00:00Z",
+      "jdTt": "2488069.500800741",
+      "jdUt": "2488069.500000000",
+      "matchedDegrees": 350.93766092656,
+      "meanEquinoxDegrees": 350.9367472096,
+      "defaultDegrees": 350.93764621667
+    },
+    {
+      "utc": "2100-01-01T12:00:00Z",
+      "jdTt": "2488070.000800741",
+      "jdUt": "2488070.000000000",
+      "matchedDegrees": 350.9111793518,
+      "meanEquinoxDegrees": 350.91027038319,
+      "defaultDegrees": 350.91116463989
+    },
+    {
+      "utc": "2100-07-01T00:00:00Z",
+      "jdTt": "2488250.500800741",
+      "jdUt": "2488250.500000000",
+      "matchedDegrees": 341.3536998769,
+      "meanEquinoxDegrees": 341.35213611082,
+      "defaultDegrees": 341.35368502608
+    },
+    {
+      "utc": "2100-12-31T00:00:00Z",
+      "jdTt": "2488433.500800741",
+      "jdUt": "2488433.500000000",
+      "matchedDegrees": 331.66399949412,
+      "meanEquinoxDegrees": 331.66161781084,
+      "defaultDegrees": 331.66398451907
+    },
+    {
+      "utc": "2100-12-31T23:59:59Z",
+      "jdTt": "2488434.500789167",
+      "jdUt": "2488434.499988426",
+      "matchedDegrees": 331.61109937504,
+      "meanEquinoxDegrees": 331.6086647721,
+      "defaultDegrees": 331.61108439524
+    }
+  ]
+}

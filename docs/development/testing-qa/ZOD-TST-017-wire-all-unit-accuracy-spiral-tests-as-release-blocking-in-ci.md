@@ -46,6 +46,7 @@ No direct design reference applies.
 - **From ZOD-TST-009 (2026-12-01):** T-ASP-1 is `packages/astro_core/test/accuracy/t_asp_1_aspect_boundary_test.dart`, run by `Core` on every pull request; it has no device part.
 - **From ZOD-EPH-006 (2026-12-01):** the backup's device tests, ACC-2 among them, run only on a phone, in one build: `apps/astro_mobile/integration_test/backup_suite_test.dart`.
 - **From ZOD-TST-005 (2026-12-01):** the host parts of ACC-2 are `apps/astro_mobile/test/backup_reference_test.dart` (the 610 judged rows, the 60-arcsecond bound and the 30 refused rows) and `packages/ephemeris_astronomy/test/mean_node_vs_swiss_test.dart` (the backup's mean node), both run by `Full suite` and not by `Core`. The ten-body comparison runs only on a phone, in `apps/astro_mobile/integration_test/backup_suite_test.dart`.
+- **From ZOD-TST-006 (2026-12-01):** the ten-body ACC-3 comparison is `packages/ephemeris_swiss/test/accuracy/astrolog_cross_check_test.dart`, run by `Full suite` and not by `Core`; it compiles the vendored Swiss source and needs `gcc` on the runner. The node part and the fixture checks, `packages/astro_core/test/accuracy/astrolog_reference_test.dart`, run in `Core`. The app's Android library is compared only on a phone (`apps/astro_mobile/integration_test/astrolog_cross_check_test.dart`), so that part cannot block a pull request.
 
 ---
 
