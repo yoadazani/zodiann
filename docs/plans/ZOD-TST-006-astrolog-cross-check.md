@@ -15,10 +15,10 @@
 - ACC-3: "A comparison against Astrolog with identical settings (geocentric, tropical, the same node type). A gap above one arcsecond must be explained."
 - Criterion 2: a gap beyond 1″ gets a written explanation, **never a loosened tolerance**. The ten-body limit is 1″ with no exception at matched time.
 - Astrolog is GPL v2 and is **never committed**: only its output numbers, switches and file hashes. It is run from a short, new folder outside the repository.
-- No change under any `lib/` or `native/`. `hook/build.dart` changes in a comment only. No existing fixture, tolerance or test expectation changes.
+- No change under any `lib/` or `native/` (temporary mutation proofs are restored before each commit). `hook/build.dart` changes in a comment only. No existing fixture, tolerance or test expectation changes.
 - One new dev dependency: `crypto: ^3.0.8` in `packages/ephemeris_swiss` (already in the workspace lock through the root). No runtime dependency, no network call from any test.
 - The repository is public: no device identifiers, no user-profile paths. Write `%TEMP%`, `$env:TEMP`, `$HOME`, `-s <device id>`.
-- SDK commands run on the pinned SDK: in Git Bash first `export PATH="$HOME/fvm/versions/3.50.0/bin:$PATH"`. One test process at a time.
+- SDK commands run on the pinned SDK through FVM, written `fvm.bat` in Git Bash and `fvm` in PowerShell; a bare `dart` or `flutter` in this plan means `fvm.bat dart` or `fvm.bat flutter`. Never the one on PATH. One test process at a time.
 - Commands run from the repository root; a command for a package runs in a subshell.
 
 ## Decisions
@@ -28,7 +28,7 @@
 | D1 | Astrolog **8.00**, the official `ast80cli.zip` from `https://www.astrolog.org/ftp/ast80cli.zip` (owner). The site publishes no checksum, so the hashes below are the pin; a different file is refused. |
 | D2 | Two compared runs (owner). **Matched:** `-qj <jdTt> -Yz0 0`, so Astrolog computes at exactly the app's TT; ten bodies within 1″. **Default:** `-qj <jdUt>` with Astrolog's own delta T; every difference from the matched run must equal speed × (library delta T − app TT−UT) within 0.01″. |
 | D3 | CI computes the app's side live (owner): the `SwissEphemeris` adapter and `calculateSwissBody` run over the vendored source compiled on the runner with `gcc`. The phone test covers what CI cannot: the Android build, the FFI binding and the lock. |
-| D4 | The app has the mean node only (true node is ZOD-EXT-002). The app's formula is on the mean equinox of date; Astrolog's "mean node" includes nutation (true equinox). A third run, `=Yn0` (nutation off), splits the gap in two: formula against library mean node (bounded by the existing 0.01° node tolerance of ZOD-TST-001) and nutation in longitude (checked against a test-local series within 1″). No app change. |
+| D4 | The app has the mean node only (true node is ZOD-EXT-002). The app's formula is on the mean equinox of date; Astrolog's "mean node" includes nutation (true equinox). A third run, `=Yn0` (nutation off), splits the gap in two: formula against library mean node (bounded by the existing 0.01° node tolerance of ZOD-TST-001) and nutation in longitude (checked against a test-local series within 1″). No app change; the difference from astrology tools is noted in the record, with no new task (owner). |
 | D5 | The instants are the shared date set (`reference_dates.json` version 2, 64 instants), with `jdTt` and `ttMinusUtSeconds` taken from `horizons_reference.json`. |
 | D6 | The rows where the default run differs from the app by more than 1″ are pinned as a literal set of 39 rows (Task 3), so a new or a vanished gap fails. |
 
@@ -45,9 +45,11 @@
 | Nutation split against the four-term series, worst (″) | 0.19 |
 | App node against Astrolog default frame | 0.31″ to 25.2″; 60 of 64 over 1″ |
 
+Not measured in the trial: the adapter against the matched run (the headline `Full suite` figure). The trial compared Astrolog with Horizons, not with the adapter.
+
 Facts about Astrolog from its v8.00 source and the trial:
 
-- It bundles Swiss Ephemeris **2.10.03**, the app's version, and calls it with `SEFLG_SWIEPH | SEFLG_SPEED`. Its `sepl_18` / `semo_18` files are also based on DE441 but are different files (generated 2026-04-14; the app's 2026-05-26). **ACC-3 therefore checks the app's settings, time handling, adapter and node, not the astronomy.** ACC-1 (Horizons) does that.
+- It bundles Swiss Ephemeris **2.10.03**, the app's version, and calls it with `SEFLG_SWIEPH | SEFLG_SPEED`. Its `sepl_18` / `semo_18` files are also based on DE441 but are different files (generated 2026-04-14; the app's 2026-05-26). **ACC-3 therefore checks the app's settings, adapter and node, and that the adapter asks at the dataset's time; it checks neither the astronomy nor the time conversion.** ACC-1 (Horizons) covers the astronomy; `horizons_reference_time_test.dart` covers the conversion.
 - **It falls back to the built-in Moshier ephemeris silently, with exit code 0,** when it cannot read its data files. This happened from a long folder path (it warns "Swiss Ephemeris file path longer than 255 characters") and from a folder without files (no warning at all).
 - `-sd =b0 =b1` prints longitudes with 11 decimals.
 
@@ -118,12 +120,20 @@ Map<String, ({double degrees, double speed})> parseAstrologListing(String output
 typedef AstrologRunner =
     String Function(List<String> arguments, {required bool withDataFiles});
 
-/// Throws [StateError] for a variable named ASTROLOG or starting with ASTR.
+/// Throws [StateError], comparing names case-insensitively, for a variable
+/// starting with ASTR or named SE_EPHE_PATH (it overrides the library's path).
 void checkAstrologEnvironment(Map<String, String> environment);
 
-/// Throws [StateError] unless [archive] and the four files under [directory]
-/// have the pinned SHA-256.
-void checkAstrologFiles(File archive, Directory directory);
+/// Throws [StateError] unless [archive] and the files under [directory] named
+/// in [fileSha256] have those SHA-256, or if `swe_deltat.txt`, `sedeltat.txt`
+/// or `seleapsec.txt` (read by the library from its data path) is anywhere
+/// under [directory]. The generator passes no pins, so the constants apply.
+void checkAstrologFiles(
+  File archive,
+  Directory directory, {
+  String archiveSha256 = astrologArchiveSha256,
+  Map<String, String> fileSha256 = astrologFileSha256,
+});
 
 Map<String, Object?> buildAstrologReference({
   required Map<String, Object?> horizons,
@@ -157,38 +167,38 @@ Map<String, Object?> buildAstrologReference({
            "meanEquinoxDegrees": 0, "defaultDegrees": 0}]}
 ```
 
-- [ ] **Step 1: Write the failing tests** in `test/astrolog_tool_test.dart`. The sample listing (captured from the program at J2000 with its files; join with `\r\n`):
+- [ ] **Step 1: Write the failing tests** in `test/astrolog_tool_test.dart`. The sample listing is the program's output, with its files, for the `matched` switches at `2451545.000742870` (J2000 UTC as TT; join with `\r\n`):
 
 ```text
-Astrolog 8.00: Sat Jan  1, 2000 12:00:00.000pm (ST 0:00W) 122.333055557W 47.609722224N
+Astrolog 8.00: Sat Jan  1, 2000 12:01:04.183pm (ST 0:00W) 122.333055557W 47.609722224N
 Body  Location       Ret. Latitude     Rul.      House  Rul. Velocity  Lat-Velocity
 
-Sun : 280.36892285970   +0.00022735345 (-) [ 2nd house] [-] +1.0194342 -0.0000006
-Moon: 223.32380085303   +5.17073980682 (f) [12th house] [-] +12.021303 -0.1780413
-Merc: 271.88928344236   -0.99482901967 (-) [ 2nd house] [-] +1.5562581 -0.0974916
-Venu: 241.56579335204   +2.06634893253 (-) [ 1st house] [d] +1.2090430 -0.0280739
-Mars: 327.96330571380   -1.06778539029 (-) [ 3rd house] [-] +0.7756740 +0.0124757
-Jupi:  25.25308734647   -1.26218782757 (-) [ 5th house] [-] +0.0407612 +0.0051735
-Satu:  40.39566341322 R -2.44485470998 (-) [ 6th house] [-] -0.0199451 +0.0047433
-Uran: 314.80918792929   -0.65833486050 (R) [ 3rd house] [-] +0.0503435 +0.0002500
-Nept: 303.19301337155   +0.23499184316 (-) [ 3rd house] [-] +0.0355701 -0.0002237
-Plut: 251.45477943975   +10.8552317111 (-) [ 1st house] [-] +0.0351529 +0.0014674
-Nort: 125.04064583899 R +0.00000000000 (d) [ 9th house] [f] -0.0529518 +0.0000000
+Sun : 280.36892285922   +0.00022735345 (-) [ 2nd house] [-] +1.0194342 -0.0000006
+Moon: 223.32380084743   +5.17073980690 (f) [12th house] [-] +12.021303 -0.1780413
+Merc: 271.88928344163   -0.99482901962 (-) [ 2nd house] [-] +1.5562581 -0.0974916
+Venu: 241.56579335148   +2.06634893255 (-) [ 1st house] [d] +1.2090430 -0.0280739
+Mars: 327.96330571344   -1.06778539029 (-) [ 3rd house] [-] +0.7756740 +0.0124757
+Jupi:  25.25308734645   -1.26218782757 (-) [ 5th house] [-] +0.0407612 +0.0051735
+Satu:  40.39566341323 R -2.44485470998 (-) [ 6th house] [-] -0.0199451 +0.0047433
+Uran: 314.80918792927   -0.65833486050 (R) [ 3rd house] [-] +0.0503435 +0.0002500
+Nept: 303.19301337154   +0.23499184316 (-) [ 3rd house] [-] +0.0355701 -0.0002237
+Plut: 251.45477943973   +10.8552317111 (-) [ 1st house] [-] +0.0351529 +0.0014674
+Nort: 125.04064583901 R +0.00000000000 (d) [ 9th house] [f] -0.0529518 +0.0000000
 ```
 
 | Test | Assertions |
 |---|---|
-| `reads the eleven rows of a listing` | 11 keys; `sun` = (280.36892285970, 1.0194342); `jupiter` = (25.25308734647, 0.0407612); `saturn` speed −0.0199451; `node` = (125.04064583899, −0.0529518) |
+| `reads the eleven rows of a listing` | 11 keys; `sun` = (280.36892285922, 1.0194342); `jupiter` = (25.25308734645, 0.0407612); `saturn` speed −0.0199451; `node` = (125.04064583901, −0.0529518) |
 | `refuses a listing with a missing, repeated or zero row, another version, or a warning` | `FormatException` for: Pluto's line removed; Sun's line doubled; Moon's row `Moon:   0.00000000000   +0.00000000000 (-) [ 4th house] [R] +0.0000000 +0.0000000`; header `Astrolog 7.80:`; the line `Swiss Ephemeris file path longer than 255 characters, so truncated.` prefixed |
 | `the switches of each run` | the three lists equal the literals above for `jd` `2451545.0` |
-| `refuses an environment that changes Astrolog` | throws for `{'ASTROLOG': 'x'}`, `{'Astr800': 'x'}`; passes for `{'PATH': 'x'}` |
-| `refuses a file that is not the pinned one` | temp archive and directory with wrong bytes → `StateError` naming the file |
-| `builds one row per body and instant from the four runs` | two-instant fake dataset; fake runner returns the sample, its no-files answer shifts every longitude by 0.0001; checks call order, the julian day given to each run, 20 entries, 2 node rows, `jdUt` of `2000-01-01T12:00:00Z` = `2451545.000000000` |
+| `refuses an environment that changes Astrolog` | throws for `{'ASTROLOG': 'x'}`, `{'Astr800': 'x'}`, `{'SE_EPHE_PATH': 'x'}`; passes for `{'PATH': 'x'}` |
+| `refuses a file that is not the pinned one` | temp archive and four temp files, expected hashes computed in the test: passes; wrong archive bytes: `StateError` naming the archive; each of the four files altered in turn (`astrolog.as` among them): `StateError` naming that file; one file missing: `StateError` naming it; a `sedeltat.txt` added under `ephem/`: `StateError` naming it; with the default pins the temp files are refused |
+| `builds one row per body and instant from the four runs` | two-instant fake dataset; the fake runner answers with the sample, shifting every longitude by a different amount per run (matched 0, default 0.001, mean-equinox 0.002, no files 0.0001); checks call order, the julian day given to each run, 20 entries, 2 node rows, that each fixture field carries its own run's value, `jdUt` of `2000-01-01T12:00:00Z` = `2451545.000000000` |
 | `refuses a run that did not read its data files` | fake runner returning the same text with and without files → `StateError` containing `data files` |
 
 - [ ] **Step 2:** `(cd packages/ephemeris_swiss && dart test test/astrolog_tool_test.dart)`. Expected: compile failure, `astrolog.dart` does not exist.
 - [ ] **Step 3: Implement** the library; add `crypto: ^3.0.8` under `dev_dependencies` (comment: `ZOD-TST-006: the generator checks the Astrolog download`); `flutter pub get && git checkout -- packages/shared_ui/lib/l10n`.
-- [ ] **Step 4: Write the generator** `tool/gen_astrolog_reference.dart`, `main(List<String> args)` taking `<ast80cli.zip> <extracted folder>`. It calls both checks, starts `<folder>/astrolog.exe` with `workingDirectory: folder` (a non-zero exit throws), makes the no-files copy (`astrolog.exe`, `astrolog.as`) in `Directory.systemTemp.createTempSync('al')` and deletes it at the end, reads `../astro_core/test/fixtures/horizons_reference.json`, and writes `astrolog_reference.json` beside it with two-space indent and a final newline. Its header comment gives the PowerShell steps: `$d="$env:TEMP\zal"` (new, empty, short), `curl.exe -o "$d.zip" <url>`, `Expand-Archive "$d.zip" $d`, then the `dart run` line; it states that Windows is required and why the folder must be short.
+- [ ] **Step 4: Write the generator** `tool/gen_astrolog_reference.dart`, `main(List<String> args)` taking `<ast80cli.zip> <extracted folder>`. It calls both checks, starts `<folder>/astrolog.exe` with `workingDirectory: folder` (a non-zero exit throws), makes the no-files copy (`astrolog.exe`, `astrolog.as`) in `Directory.systemTemp.createTempSync('al')` (the no-files run's `workingDirectory` is that folder) and deletes it at the end, reads `../astro_core/test/fixtures/horizons_reference.json`, and writes `astrolog_reference.json` beside it with two-space indent and a final newline. Its header comment gives the PowerShell steps: `$d="$env:TEMP\zal"` (new, empty, short), `curl.exe -o "$d.zip" <url>`, `Expand-Archive "$d.zip" $d`, then the `dart run` line; it states that Windows is required and why the folder must be short.
 - [ ] **Step 5:** the tests pass (7); `dart analyze --fatal-infos packages/ephemeris_swiss` and `dart format --output=none --set-exit-if-changed packages/ephemeris_swiss` exit 0; `dart test test/architecture` passes.
 - [ ] **Step 6: Commit** `test(ZOD-TST-006): add the Astrolog reference tool`.
 
@@ -217,16 +227,16 @@ L' = 218.3165  + 481267.8813·T
 | `provenance` | version 1, `referenceDatesVersion` equal to the date file's, `horizonsDatasetVersion` equal to the dataset's, tolerance 1, version `8.00`, Swiss `2.10.03`, the five SHA-256 literals of Task 1, and the three switch lists (`-Yz0` in `matched` and `meanEquinoxNode` only; `=Yn0` in `meanEquinoxNode` only) |
 | `every body at every shared instant, at the dataset's time` | 640 distinct (body, utc), 10 bodies × the 64 dates; each `jdTt` equals the dataset row's; `jdUt` equals the test-local Julian day to 9 decimals; 64 node rows over the same dates |
 | `ACC-3: the matched run is within 1 arcsecond of Horizons` | all 640; prints the worst per body |
-| `ACC-3 node: Astrolog without nutation is the Swiss mean node` | 64 rows within 0.001″ of `meanNodeDegrees` |
-| `ACC-3 node: the app formula is within 0.01 degrees of it` | `meanAscendingNodeAt(utc)` within 36″ of `meanEquinoxDegrees` |
-| `ACC-3 node: the rest of the gap is nutation` | `matched − meanEquinox` within 1″ of Δψ |
+| `ACC-3 node: Astrolog without nutation is the Swiss mean node` | 64 rows within 0.001″ of `meanNodeDegrees`; prints the worst value and instant |
+| `ACC-3 node: the app formula is within 0.01 degrees of it` | `meanAscendingNodeAt(utc)` within 36″ of `meanEquinoxDegrees`; prints the worst value and instant |
+| `ACC-3 node: the rest of the gap is nutation` | `matched − meanEquinox` within 1″ of Δψ; prints the worst value and instant |
 | `ACC-3 node: 60 of 64 instants differ by more than 1 arcsecond` | count of rows where app − `matchedDegrees` exceeds 1″ is 60; the largest is below 36″ + 20″; prints the range |
 | `ACC-3 node: the default run is the matched run to 1 arcsecond` | 64 rows |
 
 - [ ] **Step 2:** `(cd packages/astro_core && dart test test/accuracy/astrolog_reference_test.dart)`. Expected: failures, the fixture does not exist.
 - [ ] **Step 3: Generate.** Follow the generator header (download into `$env:TEMP\zal`, hashes checked), then, in PowerShell from `packages/ephemeris_swiss`, `fvm dart run tool/gen_astrolog_reference.dart "$env:TEMP\zal.zip" "$env:TEMP\zal"`. Expected: it reports 640 entries and 64 node rows. If the site no longer serves the pinned file, **stop and ask**; do not repin.
-- [ ] **Step 4:** the tests pass (9) and the printed figures match "Measured while planning". Run the generator a second time: `git diff` shows no change other than `generatedOn` (none on the same day).
-- [ ] **Step 5: Fault proofs**, each applied alone, observed failing, then restored: one Moon `matchedDegrees` + 0.0006 → the Horizons test; one `meanEquinoxDegrees` + 0.000001 → the Swiss-node test; one node `matchedDegrees` + 0.0006 → the nutation test.
+- [ ] **Step 4:** the tests pass (9) and the printed figures match "Measured while planning". Then `git add packages/astro_core/test/fixtures/astrolog_reference.json`, run the generator a second time and run `git diff --exit-code -- packages/astro_core/test/fixtures/astrolog_reference.json`. Expected: exit 0 on the same day; on another day only the `generatedOn` line differs.
+- [ ] **Step 5: Fault proofs**, each applied alone, observed failing, then restored: one Moon `matchedDegrees` + 0.0006 → the Horizons test; one `meanEquinoxDegrees` + 0.000001 → the Swiss-node test; one node `matchedDegrees` + 0.0006 → the nutation test. Restore each with `git checkout -- packages/astro_core/test/fixtures/astrolog_reference.json` (the staged copy), then `git diff --exit-code` on it exits 0. Production mutation: `meanNodeEpochLongitude` + 0.02 → the app-formula test; restore with `git checkout`. List the proofs in the commit message.
 - [ ] **Step 6: Commit** `test(ZOD-TST-006): add the Astrolog reference and its core checks`.
 
 ---
@@ -245,7 +255,11 @@ L' = 218.3165  + 481267.8813·T
 /// The app's [SwissEphemeris] over the host-compiled library: a first pass
 /// records the adapter's calls, one run of calc_grid answers them, a second
 /// pass replays the answers.
-Map<(Body, DateTime), EphemerisResult> hostAdapterPositions(
+({
+  Map<(Body, DateTime), EphemerisResult> results,
+  Map<(Body, DateTime), ({String kind, double julianDay, int body, int flags})>
+  requests, // what the adapter asked the library, kind 'ut' or 'tt'
+}) hostAdapterPositions(
   Uri packageRoot,
   List<DateTime> instants,
   Iterable<Body> bodies, {
@@ -253,16 +267,17 @@ Map<(Body, DateTime), EphemerisResult> hostAdapterPositions(
 });
 ```
 
-The test file carries `@Timeout(Duration(minutes: 3))` (it compiles the library). Julian days cross as Dart's `double.toString()` (exact round trip). All requests go in one process: 640 × about 32 characters stays under the Windows 32,767-character command line.
+It throws [StateError] if `SE_EPHE_PATH` is set. The test file carries `@Timeout(Duration(minutes: 3))` (it compiles the library), computes the adapter results and the delta T once in `setUpAll`, and imports the code under test with `show`. Julian days cross as Dart's `double.toString()` (exact round trip). All requests go in one process: 640 × about 32 characters stays under the Windows 32,767-character command line.
 
 - [ ] **Step 1: Write the failing tests**
 
 | Test | Assertions |
 |---|---|
 | `a signed difference wraps at 0 degrees` | as Task 2 |
+| `the adapter asks the library at the fixture's times` | 640 requests; from 1972-01-01 `kind` is `tt` and `(julianDay − double.parse(jdTt)).abs() <= 1e-8`; before 1972 `kind` is `ut` and `julianDay.toStringAsFixed(9) == jdUt`; `flags` 258; body ids 0 to 9 from a literal table |
 | `ACC-3: the adapter within 1 arcsecond of Astrolog at the same TT` | 640 results, all `EphemerisSuccess`; each within the fixture's `toleranceArcseconds` (asserted equal to 1) of `matchedDegrees`; prints the worst per body |
-| `ACC-3: Astrolog's default run differs only by its time convention` | for all 640, `signed(default − matched)` within 0.01″ of `matchedSpeed × (deltaT − ttMinusUtSeconds) / 86400 × 3600`, `deltaT` from `libraryDeltaTSeconds` at the 64 instants, `ttMinusUtSeconds` from the Horizons dataset |
-| `ACC-3: the default rows over 1 arcsecond are exactly the explained ones` | the set of `(body, utc)` with default − adapter above 1″ equals the literal below (39) |
+| `ACC-3: Astrolog's default run differs only by its time convention` | for all 640, `signed(default − matched)` within 0.01″ of `matchedSpeed × (deltaT − ttMinusUtSeconds) / 86400 × 3600`, `deltaT` from `libraryDeltaTSeconds` at the 64 instants, `ttMinusUtSeconds` from the Horizons dataset; prints the worst residual, body and instant |
+| `ACC-3: the default rows over 1 arcsecond are exactly the explained ones` | prints each such row's body, instant and difference in arcseconds, then asserts that the set of `(body, utc)` with default − adapter above 1″ equals the literal below (39) |
 | `without data files the adapter refuses every row` | `dataDirectory` an empty temp folder, instant `2000-01-01T12:00:00Z`: ten `OutOfCoveredRange` |
 
 The literal (each line `body: instants`; its comment cites the record):
@@ -282,10 +297,10 @@ sun (5):     2099-12-31T23:59:59Z 2100-01-01T00:00:00Z 2100-01-01T12:00:00Z 2100
 ```
 
 - [ ] **Step 2:** `(cd packages/ephemeris_swiss && dart test test/accuracy/astrolog_cross_check_test.dart)`. Expected: compile failure, the support file does not exist.
-- [ ] **Step 3: Implement** `calc_grid.c` and the support file. Replace the hook comment's sentence "so host tests never need a C toolchain" with a true one: the hook builds nothing for the host; `test/accuracy/astrolog_cross_check_test.dart` compiles the source itself and needs `gcc`.
-- [ ] **Step 4:** the tests pass (5). No test is skipped when `gcc` is missing: it fails.
-- [ ] **Step 5: Fault proofs**, each alone, observed, restored: one Moon `matchedDegrees` + 0.0006 → the 1″ gate (and the explanation test); one `defaultDegrees` + 0.00001 → the explanation test; one instant removed from the literal → the pinned-set test; `calc_grid.c` calling `swe_calc_ut` for `tt` → the 1″ gate.
-- [ ] **Step 6:** package analyze and format exit 0; `dart run melos run lint` exit 0.
+- [ ] **Step 3: Implement** `calc_grid.c` and the support file. Replace the two stale statements in the hook comment ("so host tests never need a C toolchain" and "`windows-latest` would otherwise pay a C build on every run") with true ones: the hook builds nothing for the host; `test/accuracy/astrolog_cross_check_test.dart` compiles the source itself, needs `gcc`, and runs on `windows-latest` on every run.
+- [ ] **Step 4:** the tests pass (6); record the file's run time. No test is skipped when `gcc` is missing: it fails.
+- [ ] **Step 5: Fault proofs**, each alone, observed, restored: one Moon `matchedDegrees` + 0.0006 → the 1″ gate (and the explanation test); one `defaultDegrees` + 0.00001 → the explanation test; one instant removed from the literal → the pinned-set test; `calc_grid.c` calling `swe_calc_ut` for `tt` → the 1″ gate. Production mutations, each alone, observed, restored with `git checkout`: `swissAdapterFlags` with `| 64` (no nutation) → the 1″ gate; the Neptune and Pluto ids swapped in `swissBodyIds` → the 1″ gate; the TT branch of `calculateSwissBody` using `julianDayUt(utc)` → the 1″ gate; the same branch adding one extra second → the time test; `!result.usedSwissEphemerisFiles` removed from `SwissEphemeris.position` → the empty-folder test. List the proofs in the commit message.
+- [ ] **Step 6:** package analyze and format exit 0; `fvm.bat dart run melos run lint` exit 0.
 - [ ] **Step 7: Commit** `test(ZOD-TST-006): compare the Swiss adapter with Astrolog on the host`.
 
 ---
@@ -298,9 +313,9 @@ sun (5):     2099-12-31T23:59:59Z 2100-01-01T00:00:00Z 2100-01-01T12:00:00Z 2100
 
 - [ ] **Step 1: Write the failing match test**, on the pattern of `horizons_reference_match_test.dart`: version and tolerance equal; 640 rows equal field by field.
 - [ ] **Step 2:** `(cd apps/astro_mobile && flutter test test/astrolog_reference_match_test.dart)`. Expected: compile failure.
-- [ ] **Step 3:** implement the builder and the generator; run `dart run tool/gen_astrolog_copy.dart`, then `dart format` on the written file. The match test passes.
+- [ ] **Step 3:** implement the builder and the generator; run `(cd packages/ephemeris_swiss && fvm.bat dart run tool/gen_astrolog_copy.dart)`, then `fvm.bat dart format apps/astro_mobile/integration_test/astrolog_reference.dart`. The match test passes.
 - [ ] **Step 4: Write the device test**, on the pattern of `swiss_ephemeris_accuracy_test.dart` (`installTestSwissData`, bare `SwissEphemeris(source: NativeSwissCalculationSource(binding))`): `the comparison itself` (1.01″ over, 0.99″ under, wrap at 0°); `ACC-3: the adapter on this device within 1 arcsecond of Astrolog at the same TT` (every result a success, 10 bodies, 640 rows, none over `astrologToleranceArcseconds` = 1; prints the worst per body).
-- [ ] **Step 5:** root lint exit 0. From `apps/astro_mobile`: `flutter build apk --debug --target-platform android-arm64 -PzodiannDeviceTest=true -t integration_test/astrolog_cross_check_test.dart` succeeds and `aapt2 dump packagename build/app/outputs/flutter-apk/app-debug.apk` prints `com.zodiann.app.devicetest` (put `$LOCALAPPDATA/Android/Sdk/build-tools/36.0.0` and `…/platform-tools` on `PATH`).
+- [ ] **Step 5:** root lint exit 0. From `apps/astro_mobile`: `flutter build apk --debug --target-platform android-arm64 -PzodiannDeviceTest=true -t integration_test/astrolog_cross_check_test.dart` succeeds and `aapt2 dump packagename build/app/outputs/flutter-apk/app-debug.apk` prints `com.zodiann.app.devicetest` First `export PATH="$(cygpath -u "$LOCALAPPDATA")/Android/Sdk/build-tools/36.0.0:$(cygpath -u "$LOCALAPPDATA")/Android/Sdk/platform-tools:$PATH"`; if the generated files in `packages/shared_ui/lib/l10n/` show as deleted, restore them with `git checkout -- packages/shared_ui/lib/l10n`.
 - [ ] **Step 6: Commit** `test(ZOD-TST-006): compare the device adapter with Astrolog`.
 - [ ] **Step 7: Phone run** on the owner's physical phone only, no emulator: follow [the CRS-002 design](../superpowers/specs/2026-11-29-zod-crs-002-crossing-solver-design.md), "Phone testing: no data loss", steps 3 to 8, with this APK; never `flutter test -d`. An installed test app stops the procedure until the owner approves its removal. Expected: 2 of 2 pass. Keep the log in the scratchpad; record model, Android version, API level, ABI, code head and the worst values. If no phone is available, record the task as In Progress and report it.
 
@@ -308,15 +323,38 @@ sun (5):     2099-12-31T23:59:59Z 2100-01-01T00:00:00Z 2100-01-01T12:00:00Z 2100
 
 ### Task 5: Record, verify, finish
 
-- [ ] **Step 1: Write** `docs/decisions/ZOD-TST-006-astrolog-cross-check.md` with: (1) what ran: version, URL, hashes, the three switch lists, how to regenerate; (2) results: measured worst per body on host and phone; (3) **explained gaps**: (a) default time convention: Astrolog reads civil time as UT and adds the library's delta T, the app uses published leap seconds from 1972; the 39 rows with their values, taken from a run of the Task 3 test; (b) node: nutation (true against mean equinox) plus the specification's formula against the library's mean node; range and count; (4) limits: same library and DE441 lineage, so not an independent check of the astronomy; different data-file builds; the silent Moshier fallback; the CI side is the host-built source, not the Android build; 64 instants only; (5) for the owner: astrology tools such as Astrolog show the mean node with nutation, the app shows the specification's mean-equinox formula, so they can differ by up to about 25″ and near a degree boundary show a different degree. Product question; nothing changed.
+- [ ] **Step 1: Write** `docs/decisions/ZOD-TST-006-astrolog-cross-check.md` with: (1) what ran: version, URL, hashes, the three switch lists, how to regenerate; (2) results: measured worst per body on host and phone; (3) **explained gaps**: (a) default time convention: Astrolog reads civil time as UT and adds the library's delta T, the app uses published leap seconds from 1972; the 39 rows with their values, taken from a run of the Task 3 test; (b) node: nutation (true against mean equinox) plus the specification's formula against the library's mean node; range and count; (4) limits: same library and DE441 lineage, so not an independent check of the astronomy; different data-file builds; the silent Moshier fallback; the CI side is the host-built source, not the Android build; 64 instants only; the matched TT is the app's own conversion, and the 1″ gate alone resolves time only to about 2 s (Moon about 0.5″ per second); some rows lie close to 1″ (planning estimate: Sun 2099-12-31T23:59:59Z 1.019″ over, Sun 2100-07-01 0.963″ under, Venus 2090 1.026″ over; quote the measured values); (5) for the owner: astrology tools such as Astrolog show the mean node with nutation, the app shows the specification's mean-equinox formula, so they can differ by up to 26.3″ (daily sweep 1900 to 2100, ZOD-TST-001 design section 7; 25.2″ at the 64 shared instants) and near a degree boundary show a different degree. The mean equinox is the confirmed frame of the formula (ZOD-TST-001 D6). A known difference; nothing changed and no task is opened.
 - [ ] **Step 2:** in `docs/decisions/ZOD-EPH-002-time-scale.md`, below section 7's table, add a dated update: the ZOD-TST-006 row is checked (Astrolog treats civil time as UT; see the new record). In `docs/ci.md`: `Full suite` now needs `gcc` on `PATH` for one test, with the measured test time.
-- [ ] **Step 3: Verify**, one command at a time, each exit 0, counts recorded: `dart run melos run lint`; `dart test test/architecture`; `dart run melos exec --concurrency=1 --dir-exists=test --no-flutter -- dart test`; `dart run melos exec --concurrency=1 --dir-exists=test --flutter -- flutter test --concurrency=2`. After an interruption, run only the unrun packages. `git diff --stat main -- '*/lib/**' native` is empty.
+- [ ] **Step 3: Verify**, one command at a time, each exit 0, counts recorded: `fvm.bat dart run melos run lint`; `fvm.bat dart test test/architecture`; `fvm.bat dart run melos exec --concurrency=1 --dir-exists=test --no-flutter -- dart test`; `fvm.bat dart run melos exec --concurrency=1 --dir-exists=test --flutter -- flutter test --concurrency=2`. After an interruption, run only the unrun packages. `git diff --stat main -- '*/lib/**' native` is empty.
 - [ ] **Step 4: Independent whole-branch code review** by a fresh reviewer (`superpowers:requesting-code-review`), implementation only; fix important findings test-first.
-- [ ] **Step 5:** task file (criteria ticked with evidence: criterion 1 = `Core` fixture and node checks plus the `Full suite` comparison; criterion 2 = the record and the three explanation tests), status in the task file and `TASKS.md`, a `PROGRESS.md` entry and the rerun convention ("regenerate or rerun after a change to the adapter, its flags, the data files, the vendored library, the time conversion or leap table, or the node formula; the phone test after the same changes"), and a note in ZOD-TST-017: the ten-body ACC-3 runs in `Full suite` (needs `gcc`), the node part also in `Core`, the Android library only on a phone.
+- [ ] **Step 5:** task file (criteria ticked with evidence: criterion 1 = `Core` fixture and node checks plus the `Full suite` comparison; criterion 2 = the record and the three explanation tests), status in the task file and `TASKS.md`, a `PROGRESS.md` entry and the rerun convention ("regenerate the fixture (Windows, the pinned download) and the device copy after a change to `reference_dates.json`, the Horizons dataset's instants or `jdTt`, a leap-table change among them, or the pin; rerun the host suite and the phone test after a change to the adapter, its flags, the data files, the vendored library or the time conversion; a node formula change needs only `Core`; `Full suite` and a local `melos run test` need `gcc`"), and a note in ZOD-TST-017: the ten-body ACC-3 runs in `Full suite` (needs `gcc`), the node part also in `Core`, the Android library only on a phone.
 - [ ] **Step 6:** commit, scan `git log -p origin/main..HEAD` for device serials and user paths (`grep -cF`), push, open the PR into `main`, record the link, and **check `gh pr checks`**: `Full suite` must pass on `windows-latest` and its timed step stay within 240 s. If `gcc` is not found there or the budget is exceeded, stop and report; do not skip or move the test without the owner.
 
 ## Risks
 
 - `windows-latest` lists `gcc` 15.2.0 in its image notes, which do not say it is on `PATH`; only the PR run proves it.
+- CI time: the `Full suite` timed step on `main` was 195.6 s of 240 s (run 46630909233). Task 3 compiles the library three times (positions, delta T, empty folder); one compile took 7.3 s locally.
 - The local compiler is older (TDM-GCC 5.1.0); it already compiled the vendored source for ZOD-TST-001 and for the planning trial.
 - Regeneration needs Windows and the exact download; a new Astrolog release at the same URL means a deliberate repin.
+
+## Plan review
+
+### Round 1: needs user decision (no Critical)
+
+| ID | Severity | Finding | Done |
+|---|---|---|---|
+| I1 | Important | The repeat-generation check and the restore step could not work on an untracked fixture | Applied: stage first, `git diff --exit-code`, restore from the index |
+| I2 | Important | No test would catch an unchecked `astrolog.as` or other pinned file | Applied: pins injectable, per-file test cases |
+| I3 | Important | A one-second time error would pass the host suite; "time handling" was overclaimed | Applied: the adapter's requests are returned and tested; the claim and the record's limits narrowed |
+| I4 | Important | Fault proofs altered no production code | Applied: production mutations in Tasks 2 and 3 |
+| I5 | Important | Figures to be recorded were printed by no test; one headline figure was unmeasured | Applied: printing added; the unmeasured figure stated |
+| I6 | Important | The sample listing's command was unstated and did not match the `matched` run | Applied: replaced by a capture of the exact `matched` switches. A run of the `userDefault` switches at 2451545.0 gave Moon 223.32375144635, as D2 predicts |
+| M1 | Minor | The node difference figure was understated | Applied (26.3″) |
+| M2 | Minor | `SE_EPHE_PATH` and unhashed library data files were unguarded | Applied |
+| M3 | Minor | CI time headroom unstated; repeated compiles | Applied (Risks; `setUpAll`; run time recorded) |
+| M4, M5 | Minor | Android `PATH` and a working directory | Applied |
+| M6 | Minor | Rerun convention partly wrong; narrow margins unstated | Applied |
+| M7 | Minor | A mis-assigned fixture field could pass | Applied (a different answer per run) |
+| M8 | Minor | `fvm` spelling, `show` imports, stale hook comment | Applied; a bare `dart` or `flutter` is defined as the FVM one once, in Global Constraints |
+| U1 | Needs user decision | How the node comparison is judged, and the visible difference | Decided: D4 as written; noted only, no task |
+
