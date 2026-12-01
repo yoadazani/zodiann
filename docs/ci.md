@@ -31,6 +31,8 @@ Later runs with the new comparisons took 200.7 s (run [46686358321](https://gith
 
 The final code of ZOD-TST-017 (`693e0a5`, [run 46695744008](https://github.com/yoadazani/zodiann/actions/runs/46695744008)) passed with a timed step of 174.3 s.
 
+The next push, `3423176` (documentation only), failed: [run 46697165650](https://github.com/yoadazani/zodiann/actions/runs/46697165650), `ephemeris_swiss` crashed about 14 s after starting, before reporting any test, with the same `FileSystemException: File closed` on `dart_native_assets_*concatenated.dill` as run 46666780544, while `ephemeris_astronomy` was running its build hooks; the Flutter packages did not run. `Core` and `Lint` passed. The cause is not confirmed.
+
 In run 46685253431 both host compiles used GCC 15.2.0, `ephemeris_astronomy` (which compiles the astronomy shim since ZOD-TST-017) ended 7 s before `ephemeris_swiss`, and the worst differences were 0.5598″ (T-EPH-1, Uranus) and 17.5894″ (ACC-2, Neptune).
 
 Attempt 1 of run 46666780544 failed without a test failure: `ephemeris_astronomy` crashed before reporting any test with `FileSystemException: File closed` on `dart_native_assets_*\concatenated.dill`, and the Flutter packages did not run. The same commit passed on a rerun of the failed job. The cause is not confirmed.
