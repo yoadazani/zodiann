@@ -86,7 +86,7 @@ Astrolog reads civil time as Universal Time and adds the library's delta T. From
 | 2100-12-31T00:00:00Z | 15.0208 | 1.4620 | 1.2804 | 1.0391 |
 | 2100-12-31T23:59:59Z | 14.6963 | 1.4284 | 1.2805 | 1.0392 |
 
-Rows: Moon 20, Mercury 7, Venus 7, Sun 5. The test pins this set, so a new or a vanished gap fails. Some rows lie close to the limit: just under it, Venus 2085 at 0.9156, Sun 2095 at 0.9231 and Sun 2100-07-01 at 0.9627; just over, Sun 2099-12-31T23:59:59Z at 1.0188 and Venus 2090 at 1.0260.
+Rows: Moon 20, Mercury 7, Venus 7, Sun 5. The test pins this set, so a new or a vanished gap fails. Some rows lie close to the limit: just under it, Venus 2085 at 0.9156, Sun 2095 at 0.9231 and Sun 2100-07-01 at 0.9627; just over, among them the Sun at 1.0188 to 1.0189 (2099-12-31T23:59:59Z, 2100-01-01T00:00:00Z and 12:00:00Z) and Venus 2090 at 1.0260.
 
 ### (b) The lunar node
 
