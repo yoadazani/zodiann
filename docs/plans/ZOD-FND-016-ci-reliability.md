@@ -13,14 +13,15 @@
 ## Global Constraints
 
 - Criteria, from the task file: (1) `melos run test` compiles the test runner once before any `dart test` runs, nothing replaces it while the tests run, and the two packages with build hooks never run at the same time; (2) a CI run that restores the cache uses the cached SQLite library without downloading it, and a cached file that fails the hash check is not used; (3) a guard fails if the preparation step is removed or moved, if the two packages with build hooks would run together again, or if the cache step is removed or moved after the tests, and the new action is pinned to a commit; (4) causes, decisions and remaining risks are recorded.
-- No change under any `lib/`, `hook/`, `native/` or `assets/`; no test, tolerance or check is removed or weakened. The `Full suite` budget stays 240 s (D6). The ruleset is not touched.
+- No change under any `lib/`, `hook/`, `native/` or `assets/`; no test, tolerance or check is removed or weakened. The `Full suite` budget stays 240 s and is never raised, and no test, tolerance or check is removed, skipped or weakened to save time (D6). The ruleset is not touched.
 - The one new action is `actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9` (v6.1.0, released 2026-06-26). No new pub dependency.
 - SDK commands call the pinned SDK by path: in Git Bash from the repository root, `export PATH="$HOME/fvm/versions/3.50.0/bin:$PATH"; export MELOS_SDK_PATH="$HOME/fvm/versions/3.50.0"`; never call `fvm.bat` in that shell (its launcher can report success for a failing run).
 - Experiments run in a **new** folder directly under the session scratchpad, filled with `git archive HEAD | tar -x`. In a folder that runs `test:dart`, after `flutter pub get --offline` and from that folder, run `mv apps/astro_mobile/ios/Flutter/ephemeral apps/astro_mobile/ios/Flutter/.ephemeral`: under the scratchpad that generated, untracked folder passes Windows' 260-character limit whatever the folder name, so `native_lock_guard_test.dart` fails; the guard skips names that start with a dot. Remove nothing through a shell variable or a command substitution; leave scratch folders in place.
 - Run `test/architecture` with `dart test`. One local test run at a time, except where a step runs the project's own concurrent test script.
 - Mutations are restored before each commit and listed in its body. Commit messages are `<type>(ZOD-FND-016): <summary>` plus the session's attribution trailers; staging is by explicit path.
 - The repository is public: no device identifiers or user-profile paths. Scan before every push; push by branch name only.
-- A CI check that fails without a failing test stops the work for the owner: no rerun beyond the one of Task 3 Step 3 without approval. A `Full suite` timed step over 240 s is recorded and handled by D6. Never merge the pull request.
+- The SQLite hash check stays mandatory, on every cache hit too (D7): nothing in this task restores, copies, writes or trusts a library without the `sqlite3` build hook checking its SHA-256.
+- A CI check that fails without a failing test stops the work for the owner: no rerun beyond the one of Task 3 Step 3 without approval. A `Full suite` timed step over the gate of D6 stops the work for the owner, with alternatives (D6). Never merge the pull request.
 - A local run **of the unchanged code** whose only unexpected failure is one of the two races is recorded and run once more; a second occurrence stops the work. With the changes in place, either race stops the work: the fix has failed.
 
 ## Decisions
@@ -32,7 +33,8 @@
 | D3 | `Core` is unchanged: it runs on Linux, where the runner is published in one atomic rename. `Lint` runs no tests. |
 | D4 | The `native_assets.yaml` race is removed: the `test:dart` script runs `dart run melos exec --dir-exists=test --no-flutter --ignore=ephemeris_astronomy "dart test" && dart run melos exec --scope=ephemeris_astronomy "dart test"`. One script keeps `test:dart` meaning every pure-Dart package. Nothing is reported to the Dart project. |
 | D5 | The branch is pushed and a draft pull request into `main` opened after Task 2, to show the cache on the runner. The cache evidence needs one rerun of the `Full suite` job. |
-| D6 | The 240 s budget is a warning and is not changed here. A timed step over it in this task's runs is recorded, the evidence runs continue, and the timings go to the owner to reconsider the budget. |
+| D6 | **The time limit.** The 240 s budget is not raised, and no test is weakened. D4 adds time (section "The cost of D4"), so Task 3 is a gate: if the timed step of either evidence run passes **230 s** (10 s under the budget), or any run passes 240 s, the work stops at once, nothing further is run or pushed, and the logs, the per-phase times and the alternatives of section "Alternatives held ready" go to the owner to choose. Nothing is merged on a run over the gate. |
+| D7 | **The SQLite hash check is mandatory.** The cache is only storage for the folder the hook already uses: the hook, unchanged, hashes whatever file it finds there against the SHA-256 shipped in the package, on a hit as on a miss, and downloads again on a difference. No step, flag or environment variable of this task turns that check off or hands the hook a file it did not check. Task 2 proves a bad copy is rejected, and Task 3 compares the restored file's hash with the shipped one. |
 
 ## Measured while planning
 
@@ -43,9 +45,38 @@
 | The same after the preparation step, twice | Never replaced; `package_config.json` unchanged; 37 and 44 s |
 | SQLite: download blocked, no cache / cached / changed cached file | Fails / 19 tests pass / fails |
 | The `native_assets.yaml` race after root preparation, file absent | 2 of 12 real `test:dart` runs (record section 3) |
-| The two parts of D4 run as two commands in a scratch folder (the first failed on the long-path test only, so the chained script would have skipped the second) | 34 s + 7 s, against 37 to 43 s at once |
+| Pure-Dart phase from a cold state, scratch folder, 3 trials each (section "The cost of D4") | Now 53.2, 47.8, 49.8 s; D4 60.3, 60.2, 58.5 s |
 | A `&&` Melos script: first part fails / second part fails | Exit 1 and the second part not run / exit 1 |
 | `Full suite` timed step, last four passing runs | 174.3, 211.2, 208.8, 210.8 s |
+| `Full suite` timed step, two runs that failed from a download | 232.0 and 252.1 s |
+
+## The cost of D4
+
+Measured on the development computer (Windows, scratch copy of `HEAD`, the CI start state: no compiled runner, no built hooks, no shared yaml), the pure-Dart phase only (`melos exec` of every package but the Flutter ones), 3 cold trials each, every trial exiting 0 with both `melos exec` runs in the log where the variant has two:
+
+| Arrangement | Trials (s) | Mean |
+|---|---|---|
+| Now: every package at once | 53.2, 47.8, 49.8 | 50.3 |
+| The runner compiled first, every package at once | 48.2, 46.9, 48.3 | 47.8 |
+| **D4**: the runner compiled first, every package but `ephemeris_astronomy`, then that one | 60.3, 60.2, 58.5 | 59.7 |
+| Both hook packages prepared one at a time, then D4 | 58.2, 59.8, 59.1 | 59.0 |
+| The runner compiled inside `ephemeris_swiss` only, every package at once | 53.1, 52.8, 53.3 | 53.1 |
+
+- D4 costs **about 9 s** against now and 12 s against the runner-first variant. `ephemeris_astronomy` ran alone for 7 to 10 s (its build hook included); sharing the runner it spans 28 to 30 s. Preparing both hooks first saves nothing: the hook build moves, the total does not.
+- On the CI runner `ephemeris_astronomy` took 32 to 52 s while sharing (a factor of 1.1 to 1.8 over the local 28 to 30 s). Applied to its 7 to 10 s alone that gives **8 to 18 s**, and with the second Melos start about **10 to 20 s** added to the timed step. The earlier estimate of 20 to 40 s took the shared span for the alone span and is withdrawn.
+- On the last three passing runs (208.8 to 211.2 s) the projection is **219 to 231 s**: under 240 s, with 9 to 21 s of margin. The cache restore runs before the timed step, and a cache hit removes the download inside it, which only helps; neither is measured. Two earlier runs took 232.0 and 252.1 s (both on download failures): a runner that slow would pass 240 s with D4.
+- **Conclusion:** at a typical runner D4 is not expected to pass 240 s, but the margin is thin and the slow tail is real. It is a projection from local numbers, not a measurement of the runner; Task 3 measures it and D6 is the gate.
+
+## Alternatives held ready (D6)
+
+Presented to the owner if the gate stops the work. None weakens a test or raises the timeout.
+
+| | Alternative | Cost and risk |
+|---|---|---|
+| A | Compile the runner inside `ephemeris_swiss` only, and run every package at once | 52.8 to 53.3 s locally (3 s over now). It does not remove the `native_assets.yaml` race by construction: 0 of 12 local runs hit it, but the cause stays and CI is unmeasured. |
+| B | Run `ephemeris_astronomy` at the same time as the Flutter phase | Saves its whole alone time. Unmeasured; both phases build hooks into the same `.dart_tool` and the root `native_assets.yaml`, so it may only move the race. Needs its own measurement first. |
+| C | Keep the compiled hook outputs between CI runs too (`.dart_tool/hooks_runner/**/build`) | Saves the hook builds (about 15 s on the runner). Unmeasured; a new cache of compiled code needs its own review of the hook's input check. |
+| D | Split `Full suite` into two Windows jobs (pure Dart, Flutter) | Each well under 240 s. Needs a new required check in the ruleset: the owner's decision. |
 
 ## Review Focus
 
@@ -55,6 +86,8 @@
 4. The cache step is moved after the tests, or its path changes: a guard fails (Task 2).
 5. A developer runs `dart test` in two shells on a clean Windows checkout: the races remain there; the convention is recorded (Task 4).
 6. A failing test in either half of `test:dart` fails `melos run test` (Task 1 Step 6).
+7. The time gate (D6): its threshold, that Task 3 cannot continue past it, and that nothing in the plan raises the budget or weakens a test.
+8. The hash check on cache hits (D7): that no step bypasses the hook, and that Task 2 and Task 3 show the bad copy rejected and the restored file's hash.
 
 ---
 
@@ -87,9 +120,9 @@
 - Produces, in job `full`, after `Resolve the workspace` and before `Full test suite`:
   - a step `Reuse the downloaded SQLite library` using the pinned action (`# v6.1.0`) with exactly the `path`, `key` and `restore-keys` of D2;
   - after `Show the timing`, a step `Show the reused files`, `if: always()`, running
-    `ls -l --time-style=full-iso .dart_tool/dartdev/bin/test/bin/test.dart.snapshot .dart_tool/hooks_runner/shared/sqlite3/build/*/sqlite3.dll || true`.
+    `ls -l --time-style=full-iso .dart_tool/dartdev/bin/test/bin/test.dart.snapshot .dart_tool/hooks_runner/shared/sqlite3/build/*/sqlite3.dll || true; sha256sum .dart_tool/hooks_runner/shared/sqlite3/build/*/sqlite3.dll || true`.
 
-- [ ] **Step 1: Write the failing test** in the `lint and full jobs` group of `ci_workflow_test.dart`: `'full restores the SQLite library before the tests'`: exactly one step of `full` whose `uses` starts with `actions/cache@`; its `with` has `path` `.dart_tool/hooks_runner/shared/sqlite3`, the `key` and `restore-keys` of D2 as literals; it has no `if`; it comes after the step running `flutter pub get` and before the step running `melos run test`.
+- [ ] **Step 1: Write the failing test** in the `lint and full jobs` group of `ci_workflow_test.dart`: `'full restores the SQLite library before the tests'`: exactly one step of `full` whose `uses` starts with `actions/cache@`; its `with` has exactly the keys `path` (`.dart_tool/hooks_runner/shared/sqlite3`), `key` and `restore-keys` (the literals of D2) and no other key; it has no `if`; no other step of `full` mentions `hooks_runner`; it comes after the step running `flutter pub get` and before the step running `melos run test`.
 - [ ] **Step 2: Run** `dart test test/architecture/ci_workflow_test.dart`. Expected: the new test fails.
 - [ ] **Step 3: Add the two steps** to `ci.yml`.
 - [ ] **Step 4: Run** `dart test test/architecture`. Expected: all pass. Then, one at a time and restored: remove the cache step; move it after `Full test suite`; replace its SHA with `v6.1.0` → each fails a named test.
@@ -100,9 +133,9 @@
 ### Task 3: Evidence on the runner
 
 - [ ] **Step 1:** Scan `git log -p origin/main..HEAD`. `git push -u origin task/ZOD-FND-016-ci-reliability`; open a **draft** pull request into `main`.
-- [ ] **Step 2: First run** (no cache yet). Expect all three checks to pass; in `Full suite`: the cache step reports no cache found, the post step reports it saved, `Show the reused files` lists both files, the listed runner time is earlier than the first package test line of `Full test suite` in the job log, and `ephemeris_astronomy` runs after the other pure-Dart packages. Record the timed step.
-- [ ] **Step 3: Second run**, only after the Step 2 job succeeded and its post step reported the save (otherwise stop), with nothing pushed in between: `gh run rerun <run id> --job <Full suite job id>`, once. Expect: the cache restored; the listed `sqlite3.dll` time earlier than this job's start (the restored file, not a new download); the check passes. Record the timed step.
-- [ ] **Step 4:** Add both runs to the timing table of `docs/ci.md` section 1, saying how long `ephemeris_astronomy` ran alone and whether either run passed 240 s. Commit `docs(ZOD-FND-016): record the CI runs with the cache`.
+- [ ] **Step 2: First run** (no cache yet). Expect all three checks to pass; in `Full suite`: the cache step reports no cache found, the post step reports it saved, `Show the reused files` lists both files, the listed runner time is earlier than the first package test line of `Full test suite` in the job log, and `ephemeris_astronomy` runs after the other pure-Dart packages. Record the timed step, the time from the start of `Full test suite` to the first line of `ephemeris_astronomy`'s tests, and the time `ephemeris_astronomy` ran alone, all from the job log. **Apply the gate of D6:** over 230 s stops the work here.
+- [ ] **Step 3: Second run**, only after the Step 2 job succeeded and its post step reported the save (otherwise stop), with nothing pushed in between: `gh run rerun <run id> --job <Full suite job id>`, once. Expect: the cache restored; the listed `sqlite3.dll` time earlier than this job's start (the restored file, not a new download); the check passes. Record the timed step and the same two times; the hash `sha256sum` prints for the restored `sqlite3.dll` (add it to `Show the reused files`) equals the hash the package ships (`hook/` of `sqlite3-3.9.1` in the pub cache, found by reading the file, not assumed). **Apply the gate of D6** again.
+- [ ] **Step 4:** Only if both runs passed the gate. Add both runs to the timing table of `docs/ci.md` section 1, saying how long `ephemeris_astronomy` ran alone and the margin under 240 s. Commit `docs(ZOD-FND-016): record the CI runs with the cache`.
 
 ### Task 4: Review, verification and records
 
@@ -127,7 +160,7 @@
 - The crash was never reproduced naturally on the development computer, and its onset is unexplained; only many runs show it is gone.
 - The hook packages are kept apart by name: a third pure-Dart package with hooks would race again, and no guard notices.
 - A first run after a cache miss still downloads. GitHub drops caches unused for seven days. A pull request sees its own caches and those saved on `main`; the first run on `main` after the merge saves it there.
-- `Full suite` has run at 208 to 252 s against its 240 s warning budget on slow runners; the preparation step adds one compile that the concurrent packages previously did several times, and `ephemeris_astronomy` now runs alone after the other pure-Dart packages. In seven CI logs since ZOD-TST-017 it took 32 to 52 s while sharing the runner, build hook and shim compile included, inside a pure-Dart phase of 45 to 69 s that it did not end. Alone it should be shorter; this is unmeasured. An estimated 20 to 40 s more on a step whose last three passing runs took 208.8 to 211.2 s can take it over 240 s (D6). Locally the difference was a few seconds.
+- `Full suite` has run at 208 to 252 s against its 240 s budget; D4 adds a projected 10 to 20 s (section "The cost of D4"), leaving 9 to 21 s under the budget on a typical runner and none on a slow one. The projection is from local numbers; the gate of D6 measures it and stops the work over 230 s.
 - A failure in the first part of `test:dart` skips `ephemeris_astronomy`'s tests in that run; the check still fails.
 - Starting `dart test` outside `melos run test` on a clean Windows checkout can still race.
 
@@ -165,4 +198,6 @@ Sequential, in this session (`executing-plans`): four short tasks that share two
 | R2-M2 | Minor | A skipped second half was not recorded | Applied |
 | R2-M3 | Minor | Stale `docs/ci.md` sentences | Applied |
 | R2-M4 | Minor | Restoring a mutation could lose uncommitted work | Applied |
-| R2-U1 | Decision | The 240 s budget against the cost of D4 | Decided: keep D4; record an overrun (D6) |
+| R2-U1 | Decision | The 240 s budget against the cost of D4 | Superseded by the revision below |
+
+**Revision after round 2** (the 240 s limit): the cost of D4 is measured locally and projected for the runner, an overrun is no longer recorded and passed over (D6 is a gate that stops the work and presents alternatives), the budget and the tests stay as they are, and the hash check is mandatory on cache hits (D7). Reviewed in a new cycle: see below.

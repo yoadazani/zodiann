@@ -65,7 +65,7 @@ Compiling the runner first lets both hook packages reach the copy together. Runs
 | Real `test:dart`, runner compiled, file present | 0 of 5 |
 | Real `test:dart` after preparing inside `ephemeris_swiss` (file present) | 0 of 12 |
 
-**Fix:** the two packages never run at once. `test:dart` runs every pure-Dart package but `ephemeris_astronomy`, then that one. Locally the two parts, run as two commands, took 41 s together, against 37 to 43 s for the packages run at once. CI is expected to pay more: `ephemeris_astronomy` took 32 to 52 s there while sharing the runner (seven logs since ZOD-TST-017), so an estimated 20 to 40 s is added to the timed step; not measured. A third pure-Dart package whose tests run build hooks would need the same.
+**Fix:** the two packages never run at once. `test:dart` runs every pure-Dart package but `ephemeris_astronomy`, then that one. Measured locally from a cold state, 3 trials each: the packages at once 47.8 to 53.2 s, the two parts 58.5 to 60.3 s, so about 9 s more, with `ephemeris_astronomy` alone for 7 to 10 s. CI is expected to pay more: it took 32 to 52 s there while sharing the runner (seven logs since ZOD-TST-017), against 28 to 30 s locally, so a projected 10 to 20 s is added to the timed step, 219 to 231 s on the last three passing runs, against the 240 s budget. A projection, not a CI measurement; the plan gates on it (D6). A third pure-Dart package whose tests run build hooks would need the same.
 
 ## 4. The SQLite download
 
