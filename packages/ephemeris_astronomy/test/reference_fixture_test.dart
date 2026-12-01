@@ -1,7 +1,11 @@
-// ZOD-EPH-004 Task 5: shape of the JPL Horizons reference fixture that the
-// on-device ACC-2 check uses (apps/astro_mobile/integration_test). The fixture
-// is not an app asset: the integration test uses a Dart const copy, which a
-// host test in astro_mobile keeps equal to this file.
+// ZOD-EPH-004 Task 5: shape of the backup's Universal Time JPL Horizons
+// fixture, frozen, informational data (ZOD-TST-005). The device test
+// (apps/astro_mobile/integration_test) prints it and takes its frame-check
+// instants from it; ACC-2 is judged on horizons_reference.dart. The fixture is
+// not an app asset: the integration test uses a Dart const copy, which a host
+// test in astro_mobile keeps equal to this file. No tool can add rows now, so a
+// new in-range instant in reference_dates.json fails this test and needs an
+// owner decision.
 import 'dart:convert';
 import 'dart:io';
 

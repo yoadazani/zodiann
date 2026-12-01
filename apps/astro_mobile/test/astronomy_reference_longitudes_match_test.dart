@@ -1,7 +1,9 @@
-// ZOD-EPH-004 Task 5: the on-device ACC-2 check
-// (integration_test/astronomy_accuracy_test.dart) uses a Dart const copy of
-// the Horizons reference fixture, because the fixture is not an app asset.
-// This host test keeps the copy equal to the fixture, entry for entry.
+// ZOD-EPH-004 Task 5: the backup's Universal Time Horizons fixture is frozen,
+// informational data (ZOD-TST-005). The device test
+// (integration_test/astronomy_accuracy_test.dart) prints its Dart const copy
+// and takes its frame-check instants from it, because the fixture is not an app
+// asset; ACC-2 is judged on horizons_reference.dart. This host test keeps the
+// copy equal to the fixture, entry for entry.
 import 'dart:convert';
 import 'dart:io';
 

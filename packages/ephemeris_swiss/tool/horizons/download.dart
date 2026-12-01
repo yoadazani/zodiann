@@ -1,6 +1,7 @@
 // ZOD-TST-001: the one way a host tool asks JPL Horizons for an answer. Used by
-// tool/fetch_horizons_reference.dart here and by the two Backup reference tools
-// of ephemeris_astronomy, so it imports only `dart:` libraries.
+// tool/fetch_horizons_reference.dart here; ephemeris_astronomy's
+// tool/gen_pre1972_time.dart uses `backupInstants`, so it imports only `dart:`
+// libraries.
 //
 // A request is sent once: it has 60 seconds in all, it is never retried, a
 // redirect is not followed, and the answer is saved unchanged before anything
@@ -99,45 +100,9 @@ Future<String> downloadHorizonsAnswer(
   return utf8.decode(response.bytes);
 }
 
-/// Throws [FormatException] unless the answer [text] is about the body
-/// [command] seen from the geocentre, in [timeScale] (`TT` or `UT`), with one
-/// complete ephemeris block.
-void checkHorizonsHeader(
-  String text, {
-  required String command,
-  required String timeScale,
-}) {
-  final lines = const LineSplitter().convert(text);
-  Never refuse(String what) => throw FormatException('answer: $what');
-  List<int> linesEqualTo(String marker) => [
-    for (var i = 0; i < lines.length; i++)
-      if (lines[i].trim() == marker) i,
-  ];
-  final starts = linesEqualTo(r'$$SOE');
-  final ends = linesEqualTo(r'$$EOE');
-  if (starts.length != 1 || ends.length != 1 || starts.single > ends.single) {
-    refuse('no complete ephemeris block');
-  }
-  final preamble = lines.sublist(0, starts.single);
-  String line(String start) => preamble
-      .firstWhere((l) => l.startsWith(start), orElse: () => '')
-      .trimRight();
-  if (!line('Target body name:').contains('($command)')) {
-    refuse('not the body $command: ${line('Target body name:')}');
-  }
-  if (!line('Center body name:').contains('Earth (399)') ||
-      !line('Center-site name:').endsWith(' GEOCENTRIC')) {
-    refuse('not seen from the geocentre');
-  }
-  for (final start in ['Start time', 'Stop  time']) {
-    if (!line(start).endsWith(' $timeScale')) {
-      refuse('"$start" is not in $timeScale: ${line(start)}');
-    }
-  }
-}
-
 /// The instants of [dates] within the Backup's covered range, 1899-12-31T12:00Z
-/// to 2100-01-01T12:00Z, ascending. Its reference holds no others.
+/// to 2100-01-01T12:00Z, ascending. Used by `ephemeris_astronomy`'s
+/// `tool/gen_pre1972_time.dart`.
 List<String> backupInstants(List<String> dates) {
   final first = DateTime.utc(1899, 12, 31, 12);
   final last = DateTime.utc(2100, 1, 1, 12);
