@@ -43,7 +43,7 @@ Measured on the host (vendored sources, gcc, 2026-12-01; scratch programs, to be
 
 * One helper builds a time from TT: a fixed number of solving steps for UT, the time built through the existing UT helper, then TT set to the requested value. It is the only place allowed to write `.tt`.
 * A second entry point takes TT days; the existing UT entry point keeps its signature. Both share one body routine. The light-time retarded instant is derived from the time's UT, so the UT path is numerically unchanged.
-* A test hook reports the UT and TT the TT path assigns.
+* The existing time hook keeps reporting the UT path; a second hook reports the UT and TT the TT path assigns.
 * The solved UT is not civil time. It is read only by back-dating; nothing the shim reaches uses it for Earth rotation (the plan must confirm this against the source).
 * The source guard also bans `Astronomy_TerrestrialTime` and `Astronomy_SetDeltaTFunction`, and its call counts are updated deliberately.
 
@@ -51,7 +51,21 @@ Measured on the host (vendored sources, gcc, 2026-12-01; scratch programs, to be
 
 **Status:** `ReportedTimeBasis.backupOwnDeltaT` is removed; the backup reports the same three labels as the primary. `dataStatusAt` stays primary-only (it describes the Swiss delta T table).
 
-## 6. Known differences after the change
+## 6. What depends on the old conversion
+
+| Reader | Change |
+|---|---|
+| `astronomy_accuracy_test.dart` (device) | the ACC-2 gate reads the shared dataset's device copy with its own 60″ constant (the copy's `horizonsToleranceArcseconds` is the primary's 1″); the UTC-input figures stay, as information |
+| Backup TT fixture, its device copy, `fetch_horizons_tt_reference.dart`, `reference_tt_fixture_test.dart`, `astronomy_reference_longitudes_tt_match_test.dart`, the TT half of `horizons_backup_tool_test.dart` | removed |
+| `packages/ephemeris_astronomy/tool/tt_grid.c` | kept: it produces a committed table of the backup library's UT-path TT at the 22 pre-1972 dataset instants. A device pin (1 ms) checks the UT path against it, and beside the dataset's primary TT it is the criterion 2 record at those instants |
+| UT fixture (`reference_longitudes.json`), its device copy, fetch tool and match test | kept, unchanged |
+| `astronomy_speed_vs_swiss_test.dart` | the same 53 instants, taken from the shared copy; Swiss is asked at the TT the production path now assigns (from 1972 the shared TT, before it the UT hook's); bounds unchanged |
+| `astronomy_retarded_velocity_test.dart` | five of its eight cases are from 1972 on and would move to the new TT. All cases are changed to call the source's UT entry and the same rate function, so the frozen speeds stay as they are |
+| `astronomy_moon_derivative_test.dart` | uses the UT entry and UT hook; expected unchanged |
+| `double_precession_test.dart` replay backup (permanent, ACC-5) | gets the TT call, keyed by the row's `jdTt` as the replay primary is; every guarded string, tolerance and row count must still hold |
+| Other `BodyStateSource` fakes (`astronomy_ephemeris_test`, `astronomy_swap_test`, `supported_range_wrapping_test`, `fake_ephemeris_dependencies`) | gain the TT call |
+
+## 7. Known differences after the change
 
 * Before 1972 the two sources' TT differs by at most 1.21 s (1906-01-10), rms 0.43 s (host, six-hourly samples from 1899-12-31), about 0.7″ of Moon.
 * At 1972-01-01 the backup's TT − UTC steps from 42.210 s to 42.184 s (26 ms; the primary's step is 46 ms).
@@ -59,24 +73,27 @@ Measured on the host (vendored sources, gcc, 2026-12-01; scratch programs, to be
 * From 1972 the backup has the same leap-second steps as the primary.
 * Planet and Moon positions still differ by the two libraries' astronomical models.
 
-## 7. Verification
+## 8. Verification
 
 | Criterion | Evidence |
 |---|---|
 | 1 same TT within 1 ms | host: both adapters over recording fakes ask for the same TT; device: the backup hook against `ephemerisTimeFor` |
-| 2 pre-1972 difference | a committed measurement, recorded in the decision record |
+| 2 pre-1972 difference | the committed table at the dataset instants and a committed dense measurement, recorded in the decision record |
 | 3 labels after the table | status tests for both sources |
 | 4 boundaries | 1972, every leap step, the validity end and far future, both sources |
 | 5 position differences | device test: both libraries, per body, from 1972 at identical TT; before 1972 both with and without the delta T gap |
 | 6 fallback | wiring test: either binding asks for the same time |
-| 7 ACC-2 | device gate, 60″, against the shared dataset; from 1972 its TT equals the backup's |
+| 7 ACC-2 | device gate, 60″, against the shared dataset (61 instants, ten bodies). No fixture is refetched: the reviewed change of figures is the new per-body maxima, recorded beside the old ones in the decision record |
 
-Limit of the ACC-2 gate: from 1972 the reference TT comes from the shared conversion, so the gate cannot show an error in that conversion; `horizons_reference_time_test.dart` covers it.
+Limits of the ACC-2 gate:
 
-Frozen device figures stay as they are. The retarded-velocity cases call the UT path, so their expected speeds do not change. The speed bounds keep their instants; if a bound is exceeded under the new TT, stop and ask.
+* From 1972 the reference TT comes from the shared conversion, so the gate cannot show an error in that conversion; `horizons_reference_time_test.dart` covers it.
+* Before 1972 the dataset's TT is the primary's, so the rows are compared at instants up to 1.21 s apart (about 0.7″ of Moon).
+
+If a frozen speed bound is exceeded under the new TT, stop and ask.
 
 Device runs: a physical Android phone, as `com.zodiann.app.devicetest`, one test file at a time. Replacing an installed test app needs the owner's approval.
 
-## 8. Left to the builder
+## 9. Left to the builder
 
 Names of the new native and Dart members; the sample grid for the position differences; where the measurement tool lives; the new decision record `docs/decisions/ZOD-EPH-006-backup-time-scale.md` and the updates to statements that the backup keeps its own delta T (adapter documentation, ZOD-EPH-002 record, the stale "host code never imports" comments); a note on ZOD-TST-005 saying what this task's gate already runs (that task keeps its status and criteria).
