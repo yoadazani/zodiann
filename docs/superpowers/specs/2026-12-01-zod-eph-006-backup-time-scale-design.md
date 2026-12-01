@@ -62,7 +62,7 @@ Measured on the host (vendored sources, gcc, 2026-12-01; scratch programs, to be
 | `astronomy_speed_vs_swiss_test.dart` | the same 53 instants, taken from the shared copy; Swiss is asked at the TT the production path now assigns (from 1972 the shared TT, before it the UT hook's); bounds unchanged |
 | `astronomy_retarded_velocity_test.dart` | five of its eight cases are from 1972 on and would move to the new TT. All cases are changed to call the source's UT entry and the same rate function, so the frozen speeds stay as they are |
 | `astronomy_moon_derivative_test.dart` | uses the UT entry and UT hook; expected unchanged |
-| `double_precession_test.dart` replay backup (permanent, ACC-5) | gets the TT call, keyed by the row's `jdTt` as the replay primary is; every guarded string, tolerance and row count must still hold |
+| `double_precession_test.dart` replay backup (permanent, ACC-5) | gets the TT call, keyed by a test-local days-since-J2000 of the row's UTC plus its TT − UTC; every guarded string, tolerance and row count must still hold |
 | Other `BodyStateSource` fakes (`astronomy_ephemeris_test`, `astronomy_swap_test`, `supported_range_wrapping_test`, `fake_ephemeris_dependencies`) | gain the TT call |
 
 ## 7. Known differences after the change
