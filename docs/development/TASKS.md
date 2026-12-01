@@ -298,7 +298,7 @@ The spec's principle is explicit: **every formula requires an automated test tha
 | ZOD-TST-003 | [Author the retrograde-marking regression test (T-EPH-3)](testing-qa/ZOD-TST-003-author-the-retrograde-marking-regression-test-t-eph-3.md) | High | Done |
 | ZOD-TST-004 | [Author the double-precession regression test (T-EPH-1 guard / ACC-5)](testing-qa/ZOD-TST-004-author-the-double-precession-regression-test-t-eph-1-guard-acc-5.md) | Critical | Done |
 | ZOD-TST-005 | [Author the astronomy-engine backup comparison suite (ACC-2)](testing-qa/ZOD-TST-005-author-the-astronomy-engine-backup-comparison-suite-acc-2.md) | High | Done |
-| ZOD-TST-006 | [Author the Astrolog cross-check (ACC-3)](testing-qa/ZOD-TST-006-author-the-astrolog-cross-check-acc-3.md) | Medium | Not Started |
+| ZOD-TST-006 | [Author the Astrolog cross-check (ACC-3)](testing-qa/ZOD-TST-006-author-the-astrolog-cross-check-acc-3.md) | Medium | In Progress |
 | ZOD-TST-007 | [Author the dense-scan crossing-completeness oracle (T-CRS-2 / ACC-4)](testing-qa/ZOD-TST-007-author-the-dense-scan-crossing-completeness-oracle-t-crs-2-acc-4.md) | Critical | Done |
 | ZOD-TST-008 | [Author the crossing-solver accuracy and boundary tests (T-CRS-1, T-CRS-3)](testing-qa/ZOD-TST-008-author-the-crossing-solver-accuracy-and-boundary-tests-t-crs-1-t-crs-3.md) | Critical | Done |
 | ZOD-TST-009 | [Author the aspect boundary-value test suite (T-ASP-1)](testing-qa/ZOD-TST-009-author-the-aspect-boundary-value-test-suite-t-asp-1.md) | High | Done |
