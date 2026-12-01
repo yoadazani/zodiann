@@ -74,6 +74,8 @@ Scientific implications: geocentric positions for a given UTC instant no longer 
 | ZOD-NFR-017 | the criterion "a far-future date shows the ΔT-forecast banner" needs an owner decision |
 | ZOD-ABT-003 | the method screen states the time conversion |
 
+**Update 2026-12-01 (ZOD-EPH-006):** the backup now uses this conversion from 1972, with the same basis labels, and treats the input as Universal Time with its own library's delta T before 1972 ([record](ZOD-EPH-006-backup-time-scale.md)). The rows above that say it keeps its own ΔT are historical.
+
 ## 8. Related owner decisions for ZOD-EPH-002 (2026-11-25)
 
 * Native calls use one shared library state with a lock, in a project-authored C file; vendored sources unchanged.
@@ -103,3 +105,5 @@ The adapter's own TT equals the fixture's within 0.000025″ of Moon longitude.
 **Update 2026-11-27 (ZOD-TST-001):** that test is replaced by `packages/ephemeris_swiss/test/horizons_reference_time_test.dart`, which reads the shared Horizons dataset (its TT entries against its own UTC cross-check). The device results above are followed by that task's gate over 64 instants.
 
  The far-future ΔT conflict does not arise for this source; the backup keeps it until ZOD-EPH-006.
+
+**Update 2026-12-01 (ZOD-EPH-006):** it no longer arises for the backup either: from 1972 it calculates at the same TT, verified on an arm64 phone ([record](ZOD-EPH-006-backup-time-scale.md), section 5).

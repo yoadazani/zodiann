@@ -46,6 +46,7 @@ No direct design reference applies.
 ## Notes
 
 - Created 2026-11-25 on the owner's decision during ZOD-EPH-002 planning. Not part of the Gate 1 critical path; do not start it without the owner's authorization.
+- **From ZOD-EPH-006 (2026-12-01):** both adapters convert time with a leap table; `ephemeris_wiring.dart` passes them one instance. An updated table must reach that value and `EphemerisStatus`.
 
 ---
 
