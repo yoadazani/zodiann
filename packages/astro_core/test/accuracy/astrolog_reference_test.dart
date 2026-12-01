@@ -4,7 +4,7 @@
 // comparison. Record: docs/decisions/ZOD-TST-006-astrolog-cross-check.md.
 //
 // The ten bodies of the app's adapter are compared with the same fixture in
-// packages/ephemeris_swiss/test/accuracy/astrolog_cross_check_test.dart (CI)
+// packages/ephemeris_swiss/test/accuracy/swiss_host_accuracy_test.dart (CI)
 // and apps/astro_mobile/integration_test/astrolog_cross_check_test.dart (a
 // device). Astrolog uses the Swiss Ephemeris library the app uses, so this is
 // no independent check of the astronomy (ACC-1 is).

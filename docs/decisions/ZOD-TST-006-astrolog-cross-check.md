@@ -59,7 +59,7 @@ No tolerance was loosened. Every gap above 1 arcsecond belongs to one of these t
 
 Astrolog reads civil time as Universal Time and adds the library's delta T. From 1972 the app uses the published leap seconds instead ([ZOD-EPH-002](ZOD-EPH-002-time-scale.md)); beyond the leap-second table it holds the last offset, while the library forecasts delta T.
 
-**Check** (`ephemeris_swiss/test/accuracy/astrolog_cross_check_test.dart`): at all 640 rows, default minus matched equals the body's speed times (library delta T minus the app's TT − UT) within 0.01 arcseconds; worst 0.000055 (Moon, 2100-12-31T23:59:59Z). So the whole default-run difference is the time convention.
+**Check** (`ephemeris_swiss/test/accuracy/swiss_host_accuracy_test.dart`): at all 640 rows, default minus matched equals the body's speed times (library delta T minus the app's TT − UT) within 0.01 arcseconds; worst 0.000055 (Moon, 2100-12-31T23:59:59Z). So the whole default-run difference is the time convention.
 
 **The 39 rows above 1 arcsecond**, default run minus the app, in arcseconds:
 

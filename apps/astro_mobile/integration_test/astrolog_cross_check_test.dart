@@ -7,7 +7,7 @@
 // docs/decisions/ZOD-TST-006-astrolog-cross-check.md.
 //
 // The same comparison runs in CI over the library compiled on the host
-// (packages/ephemeris_swiss/test/accuracy/astrolog_cross_check_test.dart);
+// (packages/ephemeris_swiss/test/accuracy/swiss_host_accuracy_test.dart);
 // this one covers the Android build, the FFI binding and the lock. The lunar
 // node is formula-based and is compared in CI only.
 //
