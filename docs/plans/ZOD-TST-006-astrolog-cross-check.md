@@ -230,7 +230,7 @@ L' = 218.3165  + 481267.8813·T
 | `ACC-3 node: Astrolog without nutation is the Swiss mean node` | 64 rows within 0.001″ of `meanNodeDegrees`; prints the worst value and instant |
 | `ACC-3 node: the app formula is within 0.01 degrees of it` | `meanAscendingNodeAt(utc)` within 36″ of `meanEquinoxDegrees`; prints the worst value and instant |
 | `ACC-3 node: the rest of the gap is nutation` | `matched − meanEquinox` within 1″ of Δψ; prints the worst value and instant |
-| `ACC-3 node: 60 of 64 instants differ by more than 1 arcsecond` | count of rows where app − `matchedDegrees` exceeds 1″ is 60; the largest is below 36″ + 20″; prints the range |
+| `ACC-3 node: 60 of 64 instants differ by more than 1 arcsecond` | count of rows where the magnitude of the signed difference app − `matchedDegrees` exceeds 1″ is 60 (both signs occur); the largest magnitude is below 36″ + 20″; prints the range of magnitudes |
 | `ACC-3 node: the default run is the matched run to 1 arcsecond` | 64 rows |
 
 - [ ] **Step 2:** `(cd packages/astro_core && dart test test/accuracy/astrolog_reference_test.dart)`. Expected: failures, the fixture does not exist.
@@ -274,10 +274,10 @@ It throws [StateError] if `SE_EPHE_PATH` is set. The test file carries `@Timeout
 | Test | Assertions |
 |---|---|
 | `a signed difference wraps at 0 degrees` | as Task 2 |
-| `the adapter asks the library at the fixture's times` | 640 requests; from 1972-01-01 `kind` is `tt` and `(julianDay − double.parse(jdTt)).abs() <= 1e-8`; before 1972 `kind` is `ut` and `julianDay.toStringAsFixed(9) == jdUt`; `flags` 258; body ids 0 to 9 from a literal table |
+| `the adapter asks the library at the fixture's times` | 640 requests; from 1972-01-01 `kind` is `tt` and `(julianDay − double.parse(jdTt)).abs() <= 1e-8`; before 1972 `kind` is `ut` and `julianDay.toStringAsFixed(9) == jdUt`; `flags` 258; body ids 0 to 9 from a literal table; before 1972 also `(julianDay + deltaT / 86400 − double.parse(jdTt)).abs() <= 1e-8`, with `deltaT` the `libraryDeltaTSeconds` value computed in `setUpAll` |
 | `ACC-3: the adapter within 1 arcsecond of Astrolog at the same TT` | 640 results, all `EphemerisSuccess`; each within the fixture's `toleranceArcseconds` (asserted equal to 1) of `matchedDegrees`; prints the worst per body |
 | `ACC-3: Astrolog's default run differs only by its time convention` | for all 640, `signed(default − matched)` within 0.01″ of `matchedSpeed × (deltaT − ttMinusUtSeconds) / 86400 × 3600`, `deltaT` from `libraryDeltaTSeconds` at the 64 instants, `ttMinusUtSeconds` from the Horizons dataset; prints the worst residual, body and instant |
-| `ACC-3: the default rows over 1 arcsecond are exactly the explained ones` | prints each such row's body, instant and difference in arcseconds, then asserts that the set of `(body, utc)` with default − adapter above 1″ equals the literal below (39) |
+| `ACC-3: the default rows over 1 arcsecond are exactly the explained ones` | prints the body, instant and difference in arcseconds of every row above 0.9″ in magnitude, marked over or under 1″, then asserts that the set of `(body, utc)` whose signed difference default − adapter exceeds 1″ in magnitude equals the literal below (39) |
 | `without data files the adapter refuses every row` | `dataDirectory` an empty temp folder, instant `2000-01-01T12:00:00Z`: ten `OutOfCoveredRange` |
 
 The literal (each line `body: instants`; its comment cites the record):
@@ -315,9 +315,9 @@ sun (5):     2099-12-31T23:59:59Z 2100-01-01T00:00:00Z 2100-01-01T12:00:00Z 2100
 - [ ] **Step 2:** `(cd apps/astro_mobile && flutter test test/astrolog_reference_match_test.dart)`. Expected: compile failure.
 - [ ] **Step 3:** implement the builder and the generator; run `(cd packages/ephemeris_swiss && fvm.bat dart run tool/gen_astrolog_copy.dart)`, then `fvm.bat dart format apps/astro_mobile/integration_test/astrolog_reference.dart`. The match test passes.
 - [ ] **Step 4: Write the device test**, on the pattern of `swiss_ephemeris_accuracy_test.dart` (`installTestSwissData`, bare `SwissEphemeris(source: NativeSwissCalculationSource(binding))`): `the comparison itself` (1.01″ over, 0.99″ under, wrap at 0°); `ACC-3: the adapter on this device within 1 arcsecond of Astrolog at the same TT` (every result a success, 10 bodies, 640 rows, none over `astrologToleranceArcseconds` = 1; prints the worst per body).
-- [ ] **Step 5:** root lint exit 0. From `apps/astro_mobile`: `flutter build apk --debug --target-platform android-arm64 -PzodiannDeviceTest=true -t integration_test/astrolog_cross_check_test.dart` succeeds and `aapt2 dump packagename build/app/outputs/flutter-apk/app-debug.apk` prints `com.zodiann.app.devicetest` First `export PATH="$(cygpath -u "$LOCALAPPDATA")/Android/Sdk/build-tools/36.0.0:$(cygpath -u "$LOCALAPPDATA")/Android/Sdk/platform-tools:$PATH"`; if the generated files in `packages/shared_ui/lib/l10n/` show as deleted, restore them with `git checkout -- packages/shared_ui/lib/l10n`.
+- [ ] **Step 5:** root lint exit 0. Then, from the repository root, in one Git Bash call: `export PATH="$(cygpath -u "$LOCALAPPDATA")/Android/Sdk/build-tools/36.0.0:$(cygpath -u "$LOCALAPPDATA")/Android/Sdk/platform-tools:$PATH" && (cd apps/astro_mobile && fvm.bat flutter build apk --debug --target-platform android-arm64 -PzodiannDeviceTest=true -t integration_test/astrolog_cross_check_test.dart && aapt2 dump packagename build/app/outputs/flutter-apk/app-debug.apk)`. Expected: the build succeeds and `aapt2` prints `com.zodiann.app.devicetest`. If the generated files in `packages/shared_ui/lib/l10n/` show as deleted, restore them from the repository root with `git checkout -- packages/shared_ui/lib/l10n`.
 - [ ] **Step 6: Commit** `test(ZOD-TST-006): compare the device adapter with Astrolog`.
-- [ ] **Step 7: Phone run** on the owner's physical phone only, no emulator: follow [the CRS-002 design](../superpowers/specs/2026-11-29-zod-crs-002-crossing-solver-design.md), "Phone testing: no data loss", steps 3 to 8, with this APK; never `flutter test -d`. An installed test app stops the procedure until the owner approves its removal. Expected: 2 of 2 pass. Keep the log in the scratchpad; record model, Android version, API level, ABI, code head and the worst values. If no phone is available, record the task as In Progress and report it.
+- [ ] **Step 7: Phone run** on the owner's physical phone only, no emulator: follow [the CRS-002 design](../superpowers/specs/2026-11-29-zod-crs-002-crossing-solver-design.md), "Phone testing: no data loss", steps 3 to 8, with this APK (`adb` needs the same `PATH` export in the same shell call); never `flutter test -d`. An installed test app stops the procedure until the owner approves its removal. Expected: 2 of 2 pass. Keep the log in the scratchpad; record model, Android version, API level, ABI, code head and the worst values. If no phone is available, record the task as In Progress and report it.
 
 ---
 
@@ -327,7 +327,7 @@ sun (5):     2099-12-31T23:59:59Z 2100-01-01T00:00:00Z 2100-01-01T12:00:00Z 2100
 - [ ] **Step 2:** in `docs/decisions/ZOD-EPH-002-time-scale.md`, below section 7's table, add a dated update: the ZOD-TST-006 row is checked (Astrolog treats civil time as UT; see the new record). In `docs/ci.md`: `Full suite` now needs `gcc` on `PATH` for one test, with the measured test time.
 - [ ] **Step 3: Verify**, one command at a time, each exit 0, counts recorded: `fvm.bat dart run melos run lint`; `fvm.bat dart test test/architecture`; `fvm.bat dart run melos exec --concurrency=1 --dir-exists=test --no-flutter -- dart test`; `fvm.bat dart run melos exec --concurrency=1 --dir-exists=test --flutter -- flutter test --concurrency=2`. After an interruption, run only the unrun packages. `git diff --stat main -- '*/lib/**' native` is empty.
 - [ ] **Step 4: Independent whole-branch code review** by a fresh reviewer (`superpowers:requesting-code-review`), implementation only; fix important findings test-first.
-- [ ] **Step 5:** task file (criteria ticked with evidence: criterion 1 = `Core` fixture and node checks plus the `Full suite` comparison; criterion 2 = the record and the three explanation tests), status in the task file and `TASKS.md`, a `PROGRESS.md` entry and the rerun convention ("regenerate the fixture (Windows, the pinned download) and the device copy after a change to `reference_dates.json`, the Horizons dataset's instants or `jdTt`, a leap-table change among them, or the pin; rerun the host suite and the phone test after a change to the adapter, its flags, the data files, the vendored library or the time conversion; a node formula change needs only `Core`; `Full suite` and a local `melos run test` need `gcc`"), and a note in ZOD-TST-017: the ten-body ACC-3 runs in `Full suite` (needs `gcc`), the node part also in `Core`, the Android library only on a phone.
+- [ ] **Step 5:** task file (criteria ticked with evidence: criterion 1 = `Core` fixture and node checks plus the `Full suite` comparison; criterion 2 = the record and the three explanation tests), status in the task file and `TASKS.md`, a `PROGRESS.md` entry, decisions D1 to D4 in the task file's Notes and under `PROGRESS.md` → Technical Decisions (the decisions only), the rerun convention ("regenerate the fixture (Windows, the pinned download) and the device copy after a change to `reference_dates.json`, the Horizons dataset's instants or `jdTt`, a leap-table change among them, or the pin; rerun the host suite and the phone test after a change to the adapter, its flags, the data files, the vendored library or the time conversion; a node formula change needs only `Core`; `Full suite` and a local `melos run test` need `gcc`"), and a note in ZOD-TST-017: the ten-body ACC-3 runs in `Full suite` (needs `gcc`), the node part also in `Core`, the Android library only on a phone.
 - [ ] **Step 6:** commit, scan `git log -p origin/main..HEAD` for device serials and user paths (`grep -cF`), push, open the PR into `main`, record the link, and **check `gh pr checks`**: `Full suite` must pass on `windows-latest` and its timed step stay within 240 s. If `gcc` is not found there or the budget is exceeded, stop and report; do not skip or move the test without the owner.
 
 ## Risks
@@ -357,4 +357,16 @@ sun (5):     2099-12-31T23:59:59Z 2100-01-01T00:00:00Z 2100-01-01T12:00:00Z 2100
 | M7 | Minor | A mis-assigned fixture field could pass | Applied (a different answer per run) |
 | M8 | Minor | `fvm` spelling, `show` imports, stale hook comment | Applied; a bare `dart` or `flutter` is defined as the FVM one once, in Global Constraints |
 | U1 | Needs user decision | How the node comparison is judged, and the visible difference | Decided: D4 as written; noted only, no task |
+
+### Round 2: approve (no Critical or Important)
+
+| ID | Severity | Finding | Done |
+|---|---|---|---|
+| M1 | Minor | Task 4 Step 5: command order, working directory, punctuation | Applied (one command; Step 7 notes the `PATH`) |
+| M2 | Minor | Signed against absolute difference unstated | Applied (magnitude) |
+| M3 | Minor | A figure to be quoted was printed by no test | Applied (rows above 0.9″ printed) |
+| M4 | Minor | Pre-1972 requests were checked in UT only | Applied (their effective TT too) |
+| M5 | Minor | The decisions were not listed for recording outside the plan | Applied (Task 5 Step 5) |
+
+Open items: none. Still to be proved by implementation: `gcc` on `windows-latest`, and the `Full suite` time budget.
 
