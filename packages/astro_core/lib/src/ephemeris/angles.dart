@@ -22,3 +22,16 @@ double normalizeDegrees(double degrees) {
 /// Throws [ArgumentError] if the difference is NaN or infinite.
 double signedDegreesBetween(double from, double to) =>
     normalizeDegrees(to - from + 180) - 180;
+
+/// The unsigned separation of two angles in degrees, in `[0, 180]`: the spec's
+/// `|wrap180(l₁ − l₂)|`, the same in either order.
+///
+/// For angles already in `[0, 360)` it rounds at most once (the `360 − d` step
+/// is exact for `d` in `[180, 360]`). Another angle is first normalized, which
+/// can round for a negative one.
+///
+/// Throws [ArgumentError] if either angle is NaN or infinite.
+double degreesApart(double first, double second) {
+  final difference = (normalizeDegrees(first) - normalizeDegrees(second)).abs();
+  return difference > 180 ? 360 - difference : difference;
+}
