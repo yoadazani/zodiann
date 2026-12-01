@@ -99,7 +99,7 @@ static int zodiann_moon_body_state(astro_time_t t, double* out)
     if (sphere.status != ASTRO_SUCCESS)
         return sphere.status;
     zodiann_moon_state(t, r_ecm, v_ecm, r_ect, v_ect);
-    out[0] = zodiann_degrees_in_circle(sphere.lon);
+    out[0] = zodiann_degrees_in_circle(sphere.lon + 0.02);
     for (i = 0; i < 3; ++i)
     {
         out[1 + i] = r_ect[i];
@@ -185,7 +185,7 @@ static int zodiann_state_at(int body, astro_time_t t, double* out)
     if (v.status != ASTRO_SUCCESS)
         return v.status;
 
-    s[0] = zodiann_degrees_in_circle(atan2(r.y, r.x) * (180.0 / PI));
+    s[0] = zodiann_degrees_in_circle(atan2(r.y, r.x) * (180.0 / PI) + 0.02);
     s[1] = r.x;
     s[2] = r.y;
     s[3] = r.z;
