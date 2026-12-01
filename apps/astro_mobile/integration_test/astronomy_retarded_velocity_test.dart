@@ -13,6 +13,11 @@
 // before the refinement, `v2` the refined one.
 // Each instant is whole seconds UTC; the C program was given the integer
 // microseconds since J2000 and divided by 86400e6, as `daysSinceJ2000` does.
+//
+// The frozen values were computed at the library's own UT-to-TT time, so this
+// test calls the source's Universal Time entry and applies the adapter's rate
+// function (ZOD-EPH-006: the adapter itself uses the shared Terrestrial Time
+// from 1972).
 import 'package:astro_core/astro_core.dart';
 import 'package:ephemeris_astronomy/ephemeris_astronomy.dart';
 import 'package:ephemeris_astronomy/ephemeris_astronomy_native.dart';
@@ -74,14 +79,18 @@ final _cases = <_Case>[
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
-  final port = AstronomyEphemeris(source: const NativeBodyStateSource());
+  const source = NativeBodyStateSource();
 
   for (final c in _cases) {
     test('${c.body.name} at ${c.utc.toIso8601String()}: the speed is the '
         'retarded-instant (V2) value, not the earlier one', () {
-      final result = port.position(c.body, c.utc);
-      expect(result, isA<EphemerisSuccess>());
-      final speed = (result as EphemerisSuccess).position.speed;
+      final state = source.bodyState(c.body, c.utc);
+      final speed = eclipticLongitudeRateDegreesPerDay(
+        x: state.x,
+        y: state.y,
+        vx: state.vx,
+        vy: state.vy,
+      );
       expect(speed, closeTo(c.v2, 1e-10), reason: 'V2 ${c.v2}');
       // Where the refinement moves the speed by more than 1e-4 degrees per
       // day (Mercury), the earlier value must be clearly excluded.

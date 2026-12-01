@@ -1,8 +1,7 @@
-// ZOD-TST-001: the request handling of the two Backup reference fetch tools
-// (tool/fetch_horizons_reference.dart and fetch_horizons_tt_reference.dart).
-// Nothing here reaches the network or runs a C tool: the HTTP GET and the
-// library times are fakes, opening a connection fails, and every run writes
-// into a temporary tree.
+// ZOD-TST-001: the request handling of the Backup reference fetch tool
+// (tool/fetch_horizons_reference.dart). Nothing here reaches the network: the
+// HTTP GET is a fake, opening a connection fails, and every run writes into a
+// temporary tree.
 import 'dart:convert';
 import 'dart:io';
 
@@ -10,7 +9,6 @@ import 'package:test/test.dart';
 
 import '../../ephemeris_swiss/tool/horizons/download.dart';
 import '../tool/fetch_horizons_reference.dart' as ut;
-import '../tool/fetch_horizons_tt_reference.dart' as tt;
 
 const _commands = [
   '10',
@@ -79,25 +77,6 @@ typedef _Tool = Future<int> Function(
   required StringSink out,
   required StringSink err,
 });
-
-Future<int> _runTt(
-  List<String> arguments, {
-  required Uri packageRoot,
-  required Future<HorizonsResponse> Function(Uri uri) get,
-  required Future<void> Function(Duration duration) pause,
-  required StringSink out,
-  required StringSink err,
-}) => tt.runBackupTool(
-  arguments,
-  packageRoot: packageRoot,
-  get: get,
-  pause: pause,
-  out: out,
-  err: err,
-  libraryTimes: (utDays) => [
-    for (final day in utDays) (ut: day, tt: day + 69.184 / 86400),
-  ],
-);
 
 /// A test during which opening a connection fails.
 void _offlineTest(String name, Future<void> Function() body) {
@@ -177,15 +156,11 @@ void main() {
     );
   });
 
-  test('each tool asks with the parameters it always did', () {
+  test('the tool asks with the parameters it always did', () {
     const times = ['2451545.000000000', '2451546.000000000'];
     expect(
       [for (final uri in ut.backupRequestUris(times)) '$uri'],
       [for (final command in _commands) _url(command, 'UT')],
-    );
-    expect(
-      [for (final uri in tt.backupRequestUris(times)) '$uri'],
-      [for (final command in _commands) _url(command, 'TT')],
     );
   });
 
@@ -270,13 +245,6 @@ void main() {
           'UT',
           'reference_longitudes.json',
           'astronomy_reference_longitudes.dart',
-        ),
-        (
-          'the TT tool',
-          _runTt,
-          'TT',
-          'reference_longitudes_tt.json',
-          'astronomy_reference_longitudes_tt.dart',
         ),
       ]) {
     group(name, () {

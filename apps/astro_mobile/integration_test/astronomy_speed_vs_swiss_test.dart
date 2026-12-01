@@ -6,10 +6,12 @@
 //   flutter test integration_test/astronomy_speed_vs_swiss_test.dart -d <device>
 //
 // Time scale (owner decision D12-O1, 2026-11-22): every comparison is at the
-// exact same TT. The adapter is called with the UTC instant, as in production;
-// the TT it uses is read through `NativeBodyStateSource.timeForTesting` (the
-// shim's single conversion helper) and Swiss Ephemeris is asked at that TT
-// through `swe_calc`, so neither engine's delta T enters the speed difference.
+// exact same TT. The adapter is called with the UTC instant, as in production,
+// and Swiss Ephemeris is asked through `swe_calc` at the TT the adapter's path
+// assigns to it (ZOD-EPH-006): from 1972 the shared conversion
+// (`ephemerisTimeFor`), before it the library's own, read through
+// `NativeBodyStateSource.timeForTesting`. So neither engine's delta T enters the
+// speed difference.
 // Swiss is evaluated without gravitational deflection (see _swissSpeedFlags).
 // Each engine keeps its own, independent speed calculation. Nothing here
 // differences positions: the stations are found by looking for a sign change
@@ -29,7 +31,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:path_provider/path_provider.dart';
 
-import 'astronomy_reference_longitudes_tt.dart';
+import 'support/backup_reference.dart';
 
 /// The eight instants ZOD-TST-001 added to the shared date set inside the
 /// Backup's range. The speed bounds were frozen on the 53 earlier ones, so this
@@ -169,7 +171,10 @@ void main() {
   });
 
   /// TT days since J2000 that the adapter's production path assigns to [utc].
-  double ttDaysOf(DateTime utc) => _native.timeForTesting(utc)[1];
+  double ttDaysOf(DateTime utc) => switch (ephemerisTimeFor(utc)) {
+    UniversalTime() => _native.timeForTesting(utc)[1],
+    TerrestrialTime(:final ttMinusUtc) => daysSinceJ2000(utc.add(ttMinusUtc)),
+  };
 
   /// Swiss speed of [body] at the TT the adapter assigns to [utc]. Every
   /// sample must come from the data files, otherwise the reference would be
@@ -222,12 +227,11 @@ void main() {
     test('the hook TT and the Swiss TT call are the same instant for the '
         'adapter\'s own conversion', () {
       swiss.setEphePath(dataDirectory.path);
-      final utc = DateTime.utc(2026, 11, 22, 6);
-      final time = _native.timeForTesting(utc);
-      expect(time[0], daysSinceJ2000(utc));
-      expect(julianDayTt(time[1]), time[1] + 2451545.0);
-      final a = swiss.calcTt(julianDayTt(time[1]), seSun);
-      final b = swiss.calcTt(time[1] + 2451545.0, seSun);
+      final tt = ttDaysOf(DateTime.utc(2026, 11, 22, 6));
+      expect(_native.timeTtForTesting(tt)[1], closeTo(tt, 1e-9));
+      expect(julianDayTt(tt), tt + 2451545.0);
+      final a = swiss.calcTt(julianDayTt(tt), seSun);
+      final b = swiss.calcTt(tt + 2451545.0, seSun);
       expect(a.longitude, b.longitude);
     });
   });
@@ -284,7 +288,7 @@ void main() {
 
     // The 53 reference instants, every body.
     final referenceInstants = {
-      for (final r in astronomyTtReferenceLongitudes)
+      for (final r in backupReference())
         if (!_addedInDateSetVersion2.contains(r.utc)) DateTime.parse(r.utc),
     }.toList()..sort();
     expect(referenceInstants, hasLength(53));
