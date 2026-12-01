@@ -4,8 +4,8 @@
 //
 // For any other target (the host that runs `dart test` / `flutter test`, and
 // iOS, which stays deferred) it adds no asset and returns at once, so host
-// tests never need a C toolchain. Host tests must not import the native
-// bindings.
+// tests never need a C toolchain. Host code may import the native bindings (the
+// app wiring does) but must not call them.
 import 'package:code_assets/code_assets.dart';
 import 'package:hooks/hooks.dart';
 import 'package:logging/logging.dart';

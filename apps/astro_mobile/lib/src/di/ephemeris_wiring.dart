@@ -120,12 +120,14 @@ Future<List<Override>> ephemerisOverrides(
   }
   debugPrint('zodiann ephemeris source: ${active.name}');
 
+  // Both sources convert time with the same leap-second table (ZOD-EPH-006).
+  final leapSeconds = LeapSecondTable.bundled;
   return [
     ephemerisPortProvider.overrideWithValue(
       SupportedRangeEphemeris(
         backup == null
-            ? SwissEphemeris(source: swiss)
-            : AstronomyEphemeris(source: backup),
+            ? SwissEphemeris(source: swiss, leapSeconds: leapSeconds)
+            : AstronomyEphemeris(source: backup, leapSeconds: leapSeconds),
       ),
     ),
     ephemerisStatusProvider.overrideWithValue(EphemerisStatus(active)),

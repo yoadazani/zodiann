@@ -31,7 +31,12 @@ final class _SwissSource implements SwissCalculationSource {
 
 final class _BackupSource implements BodyStateSource {
   @override
-  BodyState bodyState(Body body, DateTime utc) => const BodyState(
+  BodyState bodyState(Body body, DateTime utc) => _result;
+
+  @override
+  BodyState bodyStateTt(Body body, double ttDaysSinceJ2000) => _result;
+
+  static const _result = BodyState(
     longitude: fakeBackupLongitude,
     x: 1,
     y: 0,

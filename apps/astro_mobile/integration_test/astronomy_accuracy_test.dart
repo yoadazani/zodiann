@@ -56,6 +56,12 @@ final class _CountingSource implements BodyStateSource {
     calls++;
     return _native.bodyState(body, utc);
   }
+
+  @override
+  BodyState bodyStateTt(Body body, double ttDaysSinceJ2000) {
+    calls++;
+    return _native.bodyStateTt(body, ttDaysSinceJ2000);
+  }
 }
 
 void main() {
