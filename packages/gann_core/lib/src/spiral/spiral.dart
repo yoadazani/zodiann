@@ -131,7 +131,7 @@ SpiralCell spiralCell(int n) {
     indexInRing: j,
     stepsFromAxis: i,
     angle: (45 * i) / k,
-    x: -a,
+    x: a,
     y: -b,
   );
 }
