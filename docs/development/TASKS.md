@@ -87,7 +87,7 @@ See [`README.md`](README.md#what-each-folder-contains) for a one-paragraph descr
 | ZOD-FND-013 | [Establish the design-token theme skeleton (dark + light `ColorScheme`)](foundations-architecture/ZOD-FND-013-establish-the-design-token-theme-skeleton-dark-light-colorscheme.md) | Critical | Done |
 | ZOD-FND-014 | [Set up `go_router` navigation scaffold](foundations-architecture/ZOD-FND-014-set-up-go-router-navigation-scaffold.md) | High | Done |
 | ZOD-FND-015 | [Apply the AGPL decision to the repository](foundations-architecture/ZOD-FND-015-apply-the-agpl-decision-to-the-repository.md) | High | Done |
-| ZOD-FND-016 | [Make the CI checks reliable](foundations-architecture/ZOD-FND-016-make-the-ci-checks-reliable.md) | High | Not Started |
+| ZOD-FND-016 | [Make the CI checks reliable](foundations-architecture/ZOD-FND-016-make-the-ci-checks-reliable.md) | High | Done |
 
 ### Computation Engine (`computation-engine/`)
 

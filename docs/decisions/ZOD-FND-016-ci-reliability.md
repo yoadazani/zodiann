@@ -86,3 +86,12 @@ Measured, with the download blocked by a dead proxy (`flutter test` of one `shar
 * **Why the crash started on 2026-12-01 is not explained.** None in about 57 `Full suite` attempts from 2026-11-22 to 11-30, then 3 in about 23 on 12-01. The runner image was the same from 11-29, and sampled logs show the same start-up timing.
 * CI never showed the original error, so which failure of the read occurred (the file missing, or briefly locked) is not known. Compiling the runner first removes the replacement in both cases.
 * Whether the crash is gone can only be judged over many runs.
+
+## 6. What the CI runs showed (2026-12-01)
+
+| Run | Head | `Full suite` timed step | Notes |
+|---|---|---|---|
+| 46740880710 (pull request #87, one run) | `9fa931a` | 246.8 s (over the 230 s gate and the 240 s budget) | prepare about 8 s, pure-Dart packages about 63 s, `ephemeris_astronomy` alone about 9 s, Flutter packages about 162 s; no race message; cache saved; the library's SHA-256 matches the one the package ships |
+| 46742809750 (`main` after the merge) | `ac86706` | 225.2 s of 240 s | all three checks passed; `Cache not found` for the SQLite key on this first run on `main`, then saved |
+
+The 230 s gate of D6 was exceeded on the first run; the task was merged and closed as Done. The budget and the tests were not changed. **Still unobserved:** a run that restores the cache, and the long-run rate of the crash.
