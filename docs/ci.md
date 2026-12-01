@@ -25,6 +25,9 @@ The L-8 test is `test/architecture/l10n_key_parity_test.dart` › `every languag
 | 46655882383 | `52df4c8` | 3 | 35 s later | **248.7 s, over** |
 | 46662103436 | `f875e4e` | 1 | 9 s later | 178.9 s |
 | 46666780544, attempt 2 | `1a13997` (`main`, after PR #81) | 1 | 3 s later | 222.4 s |
+| [46685253431](https://github.com/yoadazani/zodiann/actions/runs/46685253431) | `7a01349` (ZOD-TST-017: the new comparisons) | 1 | 5 s later | 146.3 s |
+
+In run 46685253431 both host compiles used GCC 15.2.0, `ephemeris_astronomy` (which compiles the astronomy shim since ZOD-TST-017) ended 7 s before `ephemeris_swiss`, and the worst differences were 0.5598″ (T-EPH-1, Uranus) and 17.5894″ (ACC-2, Neptune).
 
 Attempt 1 of run 46666780544 failed without a test failure: `ephemeris_astronomy` crashed before reporting any test with `FileSystemException: File closed` on `dart_native_assets_*\concatenated.dill`, and the Flutter packages did not run. The same commit passed on a rerun of the failed job. The cause is not confirmed.
 
