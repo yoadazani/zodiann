@@ -3,10 +3,12 @@
 //
 // For any other target (the host that runs `dart test` / `flutter test`, and
 // iOS until the iOS half of the spike is verified) it adds no asset and
-// returns at once, so host tests never need a C toolchain. The host machine
-// has no MSVC, and `windows-latest` would otherwise pay a C build on every
-// run. Host code may compile an import of the native bindings (the app's
-// wiring does), but no host test may rely on a native call succeeding.
+// returns at once: the hook builds nothing for the host, whose machine has no
+// MSVC. Host code may compile an import of the native bindings (the app's
+// wiring does), but no host test may rely on a native call succeeding. One
+// host test, test/accuracy/astrolog_cross_check_test.dart (ZOD-TST-006),
+// compiles the vendored source itself and runs it as a program: it needs gcc,
+// and `windows-latest` pays that C build on every run.
 //
 // ZOD-EPH-002: the project's lock (native/swisseph/zodiann_swiss_lock.c) is
 // compiled with the library, and TLSOFF gives it one state shared by every
