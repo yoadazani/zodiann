@@ -20,6 +20,9 @@ GateTest _at(GateRun run, String path) =>
     (ids: ['T-X'], run: run, path: path, marker: _marker);
 
 const _pubspec = '''
+workspace:
+  - packages/astro_core
+  - packages/gann_core
 melos:
   scripts:
     test:dart:
@@ -134,10 +137,15 @@ void main() {
       String pubspec = _pubspec,
       String workflow = _workflow,
       List<String> testConfigs = const [],
+      List<String> members = const [
+        'packages/astro_core',
+        'packages/gann_core',
+      ],
     }) => pipelineProblems(
       pubspec: pubspec,
       workflow: workflow,
       testConfigs: testConfigs,
+      members: members,
     );
 
     expect(problems(), isEmpty);
@@ -193,6 +201,26 @@ void main() {
     expect(problems(testConfigs: ['dart_test.yaml']), [
       startsWith('dart_test.yaml: '),
     ]);
+    // Melos runs only the members the workspace lists.
+    expect(
+      problems(pubspec: _pubspec.replaceFirst('  - packages/gann_core\n', '')),
+      [startsWith('pubspec.yaml: the workspace must list packages/gann_core')],
+    );
+    expect(
+      problems(
+        members: ['packages/astro_core', 'packages/gann_core', 'packages/new'],
+      ),
+      [startsWith('pubspec.yaml: the workspace must list packages/new')],
+    );
+    expect(
+      problems(
+        pubspec: _pubspec.replaceFirst(
+          'workspace:\n  - packages/astro_core\n  - packages/gann_core\n',
+          '',
+        ),
+      ),
+      hasLength(2),
+    );
   });
 
   test('gateSection reads only the Gate 1 section', () {

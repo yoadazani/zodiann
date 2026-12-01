@@ -66,6 +66,11 @@ void main() {
             if (File('${member}dart_test.yaml').existsSync())
               '${member}dart_test.yaml',
         ],
+        members: [
+          for (final member in _members())
+            if (member.isNotEmpty && File('${member}pubspec.yaml').existsSync())
+              member.substring(0, member.length - 1),
+        ],
       ),
       isEmpty,
     );

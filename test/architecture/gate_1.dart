@@ -381,14 +381,18 @@ final _narrowingSetting = RegExp(
 );
 
 /// How the pipeline would run less than the whole group: [pubspec] is the root
-/// one (the Melos scripts), [workflow] the CI workflow, and [testConfigs] the
-/// `dart_test.yaml` files of the workspace.
+/// one (the workspace and the Melos scripts), [workflow] the CI workflow,
+/// [testConfigs] the `dart_test.yaml` files of the workspace, and [members] the
+/// folders of the packages under `apps/` and `packages/`.
 List<String> pipelineProblems({
   required String pubspec,
   required String workflow,
   required Iterable<String> testConfigs,
+  required Iterable<String> members,
 }) {
-  final melos = (loadYaml(pubspec) as YamlMap)['melos'] as YamlMap;
+  final root = loadYaml(pubspec) as YamlMap;
+  final workspace = {...?(root['workspace'] as YamlList?)};
+  final melos = root['melos'] as YamlMap;
   final scripts = melos['scripts'] as YamlMap;
   Map<Object?, Object?> script(String name) =>
       (scripts[name] as YamlMap?) ?? const {};
@@ -402,6 +406,10 @@ List<String> pipelineProblems({
   bool onlyKeys(Map<Object?, Object?> map, Set<String> allowed) =>
       map.keys.every(allowed.contains);
   return [
+    for (final member in members)
+      if (!workspace.contains(member))
+        'pubspec.yaml: the workspace must list $member, or Melos does not run '
+            'its tests',
     if (melos.containsKey('ignore'))
       'pubspec.yaml: Melos must not ignore a package',
     if (steps is! YamlList ||
