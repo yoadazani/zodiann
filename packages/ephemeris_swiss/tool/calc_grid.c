@@ -3,7 +3,7 @@
  * the host. The first argument is the data directory; each following group of
  * four is one request:
  *
- *   <ut|tt> <julian day> <body> <flags>
+ *   <ut|tt|dt> <julian day> <body> <flags>
  *
  * "ut" calls swe_calc_ut and "tt" calls swe_calc. One line per request:
  *
@@ -11,9 +11,17 @@
  *
  * A warning is not an exit: the adapter judges the flags and the text. A
  * negative return exits 1 with the text on stderr; a malformed argument list
- * exits 2. Host tool only, never part of the app;
- * tool/horizons/swiss_host.dart compiles it against the unmodified upstream
- * sources and runs it.
+ * exits 2.
+ *
+ * "dt" asks the delta T of the Julian day in UT (swe_deltat_ex with the flags;
+ * the body is ignored) and prints
+ *
+ *   <delta T in seconds> 0 <flags>|
+ *
+ * As in tool/tt_grid.c, any warning exits 1.
+ *
+ * Host tool only, never part of the app; tool/horizons/swiss_host.dart
+ * compiles it against the unmodified upstream sources and runs it.
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -23,7 +31,8 @@
 
 static int usage(void) {
   fprintf(stderr,
-          "usage: calc_grid <data directory> (<ut|tt> <jd> <body> <flags>)...\n");
+          "usage: calc_grid <data directory> (<ut|tt|dt> <jd> <body> <flags>)"
+          "...\n");
   return 2;
 }
 
@@ -43,6 +52,15 @@ int main(int argc, char **argv) {
     char *c;
     int returned;
     serr[0] = '\0';
+    if (strcmp(kind, "dt") == 0) {
+      double delta_t = swe_deltat_ex(julian_day, flags, serr);
+      if (serr[0] != '\0') {
+        fprintf(stderr, "dt JD %s: %s\n", argv[i + 1], serr);
+        return 1;
+      }
+      printf("%.17g 0 %d|\n", delta_t * 86400.0, flags);
+      continue;
+    }
     if (strcmp(kind, "ut") == 0) {
       returned = swe_calc_ut(julian_day, body, flags, position, serr);
     } else if (strcmp(kind, "tt") == 0) {

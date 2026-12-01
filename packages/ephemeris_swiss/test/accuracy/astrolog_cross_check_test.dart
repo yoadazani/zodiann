@@ -4,7 +4,7 @@
 // docs/decisions/ZOD-TST-006-astrolog-cross-check.md.
 //
 // The adapter and its time conversion are the app's Dart code; the library
-// under them is the vendored source compiled here with gcc
+// under them is the vendored source compiled here with gcc, once
 // (test/support/host_swiss_source.dart). The Android build, the FFI binding and
 // the lock are covered only on a device
 // (apps/astro_mobile/integration_test/astrolog_cross_check_test.dart).
@@ -25,7 +25,6 @@ import 'package:astro_core/astro_core.dart'
     show Body, EphemerisSuccess, OutOfCoveredRange;
 import 'package:test/test.dart';
 
-import '../../tool/horizons/swiss_host.dart' show libraryDeltaTSeconds;
 import '../support/host_swiss_source.dart';
 
 /// The library's body numbers, as literals.
@@ -126,6 +125,8 @@ void main() {
   late Map<String, double> ttMinusUt;
   late Map<String, double> deltaT;
   late HostAdapterRun host;
+  HostSwissLibrary? library;
+  var compiles = 0;
 
   Body body(Map<String, Object?> e) => Body.fromJson(e['body']! as String);
   DateTime utcOf(Map<String, Object?> e) => DateTime.parse(e['utc']! as String);
@@ -150,14 +151,20 @@ void main() {
         row['utc']! as String: _number(row, 'ttMinusUtSeconds'),
     };
     final times = [for (final utc in instants) DateTime.parse(utc)];
-    host = hostAdapterPositions(packageRoot, times, [
+    library = HostSwissLibrary(
+      packageRoot,
+      run: (executable, arguments) {
+        if (executable == 'gcc') compiles++;
+        return Process.runSync(executable, arguments);
+      },
+    );
+    host = library!.adapterPositions(times, [
       for (final name in _bodyIds.keys) Body.fromJson(name),
     ]);
-    deltaT = Map.fromIterables(
-      instants,
-      libraryDeltaTSeconds(packageRoot, times),
-    );
+    deltaT = Map.fromIterables(instants, library!.deltaTSeconds(times));
   });
+
+  tearDownAll(() => library?.delete());
 
   test('a signed difference wraps at 0 degrees', () {
     expect(_arcseconds(359.9999, 0.0001), closeTo(0.72, 1e-6));
@@ -270,13 +277,14 @@ void main() {
   test('without data files the adapter refuses every row', () {
     final empty = Directory.systemTemp.createTempSync('swiss_no_files');
     addTearDown(() => empty.deleteSync(recursive: true));
-    final run = hostAdapterPositions(
-      packageRoot,
+    final run = library!.adapterPositions(
       [DateTime.utc(2000, 1, 1, 12)],
       [for (final name in _bodyIds.keys) Body.fromJson(name)],
       dataDirectory: empty.path,
     );
     expect(run.results, hasLength(10));
     expect(run.results.values, everyElement(isA<OutOfCoveredRange>()));
+    // One build served every run: the CI time depends on it.
+    expect(compiles, 1);
   });
 }
