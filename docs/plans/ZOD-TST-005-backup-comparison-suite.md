@@ -18,7 +18,8 @@
 - No change under any `lib/`, `hook/` or `native/`. No change to a fixture's data, a device test's code, or a tolerance.
 - No network request, no new dependency, no phone install.
 - The repository is public: no device identifiers anywhere.
-- All commands run from the repository root unless a `cd` is shown.
+- SDK commands run on the pinned SDK through FVM, written `fvm.bat` because the blocks are Git Bash (`fvm` in PowerShell). Never the `dart` or `flutter` on PATH. Long checks run one process at a time.
+- All commands run from the repository root; a command for a package runs in a subshell.
 
 ## Decisions
 
@@ -32,9 +33,9 @@
 ## Review Focus
 
 1. An instant added to the shared dataset: the host pins on 640, 610, 30 and 64 must fail, so someone decides whether the backup is judged on it (Tasks 1 and 2).
-2. The covered range widened or narrowed unnoticed: the refused rows are asked of the real adapter with a source that fails if called (Task 1).
+2. The covered range widened or narrowed unnoticed: the existing `astronomy_ephemeris_test.dart` pins both bounds and one microsecond outside each; Task 1 asks the real adapter for the 30 later rows with a source that fails if called.
 3. A node reference regenerated for other dates: its instants must equal the shared date set (Task 2).
-4. Shared download checks lost with the deleted test file: the 12 tests of shared code move, and the count is checked (Task 3).
+4. Download checks lost with the deleted test file: the 4 tests of code that stays move, and the count is checked (Task 3).
 5. A node comparison that cannot fail, or breaks at 0°/360°: the judgement is tested just inside, just outside and across 360 (Task 2).
 
 ## File Map
@@ -43,13 +44,13 @@
 |---|---|---|
 | `apps/astro_mobile/test/backup_reference_test.dart` | modify | which dataset rows the backup is judged on, and which it refuses |
 | `packages/ephemeris_astronomy/test/mean_node_vs_swiss_test.dart` | create | the backup's node against Swiss Ephemeris |
-| `packages/ephemeris_swiss/test/horizons_download_test.dart` | create | the shared download, header check and `backupInstants` |
+| `packages/ephemeris_swiss/test/horizons_download_test.dart` | create | the shared download and `backupInstants` |
 | `packages/ephemeris_astronomy/tool/fetch_horizons_reference.dart` | delete | |
 | `packages/ephemeris_astronomy/test/horizons_backup_tool_test.dart` | delete | |
-| `packages/ephemeris_swiss/tool/horizons/download.dart` | comment only | its users |
+| `packages/ephemeris_swiss/tool/horizons/download.dart` | delete `checkHorizonsHeader`; comments | its only caller is removed |
 | `apps/astro_mobile/integration_test/astronomy_reference_longitudes.dart` | comment only | frozen data header |
 | `apps/astro_mobile/test/astronomy_reference_longitudes_match_test.dart`, `packages/ephemeris_astronomy/test/reference_fixture_test.dart` | comment only | what the frozen data is used for |
-| task file, `TASKS.md`, `PROGRESS.md`, TST-001 design section 12 | records | |
+| task file, TST-001 task file and design, `TASKS.md`, `PROGRESS.md` | records | |
 
 Tasks are sequential in one session; none justifies a subagent.
 
@@ -95,15 +96,15 @@ Tasks are sequential in one session; none justifies a subagent.
 
 - [ ] **Step 2: Show that it can fail.** The behaviour already exists, so the red run uses a temporary change: in `packages/ephemeris_astronomy/lib/src/astronomy_ephemeris.dart` set the range's end to `DateTime.utc(2100, 12, 31, 23, 59, 59)`.
 
-Run: `cd apps/astro_mobile && flutter test test/backup_reference_test.dart`
-Expected: FAIL, the new test with `not asked`.
+Run: `(cd apps/astro_mobile && fvm.bat flutter test test/backup_reference_test.dart)`
+Expected: FAIL, 2 failed and 2 passed: the new test with `not asked`, and "from the first to the last instant of the backup's covered range".
 
 - [ ] **Step 3: Restore and run again.** Undo the edit by hand, then:
 
-Run: `git diff --exit-code -- packages/ephemeris_astronomy/lib && cd apps/astro_mobile && flutter test test/backup_reference_test.dart`
+Run: `git diff --exit-code -- ':/packages/ephemeris_astronomy/lib' && (cd apps/astro_mobile && fvm.bat flutter test test/backup_reference_test.dart)`
 Expected: exit 0, 4 tests passed.
 
-- [ ] **Step 4: Commit**
+- [ ] **Step 4: Lint and commit.** `fvm.bat dart run melos run lint` must exit 0.
 
 ```bash
 git add apps/astro_mobile/test/backup_reference_test.dart
@@ -190,15 +191,15 @@ void main() {
 
 - [ ] **Step 2: Show that it can fail.** Temporarily set `_toleranceDegrees = 0.001`.
 
-Run: `cd packages/ephemeris_astronomy && dart test test/mean_node_vs_swiss_test.dart`
-Expected: FAIL; the third test lists instants (the largest difference is about 0.0021° near 2100).
+Run: `(cd packages/ephemeris_astronomy && fvm.bat dart test test/mean_node_vs_swiss_test.dart)`
+Expected: FAIL, two tests: the judgement test (at 0.001 it rejects the 0.0099 and 359.999/0.002 cases) and the node test, which lists 20 instants (the largest difference is 0.0021604° at 1899-12-31T12:00:00Z).
 
 - [ ] **Step 3: Restore `0.01` and run again.**
 
-Run: `cd packages/ephemeris_astronomy && dart test test/mean_node_vs_swiss_test.dart`
+Run: `(cd packages/ephemeris_astronomy && fvm.bat dart test test/mean_node_vs_swiss_test.dart)`
 Expected: 3 tests passed.
 
-- [ ] **Step 4: Commit**
+- [ ] **Step 4: Lint and commit.** `fvm.bat dart run melos run lint` must exit 0.
 
 ```bash
 git add packages/ephemeris_astronomy/test/mean_node_vs_swiss_test.dart
@@ -213,61 +214,89 @@ git commit -m "test(ZOD-TST-005): check the backup's mean node against Swiss Eph
 - Modify (comments only): `packages/ephemeris_swiss/tool/horizons/download.dart`, `apps/astro_mobile/integration_test/astronomy_reference_longitudes.dart`, `apps/astro_mobile/test/astronomy_reference_longitudes_match_test.dart`, `packages/ephemeris_astronomy/test/reference_fixture_test.dart`
 
 **Interfaces:**
-- Keeps: everything in `download.dart`, including `backupInstants(List<String>)`, which `packages/ephemeris_astronomy/tool/gen_pre1972_time.dart` still imports.
+- Keeps in `download.dart`: `HorizonsResponse`, `horizonsRequestTimeout`, `horizonsHttpGet`, `horizonsOutputRefusal`, `downloadHorizonsAnswer` and `backupInstants(List<String>)` (still imported by `packages/ephemeris_astronomy/tool/gen_pre1972_time.dart`).
+- Removes: `checkHorizonsHeader`, whose only caller is the removed tool.
 
-- [ ] **Step 1: Move the 12 tests of shared code** into the new file, names and assertions unchanged:
+- [ ] **Step 1: Move the 4 tests of code that stays** into the new file, names and assertions unchanged:
   - "the covered instants of the shared date set are the 61" and "backupInstants sorts and keeps both boundaries";
-  - the `downloadHorizonsAnswer` group (2 tests), with its own temporary `scratch` directory created in `setUp` and deleted in `tearDown`, and the `_offlineTest` helper;
-  - the `checkHorizonsHeader` group (8 tests); the samples are now `test/fixtures/horizons_sample_$scale.txt`.
+  - the `downloadHorizonsAnswer` group (2 tests), with the `_offlineTest` helper, its own temporary `scratch` directory (created in `setUp`, deleted in `tearDown`) and the `inScratch` helper.
 
   The reference dates stay `../astro_core/test/fixtures/reference_dates.json`. Header comment: ZOD-TST-001, ZOD-TST-005: the shared download code (`tool/horizons/download.dart`); nothing here reaches the network.
 
-  The other 6 tests (the request parameters and the tool's runs) test only the removed tool. The output-directory refusal stays covered by `horizons_fetch_test.dart` ("an output directory inside the repository").
+  The other 14 tests are not moved: 6 test the removed tool (the request parameters and its runs) and 8 test `checkHorizonsHeader`. The output-directory refusal stays covered by `horizons_fetch_test.dart` ("an output directory inside the repository"), and the two sample answers stay (`horizons_tool_test.dart` uses them).
 
-Run: `cd packages/ephemeris_swiss && dart test test/horizons_download_test.dart`
-Expected: 12 tests passed.
+Run: `(cd packages/ephemeris_swiss && fvm.bat dart test test/horizons_download_test.dart)`
+Expected: 4 tests passed.
 
-- [ ] **Step 2: Delete the two files** with `git rm`.
+- [ ] **Step 2: Delete the two files** with `git rm`, and delete `checkHorizonsHeader` with its doc comment from `download.dart`.
 
 - [ ] **Step 3: Correct the comments.**
   - `download.dart`, first lines: used by `tool/fetch_horizons_reference.dart` here; `ephemeris_astronomy`'s `tool/gen_pre1972_time.dart` uses `backupInstants`. Keep the sentence that it imports only `dart:` libraries.
+  - `download.dart`, `backupInstants` doc: delete "Its reference holds no others." and add "Used by `ephemeris_astronomy`'s `tool/gen_pre1972_time.dart`."
   - `astronomy_reference_longitudes.dart` header: ZOD-EPH-004's Universal Time reference, a Dart const copy of `packages/ephemeris_astronomy/test/fixtures/reference_longitudes.json` (JPL Horizons, quantity 31, geocentric, apparent, retrieved 2026-11-26). Frozen: the tool that fetched it was removed (ZOD-TST-005). The device test prints it for information and takes its frame-check instants from it; ACC-2 is judged on `horizons_reference.dart`. The match test keeps the copy equal. Keep why `utc` is a string.
-  - The match test and `reference_fixture_test.dart` headers: replace "the fixture that the on-device ACC-2 check uses" with the same frozen, informational wording.
+  - Same file, the doc of `astronomyToleranceArcseconds`: `/// The tolerance recorded in the frozen fixture; no accuracy gate reads it.`
+  - The match test and `reference_fixture_test.dart` headers: replace the statement that the on-device ACC-2 check uses this data with the same facts (frozen, informational; the device test prints it and takes its frame-check instants from it; ACC-2 is judged on `horizons_reference.dart`).
+  - `reference_fixture_test.dart` header, one more sentence: no tool can add rows now, so a new in-range instant in `reference_dates.json` fails this test and needs an owner decision.
 
-- [ ] **Step 4: Check that nothing refers to the removed files** and that the data is unchanged.
+- [ ] **Step 4: Check that nothing refers to the removed code** and that the data is unchanged.
 
-Run: `git grep -nE "horizons_backup_tool|ephemeris_astronomy/tool/fetch_horizons_reference|Backup reference tools" -- . ':!docs'`
+Run: `git grep -nE "horizons_backup_tool|ephemeris_astronomy/tool/fetch_horizons_reference|Backup reference tools|checkHorizonsHeader" -- ':/' ':!:/docs'`
 Expected: no output (exit 1).
 
-Run: `git diff HEAD --stat -- packages/ephemeris_astronomy/test/fixtures`
+Run: `git diff HEAD --stat -- ':/packages/ephemeris_astronomy/test/fixtures'`
 Expected: no output.
 
-Run: `dart run melos run lint` then `cd packages/ephemeris_astronomy && dart test` then `cd packages/ephemeris_swiss && dart test` then `cd apps/astro_mobile && flutter test test/astronomy_reference_longitudes_match_test.dart`
-Expected: each exits 0.
-
-- [ ] **Step 5: Commit** the new file, the two deletions and the four comment changes.
+Run, one at a time; each exits 0:
 
 ```bash
+fvm.bat dart run melos run lint
+(cd packages/ephemeris_astronomy && fvm.bat dart test)
+(cd packages/ephemeris_swiss && fvm.bat dart test)
+(cd apps/astro_mobile && fvm.bat flutter test test/astronomy_reference_longitudes_match_test.dart)
+```
+
+- [ ] **Step 5: Commit** (the deletions are already staged by `git rm`).
+
+```bash
+git add packages/ephemeris_swiss/test/horizons_download_test.dart packages/ephemeris_swiss/tool/horizons/download.dart apps/astro_mobile/integration_test/astronomy_reference_longitudes.dart apps/astro_mobile/test/astronomy_reference_longitudes_match_test.dart packages/ephemeris_astronomy/test/reference_fixture_test.dart
 git commit -m "refactor(ZOD-TST-005): remove the backup Horizons fetch tool"
 ```
 
 ### Task 4: Verification, review and records
 
 **Files:**
-- Modify: the task file, `docs/development/TASKS.md`, `docs/PROGRESS.md`, `docs/superpowers/specs/2026-11-26-zod-tst-001-horizons-reference-design.md` (section 12)
+- Modify: the task file, `docs/development/testing-qa/ZOD-TST-001-build-the-jpl-horizons-reference-dataset-t-eph-1-acc-1.md`, `docs/development/TASKS.md`, `docs/PROGRESS.md`, `docs/superpowers/specs/2026-11-26-zod-tst-001-horizons-reference-design.md` (sections 10 to 12)
 
 - [ ] **Step 1: Run the host verification** at the code head and record exit codes and counts.
 
-Run: `dart run melos run lint`
-Run: `dart test test/architecture`
-Run: `dart run melos run test` (on low memory: `dart run melos run test:dart`, then `flutter test --concurrency=2` in each Flutter package, one at a time)
-
-Expected: all exit 0. Against ZOD-EPH-006's counts at `e5dff46`: Dart 1,423 − 18 + 12 + 3 = **1,420**; Flutter 1,557 + 1 = **1,558** with 4 skipped; architecture **313**. Explain any other count before going on.
-
-- [ ] **Step 2: Check that the phone evidence still applies** (D4). With
+Run, one at a time:
 
 ```bash
-P="apps/astro_mobile/integration_test apps/astro_mobile/lib apps/astro_mobile/android apps/astro_mobile/pubspec.yaml packages/ephemeris_astronomy/lib packages/ephemeris_astronomy/hook packages/ephemeris_astronomy/pubspec.yaml packages/ephemeris_swiss/lib packages/ephemeris_swiss/hook packages/ephemeris_swiss/assets packages/ephemeris_swiss/pubspec.yaml packages/astro_core/lib packages/astro_core/pubspec.yaml native pubspec.yaml pubspec.lock .fvmrc"
+fvm.bat dart run melos run lint
+fvm.bat dart test test/architecture
+fvm.bat dart run melos exec --concurrency=1 --dir-exists=test --no-flutter -- dart test
+fvm.bat dart run melos exec --concurrency=1 --dir-exists=test --flutter -- flutter test --concurrency=2
+```
+
+Expected: all exit 0. Against ZOD-EPH-006's counts at `e5dff46`:
+
+| Package | Expected | Change |
+|---|---|---|
+| `ephemeris_astronomy` | 85 | 100 − 18 + 3 |
+| `ephemeris_swiss` | 196 | 192 + 4 |
+| `astro_core`, `gann_core`, root | 462, 196, 473 | none |
+| **Dart total** | **1,412** | |
+| `astro_mobile` | 363 | 362 + 1 |
+| `feature_wheel`, `shared_storage`, `shared_ui` | 136 and 4 skipped, 66, 993 | none |
+| **Flutter total** | **1,558**, 4 skipped | |
+| `test/architecture` | 313 (inside the root's 473) | none |
+
+Explain any other count before going on.
+
+- [ ] **Step 2: Check that the phone evidence still applies** (D4). Run from the repository root (`cd "$(git rev-parse --show-toplevel)"`). With
+
+```bash
+P="apps/astro_mobile/integration_test apps/astro_mobile/lib apps/astro_mobile/android apps/astro_mobile/pubspec.yaml packages/ephemeris_astronomy/lib packages/ephemeris_astronomy/hook packages/ephemeris_astronomy/pubspec.yaml packages/ephemeris_swiss/lib packages/ephemeris_swiss/hook packages/ephemeris_swiss/assets packages/ephemeris_swiss/pubspec.yaml packages/astro_core/lib packages/astro_core/pubspec.yaml packages/shared_storage/lib packages/shared_storage/pubspec.yaml packages/gann_core/lib packages/gann_core/pubspec.yaml native pubspec.yaml pubspec.lock .fvmrc"
 git diff --stat e5dff46..HEAD -- $P
 git status --short
 git diff --stat HEAD -- $P
@@ -282,8 +311,10 @@ Expected: the only changed path is `astronomy_reference_longitudes.dart`; the la
 - [ ] **Step 4: Update the records.**
   - Task file: status Done, tick the criterion, with the evidence (the phone run at `e5dff46`; the host tests of Tasks 1 and 2).
   - `TASKS.md`: status Done.
-  - TST-001 design section 12, under the Backup tools limit: "Update (ZOD-TST-005): the Backup fetch tools are removed (the TT tool by ZOD-EPH-006, the UT tool by ZOD-TST-005); the UT fixture is frozen."
-  - `PROGRESS.md`: Current Task, Completed Tasks, Next Recommended Task, Verification (commands, counts, head, how the phone evidence was reused), Git State. Limits to state: the backup is not validated after 2100-01-01T12:00Z; ACC-2's ten-body gate runs on a phone only (ZOD-TST-017); iOS and x86_64 unverified; refetching the frozen UT data would need a new tool.
+  - `TASKS.md` section 5.3, the ZOD-EPH-004 entry, append: "*Update (ZOD-TST-005):* closed for the backup: ZOD-EPH-006 aligned its time conversion, and ACC-2 is judged on the 61 in-range instants; it is not validated after 2100-01-01T12:00Z."
+  - TST-001 design, after the "open for ZOD-TST-005" statements of sections 10 and 11: "Update (ZOD-TST-005): closed. ZOD-EPH-006 aligned the time conversion; ACC-2 covers the 61 in-range instants." Under the section 12 Backup tools limit: "Update (ZOD-TST-005): the Backup fetch tools are removed (the TT tool by ZOD-EPH-006, the UT tool by ZOD-TST-005); the UT fixture is frozen."
+  - TST-001 task file, a new dated note: ZOD-TST-005 removed the Backup UT fetch tool instead of hardening it (ZOD-EPH-006 removed the TT tool); the UT fixture is frozen.
+  - `PROGRESS.md`: Project Status, Current Task, Completed Tasks, Next Recommended Task, Technical Decisions (anything execution changed), Verification (commands, counts, head, how the phone evidence was reused), Git State. Limits to state: the backup is not validated after 2100-01-01T12:00Z; ACC-2's ten-body gate runs on a phone only and is outside the pipeline's automated tests (ZOD-EPH-004 D3; left to ZOD-TST-017); iOS and x86_64 unverified; the frozen UT fixture limit under Risks and Limits.
 
 - [ ] **Step 5: Commit, push and open the pull request** (workflow Section 8), after checking `git log -p origin/main..HEAD` for device identifiers.
 
@@ -291,7 +322,7 @@ Expected: the only changed path is `astronomy_reference_longitudes.dart`; the la
 
 | Criterion | Proof |
 |---|---|
-| Every body within 1 arcminute at every fixture instant in the covered range | the device gate "ACC-2 gate: all ten bodies, 61 instants" (D4); the 610-row selection and the 60″ bound pinned by `backup_reference_test.dart` |
+| Every body within 1 arcminute at every fixture instant in the covered range | the device gate "ACC-2 gate: all ten bodies, 61 instants" (D4); the 610-row selection and the 60″ bound pinned by `backup_reference_test.dart`; the device copy equal to the shared dataset (`horizons_reference_match_test.dart`) |
 | The later instants are refused as `OutOfCoveredRange` | Task 1 |
 
 The node (D3) is an addition recorded in the task's Notes, not a criterion.
@@ -301,3 +332,27 @@ The node (D3) is an addition recorded in the task's Notes, not a criterion.
 - The specification says "the same set"; three of its 64 instants are outside the backup and are not judged for accuracy.
 - The phone evidence is a build of 2026-12-01; Step 2 compares repository state, not the local toolchain.
 - The ten-body comparison cannot run on the host: the native library is built for Android only.
+- `packages/ephemeris_astronomy/test/reference_fixture_test.dart` still requires every shared instant in the backup's range to be in the frozen UT fixture. No tool can add one now, so a task that adds such an instant to `reference_dates.json` fails that test and needs an owner decision (a new tool, or a test pinned to the frozen instants).
+
+## Plan review
+
+### Round 1 (plan `0e84431`): approve after corrections
+
+| ID | Severity | Finding | Done |
+|---|---|---|---|
+| C1 | Critical | SDK commands used the global SDK; the suite ran concurrently | applied: `fvm.bat`, one process at a time |
+| I1 | Important | Task 2 red run: wrong expected output | applied |
+| I2 | Important | Task 1 red run also fails an existing test | applied |
+| I3 | Important | `cd` chains break; the restore check could pass falsely | applied: subshells and root pathspecs |
+| I4 | Important | Task 3 commit left out the new and edited files | applied |
+| I5 | Important | the frozen fixture must still cover new in-range instants | applied: recorded in Risks, the test header and the PROGRESS limits; test unchanged |
+| I6 | Important | records left stale or missing | applied: Task 4 Step 4; the Technical Decisions entry is added at planning |
+| M1 | Minor | `checkHorizonsHeader` left with no caller | applied: removed with its 8 tests; counts updated |
+| M2 | Minor | Review Focus 2 overstated Task 1 | applied |
+| M3 | Minor | the evidence check omitted two packages | applied |
+| M4 | Minor | comment instructions not exact | applied |
+| M5 | Minor | no per-package counts or per-commit lint | applied |
+| M6 | Minor | evidence and limit wording | applied |
+
+Needs user decision: none.
+
