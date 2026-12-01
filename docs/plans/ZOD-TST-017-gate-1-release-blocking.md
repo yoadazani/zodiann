@@ -37,6 +37,7 @@
 | D6 | The backup gets its own host tool and compile in `ephemeris_astronomy`; no shared helper package. |
 | D7 | The "Degree crossings" convention's hand-wrapped-angle exceptions name `ephemeris_swiss/test/accuracy/swiss_host_accuracy_test.dart` (renamed) and `ephemeris_astronomy/test/accuracy/acc_2_backup_horizons_test.dart`. |
 | D8 | Criterion 1 is worded for the tests CI runs, with the phone-only comparisons required on the release head (the task file quotes the original wording). When both criteria pass, the task is Done and Gate 1 is enforced. |
+| D9 | The branch is pushed and a **draft** pull request into `main` opened after Task 3, before the final verification, so the new host runs and the `Full suite` time are proved on the runner before the ruleset changes. |
 
 ## Measured while planning
 
@@ -266,7 +267,7 @@ Then `git status --short` shows nothing under `lib/` or `native/`.
 
 ### Task 4: Draft pull request and the CI evidence
 
-- [ ] **Step 1:** Scan `git log -p origin/main..HEAD` for device serials and user-profile paths with `grep -cF` (check that a known word gives a non-zero count). Push the branch and open a **draft** pull request into `main`.
+- [ ] **Step 1:** Scan `git log -p origin/main..HEAD` for device serials and user-profile paths with `grep -cF` (check that a known word gives a non-zero count). Push with `git push -u origin task/ZOD-TST-017-gate-1-release-blocking` (always name the branch: the local `backup/ZOD-CRS-001-unpublished` is never pushed) and open a **draft** pull request into `main`.
 - [ ] **Step 2:** Wait for the three checks. Expected: all pass. From the `Full suite` log record: the timed step (must be under 240 s), the `gcc` version, the T-EPH-1 and ACC-2 worst values, and how long after the next package `ephemeris_swiss` ended. Add the run to the timing table in `docs/ci.md` section 1. Over 240 s, or the `concatenated.dill` crash again: stop and report to the owner, with no rerun loop and no budget change.
 - [ ] **Step 3: Commit** `docs(ZOD-TST-017): record the first CI run with the host comparisons`
 
