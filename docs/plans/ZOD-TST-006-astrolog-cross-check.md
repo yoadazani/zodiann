@@ -335,7 +335,7 @@ sun (5):     2099-12-31T23:59:59Z 2100-01-01T00:00:00Z 2100-01-01T12:00:00Z 2100
 - [x] **Step 3: Verify**, one command at a time, each exit 0, counts recorded: `fvm.bat dart run melos run lint`; `fvm.bat dart test test/architecture`; `fvm.bat dart run melos exec --concurrency=1 --dir-exists=test --no-flutter -- dart test`; `fvm.bat dart run melos exec --concurrency=1 --dir-exists=test --flutter -- flutter test --concurrency=2`. After an interruption, run only the unrun packages. `git diff --stat main -- '*/lib/**' native` is empty.
 - [x] **Step 4: Independent whole-branch code review** by a fresh reviewer (`superpowers:requesting-code-review`), implementation only; fix important findings test-first.
 - [x] **Step 5:** task file (criteria ticked with evidence: criterion 1 = `Core` fixture and node checks plus the `Full suite` comparison; criterion 2 = the record and the three explanation tests), status in the task file and `TASKS.md`, a `PROGRESS.md` entry, a `PROGRESS.md` → Blockers device-apps update (which test build the A51 now holds, which one was removed under D8, and that the S22 Ultra was not touched), decisions D1 to D4 in the task file's Notes and under `PROGRESS.md` → Technical Decisions (the decisions only), the rerun convention ("regenerate the fixture (Windows, the pinned download) and the device copy after a change to `reference_dates.json`, the Horizons dataset's instants or `jdTt`, a leap-table change among them, or the pin; rerun the host suite and the phone test after a change to the adapter, its flags, the data files, the vendored library or the time conversion; a node formula change needs only `Core`; `Full suite` and a local `melos run test` need `gcc`"), and a note in ZOD-TST-017: the ten-body ACC-3 runs in `Full suite` (needs `gcc`), the node part also in `Core`, the Android library only on a phone.
-- [ ] **Step 6:** commit, run the scan of Task 3 Step 8 (same `PATH` export, patterns, checks and stop rule; the A51 serial of Task 4 Step 7 among the serials), push to the draft PR of Task 3, replace its partial-work description with the final one (it stays a draft; no merge), and **wait on `gh pr checks --watch`** (rerun it if no checks are reported yet) and read the timed step from the log of the run for the pushed head, as in Task 3 Step 8 (`full-suite,<seconds>,0`, at most 240; a passing check alone does not prove it): `Full suite` must pass on `windows-latest` and its timed step stay within 240 s. If `gcc` is not found there or the budget is exceeded, stop and report; do not skip or move the test without the owner.
+- [ ] **Step 6:** commit, run the scan of Task 3 Step 8 (same `PATH` export, patterns, checks and stop rule; the A51 serial of Task 4 Step 7 among the serials), push to the draft PR of Task 3, replace its partial-work description with the final one (it stays a draft; no merge), and **wait on `gh pr checks --watch`** (rerun it if no checks are reported yet) and read the timed step from the log of the run for the pushed head, as in Task 3 Step 8 (`full-suite,<seconds>,0`, at most 240; a passing check alone does not prove it): `Full suite` must pass on `windows-latest` and its timed step stay within 240 s. If `gcc` is not found there or the budget is exceeded, stop and report; do not skip or move the test without the owner. Run on `52df4c8` (run 46655882383): checks passed, step 248.7 s, stopped. Superseded by Task 6 Steps 9 and 10; do not run again.
 
 ---
 
@@ -343,7 +343,9 @@ sun (5):     2099-12-31T23:59:59Z 2100-01-01T00:00:00Z 2100-01-01T12:00:00Z 2100
 
 **Why.** The final CI run at `52df4c8` (run 46655882383) passed every check, but its `full-suite` step took 248.7 s of 240 s. `melos run test` runs the pure-Dart packages before the Flutter packages, and `ephemeris_swiss`, which compiled the library three times (adapter positions, delta T, empty folder), had become the last of the first group: it ended about 25 s (run 46650110192, 195.3 s) and about 35 s (the final run) after the next package. The same step ranged 135.6 to 234.7 s over 14 earlier runs.
 
-**Files** (under `packages/ephemeris_swiss`): modify `tool/horizons/swiss_host.dart`, `tool/calc_grid.c`, `test/support/host_swiss_source.dart`, `test/accuracy/astrolog_cross_check_test.dart`, `test/horizons_fetch_test.dart` (new tests only), and the header sentence of `hook/build.dart` only if it no longer holds. No change under any `lib/` or `native/`, to a fixture, a tolerance, the pinned rows, the workflow, the budget or a device test.
+**Files** (under `packages/ephemeris_swiss`): modify `tool/horizons/swiss_host.dart`, `tool/calc_grid.c`, `test/support/host_swiss_source.dart`, `test/accuracy/astrolog_cross_check_test.dart`, `test/horizons_fetch_test.dart` (new tests only). `hook/build.dart` is unchanged (its header stays true). No change under any `lib/` or `native/`, to a fixture, a tolerance, the pinned rows, the workflow, the budget or a device test.
+
+**SDK.** Call the pinned SDK as `$HOME/fvm/versions/3.50.0/bin/dart` (the same SDK): on this machine `fvm.bat` has returned 0 for failed commands.
 
 **Interfaces:**
 
@@ -357,13 +359,14 @@ final class SwissHostTool {
   void delete();
 }
 
-/// Throws [StateError], leaving no build folder, if compiling exits non-zero.
+/// Throws [StateError] if compiling exits non-zero; leaves no build folder then,
+/// or when [run] throws.
 SwissHostTool compileSwissHostTool(Uri packageRoot, String cFileName, {ProcessRunner run = Process.runSync});
 ```
 
 `runSwissHostTool` becomes compile, run, delete (in `finally`); its signature, compiler flags, source list, call order and errors are unchanged, so its existing tests are not edited. `libraryDeltaTSeconds` and `tt_grid.c` are unchanged (the Horizons tools use them).
 
-- `calc_grid.c` accepts a third kind, `dt`: `dt <julian day UT> 0 <flags>` calls `swe_deltat_ex(julian day, flags, serr)` and prints `<seconds %.17g> 0 <flags>|`; as in `tt_grid.c`, any warning text exits 1. The usage text and header name the kind.
+- `calc_grid.c` accepts a third kind, `dt`: `dt <julian day UT> 0 <flags>` calls `swe_deltat_ex(julian day, flags, serr)` and prints `<delta T * 86400.0, %.17g> 0 <flags>|`; as in `tt_grid.c`, any warning text exits 1. The usage text and header name the kind.
 - `test/support/host_swiss_source.dart`: the function `hostAdapterPositions` is replaced by
 
 ```dart
@@ -371,7 +374,8 @@ SwissHostTool compileSwissHostTool(Uri packageRoot, String cFileName, {ProcessRu
 final class HostSwissLibrary {
   HostSwissLibrary(Uri packageRoot, {ProcessRunner run = Process.runSync});
   HostAdapterRun adapterPositions(List<DateTime> instants, Iterable<Body> bodies, {String? dataDirectory});
-  /// With the packaged files and SEFLG_SWIEPH, in seconds, one per instant read as UT.
+  /// With the packaged files and SEFLG_SWIEPH, in seconds, one per instant read
+  /// as UT. Throws [StateError] unless the tool prints one line per instant.
   List<double> deltaTSeconds(List<DateTime> instants);
   void delete();
 }
@@ -379,23 +383,23 @@ final class HostSwissLibrary {
 
 `HostAdapterRun`, `HostRequest` and the `SE_EPHE_PATH` refusal are unchanged.
 
-- The test creates one `HostSwissLibrary` in `setUpAll` (after printing the compiler lines), with a runner that counts the calls whose executable is `gcc` and passes every call to `Process.runSync`; deletes it in `tearDownAll`; takes the delta T from it; and the empty-folder test uses the same instance and then asserts that the count is 1. The six test names are unchanged; the import of `libraryDeltaTSeconds` is removed.
+- The test creates one `HostSwissLibrary` in `setUpAll` (after printing the compiler lines), with a runner that counts the calls whose executable is `gcc` and passes every call to `Process.runSync`; holds it in a nullable variable and deletes it in `tearDownAll` with `library?.delete()`; takes the delta T from it; and the empty-folder test uses the same instance and then asserts that the count is 1. The six test names are unchanged; the import of `libraryDeltaTSeconds` is removed.
 
-- [ ] **Step 1: Write the failing tests.** In `horizons_fetch_test.dart`, group `the host helper`, with its fake `runner`: `a compiled tool is compiled once and run many times` (three calls in order: `gcc`, then the same executable with `['a']` and with `['b']`; both runs' lines returned; after `delete` the executable's folder does not exist) and `a failed compile leaves no build folder` (`StateError`; one call; the folder of its `-o` argument does not exist). In the cross-check test, the changes above.
+- [ ] **Step 1: Write the failing tests.** In `horizons_fetch_test.dart`, group `the host helper`, with its fake `runner`: `a compiled tool is compiled once and run many times` (with a local runner whose output is its first argument: three calls in order, `gcc`, then the same executable with `['a']` and with `['b']`; the two runs return `['a']` and `['b']`; after `delete` the executable's folder does not exist) `a failed compile leaves no build folder` (`StateError`; one call; the folder of its `-o` argument does not exist) and `a failed run still removes the build folder` (`runSwissHostTool` with `runExit: 1`: `StateError`, and the folder of the `-o` argument does not exist). In the cross-check test, the changes above.
 - [ ] **Step 2:** `(cd packages/ephemeris_swiss && dart test test/horizons_fetch_test.dart test/accuracy/astrolog_cross_check_test.dart)`. Expected: both files fail to load (the new names do not exist).
 - [ ] **Step 3: Implement.**
-- [ ] **Step 4:** the same command passes; the cross-check file prints the same worst values as before (Moon 0.000025″, residual 0.000055″, the same rows above 0.9″). The unchanged residual is the check that `dt` gives `tt_grid`'s delta T. Record the file's run time (before: about 26 s).
+- [ ] **Step 4:** the same command passes; the cross-check file prints the same worst values as before (Moon 0.000025″, residual 0.000055″, the same rows above 0.9″). The unchanged residual is the check that `dt` gives `tt_grid`'s delta T. Record the file's local run time (for reference only: about 26 s in CI run 46650110192, a different machine).
 - [ ] **Step 5: Fault proofs**, each alone, observed, restored: `calc_grid.c` printing delta T plus one second for `dt` → the request-time and explanation tests; `adapterPositions` compiling again on each call → the empty-folder test's count; `!result.usedSwissEphemerisFiles` removed from `SwissEphemeris.position` → the empty-folder test; `delete` doing nothing → `a compiled tool is compiled once and run many times`.
-- [ ] **Step 6:** `dart run melos run lint`, `dart test test/architecture` and the whole `ephemeris_swiss` suite exit 0 (211 tests); `git diff --stat 52df4c8 -- '*/lib/**' native apps packages/astro_core` is empty. The other packages' results at `fa51e7a` and the phone result at `a910a5e` stand: nothing they run changed.
+- [ ] **Step 6:** `dart run melos run lint`, `dart test test/architecture` and the whole `ephemeris_swiss` suite exit 0 (212 tests); `git diff --stat 52df4c8 -- '*/lib/**' native apps packages/astro_core packages/ephemeris_swiss/test/fixtures .github tool/ci` is empty. The other packages' results at `fa51e7a` and the phone result at `a910a5e` stand: nothing they run changed.
 - [ ] **Step 7: Commit** `test(ZOD-TST-006): compile the host library once`, with the fault proofs.
 - [ ] **Step 8: Focused independent review** of the commits after `52df4c8` by a reviewer other than the implementing session; fix important findings test-first.
-- [ ] **Step 9: Measure in CI.** Run the scan of Task 3 Step 8, push once to the draft PR (no merge), wait on `gh pr checks --watch` and read the log of the run for the pushed head as in Task 3 Step 8. Pass: every check passes and `full-suite,<seconds>,0` is at most 240. Report the step time and, from the log, when `ephemeris_swiss` ended against the next-latest pure-Dart package. **Over 240 s, or a failing check, stops the work for the owner. The run is not repeated to get a better time.**
-- [ ] **Step 10: Correct the records** with the measured figures: `docs/ci.md` (the file is on the pure-Dart group's path; remove the claim that it only ran alongside; state all three runs and the new one), `PROGRESS.md`, the task file, `TASKS.md`, this plan and the PR text; commit, scan, push, and confirm that run's checks and step time the same way.
+- [ ] **Step 9: Measure in CI.** Run the scan of Task 3 Step 8 (the A51 serial of Task 4 Step 7 among the serials), push once to the draft PR (no merge), wait on `gh pr checks --watch` and read the log of the run for the pushed head as in Task 3 Step 8. Pass: every check passes and `full-suite,<seconds>,0` is at most 240. Report the step time and, from the log, when `ephemeris_swiss` ended against the next-latest pure-Dart package. **Over 240 s, or a failing check, stops the work for the owner. The run is not repeated to get a better time.**
+- [ ] **Step 10: Correct the records** (only after Step 9 passed) with the measured figures: `docs/ci.md` (replace "three compiles" and "alongside the other packages"; state the step time on `main` before the test and in runs 46650110192, 46655882383 and Step 9's, and for the last three when `ephemeris_swiss` ended against the next-latest pure-Dart package, as measured, whether or not it is still last); `PROGRESS.md` (status row; Current Task, including "Tasks 1 to 6"; the Verification entry: the Task 6 code head, the Step 4 and Step 6 results and Step 9's run, replacing "code head `053e8d5` (later commits change documents only)"); the task file and `TASKS.md` (status Done); this plan; and the PR text. Commit, scan and push. Step 9's pass condition and stop rule apply to this run too, and it is not repeated. If it passes, report its step time and add it to the PR description only (no further commit). If it is over 240 s or a check fails, set the status back to In Progress with that figure in a local commit, do not push, and report to the owner.
 
 ## Risks
 
 - `windows-latest` lists `gcc` 15.2.0 in its image notes, which do not say it is on `PATH`, and GCC 14 and later make some old warnings errors by default; only the CI run of Task 3 Step 8 proves that it is found and compiles the vendored source.
-- CI time: the `Full suite` timed step on `main` was 195.6 s of 240 s (run 46630909233). Task 3 compiled the library three times (positions, delta T, empty folder); one compile took 7.3 s locally. Task 6 makes it once. The step also varies by tens of seconds between runs, so one compile does not guarantee the budget.
+- CI time: the `Full suite` timed step on `main` was 195.6 s of 240 s (run 46630909233). Task 3 compiled the library three times (positions, delta T, empty folder); one compile took 7.3 s locally. Task 6 makes it once. The step also varies by tens of seconds between runs, so one compile does not guarantee the budget. Estimate from the two CI logs: about 17 to 25 s saved; the file is likely to remain at the end of the pure-Dart group. Not measured until Task 6 Step 9.
 - The local compiler is older (TDM-GCC 5.1.0); it already compiled the vendored source for ZOD-TST-001 and for the planning trial.
 - Regeneration needs Windows and the exact download; a new Astrolog release at the same URL means a deliberate repin.
 
@@ -449,4 +453,21 @@ Round 1 of this revision: approve after corrections (no Critical, no user decisi
 | M7 | Minor | Checks may not be registered at once | Applied |
 
 Round 2 of this revision: approve after corrections (no Critical, no user decision). All applied: I1 and I2 (the pre-push scan: `PATH`, path forms, commit messages, checked patterns), M1 (the same scan before the final push), M2 (a rerun). Open items: none.
+
+### Revision: one compile for the host library (D9, Task 6)
+
+Round 1: approve after corrections (no Critical, no user decision).
+
+| ID | Severity | Finding | Done |
+|---|---|---|---|
+| I1 | Important | The records push had no status rule and no outcome rule for its own CI run | Applied (Step 10 rewritten) |
+| M1 | Minor | Task 5 Step 6 looked pending; the scan's serials | Applied |
+| M2 | Minor | Build-folder cleanup partly specified and tested | Applied (a third new test; 212 tests) |
+| M3 | Minor | `tearDownAll` could hide a compile failure | Applied |
+| M4 | Minor | The fake runner could not tell runs apart | Applied |
+| M5 | Minor | Delta T units and the line-count error implicit | Applied |
+| M6 | Minor | Loose unchanged-files check and hook condition | Applied |
+| M7 | Minor | The "before" time is a CI figure | Applied |
+| M8 | Minor | SDK invocation | Applied |
+| M9 | Minor | Expected margin unstated | Applied (Risks) |
 
