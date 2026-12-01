@@ -1,7 +1,10 @@
 // ZOD-TST-003 (T-EPH-3): the judgement of retrograde marking against the
 // published table, run here against a stand-in port whose speed turns negative
-// between two station instants. The comparison with the Swiss Ephemeris runs on
-// a phone (integration_test/retrograde_marking_test.dart).
+// between two station instants. The comparison with the Swiss Ephemeris runs in
+// CI over the host-built library
+// (packages/ephemeris_swiss/test/accuracy/swiss_host_accuracy_test.dart) and,
+// for the Android library, on a phone
+// (integration_test/retrograde_marking_test.dart).
 import 'package:astro_core/astro_core.dart';
 import 'package:flutter_test/flutter_test.dart';
 

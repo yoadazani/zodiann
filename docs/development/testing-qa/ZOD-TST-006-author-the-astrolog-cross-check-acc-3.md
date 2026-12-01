@@ -43,6 +43,7 @@ No direct design reference applies.
 - 2026-12-01: CI compares the app's adapter over the vendored Swiss source compiled with `gcc`; a phone test covers the Android library.
 - 2026-12-01: the node gap is explained and tested, the app is unchanged, and the difference from astrology tools is noted in the record with no new task.
 - ACC-3 as implemented checks the app's settings, adapter, node and request times. It is not an independent check of the astronomy (Astrolog uses the same library; ACC-1 is) nor of the time conversion.
+- 2026-12-01 (ZOD-TST-017): `astrolog_cross_check_test.dart` in `packages/ephemeris_swiss/test/accuracy/`, named in the first criterion's evidence, is now `swiss_host_accuracy_test.dart`, which also holds T-EPH-1 and T-EPH-3.
 
 ---
 

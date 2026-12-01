@@ -10,11 +10,11 @@ One workflow, `.github/workflows/ci.yml`, on `push` to `main` and `pull_request`
 |---|---|---|
 | `Core` | `dart analyze --fatal-warnings --fatal-infos packages/astro_core packages/gann_core`; `dart test` in those two packages (`melos exec --scope`); `dart test test/architecture` (ARCH-2 no-Flutter guard, L-8 key parity, and the other root guards) | 5 min: the sum of the three timed steps, setup excluded (a warning, never a failure) |
 | `Lint` | `melos run lint` (`l10n:check`, `icons:check`, `launcher:check`, `analyze`, `format:check`) | none |
-| `Full suite` | `melos run test` (every package; Flutter widget and pixel tests; one test compiles C and needs `gcc` on `PATH`, below) | 4 min (240 s): 1.5 times the first green run's 144.0 s test step, rounded up to the next whole minute (O3). SDK install and workspace setup (about 2 min) are outside the timed step |
+| `Full suite` | `melos run test` (every package; Flutter widget and pixel tests; two tests compile C and need `gcc` on `PATH`, below) | 4 min (240 s): 1.5 times the first green run's 144.0 s test step, rounded up to the next whole minute (O3). SDK install and workspace setup (about 2 min) are outside the timed step |
 
 The L-8 test is `test/architecture/l10n_key_parity_test.dart` › `every language has exactly the template's keys` (ZOD-L10-014). It reads `packages/shared_ui/l10n.yaml`, compares every `app_*.arb` to the template, and fails listing `<file> is missing: <keys>` and `<file> has keys not in <template>: <keys>`. `arb_keys_test.dart` proves that file-reading path on fixture packages. Mutation proof: deleting `signAries` from `app_he.arb` fails with `app_he.arb is missing: signAries`; deleting it from `app_en.arb` fails with `app_he.arb has keys not in app_en.arb: signAries` (both restored). It runs in `Core` (`dart test test/architecture`) and in `Full suite` (the root is the Melos package `zodiann_workspace`).
 
-**`gcc` in `Full suite` (ZOD-TST-006).** `packages/ephemeris_swiss/test/accuracy/astrolog_cross_check_test.dart` compiles the vendored Swiss Ephemeris source with `gcc`, once per run, and runs it; it fails, and is not skipped, if `gcc` is missing. On `windows-latest` it found `x86_64-w64-mingw32` GCC 15.2.0 (MinGW-Builds), already on `PATH`, so the workflow installs nothing. A local `melos run test` needs `gcc` too.
+**`gcc` in `Full suite` (ZOD-TST-006, ZOD-TST-017).** Two tests compile C and run it, each once per run: `packages/ephemeris_swiss/test/accuracy/swiss_host_accuracy_test.dart` (the vendored Swiss Ephemeris source) and `packages/ephemeris_astronomy/test/accuracy/acc_2_backup_horizons_test.dart` (the shim and the vendored astronomy-engine). Each fails, and is not skipped, if `gcc` is missing. On `windows-latest` the Swiss one found `x86_64-w64-mingw32` GCC 15.2.0 (MinGW-Builds), already on `PATH`, so the workflow installs nothing. A local `melos run test` needs `gcc` too. The Swiss file was `astrolog_cross_check_test.dart` until ZOD-TST-017.
 
 **It costs step time.** `melos run test` runs the pure-Dart packages first and the Flutter packages after the last of them ends, so a slow pure-Dart package delays the whole step. Measured, with how long `ephemeris_swiss` ran past the next-latest pure-Dart package:
 
@@ -24,6 +24,18 @@ The L-8 test is `test/architecture/l10n_key_parity_test.dart` › `every languag
 | 46650110192 | `4a40cc4` | 3 | 25 s later | 195.3 s |
 | 46655882383 | `52df4c8` | 3 | 35 s later | **248.7 s, over** |
 | 46662103436 | `f875e4e` | 1 | 9 s later | 178.9 s |
+| 46666780544, attempt 2 | `1a13997` (`main`, after PR #81) | 1 | 3 s later | 222.4 s |
+| [46685253431](https://github.com/yoadazani/zodiann/actions/runs/46685253431) | `7a01349` (ZOD-TST-017: the new comparisons) | 1 | 5 s later | 146.3 s |
+
+Later runs with the new comparisons took 200.7 s (run [46686358321](https://github.com/yoadazani/zodiann/actions/runs/46686358321), passed) and, on `a77d663`, 232.0 s and **252.1 s, over** (run [46691284016](https://github.com/yoadazani/zodiann/actions/runs/46691284016), attempts 1 and 2). Both attempts failed without a test failure: `shared_storage` did not run because the `sqlite3` package's build hook could not download its precompiled library from GitHub (`Unexpected response code: 618 jwt:expired`). In attempt 2 the pure-Dart packages took about 69 s, `ephemeris_swiss` ending 1 s after the next one, and the Flutter packages about 177 s.
+
+The final code of ZOD-TST-017 (`693e0a5`, [run 46695744008](https://github.com/yoadazani/zodiann/actions/runs/46695744008)) passed with a timed step of 174.3 s.
+
+The next push, `3423176` (documentation only), failed: [run 46697165650](https://github.com/yoadazani/zodiann/actions/runs/46697165650), `ephemeris_swiss` crashed about 14 s after starting, before reporting any test, with the same `FileSystemException: File closed` on `dart_native_assets_*concatenated.dill` as run 46666780544, while `ephemeris_astronomy` was running its build hooks; the Flutter packages did not run. `Core` and `Lint` passed. The cause is not confirmed.
+
+In run 46685253431 both host compiles used GCC 15.2.0, `ephemeris_astronomy` (which compiles the astronomy shim since ZOD-TST-017) ended 7 s before `ephemeris_swiss`, and the worst differences were 0.5598″ (T-EPH-1, Uranus) and 17.5894″ (ACC-2, Neptune).
+
+Attempt 1 of run 46666780544 failed without a test failure: `ephemeris_astronomy` crashed before reporting any test with `FileSystemException: File closed` on `dart_native_assets_*\concatenated.dill`, and the Flutter packages did not run. The same commit passed on a rerun of the failed job. The cause is not confirmed.
 
 The step also varies widely between runs without this test (135.6 to 234.7 s over 14 earlier runs), so one run under the budget does not show that every run will be: `ephemeris_swiss` is still the last pure-Dart package to end.
 
@@ -89,12 +101,127 @@ Decision (2026-11-20, option 1 of three): run `Full suite` on `windows-latest`, 
 
 On `ubuntu-latest` two tests failed, both in `packages/feature_wheel/test/canvas/degree_scale_fidelity_test.dart`: "compact dark matches the Chrome reference" (mean 1.341, ceiling 1.15) and "compact light" (mean 1.749, ceiling 1.5). Everything else in the suite passed. The ceilings were calibrated on Windows (measured 0.75 and 0.98). The Linux measurements of the other checks equal the Windows ones for ticks and label radius (tick centroid 0.046, tick tip 0.5, label radius 0.765) and differ slightly for label centroids (compact dark 0.68 against 0.46; desktop 1.22 against 1.08); the desktop means (0.96, 1.26) are at or below the Windows values. This points to the small compact labels' text rasterisation, not to geometry. It has not been isolated by a label-only measurement. No tolerance, golden or hash was changed (owner decision O1). Options and the recommendation are in the task report.
 
-## 7. Ruleset on `main` (owner decision O2)
+## 7. Ruleset on `main` (owner decision O2; tightened by ZOD-TST-017)
 
-Created 2026-11-20 with `gh api -X POST repos/yoadazani/zodiann/rulesets`, id `27719587`, named `main protection`, enforcement `active`, target `refs/heads/main`, **no bypass actors**, exactly three rules: `non_fast_forward`; `pull_request` (required approving reviews 0, a sole owner cannot approve their own PR; no code-owner, last-push, stale-review or thread rule); `required_status_checks` with `Core`, `Lint`, `Full suite` (not strict). No deletion, update, linear-history or signature rule. Read-back diff against the posted JSON: the same rules and parameters; GitHub added defaults that were not set: `allowed_merge_methods` (merge, squash, rebase), `require_extra_approval_for_unattributed_changes: true`, `required_reviewers: []`, `do_not_enforce_on_create: false`. The required checks carry no `integration_id`, so a commit status with one of those names from any source that can write statuses would also satisfy a check; pinning the GitHub Actions app is possible hardening and was not part of the approved O2. Before creation: no ruleset existed and `branches/main/protection` returned 404.
+**Current (since 2026-12-01).** Two parameters of `required_status_checks` changed: `strict_required_status_checks_policy` is `true` (a pull request must contain the latest `main` before it can merge), and `Core`, `Lint` and `Full suite` each carry `integration_id` `15368`, the GitHub Actions app, so a commit status with the same name from another source no longer satisfies them. Applied with `gh api -X PUT repos/yoadazani/zodiann/rulesets/27719587` and read back identical to what was sent; nothing else changed. The way back is the same `PUT` with `strict_required_status_checks_policy: false` and the three contexts without an `integration_id`. The strict rule is verified by read-back only: no pull request behind `main` has been tried. The control and blocking proofs are in section 9.
+
+**As created.** Created 2026-11-20 with `gh api -X POST repos/yoadazani/zodiann/rulesets`, id `27719587`, named `main protection`, enforcement `active`, target `refs/heads/main`, **no bypass actors**, exactly three rules: `non_fast_forward`; `pull_request` (required approving reviews 0, a sole owner cannot approve their own PR; no code-owner, last-push, stale-review or thread rule); `required_status_checks` with `Core`, `Lint`, `Full suite` (not strict). No deletion, update, linear-history or signature rule. Read-back diff against the posted JSON: the same rules and parameters; GitHub added defaults that were not set: `allowed_merge_methods` (merge, squash, rebase), `require_extra_approval_for_unattributed_changes: true`, `required_reviewers: []`, `do_not_enforce_on_create: false`. As created, the required checks carried no `integration_id`; pinning the GitHub Actions app was not part of the approved O2. Before creation: no ruleset existed and `branches/main/protection` returned 404.
 
 Blocking proof: on the proof PR with a failing core test, `mergeStateStatus` was `BLOCKED`; `gh pr merge --merge` was refused ("base branch policy prohibits the merge") and `gh pr merge --merge --admin` was refused ("2 of 3 required status checks are failing"); the PR stayed open until it was closed unmerged. The same result was observed again on the final configuration (section 5, the "final configuration" row). The task's own PR (#41) was marked ready and merged after its three checks passed (merge commit `b042b8d`).
 
 ## 8. Not covered
 
-iOS or Android builds and any macOS runner (outstanding from ZOD-FND-005 and ZOD-FND-008), the Gate 1 required-checks group (ZOD-TST-017), the visual regression harness (ZOD-UI-015), and an automatic dependency-update bot.
+iOS or Android builds and any macOS runner (outstanding from ZOD-FND-005 and ZOD-FND-008), the visual regression harness (ZOD-UI-015), and an automatic dependency-update bot.
+
+## 9. Gate 1
+
+Gate 1 is the roadmap's "the core passes every accuracy test" (ZOD-TST-017). Mechanically it is the files below. Those in `Core` and `Full suite` run on every pull request, and the `main` ruleset (section 7) requires those checks, so **a pull request that breaks one of them cannot merge**. The phone-only files cannot block a pull request; they are the release checklist. The same list is in `test/architecture/gate_1.dart`, and `test/architecture/gate_1_guard_test.dart` fails the build when a listed file is missing, switched off, loses the piece of source it is listed with, or is not named here; when an accuracy test under a `test/accuracy/` folder is not listed; or when a test script, a test step of the workflow or a `dart_test.yaml` would run less, or the workflow names a `MELOS_` setting other than `MELOS_SDK_PATH`, or `DART_TEST_CONFIG`; or a package under `apps/` or `packages/` is missing from the root `workspace:` list.
+
+### What CI proves, and what only a phone proves
+
+| ID | In CI | Only on a phone |
+|---|---|---|
+| T-EPH-1, ACC-1 | The app's Swiss adapter over the vendored library built on the runner, against JPL Horizons; the lunar node against Swiss reference values; the app's wiring over replayed data | The Android library, the FFI binding and the lock |
+| T-EPH-2 | The whole test | |
+| T-EPH-3 | The published retrograde windows over the host-built library; the classifier | The Android library |
+| T-CRS-1 | **Synthetic motion only** | The shipped ephemeris |
+| T-CRS-2, ACC-4 | **The synthetic dense scan, the oracle's isolation and the comparison's own rules only** | The real comparison |
+| T-CRS-3, T-ASP-1, T-GAN-1 to T-GAN-4, T-FMT-1 | The whole test | |
+| ACC-2 | The backup adapter over the shim built on the runner, against JPL Horizons; its node | The Android library and the FFI binding |
+| ACC-3 | The Swiss adapter over the host-built library and the node, against Astrolog | The Android library, the FFI binding and the lock |
+| ACC-5 | The permanent regression test over replayed data, and its guard | The Android libraries' own frame |
+
+The host libraries are x86_64 builds by the runner's `gcc`, with other flags than the Android build.
+
+### `Core`
+
+`test/architecture` also runs in `Full suite`, and so do the two core packages.
+
+| File | IDs | What it proves |
+|---|---|---|
+| `packages/astro_core/test/accuracy/t_eph_2_mean_node_test.dart` | T-EPH-2 | The mean node equals the formula |
+| `packages/astro_core/test/ephemeris/body_motion_test.dart` | T-EPH-3 | The retrograde classifier |
+| `packages/astro_core/test/accuracy/zodiac_position_exact_test.dart` | none (ZOD-EPH-005) | Sign, degree and minute are exact |
+| `packages/astro_core/test/accuracy/t_crs_1_crossing_precision_test.dart` | T-CRS-1 | Crossing precision on synthetic motion |
+| `packages/astro_core/test/crossings/crossings_dense_scan_test.dart` | T-CRS-2, ACC-4 | The rows match a small-step scan on synthetic motion |
+| `test/architecture/crossing_oracle_isolation_test.dart` | T-CRS-2, ACC-4 | The comparison's scanner stays in test code |
+| `packages/astro_core/test/accuracy/t_crs_3_zero_boundary_test.dart` | T-CRS-3 | The 359.9999 to 0 boundary |
+| `packages/astro_core/test/accuracy/t_asp_1_aspect_boundary_test.dart` | T-ASP-1 | Every aspect at and outside its orb |
+| `packages/gann_core/test/accuracy/t_gan_1_spiral_test.dart` | T-GAN-1 | Spiral position and direction |
+| `packages/gann_core/test/accuracy/t_gan_2_ring_counts_test.dart` | T-GAN-2 | Highlight counts per ring |
+| `packages/gann_core/test/accuracy/t_gan_3_axes_test.dart` | T-GAN-3 | The axes and diagonals |
+| `packages/gann_core/test/accuracy/t_gan_4_date_mapping_test.dart` | T-GAN-4 | Date mapping, daylight saving and leap years |
+| `packages/gann_core/test/accuracy/t_fmt_1_date_format_test.dart` | T-FMT-1 | The date format |
+| `packages/astro_core/test/accuracy/horizons_reference_test.dart` | ACC-1 | The reference dataset's shape and provenance |
+| `packages/astro_core/test/accuracy/mean_node_vs_swiss_test.dart` | ACC-1 | The node against Swiss reference values |
+| `packages/astro_core/test/accuracy/reference_dates_test.dart` | ACC-1 | The shared dates stay |
+| `packages/astro_core/test/accuracy/astrolog_reference_test.dart` | ACC-3 | The Astrolog reference and the node against it |
+| `test/architecture/double_precession_guard_test.dart` | ACC-5 | The permanent regression test stays |
+
+### `Full suite`
+
+| File | IDs | What it proves |
+|---|---|---|
+| `packages/ephemeris_swiss/test/accuracy/swiss_host_accuracy_test.dart` | T-EPH-1, ACC-1, T-EPH-3, ACC-3 | The Swiss adapter over the host-built library: Horizons, the retrograde windows, Astrolog |
+| `packages/ephemeris_swiss/test/horizons_reference_time_test.dart` | ACC-1 | The dataset's time conversion |
+| `packages/ephemeris_astronomy/test/accuracy/acc_2_backup_horizons_test.dart` | ACC-2 | The backup adapter over the host-built shim, against Horizons |
+| `packages/ephemeris_astronomy/test/mean_node_vs_swiss_test.dart` | ACC-2 | The backup's node |
+| `apps/astro_mobile/test/backup_reference_test.dart` | ACC-2 | The rows the phone gate judges, and the refused ones |
+| `apps/astro_mobile/test/accuracy/double_precession_test.dart` | T-EPH-1, ACC-5 | No precession correction is added |
+| `apps/astro_mobile/test/horizons_reference_match_test.dart` | ACC-1 | The phone's copy of the dataset is current |
+| `apps/astro_mobile/test/astrolog_reference_match_test.dart` | ACC-3 | The phone's copy of the Astrolog reference is current |
+| `apps/astro_mobile/test/crossings/crossing_comparison_test.dart` | T-CRS-2, ACC-4 | The comparison's rules |
+| `apps/astro_mobile/test/crossings/crossing_runs_test.dart` | T-CRS-2, ACC-4 | The runs the comparison makes |
+| `apps/astro_mobile/test/crossings/crossing_scan_test.dart` | T-CRS-2, ACC-4 | The scanner |
+| `apps/astro_mobile/test/retrograde/retrograde_windows_test.dart` | T-EPH-3 | The retrograde judgement |
+
+### Release checklist (phone only)
+
+**All of these must pass on the release head.** Run them on an Android phone under the no-data-loss rules of [`superpowers/specs/2026-11-29-zod-crs-002-crossing-solver-design.md`](superpowers/specs/2026-11-29-zod-crs-002-crossing-solver-design.md), section 9 (a separate application id; nothing overwrites or removes the installed app).
+
+| File | IDs |
+|---|---|
+| `apps/astro_mobile/integration_test/swiss_ephemeris_accuracy_test.dart` | T-EPH-1, ACC-1 |
+| `apps/astro_mobile/integration_test/swiss_mean_node_test.dart` | ACC-1 |
+| `apps/astro_mobile/integration_test/backup_suite_test.dart` (one build that includes the next file) | ACC-2 |
+| `apps/astro_mobile/integration_test/astronomy_accuracy_test.dart` | ACC-2 |
+| `apps/astro_mobile/integration_test/astrolog_cross_check_test.dart` | ACC-3 |
+| `apps/astro_mobile/integration_test/retrograde_marking_test.dart` | T-EPH-3 |
+| `apps/astro_mobile/integration_test/crossing_solver_test.dart` | T-CRS-1 |
+| `apps/astro_mobile/integration_test/crossing_completeness_test.dart` (about 22 minutes on a Galaxy S22 Ultra) | T-CRS-2, ACC-4 |
+
+The files are also due **before merging** a change to:
+
+| Changed | Phone files |
+|---|---|
+| The splitter, the solver or the query | `crossing_solver_test`, `crossing_completeness_test` |
+| The Swiss adapter or its flags, its data files or the vendored library | `swiss_ephemeris_accuracy_test`, `swiss_mean_node_test`, `astrolog_cross_check_test`, `retrograde_marking_test`, `crossing_solver_test`, `crossing_completeness_test` |
+| The time conversion or the leap-second table | The files of the row above, and `backup_suite_test` |
+| `motionOf` | `retrograde_marking_test` |
+| The astronomy shim, the backup adapter or the vendored astronomy-engine | `backup_suite_test` |
+| A build hook, an FFI binding or a native source | The files of that library |
+
+A new version of a library also reruns T-EPH-1 and T-EPH-2 before merging (the specification's rule). This is a rule people follow; nothing checks it.
+
+**Departure from the specification.** "Automated tests in the pipeline" has all unit tests run on every change. The phone-only comparisons do not.
+
+### Changing the group
+
+A new Gate 1 test is listed in `test/architecture/gate_1.dart` and in the tables above, with the check that runs it.
+
+### Blocking proof (2026-12-01)
+
+Pull requests against `main` from the task branch at `05c50ab`, under the ruleset of section 7. No merge was attempted; each was closed unmerged and its branch deleted.
+
+| PR | Change | Result | Merge state |
+|---|---|---|---|
+| [#83](https://github.com/yoadazani/zodiann/pull/83), control | an empty commit | `Core`, `Lint` and `Full suite` passed ([run](https://github.com/yoadazani/zodiann/actions/runs/46686358321)) | `CLEAN` |
+| [#84](https://github.com/yoadazani/zodiann/pull/84) | the spiral's direction reversed in `gann_core` | `Core` and `Full suite` failed on the T-GAN-1 tests (T-GAN-3 and spiral unit tests too); `Lint` passed ([run](https://github.com/yoadazani/zodiann/actions/runs/46687670377)) | `BLOCKED` |
+| [#85](https://github.com/yoadazani/zodiann/pull/85) | 0.02° added to the backup's longitude in the C shim | **only the host ACC-2 test** failed, in `Full suite`; `Core` and `Lint` passed ([run](https://github.com/yoadazani/zodiann/actions/runs/46687699326)). Before ZOD-TST-017 no test in CI compiled the shim | `BLOCKED` |
+| [#86](https://github.com/yoadazani/zodiann/pull/86) | the T-ASP-1 group switched off | `Core` and `Full suite` failed in the guard (`every Gate 1 test is present and runs`); `Lint` passed ([run](https://github.com/yoadazani/zodiann/actions/runs/46687720552)) | `BLOCKED` |
+
+### Limits
+
+* The guard holds one piece of source per entry: removing other tests of a file, or loosening a tolerance, passes it (ACC-5's guard holds more).
+* A pull request that edits the guard, the list or the workflow together with the code can still merge; review is the only protection. The repository owner can edit the ruleset.
+* The phone-only comparisons do not block a merge: a change the real ephemeris alone would expose can merge.

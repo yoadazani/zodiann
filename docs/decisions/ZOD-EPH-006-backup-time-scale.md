@@ -99,3 +99,5 @@ Asked at UTC instants instead, the backup's Moon was up to 78.599″ from Horizo
 | ZOD-NFR-017 | the backup reports the same time basis as the primary |
 | ZOD-EPH-007 | the wiring gives both adapters one leap-table instance |
 | ZOD-WHL-021, ZOD-XLS-013 | the backup's steps in TT (section 3) |
+
+Update 2026-12-01 (ZOD-TST-017): ACC-2 also runs in CI, over the shim built on the runner (`packages/ephemeris_astronomy/test/accuracy/acc_2_backup_horizons_test.dart`); the Android library is still compared only on a phone.

@@ -8,6 +8,7 @@ import 'dart:io';
 import 'package:test/test.dart';
 import 'package:yaml/yaml.dart';
 
+import 'permanence.dart';
 import 'pure_dart_test.dart' show corePackages;
 
 const _workflowPath = '.github/workflows/ci.yml';
@@ -34,6 +35,19 @@ void main() {
     expect(file.existsSync(), isTrue, reason: '$_workflowPath must exist');
     workflow = _asMap(loadYaml(file.readAsStringSync()));
     jobs = _asMap(workflow['jobs']);
+  });
+
+  // ZOD-TST-017: the Gate 1 guard pins the pipeline; this pins the guard.
+  test('the Gate 1 guard stays in the suite', () {
+    final guard = File('test/architecture/gate_1_guard_test.dart');
+
+    expect(
+      permanenceProblems(
+        guard.existsSync() ? guard.readAsStringSync() : null,
+        mustContain: "'every Gate 1 test is present and runs'",
+      ),
+      isEmpty,
+    );
   });
 
   group('triggers (O4)', () {

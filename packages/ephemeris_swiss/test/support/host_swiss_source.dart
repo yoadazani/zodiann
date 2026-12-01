@@ -20,8 +20,11 @@ import '../../tool/horizons/swiss_host.dart'
 /// One call the adapter makes: `swe_calc_ut` (kind `ut`) or `swe_calc` (`tt`).
 typedef HostRequest = ({String kind, double julianDay, int body, int flags});
 
-/// The adapter's results, and what it asked the library for each.
+/// The adapter's results, and what it asked the library for each. [port] is the
+/// replaying adapter: it answers only the recorded pairs (and the node, which
+/// needs no library call).
 typedef HostAdapterRun = ({
+  SwissEphemeris port,
   Map<(Body, DateTime), EphemerisResult> results,
   Map<(Body, DateTime), HostRequest> requests,
 });
@@ -126,12 +129,30 @@ final class HostSwissLibrary {
       source: _Replay(Map.fromIterables(requests.values, lines.map(_parse))),
     );
     return (
+      port: adapter,
       results: {
         for (final (body, utc) in requests.keys)
           (body, utc): adapter.position(body, utc),
       },
       requests: requests,
     );
+  }
+
+  /// The library's `swe_calc` with the packaged files at each Julian day in TT,
+  /// for each body number, in one run.
+  ///
+  /// Throws [StateError] unless the tool prints one line per request, if
+  /// `SE_EPHE_PATH` is set, or if the C tool fails.
+  List<SwissCalcResult> calcTt(
+    List<({double julianDayTt, int body})> asks, {
+    required int flags,
+  }) {
+    _refuseEphePathVariable();
+    final lines = _answer(_packagedData, [
+      for (final ask in asks)
+        (kind: 'tt', julianDay: ask.julianDayTt, body: ask.body, flags: flags),
+    ]);
+    return [for (final line in lines) _parse(line)];
   }
 
   /// The library's delta T with the packaged files and `SEFLG_SWIEPH`, in

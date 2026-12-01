@@ -2,14 +2,14 @@
 // port (Swiss Ephemeris behind the product-range guard) against the published
 // table in support/retrograde_windows.dart.
 //
-// The comparison with the real ephemeris runs only on a phone (decision of
-// 2026-11-30, docs/superpowers/specs/
-// 2026-11-30-zod-eph-005-retrograde-position-format-design.md); CI does not run
-// it. Run it only under the no-data-loss rules of docs/superpowers/specs/
-// 2026-11-29-zod-crs-002-crossing-solver-design.md, section 9: build it with the
-// `zodiannDeviceTest` Gradle property, which gives the APK its own application
-// id, and install and start that with adb. No Flutter tool command touches the
-// device.
+// The same judgement runs in CI (`Full suite`) over the library compiled on the
+// host (packages/ephemeris_swiss/test/accuracy/swiss_host_accuracy_test.dart,
+// ZOD-TST-017); this phone test covers the Android build, the FFI binding and
+// the lock, which CI does not. Run it only under the no-data-loss rules of
+// docs/superpowers/specs/2026-11-29-zod-crs-002-crossing-solver-design.md,
+// section 9: build it with the `zodiannDeviceTest` Gradle property, which gives
+// the APK its own application id, and install and start that with adb. No
+// Flutter tool command touches the device.
 import 'package:astro_core/astro_core.dart';
 import 'package:ephemeris_swiss/ephemeris_swiss.dart';
 import 'package:ephemeris_swiss/ephemeris_swiss_native.dart';

@@ -309,7 +309,7 @@ The spec's principle is explicit: **every formula requires an automated test tha
 | ZOD-TST-014 | [Author the component/interface test suite (T-UI-1 through T-UI-5)](testing-qa/ZOD-TST-014-author-the-component-interface-test-suite-t-ui-1-through-t-ui-5.md) | High | Not Started |
 | ZOD-TST-015 | [Author the Excel export test suite (T-EX-1 through T-EX-6)](testing-qa/ZOD-TST-015-author-the-excel-export-test-suite-t-ex-1-through-t-ex-6.md) | Critical | Not Started |
 | ZOD-TST-016 | [Conduct manual acceptance testing with the user](testing-qa/ZOD-TST-016-conduct-manual-acceptance-testing-with-the-user.md) | High | Not Started |
-| ZOD-TST-017 | [Wire all unit/accuracy/spiral tests as release-blocking in CI](testing-qa/ZOD-TST-017-wire-all-unit-accuracy-spiral-tests-as-release-blocking-in-ci.md) | Critical | Not Started |
+| ZOD-TST-017 | [Wire all unit/accuracy/spiral tests as release-blocking in CI](testing-qa/ZOD-TST-017-wire-all-unit-accuracy-spiral-tests-as-release-blocking-in-ci.md) | Critical | Done |
 
 ### Performance, Accessibility & Reliability (`performance-accessibility-reliability/`)
 
@@ -479,7 +479,7 @@ Three more spec-level open items, not from `DESIGN_DECISIONS.md`, also need reso
 
 ## 6.3 Gate-level blockers
 
-- **Gate 1** (ZOD-TST-017): all core accuracy tests must pass before Phase 2/3 feature work begins.
+- **Gate 1** (ZOD-TST-017): all core accuracy tests must pass before Phase 2/3 feature work begins. Mechanics: [`docs/ci.md`](../ci.md) section 9, with the phone-only release checklist. Enforcement is not a claim that the checklist ran on the ZOD-TST-017 head: it did not. Last recorded phone runs: `swiss_ephemeris_accuracy_test` and `swiss_mean_node_test`, ZOD-TST-001 at `6b7d3e5`; `backup_suite_test` (with `astronomy_accuracy_test`), ZOD-EPH-006 at `e5dff46`; `astrolog_cross_check_test`, ZOD-TST-006 at `a910a5e`; `retrograde_marking_test`, ZOD-EPH-005 + ZOD-TST-003 (2026-11-30); `crossing_solver_test`, ZOD-CRS-002 at `e1cfd88`; `crossing_completeness_test`, ZOD-TST-007 (2026-11-29).
 - **Gate 2** (ZOD-REL-005): explicit user approval of spiral direction, highlight colors, and date handling, bundling the §6.2 square-related approvals into one checkpoint.
 - **Gate 3** (ZOD-REL-006): go/no-go on Phase 5 (server/accounts/sync), gating all of `optional-extensions/`'s ZOD-EXT-012.
 

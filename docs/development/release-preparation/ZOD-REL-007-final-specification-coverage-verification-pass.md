@@ -37,7 +37,7 @@ No direct design reference applies.
 
 ## Notes
 
-_No additional notes._
+- **From ZOD-TST-017 (2026-12-01):** the Gate 1 release checklist (the phone-only comparisons, [`docs/ci.md`](../../ci.md) section 9) is part of release verification and must pass on the release head. No pull request check runs it.
 
 ---
 

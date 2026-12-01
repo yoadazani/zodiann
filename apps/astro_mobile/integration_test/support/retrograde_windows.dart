@@ -15,8 +15,10 @@
 // themselves are not judged. Their stations in right ascension are separate
 // events and are not used.
 //
-// The judgement is shared by a host test, with a stand-in port, and the phone
-// test, with the Swiss Ephemeris.
+// The judgement is shared by a host test with a stand-in port, the CI test with
+// the Swiss Ephemeris compiled on the host
+// (packages/ephemeris_swiss/test/accuracy/swiss_host_accuracy_test.dart) and
+// the phone test with the Android library.
 import 'package:astro_core/astro_core.dart'
     show Body, BodyMotion, EphemerisPort, EphemerisSuccess, motionOf;
 

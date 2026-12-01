@@ -6,7 +6,7 @@
 // returns at once: the hook builds nothing for the host, whose machine has no
 // MSVC. Host code may compile an import of the native bindings (the app's
 // wiring does), but no host test may rely on a native call succeeding. One
-// host test, test/accuracy/astrolog_cross_check_test.dart (ZOD-TST-006),
+// host test, test/accuracy/swiss_host_accuracy_test.dart (ZOD-TST-006),
 // compiles the vendored source itself and runs it as a program: it needs gcc,
 // and `windows-latest` pays that C build on every run.
 //

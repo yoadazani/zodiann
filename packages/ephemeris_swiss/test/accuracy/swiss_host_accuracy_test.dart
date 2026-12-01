@@ -1,17 +1,24 @@
-// ZOD-TST-006 (ACC-3): the app's Swiss Ephemeris adapter against Astrolog 8.00
-// (packages/astro_core/test/fixtures/astrolog_reference.json) for the ten
-// bodies at every shared instant, in CI. Record:
-// docs/decisions/ZOD-TST-006-astrolog-cross-check.md.
+// The app's Swiss Ephemeris adapter in CI, over the vendored library compiled
+// here with gcc, once (test/support/host_swiss_source.dart):
 //
-// The adapter and its time conversion are the app's Dart code; the library
-// under them is the vendored source compiled here with gcc, once
-// (test/support/host_swiss_source.dart). The Android build, the FFI binding and
-// the lock are covered only on a device
-// (apps/astro_mobile/integration_test/astrolog_cross_check_test.dart).
+// * T-EPH-1 / ACC-1 (ZOD-TST-017): the ten bodies at every shared instant
+//   within 1 arcsecond of JPL Horizons
+//   (packages/astro_core/test/fixtures/horizons_reference.json).
+// * ACC-3 (ZOD-TST-006): the same against Astrolog 8.00
+//   (packages/astro_core/test/fixtures/astrolog_reference.json). Record:
+//   docs/decisions/ZOD-TST-006-astrolog-cross-check.md. Astrolog uses the same
+//   library version, so this checks the settings, the adapter and the times it
+//   asks at, not the astronomy and not the time conversion
+//   (test/horizons_reference_time_test.dart).
+// * T-EPH-3 (ZOD-TST-017): retrograde marking against the published table, with
+//   the judgement the phone test uses
+//   (apps/astro_mobile/integration_test/support/retrograde_windows.dart).
 //
-// Astrolog uses the same library version, so this checks the settings, the
-// adapter and the times it asks at, not the astronomy (ACC-1) and not the time
-// conversion (test/horizons_reference_time_test.dart).
+// The adapter and its time conversion are the app's Dart code. The library is a
+// host build: the Android build, the FFI binding and the lock are covered only
+// on a device (apps/astro_mobile/integration_test/
+// swiss_ephemeris_accuracy_test.dart, astrolog_cross_check_test.dart and
+// retrograde_marking_test.dart).
 //
 // Needs gcc on the PATH. Run from `packages/ephemeris_swiss` (as `melos exec` /
 // `melos run test` do): the fixture paths are relative to the package.
@@ -22,9 +29,21 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:astro_core/astro_core.dart'
-    show Body, EphemerisSuccess, OutOfCoveredRange;
+    show
+        Body,
+        BodyMotion,
+        EphemerisPort,
+        EphemerisResult,
+        EphemerisSuccess,
+        MeanAscendingNodeFormula,
+        OutOfCoveredRange,
+        SupportedRangeEphemeris,
+        UtcRange,
+        motionOf;
+import 'package:ephemeris_swiss/ephemeris_swiss.dart' show SwissEphemeris;
 import 'package:test/test.dart';
 
+import '../../../../apps/astro_mobile/integration_test/support/retrograde_windows.dart';
 import '../support/host_swiss_source.dart';
 
 /// The library's body numbers, as literals.
@@ -101,8 +120,10 @@ Map<String, Object?> _read(String name) =>
     jsonDecode(File('../astro_core/test/fixtures/$name').readAsStringSync())
         as Map<String, Object?>;
 
-List<Map<String, Object?>> _rows(Map<String, Object?> file) =>
-    (file['entries']! as List<Object?>).cast<Map<String, Object?>>();
+List<Map<String, Object?>> _rows(
+  Map<String, Object?> file, [
+  String key = 'entries',
+]) => (file[key]! as List<Object?>).cast<Map<String, Object?>>();
 
 double _number(Map<String, Object?> row, String field) =>
     (row[field]! as num).toDouble();
@@ -117,6 +138,20 @@ String _compiler(String argument) =>
         .first
         .trim();
 
+/// Notes the instants the retrograde judgement asks about, and answers none.
+final class _AskedPort with MeanAscendingNodeFormula implements EphemerisPort {
+  final asked = <DateTime>[];
+
+  @override
+  UtcRange get coveredRange => SwissEphemeris.fileCoverage;
+
+  @override
+  EphemerisResult position(Body body, DateTime utc) {
+    asked.add(utc);
+    return OutOfCoveredRange(requested: utc, covered: coveredRange);
+  }
+}
+
 void main() {
   final packageRoot = Directory.current.uri;
   late Map<String, Object?> reference;
@@ -125,6 +160,8 @@ void main() {
   late Map<String, double> ttMinusUt;
   late Map<String, double> deltaT;
   late HostAdapterRun host;
+  late Map<String, Object?> horizons;
+  late HostAdapterRun horizonsRun;
   HostSwissLibrary? library;
   var compiles = 0;
 
@@ -132,11 +169,47 @@ void main() {
   DateTime utcOf(Map<String, Object?> e) => DateTime.parse(e['utc']! as String);
   String keyOf(Map<String, Object?> e) => '${e['body']} ${e['utc']}';
 
-  /// The adapter's longitude for the fixture row [e].
-  double adapter(Map<String, Object?> e) {
-    final result = host.results[(body(e), utcOf(e))];
+  /// The adapter's longitude in [run] for the fixture row [e].
+  double longitudeIn(HostAdapterRun run, Map<String, Object?> e) {
+    final result = run.results[(body(e), utcOf(e))];
     expect(result, isA<EphemerisSuccess>(), reason: keyOf(e));
     return (result! as EphemerisSuccess).position.longitude;
+  }
+
+  /// The adapter's longitude for the Astrolog fixture row [e].
+  double adapter(Map<String, Object?> e) => longitudeIn(host, e);
+
+  /// Requires [expectedRows] Horizons rows over the ten bodies, each within the
+  /// dataset's one arcsecond of the adapter; prints each body's worst.
+  void expectWithinHorizons(
+    String label,
+    List<Map<String, Object?>> rows, {
+    required int expectedRows,
+  }) {
+    expect(horizons['toleranceArcseconds'], 1);
+    expect(rows, hasLength(expectedRows));
+    final over = <String>[];
+    final bodies = <String>{};
+    for (final bodyName in _bodyIds.keys) {
+      var worst = 0.0;
+      var at = '';
+      for (final e in rows.where((e) => e['body'] == bodyName)) {
+        final off = _arcseconds(
+          _number(e, 'longitudeDegrees'),
+          longitudeIn(horizonsRun, e),
+        ).abs();
+        bodies.add(bodyName);
+        if (off >= worst) {
+          worst = off;
+          at = e['utc']! as String;
+        }
+        if (off > 1) over.add('${keyOf(e)} $off');
+      }
+      // ignore: avoid_print
+      print('$label $bodyName: worst $worst arcsec at $at');
+    }
+    expect(bodies, hasLength(10));
+    expect(over, isEmpty);
   }
 
   setUpAll(() {
@@ -146,8 +219,9 @@ void main() {
     reference = _read('astrolog_reference.json');
     entries = _rows(reference);
     instants = {for (final e in entries) e['utc']! as String}.toList();
+    horizons = _read('horizons_reference.json');
     ttMinusUt = {
-      for (final row in _rows(_read('horizons_reference.json')))
+      for (final row in _rows(horizons))
         row['utc']! as String: _number(row, 'ttMinusUtSeconds'),
     };
     final times = [for (final utc in instants) DateTime.parse(utc)];
@@ -161,6 +235,10 @@ void main() {
     host = library!.adapterPositions(times, [
       for (final name in _bodyIds.keys) Body.fromJson(name),
     ]);
+    horizonsRun = library!.adapterPositions(
+      [for (final utc in ttMinusUt.keys) DateTime.parse(utc)],
+      [for (final name in _bodyIds.keys) Body.fromJson(name)],
+    );
     deltaT = Map.fromIterables(instants, library!.deltaTSeconds(times));
   });
 
@@ -272,6 +350,97 @@ void main() {
     };
     expect(explained, hasLength(39));
     expect(over, explained);
+  });
+
+  test('T-EPH-1 / ACC-1: the adapter at each instant within 1 arcsecond of '
+      'Horizons at the matching TT', () {
+    expectWithinHorizons(
+      'adapter vs Horizons',
+      _rows(horizons),
+      expectedRows: 640,
+    );
+  });
+
+  test('T-EPH-1 / ACC-1: from 1972, within 1 arcsecond of Horizons asked at '
+      'UTC', () {
+    final rows = _rows(horizons, 'utcCrossCheck');
+    expect(rows.where((e) => utcOf(e).isBefore(DateTime.utc(1972))), isEmpty);
+    expectWithinHorizons(
+      'adapter vs Horizons asked at UTC',
+      rows,
+      expectedRows: 420,
+    );
+  });
+
+  test('T-EPH-1 / ACC-1: the dataset TT is the TT the adapter uses', () {
+    // The Moon moves about 0.5 arcsec per second, so 0.0005 arcsec pins the
+    // adapter's conversion to the dataset within about a millisecond, on both
+    // sides of 1972.
+    final moon = [
+      for (final e in _rows(horizons))
+        if (e['body'] == 'moon') e,
+    ];
+    final atDatasetTt = library!.calcTt([
+      for (final e in moon)
+        (julianDayTt: double.parse(e['jdTt']! as String), body: 1),
+    ], flags: _adapterFlags);
+    expect(moon, hasLength(64));
+    expect(atDatasetTt, hasLength(64));
+    var worst = 0.0;
+    for (var i = 0; i < moon.length; i++) {
+      final off = _arcseconds(
+        atDatasetTt[i].longitude,
+        longitudeIn(horizonsRun, moon[i]),
+      ).abs();
+      if (off > worst) worst = off;
+      expect(off, lessThanOrEqualTo(0.0005), reason: keyOf(moon[i]));
+    }
+    // ignore: avoid_print
+    print('TT pin: worst $worst arcsec over ${moon.length} Moon instants');
+  });
+
+  group('retrograde marking', () {
+    /// Judged and retrograde samples of each published window.
+    const counts = [(102, 42), (83, 23), (82, 22)];
+
+    for (final (i, window) in publishedRetrogradeWindows.indexed) {
+      final day = window.retrogradeDay.toIso8601String().substring(0, 10);
+      test(
+        'T-EPH-3: ${window.body.name} retrograde from $day over the host library',
+        () {
+          final asked = _AskedPort();
+          judgeRetrogradeWindow(asked, window);
+          final run = library!.adapterPositions(asked.asked, [window.body]);
+
+          final judgement = judgeRetrogradeWindow(
+            SupportedRangeEphemeris(run.port),
+            window,
+          );
+
+          // ignore: avoid_print
+          print(
+            'RETRO ${window.body.name} $day: ${judgement.asserted} samples, '
+            '${judgement.retrograde} retrograde, '
+            '${judgement.mismatches.length} mismatches',
+          );
+          expect(judgement.mismatches, isEmpty);
+          expect((judgement.asserted, judgement.retrograde), counts[i]);
+        },
+      );
+    }
+
+    test('T-EPH-3: the node is mean retrograde over the host library', () {
+      final result = horizonsRun.port.position(
+        Body.node,
+        DateTime.utc(2023, 8, 1, 12),
+      );
+
+      expect(result, isA<EphemerisSuccess>());
+      expect(
+        motionOf(Body.node, (result as EphemerisSuccess).position),
+        BodyMotion.meanRetrograde,
+      );
+    });
   });
 
   test('without data files the adapter refuses every row', () {

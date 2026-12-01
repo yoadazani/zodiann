@@ -2,6 +2,9 @@
 // against on a device (integration_test/astronomy_accuracy_test.dart, ACC-2).
 // This host test pins the selection and the bound.
 // ZOD-TST-005: the 30 rows after the range are refused.
+// ZOD-TST-017: ACC-2 also runs in CI over the host-built library
+// (packages/ephemeris_astronomy/test/accuracy/acc_2_backup_horizons_test.dart);
+// the Android build and the FFI binding are checked only on a device.
 import 'package:astro_core/astro_core.dart';
 import 'package:ephemeris_astronomy/ephemeris_astronomy.dart';
 import 'package:flutter_test/flutter_test.dart';

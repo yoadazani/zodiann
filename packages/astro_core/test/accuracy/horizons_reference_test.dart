@@ -2,7 +2,9 @@
 // reference dataset (T-EPH-1 / ACC-1), and the checks it must pass on its own
 // values: the time-scale control, and a retrograde instant for each body from
 // Mercury to Pluto (owner decision: the Sun and the Moon are excluded). The
-// accuracy comparison itself runs on a device
+// accuracy comparison itself runs in CI over the host-built library
+// (packages/ephemeris_swiss/test/accuracy/swiss_host_accuracy_test.dart) and,
+// for the Android library, on a device
 // (apps/astro_mobile/integration_test/swiss_ephemeris_accuracy_test.dart).
 //
 // Run from `packages/astro_core` (as `melos exec` / `melos run test` do): the
