@@ -12,9 +12,10 @@
 
 ## Global Constraints
 
-- Criterion 1: "A PR that breaks any Gate-1 test cannot merge." Criterion 2: "The Gate-1 check group is documented (e.g., in the CI config or a short README) so its scope is unambiguous."
+- Criterion 1: "A PR that breaks any Gate-1 test that CI runs cannot merge; the phone-only comparisons are on the release checklist and must pass on the release head." Criterion 2: "The Gate-1 check group is documented (e.g., in the CI config or a short README) so its scope is unambiguous."
 - Tolerances are unchanged and never loosened: ACC-1 one arcsecond; ACC-2 one arcminute; node 0.01°.
 - No change under any `lib/`, `hook/` (a comment aside), `native/` or `assets/`, and none to a fixture or an existing tolerance or expectation. Temporary mutation proofs are restored before each commit.
+- Each commit that adds or changes a test lists in its body every mutation run for it and the tests that mutation failed (the `PROGRESS.md` convention).
 - No new dependency and no new action. `.github/workflows/ci.yml` is unchanged. The `Full suite` budget stays 240 s.
 - The host tests need `gcc` on `PATH` and fail, never skip, without it.
 - The repository is public: no device identifiers, no user-profile paths.
@@ -34,8 +35,8 @@
 | D4 | The `main` ruleset gains "branch must be up to date" and pins `Core`, `Lint` and `Full suite` to the GitHub Actions app (id `15368`, read from the check runs of `1a13997`). |
 | D5 | `astrolog_cross_check_test.dart` is renamed `swiss_host_accuracy_test.dart` and gains T-EPH-1 and T-EPH-3, so the Swiss library is still compiled once. |
 | D6 | The backup gets its own host tool and compile in `ephemeris_astronomy`; no shared helper package. |
-
-**Open until the plan is approved:** with D2, criterion 1 holds for the Gate 1 tests CI runs, not for the phone-only comparisons. Proposed: tick it with that exception written beside it and mark the task Done. Otherwise it stays unticked and the task stays In Progress after all tasks here.
+| D7 | The "Degree crossings" convention's hand-wrapped-angle exceptions name `ephemeris_swiss/test/accuracy/swiss_host_accuracy_test.dart` (renamed) and `ephemeris_astronomy/test/accuracy/acc_2_backup_horizons_test.dart`. |
+| D8 | Criterion 1 is worded for the tests CI runs, with the phone-only comparisons required on the release head (the task file quotes the original wording). When both criteria pass, the task is Done and Gate 1 is enforced. |
 
 ## Measured while planning
 
@@ -66,6 +67,7 @@ Host trial, gcc 5.1.0 x86_64 on the development computer; library values at the 
 - Rename: `packages/ephemeris_swiss/test/accuracy/astrolog_cross_check_test.dart` → `swiss_host_accuracy_test.dart` (`git mv`)
 - Modify: `packages/ephemeris_swiss/test/support/host_swiss_source.dart`
 - Modify (path in a comment only): `packages/ephemeris_swiss/hook/build.dart`, `packages/astro_core/test/accuracy/astrolog_reference_test.dart`, `apps/astro_mobile/integration_test/astrolog_cross_check_test.dart`, `docs/decisions/ZOD-TST-006-astrolog-cross-check.md` (line 62)
+- Modify (header comments that say the comparison does not run in CI): `apps/astro_mobile/integration_test/retrograde_marking_test.dart`, `apps/astro_mobile/integration_test/support/retrograde_windows.dart`, `apps/astro_mobile/test/retrograde/retrograde_windows_test.dart`, `packages/astro_core/test/accuracy/horizons_reference_test.dart`
 
 **Interfaces:**
 - Consumes: `HostSwissLibrary`; `judgeRetrogradeWindow(EphemerisPort, RetrogradeWindow)` and `publishedRetrogradeWindows` from `../../../../apps/astro_mobile/integration_test/support/retrograde_windows.dart`; `horizons_reference.json` (`entries`: `body`, `utc`, `jdTt`, `longitudeDegrees`; `utcCrossCheck`: `body`, `utc`, `longitudeDegrees`; `toleranceArcseconds`).
@@ -83,8 +85,8 @@ Update the header comment to name all three IDs and the file's limits (host buil
 
 and a group for T-EPH-3:
 
-- `'T-EPH-3: <body> retrograde from <yyyy-mm-dd> over the host library'`, one per published window. A test-local port (`with MeanAscendingNodeFormula implements EphemerisPort`) records the instants the judgement asks and returns `OutOfCoveredRange`; `adapterPositions` answers them; the judgement runs again over `SupportedRangeEphemeris(run.port)`. Expect `mismatches` empty and `(asserted, retrograde)` equal to the literals `(102, 42)`, `(83, 23)`, `(82, 22)`.
-- `'T-EPH-3: the node is mean retrograde over the host library'`: `motionOf(Body.node, …)` at 2023-08-01T12:00Z is `BodyMotion.meanRetrograde`.
+- `'T-EPH-3: ${window.body.name} retrograde from $day over the host library'`, one per published window. A test-local port (`with MeanAscendingNodeFormula implements EphemerisPort`) records the instants the judgement asks and returns `OutOfCoveredRange`; `adapterPositions` answers them; the judgement runs again over `SupportedRangeEphemeris(run.port)`. Expect `mismatches` empty and `(asserted, retrograde)` equal to the literals `(102, 42)`, `(83, 23)`, `(82, 22)`.
+- `'T-EPH-3: the node is mean retrograde over the host library'`: `motionOf(Body.node, …)` of the Horizons run's `port` at 2023-08-01T12:00Z is `BodyMotion.meanRetrograde`.
 
 - [ ] **Step 2: Run and see the expected failure**
 
@@ -96,15 +98,15 @@ Expected: compile error, `calcTt` and `port` are not defined.
 - [ ] **Step 4: Run** the same command. Expected: all pass, the ACC-3 tests included; the T-EPH-1 worst values are at most 0.56″.
 
 - [ ] **Step 5: Prove the new tests can fail** (the behaviour existed). Apply one at a time, run the same command, record which tests failed, restore:
-  - M1: add `32` (`SEFLG_J2000`) to `swissAdapterFlags` → T-EPH-1 fails.
-  - M2: add 10 seconds to the TT offset in `ephemerisTimeFor` → the UTC and the TT-pin tests fail.
+  - M1: add `32` (`SEFLG_J2000`) to `swissAdapterFlags` → at least the T-EPH-1 tests and the existing flags-258 test fail.
+  - M2: add 10 seconds to the TT offset in `ephemerisTimeFor` (about 5″ of Moon motion) → at least all three T-EPH-1 tests, the existing times test and the matched ACC-3 test fail.
   - M3: invert the sign test in `motionOf` → the three T-EPH-3 windows fail.
 
 Then `git status --short` shows nothing under any `lib/`.
 
-- [ ] **Step 6: Update the four comment references**, then run `dart analyze --fatal-infos packages/ephemeris_swiss packages/astro_core apps/astro_mobile` and `dart format --output=none --set-exit-if-changed packages/ephemeris_swiss`. Expected: no issues, no change.
+- [ ] **Step 6: Update the comments.** The four path references; and in the four headers listed under Files, say that the comparison also runs in `Full suite` over the host-built library (name the file), the Android build, binding and lock staying phone only. Then run `dart analyze --fatal-infos packages/ephemeris_swiss packages/astro_core apps/astro_mobile` and `dart format --output=none --set-exit-if-changed packages/ephemeris_swiss packages/astro_core apps/astro_mobile`. Expected: no issues, no change.
 
-- [ ] **Step 7: Commit** `test(ZOD-TST-017): run T-EPH-1 and T-EPH-3 over the host Swiss library`
+- [ ] **Step 7: Commit** `test(ZOD-TST-017): run T-EPH-1 and T-EPH-3 over the host Swiss library`, the body listing M1 to M3 and what each failed.
 
 ### Task 2: ACC-2 over the host astronomy-engine library
 
@@ -112,6 +114,7 @@ Then `git status --short` shows nothing under any `lib/`.
 - Create: `packages/ephemeris_astronomy/tool/state_grid.c`
 - Create: `packages/ephemeris_astronomy/test/support/host_astronomy_source.dart`
 - Create: `packages/ephemeris_astronomy/test/accuracy/acc_2_backup_horizons_test.dart`
+- Modify (header comment only): `apps/astro_mobile/test/backup_reference_test.dart`
 
 **Interfaces:**
 - Consumes: `AstronomyEphemeris`, `BodyStateSource`, `BodyState.fromBuffer`, `shimBodyIds`, `daysSinceJ2000`; `native/astronomy_c/zodiann_astronomy_shim.{c,h}`.
@@ -126,8 +129,8 @@ Then `git status --short` shows nothing under any `lib/`.
 - [ ] **Step 1: Write the failing tests** in `acc_2_backup_horizons_test.dart` (`@Timeout(Duration(minutes: 3))`; header: ACC-2 over the host build; the Android library only on a phone; before 1972 the dataset's TT is the primary source's, up to 1.21 s from the backup's). One library in `setUpAll`, asked for the dataset rows whose instant is within the literal range `1899-12-31T12:00:00Z` to `2100-01-01T12:00:00Z`, inclusive. Print `gcc -dumpmachine` and `--version` first.
 
   - `'ACC-2: all ten bodies, 61 instants, within 60 arcseconds of Horizons over the host library'`: 610 rows, ten bodies, 61 instants, every result `EphemerisSuccess`, per-body worst printed, none over the literal `60`.
-  - `'the backup asks at the dataset TT from 1972 and in UT before it'`: 390 requests of kind `tt` with `days` within `1e-8` of `jdTt - 2451545.0`; 220 of kind `ut`.
-  - `'a failed compile throws and leaves no build folder'`: a runner returning exit code 1 makes the constructor throw `StateError`; the `-o` folder it was given does not exist afterwards.
+  - `'the backup asks at the dataset TT from 1972 and in UT before it'`: 390 requests of kind `tt` with `days` within `1e-8` of `jdTt - 2451545.0`; 220 of kind `ut` with `days` within `1e-8` of the test's own count of days from `2000-01-01T12:00Z` to the instant.
+  - `'a failed compile throws and leaves no build folder'`: a runner returning exit code 1 makes the constructor throw `StateError`, and a runner that throws `ProcessException` (no `gcc`) propagates it; in both the `-o` folder it was given does not exist afterwards (as `swiss_host.dart`).
   - `'a short answer throws'`: a runner that succeeds at compiling and prints nothing makes `adapterPositions` throw `StateError`.
 
 - [ ] **Step 2: Run** `(cd packages/ephemeris_astronomy && dart test test/accuracy)`. Expected: compile error, `HostAstronomyLibrary` is not defined.
@@ -137,23 +140,23 @@ Then `git status --short` shows nothing under any `lib/`.
 - [ ] **Step 4: Run** the same command. Expected: 4 pass; the largest ACC-2 value is about 17.589″ (Neptune).
 
 - [ ] **Step 5: Prove the tests can fail.** One at a time, restored after each:
-  - M4: in `zodiann_astronomy_shim.c`, add `0.02` degrees to `out[0]` on both paths → ACC-2 fails.
+  - M4: in `zodiann_astronomy_shim.c`, add `0.02` degrees to both `out[0]` writes (the Moon's in `zodiann_moon_body_state`, `s[0]` in `zodiann_state_at`) → ACC-2 fails.
   - M5: in `astronomy_ephemeris.dart`, call `bodyState(body, utc)` in the `TerrestrialTime` case → the time test fails.
 
 Then `git status --short` shows nothing under `lib/` or `native/`.
 
-- [ ] **Step 6:** `dart analyze --fatal-infos packages/ephemeris_astronomy`, `dart format --output=none --set-exit-if-changed packages/ephemeris_astronomy`, and the package's whole suite `(cd packages/ephemeris_astronomy && dart test)`. Expected: clean and all pass.
+- [ ] **Step 6:** In the header of `backup_reference_test.dart` say that ACC-2 also runs in `Full suite` over the host-built library (name the file), the Android build and binding staying phone only. Then `dart analyze --fatal-infos packages/ephemeris_astronomy apps/astro_mobile`, `dart format --output=none --set-exit-if-changed packages/ephemeris_astronomy apps/astro_mobile`, and the package's whole suite `(cd packages/ephemeris_astronomy && dart test)`. Expected: clean and all pass.
 
-- [ ] **Step 7: Commit** `test(ZOD-TST-017): run ACC-2 over the host astronomy library`
+- [ ] **Step 7: Commit** `test(ZOD-TST-017): run ACC-2 over the host astronomy library`, the body listing M4 and M5 and what each failed.
 
 ### Task 3: The Gate 1 manifest guard and its documentation
 
 **Files:**
-- Create: `test/architecture/permanence.dart`, `test/architecture/gate_1.dart`, `test/architecture/gate_1_guard_test.dart`
-- Modify: `test/architecture/double_precession_guard_test.dart` (import `permanenceProblems` instead of declaring it), `test/architecture/ci_workflow_test.dart`, `docs/ci.md`
+- Create: `test/architecture/permanence.dart`, `test/architecture/permanence_test.dart`, `test/architecture/gate_1.dart`, `test/architecture/gate_1_checker_test.dart`, `test/architecture/gate_1_guard_test.dart`
+- Modify: `test/architecture/double_precession_guard_test.dart` (import `permanenceProblems` instead of declaring it; its checker test moves out), `test/architecture/ci_workflow_test.dart`, `docs/ci.md`
 
 **Interfaces:**
-- `permanence.dart`: `List<String> permanenceProblems(String? source, {required String mustContain})`, moved unchanged with its two patterns.
+- `permanence.dart`: `List<String> permanenceProblems(String? source, {required String mustContain})`, moved with its three patterns (`_disabled`, `_lineComment`, `_blockComment`); the one change is that `_disabled` also matches `\btestOn\s*:`. The disabled pattern reads the raw source, string literals and comments included, so **no file that a guard checks may hold text matching it**: the fixtures live in `permanence_test.dart` and `gate_1_checker_test.dart`.
 - `gate_1.dart`:
   - `enum GateRun { core, fullSuite, phone }`
   - `typedef GateTest = ({List<String> ids, GateRun run, String path, String marker});`
@@ -191,7 +194,7 @@ Then `git status --short` shows nothing under `lib/` or `native/`.
 | ACC-3 | core | `AC/accuracy/astrolog_reference_test.dart` | `'ACC-3: the matched run is within 1 arcsecond of Horizons'` |
 | ACC-5 | core | `ARCH/double_precession_guard_test.dart` | `'ACC-5: the double-precession regression test stays in the suite'` |
 | T-EPH-1, ACC-1 | fullSuite | `ES/accuracy/swiss_host_accuracy_test.dart` | `'T-EPH-1 / ACC-1: the adapter at each instant` |
-| T-EPH-3 | fullSuite | same file | `'T-EPH-3: ` |
+| T-EPH-3 | fullSuite | same file | `retrograde from $day over the host library` |
 | ACC-3 | fullSuite | same file | `'ACC-3: the adapter within 1 arcsecond of Astrolog at the same TT'` |
 | ACC-1 | fullSuite | `ES/horizons_reference_time_test.dart` | `'from 1972 the TT is the one the app conversion gives'` |
 | ACC-2 | fullSuite | `EA/accuracy/acc_2_backup_horizons_test.dart` | `'ACC-2: all ten bodies` |
@@ -213,27 +216,43 @@ Then `git status --short` shows nothing under `lib/` or `native/`.
 | T-CRS-1 | phone | `DEV/crossing_solver_test.dart` | `'T-CRS-1: every body over 2023'` |
 | T-CRS-2, ACC-4 | phone | `DEV/crossing_completeness_test.dart` | `test('${pass.name}: ${body.name}'` |
 
-- [ ] **Step 1: Write the failing checker tests** in `gate_1_guard_test.dart`, on in-memory fixtures:
+- [ ] **Step 1: Write the failing tests.** The four checker tests, on in-memory fixtures, go in `gate_1_checker_test.dart`:
   - `'the checker sees a missing, skipped, misplaced or unmarked test'`: `entryProblems` for a null source, a source with `skip: true`, a commented-out marker, a `core` entry under `packages/ephemeris_swiss/test/`, a `fullSuite` entry under `integration_test/`, a path not ending `_test.dart`; each non-empty; a good entry empty.
   - `'the checker sees an uncovered ID, an unlisted accuracy test and an undocumented path'`.
   - `'the checker sees a narrowed pipeline'`: a changed Melos step list, a changed script, `-x slow` appended to the Core line, a missing Full line, a `dart_test.yaml`.
   - `'gateSection reads only the Gate 1 section'`.
 
-  and the live tests:
+  `gate_1_guard_test.dart` holds only the three live tests:
   - `'every Gate 1 test is present and runs'`: `entryProblems` over all `gateTests` is empty.
   - `'every ID is covered, every accuracy test listed, every path documented'`: accuracy tests are the `_test.dart` files under `test/accuracy` of the root and of every `apps/*` and `packages/*` member, with forward slashes; the document is `gateSection` of `docs/ci.md`.
   - `'the pipeline runs the whole suite'`: `testConfigs` are any `dart_test.yaml` at the root or a member root.
 
   In `ci_workflow_test.dart` add `'the Gate 1 guard stays in the suite'`: `permanenceProblems` of `gate_1_guard_test.dart` with marker `'every Gate 1 test is present and runs'` is empty.
 
-- [ ] **Step 2: Run** `dart test test/architecture/gate_1_guard_test.dart`. Expected: compile error, `gate_1.dart` does not exist.
+- [ ] **Step 2: Run** `dart test test/architecture/gate_1_checker_test.dart test/architecture/gate_1_guard_test.dart`. Expected: compile error, `gate_1.dart` does not exist.
 
-- [ ] **Step 3: Write `permanence.dart` and `gate_1.dart`**; switch the double-precession guard to the import.
+- [ ] **Step 3: Write `permanence.dart` and `gate_1.dart`**; switch the double-precession guard to the import. Move its test `'the guard sees a removed, unmarked, commented-out or skipped test'` to `permanence_test.dart`, adding the fixture `"x testOn: 'windows'"` (seen failing before the pattern gains `testOn`).
 
-- [ ] **Step 4: Run** the same command. Expected: only the documentation test fails, naming every listed path.
+- [ ] **Step 4: Run** the Step 2 command and `dart test test/architecture/permanence_test.dart`. Expected: the checker and permanence tests pass; in the guard file only the documentation test fails, naming every listed path.
 
 - [ ] **Step 5: Write the documentation** in `docs/ci.md`:
-  - New `## 9. Gate 1`: what Gate 1 means mechanically; one table per run (`Core`, `Full suite`) with each path and the IDs it covers; what blocks a merge (the required checks and the ruleset); **the release checklist** of phone-only files with when it is due (before a release, and before merging a change to `native/`, a build hook, `assets/ephe`, an FFI binding or native source, or an ephemeris library version; the specification's "rerun T-EPH-1 and T-EPH-2 before merging" for a library upgrade), pointing to the phone procedure in `docs/superpowers/specs/2026-11-29-zod-crs-002-crossing-solver-design.md` section 9; how to add a Gate 1 test (list it in `gate_1.dart` and here); the departure (D2); and the limits listed under Risks and limits.
+  - New `## 9. Gate 1`, with:
+    - what Gate 1 means mechanically, and what blocks a merge (the required checks and the ruleset);
+    - one table per run (`Core`, `Full suite`) with each path, the IDs it belongs to and a "What it proves" column;
+    - a per-ID table of what CI proves and what only the phone proves. T-CRS-1: CI synthetic motion only, the shipped ephemeris on the phone. T-CRS-2 / ACC-4: CI the synthetic dense scan, oracle isolation and harness rules only, the real comparison on the phone. T-EPH-1, T-EPH-3, ACC-1, ACC-2, ACC-3, ACC-5: CI the app's Dart over host-built libraries or replayed data, the Android build, binding and lock on the phone. T-EPH-2, T-CRS-3, T-ASP-1, T-GAN-1 to 4, T-FMT-1: CI;
+    - **the release checklist** of phone-only files, which must pass on the release head, pointing to the phone procedure in `docs/superpowers/specs/2026-11-29-zod-crs-002-crossing-solver-design.md` section 9. It is also due before merging a change to:
+
+      | Changed | Phone files |
+      |---|---|
+      | the splitter, solver or query | `crossing_solver_test`, `crossing_completeness_test` |
+      | the Swiss adapter or its flags, its data files, the vendored library | `swiss_ephemeris_accuracy_test`, `swiss_mean_node_test`, `astrolog_cross_check_test`, `retrograde_marking_test`, `crossing_solver_test`, `crossing_completeness_test` |
+      | the time conversion or leap-second table | the Swiss row's files and `backup_suite_test` |
+      | `motionOf` | `retrograde_marking_test` |
+      | the astronomy shim, backup adapter or vendored astronomy-engine | `backup_suite_test` (it includes `astronomy_accuracy_test`) |
+      | a build hook, FFI binding or native source | the files of that library |
+
+      with the specification's "rerun T-EPH-1 and T-EPH-2 before merging" for a library upgrade;
+    - how to add a Gate 1 test (list it in `gate_1.dart` and here); the departure (D2); and the limits listed under Risks and limits.
   - Section 1: the `gcc` paragraph and the `Full suite` row name both host compiles and the renamed file.
   - Section 8: remove "the Gate 1 required-checks group (ZOD-TST-017)".
 
@@ -243,7 +262,7 @@ Then `git status --short` shows nothing under `lib/` or `native/`.
 
 - [ ] **Step 8:** `dart run melos run lint` and `dart run melos run test`. Expected: both exit 0. Record the counts. (If memory stops the run, run only the unrun packages, one at a time.)
 
-- [ ] **Step 9: Commit** `test(ZOD-TST-017): pin the Gate 1 tests with a manifest guard`
+- [ ] **Step 9: Commit** `test(ZOD-TST-017): pin the Gate 1 tests with a manifest guard`, the body listing each Step 7 change and the test it failed.
 
 ### Task 4: Draft pull request and the CI evidence
 
@@ -255,33 +274,33 @@ Then `git status --short` shows nothing under `lib/` or `native/`.
 
 Changes a repository setting and opens pull requests on GitHub, as D4 and criterion 1 require.
 
-- [ ] **Step 1:** Save the current ruleset to the scratchpad:
+- [ ] **Step 1:** Save the current ruleset. `before.json` and `after.json` are absolute paths in the session scratchpad, never in the repository:
   `gh api repos/yoadazani/zodiann/rulesets/27719587 --jq '{name,target,enforcement,bypass_actors,conditions,rules}' > before.json`. Check it still shows what `docs/ci.md` section 7 describes; otherwise stop.
 - [ ] **Step 2:** Build `after.json` with the same query followed by
   `| (.rules[] | select(.type=="required_status_checks") | .parameters) |= (.strict_required_status_checks_policy=true | .required_status_checks |= map(.integration_id=15368))`,
   compare the two files (only those fields differ), then `gh api -X PUT repos/yoadazani/zodiann/rulesets/27719587 --input after.json`.
-- [ ] **Step 3:** Read the ruleset back and diff it with `after.json`. Check the task pull request still reports its three checks as satisfying the rule (`gh pr view <n> --json mergeStateStatus,statusCheckRollup`). If it does not, restore `before.json` with the same `PUT` and stop.
+- [ ] **Step 3:** Read the ruleset back and diff it with `after.json`. Then a **control** pull request proves a passing change is still mergeable: branch `proof/ZOD-TST-017-0` (task branch head plus one empty commit), **not** draft (a draft reports `DRAFT`), titled `[proof, do not merge] ZOD-TST-017 0`. When its three checks pass, expect `gh pr view <n> --json mergeStateStatus,statusCheckRollup` to report `CLEAN`. Record it, close it, delete the branch; never merge. If all three checks succeed and the state is not `CLEAN`, restore `before.json` with the same `PUT` and stop.
 - [ ] **Step 4:** Three proof pull requests, each a one-commit branch `proof/ZOD-TST-017-<n>` from the task branch head, **not** draft, titled `[proof, do not merge] ZOD-TST-017 <n>`:
 
 | n | Change | Expected |
 |---|---|---|
-| 1 | In `gann_core`'s spiral code, reverse the direction of the spiral | `Core` fails on T-GAN-1 |
+| 1 | In `spiralCell` (`packages/gann_core/lib/src/spiral/spiral.dart`) change `x: -a` to `x: a` | `Core` fails on T-GAN-1, and `Full suite` fails too (`gann_core` runs in both); `Lint` passes |
 | 2 | M4 (the `0.02` degrees in the shim) | `Full suite` fails on the host ACC-2 test; `Core` and `Lint` pass |
-| 3 | `skip: true` on the `T-ASP-1` group | `Core` and `Full suite` fail in the guard |
+| 3 | `skip: true` on the `T-ASP-1` group | `Core` and `Full suite` fail in the guard; `Lint` passes |
 
   Scan each commit before pushing. For each, when its checks finish, record the run URL, the failing check and test, and `mergeStateStatus` (expected `BLOCKED`). **Do not attempt a merge.** Close it and delete its branch (`gh pr close <n> --delete-branch`, then the local branch). A result other than expected stops the work.
-- [ ] **Step 5:** In `docs/ci.md` update section 7 (the two new parameters, the previous values as the way back) and add the three proofs to section 9. The strict rule is verified by read-back only.
+- [ ] **Step 5:** In `docs/ci.md` update section 7 (the two new parameters, the previous values as the way back) and add the control and the three proofs to section 9. The strict rule is verified by read-back only.
 - [ ] **Step 6: Commit** `docs(ZOD-TST-017): record the ruleset change and the blocking proof`
 
 ### Task 6: Review, verification and records
 
 - [ ] **Step 1:** `requesting-code-review`: one fresh reviewer over the whole branch from `1a13997`, scoped to the implementation. Resolve Critical and Important findings, defects test-first.
-- [ ] **Step 2:** `verification-before-completion` on the final code head: `dart run melos run lint`, `dart run melos run test`, both exit 0 with counts; the final CI run green and under 240 s; `git diff --stat 1a13997..HEAD -- 'apps/*/lib' 'packages/*/lib' native .github 'packages/*/assets'` empty.
-- [ ] **Step 3: Records** (no requirement or criterion text is rewritten):
-  - Task file: tick the criteria as the open decision above resolves, with evidence; set the status.
+- [ ] **Step 2:** `verification-before-completion` on the final code head: `dart run melos run lint`, `dart run melos run test`, both exit 0 with counts; the final CI run green and under 240 s; `git diff --stat 1a13997..HEAD -- 'apps/*/lib/*' 'packages/*/lib/*' 'apps/*/assets/*' 'packages/*/assets/*' 'packages/*/hook/*' native .github` shows only `packages/ephemeris_swiss/hook/build.dart` (the comment). The `/*` is needed: without it the wildcard pathspecs match nothing.
+- [ ] **Step 3: Records** (no further requirement or criterion text is rewritten):
+  - Task file: tick both criteria with evidence; status Done.
   - `docs/development/TASKS.md`: the status; in 6.3 add to the Gate 1 line "mechanics: [`docs/ci.md`](../ci.md) section 9". Gate 1 being enforced is not a claim that the phone checklist ran on this head; say so, naming the last verified phone run of each file from `PROGRESS.md`.
-  - `docs/development/release-preparation/ZOD-REL-007-final-specification-coverage-verification-pass.md`: a dated Note that the release checklist in `docs/ci.md` section 9 is part of release verification.
-  - `docs/PROGRESS.md`: Project Status, Current Task, Completed Tasks, Next Recommended Task, Blockers, Technical Decisions (D1 to D6 and the departure), an Architecture Convention (a new core accuracy test is listed in `gate_1.dart` and `docs/ci.md`), Verification, Git State.
+  - `docs/development/release-preparation/ZOD-REL-007-final-specification-coverage-verification-pass.md`: a dated Note that the release checklist in `docs/ci.md` section 9 is part of release verification and must pass on the release head.
+  - `docs/PROGRESS.md`: Project Status, Current Task, Completed Tasks, Next Recommended Task, Blockers, Technical Decisions (D1 to D8 and the departure), Verification, Git State, and Architecture Conventions: add that a new core accuracy test is listed in `gate_1.dart` and `docs/ci.md`; amend "Degree crossings" per D7; update "Positions and motion" and "Astrolog reference" to name the host runs.
 - [ ] **Step 4:** Commit, scan, push, mark the pull request ready only if the owner asks, and add the PR link to Git State in a follow-up commit.
 
 ---
@@ -290,7 +309,7 @@ Changes a repository setting and opens pull requests on GitHub, as D4 and criter
 
 | Criterion | Where |
 |---|---|
-| 1. A PR that breaks any Gate-1 test cannot merge | Tasks 1 and 2 (host runs), 3 (guard), 5 (ruleset and proof); phone-only exception under Decisions |
+| 1. A breaking PR cannot merge (CI-run tests); the phone-only comparisons are on the release checklist | Tasks 1 and 2 (host runs), 3 (guard, checklist), 5 (ruleset and proof) |
 | 2. The group is documented | Task 3 Step 5, pinned by the guard |
 
 ## Risks and limits
@@ -298,10 +317,36 @@ Changes a repository setting and opens pull requests on GitHub, as D4 and criter
 - **Phone-only comparisons do not block a merge** (D2): a change to the crossing solver that only the real ephemeris exposes, or to the Android build, binding or lock, can merge. The release checklist is a rule people follow, not a check.
 - The host libraries are x86_64 builds by the runner's `gcc`, with other flags than the Android build.
 - The guard pins one marker per entry: removing other tests in a file, or loosening a tolerance, passes it (ACC-5 pins more). A pull request that edits the guard, the manifest or the workflow together with the code can still merge; review is the only protection. The ruleset can be edited by the repository owner.
-- `Full suite` time: about 18 s under its warning budget at the last run; `ephemeris_swiss` ends last, and the new Swiss tests add two tool runs to it.
+- `Full suite` time: about 18 s under its warning budget at the last run; `ephemeris_swiss` ends last, and the new Swiss tests add up to five short tool runs to it (a 640-request run takes about 0.2 s locally).
 - The intermittent `concatenated.dill` tooling crash (run 46666780544, cause not confirmed) now fails a release-blocking check; a rerun of the failed job passed. No fix is planned here.
 - A local `melos run test` needs `gcc`, as before.
 
 ## Execution
 
 Sequential, in this session (`executing-plans`): the tasks depend on each other (the guard lists Tasks 1 and 2's files; the proof needs the guard and the ruleset), so subagent-driven development is not justified.
+
+## Plan review
+
+**Round 1** (head `7290ffb`): needs a product decision; 3 Critical, 7 Important, 8 Minor. All applied.
+
+| ID | Severity | Finding | Done |
+|---|---|---|---|
+| C1 | Critical | The ACC-5 entry failed the guard on its own fixtures | Applied: fixtures move to `permanence_test.dart` |
+| C2 | Critical | The guard's own fixtures would fail the new `ci_workflow_test` check | Applied: checker tests in a separate file |
+| C3 | Critical | The "no production change" pathspec matched nothing | Applied |
+| I1 | Important | Nothing showed a passing PR stays mergeable after the ruleset change | Applied: control pull request |
+| I2 | Important | Release-checklist triggers too narrow | Applied: trigger table |
+| I3 | Important | The documented group would overstate CI coverage | Applied: "What it proves" and per-ID tables |
+| I4 | Important | The node test alone satisfied the T-EPH-3 marker | Applied |
+| I5 | Important | Headers would say the comparisons do not run in CI | Applied |
+| I6 | Important | The "Degree crossings" convention went stale | Applied: D7 and records step |
+| I7 | Important | Mutations not recorded in commit messages | Applied |
+| M1 | Minor | `testOn:` not detected; wrong pattern count | Applied |
+| M2 | Minor | Incomplete expected failures | Applied |
+| M3 | Minor | UT requests only counted | Applied |
+| M4 | Minor | Missing `gcc` not covered | Applied |
+| M5 | Minor | Proof 1 under-specified | Applied |
+| M6 | Minor | Ruleset files would land in the repository | Applied |
+| M7 | Minor | Node-test port and run count | Applied |
+| M8 | Minor | Decisions not in the task file | Applied: dated Note in the task file |
+| U1 | Decision | Criterion 1 and the status under D2 | Decided: criterion reworded (D8) |

@@ -24,7 +24,7 @@ No direct design reference applies.
 
 ## Acceptance Criteria
 
-- [ ] A PR that breaks any Gate-1 test cannot merge.
+- [ ] A PR that breaks any Gate-1 test that CI runs cannot merge; the phone-only comparisons are on the release checklist and must pass on the release head. *(Reworded 2026-12-01, product-owner decision; original wording: "A PR that breaks any Gate-1 test cannot merge.")*
 - [ ] The Gate-1 check group is documented (e.g., in the CI config or a short README) so its scope is unambiguous.
 
 ## Dependencies
@@ -48,6 +48,8 @@ No direct design reference applies.
 - **From ZOD-TST-005 (2026-12-01):** the host parts of ACC-2 are `apps/astro_mobile/test/backup_reference_test.dart` (the 610 judged rows, the 60-arcsecond bound and the 30 refused rows) and `packages/ephemeris_astronomy/test/mean_node_vs_swiss_test.dart` (the backup's mean node), both run by `Full suite` and not by `Core`. The ten-body comparison runs only on a phone, in `apps/astro_mobile/integration_test/backup_suite_test.dart`.
 - **From ZOD-TST-006 (2026-12-01):** the ten-body ACC-3 comparison is `packages/ephemeris_swiss/test/accuracy/astrolog_cross_check_test.dart`, run by `Full suite` and not by `Core`; it compiles the vendored Swiss source and needs `gcc` on the runner. The node part and the fixture checks, `packages/astro_core/test/accuracy/astrolog_reference_test.dart`, run in `Core`. The app's Android library is compared only on a phone (`apps/astro_mobile/integration_test/astrolog_cross_check_test.dart`), so that part cannot block a pull request.
 - **CI observation (2026-12-01), cause not confirmed:** on `main` at `1a13997` ([run 46666780544](https://github.com/yoadazani/zodiann/actions/runs/46666780544)), attempt 1 of `Full suite` failed: `ephemeris_astronomy` crashed about 19 s after starting, before reporting any test, with `FileSystemException: File closed, path = '...\dart_native_assets_f94d41f\concatenated.dill'`, and the Flutter packages did not run. Attempt 2 (failed jobs only, same commit) passed (2,998 passed, 4 skipped; timed step 222.4 s of 240 s). `ephemeris_swiss`, which compiles C, was running at the same time. It matters here because these checks are release-blocking.
+
+- **Product-owner decisions (2026-12-01):** (1) T-EPH-1 / ACC-1, T-EPH-3 and ACC-2 are also to run in CI over host-built libraries; T-CRS-1 on the real ephemeris, T-CRS-2 / ACC-4 against real output and the checks of the Android build, binding and lock stay phone runs on a release checklist, a departure from "Automated tests in the pipeline"; (2) Gate 1 is a documented group inside `Core` and `Full suite`, with no new check; (3) the `main` ruleset requires an up-to-date branch and pins the three required checks to the GitHub Actions app; (4) criterion 1 is reworded accordingly (above). Plan: [`../../plans/ZOD-TST-017-gate-1-release-blocking.md`](../../plans/ZOD-TST-017-gate-1-release-blocking.md).
 
 ---
 
