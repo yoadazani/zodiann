@@ -49,9 +49,23 @@ The natural race did not crash in 64 runs from a clean state on the development 
 
 It is a defect in the Dart tooling (steps 2 and 4), exposed by this project's setup: concurrent `dart test` processes in one workspace, two packages with build hooks, and no compiled runner on a fresh machine. The source on the SDK's `main` branch had the same two code paths on 2026-12-01.
 
-## 3. A second race, not fixed
+## 3. A second race on `native_assets.yaml`
 
-`pkg/dartdev` also copies each hook package's `native_assets.yaml` over the shared `.dart_tool/native_assets.yaml`, not atomically (`commands/test.dart`). Two hook packages can collide there: `PathExistsException: Cannot copy file to '…\.dart_tool\native_assets.yaml'`. Seen once in 16 cold trials on the development computer, none in 28 runs with the runner already compiled, never in CI. Removing it means running the two packages one after the other, an estimated 40 s on a check with about 30 s of room under its 240 s budget. **Owner decision: record it.** If it appears, this is it.
+`pkg/dartdev` copies each hook package's `native_assets.yaml` over the shared `.dart_tool/native_assets.yaml`, not atomically (`commands/test.dart`). Two hook packages can collide there: `PathExistsException: Cannot copy file to '…\.dart_tool\native_assets.yaml'`; the package that hits it runs no test. Never seen in CI.
+
+Compiling the runner first lets both hook packages reach the copy together. Runs on the development computer:
+
+| State | Hit |
+|---|---|
+| 4 packages started together, no compiled runner (noop test) | 1 of 16 trials |
+| The two hook packages, runner compiled, the shared file present (noop test) | 0 of 28 runs |
+| The same with the file removed before each pair, hooks already built (noop test) | 0 of 24 pairs |
+| Real `test:dart` after `dart test --version` at the root, file absent, hooks not built | 2 of 12 runs (2 of 4, and 0 of 8) |
+| Real `test:dart` without preparation, file absent | 0 of 2 |
+| Real `test:dart`, runner compiled, file present | 0 of 5 |
+| Real `test:dart` after preparing inside `ephemeris_swiss` (file present) | 0 of 12 |
+
+**Fix:** the two packages never run at once. `test:dart` runs every pure-Dart package but `ephemeris_astronomy`, then that one. Locally the two parts took 41 s together, against 37 to 43 s for the packages run at once; not measured in CI. A third pure-Dart package whose tests run build hooks would need the same.
 
 ## 4. The SQLite download
 
