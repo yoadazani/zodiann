@@ -22,6 +22,7 @@
 - No lock around the backup library (open item, outside this task).
 - Host tests never need a C toolchain and never call a native binding.
 - In Git Bash, first `export PATH="$HOME/fvm/versions/3.50.0/bin:$PATH"`. One test process at a time. If `git status --short` shows the generated files in `packages/shared_ui/lib/l10n/` deleted, restore them with `git checkout -- packages/shared_ui/lib/l10n`.
+- Android tools are not on `PATH`; for Tasks 6 and 8 also: `export PATH="$(cygpath -u "$LOCALAPPDATA")/Android/Sdk/build-tools/36.0.0:$(cygpath -u "$LOCALAPPDATA")/Android/Sdk/platform-tools:$PATH"`.
 - Before every commit: `dart run melos run lint` from the root exits 0.
 - Commits: `<type>(ZOD-EPH-006): …` with the session's attribution trailers; explicit staging only.
 - Device: a physical Android phone only, application id `com.zodiann.app.devicetest`; documents write `-d <device id>`.
@@ -40,7 +41,7 @@
 - **`BodyStateSource.bodyState` keeps its name and meaning (the UT call);** the TT call is `bodyStateTt`. The retarded-velocity and Moon-derivative device tests keep using `bodyState`.
 - **TT value:** `daysSinceJ2000(utc.add(ttMinusUtc))`: the offset is added in integer microseconds before the one conversion to days, as the primary does.
 - **The existing time hook stays the UT path's;** the TT path has its own.
-- **Replay backup in the permanent ACC-5 test:** keyed by `daysSinceJ2000(utc + ttMinusUtSeconds)`, the same double the adapter computes. This refines the design's "keyed by the row's `jdTt`", which could miss by a rounding step.
+- **Replay backup in the permanent ACC-5 test:** keyed by a test-local days-since-J2000 of `utc + ttMinusUtSeconds`, `(microsecondsSinceEpoch − 946728000000000) / 86400000000` (literal epoch, no production helper, as the accuracy-test convention requires), which is the same double the adapter computes. This refines the design's "keyed by the row's `jdTt`", which could miss by a rounding step.
 - **Host proof of the C change:** a committed C check under `docs/spikes/ZOD-EPH-006/`, run by hand with gcc (red before, green after). It is not a CI test; the lasting gates are the device tests.
 - **One device build:** `integration_test/backup_suite_test.dart` runs every backup device file, so the phone's test app is replaced once, not six times.
 - **Position differences:** the 61 shared instants plus a grid every 5 days from 1900-01-01 to 2100-01-01.
@@ -92,7 +93,7 @@ static astro_time_t zodiann_time_from_tt(double tt_days);          /* the only T
   - The project sources: one `Astronomy_TimeFromDays` call, one definition of each time helper, five `zodiann_time_from_ut` calls (count unchanged, sites changed: retarded instant, UT entry, TT helper, Moon-state hook, UT hook), and two `zodiann_time_from_tt` calls (TT entry, TT hook).
   - The TT helper body calls `zodiann_time_from_ut` and is defined after it and before its first use.
 - [ ] **Step 4: Run them to see them fail:** in `packages/ephemeris_astronomy`, `dart test test/shim_guard_test.dart`.
-- [ ] **Step 5: Implement.** In `shim_scan.dart`, add the two banned names and the single allowance (limit it to the located helper body; update the D12 comment). In the shim:
+- [ ] **Step 5: Implement.** In `shim_scan.dart`, add the two banned names and the single allowance (limit it to the located helper body; update the D12 comment). In the shim, rewrite the D12 comment above `zodiann_time_from_ut` and the header comment of the UT hook to describe both paths; the TT helper's comment says that calling `Astronomy_DeltaT_EspenakMeeus` matches the library's delta T only because the guard bans `Astronomy_SetDeltaTFunction`. The helper:
 
 ```c
 static astro_time_t zodiann_time_from_tt(double tt_days)
@@ -110,7 +111,7 @@ static astro_time_t zodiann_time_from_tt(double tt_days)
 ```
 
   Move the body of `zodiann_body_state` after its argument check into `static int zodiann_state_at(int body, astro_time_t t, double* out)`; the Moon function takes `astro_time_t t` and the Moon branch still returns before any `Astronomy_BaryState` call. The retarded instant becomes `zodiann_time_from_ut(t.ut - dist / C_AUDAY)` (on the UT path `t.ut` equals `ut_days`). Both entries validate their arguments, build the time and call `zodiann_state_at`. Comments state: why upstream's `Astronomy_TerrestrialTime` is not used (non-terminating inputs); why TT is set (delta T jumps leave TT values with no UT); that the solved UT is not civil time and is read only by back-dating.
-- [ ] **Step 6: Confirm nothing reached reads UT physically.** In `upstream/astronomy.c`, `.ut` is read by the time constructors, `Astronomy_UtcFromTime`, `Astronomy_FormatTime`, `era` through `Astronomy_SiderealTime`, and `Astronomy_Search`. Trace `Astronomy_GeoVector`, `Astronomy_BaryState`, `Astronomy_Rotation_EQJ_ECT`, `Astronomy_SunPosition`, `Astronomy_EclipticGeoMoon` and the nutation and obliquity calls of `zodiann_moon_rate.c`: none may reach them. Record the result in the commit body. If one does, stop and report.
+- [ ] **Step 6: Confirm nothing reached reads UT physically.** In `upstream/astronomy.c`, `.ut` is read by the time constructors, `Astronomy_CurrentTime`, `Astronomy_UtcFromTime`, `Astronomy_FormatTime`, `era` through `Astronomy_SiderealTime` (and its callers, `geo_pos` among them), `EarthRotationAxis`, `Astronomy_Search`, `FindAscent`, `InternalSearchAltitude`, `BruteSearchPlanetApsis` and `ShadowSemiDurationMinutes`. Trace `Astronomy_GeoVector`, `Astronomy_BaryState`, `Astronomy_Rotation_EQJ_ECT`, `Astronomy_SunPosition`, `Astronomy_EclipticGeoMoon` and the nutation and obliquity calls of `zodiann_moon_rate.c`: none may reach them. Record the result in the commit body. If one does, stop and report.
 - [ ] **Step 7: Bindings.** Add both new functions to `_functions` in `tool/ffigen.dart`; in the package, `dart run tool/ffigen.dart`.
 - [ ] **Step 8: Pass.** Compile as in Step 2 (exit 0) and run `<scratch>/shim_time_check`: `OK`. In the package, `dart test`: all pass. Root `dart test test/architecture`: all pass (the vendored guard included).
 - [ ] **Step 9: Commit** `feat(ZOD-EPH-006): give the backup shim a terrestrial-time entry`.
@@ -151,9 +152,9 @@ Native errors as `bodyState`: `ArgumentError` for `Body.node`, `StateError` for 
   - `both sources use Universal Time for the same instants and the same TT otherwise`: for each instant, either both made the UT call with that instant, or both made the TT call and `((days + 2451545.0) − julianDay).abs() * 86400e3 <= 1` (milliseconds).
   - `each leap step reaches both sources`: for every step after the first, the TT one microsecond before and at the step differ by 1.000001 s within 1 ms, in both.
   - `either binding asks for the same time`: through `ephemerisOverrides` with `swissLoads` true, then false with `backupLoads` true, `position(Body.mars, t)` at the instants within 1900 to 2100-01-01T12:00Z gives the same comparison. This is criterion 6.
-- [ ] **Step 3: Run both to see them fail** (compile errors): `dart test test/astronomy_ephemeris_test.dart` in the package; `flutter test test/ephemeris/time_conversion_parity_test.dart` in the app.
+- [ ] **Step 3: Run both to see them fail:** `dart test test/astronomy_ephemeris_test.dart` in the package; `flutter test test/ephemeris/time_conversion_parity_test.dart` in the app. Expected: the package test does not compile (`leapSeconds`, `bodyStateTt`); the parity test fails on its assertions (the backup makes the UT call from 1972), or does not compile if it uses a new member.
 - [ ] **Step 4: Implement.** The adapter switches exhaustively on `ephemerisTimeFor(utc, table: _leapSeconds)` after the node and range checks. `ephemeris_wiring.dart` passes one `LeapSecondTable.bundled` value to both adapters; the library probe stays `bodyState(Body.sun, DateTime.utc(2000))`. Native source: the new members reuse `_call` and `_callHook`; `daysSinceJ2000` is still called only in `_utDays`. Rewrite the adapter's "Time" documentation section (design sections 5 and 7), and the stale "host code never imports" comments: the app wiring imports the native library on the host; host code must not call it. State in the native source that the vectors' rates are per day of TT.
-- [ ] **Step 5: Update the fakes.** Each gains `bodyStateTt` returning what `bodyState` returns. `_ReplayBackup` keeps a UT map for rows before 1972 and a TT map keyed by `daysSinceJ2000(utc.add(Duration(microseconds: (row.ttMinusUtSeconds * 1e6).round())))`; a missing row still throws. Change no pinned string, tolerance or row count in `double_precession_test.dart`.
+- [ ] **Step 5: Update the fakes.** Each fixed fake gains `bodyStateTt` returning what `bodyState` returns; `_CountingSource.bodyStateTt` increments `calls` and forwards to `_native.bodyStateTt`. `_ReplayBackup` keeps a UT map for rows before 1972 and a TT map keyed by a private test-local function applying the literal formula of the Decisions to `utc.add(Duration(microseconds: (row.ttMinusUtSeconds * 1e6).round()))`; it does not import `daysSinceJ2000`. A missing row still throws. Change no pinned string, tolerance or row count in `double_precession_test.dart`.
 - [ ] **Step 6: Pass:** the two files of Step 3; `dart test` in the package; `flutter test test/di test/ephemeris test/accuracy` in the app; `dart test test/architecture` at the root.
 - [ ] **Step 7: Commit** `feat(ZOD-EPH-006): convert time in the backup as the primary does`.
 
@@ -168,7 +169,7 @@ Native errors as `bodyState`: `ArgumentError` for `Body.node`, `StateError` for 
 - [ ] **Step 1: Failing test.** The four rows of the primary group (1971-12-31, 2000, 2027-06-28, 2030) run for `primary` and `backup` with the same basis; `dataStatusAt` equals the row's status for the primary and is null for the backup. Replace `the backup uses its own delta T and reports no data status`; update the file's header comment.
 - [ ] **Step 2:** `flutter test test/ephemeris/ephemeris_status_test.dart`: the backup rows fail.
 - [ ] **Step 3: Implement:** one switch arm for `primary || backup`; remove `backupOwnDeltaT`; document why `dataStatusAt` stays primary-only (it describes the Swiss delta T table).
-- [ ] **Step 4:** Rerun: pass. `grep -rn backupOwnDeltaT apps packages test` finds nothing.
+- [ ] **Step 4:** Rerun: pass. `git grep --untracked -n backupOwnDeltaT -- apps packages test` prints nothing (exit 1).
 - [ ] **Step 5: Commit** `feat(ZOD-EPH-006): report the same time basis for the backup`.
 
 ---
@@ -185,14 +186,14 @@ Native errors as `bodyState`: `ArgumentError` for `Body.node`, `StateError` for 
 const astronomyUtPathTimes = <({String utc, double utDays, double ttDays})>[ /* 22 */ ];
 ```
 
-Fixture: `{source, instants, entries: [{utc, utDays, ttDays}]}`. The tool takes the instants of `reference_dates.json` within the backup's range (`backupInstants`) for which `ephemerisTimeFor` is `UniversalTime`, computes `utDays` with `daysSinceJ2000`, asks `tt_grid.c` (the gcc compile and parse of `fetch_horizons_tt_reference.dart`'s `_libraryTimes`, moved here) for TT, and writes both files. No network.
+Fixture: `{source, instants, entries: [{utc, utDays, ttDays}]}`. The tool takes the instants of `reference_dates.json` within the backup's range (`backupInstants`) for which `ephemerisTimeFor` is `UniversalTime`, computes `utDays` with `daysSinceJ2000`, asks `tt_grid.c` (the gcc compile and parse of `fetch_horizons_tt_reference.dart`'s `_libraryTimes`, copied here; the original is deleted with its tool in Task 5) for TT, and writes both files. No network.
 
 - [ ] **Step 1: Failing tests.**
   - Package: 22 entries; their instants equal the distinct instants of `horizons_reference.json` entries before 1972; `utDays == daysSinceJ2000(utc)`; for each, `gap = (ttDays − utDays) × 86400 − ttMinusUtSeconds` (the dataset's, the primary's) satisfies `gap.abs() <= 1.21`.
   - App: the const list equals the fixture, entry for entry.
-- [ ] **Step 2:** Run: fail (files missing).
+- [ ] **Step 2:** In the package, `dart test test/ut_path_time_test.dart`; in the app, `flutter test test/astronomy_ut_path_time_match_test.dart`. Expected: both fail (files missing).
 - [ ] **Step 3:** Write the tool; in the package, `dart run tool/gen_pre1972_time.dart`; then `dart format` the generated Dart file.
-- [ ] **Step 4:** Run: pass. Note the largest gap and its instant for the decision record. A gap over 1.21 s is a finding: stop.
+- [ ] **Step 4:** Rerun the two commands of Step 2: pass. Note the largest gap and its instant for the decision record. A gap over 1.21 s is a finding: stop.
 - [ ] **Step 5: Dense measurement.** `measure_time_gap.c` samples every 6 hours from 1899-12-31T12:00Z to 1972-01-01 and prints the largest signed `ΔT(Espenak–Meeus) − ΔT(Swiss, swe_deltat_ex with SEFLG_SWIEPH and the packaged files)` with its date, the rms, and both values one microsecond before 1972 beside 42.184 s. Compile command in the header (the vendored sources `swedate swehouse swejpl swemmoon swemplan sweph swephlib swecl swehel` and `upstream/astronomy.c`, `-lm`, output in the scratchpad); argument: `packages/ephemeris_swiss/assets/ephe`. Expected: −1.2090 s at 1906-01-10, rms 0.4328 s, Espenak–Meeus 42.2096 s.
 - [ ] **Step 6: Commit** `test(ZOD-EPH-006): record the pre-1972 delta T difference`.
 
@@ -212,11 +213,11 @@ const double backupToleranceArcseconds = 60;   // ACC-2
 List<HorizonsReference> backupReference();     // rows from 1899-12-31T12:00Z to 2100-01-01T12:00Z
 ```
 
-- [ ] **Step 1: Failing host test** `backup_reference_test.dart`: 610 rows, 61 distinct instants, ten bodies, first instant 1899-12-31T12:00:00Z, last 2100-01-01T12:00:00Z; the bounds equal `AstronomyEphemeris.coveredRange`; `backupToleranceArcseconds == 60` and differs from `horizonsToleranceArcseconds`. Run: fail. Write the support file; run: pass.
+- [ ] **Step 1: Failing host test** `backup_reference_test.dart`: 610 rows, 61 distinct instants, ten bodies, first instant 1899-12-31T12:00:00Z, last 2100-01-01T12:00:00Z; the bounds equal the `coveredRange` of an `AstronomyEphemeris` over a fake source; `backupToleranceArcseconds == 60` and differs from `horizonsToleranceArcseconds`. Run: fail. Write the support file; run: pass.
 - [ ] **Step 2: ACC-2 gate** (`astronomy_accuracy_test.dart`): delete the D12 fixture-pin group (Task 6 pins both paths); the gate calls the port for every row of `backupReference()`, asserts 610 rows and ten bodies, and each body's maximum `<= backupToleranceArcseconds`; it prints per body `ACC-2 <body> max <x> arcsec at <utc>; UT-asked (informational) max <y>` (the UT fixture, as before). The "comparison itself" tests use `backupToleranceArcseconds`. Rewrite the header: what is compared, and design section 8's two limits.
 - [ ] **Step 3: Speed test.** Instants from `backupReference()` minus the eight named ones (still 53). `ttDaysOf` returns, by `ephemerisTimeFor(utc)`: `daysSinceJ2000(utc.add(ttMinusUtc))`, or `_native.timeForTesting(utc)[1]` for `UniversalTime`. The test "the hook TT and the Swiss TT call are the same instant" asserts `_native.timeTtForTesting(ttDaysOf(utc))[1]` equals `ttDaysOf(utc)` within 1e-9 days, then compares the two `calcTt` calls as now. Update the header. No bound or sample changes.
 - [ ] **Step 4: Retarded velocity.** Replace the port with `const NativeBodyStateSource().bodyState(c.body, c.utc)` and `eclipticLongitudeRateDegreesPerDay(x: …, y: …, vx: …, vy: …)`; keep every case, value and tolerance; the header says why it calls the UT entry.
-- [ ] **Step 5: Remove the old fixture path.** Delete the five files. Trim `horizons_backup_tool_test.dart` to the UT tool (drop the TT import, `_runTt`, the TT URL expectation and the TT tool's loop entry); keep the download and header tests. `grep -rn "reference_longitudes_tt\|fetch_horizons_tt_reference\|astronomyTt" apps packages tool test` finds nothing.
+- [ ] **Step 5: Remove the old fixture path.** Delete the five files. Trim `horizons_backup_tool_test.dart` to the UT tool (drop the TT import, `_runTt`, the TT URL expectation and the TT tool's loop entry); keep the download and header tests. `git grep --untracked -n "reference_longitudes_tt\|fetch_horizons_tt_reference\|astronomyTt" -- apps packages tool test` prints nothing (exit 1).
 - [ ] **Step 6: Pass:** `dart test` in the package; `flutter test` on `test/backup_reference_test.dart` and the match tests in the app; lint.
 - [ ] **Step 7: Commit** `test(ZOD-EPH-006): judge the backup against the shared Horizons dataset`.
 
@@ -233,7 +234,7 @@ List<HorizonsReference> backupReference();     // rows from 1899-12-31T12:00Z to
   - `from 1972 the adapter calculates at the shared conversion`: at 1972-01-01, 2027-06-28 and 2099-12-31T23:59:59Z, for all ten bodies the port's longitude equals `bodyStateTt(b, daysSinceJ2000(utc.add(ttMinusUtc))).longitude`; at the last instant the Moon differs from `bodyState(Body.moon, utc)` by more than 60″.
   - `the ends of the range succeed`: Sun and node at 1899-12-31T12:00Z and 2100-01-01T12:00Z.
   - `the TT entry refuses what it cannot compute`: ids −1 and 10 and a NaN TT: non-zero status, the buffer all sentinel (`guardDoubles: 4`); `Body.node` throws `ArgumentError`; `bodyStateTt(Body.sun, double.nan)` throws `StateError`; a good call writes `bodyStateLength` doubles and no guard double; `timeTtForTesting` writes `timeStateLength`.
-- [ ] **Step 2: `backup_difference_test.dart`** (criterion 5). Both production adapters, the Swiss one over `installTestSwissData()`. Instants: the distinct instants of `backupReference()` and `DateTime.utc(1900).add(Duration(days: 5 * k))` up to 2100-01-01 (14 610 grid instants). For each of the ten bodies, in arcseconds with the instant: from 1972, adapter against adapter (identical TT: the models alone); before 1972, adapter against adapter (with the delta T gap) and Swiss `calcTt` at the backup's UT-path TT (flags `swissAdapterFlags`, data files required) against the backup (the models alone). Print `DIFF <body> from1972 <a> at <utc>; before1972 <b> at <utc>; before1972-sameTT <c> at <utc>`. Assert: every call succeeds, the sample counts per period are equal for all bodies, and every maximum `<= backupToleranceArcseconds`. Timeout 20 minutes. Header: the primary applies gravitational deflection and the backup does not, so differences near solar conjunction include it.
+- [ ] **Step 2: `backup_difference_test.dart`** (criterion 5). Both production adapters, the Swiss one over `installTestSwissData()`. Instants: the distinct instants of `backupReference()` and `DateTime.utc(1900).add(Duration(days: 5 * k))` up to 2100-01-01 (14 610 grid instants). For each of the ten bodies, in arcseconds with the instant: from 1972, adapter against adapter (identical TT: the models alone); before 1972, adapter against adapter (with the delta T gap) and Swiss `calcTt` at the backup's UT-path TT (flags `swissAdapterFlags`, data files required) against the backup (the models alone). Print `DIFF <body> from1972 <a> at <utc>; before1972 <b> at <utc>; before1972-sameTT <c> at <utc>`. Assert: every call succeeds, the sample counts per period are equal for all bodies, and every maximum `<= backupToleranceArcseconds`. The test awaits `Future<void>.delayed(Duration.zero)` every 100 instants, so the app keeps answering Android and the 20-minute timeout can act. Header: the 60″ assertion is a sanity ceiling, not an ACC-2 or criterion 5 bound; the primary applies gravitational deflection and the backup does not, so differences near solar conjunction include it.
 - [ ] **Step 3: `backup_suite_test.dart`:** one `group` per file calling its `main()`: `astronomy_accuracy`, `astronomy_time_path`, `astronomy_moon_derivative`, `astronomy_retarded_velocity`, `astronomy_speed_vs_swiss`, `backup_difference`, `swiss_startup` (last: it deletes the data directory the speed test copies into).
 - [ ] **Step 4:** Root lint exit 0. From `apps/astro_mobile`: `flutter build apk --debug --target-platform android-arm64 -PzodiannDeviceTest=true -t integration_test/backup_suite_test.dart` succeeds and `aapt2 dump packagename build/app/outputs/flutter-apk/app-debug.apk` prints `com.zodiann.app.devicetest`. No device command.
 - [ ] **Step 5: Commit** `test(ZOD-EPH-006): add the backup time-path and difference device tests`.
@@ -253,7 +254,7 @@ List<HorizonsReference> backupReference();     // rows from 1899-12-31T12:00Z to
 Needs the owner: which phone, connected, awake and the app in front (duration not measured; the speed test alone is allowed 40 minutes; the owner sets the screen timeout), and approval to remove an installed `com.zodiann.app.devicetest`.
 
 - [ ] **Step 1:** Build the reviewed head as in Task 6 Step 4.
-- [ ] **Step 2:** Follow the ZOD-CRS-002 design section 9, "Phone testing: no data loss", steps 3 to 8, with this APK. An installed test app stops step 4: ask the owner to remove it, and confirm it is absent for every user. Before `am start`, ask for the screen to stay on; stream the process's log to a scratchpad file (never committed).
+- [ ] **Step 2:** Follow [`2026-11-29-zod-crs-002-crossing-solver-design.md`](../superpowers/specs/2026-11-29-zod-crs-002-crossing-solver-design.md), "Phone testing: no data loss", steps 3 to 8, with this APK. An installed test app stops step 4: ask the owner to remove it, and confirm it is absent for every user. Before `am start`, ask for the screen to stay on; stream the process's log to a scratchpad file (never committed).
 - [ ] **Step 3:** Pass: `All tests passed!`. Record the test count, every `ACC-2`, `DIFF` and speed line, the device model, Android version and ABI, the head, and that `com.zodiann.app`'s facts are unchanged (absent counts as a fact).
 - [ ] **Step 4:** On anything else: a sleeping phone or a cut-off log is no result. A failing bound or test is investigated with superpowers:systematic-debugging and reported before anything changes. Without a passing run Task 9 records the task **In Progress**.
 
@@ -263,14 +264,16 @@ Needs the owner: which phone, connected, awake and the app in front (duration no
 
 | Document | Change |
 |---|---|
-| `docs/decisions/ZOD-EPH-006-backup-time-scale.md` (new) | the conversion for the backup; the shim mechanism and its measurements; before 1972: the policy, the dense figures, the 22-instant maximum, the 26 ms step at 1972, the library's delta T jumps as TT steps; position differences per body (the `DIFF` lines); ACC-2 per-body maxima beside ZOD-EPH-004's (1.985, 3.399, 10.883, 11.616, 4.448, 6.445, 11.493, 11.029, 17.590, 8.169″, Sun to Pluto), as the reviewed change of figures; the limits |
+| `docs/decisions/ZOD-EPH-006-backup-time-scale.md` (new) | the conversion for the backup; the shim mechanism and its measurements; before 1972: the policy, the dense figures, the 22-instant maximum, the 26 ms step at 1972, the library's delta T jumps as TT steps; position differences per body (the `DIFF` lines); ACC-2 per-body maxima beside ZOD-TST-001's 61-instant device maxima ([design](../superpowers/specs/2026-11-26-zod-tst-001-horizons-reference-design.md) section 15: 1.985, 3.399, 10.883, 11.616, 10.015, 6.488, 11.493, 11.029, 17.590, 8.169″, Sun to Pluto), as the reviewed change of figures; the limits |
 | `docs/decisions/ZOD-EPH-002-time-scale.md` | dated update: the backup adopts the conversion (sections 7 and 9) |
 | `packages/ephemeris_astronomy/lib/src/astronomy_ephemeris.dart` | the position-accuracy figures in its documentation, if the run changes them |
-| ZOD-EPH-006 task file | tick the verified criteria with evidence; status; wording unchanged |
+| ZOD-EPH-006 task file | tick the verified criteria with evidence; status; wording unchanged. Notes line: for criterion 7 no fixture is regenerated and no new Horizons request is made; the ACC-2 gate reads the shared Horizons dataset (ZOD-TST-001) for the 61 in-range instants at 60″, and the reviewed change of figures is the per-body maxima in the decision record |
 | ZOD-TST-005 task file, Notes | the ACC-2 device gate now reads the shared dataset at 60″ for the 61 in-range instants; the three later instants and the node stay with that task; its earlier delta T question and tool hardening note: the TT tool is gone, the UT tool remains |
 | ZOD-TST-017, ZOD-NFR-017, ZOD-EPH-007, ZOD-WHL-021, ZOD-XLS-013 Notes | ACC-2 runs on a phone only; the backup reports the same time basis; both adapters get the same table instance; the backup now has the leap steps, a 26 ms step at 1972 and small pre-1972 steps |
 | `docs/development/TASKS.md` | status |
 | `docs/PROGRESS.md` | Project Status, Completed Tasks, Current Task, Next Recommended Task, Blockers (close the backup far-future delta T items; open item: the backup library's unsynchronised state, no owning task), Architecture Conventions (run `backup_suite_test.dart` on a phone after a change to the shim, the backup adapter, the vendored astronomy-engine or the time conversion), Technical Decisions, Verification, Git State (also: [PR #78](https://github.com/yoadazani/zodiann/pull/78) is merged) |
+
+Without a passing phone run, record every device figure as outstanding, tick no criterion that depends on it and close no blocker.
 
 - [ ] **Step 1:** Make the changes.
 - [ ] **Step 2:** Search `git log -p main..HEAD` for device identifiers and personal data; stop if found.
@@ -286,4 +289,27 @@ Needs the owner: which phone, connected, awake and the app in front (duration no
 | 4. Tests at 1972, leap steps, validity end, far future, both sources | Task 2; Task 6; the existing primary tests |
 | 5. Per-body position differences | Task 6 `backup_difference_test.dart`, Task 8 |
 | 6. Fallback changes no time handling | Task 2 `either binding asks for the same time` |
-| 7. ACC-2 passes, changed figures reviewed | Task 5, Task 8, the decision record |
+| 7. ACC-2 passes; no fixture regenerated (shared dataset), changed figures reviewed | Task 5, Task 8, the decision record |
+
+---
+
+## Plan review
+
+### Round 1 (2026-12-01): needs a user decision, with corrections
+
+| ID | Severity | Finding | Done |
+|---|---|---|---|
+| C1 | Critical | The ACC-2 "before" figures mixed in 53-instant values, so Mars and Jupiter changes would be blamed on this task | Applied: the 61-instant device maxima (checked against their source) |
+| C2 | Critical | `aapt2` and `adb` are not on `PATH` | Applied: Global Constraints |
+| I1 | Important | `grep -rn … finds nothing` matches ignored build output | Applied: `git grep --untracked` |
+| I2 | Important | The permanent ACC-5 replay would build its key with a production helper | Applied: test-local literal formula |
+| I3 | Important | Criterion 7 says "regenerated fixtures"; the records did not account for it | Applied: task note and criteria table |
+| M1 | Minor | The list of `.ut` readers was incomplete | Applied |
+| M2 | Minor | Shim comments would become false | Applied |
+| M3 | Minor | The parity test's expected failure was wrong | Applied |
+| M4 | Minor | The counting fake could not follow the fixed-fake rule | Applied |
+| M5 | Minor | "Moved here" would break the tool that still exists; two steps named no command | Applied |
+| M6 | Minor | A synchronous loop defeats its timeout; the 60″ ceiling was unexplained | Applied |
+| M7 | Minor | Records without a passing phone run were conditional only on status | Applied |
+| M8 | Minor | Two imprecise references | Applied |
+| U1 | Needs user decision | One bundled device build against the design's "one test file at a time" | Decided: one bundled build; design section 8 updated |

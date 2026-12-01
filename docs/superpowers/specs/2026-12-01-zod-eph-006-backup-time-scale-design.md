@@ -92,7 +92,7 @@ Limits of the ACC-2 gate:
 
 If a frozen speed bound is exceeded under the new TT, stop and ask.
 
-Device runs: a physical Android phone, as `com.zodiann.app.devicetest`, one test file at a time. Replacing an installed test app needs the owner's approval.
+Device runs: a physical Android phone, as `com.zodiann.app.devicetest`, all backup device files in one build (`backup_suite_test.dart`). Replacing an installed test app needs the owner's approval.
 
 ## 9. Left to the builder
 
