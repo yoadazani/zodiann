@@ -6,7 +6,7 @@
 - **Category:** [Testing & QA](../README.md#testing-qa) (`testing-qa/`)
 - **Phase:** Phase 1
 - **Priority:** High
-- **Status:** Not Started
+- **Status:** Done
 - **Scope:** MVP
 
 ## Description
@@ -24,8 +24,8 @@ No direct design reference applies.
 
 ## Acceptance Criteria
 
-- [ ] All five aspects have both an in-bounds and an out-of-bounds boundary case tested.
-- [ ] Test structure makes it obvious a new aspect-table row needs a corresponding case added.
+- [x] All five aspects have both an in-bounds and an out-of-bounds boundary case tested. *(`packages/astro_core/test/accuracy/t_asp_1_aspect_boundary_test.dart`, 21 tests: each row detected exactly at `angle − orb` and `angle + orb`, and not detected one step outside either, in both body orders. Mutants M1 to M16 each failed it, listed in `72af84a`.)*
+- [x] Test structure makes it obvious a new aspect-table row needs a corresponding case added. *(The tests are generated from `AspectKind.values` and read a literal copy of the table. Mutant M17, a sixth kind, failed the coverage test and the new kind's four cases, each naming it; with its one literal row added, all 25 passed.)*
 
 ## Dependencies
 

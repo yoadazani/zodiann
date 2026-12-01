@@ -105,7 +105,7 @@ All tasks in this section live in `packages/astro_core` and `packages/gann_core`
 | ZOD-CRS-002 | [Implement the per-segment crossing solver (bisection/Brent + Newton refinement)](computation-engine/ZOD-CRS-002-implement-the-per-segment-crossing-solver-bisection-brent-newton.md) | Critical | Done |
 | ZOD-CRS-003 | [Implement the retrograde mark on crossing results](computation-engine/ZOD-CRS-003-implement-the-retrograde-mark-on-crossing-results.md) | Medium | Done |
 | ZOD-CRS-004 | [Implement the degree-crossing query API (range, body filter, product limits)](computation-engine/ZOD-CRS-004-implement-the-degree-crossing-query-api-range-body-filter-product.md) | High | In Progress |
-| ZOD-ASP-001 | [Implement aspect detection between body pairs](computation-engine/ZOD-ASP-001-implement-aspect-detection-between-body-pairs.md) | High | In Progress |
+| ZOD-ASP-001 | [Implement aspect detection between body pairs](computation-engine/ZOD-ASP-001-implement-aspect-detection-between-body-pairs.md) | High | Done |
 | ZOD-ASP-002 | [Implement aspect-orb configuration data flow](computation-engine/ZOD-ASP-002-implement-aspect-orb-configuration-data-flow.md) | Medium | Not Started |
 | ZOD-GAN-001 | [Implement the Gann spiral position formulas (k, j, i, θ)](computation-engine/ZOD-GAN-001-implement-the-gann-spiral-position-formulas-k-j-i.md) | Critical | Done |
 | ZOD-GAN-002 | [Implement Gann highlight classification (blue/yellow/gray)](computation-engine/ZOD-GAN-002-implement-gann-highlight-classification-blue-yellow-gray.md) | Critical | Done |
@@ -301,7 +301,7 @@ The spec's principle is explicit: **every formula requires an automated test tha
 | ZOD-TST-006 | [Author the Astrolog cross-check (ACC-3)](testing-qa/ZOD-TST-006-author-the-astrolog-cross-check-acc-3.md) | Medium | Not Started |
 | ZOD-TST-007 | [Author the dense-scan crossing-completeness oracle (T-CRS-2 / ACC-4)](testing-qa/ZOD-TST-007-author-the-dense-scan-crossing-completeness-oracle-t-crs-2-acc-4.md) | Critical | Done |
 | ZOD-TST-008 | [Author the crossing-solver accuracy and boundary tests (T-CRS-1, T-CRS-3)](testing-qa/ZOD-TST-008-author-the-crossing-solver-accuracy-and-boundary-tests-t-crs-1-t-crs-3.md) | Critical | Done |
-| ZOD-TST-009 | [Author the aspect boundary-value test suite (T-ASP-1)](testing-qa/ZOD-TST-009-author-the-aspect-boundary-value-test-suite-t-asp-1.md) | High | Not Started |
+| ZOD-TST-009 | [Author the aspect boundary-value test suite (T-ASP-1)](testing-qa/ZOD-TST-009-author-the-aspect-boundary-value-test-suite-t-asp-1.md) | High | Done |
 | ZOD-TST-010 | [Author the Gann spiral/direction test suite (T-GAN-1, T-GAN-3)](testing-qa/ZOD-TST-010-author-the-gann-spiral-direction-test-suite-t-gan-1-t-gan-3.md) | Critical | Done |
 | ZOD-TST-011 | [Author the ring highlight-count test (T-GAN-2)](testing-qa/ZOD-TST-011-author-the-ring-highlight-count-test-t-gan-2.md) | Critical | Done |
 | ZOD-TST-012 | [Author the Gann date-mapping test suite (T-GAN-4)](testing-qa/ZOD-TST-012-author-the-gann-date-mapping-test-suite-t-gan-4.md) | Critical | Done |

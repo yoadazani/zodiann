@@ -43,6 +43,7 @@ No direct design reference applies.
 - **From ZOD-TST-008 (2026-11-30):** T-CRS-1 and T-CRS-3 are `packages/astro_core/test/accuracy/t_crs_1_crossing_precision_test.dart` and `t_crs_3_zero_boundary_test.dart`, run by `Core` on synthetic motion. T-CRS-1 on the shipped ephemeris runs only on a phone (`apps/astro_mobile/integration_test/crossing_solver_test.dart`), so it cannot block a pull request.
 - **From ZOD-TST-007 (2026-11-29):** T-CRS-2 and ACC-4 run only on a phone (`apps/astro_mobile/integration_test/crossing_completeness_test.dart`, about 22 minutes on a Galaxy S22 Ultra), so they cannot block a pull request; the host tests in CI cover only the oracle's own rules and its isolation. This departs from the specification's "Automated tests in the pipeline" (all unit tests run on every change; owner decision, 2026-11-29). Criterion 1 here must settle how Gate 1 treats the test.
 - **From ZOD-TST-003 (2026-11-30):** T-EPH-3's comparison with the published table runs only on a phone (`apps/astro_mobile/integration_test/retrograde_marking_test.dart`), so it cannot block a pull request; CI runs only the classifier tests and the judgement against a stand-in port. This departs from the specification's "Automated tests in the pipeline" (all unit tests run on every change; owner decision, 2026-11-30). Criterion 1 here must settle how Gate 1 treats the test.
+- **From ZOD-TST-009 (2026-12-01):** T-ASP-1 is `packages/astro_core/test/accuracy/t_asp_1_aspect_boundary_test.dart`, run by `Core` on every pull request; it has no device part.
 
 ---
 

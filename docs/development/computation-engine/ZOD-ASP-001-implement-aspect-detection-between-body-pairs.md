@@ -6,7 +6,7 @@
 - **Category:** [Computation Engine](../README.md#computation-engine) (`computation-engine/`)
 - **Phase:** Phase 1
 - **Priority:** High
-- **Status:** In Progress
+- **Status:** Done
 - **Scope:** MVP
 
 ## Description
@@ -34,7 +34,7 @@ No direct design reference applies to the detection logic; the resulting chord-l
 
 ## Acceptance Criteria
 
-- [ ] T-ASP-1 passes: every aspect-angle/orb boundary in the table is tested exactly at the orb and just outside it. (Open until [ZOD-TST-009](../testing-qa/ZOD-TST-009-author-the-aspect-boundary-value-test-suite-t-asp-1.md), the dedicated suite; this task's own tests cover every reachable edge.)
+- [x] T-ASP-1 passes: every aspect-angle/orb boundary in the table is tested exactly at the orb and just outside it. (Verified by [ZOD-TST-009](../testing-qa/ZOD-TST-009-author-the-aspect-boundary-value-test-suite-t-asp-1.md), the dedicated suite: `packages/astro_core/test/accuracy/t_asp_1_aspect_boundary_test.dart`, 21 passed at `72af84a`.)
 - [x] The node never appears in any detected aspect pair. (`find_aspects_test.dart`; `Aspect` refuses the node.)
 - [x] Exactly one aspect (or none) is ever reported per pair, per the "first match wins" rule. (`find_aspects_test.dart`, with orbs wide enough for two rows to match.)
 
