@@ -45,6 +45,7 @@ No direct design reference applies.
 - **From ZOD-TST-003 (2026-11-30):** T-EPH-3's comparison with the published table runs only on a phone (`apps/astro_mobile/integration_test/retrograde_marking_test.dart`), so it cannot block a pull request; CI runs only the classifier tests and the judgement against a stand-in port. This departs from the specification's "Automated tests in the pipeline" (all unit tests run on every change; owner decision, 2026-11-30). Criterion 1 here must settle how Gate 1 treats the test.
 - **From ZOD-TST-009 (2026-12-01):** T-ASP-1 is `packages/astro_core/test/accuracy/t_asp_1_aspect_boundary_test.dart`, run by `Core` on every pull request; it has no device part.
 - **From ZOD-EPH-006 (2026-12-01):** the backup's device tests, ACC-2 among them, run only on a phone, in one build: `apps/astro_mobile/integration_test/backup_suite_test.dart`.
+- **From ZOD-TST-005 (2026-12-01):** the host parts of ACC-2 are `apps/astro_mobile/test/backup_reference_test.dart` (the 610 judged rows, the 60-arcsecond bound and the 30 refused rows) and `packages/ephemeris_astronomy/test/mean_node_vs_swiss_test.dart` (the backup's mean node), both run by `Full suite` and not by `Core`. The ten-body comparison runs only on a phone, in `apps/astro_mobile/integration_test/backup_suite_test.dart`.
 
 ---
 

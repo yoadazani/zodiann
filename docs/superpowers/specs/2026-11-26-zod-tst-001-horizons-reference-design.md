@@ -52,7 +52,7 @@ Give the app one permanent, versioned set of reference longitudes from JPL Horiz
 | `timeScaleControl` | before 1972, Moon only: the Horizons-internal proof of section 6 (22 rows) |
 | `retrogradeEvidence` | `body`, `utc`, the Julian days asked and Horizons longitudes 3 days before and after (the instant's own longitude is in `entries`) |
 
-The old Swiss TT fixture, its generator, its const copy and its match test are **removed**, so "this exact fixture" is literally true for the primary source. The backup keeps its own two fixtures until ZOD-TST-005.
+The old Swiss TT fixture, its generator, its const copy and its match test are **removed**, so "this exact fixture" is literally true for the primary source. The backup keeps its own two fixtures until ZOD-TST-005. *Update (ZOD-TST-005): the TT fixture was removed by ZOD-EPH-006; the UT fixture stays, frozen.*
 
 ## 5. Date coverage
 
@@ -467,11 +467,11 @@ What prompted it: the UTC refetch (EOP file `eop.261125.p270221`) differs from t
 
 **Speed test (only under A):** its frozen speed bounds were set on the 53 instants and a dense Moon set. Recommended: it keeps sampling exactly the 53 (the eight are excluded by name and the count is asserted). Alternative: let it sample 61 and stop if a frozen bound is exceeded.
 
-**Still open for ZOD-TST-005:** the shared dataset's TT is the **primary's** TT. The backup takes UTC and applies its own ΔT, so calling it at a shared instant does not reproduce the shared TT (up to about 133 s apart by 2100, 78.6″ of Moon). Nothing here claims the backup meets the primary's accuracy or time basis.
+**Still open for ZOD-TST-005:** the shared dataset's TT is the **primary's** TT. The backup takes UTC and applies its own ΔT, so calling it at a shared instant does not reproduce the shared TT (up to about 133 s apart by 2100, 78.6″ of Moon). Nothing here claims the backup meets the primary's accuracy or time basis. *Update (ZOD-TST-005): closed. ZOD-EPH-006 aligned the time conversion; ACC-2 covers the 61 in-range instants.*
 
 ## 11. Blocker closure
 
-**Closed for the Swiss primary source, for this task:** this task's gate passed on the x86_64 emulator and an arm64 phone, all ten bodies within 0.56″ at the 64 instants from 1899-12-31T12:00Z to 2100-12-31T23:59:59Z, and within 0.48″ at the instants after 2100-01-01T12:00Z (section 15). **iOS remains unverified. The backup discrepancy stays open for ZOD-TST-005.**
+**Closed for the Swiss primary source, for this task:** this task's gate passed on the x86_64 emulator and an arm64 phone, all ten bodies within 0.56″ at the 64 instants from 1899-12-31T12:00Z to 2100-12-31T23:59:59Z, and within 0.48″ at the instants after 2100-01-01T12:00Z (section 15). **iOS remains unverified. The backup discrepancy stays open for ZOD-TST-005.** *Update (ZOD-TST-005): closed. ZOD-EPH-006 aligned the time conversion; ACC-2 covers the 61 in-range instants.*
 
 ## 12. Limits
 
@@ -480,7 +480,7 @@ What prompted it: the UTC refetch (EOP file `eop.261125.p270221`) differs from t
 * ACC-1's "same settings": geocentric, apparent, tropical of date; Horizons uses the IAU76/80 model for quantity 31, a difference included in the measured error.
 * A future change of the civil time standard would change the post-2027 rows' meaning (decision record section 1).
 * **Future rows do not reproduce exactly.** For instants after the end of Horizons' measured Earth-orientation data, answers changed by up to 0.00072″ between 2026-11-21 and 2026-11-26 (section 10). The primary dataset has the same exposure, and its 0.001″ row protection leaves only about 1.4 times that. Its comparison with the previous TT reference found 0 differences, but both were retrieved on 2026-11-26. A later refetch that exceeds 0.001″ stops the tool and needs an owner decision.
-* **The Backup tools do not enforce the old-row rule of section 10.** It was checked at this refetch by a one-off script; a later run overwrites both fixtures and their copies, with only the git diff to show it. Their row-to-instant check (1.5 s, the longitude read by position) is also looser than the primary parser's and cannot tell apart instants 1 s apart. ZOD-TST-005 closes both before either tool is run again.
+* **The Backup tools do not enforce the old-row rule of section 10.** It was checked at this refetch by a one-off script; a later run overwrites both fixtures and their copies, with only the git diff to show it. Their row-to-instant check (1.5 s, the longitude read by position) is also looser than the primary parser's and cannot tell apart instants 1 s apart. ZOD-TST-005 closes both before either tool is run again. *Update (ZOD-TST-005): the Backup fetch tools are removed (the TT tool by ZOD-EPH-006, the UT tool by ZOD-TST-005); the UT fixture is frozen.*
 
 ## 13. Owner decisions on the open questions
 

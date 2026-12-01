@@ -1,6 +1,7 @@
 // ZOD-EPH-006: the rows of the shared Horizons dataset the backup is judged
 // against on a device (integration_test/astronomy_accuracy_test.dart, ACC-2).
 // This host test pins the selection and the bound.
+// ZOD-TST-005: the 30 rows after the range are refused.
 import 'package:astro_core/astro_core.dart';
 import 'package:ephemeris_astronomy/ephemeris_astronomy.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -38,6 +39,30 @@ void main() {
       expect(
         rows.contains(row),
         covered.contains(DateTime.parse(row.utc)),
+        reason: '${row.body} ${row.utc}',
+      );
+    }
+  });
+
+  test('the other 30 rows, at the three instants after the range, are refused '
+      'without asking the source', () {
+    final refused = [
+      for (final row in horizonsReference)
+        if (!rows.contains(row)) row,
+    ];
+    expect(horizonsReference, hasLength(640));
+    expect(refused, hasLength(30));
+    expect(
+      {for (final r in refused) r.utc},
+      {'2100-07-01T00:00:00Z', '2100-12-31T00:00:00Z', '2100-12-31T23:59:59Z'},
+    );
+    expect({for (final r in refused) '${r.body}|${r.utc}'}, hasLength(30));
+    final port = AstronomyEphemeris(source: _UnusedSource());
+    for (final row in refused) {
+      final utc = DateTime.parse(row.utc);
+      expect(
+        port.position(Body.fromJson(row.body), utc),
+        OutOfCoveredRange(requested: utc, covered: port.coveredRange),
         reason: '${row.body} ${row.utc}',
       );
     }
