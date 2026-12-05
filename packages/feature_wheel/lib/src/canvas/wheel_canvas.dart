@@ -1,11 +1,12 @@
 import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart' show Theme;
 import 'package:shared_ui/shared_ui.dart'
-    show ZodiacColors, ZodiannSurfaces, ZodiannTextStyles;
+    show BodyColors, ZodiacColors, ZodiannSurfaces, ZodiannTextStyles;
 
 import '../geometry/wheel_proportions.dart';
 import '../state/wheel_state.dart';
 import 'degree_scale_layer.dart';
+import 'inner_disc_layer.dart';
 import 'sign_ring_layer.dart';
 import 'wheel_layer.dart';
 import 'wheel_painter.dart';
@@ -22,7 +23,7 @@ class WheelCanvas extends StatelessWidget {
     super.key,
     required this.proportions,
     required this.state,
-    this.layers = const [SignRingLayer(), DegreeScaleLayer()],
+    this.layers = const [SignRingLayer(), DegreeScaleLayer(), InnerDiscLayer()],
   });
 
   /// The desktop or compact table.
@@ -55,6 +56,7 @@ class WheelCanvas extends StatelessWidget {
               state: state,
               surfaces: Theme.of(context).extension<ZodiannSurfaces>()!,
               zodiac: Theme.of(context).extension<ZodiacColors>()!,
+              bodyColors: Theme.of(context).extension<BodyColors>()!,
               glyphStyle: Theme.of(context)
                   .extension<ZodiannTextStyles>()!
                   .glyph,

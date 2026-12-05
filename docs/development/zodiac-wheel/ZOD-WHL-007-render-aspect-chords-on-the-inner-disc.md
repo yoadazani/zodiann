@@ -48,6 +48,8 @@ Draw a line between each pair of bodies (excluding the node) whose angle falls w
   - Check criterion 3's boundary cases with pairs whose separation is exact in doubles (the rule has no tolerance).
   - It may start once ZOD-ASP-001's implementation, host tests and independent code review have passed (its other dependencies still apply).
 
+- **From ZOD-WHL-004 (2026-12-05):** the chords' layer goes after `InnerDiscLayer` and before `BodyMarkersLayer`, so the true-position dots paint over the chord ends.
+
 ---
 
 *Part of the [Zodiann development task breakdown](../TASKS.md). Source category: "Zodiac Wheel" — see [`../TASKS.md`](../TASKS.md) for the full index, execution order, and open decisions.*

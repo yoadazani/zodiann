@@ -30,6 +30,22 @@ const _textFontFiles = {
 /// loading exactly what they load).
 Future<void> loadWheelTextFonts() => _load(_textFontFiles);
 
+/// The faces the body markers' labels draw with, Regular and SemiBold in one
+/// load per family.
+const _bodyFontFiles = {
+  ZodiannFonts.plexSans: [
+    'ibm-plex-sans/IBMPlexSans-Regular.ttf',
+    'ibm-plex-sans/IBMPlexSans-SemiBold.ttf',
+  ],
+  ZodiannFonts.plexSansHebrew: [
+    'ibm-plex-sans-hebrew/IBMPlexSansHebrew-Regular.ttf',
+    'ibm-plex-sans-hebrew/IBMPlexSansHebrew-SemiBold.ttf',
+  ],
+};
+
+/// Loads the faces of the body degree labels (weight 600).
+Future<void> loadWheelBodyFonts() => _load(_bodyFontFiles);
+
 /// Loads the glyph fonts under the names the engine uses for package fonts
 /// (`packages/shared_ui/<family>`); `flutter_test` loads no font manifest.
 /// Paths resolve from [repoRoot], so this works from the repo root and from

@@ -34,6 +34,10 @@ final class WheelProportions {
     required this.bodyLabelFontSize,
     required this.innerDiscRadius,
     required this.trueDotRadius,
+    required this.bodyConnectorStroke,
+    required this.bodyDiscStroke,
+    required this.bodyConnectorClearance,
+    required this.bodyGlyphRise,
     required this.extentX,
     required this.extentTop,
     required this.extentBottom,
@@ -66,6 +70,10 @@ final class WheelProportions {
     bodyLabelFontSize: 11.5 / referenceRadius,
     innerDiscRadius: 136 / referenceRadius,
     trueDotRadius: 3.2 / referenceRadius,
+    bodyConnectorStroke: 1 / referenceRadius,
+    bodyDiscStroke: 1.2 / referenceRadius,
+    bodyConnectorClearance: 1 / referenceRadius,
+    bodyGlyphRise: 0.5 / referenceRadius,
     extentX: 322 / referenceRadius,
     extentTop: 334 / referenceRadius,
     extentBottom: 322 / referenceRadius,
@@ -94,6 +102,10 @@ final class WheelProportions {
     bodyLabelFontSize: 19 / referenceRadius,
     innerDiscRadius: 112 / referenceRadius,
     trueDotRadius: 4.5 / referenceRadius,
+    bodyConnectorStroke: 1 / referenceRadius,
+    bodyDiscStroke: 1.2 / referenceRadius,
+    bodyConnectorClearance: 1 / referenceRadius,
+    bodyGlyphRise: 0.5 / referenceRadius,
     extentX: 322 / referenceRadius,
     extentTop: 334 / referenceRadius,
     extentBottom: 322 / referenceRadius,
@@ -172,6 +184,21 @@ final class WheelProportions {
   /// True-position dot radius (3.2 desktop, 4.5 compact).
   final double trueDotRadius;
 
+  /// Stroke width of a body's connector line (1 unit, `kit.css`
+  /// `.wheel .connector`).
+  final double bodyConnectorStroke;
+
+  /// Stroke width of a body disc's outline (1.2 units, `kit.css`
+  /// `.wheel .body-bg`).
+  final double bodyDiscStroke;
+
+  /// The 1 unit by which a connector starts inside the band's inner edge and
+  /// stops short of the body disc (`kit.js` `rTick - 1`, `sz.r + 1`).
+  final double bodyConnectorClearance;
+
+  /// How far a body glyph sits above its disc's centre (`kit.js` `by - .5`).
+  final double bodyGlyphRise;
+
   /// Half the drawing's width, in R: the kit viewBox is `-322 -334 644 656`.
   final double extentX;
 
@@ -208,6 +235,10 @@ final class WheelProportions {
       other.bodyLabelFontSize == bodyLabelFontSize &&
       other.innerDiscRadius == innerDiscRadius &&
       other.trueDotRadius == trueDotRadius &&
+      other.bodyConnectorStroke == bodyConnectorStroke &&
+      other.bodyDiscStroke == bodyDiscStroke &&
+      other.bodyConnectorClearance == bodyConnectorClearance &&
+      other.bodyGlyphRise == bodyGlyphRise &&
       other.extentX == extentX &&
       other.extentTop == extentTop &&
       other.extentBottom == extentBottom;
@@ -235,6 +266,10 @@ final class WheelProportions {
     bodyLabelFontSize,
     innerDiscRadius,
     trueDotRadius,
+    bodyConnectorStroke,
+    bodyDiscStroke,
+    bodyConnectorClearance,
+    bodyGlyphRise,
     extentX,
     extentTop,
     extentBottom,

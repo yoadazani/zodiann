@@ -1,3 +1,4 @@
+import 'package:astro_core/astro_core.dart' show Body;
 import 'package:feature_wheel/feature_wheel.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -60,7 +61,7 @@ void main() {
       await pumpWheelCanvas(
         tester,
         layers: [
-          const ProportionGridLayer(),
+          const InnerDiscLayer(),
           OrientationProbeLayer(),
           OrientationProbeLayer(),
         ],
@@ -208,14 +209,16 @@ void main() {
     }
   });
 
-  test('the default layers are the sign ring, then the degree scale', () {
+  test('the default layers are the sign ring, the degree scale, then the '
+      'inner disc', () {
     const canvas = WheelCanvas(
       proportions: WheelProportions.desktop,
       state: WheelState(),
     );
-    expect(canvas.layers, hasLength(2));
+    expect(canvas.layers, hasLength(3));
     expect(canvas.layers[0], isA<SignRingLayer>());
     expect(canvas.layers[1], isA<DegreeScaleLayer>());
+    expect(canvas.layers[2], isA<InnerDiscLayer>());
   });
 
   group('theme inputs for layers', () {
@@ -271,13 +274,15 @@ void main() {
       ZodiacColors? zodiac,
       TextStyle? glyphStyle,
       TextStyle? labelStyle,
-      List<WheelLayer> layers = const [ProportionGridLayer()],
+      BodyColors? bodyColors,
+      List<WheelLayer> layers = const [InnerDiscLayer()],
     }) => WheelPainter(
       proportions: proportions,
       state: state,
       surfaces: surfaces ?? ZodiannTheme.graphite.extension<ZodiannSurfaces>()!,
       textDirection: direction,
       zodiac: zodiac ?? ZodiannTheme.graphite.extension<ZodiacColors>()!,
+      bodyColors: bodyColors ?? ZodiannTheme.graphite.extension<BodyColors>()!,
       glyphStyle:
           glyphStyle ??
           ZodiannTheme.graphite.extension<ZodiannTextStyles>()!.glyph,
@@ -330,6 +335,23 @@ void main() {
         isTrue,
         reason: 'only the label style changed',
       );
+      expect(
+        base.shouldRepaint(
+          painter(bodyColors: ZodiannTheme.porcelain.extension<BodyColors>()!),
+        ),
+        isTrue,
+        reason: 'only the body colours changed',
+      );
+    });
+
+    test('an equal marker list does not repaint; a moved body does', () {
+      WheelPainter marked(double longitude) => painter(
+        layers: [
+          BodyMarkersLayer([BodyMarker(Body.sun, longitude)]),
+        ],
+      );
+      expect(marked(10).shouldRepaint(marked(10)), isFalse);
+      expect(marked(11).shouldRepaint(marked(10)), isTrue);
     });
 
     testWidgets('switching dark to light repaints with the light colours', (

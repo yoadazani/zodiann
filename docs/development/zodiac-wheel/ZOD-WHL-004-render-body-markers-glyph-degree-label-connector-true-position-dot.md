@@ -6,7 +6,7 @@
 - **Category:** [Zodiac Wheel](../README.md#zodiac-wheel) (`zodiac-wheel/`)
 - **Phase:** Phase 2
 - **Priority:** Critical
-- **Status:** Not Started
+- **Status:** Done (see task notes)
 - **Scope:** MVP
 
 ## Description
@@ -27,9 +27,9 @@ Draw each of the 11 bodies (10 bodies + node) with its fixed glyph/color, its wh
 
 ## Acceptance Criteria
 
-- [ ] All 11 bodies render with correct glyph, color, degree label, connector, and dot.
-- [ ] Connector line correctly links true position to displayed (possibly spread) position.
-- [ ] No body relies on color alone for identification — glyph is always legible.
+- [x] All 11 bodies render with correct glyph, color, degree label, connector, and dot.
+- [x] Connector line correctly links true position to displayed (possibly spread) position.
+- [x] No body relies on color alone for identification — glyph is always legible.
 
 ## Dependencies
 
@@ -44,10 +44,17 @@ Draw each of the 11 bodies (10 bodies + node) with its fixed glyph/color, its wh
 
 ## Notes
 
-_No additional notes._
 
 - **From ZOD-WHL-002 (2026-11-19, product-owner decision T2):** this task owns the **inner-disc fill** (the kit's `.inner`, `bg-raised` with a `line` outline at `innerDiscRadius`, drawn before the aspects and the dots, `kit.js:324`). Until then only `ProportionGridLayer` (opt-in scaffolding, not in the default layers) draws it; move that drawing into the body layer and remove it from the grid. The grid's two body rings (0.64 R, 0.547 R) have no kit counterpart and disappear with the grid.
 - **From ZOD-EPH-005 (2026-11-30):** the degree label is `ZodiacPosition.fromLongitude(longitude).degree`; never `% 30` in UI code.
+
+- **Implemented (2026-12-05, plan `docs/plans/ZOD-WHL-004-body-markers.md`):** verified on the host at `e4f7015`.
+  - The criteria are verified at the layer level. The app does not show bodies until ZOD-WHL-014 supplies positions and adds `BodyMarkersLayer`.
+  - Criterion 2 is verified with supplied display longitudes, including the kit's own spread against Chrome.
+  - Criterion 3 is verified for separated markers. Close bodies given no display longitude overlap; keeping a cluster legible is ZOD-WHL-005's.
+  - The inner-disc fill is in `InnerDiscLayer`, not in the body layer, so ZOD-WHL-007 can paint between them.
+  - No phone run.
+
 ---
 
 *Part of the [Zodiann development task breakdown](../TASKS.md). Source category: "Zodiac Wheel" — see [`../TASKS.md`](../TASKS.md) for the full index, execution order, and open decisions.*

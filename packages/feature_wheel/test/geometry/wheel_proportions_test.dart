@@ -7,6 +7,7 @@ double units(double fraction) => fraction * WheelProportions.referenceRadius;
 void main() {
   signSeparatorTests();
   tickStrokeTests();
+  bodyMarkerSizeTests();
   const desktop = WheelProportions.desktop;
   const compact = WheelProportions.compact;
 
@@ -137,6 +138,10 @@ WheelProportions variant(
   double? tickStrokeDegree,
   double? tickStrokeFive,
   double? tickStrokeTen,
+  double? bodyConnectorStroke,
+  double? bodyDiscStroke,
+  double? bodyConnectorClearance,
+  double? bodyGlyphRise,
 }) => WheelProportions(
   haloRadius: base.haloRadius,
   signBandOuter: base.signBandOuter,
@@ -159,10 +164,40 @@ WheelProportions variant(
   bodyLabelFontSize: base.bodyLabelFontSize,
   innerDiscRadius: base.innerDiscRadius,
   trueDotRadius: base.trueDotRadius,
+  bodyConnectorStroke: bodyConnectorStroke ?? base.bodyConnectorStroke,
+  bodyDiscStroke: bodyDiscStroke ?? base.bodyDiscStroke,
+  bodyConnectorClearance: bodyConnectorClearance ?? base.bodyConnectorClearance,
+  bodyGlyphRise: bodyGlyphRise ?? base.bodyGlyphRise,
   extentX: base.extentX,
   extentTop: base.extentTop,
   extentBottom: base.extentBottom,
 );
+
+void bodyMarkerSizeTests() {
+  group('body marker sizes (kit.js connector, kit.css .body-bg)', () {
+    test('exact literals, both tables', () {
+      for (final p in [WheelProportions.desktop, WheelProportions.compact]) {
+        expect(p.bodyConnectorStroke, 1 / 300);
+        expect(p.bodyDiscStroke, 1.2 / 300);
+        expect(p.bodyConnectorClearance, 1 / 300);
+        expect(p.bodyGlyphRise, 0.5 / 300);
+      }
+    });
+
+    test('each takes part in equality and hash', () {
+      const d = WheelProportions.desktop;
+      for (final other in [
+        variant(d, bodyConnectorStroke: d.bodyConnectorStroke + 0.01),
+        variant(d, bodyDiscStroke: d.bodyDiscStroke + 0.01),
+        variant(d, bodyConnectorClearance: d.bodyConnectorClearance + 0.01),
+        variant(d, bodyGlyphRise: d.bodyGlyphRise + 0.01),
+      ]) {
+        expect(other == d, isFalse);
+        expect(other.hashCode, isNot(d.hashCode));
+      }
+    });
+  });
+}
 
 void tickStrokeTests() {
   group('tick stroke widths (kit.css .tick 0.8, .t5 1, .t10 1.2)', () {
