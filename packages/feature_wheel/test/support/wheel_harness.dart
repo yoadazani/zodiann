@@ -5,7 +5,7 @@ import 'package:shared_ui/shared_ui.dart';
 
 /// A test-only layer that records what the painter hands every layer and
 /// draws one mark at longitude 90 (9 o'clock when the pointer is at 0°), the
-/// asymmetry the empty grid lacks.
+/// asymmetry a rotationally symmetric disc lacks.
 final class OrientationProbeLayer implements WheelLayer {
   final directions = <TextDirection>[];
   final points = <Offset>[];
@@ -52,7 +52,11 @@ Future<void> pumpWheelCanvas(
   Size size = const Size(644, 656),
   WheelProportions proportions = WheelProportions.desktop,
   WheelState state = const WheelState(),
-  List<WheelLayer> layers = const [SignRingLayer(), DegreeScaleLayer()],
+  List<WheelLayer> layers = const [
+    SignRingLayer(),
+    DegreeScaleLayer(),
+    InnerDiscLayer(),
+  ],
   Locale locale = const Locale('en'),
   Brightness brightness = Brightness.dark,
   Widget Function(Widget canvas)? wrap,

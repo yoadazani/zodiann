@@ -547,9 +547,8 @@ void main() {
       }
     });
 
-    testWidgets('the default canvas draws the ring, then the scale', (
-      tester,
-    ) async {
+    testWidgets('the default canvas draws the ring, the scale, then the inner '
+        'disc', (tester) async {
       // The default layers of the harness are the canvas's own (checked in
       // wheel_canvas_test.dart). The ring ends with its three circles; the
       // only lines after them are the ticks.
@@ -560,7 +559,9 @@ void main() {
           ..circle()
           ..circle()
           ..circle()
-          ..line(),
+          ..line()
+          ..circle()
+          ..circle(),
       );
     });
   });

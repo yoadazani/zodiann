@@ -60,7 +60,7 @@ void main() {
       await pumpWheelCanvas(
         tester,
         layers: [
-          const ProportionGridLayer(),
+          const InnerDiscLayer(),
           OrientationProbeLayer(),
           OrientationProbeLayer(),
         ],
@@ -208,14 +208,16 @@ void main() {
     }
   });
 
-  test('the default layers are the sign ring, then the degree scale', () {
+  test('the default layers are the sign ring, the degree scale, then the '
+      'inner disc', () {
     const canvas = WheelCanvas(
       proportions: WheelProportions.desktop,
       state: WheelState(),
     );
-    expect(canvas.layers, hasLength(2));
+    expect(canvas.layers, hasLength(3));
     expect(canvas.layers[0], isA<SignRingLayer>());
     expect(canvas.layers[1], isA<DegreeScaleLayer>());
+    expect(canvas.layers[2], isA<InnerDiscLayer>());
   });
 
   group('theme inputs for layers', () {
@@ -271,7 +273,7 @@ void main() {
       ZodiacColors? zodiac,
       TextStyle? glyphStyle,
       TextStyle? labelStyle,
-      List<WheelLayer> layers = const [ProportionGridLayer()],
+      List<WheelLayer> layers = const [InnerDiscLayer()],
     }) => WheelPainter(
       proportions: proportions,
       state: state,
