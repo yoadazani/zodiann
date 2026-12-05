@@ -60,19 +60,24 @@ class PointerChip extends StatelessWidget {
                 ),
               ),
             ),
+            // The position moves under the name when both do not fit on one
+            // line, and a long name wraps: neither is ever cut.
             Flexible(
-              child: Text(
-                ZodiannLocalizations.of(context).bodyName(body),
-                maxLines: 1,
-                softWrap: false,
-                overflow: TextOverflow.ellipsis,
-                style: text,
+              child: Wrap(
+                spacing: ZodiannSpace.s2,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(
+                    ZodiannLocalizations.of(context).bodyName(body),
+                    style: text,
+                  ),
+                  Text(
+                    ZodiacPosition.fromLongitude(longitude).degreeMinute,
+                    textDirection: TextDirection.ltr,
+                    style: text.copyWith(color: surfaces.text2),
+                  ),
+                ],
               ),
-            ),
-            Text(
-              ZodiacPosition.fromLongitude(longitude).degreeMinute,
-              textDirection: TextDirection.ltr,
-              style: text.copyWith(color: surfaces.text2),
             ),
           ],
         ),

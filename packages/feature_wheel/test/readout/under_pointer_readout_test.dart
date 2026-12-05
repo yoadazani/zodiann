@@ -406,6 +406,45 @@ void main() {
     expect(offsetOf(Body.sun), closeTo(offsetOf(Body.moon), 1.5));
   });
 
+  // A name cut to "Mo…" is useless to the very reader who enlarged the text.
+  for (final language in ['en', 'he']) {
+    testWidgets('no chip cuts or splits a body name ($language)', (
+      tester,
+    ) async {
+      await pumpReadout(
+        tester,
+        size: const Size(900, 2000),
+        boxWidth: 201,
+        textScale: 2,
+        boldText: true,
+        longitudes: {for (final body in Body.values) body: 100},
+        pointer: 100,
+        locale: Locale(language),
+      );
+      expect(tester.takeException(), isNull);
+      for (final body in Body.values) {
+        final name = tester.renderObject<RenderParagraph>(
+          find.descendant(
+            of: find
+                .descendant(of: _chip(body), matching: find.byType(Text))
+                .at(1),
+            matching: find.byType(RichText),
+          ),
+        );
+        expect(name.didExceedMaxLines, isFalse, reason: body.name);
+        // At least as wide as its longest word, so no word is split.
+        expect(
+          name.size.width,
+          greaterThanOrEqualTo(
+            name.getMinIntrinsicWidth(double.infinity) - 0.5,
+          ),
+          reason: body.name,
+        );
+        _expectInside(tester, [_chip(body)]);
+      }
+    });
+  }
+
   testWidgets('adds no provider of its own (ARCH-3)', (tester) async {
     final observer = _Observer();
     await pumpReadout(tester, longitudes: _bodies, observers: [observer]);
