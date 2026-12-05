@@ -42,7 +42,7 @@ Build the date-and-time input and Now shortcut that drive the wheel's displayed 
 
 ## Notes
 
-- **From ZOD-WHL-004 planning (2026-12-05):** this task also computes the body positions for the wheel's time (through `EphemerisPort`) and adds `BodyMarkersLayer`, fed with them, to the screen's layers. No other wheel task owns that wiring. Show a body whose position failed: the layer silently draws whatever subset it is given.
+- **From ZOD-WHL-004 planning (2026-12-05):** this task also computes the body positions for the wheel's time (through `EphemerisPort`) and adds `BodyMarkersLayer`, fed with them, to the screen's layers. No other wheel task owns that wiring. Show a body whose position failed: the layer silently draws whatever subset it is given. From the ZOD-WHL-004 code review: keep the fixed layers (`InnerDiscLayer`, `SignRingLayer`, `DegreeScaleLayer`) `const` in the screen's layer list; they have no `==`, so a non-const instance forces a repaint on every rebuild.
 
 ---
 
