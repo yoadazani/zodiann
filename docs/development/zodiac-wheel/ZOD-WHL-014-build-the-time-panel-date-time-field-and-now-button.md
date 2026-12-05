@@ -42,7 +42,7 @@ Build the date-and-time input and Now shortcut that drive the wheel's displayed 
 
 ## Notes
 
-_No additional notes._
+- **From ZOD-WHL-004 planning (2026-12-05):** this task also computes the body positions for the wheel's time (through `EphemerisPort`) and adds `BodyMarkersLayer`, fed with them, to the screen's layers. No other wheel task owns that wiring.
 
 ---
 
