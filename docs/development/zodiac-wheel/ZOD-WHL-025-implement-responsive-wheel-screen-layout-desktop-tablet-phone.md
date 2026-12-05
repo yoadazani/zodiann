@@ -40,7 +40,7 @@ Arrange the wheel panel, readout, Time panel, Positions table, and Degree crossi
 
 ## Notes
 
-_No additional notes._
+- **From ZOD-WHL-009 (2026-12-06):** place `UnderPointerReadout` below the wheel, pass it ZOD-WHL-014's positions, and test that a chip appears on the assembled screen. Kit padding 20 / 24 / 24 with a `line-soft` top rule, a 250 column beside the wheel on tablet, 16 on phone; the aspect legend beside or below. The readout uses a `LayoutBuilder`, so give it no intrinsic-sizing parent. It takes its sizes from the screen's width, not its own.
 
 ---
 

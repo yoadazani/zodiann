@@ -6,7 +6,7 @@
 - **Category:** [Zodiac Wheel](../README.md#zodiac-wheel) (`zodiac-wheel/`)
 - **Phase:** Phase 2
 - **Priority:** Critical
-- **Status:** Not Started
+- **Status:** In Progress
 - **Scope:** MVP
 
 ## Description
@@ -26,9 +26,9 @@ Draw the fixed pointer at 12 o'clock (which never moves — the wheel rotates un
 
 ## Acceptance Criteria
 
-- [ ] Pointer position is fixed on screen at all times; only the wheel rotates beneath it.
+- [x] Pointer position is fixed on screen at all times; only the wheel rotates beneath it.
 - [ ] Readout text updates live as the wheel rotates (drag or playback).
-- [ ] Pill chips appear/disappear correctly as bodies cross the 3° threshold.
+- [x] Pill chips appear/disappear correctly as bodies cross the 3° threshold.
 
 ## Dependencies
 
@@ -42,6 +42,8 @@ Draw the fixed pointer at 12 o'clock (which never moves — the wheel rotates un
 
 ## Notes
 
+- **State (2026-12-06):** implemented and verified on the host. Criteria 1 and 3 are met. Criterion 2 stays open: the readout follows the state's pointer longitude, but drag (ZOD-WHL-010) and playback (ZOD-WHL-017) do not exist yet.
+- **A chip never cuts a body name:** when the name and position do not fit on one line, the position moves under the name.
 - **From ZOD-L10-007 (2026-11-14):** the sign under the pointer is a `ZodiacSign`; display it with `ZodiannLocalizations.signName`. Never keep or compare a display name.
 - **From ZOD-EPH-005 (2026-11-30):** the readout and the chips use `ZodiacPosition.fromLongitude` and its `degreeMinute`; check the string in the Hebrew layout.
 - **Decisions from planning (2026-12-06; [plan](../../plans/ZOD-WHL-009-pointer-readout.md)):**

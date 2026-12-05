@@ -44,7 +44,7 @@ Implement the primary touch interaction: dragging rotates the wheel around its c
 
 ## Notes
 
-_No additional notes._
+- **From ZOD-WHL-009 (2026-12-06):** `PointerLayer` and `UnderPointerReadout` follow `wheelStateProvider`'s pointer longitude. This task closes the drag half of ZOD-WHL-009 criterion 2 with a host widget test: the draggable wheel and `UnderPointerReadout` under one `ProviderScope`, the readout's text changing during a drag. If ZOD-WHL-017's playback test already exists, tick that criterion and set ZOD-WHL-009 Done. The readout's height changes when chips wrap to a second row, or when a chip grows at large text.
 
 ---
 

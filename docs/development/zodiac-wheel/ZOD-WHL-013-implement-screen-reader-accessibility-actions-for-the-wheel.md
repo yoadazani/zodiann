@@ -38,7 +38,7 @@ No direct design reference applies — this is a non-visual accessibility behavi
 
 ## Notes
 
-_No additional notes._
+- **From ZOD-WHL-009 (2026-12-06):** `UnderPointerReadout` is deliberately not a live region (it changes on every frame of a drag); the announcement of the reading belongs here.
 
 ---
 
