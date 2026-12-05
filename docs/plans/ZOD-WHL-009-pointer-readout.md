@@ -141,7 +141,7 @@
   - `rounds down at a sign boundary`: pointer 29.9999999, the reading is `29°59′` and `Aries`.
   - `sizes by breakpoint`: widths 1100 / 1099 / 700 / 699 give degree font 44 / 38 / 38 / 34 and name 26 / 26 / 26 / 20; glyph 30 at all; view 1099 with `boxWidth` 250 still gives 38.
   - `wraps the sign under the degree`: view 900, `boxWidth` 201, pointer 257.05 (Sagittarius): the name's top is at or below the degree's bottom, the glyph and name share a line, and `getRect` of the degree has the width of `getSize` (not scaled); at view 1200, unboxed, all three share one line.
-  - `wraps under bold text`: view 900, `boxWidth` 250, pointer 228.0: with `boldText: true` the name is below the degree and there is no exception; with `boldText: false` all three share one line. Confirm in the RED/GREEN run that 250 separates the two cases.
+  - `wraps under bold text`: view 900, `boxWidth` 250, pointer 228.0: with `boldText: true` the name is below the degree and there is no exception; with `boldText: false` all three share one line. If 250 does not separate the two cases in the RED/GREEN run (the margin is about 2 px), measure both row widths and box at their midpoint.
   - `scales a line that cannot fit`: view 900, `boxWidth` 201, text scale 2.0, pointer 257.05, `longitudes` `{Body.mercury: 257.05}`, en and he: no exception; the degree's `getRect` width is less than its `getSize` width; the three reading parts and the mercury chip lie inside the readout.
   - `colours`: glyph is `zodiac.water` for Scorpio and `zodiac.fire` for Aries; chip glyph is the body colour; fill and border are `bgRaised` / `line`; both themes.
   - `Hebrew`: `מתחת למחוג`, `בטווח 3° מהמחוג`, `עקרב`, `שמש`; the degree `Text`s have `textDirection` ltr and the string `17°03′`; the degree is right of the sign name; the sun chip is right of the moon chip.
@@ -159,7 +159,7 @@
 - [ ] **Step 1: Verify**, one command at a time: `"$D/flutter" test` in `feature_wheel`, `shared_ui`, then `apps/astro_mobile`; `"$D/dart" test test/architecture` at the root; `"$D/dart" run melos run lint`. Expected: all exit 0.
 - [ ] **Step 2: Independent whole-branch review** (`requesting-code-review`), scoped to the implementation; resolve important findings test-first; rerun the affected checks.
 - [ ] **Step 3: Record** (D2):
-  - ZOD-WHL-009 task file and `TASKS.md`: status In Progress; tick criteria 1 and 3; note what closes criterion 2 and the downstream start condition (D2); write D1, D6, D7, D10 and D12 into its Notes as decisions.
+  - ZOD-WHL-009 task file and `TASKS.md`: status In Progress; tick criteria 1 and 3 (its Notes and ZOD-WHL-024's already hold the planning decisions).
   - Task notes:
     - **WHL-010:** closes the drag half of criterion 2 with a host widget test: the draggable wheel and `UnderPointerReadout` under one `ProviderScope`, the text changing during a drag. If ZOD-WHL-017's playback test already exists, tick ZOD-WHL-009 criterion 2 and set it Done. Chips wrapping to a second row change the readout's height.
     - **WHL-017:** the same for playback. If ZOD-WHL-010's drag test already exists, tick ZOD-WHL-009 criterion 2 and set it Done; otherwise leave it to ZOD-WHL-010.
@@ -167,7 +167,6 @@
     - **WHL-025:** pass WHL-014's map to the readout and test that a chip appears on the assembled screen. Kit padding 20 / 24 / 24 with a `line-soft` top rule, a 250 column on tablet, 16 on phone; legend beside or below. The readout uses a `LayoutBuilder`: no intrinsic-sizing parent.
     - **WHL-018:** `bodiesNearPointer` can return several bodies while the table selects one row: decide which.
     - **WHL-013:** the readout is not a live region.
-    - **WHL-024:** this task no longer blocks it once its code, tests and review pass; ZOD-WHL-005 to 008 must still be Done. The pointer and centre dot are already drawn from `WheelProportions`.
   - `docs/PROGRESS.md`: current task, decisions, verification evidence, Git state, the start condition under Blockers, next recommendation.
 - [ ] **Step 4: Commit, push, open the PR** per the workflow.
 

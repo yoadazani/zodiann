@@ -81,7 +81,7 @@ Verified record of actual development state. See `docs/development/TASKS.md` for
 
 ## Current Task
 - **ZOD-WHL-009 (fixed pointer and "under the pointer" readout): planned 2026-12-06; no code yet.** Branch `task/ZOD-WHL-009-pointer-readout` (from `main` @ `ecfde93`). Plan: [`plans/ZOD-WHL-009-pointer-readout.md`](plans/ZOD-WHL-009-pointer-readout.md) (two plan-review rounds recorded inside; decisions D1 to D12). Remaining: approval, then plan Tasks 1 to 5.
-- **No task in progress (2026-12-05).** The last task, ZOD-WHL-004, is Done and merged; see below and Completed Tasks.
+- **Last completed task: ZOD-WHL-004**, Done and merged; see below and Completed Tasks.
 - **ZOD-WHL-004 (wheel body markers): Done 2026-12-05; implemented, independently reviewed and verified on the host (code head `e4f7015`); merged ([PR #89](https://github.com/yoadazani/zodiann/pull/89), `8aa7144`).** Branch `task/ZOD-WHL-004-body-markers`. Plan: [`plans/ZOD-WHL-004-body-markers.md`](plans/ZOD-WHL-004-body-markers.md). Hand-offs (task notes written): ZOD-WHL-005, 006, 007, 014, 024.
 - **Independent review (WHL-004), `20efc3c..eff38c7`, implementation:** no Critical or Important finding, 6 Minor; one (a planned repaint test) was added in `e4f7015`.
 - **Deferred review minors (WHL-004):** two Review Focus cases are covered under other test names; the fidelity label window can catch the disc outline, which weakens the 2 px label bound; `InnerDiscLayer` computes its stroke inline; the fidelity test prints its calibration values on every run; marker text is laid out again on every paint (relevant once dragging repaints every frame).
