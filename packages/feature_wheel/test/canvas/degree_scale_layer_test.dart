@@ -61,6 +61,7 @@ WheelPaintContext _context(
   state: WheelState(pointerLongitude: pointer),
   surfaces: theme.extension<ZodiannSurfaces>()!,
   zodiac: theme.extension<ZodiacColors>()!,
+  bodyColors: theme.extension<BodyColors>()!,
   glyphStyle: theme.extension<ZodiannTextStyles>()!.glyph,
   labelStyle: theme.extension<ZodiannTextStyles>()!.micro,
   textDirection: TextDirection.ltr,

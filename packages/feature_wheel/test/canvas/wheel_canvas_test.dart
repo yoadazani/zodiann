@@ -273,6 +273,7 @@ void main() {
       ZodiacColors? zodiac,
       TextStyle? glyphStyle,
       TextStyle? labelStyle,
+      BodyColors? bodyColors,
       List<WheelLayer> layers = const [InnerDiscLayer()],
     }) => WheelPainter(
       proportions: proportions,
@@ -280,6 +281,7 @@ void main() {
       surfaces: surfaces ?? ZodiannTheme.graphite.extension<ZodiannSurfaces>()!,
       textDirection: direction,
       zodiac: zodiac ?? ZodiannTheme.graphite.extension<ZodiacColors>()!,
+      bodyColors: bodyColors ?? ZodiannTheme.graphite.extension<BodyColors>()!,
       glyphStyle:
           glyphStyle ??
           ZodiannTheme.graphite.extension<ZodiannTextStyles>()!.glyph,
@@ -331,6 +333,13 @@ void main() {
         base.shouldRepaint(painter(labelStyle: const TextStyle(fontSize: 99))),
         isTrue,
         reason: 'only the label style changed',
+      );
+      expect(
+        base.shouldRepaint(
+          painter(bodyColors: ZodiannTheme.porcelain.extension<BodyColors>()!),
+        ),
+        isTrue,
+        reason: 'only the body colours changed',
       );
     });
 

@@ -1,7 +1,8 @@
 import 'dart:ui' show Canvas;
 
 import 'package:flutter/painting.dart' show TextDirection, TextStyle;
-import 'package:shared_ui/shared_ui.dart' show ZodiacColors, ZodiannSurfaces;
+import 'package:shared_ui/shared_ui.dart'
+    show BodyColors, ZodiacColors, ZodiannSurfaces;
 
 import '../geometry/wheel_geometry.dart';
 import '../state/wheel_state.dart';
@@ -16,6 +17,7 @@ final class WheelPaintContext {
     required this.state,
     required this.surfaces,
     required this.zodiac,
+    required this.bodyColors,
     required this.glyphStyle,
     required this.labelStyle,
     required this.textDirection,
@@ -35,6 +37,9 @@ final class WheelPaintContext {
 
   /// The element colours and the sign tint opacity (MASTER §2.3).
   final ZodiacColors zodiac;
+
+  /// The body colours (MASTER §2.3).
+  final BodyColors bodyColors;
 
   /// The glyph text role (`ZodiannTextStyles.glyph`): the bundled symbol fonts,
   /// line height 1. A layer sets its own size and colour with `copyWith`.
