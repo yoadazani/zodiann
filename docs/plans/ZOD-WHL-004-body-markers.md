@@ -81,7 +81,7 @@ All paths under `packages/feature_wheel/` unless they start with `tool/` or `doc
 
 ### Task 2: Body markers
 
-**Files:** create `body_marker.dart`, `body_markers_layer.dart`, `body_markers_layer_test.dart`; modify `wheel_layer.dart`, `wheel_painter.dart`, `wheel_canvas.dart`, `wheel_proportions.dart`, `feature_wheel.dart`, and the existing tests that build a `WheelPaintContext`, a `WheelPainter` or a `WheelProportions`; `test/support/load_wheel_fonts.dart`.
+**Files:** create `body_marker.dart`, `body_markers_layer.dart`, `body_markers_layer_test.dart`; modify `wheel_layer.dart`, `wheel_painter.dart`, `wheel_canvas.dart`, `wheel_proportions.dart`, `feature_wheel.dart`, and the existing tests that build a `WheelPaintContext`, a `WheelPainter` or a `WheelProportions`; `test/support/load_wheel_fonts.dart`, `test/support/wheel_harness.dart`.
 
 **Interfaces:**
 - Consumes: the Task 1 default list.
@@ -126,10 +126,10 @@ All paths under `packages/feature_wheel/` unless they start with `tool/` or `doc
 - [ ] **Step 1: Write the render tool**, following `render_degree_scale_references.dart`, prefix `markers`, with
   `svg.wheel > *:not(.inner):not(.connector):not(.body-bg):not(.body-glyph):not(.body-deg):not(circle:not([class])) { display: none; } .body-deg .rx { display: none; }`
 - [ ] **Step 2: Run** `.fvm/flutter_sdk/bin/dart run tool/wheel/render_body_marker_references.dart`; expect four 644×656 PNGs. Open them: 11 markers and the disc, nothing else.
-- [ ] **Step 3: Write the fidelity test**, following `degree_scale_fidelity_test.dart`. Layers `[InnerDiscLayer(), BodyMarkersLayer(…)]`, pointer 227.05. Displayed longitudes come from an exact test-local port of `kit.js` `spreadDisplay` (lines 280-292: the `+ .01` push, 400 iterations, re-sort per pass) with separation 11 desktop, 16 compact, so the render matches the kit's displaced markers. Assert the manifest's pointer, size and radius. Per body, compare ink centroids: dot (≤ 1 px), glyph (≤ 2 px), label (≤ 2 px); connector midpoint present in both. Every window must have ink in both images:
+- [ ] **Step 3: Write the fidelity test**, following `degree_scale_fidelity_test.dart`; `setUpAll` calls `loadWheelGlyphFonts()` and `loadWheelBodyFonts()`. Layers `[InnerDiscLayer(), BodyMarkersLayer(…)]`, pointer 227.05. Displayed longitudes come from an exact test-local port of `kit.js` `spreadDisplay` (lines 282-294: the `+ .01` push, 400 iterations, re-sort per pass) with separation 11 desktop, 16 compact, so the render matches the kit's displaced markers. Assert the manifest's pointer, size and radius. Per body, compare ink centroids: dot (≤ 1 px), glyph (≤ 2 px), label (≤ 2 px); connector midpoint present in both. Every window must have ink in both images:
   - Glyph: only pixels within (disc radius − 2 units) of the expected disc centre; background is that disc's fill.
-  - Label: a box of ±1.5 × font size by ±0.75 × font size; background is a clear pixel on the same side of the inner disc.
-  - Dot: radius = dot radius + 1, weighting only pixels that match the body colour (the inner-disc outline crosses every dot).
+  - Label: a box of ±1.0 × font size by ±0.75 × font size; background is a clear pixel on the same side of the inner disc.
+  - Dot: radius = dot radius + 1, weighting only pixels that match the body colour (each channel within 24 of the theme's value; a different tolerance is recorded in the README) (the inner-disc outline crosses every dot).
   - Overlapping dots (Sun/Moon; compact Neptune/Saturn): assert the later-drawn one only.
 
   The test writes its desktop dark capture to `$WHEEL_PNG_DIR` when set (the `wheel_screen_test.dart` pattern). Plus the mean absolute difference over the annulus from `innerDisc − 6` to `tickInnerEdge` units, with the ceiling calibrated as worst × 1.5 rounded up to 0.05.
@@ -141,7 +141,7 @@ All paths under `packages/feature_wheel/` unless they start with `tool/` or `doc
 ### Task 4: Review, verification, records
 
 - [ ] **Step 1:** independent whole-branch review by a fresh reviewer (skill Section 5 step 5); fix Critical and Important findings test-first.
-- [ ] **Step 2:** run `.fvm/flutter_sdk/bin/dart run melos run lint` then, one at a time, `.fvm/flutter_sdk/bin/dart test` in `packages/astro_core`, `gann_core`, `ephemeris_swiss` and `ephemeris_astronomy`; `.fvm/flutter_sdk/bin/flutter test` in `packages/feature_wheel`, `feature_square`, `shared_ui`, `shared_storage`, `shared_export_xlsx` and `apps/astro_mobile`; and `.fvm/flutter_sdk/bin/dart test` at the root (`test/architecture`, `test/design`). Each is expected to exit 0 (a package with no `test/` folder is skipped and said so). Then `.fvm/flutter_sdk/bin/flutter build apk --debug` in `apps/astro_mobile` (build only, no install). Record commands, counts and the head commit.
+- [ ] **Step 2:** run `.fvm/flutter_sdk/bin/dart run melos run lint` then, one at a time and from inside each package directory, `../../.fvm/flutter_sdk/bin/dart test` for `packages/astro_core`, `packages/gann_core`, `packages/ephemeris_swiss` and `packages/ephemeris_astronomy`, and `../../.fvm/flutter_sdk/bin/flutter test` for `packages/feature_wheel`, `packages/shared_ui`, `packages/shared_storage` and `apps/astro_mobile` (`feature_square` and `shared_export_xlsx` have no `test/` folder); from the repository root, `.fvm/flutter_sdk/bin/dart test` (`test/architecture`, `test/design`). Each exits 0. Then, in `apps/astro_mobile`, `../../.fvm/flutter_sdk/bin/flutter build apk --debug` (build only, no install). Record commands, counts and the head commit.
 - [ ] **Step 3:** tick the acceptance criteria that the results support, saying in the task file that criterion 3 is verified for separated markers and that unspread clusters are ZOD-WHL-005's. Update the task status, `TASKS.md`, `docs/PROGRESS.md` (plan path, P1, P2, verification, Git state). Record under PROGRESS Technical Decisions, and in `TASKS.md` §5.1: for wheel work, Gate 1 counts as passed on the basis of ZOD-TST-001…013 and ZOD-TST-017 being Done; the open computation-engine tasks do not block it.
 - [ ] **Step 4:** add task-file notes:
   - ZOD-WHL-004: the disc fill is in `InnerDiscLayer`, not the body layer, so ZOD-WHL-007 can paint between them.
@@ -184,3 +184,12 @@ All paths under `packages/feature_wheel/` unless they start with `tool/` or `doc
 | M1–M6 | Minor | Task note, label collision, hand-offs, capture method, table equality, spread port | Applied |
 | M7 | Minor | Root `flutter test` may delete l10n files | Applied |
 
+
+**Round 2 (focused): approve after corrections.** All round-1 findings resolved.
+
+| ID | Severity | Finding | Action |
+|---|---|---|---|
+| C1 | Critical | Per-package test commands used a root-relative SDK path | Applied |
+| M8–M12 | Minor | Label window, fidelity fonts, harness file, colour tolerance, line range | Applied |
+
+No open items.
