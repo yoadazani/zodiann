@@ -201,4 +201,10 @@ class ZodiannLocalizationsHe extends ZodiannLocalizations {
   @override
   String get rangeDataUnavailable =>
       'נתוני המיקום לתאריך זה אינם זמינים במכשיר.';
+
+  @override
+  String get underPointer => 'מתחת למחוג';
+
+  @override
+  String get withinPointerOrb => 'בטווח 3° מהמחוג';
 }

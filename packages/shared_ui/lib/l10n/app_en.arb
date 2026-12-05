@@ -263,5 +263,13 @@
   "rangeDataUnavailable": "Position data for this date is not available on this device.",
   "@rangeDataUnavailable": {
     "description": "Shown when the ephemeris data is missing for a date inside the supported range (R-2; ZOD-FND-011): a defect, never hidden and never replaced by a lower-accuracy position. Not for dates outside the supported range (use rangeOutsideSupported). Not copied from kit.js: an owner-approved exception, 2026-11-25."
+  },
+  "underPointer": "Under the pointer",
+  "@underPointer": {
+    "description": "Wheel readout heading over the position under the pointer (kit.js underPointer; ZOD-WHL-009)."
+  },
+  "withinPointerOrb": "Within 3° of the pointer",
+  "@withinPointerOrb": {
+    "description": "Wheel readout heading over the bodies near the pointer (kit.js within3; ZOD-WHL-009). The 3 is the orb of WH-7."
   }
 }

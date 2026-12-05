@@ -188,6 +188,32 @@ abstract final class ZodiannSize {
   /// Body chip: the glyph's font size (kit.css `.chk .glyph`).
   static const double bodyChipGlyph = 15.0;
 
+  /// Wheel readout: the degree's font size on tablet (wheel.html below
+  /// 1100 px; desktop and phone are the display readout roles).
+  static const double readoutTablet = 38.0;
+
+  /// Wheel readout: the sign glyph's font size (wheel.html
+  /// `.readout .big .glyph`).
+  static const double readoutGlyph = 30.0;
+
+  /// Wheel readout: the sign name's font size (MASTER §7.3).
+  static const double readoutSignName = 26.0;
+
+  /// Wheel readout: the sign name's font size at phone width (wheel.html).
+  static const double readoutSignNamePhone = 20.0;
+
+  /// Wheel readout chip: least height (wheel.html `.near .chip`).
+  static const double pointerChipHeight = 32.0;
+
+  /// Wheel readout chip: padding on the start side.
+  static const double pointerChipPaddingStart = 10.0;
+
+  /// Wheel readout chip: padding on the end side.
+  static const double pointerChipPaddingEnd = 12.0;
+
+  /// Wheel readout chip: the glyph's font size (`.near .chip .glyph`).
+  static const double pointerChipGlyph = 15.0;
+
   /// Radio list: the dot's diameter (settings.html `.radio .dot`).
   static const double radioDot = 18.0;
 

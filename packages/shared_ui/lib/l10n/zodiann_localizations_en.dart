@@ -202,4 +202,10 @@ class ZodiannLocalizationsEn extends ZodiannLocalizations {
   @override
   String get rangeDataUnavailable =>
       'Position data for this date is not available on this device.';
+
+  @override
+  String get underPointer => 'Under the pointer';
+
+  @override
+  String get withinPointerOrb => 'Within 3° of the pointer';
 }

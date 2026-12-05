@@ -37,6 +37,7 @@ double _px(String body, String property) {
 
 void main() {
   _radioRulesMatchTokens();
+  _readoutRulesMatchTokens();
   test("the spacing scale is MASTER's 4-based scale", () {
     expect(ZodiannSpace.scale, [4, 8, 12, 16, 20, 24, 32, 40, 48]);
     expect(ZodiannSpace.s1, 4);
@@ -128,6 +129,15 @@ void main() {
       'bodyChipPaddingEnd': (ZodiannSize.bodyChipPaddingEnd, 12),
       'bodyChipGap': (ZodiannSize.bodyChipGap, 8),
       'bodyChipGlyph': (ZodiannSize.bodyChipGlyph, 15),
+      // ZOD-WHL-009: wheel.html `.readout`, `.near .chip`.
+      'readoutTablet': (ZodiannSize.readoutTablet, 38),
+      'readoutGlyph': (ZodiannSize.readoutGlyph, 30),
+      'readoutSignName': (ZodiannSize.readoutSignName, 26),
+      'readoutSignNamePhone': (ZodiannSize.readoutSignNamePhone, 20),
+      'pointerChipHeight': (ZodiannSize.pointerChipHeight, 32),
+      'pointerChipPaddingStart': (ZodiannSize.pointerChipPaddingStart, 10),
+      'pointerChipPaddingEnd': (ZodiannSize.pointerChipPaddingEnd, 12),
+      'pointerChipGlyph': (ZodiannSize.pointerChipGlyph, 15),
     };
     sizes.forEach((name, value) {
       expect(value.$1, value.$2, reason: name);
@@ -354,5 +364,59 @@ void _radioRulesMatchTokens() {
     expect(ZodiannSize.radioBadgeText, 12, reason: '--fs-xs is 12px');
     final kitXs = RegExp(r'--fs-xs:\s*(\d+)px').firstMatch(_kitCss())!.group(1);
     expect(kitXs, '12', reason: 'kit.css --fs-xs');
+  });
+}
+
+void _readoutRulesMatchTokens() {
+  test('the readout sizes are wheel.html\x27s (ZOD-WHL-009)', () {
+    final html = File('../../design-reference/zodiann/_source/wheel.html')
+        .readAsStringSync();
+    final tabletAt = html.indexOf('@media (max-width: 1100px)');
+    final phoneAt = html.indexOf('@media (max-width: 700px)');
+    expect(tabletAt, greaterThan(0));
+    expect(phoneAt, greaterThan(tabletAt));
+    final base = html.substring(0, tabletAt);
+    final tablet = html.substring(tabletAt, phoneAt);
+    final phone = html.substring(phoneAt);
+
+    /// The body of the first rule in [block] whose selector is [selector].
+    String rule(String block, String selector) {
+      final match = RegExp(RegExp.escape(selector) + r'\s*\{([^}]*)\}')
+          .firstMatch(block);
+      expect(match, isNotNull, reason: 'wheel.html rule $selector');
+      return match!.group(1)!;
+    }
+
+    expect(
+      _px(rule(base, '.readout .big .glyph'), 'font-size'),
+      ZodiannSize.readoutGlyph,
+    );
+    expect(
+      rule(base, '.readout .big .sname'),
+      contains('font-size: var(--fs-2xl)'),
+    );
+    final kit2xl = RegExp(r'--fs-2xl:\s*(\d+)px').firstMatch(_kitCss())!;
+    expect(double.parse(kit2xl.group(1)!), ZodiannSize.readoutSignName);
+    expect(
+      _px(rule(tablet, '.readout .big'), 'font-size'),
+      ZodiannSize.readoutTablet,
+    );
+    expect(
+      _px(rule(phone, '.readout .big .sname'), 'font-size'),
+      ZodiannSize.readoutSignNamePhone,
+    );
+    final chip = rule(base, '.near .chip');
+    expect(_px(chip, 'height'), ZodiannSize.pointerChipHeight);
+    expect(
+      chip,
+      contains(
+        'padding-inline: ${ZodiannSize.pointerChipPaddingStart.toInt()}px '
+        '${ZodiannSize.pointerChipPaddingEnd.toInt()}px;',
+      ),
+    );
+    expect(
+      _px(rule(base, '.near .chip .glyph'), 'font-size'),
+      ZodiannSize.pointerChipGlyph,
+    );
   });
 }

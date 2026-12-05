@@ -473,6 +473,18 @@ abstract class ZodiannLocalizations {
   /// In en, this message translates to:
   /// **'Position data for this date is not available on this device.'**
   String get rangeDataUnavailable;
+
+  /// Wheel readout heading over the position under the pointer (kit.js underPointer; ZOD-WHL-009).
+  ///
+  /// In en, this message translates to:
+  /// **'Under the pointer'**
+  String get underPointer;
+
+  /// Wheel readout heading over the bodies near the pointer (kit.js within3; ZOD-WHL-009). The 3 is the orb of WH-7.
+  ///
+  /// In en, this message translates to:
+  /// **'Within 3° of the pointer'**
+  String get withinPointerOrb;
 }
 
 class _ZodiannLocalizationsDelegate

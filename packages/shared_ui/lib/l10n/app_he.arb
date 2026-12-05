@@ -61,5 +61,7 @@
   "drawerVersion": "גרסה {version}",
   "drawerOffline": "כל הנתונים נשארים במכשיר",
   "rangeOutsideSupported": "התאריך מחוץ לטווח הנתמך ({start} עד {end}). בחרו תאריך בתוך הטווח.",
-  "rangeDataUnavailable": "נתוני המיקום לתאריך זה אינם זמינים במכשיר."
+  "rangeDataUnavailable": "נתוני המיקום לתאריך זה אינם זמינים במכשיר.",
+  "underPointer": "מתחת למחוג",
+  "withinPointerOrb": "בטווח 3° מהמחוג"
 }
