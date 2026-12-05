@@ -42,6 +42,8 @@ When two or more bodies are closer than the spread threshold, push their **displ
 
 - This task touches an item flagged **needing approval** in `design-reference/zodiann/DESIGN_DECISIONS.md` — confirm the interpretation above with the product owner before implementing.
 
+- **From ZOD-WHL-004 (2026-12-05):** set `BodyMarker.displayLongitude`; `BodyMarkersLayer` needs no change. This task owns the legibility of close clusters. The kit's compact spread swaps the Sun and Moon discs and crosses their connectors.
+
 ---
 
 *Part of the [Zodiann development task breakdown](../TASKS.md). Source category: "Zodiac Wheel" — see [`../TASKS.md`](../TASKS.md) for the full index, execution order, and open decisions.*

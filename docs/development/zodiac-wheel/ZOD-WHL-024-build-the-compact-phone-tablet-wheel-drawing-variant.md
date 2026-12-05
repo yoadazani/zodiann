@@ -42,6 +42,8 @@ ZOD-WHL-001 owns the desktop / compact proportion-table switch at the 1100 break
 
 **From ZOD-UI-010 (2026-11-23):** the kit's compact table range is `max-width: 1100px` (inclusive, `wheel.html`), while `ZodiannBreakpoint` treats 1100 as desktop. `ZodiannTable` does not read the breakpoint: the screen passes `ZodiannTableDensity.compact`, so this task decides the exact width.
 
+**From ZOD-WHL-004 (2026-12-05):** `BodyMarkersLayer` already applies the compact body sizes from the table.
+
 ---
 
 *Part of the [Zodiann development task breakdown](../TASKS.md). Source category: "Zodiac Wheel" — see [`../TASKS.md`](../TASKS.md) for the full index, execution order, and open decisions.*
