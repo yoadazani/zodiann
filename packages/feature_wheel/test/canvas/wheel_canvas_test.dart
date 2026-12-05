@@ -1,3 +1,4 @@
+import 'package:astro_core/astro_core.dart' show Body;
 import 'package:feature_wheel/feature_wheel.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -341,6 +342,16 @@ void main() {
         isTrue,
         reason: 'only the body colours changed',
       );
+    });
+
+    test('an equal marker list does not repaint; a moved body does', () {
+      WheelPainter marked(double longitude) => painter(
+        layers: [
+          BodyMarkersLayer([BodyMarker(Body.sun, longitude)]),
+        ],
+      );
+      expect(marked(10).shouldRepaint(marked(10)), isFalse);
+      expect(marked(11).shouldRepaint(marked(10)), isTrue);
     });
 
     testWidgets('switching dark to light repaints with the light colours', (
