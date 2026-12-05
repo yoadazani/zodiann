@@ -439,10 +439,17 @@ void main() {
         ),
     ];
 
-    void text(Canvas canvas, String s, TextStyle style, Offset centre) {
+    void text(
+      Canvas canvas,
+      String s,
+      TextStyle style,
+      Offset centre, {
+      StrutStyle? strut,
+    }) {
       final painter = TextPainter(
         text: TextSpan(text: s, style: style),
         textDirection: TextDirection.ltr,
+        strutStyle: strut,
       )..layout();
       painter.paint(
         canvas,
@@ -467,18 +474,20 @@ void main() {
         for (final body in Body.values) {
           final lon = _kit[body]!;
           final centre = _at(lon, 192);
+          final style = styles.glyph.copyWith(
+            fontSize: 17,
+            color: _rgb(_colors[Brightness.dark]![body.index]),
+          );
           Future<List<int>> glyphOf(Body which) => render((canvas, g) {
             canvas.drawCircle(centre, 14, Paint()..color = surfaces.surface);
             text(
               canvas,
               ZodiannGlyphs.body(which),
-              styles.glyph.copyWith(
-                fontSize: 17,
-                color: _rgb(_colors[Brightness.dark]![body.index]),
-              ),
+              style,
               centre +
                   const Offset(0, -0.5) +
                   const Offset(0, BodyMarkersLayer.glyphCentringFactor * 17),
+              strut: StrutStyle.fromTextStyle(style, forceStrutHeight: true),
             );
           });
           final actual = crop(

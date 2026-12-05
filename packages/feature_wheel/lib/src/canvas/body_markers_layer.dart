@@ -3,7 +3,7 @@ import 'dart:ui' show Color, Offset, Paint, PaintingStyle, StrokeCap;
 import 'package:astro_core/astro_core.dart' show ZodiacPosition;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart'
-    show FontWeight, TextPainter, TextSpan, TextStyle;
+    show FontWeight, StrutStyle, TextPainter, TextSpan, TextStyle;
 import 'package:shared_ui/shared_ui.dart' show ZodiannGlyphs;
 
 import 'body_marker.dart';
@@ -70,10 +70,16 @@ final class BodyMarkersLayer implements WheelLayer {
     Offset at(double longitude, double ring) =>
         g.offsetOf(longitude, ring, pointerLongitude: pointer);
 
-    void text(String value, TextStyle style, Offset centre) {
+    void text(
+      String value,
+      TextStyle style,
+      Offset centre, {
+      StrutStyle? strut,
+    }) {
       final painter = TextPainter(
         text: TextSpan(text: value, style: style),
         textDirection: context.textDirection,
+        strutStyle: strut,
       )..layout();
       painter.paint(
         canvas,
@@ -81,6 +87,13 @@ final class BodyMarkersLayer implements WheelLayer {
       );
       painter.dispose();
     }
+
+    // Every glyph sits on the primary glyph font's baseline, as the kit's
+    // `dominant-baseline: central` does. Without the strut a glyph from a
+    // fallback font (☉, from Noto Sans Symbols 2) takes that font's metrics
+    // and sits high.
+    StrutStyle strutOf(TextStyle style) =>
+        StrutStyle.fromTextStyle(style, forceStrutHeight: true);
 
     for (final marker in markers) {
       final Color color = context.bodyColors.of(marker.body);
@@ -112,12 +125,17 @@ final class BodyMarkersLayer implements WheelLayer {
             ..strokeWidth = g.ringRadius(p.bodyDiscStroke)
             ..color = color,
         );
+      final glyphStyle = context.glyphStyle.copyWith(
+        fontSize: glyphSize,
+        color: color,
+      );
       text(
         ZodiannGlyphs.body(marker.body),
-        context.glyphStyle.copyWith(fontSize: glyphSize, color: color),
+        glyphStyle,
         disc +
             Offset(0, glyphCentringFactor * glyphSize) -
             Offset(0, g.ringRadius(p.bodyGlyphRise)),
+        strut: strutOf(glyphStyle),
       );
       text(
         '${ZodiacPosition.fromLongitude(marker.longitude).degree}°',
