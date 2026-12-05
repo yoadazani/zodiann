@@ -5,6 +5,7 @@ export 'src/canvas/body_marker.dart';
 export 'src/canvas/body_markers_layer.dart';
 export 'src/canvas/degree_scale_layer.dart';
 export 'src/canvas/inner_disc_layer.dart';
+export 'src/canvas/pointer_layer.dart';
 export 'src/canvas/sign_element.dart';
 export 'src/canvas/sign_ring_layer.dart';
 export 'src/canvas/wheel_canvas.dart';

@@ -8,6 +8,7 @@ void main() {
   signSeparatorTests();
   tickStrokeTests();
   bodyMarkerSizeTests();
+  pointerSizeTests();
   const desktop = WheelProportions.desktop;
   const compact = WheelProportions.compact;
 
@@ -142,6 +143,11 @@ WheelProportions variant(
   double? bodyDiscStroke,
   double? bodyConnectorClearance,
   double? bodyGlyphRise,
+  double? pointerHalfWidth,
+  double? pointerBaseRadius,
+  double? pointerTipRadius,
+  double? pointerLineStroke,
+  double? hubRadius,
 }) => WheelProportions(
   haloRadius: base.haloRadius,
   signBandOuter: base.signBandOuter,
@@ -168,6 +174,11 @@ WheelProportions variant(
   bodyDiscStroke: bodyDiscStroke ?? base.bodyDiscStroke,
   bodyConnectorClearance: bodyConnectorClearance ?? base.bodyConnectorClearance,
   bodyGlyphRise: bodyGlyphRise ?? base.bodyGlyphRise,
+  pointerHalfWidth: pointerHalfWidth ?? base.pointerHalfWidth,
+  pointerBaseRadius: pointerBaseRadius ?? base.pointerBaseRadius,
+  pointerTipRadius: pointerTipRadius ?? base.pointerTipRadius,
+  pointerLineStroke: pointerLineStroke ?? base.pointerLineStroke,
+  hubRadius: hubRadius ?? base.hubRadius,
   extentX: base.extentX,
   extentTop: base.extentTop,
   extentBottom: base.extentBottom,
@@ -191,6 +202,35 @@ void bodyMarkerSizeTests() {
         variant(d, bodyDiscStroke: d.bodyDiscStroke + 0.01),
         variant(d, bodyConnectorClearance: d.bodyConnectorClearance + 0.01),
         variant(d, bodyGlyphRise: d.bodyGlyphRise + 0.01),
+      ]) {
+        expect(other == d, isFalse);
+        expect(other.hashCode, isNot(d.hashCode));
+      }
+    });
+  });
+}
+
+void pointerSizeTests() {
+  group('pointer and centre dot (kit.js pointer, kit.css .hub)', () {
+    test('exact literals, both tables', () {
+      for (final p in [WheelProportions.desktop, WheelProportions.compact]) {
+        expect(p.pointerHalfWidth, 9 / 300);
+        expect(p.pointerBaseRadius, 330 / 300);
+        expect(p.pointerTipRadius, 312 / 300);
+        expect(p.pointerLineStroke, 1.5 / 300);
+        expect(p.hubRadius, 2.5 / 300);
+        expect(p.pointerBaseRadius, lessThanOrEqualTo(p.extentTop));
+      }
+    });
+
+    test('each takes part in equality and hash', () {
+      const d = WheelProportions.desktop;
+      for (final other in [
+        variant(d, pointerHalfWidth: d.pointerHalfWidth + 0.01),
+        variant(d, pointerBaseRadius: d.pointerBaseRadius + 0.01),
+        variant(d, pointerTipRadius: d.pointerTipRadius + 0.01),
+        variant(d, pointerLineStroke: d.pointerLineStroke + 0.01),
+        variant(d, hubRadius: d.hubRadius + 0.01),
       ]) {
         expect(other == d, isFalse);
         expect(other.hashCode, isNot(d.hashCode));

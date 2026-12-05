@@ -209,16 +209,17 @@ void main() {
     }
   });
 
-  test('the default layers are the sign ring, the degree scale, then the '
-      'inner disc', () {
+  test('the default layers are the sign ring, the degree scale, the inner '
+      'disc, then the pointer', () {
     const canvas = WheelCanvas(
       proportions: WheelProportions.desktop,
       state: WheelState(),
     );
-    expect(canvas.layers, hasLength(3));
+    expect(canvas.layers, hasLength(4));
     expect(canvas.layers[0], isA<SignRingLayer>());
     expect(canvas.layers[1], isA<DegreeScaleLayer>());
     expect(canvas.layers[2], isA<InnerDiscLayer>());
+    expect(canvas.layers[3], isA<PointerLayer>());
   });
 
   group('theme inputs for layers', () {
