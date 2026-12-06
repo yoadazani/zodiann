@@ -557,6 +557,54 @@ abstract class ZodiannLocalizations {
   /// In en, this message translates to:
   /// **'That time does not exist in your time zone, because the clock changes then. Choose another time.'**
   String get wheelTimeErrorSkipped;
+
+  /// Column heading: the body (glyph and name). The positions table and the degree crossings table (kit.js body; ZOD-WHL-018).
+  ///
+  /// In en, this message translates to:
+  /// **'Body'**
+  String get tableColumnBody;
+
+  /// Column heading: the zodiac sign (kit.js sign; ZOD-WHL-018).
+  ///
+  /// In en, this message translates to:
+  /// **'Sign'**
+  String get tableColumnSign;
+
+  /// Column heading: the degree and minute in the sign (kit.js position; ZOD-WHL-018).
+  ///
+  /// In en, this message translates to:
+  /// **'Position'**
+  String get tableColumnPosition;
+
+  /// Column heading: direct or retrograde (kit.js motion; ZOD-WHL-018).
+  ///
+  /// In en, this message translates to:
+  /// **'Motion'**
+  String get tableColumnMotion;
+
+  /// A body that is not retrograde (kit.js direct; ZOD-WHL-018).
+  ///
+  /// In en, this message translates to:
+  /// **'Direct'**
+  String get motionDirect;
+
+  /// A retrograde body, written after the retrograde mark (kit.js retro; ZOD-WHL-018).
+  ///
+  /// In en, this message translates to:
+  /// **'Retrograde'**
+  String get motionRetrograde;
+
+  /// The mean lunar node's fixed retrograde state, written after the retrograde mark (kit.js mean; ZOD-WHL-018).
+  ///
+  /// In en, this message translates to:
+  /// **'Mean'**
+  String get motionMean;
+
+  /// Spoken text for a body whose position could not be computed, in its row of the positions table (not in the kit; ZOD-WHL-018).
+  ///
+  /// In en, this message translates to:
+  /// **'No position'**
+  String get wheelPositionNone;
 }
 
 class _ZodiannLocalizationsDelegate

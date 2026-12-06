@@ -39,7 +39,7 @@ Tapping a positions-table row rotates the wheel until that body sits under the p
 
 ## Notes
 
-_No additional notes._
+- **From ZOD-WHL-018 (2026-12-06, owner decision):** the positions table ships with read-only rows (`WheelPositionsTable`, `feature_wheel`); **this task owns the row tap**, which ZOD-UI-010's note had given to ZOD-WHL-018. Add an `onTap` (the callback that starts the snap) and a localized `semanticLabel` for each row (a screen reader announces it with "button"), and the focus and keyboard behaviour (`ZodiannTableRow` already gives Enter and Space, the focus ring and the hover fill once `onTap` is set). The rows are keyed by `Body`; the table gets its positions as `Map<Body, EphemerisResult> results`, so the longitude to rotate to is in that map. A body whose position failed has no longitude: give it no `onTap`.
 
 ---
 

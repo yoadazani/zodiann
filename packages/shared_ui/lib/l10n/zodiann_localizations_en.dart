@@ -254,4 +254,28 @@ class ZodiannLocalizationsEn extends ZodiannLocalizations {
   @override
   String get wheelTimeErrorSkipped =>
       'That time does not exist in your time zone, because the clock changes then. Choose another time.';
+
+  @override
+  String get tableColumnBody => 'Body';
+
+  @override
+  String get tableColumnSign => 'Sign';
+
+  @override
+  String get tableColumnPosition => 'Position';
+
+  @override
+  String get tableColumnMotion => 'Motion';
+
+  @override
+  String get motionDirect => 'Direct';
+
+  @override
+  String get motionRetrograde => 'Retrograde';
+
+  @override
+  String get motionMean => 'Mean';
+
+  @override
+  String get wheelPositionNone => 'No position';
 }

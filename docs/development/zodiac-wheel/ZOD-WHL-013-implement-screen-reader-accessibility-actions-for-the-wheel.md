@@ -38,6 +38,8 @@ No direct design reference applies — this is a non-visual accessibility behavi
 
 ## Notes
 
+- **From ZOD-WHL-018 (2026-12-06):** the positions table is not a live region (the selected row changes on every frame of a drag, as the readout does). The selected row is a state (`selected`) on its row, and below 700 px the sign and the motion are spoken by the sign cell and the ℞ mark because the Motion column and the sign names are dropped there. The wheel's own announcement of the body under the pointer stays this task's.
+
 - **From ZOD-WHL-009 (2026-12-06):** `UnderPointerReadout` is deliberately not a live region (it changes on every frame of a drag); the announcement of the reading belongs here.
 
 ---
