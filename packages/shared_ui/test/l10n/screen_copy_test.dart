@@ -30,6 +30,14 @@ final _keys = <String, String Function(ZodiannLocalizations)>{
   'rotateHint': (l) => l.wheelDragRotateHint,
   'dateTime': (l) => l.wheelTimeDateTime,
   'now': (l) => l.wheelTimeNow,
+  // The positions table (ZOD-WHL-018); ZOD-WHL-021 reuses the column names.
+  'body': (l) => l.tableColumnBody,
+  'sign': (l) => l.tableColumnSign,
+  'position': (l) => l.tableColumnPosition,
+  'motion': (l) => l.tableColumnMotion,
+  'direct': (l) => l.motionDirect,
+  'retro': (l) => l.motionRetrograde,
+  'mean': (l) => l.motionMean,
 };
 
 void main() {
@@ -63,6 +71,18 @@ void main() {
         expect(getter(l), scalar(kitBlock, key), reason: '$lang $key');
       });
     }
+  });
+
+  // Not in the kit (ZOD-WHL-018): a body with no position in the table.
+  test('a body with no position reads as written', () {
+    expect(
+      lookupZodiannLocalizations(const Locale('en')).wheelPositionNone,
+      'No position',
+    );
+    expect(
+      lookupZodiannLocalizations(const Locale('he')).wheelPositionNone,
+      'אין מיקום',
+    );
   });
 
   // The change-date hint is inline in wheel.html, not in kit.js (ZOD-WHL-010).

@@ -253,4 +253,28 @@ class ZodiannLocalizationsHe extends ZodiannLocalizations {
   @override
   String get wheelTimeErrorSkipped =>
       'השעה הזאת לא קיימת באזור הזמן שלכם, כי השעון משתנה אז. בחרו שעה אחרת.';
+
+  @override
+  String get tableColumnBody => 'גוף';
+
+  @override
+  String get tableColumnSign => 'מזל';
+
+  @override
+  String get tableColumnPosition => 'מיקום';
+
+  @override
+  String get tableColumnMotion => 'תנועה';
+
+  @override
+  String get motionDirect => 'ישירה';
+
+  @override
+  String get motionRetrograde => 'נסיגה';
+
+  @override
+  String get motionMean => 'ממוצע';
+
+  @override
+  String get wheelPositionNone => 'אין מיקום';
 }

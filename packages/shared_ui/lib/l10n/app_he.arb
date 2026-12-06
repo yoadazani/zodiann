@@ -75,5 +75,13 @@
   "wheelTimeZoneDevice": "שעון המכשיר, {zone} ({offset})",
   "wheelTimeZoneDeviceNoName": "שעון המכשיר ({offset})",
   "wheelTimeErrorFormat": "הזינו תאריך ושעה כמו {example}, בשעון 24 שעות.",
-  "wheelTimeErrorSkipped": "השעה הזאת לא קיימת באזור הזמן שלכם, כי השעון משתנה אז. בחרו שעה אחרת."
+  "wheelTimeErrorSkipped": "השעה הזאת לא קיימת באזור הזמן שלכם, כי השעון משתנה אז. בחרו שעה אחרת.",
+  "tableColumnBody": "גוף",
+  "tableColumnSign": "מזל",
+  "tableColumnPosition": "מיקום",
+  "tableColumnMotion": "תנועה",
+  "motionDirect": "ישירה",
+  "motionRetrograde": "נסיגה",
+  "motionMean": "ממוצע",
+  "wheelPositionNone": "אין מיקום"
 }
