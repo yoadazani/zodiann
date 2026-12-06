@@ -209,6 +209,11 @@ class ZodiannLocalizationsHe extends ZodiannLocalizations {
   String get withinPointerOrb => 'בטווח 3° מהמחוג';
 
   @override
+  String aspectLegendPair(String first, String second) {
+    return '$first, $second';
+  }
+
+  @override
   String get wheelDragRotate => 'סיבוב הגלגל';
 
   @override
