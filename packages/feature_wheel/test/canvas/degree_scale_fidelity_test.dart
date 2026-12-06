@@ -10,6 +10,7 @@ import '../support/load_wheel_fonts.dart';
 import '../support/repo_root.dart';
 import '../support/wheel_capture.dart';
 import '../support/wheel_harness.dart';
+import '../support/test_moment.dart';
 
 // Fidelity of the degree scale against Chrome's rendering of the design kit
 // (tool/wheel/render_degree_scale_references.dart): one reference per table
@@ -78,7 +79,7 @@ void main() {
         await pumpWheelCanvas(
           tester,
           proportions: proportions,
-          state: const WheelState(pointerLongitude: _pointer),
+          state: WheelState(moment: testMoment, pointerLongitude: _pointer),
           layers: const [DegreeScaleLayer()],
           brightness: brightness,
           wrap: onSurface(),

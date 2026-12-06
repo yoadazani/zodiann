@@ -28,6 +28,8 @@ final _keys = <String, String Function(ZodiannLocalizations)>{
   'rotate': (l) => l.wheelDragRotate,
   'changeDate': (l) => l.wheelDragChangeDate,
   'rotateHint': (l) => l.wheelDragRotateHint,
+  'dateTime': (l) => l.wheelTimeDateTime,
+  'now': (l) => l.wheelTimeNow,
 };
 
 void main() {
@@ -77,6 +79,27 @@ void main() {
     expect(
       lookupZodiannLocalizations(const Locale('en')).wheelDragChangeDateHint,
       m.group(2),
+    );
+  });
+  // kit.js `localTz` is one fixed example string; the app builds it from the
+  // device's zone (ZOD-WHL-014), so the templates must reproduce the example.
+  test('the zone label templates reproduce the kit example', () {
+    final kit = File('../../design-reference/zodiann/_source/kit.js')
+        .readAsStringSync();
+    final en = RegExp("localTz: '([^']*)'").firstMatch(kit)!.group(1)!;
+    final he = RegExp("localTz: '([^']*)'")
+        .allMatches(kit)
+        .elementAt(1)
+        .group(1)!;
+    expect(
+      lookupZodiannLocalizations(const Locale('en'))
+          .wheelTimeZoneDevice('Asia/Jerusalem', 'UTC+2'),
+      en,
+    );
+    expect(
+      lookupZodiannLocalizations(const Locale('he'))
+          .wheelTimeZoneDevice('Asia/Jerusalem', 'UTC+2'),
+      he,
     );
   });
 }

@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart' show ThemeData;
 import 'package:shared_ui/shared_ui.dart';
 
 import '../support/wheel_harness.dart';
+import '../support/test_moment.dart';
 
 const _draws = {#drawLine, #drawParagraph, #drawCircle, #drawPath, #drawRect};
 
@@ -30,7 +31,7 @@ List<_Call> _paint({
     WheelPaintContext(
       canvas: canvas,
       geometry: WheelGeometry.fit(box, proportions),
-      state: WheelState(pointerLongitude: pointer),
+      state: WheelState(moment: testMoment, pointerLongitude: pointer),
       surfaces: t.extension<ZodiannSurfaces>()!,
       zodiac: t.extension<ZodiacColors>()!,
       bodyColors: t.extension<BodyColors>()!,

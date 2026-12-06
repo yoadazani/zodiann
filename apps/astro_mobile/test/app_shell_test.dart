@@ -5,6 +5,7 @@ import 'package:astro_mobile/src/di/app_overrides.dart';
 import 'package:astro_mobile/src/di/ephemeris_providers.dart';
 import 'package:astro_mobile/src/navigation/app_route.dart';
 import 'package:astro_mobile/src/navigation/screen_stub.dart';
+import 'package:feature_wheel/feature_wheel.dart' show wheelEphemerisProvider;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -168,9 +169,10 @@ void main() {
     final overrides = tester
         .widget<ProviderScope>(find.byType(ProviderScope))
         .overrides;
-    // Every DI binding, the position source and its status, and the
+    // Every DI binding, the position source and its status, the wheel's port
+    // and the device zone name (ZOD-WHL-014), and the
     // language resolved before the first frame.
-    expect(overrides.length, appOverrides.length + 3);
+    expect(overrides.length, appOverrides.length + 5);
     expect(find.byType(ZodiannApp), findsOneWidget);
     await tester.pumpAndSettle();
     expect(
@@ -183,6 +185,10 @@ void main() {
     );
     expect(
       container.read(ephemerisPortProvider),
+      isA<SupportedRangeEphemeris>(),
+    );
+    expect(
+      container.read(wheelEphemerisProvider),
       isA<SupportedRangeEphemeris>(),
     );
   });

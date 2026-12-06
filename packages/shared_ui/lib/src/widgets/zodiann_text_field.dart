@@ -1,3 +1,4 @@
+import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -8,6 +9,7 @@ import '../theme/tokens/zodiann_dimensions.dart';
 import '../theme/tokens/zodiann_states.dart';
 import '../theme/zodiann_surfaces.dart';
 import '../theme/zodiann_text_styles.dart';
+import 'zodiann_pressable.dart';
 
 /// The text, date and number input (MASTER.md §10 "Inputs"; kit.css `.field`
 /// and `.input`): a label above a 40 px field on `bg-raised` with a `line`
@@ -40,6 +42,8 @@ class ZodiannTextField extends StatefulWidget {
     this.controller,
     this.focusNode,
     this.leadingIcon,
+    this.onLeadingIconTap,
+    this.leadingIconSemanticLabel,
     this.hintText,
     this.errorText,
     this.enabled = true,
@@ -54,6 +58,16 @@ class ZodiannTextField extends StatefulWidget {
   }) : assert(
          errorText == null || errorText.trim().isNotEmpty,
          'errorText must not be blank: an error always explains itself',
+       ),
+       assert(
+         onLeadingIconTap == null || leadingIcon != null,
+         'onLeadingIconTap needs a leadingIcon',
+       ),
+       assert(
+         onLeadingIconTap == null ||
+             (leadingIconSemanticLabel != null &&
+                 leadingIconSemanticLabel.trim().isNotEmpty),
+         'a tappable leading icon needs a leadingIconSemanticLabel',
        );
 
   /// The label above the field, always visible.
@@ -67,6 +81,20 @@ class ZodiannTextField extends StatefulWidget {
 
   /// An optional 16 px icon in `text-3` before the value.
   final ZodiannIconData? leadingIcon;
+
+  /// Makes the leading icon a button (ZOD-WHL-014: the calendar icon of a date
+  /// field opens a picker). Null keeps the icon decorative: excluded from
+  /// semantics, a tap on it focuses the field.
+  ///
+  /// The hit area is the box's full height (the 40 px box does not grow) by
+  /// 44 px ([ZodiannSize.minTouchTarget]), from the box's edge. The icon stays
+  /// where the kit draws it; the value starts 8 px further along than without
+  /// a handler (a design note: the kit has no tappable icon).
+  final VoidCallback? onLeadingIconTap;
+
+  /// What a screen reader says for the tappable leading icon; required with
+  /// [onLeadingIconTap].
+  final String? leadingIconSemanticLabel;
 
   /// The placeholder shown in `text-3` while the field is empty.
   final String? hintText;
@@ -124,6 +152,45 @@ class _ZodiannTextFieldState extends State<ZodiannTextField>
   TextEditingController get _controller =>
       widget.controller ?? (_ownedController ??= TextEditingController());
   FocusNode get _focusNode => widget.focusNode ?? (_ownedNode ??= FocusNode());
+
+  /// The leading cell of the row: the decorative icon and its gap, or, when
+  /// [ZodiannTextField.onLeadingIconTap] is set, a 44 px wide button that takes
+  /// the row's start padding too (so it reaches the box's edge) and holds the
+  /// icon where the kit draws it.
+  List<Widget> _leading(ZodiannSurfaces s) {
+    final icon = ZodiannIcon(
+      widget.leadingIcon!,
+      size: ZodiannSize.iconSmall,
+      color: s.text3,
+    );
+    final onTap = widget.onLeadingIconTap;
+    if (onTap == null) {
+      return [
+        ExcludeSemantics(child: icon),
+        const SizedBox(width: ZodiannSpace.s2),
+      ];
+    }
+    return [
+      SizedBox(
+        height: ZodiannSize.control,
+        // Excluded from semantics: the field merges its label and value into
+        // one node, so a nested button would only add noise to its label. A
+        // screen reader gets the action on the field itself (a custom action,
+        // see build).
+        child: ExcludeSemantics(
+          child: ZodiannPressable(
+            onPressed: widget.enabled ? onTap : null,
+            semanticLabel: widget.leadingIconSemanticLabel!,
+            slotAlignment: AlignmentDirectional.centerStart,
+            child: Padding(
+              padding: const EdgeInsetsDirectional.only(start: ZodiannSpace.s3),
+              child: icon,
+            ),
+          ),
+        ),
+      ),
+    ];
+  }
 
   @override
   GlobalKey<EditableTextState> get editableTextKey => _editableKey;
@@ -271,19 +338,13 @@ class _ZodiannTextFieldState extends State<ZodiannTextField>
         constraints: const BoxConstraints(minHeight: ZodiannSize.control),
         child: Center(
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: ZodiannSpace.s3),
+            padding: EdgeInsetsDirectional.only(
+              start: widget.onLeadingIconTap == null ? ZodiannSpace.s3 : 0,
+              end: ZodiannSpace.s3,
+            ),
             child: Row(
               children: [
-                if (widget.leadingIcon != null) ...[
-                  ExcludeSemantics(
-                    child: ZodiannIcon(
-                      widget.leadingIcon!,
-                      size: ZodiannSize.iconSmall,
-                      color: s.text3,
-                    ),
-                  ),
-                  const SizedBox(width: ZodiannSpace.s2),
-                ],
+                if (widget.leadingIcon != null) ..._leading(s),
                 Expanded(child: editable),
               ],
             ),
@@ -340,6 +401,13 @@ class _ZodiannTextFieldState extends State<ZodiannTextField>
             label: widget.label,
             hint: hintParts.isEmpty ? null : hintParts.join('. '),
             enabled: enabled,
+            customSemanticsActions: widget.onLeadingIconTap != null && enabled
+                ? {
+                    CustomSemanticsAction(
+                      label: widget.leadingIconSemanticLabel!,
+                    ): widget.onLeadingIconTap!,
+                  }
+                : null,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               mainAxisSize: MainAxisSize.min,

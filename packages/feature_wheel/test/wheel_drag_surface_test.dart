@@ -83,6 +83,7 @@ void main() {
     await dragThrough(tester, drawnGeometry(tester), 90, [120, 150]);
     final after = wheelState(tester);
     expect(after.dragMode, before.dragMode);
+    expect(after.moment, before.moment, reason: 'time does not change');
     expect(after.pointerLongitude, isNot(before.pointerLongitude));
   });
 

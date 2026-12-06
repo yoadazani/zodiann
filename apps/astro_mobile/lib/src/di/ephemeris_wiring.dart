@@ -8,6 +8,7 @@ import 'package:ephemeris_astronomy/ephemeris_astronomy.dart';
 import 'package:ephemeris_astronomy/ephemeris_astronomy_native.dart';
 import 'package:ephemeris_swiss/ephemeris_swiss.dart';
 import 'package:ephemeris_swiss/ephemeris_swiss_native.dart';
+import 'package:feature_wheel/feature_wheel.dart' show wheelEphemerisProvider;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -124,6 +125,16 @@ Future<List<Override>> ephemerisOverrides(
   final leapSeconds = LeapSecondTable.bundled;
   return [
     ephemerisPortProvider.overrideWithValue(
+      SupportedRangeEphemeris(
+        backup == null
+            ? SwissEphemeris(source: swiss, leapSeconds: leapSeconds)
+            : AstronomyEphemeris(source: backup, leapSeconds: leapSeconds),
+      ),
+    ),
+    // The wheel's own provider (ZOD-WHL-014, D1): the same range guard, written
+    // out again because the binding guard wants the wrapper literally inside
+    // each binding. Both wrap the same stateless adapters over the same sources.
+    wheelEphemerisProvider.overrideWithValue(
       SupportedRangeEphemeris(
         backup == null
             ? SwissEphemeris(source: swiss, leapSeconds: leapSeconds)

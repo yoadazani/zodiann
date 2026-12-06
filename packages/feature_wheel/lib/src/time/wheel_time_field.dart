@@ -1,0 +1,226 @@
+import 'package:astro_core/astro_core.dart' show SupportedDateRange;
+
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gann_core/gann_core.dart' show localWallClock;
+import 'package:material_ui/material_ui.dart'
+    show TimeOfDay, showDatePicker, showTimePicker;
+import 'package:shared_ui/shared_ui.dart'
+    show
+        ZodiannButton,
+        ZodiannButtonVariant,
+        ZodiannIcons,
+        ZodiannLocalizations,
+        ZodiannSpace,
+        ZodiannTextField;
+
+import '../state/wheel_state.dart';
+import 'wheel_clock.dart';
+import 'wheel_time_format.dart';
+
+/// The Time panel's date-and-time field and **Now** button (ZOD-WHL-014,
+/// WH-11): they set the moment the wheel shows.
+///
+/// The field is typed text, checked when the user presses Enter or leaves it,
+/// never per keystroke, or chosen from the calendar icon's pickers. A valid
+/// value goes to [WheelController.setMoment] at once. An invalid one shows
+/// how to fix it under the field (NFR-R2), keeps the typed text, and leaves
+/// the last valid moment (D8). A change made elsewhere updates the text unless
+/// the user is mid-edit. The kit lays the button at the end of the field's row.
+class WheelTimeField extends ConsumerStatefulWidget {
+  /// The field and the Now button.
+  const WheelTimeField({super.key});
+
+  @override
+  ConsumerState<WheelTimeField> createState() => _WheelTimeFieldState();
+}
+
+class _WheelTimeFieldState extends ConsumerState<WheelTimeField> {
+  final TextEditingController _controller = TextEditingController();
+  final FocusNode _focus = FocusNode();
+
+  /// The text the state's moment gives; the field is mid-edit when it differs.
+  String _canonical = '';
+
+  /// What is wrong with the typed text, or null.
+  ParsedMomentResult? _failure;
+
+  bool get _hebrew => Localizations.localeOf(context).languageCode == 'he';
+
+  String _format(DateTime moment) => formatWheelMoment(
+    moment,
+    ref.read(wheelTimeZoneProvider),
+    hebrew: _hebrew,
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    _focus.addListener(_onFocus);
+    ref.listenManual(wheelStateProvider.select((s) => s.moment), (_, _) {
+      _syncText();
+    });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // The language or the zone may have changed.
+    _syncText();
+  }
+
+  @override
+  void dispose() {
+    _focus
+      ..removeListener(_onFocus)
+      ..dispose();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  /// Shows the state's moment, unless the user has typed something else.
+  void _syncText() {
+    final next = _format(ref.read(wheelStateProvider).moment);
+    final editing = _controller.text != _canonical;
+    _canonical = next;
+    if (!editing) _controller.text = next;
+  }
+
+  void _onFocus() {
+    if (!_focus.hasFocus) _commit();
+  }
+
+  /// Applies the typed text if it is a valid, different value.
+  void _commit() {
+    if (_controller.text == _canonical) {
+      if (_failure != null) setState(() => _failure = null);
+      return;
+    }
+    final result = parseWheelMoment(
+      _controller.text,
+      ref.read(wheelTimeZoneProvider),
+      hebrew: _hebrew,
+    );
+    if (result is ParsedMoment) {
+      ref.read(wheelStateProvider.notifier).setMoment(result.utc);
+      _canonical = _format(result.utc);
+      _controller.text = _canonical;
+      setState(() => _failure = null);
+    } else {
+      setState(() => _failure = result);
+    }
+  }
+
+  void _now() {
+    ref.read(wheelStateProvider.notifier).setNow();
+    _canonical = _format(ref.read(wheelStateProvider).moment);
+    _controller.text = _canonical;
+    setState(() => _failure = null);
+  }
+
+  /// The local calendar date of [utc] in the zone. The supported range is
+  /// judged on the UTC instant, so its local dates depend on the zone: in
+  /// Israel it ends on 1 January 2101 and in New York it starts on 31 December
+  /// 1899.
+  DateTime _localDate(DateTime utc) {
+    final w = localWallClock(utc, ref.read(wheelTimeZoneProvider));
+    return DateTime(w.year, w.month, w.day);
+  }
+
+  Future<void> _pick() async {
+    final zone = ref.read(wheelTimeZoneProvider);
+    final wall = localWallClock(ref.read(wheelStateProvider).moment, zone);
+    final first = _localDate(SupportedDateRange.start);
+    final last = _localDate(SupportedDateRange.end);
+    var initial = DateTime(wall.year, wall.month, wall.day);
+    if (initial.isBefore(first)) initial = first;
+    if (initial.isAfter(last)) initial = last;
+    final date = await showDatePicker(
+      context: context,
+      initialDate: initial,
+      firstDate: first,
+      lastDate: last,
+    );
+    if (date == null || !mounted) return;
+    final time = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(hour: wall.hour, minute: wall.minute),
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
+        child: child!,
+      ),
+    );
+    if (time == null || !mounted) return;
+    // The same path as typed text: format the chosen fields, then read them.
+    _controller.text = formatWallClock(
+      DateTime.utc(date.year, date.month, date.day, time.hour, time.minute),
+      hebrew: _hebrew,
+    );
+    _commit();
+  }
+
+  String _errorText(ZodiannLocalizations l10n) {
+    final hebrew = _hebrew;
+    return switch (_failure) {
+      MalformedMoment() => l10n.wheelTimeErrorFormat(
+        formatWallClock(DateTime.utc(2026, 11, 9, 12), hebrew: hebrew),
+      ),
+      NonexistentLocalTime() => l10n.wheelTimeErrorSkipped,
+      // The range's ends as the zone's wall clock, so the message agrees with
+      // what was typed (the range is judged on the UTC instant).
+      MomentOutsideSupportedRange() => l10n.rangeOutsideSupported(
+        formatWallClock(
+          localWallClock(
+            SupportedDateRange.start,
+            ref.read(wheelTimeZoneProvider),
+          ),
+          hebrew: hebrew,
+        ),
+        formatWallClock(
+          localWallClock(
+            SupportedDateRange.end,
+            ref.read(wheelTimeZoneProvider),
+          ),
+          hebrew: hebrew,
+        ),
+      ),
+      _ => '',
+    };
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = ZodiannLocalizations.of(context);
+    // One tap region for the field and Now: a touch tap anywhere else leaves
+    // the field (Flutter does not unfocus on a touch tap outside on Android or
+    // iOS), which applies the typed value. A tap on Now is inside the region.
+    return TapRegion(
+      onTapOutside: (_) => _focus.unfocus(),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Expanded(
+            child: ZodiannTextField(
+              label: l10n.wheelTimeDateTime,
+              controller: _controller,
+              focusNode: _focus,
+              leadingIcon: ZodiannIcons.calendar,
+              onLeadingIconTap: _pick,
+              leadingIconSemanticLabel: l10n.wheelTimeOpenPicker,
+              ltr: true,
+              errorText: _failure == null ? null : _errorText(l10n),
+              keyboardType: TextInputType.datetime,
+              onSubmitted: (_) => _commit(),
+            ),
+          ),
+          const SizedBox(width: ZodiannSpace.s3),
+          ZodiannButton(
+            label: l10n.wheelTimeNow,
+            variant: ZodiannButtonVariant.accentOutline,
+            onPressed: _now,
+          ),
+        ],
+      ),
+    );
+  }
+}

@@ -1,7 +1,9 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:astro_core/astro_core.dart';
 import 'package:feature_wheel/feature_wheel.dart';
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,6 +11,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
 
 import 'support/wheel_harness.dart';
+import 'support/fake_port.dart';
+import 'support/test_moment.dart';
 
 final class CountingObserver extends ProviderObserver {
   final added = <Object>[];
@@ -24,14 +28,26 @@ Future<void> pumpWheelScreen(
   Size size = const Size(1200, 1000),
   Brightness brightness = Brightness.dark,
   CountingObserver? observer,
+  FakePort? port,
+  Locale locale = const Locale('en'),
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = size;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     ProviderScope(
+      overrides: [
+        wheelClockProvider.overrideWithValue(() => testMoment),
+        wheelEphemerisProvider.overrideWithValue(port ?? FakePort()),
+      ],
       observers: [?observer],
       child: MaterialApp(
+        locale: locale,
+        localizationsDelegates: const [
+          ZodiannLocalizations.delegate,
+          ...GlobalMaterialLocalizations.delegates,
+        ],
+        supportedLocales: ZodiannLocalizations.supportedLocales,
         theme: ZodiannTheme.porcelain,
         darkTheme: ZodiannTheme.graphite,
         themeMode: brightness == Brightness.dark
@@ -50,7 +66,13 @@ void main() {
   testWidgets('ARCH-3: one provider, and no scope of its own', (tester) async {
     final observer = CountingObserver();
     await pumpWheelScreen(tester, observer: observer);
-    expect(observer.added, [wheelStateProvider]);
+    expect(
+      observer.added.where(
+        (p) => p != wheelClockProvider && p != wheelEphemerisProvider,
+      ),
+      [wheelStateProvider],
+      reason: 'one state provider, plus the injected clock and port',
+    );
     expect(find.byType(ProviderScope), findsOneWidget);
   });
 
@@ -65,7 +87,7 @@ void main() {
     container.read(wheelStateProvider.notifier).setPointerLongitude(42);
     await tester.pump();
     final painter = painterOf(tester);
-    expect(painter.state, const WheelState(pointerLongitude: 42));
+    expect(painter.state, WheelState(moment: testMoment, pointerLongitude: 42));
     expect(painter.proportions, proportions);
   });
 
@@ -112,6 +134,90 @@ void main() {
     await pumpWheelScreen(tester, brightness: Brightness.light);
     await tester.pumpAndSettle();
     expect(painterOf(tester).surfaces.line, isNot(dark));
+  });
+
+  group('the body markers (ZOD-WHL-014)', () {
+    List<WheelLayer> layersOf(WidgetTester t) => painterOf(t).layers;
+
+    BodyMarkersLayer markersOf(WidgetTester t) =>
+        layersOf(t).whereType<BodyMarkersLayer>().single;
+
+    testWidgets('the layers are the three fixed ones, the markers, then the '
+        'pointer last', (tester) async {
+      await pumpWheelScreen(tester);
+      final layers = layersOf(tester);
+      expect(layers.map((l) => l.runtimeType).toList(), [
+        SignRingLayer,
+        DegreeScaleLayer,
+        InnerDiscLayer,
+        BodyMarkersLayer,
+        PointerLayer,
+      ]);
+    });
+
+    testWidgets('the markers are the port\'s positions at the moment', (
+      tester,
+    ) async {
+      await pumpWheelScreen(tester);
+      final markers = markersOf(tester).markers;
+      expect(markers, hasLength(Body.values.length));
+      // FakePort: index·10 + days since 2026-01-01 (2026-11-09 is day 312).
+      expect(markers.first.body, Body.sun);
+      expect(markers.first.longitude, closeTo((312 + 10 / 24) % 360, 1e-9));
+    });
+
+    testWidgets('a moment change gives new markers', (tester) async {
+      await pumpWheelScreen(tester);
+      final before = markersOf(tester).markers;
+      ProviderScope.containerOf(tester.element(find.byType(WheelScreen)))
+          .read(wheelStateProvider.notifier)
+          .setMoment(testMoment.add(const Duration(days: 1)));
+      await tester.pump();
+      expect(markersOf(tester).markers, isNot(before));
+    });
+
+    testWidgets('a pointer change keeps equal layers and asks the port '
+        'nothing more', (tester) async {
+      final port = FakePort();
+      await pumpWheelScreen(tester, port: port);
+      final before = layersOf(tester);
+      final calls = port.calls;
+      ProviderScope.containerOf(tester.element(find.byType(WheelScreen)))
+          .read(wheelStateProvider.notifier)
+          .setPointerLongitude(42);
+      await tester.pump();
+      final after = layersOf(tester);
+      expect(listEquals(after, before), isTrue);
+      expect(port.calls, calls);
+      for (var i = 0; i < 3; i++) {
+        expect(identical(after[i], before[i]), isTrue, reason: 'const layer');
+      }
+    });
+
+    testWidgets('a failed body shows a notice naming it, and the rest are '
+        'still drawn', (tester) async {
+      await pumpWheelScreen(tester, port: FakePort(failing: {Body.moon}));
+      expect(find.text('No position for Moon'), findsOneWidget);
+      expect(
+        markersOf(tester).markers.map((m) => m.body),
+        isNot(contains(Body.moon)),
+      );
+      expect(markersOf(tester).markers, hasLength(Body.values.length - 1));
+    });
+
+    testWidgets('the notice is in Hebrew in a Hebrew locale', (tester) async {
+      await pumpWheelScreen(
+        tester,
+        port: FakePort(failing: {Body.moon}),
+        locale: const Locale('he'),
+      );
+      expect(find.textContaining('ירח'), findsOneWidget);
+    });
+
+    testWidgets('no notice when every position succeeded', (tester) async {
+      await pumpWheelScreen(tester);
+      expect(find.textContaining('No position'), findsNothing);
+    });
   });
 
   // A visual check, not an assertion: set WHEEL_PNG_DIR to write the grids.

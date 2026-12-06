@@ -108,6 +108,64 @@ void main() {
     });
   });
 
+  group('the wheel port provider (ZOD-WHL-014, D1)', () {
+    test('passes its one declaration in the named file', () {
+      expect(
+        problems(
+          wheelBindingDeclarationFile,
+          'final Provider<EphemerisPort> wheelEphemerisProvider = '
+          "Provider<EphemerisPort>((ref) => throw StateError('x'));",
+        ),
+        isEmpty,
+      );
+    });
+
+    test('passes a wrapped binding and a read', () {
+      expect(
+        problems(
+          _overrides,
+          'final o = wheelEphemerisProvider.overrideWithValue('
+          'SupportedRangeEphemeris(AstronomyEphemeris(source: s)));',
+        ),
+        isEmpty,
+      );
+      expect(
+        problems(_consumer, 'final p = ref.watch(wheelEphemerisProvider);'),
+        isEmpty,
+      );
+    });
+
+    final bad = <String, (String, String)>{
+      'an unwrapped binding': (
+        _overrides,
+        'final o = wheelEphemerisProvider.overrideWithValue('
+            'AstronomyEphemeris(source: s));',
+      ),
+      'a binding wrapped by a variable': (
+        _overrides,
+        'final o = wheelEphemerisProvider.overrideWithValue(wrapped);',
+      ),
+      'a second declaration in the named file': (
+        wheelBindingDeclarationFile,
+        'final Provider<EphemerisPort> wheelEphemerisProvider = '
+            "Provider<EphemerisPort>((ref) => throw StateError('x'));\n"
+            'final Provider<EphemerisPort> otherProvider = '
+            'Provider<EphemerisPort>((ref) => raw);',
+      ),
+      'the declaration in another file': (
+        _consumer,
+        'final Provider<EphemerisPort> wheelEphemerisProvider = '
+            'Provider<EphemerisPort>((ref) => raw);',
+      ),
+      'an alias': (_consumer, 'final p = wheelEphemerisProvider;'),
+    };
+    bad.forEach((label, c) {
+      test('fails $label', () {
+        expect(problems(c.$1, c.$2), isNotEmpty);
+      });
+    });
+  });
+
   group('fails (controls)', () {
     final bad = <String, (String, String)>{
       'an unwrapped overrideWithValue': (

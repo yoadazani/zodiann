@@ -32,6 +32,18 @@ export 'production_sources.dart' show productionSources;
 const String bindingDeclarationFile =
     'apps/astro_mobile/lib/src/di/ephemeris_providers.dart';
 
+/// The one file that declares `wheelEphemerisProvider` (ZOD-WHL-014, D1): the
+/// wheel's own port provider, which feature packages can use because they may
+/// not import the app layer. The app binds it to a range-guarded source.
+const String wheelBindingDeclarationFile =
+    'packages/feature_wheel/lib/src/time/wheel_positions.dart';
+
+/// Each port provider and the one file that declares it.
+const List<(String, String)> _portProviders = [
+  ('ephemerisPortProvider', bindingDeclarationFile),
+  ('wheelEphemerisProvider', wheelBindingDeclarationFile),
+];
+
 /// The one file that may declare `SupportedRangeEphemeris`.
 const String decoratorDeclarationFile =
     'packages/astro_core/lib/src/ephemeris/supported_range_ephemeris.dart';
@@ -147,7 +159,6 @@ final _providerOfPort = RegExp(
 final _codegenOfPort = RegExp(
   r'@[Rr]iverpod\b(?:\([^)]*\))?\s*(?:Future<|Stream<)?\s*EphemerisPort\b',
 );
-final _declarationBefore = RegExp(r'ephemerisPortProvider\s*=\s*$');
 final _lookAlike = RegExp(
   r'\b(?:class|mixin|enum|typedef)\s+SupportedRangeEphemeris\b'
   r'|\b\w[\w<>?]*\s+SupportedRangeEphemeris\s*\([^()]*\)\s*(?:async\s*)?(?:=>|\{)',
@@ -169,55 +180,57 @@ List<BindingProblem> findBindingProblems(Map<String, String> sources) {
       BindingProblem(path, fixedLine ?? _lineOf(code, offset), message),
     );
 
-    // R1: every use of ephemerisPortProvider.
-    for (final m in RegExp(r'\bephemerisPortProvider\b').allMatches(code)) {
-      final before = code.substring(0, m.start);
-      final after = code.substring(m.end);
-      final prefix = _prefix.firstMatch(before);
-      final contextBefore = prefix == null
-          ? before
-          : before.substring(0, prefix.start);
+    // R1: every use of a port provider.
+    for (final (providerName, declarationFile) in _portProviders) {
+      for (final m in RegExp('\\b$providerName\\b').allMatches(code)) {
+        final before = code.substring(0, m.start);
+        final after = code.substring(m.end);
+        final prefix = _prefix.firstMatch(before);
+        final contextBefore = prefix == null
+            ? before
+            : before.substring(0, prefix.start);
 
-      final member = _memberAfter.firstMatch(after);
-      if (member != null) {
-        final name = member.group(1)!;
-        if (name == 'select' || name == 'selectAsync') {
-          if (!_readBefore.hasMatch(contextBefore)) {
-            report(m.start, 'unrecognised use of ephemerisPortProvider');
+        final member = _memberAfter.firstMatch(after);
+        if (member != null) {
+          final name = member.group(1)!;
+          if (name == 'select' || name == 'selectAsync') {
+            if (!_readBefore.hasMatch(contextBefore)) {
+              report(m.start, 'unrecognised use of $providerName');
+            }
+            continue;
+          }
+          final call = _memberCall.firstMatch(after);
+          var wrapped = false;
+          if (call != null) {
+            final open = m.end + call.end - 1;
+            final close = _closeParen(code, open);
+            wrapped =
+                close > open && _wrapper.hasMatch(code.substring(open, close));
+          }
+          if (!wrapped) {
+            report(
+              m.start,
+              '$providerName.$name must be bound with '
+              '$_decorator(<source>) written inside its argument list '
+              '(ZOD-FND-011): the supported date range is enforced there',
+            );
           }
           continue;
         }
-        final call = _memberCall.firstMatch(after);
-        var wrapped = false;
-        if (call != null) {
-          final open = m.end + call.end - 1;
-          final close = _closeParen(code, open);
-          wrapped =
-              close > open && _wrapper.hasMatch(code.substring(open, close));
+        if (_assignedAfter.hasMatch(after)) {
+          if (!main || path != declarationFile) {
+            report(
+              m.start,
+              '$providerName is declared outside $declarationFile',
+            );
+          }
+          continue;
         }
-        if (!wrapped) {
-          report(
-            m.start,
-            'ephemerisPortProvider.$name must be bound with '
-            '$_decorator(<source>) written inside its argument list '
-            '(ZOD-FND-011): the supported date range is enforced there',
-          );
+        if (_readBefore.hasMatch(contextBefore) && _readAfter.hasMatch(after)) {
+          continue;
         }
-        continue;
+        report(m.start, 'unrecognised use of $providerName');
       }
-      if (_assignedAfter.hasMatch(after)) {
-        if (!main || path != bindingDeclarationFile) {
-          report(
-            m.start,
-            'ephemerisPortProvider is declared outside $bindingDeclarationFile',
-          );
-        }
-        continue;
-      }
-      if (_readBefore.hasMatch(contextBefore) && _readAfter.hasMatch(after)) {
-        continue;
-      }
-      report(m.start, 'unrecognised use of ephemerisPortProvider');
     }
 
     // R2: no second provider of the port.
@@ -226,8 +239,12 @@ List<BindingProblem> findBindingProblems(Map<String, String> sources) {
       final exempt =
           main &&
           !exemptUsed &&
-          path == bindingDeclarationFile &&
-          _declarationBefore.hasMatch(code.substring(0, m.start));
+          _portProviders.any(
+            (p) =>
+                path == p.$2 &&
+                RegExp('${p.$1}\\s*=\\s*\$')
+                    .hasMatch(code.substring(0, m.start)),
+          );
       if (exempt) {
         exemptUsed = true;
         continue;
@@ -235,7 +252,8 @@ List<BindingProblem> findBindingProblems(Map<String, String> sources) {
       report(
         m.start,
         'a provider of EphemerisPort other than ephemerisPortProvider '
-        '(declared only in $bindingDeclarationFile): a second provider would '
+        '(declared only in $bindingDeclarationFile) and wheelEphemerisProvider '
+        '(declared only in $wheelBindingDeclarationFile): a second provider would '
         'hand out a source that is not wrapped in $_decorator',
       );
     }

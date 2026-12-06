@@ -7,6 +7,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
 
+import 'fake_port.dart';
+import 'test_moment.dart';
+
 /// Mounts the wheel screen (canvas inside the drag surface) and an
 /// [UnderPointerReadout] under one [ProviderScope], on a view of [size].
 /// [wrap] places the screen (default: filling a `SizedBox` of [boxSize]).
@@ -19,12 +22,17 @@ Future<void> pumpDragWheel(
   List<ProviderObserver> observers = const [],
   Map<Body, double> longitudes = const {},
   Widget screen = const WheelScreen(),
+  FakePort? port,
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = size;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     ProviderScope(
+      overrides: [
+        wheelClockProvider.overrideWithValue(() => testMoment),
+        wheelEphemerisProvider.overrideWithValue(port ?? FakePort()),
+      ],
       observers: observers,
       child: MaterialApp(
         theme: ZodiannTheme.porcelain,

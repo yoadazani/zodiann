@@ -509,6 +509,54 @@ abstract class ZodiannLocalizations {
   /// In en, this message translates to:
   /// **'Drag counterclockwise to move time forward, one degree per day.'**
   String get wheelDragChangeDateHint;
+
+  /// A line under the wheel when the position of one or more bodies could not be computed for the shown moment; {bodies} is their names, comma separated. Not in the kit: a design gap, no reference shows it (ZOD-WHL-014, D10).
+  ///
+  /// In en, this message translates to:
+  /// **'No position for {bodies}'**
+  String wheelPositionsUnavailable(String bodies);
+
+  /// Label of the Time panel's date-and-time field (kit.js dateTime; ZOD-WHL-014).
+  ///
+  /// In en, this message translates to:
+  /// **'Date and time'**
+  String get wheelTimeDateTime;
+
+  /// The Time panel's button that shows the current moment (kit.js now; ZOD-WHL-014).
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get wheelTimeNow;
+
+  /// Screen-reader action on the date-and-time field that opens the date and time pickers. Not in the kit: the kit's calendar icon is decoration (ZOD-WHL-014, owner decision).
+  ///
+  /// In en, this message translates to:
+  /// **'Open the calendar'**
+  String get wheelTimeOpenPicker;
+
+  /// The device time zone at the end of the Time panel's transport row (kit.js localTz, whose fixed text is the example). {zone} is the IANA name, {offset} the offset at the shown moment; the caller isolates both left to right (ZOD-WHL-014).
+  ///
+  /// In en, this message translates to:
+  /// **'Device time, {zone} ({offset})'**
+  String wheelTimeZoneDevice(String zone, String offset);
+
+  /// The same label when the device does not report a zone name (ZOD-WHL-014).
+  ///
+  /// In en, this message translates to:
+  /// **'Device time ({offset})'**
+  String wheelTimeZoneDeviceNoName(String offset);
+
+  /// Under the date-and-time field when the text is not a real date and time (NFR-R2; ZOD-WHL-014). {example} is a valid value in the language's format. Not in the kit.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the date and time like {example}, in 24-hour time.'**
+  String wheelTimeErrorFormat(String example);
+
+  /// Under the date-and-time field when the time falls in the hour a clock change skips (NFR-A3; ZOD-WHL-014). Not in the kit.
+  ///
+  /// In en, this message translates to:
+  /// **'That time does not exist in your time zone, because the clock changes then. Choose another time.'**
+  String get wheelTimeErrorSkipped;
 }
 
 class _ZodiannLocalizationsDelegate

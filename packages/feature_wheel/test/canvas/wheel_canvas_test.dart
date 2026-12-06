@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
 
 import '../support/wheel_harness.dart';
+import '../support/test_moment.dart';
 
 int widgetsUnderCanvas(WidgetTester tester) => find
     .descendant(
@@ -55,7 +56,7 @@ void main() {
       final base = widgetsUnderCanvas(tester);
       await pumpWheelCanvas(
         tester,
-        state: const WheelState(pointerLongitude: 123.4),
+        state: WheelState(moment: testMoment, pointerLongitude: 123.4),
       );
       expect(widgetsUnderCanvas(tester), base);
       await pumpWheelCanvas(
@@ -211,9 +212,9 @@ void main() {
 
   test('the default layers are the sign ring, the degree scale, the inner '
       'disc, then the pointer', () {
-    const canvas = WheelCanvas(
+    final canvas = WheelCanvas(
       proportions: WheelProportions.desktop,
-      state: WheelState(),
+      state: WheelState(moment: testMoment),
     );
     expect(canvas.layers, hasLength(4));
     expect(canvas.layers[0], isA<SignRingLayer>());
@@ -269,7 +270,7 @@ void main() {
   group('repaint', () {
     WheelPainter painter({
       WheelProportions proportions = WheelProportions.desktop,
-      WheelState state = const WheelState(),
+      WheelState? state,
       ZodiannSurfaces? surfaces,
       TextDirection direction = TextDirection.ltr,
       ZodiacColors? zodiac,
@@ -279,7 +280,7 @@ void main() {
       List<WheelLayer> layers = const [InnerDiscLayer()],
     }) => WheelPainter(
       proportions: proportions,
-      state: state,
+      state: state ?? WheelState(moment: testMoment),
       surfaces: surfaces ?? ZodiannTheme.graphite.extension<ZodiannSurfaces>()!,
       textDirection: direction,
       zodiac: zodiac ?? ZodiannTheme.graphite.extension<ZodiacColors>()!,
@@ -301,7 +302,7 @@ void main() {
       final base = painter();
       expect(
         base.shouldRepaint(
-          painter(state: const WheelState(pointerLongitude: 1)),
+          painter(state: WheelState(moment: testMoment, pointerLongitude: 1)),
         ),
         isTrue,
       );
