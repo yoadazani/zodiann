@@ -17,4 +17,5 @@ export 'src/geometry/wheel_proportions.dart';
 export 'src/readout/bodies_near_pointer.dart';
 export 'src/readout/under_pointer_readout.dart';
 export 'src/state/wheel_state.dart';
+export 'src/wheel_drag_surface.dart';
 export 'src/wheel_screen.dart';
