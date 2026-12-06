@@ -220,4 +220,9 @@ class ZodiannLocalizationsHe extends ZodiannLocalizations {
   @override
   String get wheelDragChangeDateHint =>
       'גרירה נגד כיוון השעון מקדמת את הזמן, מעלה ליום.';
+
+  @override
+  String wheelPositionsUnavailable(String bodies) {
+    return 'אין מיקום עבור $bodies';
+  }
 }

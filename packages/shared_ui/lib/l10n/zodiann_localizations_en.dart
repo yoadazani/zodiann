@@ -221,4 +221,9 @@ class ZodiannLocalizationsEn extends ZodiannLocalizations {
   @override
   String get wheelDragChangeDateHint =>
       'Drag counterclockwise to move time forward, one degree per day.';
+
+  @override
+  String wheelPositionsUnavailable(String bodies) {
+    return 'No position for $bodies';
+  }
 }

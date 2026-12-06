@@ -509,6 +509,12 @@ abstract class ZodiannLocalizations {
   /// In en, this message translates to:
   /// **'Drag counterclockwise to move time forward, one degree per day.'**
   String get wheelDragChangeDateHint;
+
+  /// A line under the wheel when the position of one or more bodies could not be computed for the shown moment; {bodies} is their names, comma separated. Not in the kit: a design gap, no reference shows it (ZOD-WHL-014, D10).
+  ///
+  /// In en, this message translates to:
+  /// **'No position for {bodies}'**
+  String wheelPositionsUnavailable(String bodies);
 }
 
 class _ZodiannLocalizationsDelegate

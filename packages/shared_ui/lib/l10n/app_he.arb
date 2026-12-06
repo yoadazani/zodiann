@@ -67,5 +67,6 @@
   "wheelDragRotate": "סיבוב הגלגל",
   "wheelDragChangeDate": "שינוי תאריך",
   "wheelDragRotateHint": "גוררים כדי לסובב את הגלגל. הזמן לא משתנה.",
-  "wheelDragChangeDateHint": "גרירה נגד כיוון השעון מקדמת את הזמן, מעלה ליום."
+  "wheelDragChangeDateHint": "גרירה נגד כיוון השעון מקדמת את הזמן, מעלה ליום.",
+  "wheelPositionsUnavailable": "אין מיקום עבור {bodies}"
 }

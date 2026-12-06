@@ -287,5 +287,15 @@
   "wheelDragChangeDateHint": "Drag counterclockwise to move time forward, one degree per day.",
   "@wheelDragChangeDateHint": {
     "description": "Hint beside the drag mode control in change-date mode (inline in wheel.html, not in kit.js; ZOD-WHL-010). ZOD-WHL-011 uses it."
+  },
+  "wheelPositionsUnavailable": "No position for {bodies}",
+  "@wheelPositionsUnavailable": {
+    "description": "A line under the wheel when the position of one or more bodies could not be computed for the shown moment; {bodies} is their names, comma separated. Not in the kit: a design gap, no reference shows it (ZOD-WHL-014, D10).",
+    "placeholders": {
+      "bodies": {
+        "type": "String",
+        "example": "Moon, Mars"
+      }
+    }
   }
 }
