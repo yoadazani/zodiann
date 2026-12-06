@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:shared_ui/shared_ui.dart'
-    show BodyColors, ZodiacColors, ZodiannSurfaces;
+    show AspectColors, BodyColors, ZodiacColors, ZodiannSurfaces;
 
 import '../geometry/wheel_geometry.dart';
 import '../geometry/wheel_proportions.dart';
@@ -19,6 +19,7 @@ class WheelPainter extends CustomPainter {
     required this.surfaces,
     required this.zodiac,
     required this.bodyColors,
+    required this.aspectColors,
     required this.glyphStyle,
     required this.labelStyle,
     required this.textDirection,
@@ -39,6 +40,9 @@ class WheelPainter extends CustomPainter {
 
   /// The body colours, handed to layers.
   final BodyColors bodyColors;
+
+  /// The aspect colours, handed to layers.
+  final AspectColors aspectColors;
 
   /// The glyph text role, handed to layers.
   final TextStyle glyphStyle;
@@ -63,6 +67,7 @@ class WheelPainter extends CustomPainter {
       surfaces: surfaces,
       zodiac: zodiac,
       bodyColors: bodyColors,
+      aspectColors: aspectColors,
       glyphStyle: glyphStyle,
       labelStyle: labelStyle,
       textDirection: textDirection,
@@ -79,6 +84,7 @@ class WheelPainter extends CustomPainter {
       oldDelegate.surfaces != surfaces ||
       oldDelegate.zodiac != zodiac ||
       oldDelegate.bodyColors != bodyColors ||
+      oldDelegate.aspectColors != aspectColors ||
       oldDelegate.glyphStyle != glyphStyle ||
       oldDelegate.labelStyle != labelStyle ||
       oldDelegate.textDirection != textDirection ||

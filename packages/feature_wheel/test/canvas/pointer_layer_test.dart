@@ -35,6 +35,7 @@ List<_Call> _paint({
       surfaces: t.extension<ZodiannSurfaces>()!,
       zodiac: t.extension<ZodiacColors>()!,
       bodyColors: t.extension<BodyColors>()!,
+      aspectColors: t.extension<AspectColors>()!,
       glyphStyle: t.extension<ZodiannTextStyles>()!.glyph,
       labelStyle: t.extension<ZodiannTextStyles>()!.micro,
       textDirection: TextDirection.ltr,

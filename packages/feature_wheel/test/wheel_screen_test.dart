@@ -142,18 +142,22 @@ void main() {
     BodyMarkersLayer markersOf(WidgetTester t) =>
         layersOf(t).whereType<BodyMarkersLayer>().single;
 
-    testWidgets('the layers are the three fixed ones, the markers, then the '
-        'pointer last', (tester) async {
-      await pumpWheelScreen(tester);
-      final layers = layersOf(tester);
-      expect(layers.map((l) => l.runtimeType).toList(), [
-        SignRingLayer,
-        DegreeScaleLayer,
-        InnerDiscLayer,
-        BodyMarkersLayer,
-        PointerLayer,
-      ]);
-    });
+    testWidgets(
+      'the layers are the three fixed ones, the chords, the markers, then the '
+      'pointer last',
+      (tester) async {
+        await pumpWheelScreen(tester);
+        final layers = layersOf(tester);
+        expect(layers.map((l) => l.runtimeType).toList(), [
+          SignRingLayer,
+          DegreeScaleLayer,
+          InnerDiscLayer,
+          AspectChordsLayer,
+          BodyMarkersLayer,
+          PointerLayer,
+        ]);
+      },
+    );
 
     testWidgets('the markers are the port\'s positions at the moment', (
       tester,
@@ -259,6 +263,120 @@ void main() {
     });
   });
 
+  group('the aspect chords (ZOD-WHL-007)', () {
+    AspectChordsLayer chordsOf(WidgetTester t) =>
+        painterOf(t).layers.whereType<AspectChordsLayer>().single;
+
+    // The chords that name exactly this pair: the screen computes all eleven
+    // bodies and FakePort gives the ones it is not told a default, so the
+    // other chords on the screen are ignored.
+    List<AspectChord> pairOf(WidgetTester t, Body a, Body b) => [
+      for (final c in chordsOf(t).chords)
+        if (c.aspect.first == a && c.aspect.second == b) c,
+    ];
+
+    // (second body, longitude at the orb edge, kind) against the Sun at 0.
+    final edges = [
+      (Body.mars, 8.0, AspectKind.conjunction),
+      (Body.venus, 64.0, AspectKind.sextile),
+      (Body.saturn, 96.0, AspectKind.square),
+      (Body.uranus, 126.0, AspectKind.trine),
+      (Body.jupiter, 188.0, AspectKind.opposition),
+    ];
+    for (final (body, edge, kind) in edges) {
+      testWidgets('${kind.name}: the chord is there at $edge and gone at '
+          '${edge + 0.5}', (tester) async {
+        await pumpWheelScreen(
+          tester,
+          port: FakePort(longitudes: {Body.sun: 0, body: edge}),
+        );
+        expect(pairOf(tester, Body.sun, body).map((c) => c.aspect.kind), [
+          kind,
+        ]);
+        await pumpWheelScreen(
+          tester,
+          port: FakePort(longitudes: {Body.sun: 0, body: edge + 0.5}),
+        );
+        expect(pairOf(tester, Body.sun, body), isEmpty);
+      });
+    }
+
+    testWidgets('a chord is at the true longitudes, not the displayed ones', (
+      tester,
+    ) async {
+      await pumpWheelScreen(
+        tester,
+        port: FakePort(longitudes: {Body.sun: 227.05, Body.moon: 228.69}),
+      );
+      final chord = pairOf(tester, Body.sun, Body.moon).single;
+      expect(chord.firstLongitude, 227.05);
+      expect(chord.secondLongitude, 228.69);
+      final markers = painterOf(tester).layers
+          .whereType<BodyMarkersLayer>()
+          .single
+          .markers;
+      expect(
+        markers.firstWhere((m) => m.body == Body.sun).displayLongitude,
+        isNot(227.05),
+        reason: 'the spread moved the disc, not the chord',
+      );
+    });
+
+    testWidgets('no chord ever names the node', (tester) async {
+      await pumpWheelScreen(tester);
+      expect(chordsOf(tester).chords, isNotEmpty);
+      for (final c in chordsOf(tester).chords) {
+        expect(c.aspect.first, isNot(Body.node));
+        expect(c.aspect.second, isNot(Body.node));
+      }
+      await pumpWheelScreen(
+        tester,
+        port: FakePort(longitudes: {Body.sun: 0, Body.node: 0}),
+      );
+      for (final c in chordsOf(tester).chords) {
+        expect(c.aspect.first, isNot(Body.node));
+        expect(c.aspect.second, isNot(Body.node));
+      }
+    });
+
+    testWidgets('a failed body keeps its notice and has no chord', (
+      tester,
+    ) async {
+      await pumpWheelScreen(
+        tester,
+        port: FakePort(
+          failing: {Body.mars},
+          longitudes: {Body.sun: 0, Body.moon: 120},
+        ),
+      );
+      expect(find.text('No position for Mars'), findsOneWidget);
+      expect(pairOf(tester, Body.sun, Body.moon), hasLength(1));
+      for (final c in chordsOf(tester).chords) {
+        expect(c.aspect.first, isNot(Body.mars));
+        expect(c.aspect.second, isNot(Body.mars));
+      }
+    });
+
+    testWidgets('a pointer drag keeps the same chords layer', (tester) async {
+      await pumpWheelScreen(tester);
+      final before = chordsOf(tester);
+      ProviderScope.containerOf(tester.element(find.byType(WheelScreen)))
+          .read(wheelStateProvider.notifier)
+          .setPointerLongitude(42);
+      await tester.pump();
+      expect(identical(chordsOf(tester), before), isTrue);
+    });
+
+    testWidgets('a moment change gives new chords', (tester) async {
+      await pumpWheelScreen(tester);
+      final before = chordsOf(tester);
+      ProviderScope.containerOf(tester.element(find.byType(WheelScreen)))
+          .read(wheelStateProvider.notifier)
+          .setMoment(testMoment.add(const Duration(days: 30)));
+      await tester.pump();
+      expect(chordsOf(tester), isNot(before));
+    });
+  });
   // A visual check, not an assertion: set WHEEL_PNG_DIR to write the grids.
   final dir = Platform.environment['WHEEL_PNG_DIR'];
   for (final (name, size) in [

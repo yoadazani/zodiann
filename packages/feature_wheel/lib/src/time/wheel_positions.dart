@@ -1,7 +1,14 @@
 import 'package:astro_core/astro_core.dart'
-    show Body, EphemerisPort, EphemerisResult, EphemerisSuccess;
+    show
+        Body,
+        EclipticPosition,
+        EphemerisPort,
+        EphemerisResult,
+        EphemerisSuccess,
+        findAspects;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../canvas/aspect_chord.dart';
 import '../canvas/body_marker.dart';
 import '../canvas/body_spread.dart';
 
@@ -70,4 +77,25 @@ final class WheelPositionsCache {
     }
     return _results;
   }
+}
+
+/// The aspect chords for [results] (ZOD-WHL-007, WH-6): one per aspect that
+/// `findAspects` (ZOD-ASP-001, default orbs) detects among the bodies whose
+/// position succeeded, each with the two true longitudes. Detection is not
+/// repeated here. A failed body is absent, so it has no chord; the screen
+/// names it separately. Unmodifiable, in `findAspects` order (the kit's pair
+/// order).
+List<AspectChord> wheelAspectChords(Map<Body, EphemerisResult> results) {
+  final positions = <Body, EclipticPosition>{
+    for (final MapEntry(:key, :value) in results.entries)
+      if (value case EphemerisSuccess(:final position)) key: position,
+  };
+  return List.unmodifiable([
+    for (final aspect in findAspects(positions))
+      AspectChord(
+        aspect: aspect,
+        firstLongitude: positions[aspect.first]!.longitude,
+        secondLongitude: positions[aspect.second]!.longitude,
+      ),
+  ]);
 }

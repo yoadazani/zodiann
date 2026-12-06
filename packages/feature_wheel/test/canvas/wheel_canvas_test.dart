@@ -277,6 +277,7 @@ void main() {
       TextStyle? glyphStyle,
       TextStyle? labelStyle,
       BodyColors? bodyColors,
+      AspectColors? aspectColors,
       List<WheelLayer> layers = const [InnerDiscLayer()],
     }) => WheelPainter(
       proportions: proportions,
@@ -285,6 +286,8 @@ void main() {
       textDirection: direction,
       zodiac: zodiac ?? ZodiannTheme.graphite.extension<ZodiacColors>()!,
       bodyColors: bodyColors ?? ZodiannTheme.graphite.extension<BodyColors>()!,
+      aspectColors:
+          aspectColors ?? ZodiannTheme.graphite.extension<AspectColors>()!,
       glyphStyle:
           glyphStyle ??
           ZodiannTheme.graphite.extension<ZodiannTextStyles>()!.glyph,
@@ -344,6 +347,15 @@ void main() {
         isTrue,
         reason: 'only the body colours changed',
       );
+      expect(
+        base.shouldRepaint(
+          painter(
+            aspectColors: ZodiannTheme.porcelain.extension<AspectColors>()!,
+          ),
+        ),
+        isTrue,
+        reason: 'only the aspect colours changed',
+      );
     });
 
     test('an equal marker list does not repaint; a moved body does', () {
@@ -370,5 +382,19 @@ void main() {
               .surfaces;
       expect(light.line, isNot(dark.line));
     });
+  });
+
+  testWidgets('each theme hands the layers its own aspect colours', (
+    tester,
+  ) async {
+    for (final (brightness, theme) in [
+      (Brightness.dark, ZodiannTheme.graphite),
+      (Brightness.light, ZodiannTheme.porcelain),
+    ]) {
+      final probe = OrientationProbeLayer();
+      await pumpWheelCanvas(tester, brightness: brightness, layers: [probe]);
+      await tester.pumpAndSettle();
+      expect(probe.aspectColors.last, theme.extension<AspectColors>());
+    }
   });
 }
