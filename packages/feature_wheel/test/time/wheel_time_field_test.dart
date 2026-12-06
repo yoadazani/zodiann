@@ -1,0 +1,276 @@
+import 'package:feature_wheel/feature_wheel.dart';
+import 'package:flutter/semantics.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:gann_core/gann_core.dart' show FixedOffsetTimeZone;
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_ui/shared_ui.dart';
+
+import '../support/fake_zone.dart';
+import '../support/test_moment.dart';
+import '../support/time_harness.dart';
+
+const _formatEn =
+    'Enter the date and time like 09/11/2026 12:00, in 24-hour time.';
+
+void main() {
+  group('what the field shows', () {
+    testWidgets('the state moment in the zone, in English', (tester) async {
+      await pumpTimePanel(tester);
+      expect(inputText(tester), '09/11/2026 12:00');
+      expect(find.text('Date and time'), findsOneWidget);
+    });
+
+    testWidgets('and in Hebrew', (tester) async {
+      await pumpTimePanel(tester, locale: const Locale('he'));
+      expect(inputText(tester), '9.11.2026 12:00');
+      expect(find.text('תאריך ושעה'), findsOneWidget);
+    });
+
+    testWidgets('a change from elsewhere updates the text', (tester) async {
+      await pumpTimePanel(tester);
+      containerOf(tester)
+          .read(wheelStateProvider.notifier)
+          .setMoment(DateTime.utc(2027, 3, 4, 5, 6));
+      await tester.pump();
+      expect(inputText(tester), '04/03/2027 07:06');
+    });
+
+    testWidgets('a change from elsewhere does not overwrite a mid-edit', (
+      tester,
+    ) async {
+      await pumpTimePanel(tester);
+      await tester.tap(timeInput);
+      await tester.enterText(timeInput, '10/1');
+      containerOf(tester)
+          .read(wheelStateProvider.notifier)
+          .setMoment(DateTime.utc(2027, 3, 4, 5, 6));
+      await tester.pump();
+      expect(inputText(tester), '10/1');
+    });
+  });
+
+  group('typing a time', () {
+    testWidgets('a valid value on submit updates the moment and reformats', (
+      tester,
+    ) async {
+      await pumpTimePanel(tester);
+      await submitTime(tester, '10/11/2026 14:30');
+      expect(shownMoment(tester), DateTime.utc(2026, 11, 10, 12, 30));
+      expect(inputText(tester), '10/11/2026 14:30');
+      expect(find.textContaining('Enter the date'), findsNothing);
+    });
+
+    testWidgets('losing focus applies it too', (tester) async {
+      await pumpTimePanel(tester);
+      await tester.tap(timeInput);
+      await tester.enterText(timeInput, '1/2/2027 3:04');
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pump();
+      expect(shownMoment(tester), DateTime.utc(2027, 2, 1, 1, 4));
+      expect(inputText(tester), '01/02/2027 03:04');
+    });
+
+    testWidgets('Hebrew reads its own format', (tester) async {
+      await pumpTimePanel(tester, locale: const Locale('he'));
+      await submitTime(tester, '10.11.2026 14:30');
+      expect(shownMoment(tester), DateTime.utc(2026, 11, 10, 12, 30));
+      expect(inputText(tester), '10.11.2026 14:30');
+    });
+
+    testWidgets('nothing is applied while typing', (tester) async {
+      await pumpTimePanel(tester);
+      await tester.tap(timeInput);
+      await tester.enterText(timeInput, '10/11/2026 14:30');
+      await tester.pump();
+      expect(shownMoment(tester), testMoment);
+    });
+  });
+
+  group('invalid input (NFR-R2)', () {
+    testWidgets('a malformed value shows how to fix it, keeps the last valid '
+        'moment and the typed text', (tester) async {
+      await pumpTimePanel(tester);
+      await submitTime(tester, '31/02/2026 12:00');
+      expect(find.text(_formatEn), findsOneWidget);
+      expect(shownMoment(tester), testMoment);
+      expect(inputText(tester), '31/02/2026 12:00');
+    });
+
+    testWidgets('the next valid value clears the message', (tester) async {
+      await pumpTimePanel(tester);
+      await submitTime(tester, 'abc');
+      expect(find.text(_formatEn), findsOneWidget);
+      await submitTime(tester, '10/11/2026 14:30');
+      expect(find.text(_formatEn), findsNothing);
+      expect(shownMoment(tester), DateTime.utc(2026, 11, 10, 12, 30));
+    });
+
+    testWidgets('a skipped clock-change hour says so', (tester) async {
+      await pumpTimePanel(tester, zone: RuleZone.israel2026());
+      await submitTime(tester, '27/03/2026 02:30');
+      expect(
+        find.textContaining('does not exist in your time zone'),
+        findsOneWidget,
+      );
+      expect(shownMoment(tester), testMoment);
+    });
+
+    testWidgets('a repeated hour takes the first occurrence', (tester) async {
+      await pumpTimePanel(tester, zone: RuleZone.israel2026());
+      await submitTime(tester, '25/10/2026 01:30');
+      expect(shownMoment(tester), DateTime.utc(2026, 10, 24, 22, 30));
+    });
+
+    testWidgets('outside 1900 to 2100 is rejected on the UTC instant', (
+      tester,
+    ) async {
+      // 01/01/1900 00:00 at +14 is 1899-12-31 10:00Z.
+      await pumpTimePanel(tester, zone: FixedOffsetTimeZone(14 * 60));
+      await submitTime(tester, '01/01/1900 00:00');
+      expect(
+        find.text(
+          'This date is outside the supported range (01/01/1900 to '
+          '31/12/2100). Choose a date within it.',
+        ),
+        findsOneWidget,
+      );
+      expect(shownMoment(tester), testMoment);
+    });
+
+    testWidgets('the messages are Hebrew in a Hebrew locale', (tester) async {
+      await pumpTimePanel(tester, locale: const Locale('he'));
+      await submitTime(tester, 'abc');
+      expect(
+        find.text('הזינו תאריך ושעה כמו 9.11.2026 12:00, בשעון 24 שעות.'),
+        findsOneWidget,
+      );
+    });
+  });
+
+  group('Now', () {
+    testWidgets('shows the current moment and clears an error', (tester) async {
+      final clock = await pumpTimePanel(tester);
+      await submitTime(tester, 'abc');
+      clock.now = DateTime.utc(2031, 5, 6, 7, 8);
+      await tester.tap(find.text('Now'));
+      await tester.pump();
+      expect(shownMoment(tester), DateTime.utc(2031, 5, 6, 7, 8));
+      expect(inputText(tester), '06/05/2031 09:08');
+      expect(find.text(_formatEn), findsNothing);
+    });
+
+    testWidgets('tapped while the field is focused and dirty, it applies once '
+        'and the stale text is not re-validated', (tester) async {
+      final clock = await pumpTimePanel(tester);
+      final moments = <DateTime>[];
+      containerOf(tester).listen(
+        wheelStateProvider.select((s) => s.moment),
+        (_, next) => moments.add(next),
+      );
+      await tester.tap(timeInput);
+      await tester.enterText(timeInput, 'abc');
+      clock.now = DateTime.utc(2031, 5, 6, 7, 8);
+      await tester.tap(find.text('Now'));
+      await tester.pump();
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pump();
+      expect(moments, [DateTime.utc(2031, 5, 6, 7, 8)]);
+      expect(find.text(_formatEn), findsNothing);
+      expect(inputText(tester), '06/05/2031 09:08');
+    });
+
+    testWidgets('is an accent-outline button', (tester) async {
+      await pumpTimePanel(tester);
+      final button = tester.widget<ZodiannButton>(find.byType(ZodiannButton));
+      expect(button.variant, ZodiannButtonVariant.accentOutline);
+    });
+  });
+
+  group('the picker', () {
+    testWidgets('opens from the calendar icon, bounded to the supported '
+        'range', (tester) async {
+      await pumpTimePanel(tester);
+      await tester.tap(find.byType(ZodiannIcon));
+      await tester.pumpAndSettle();
+      final dialog = tester.widget<DatePickerDialog>(
+        find.byType(DatePickerDialog),
+      );
+      expect(dialog.firstDate, DateTime(1900));
+      expect(dialog.lastDate, DateTime(2100, 12, 31));
+      expect(dialog.initialDate, DateTime(2026, 11, 9));
+    });
+
+    testWidgets('a chosen day and the kept time update the state', (
+      tester,
+    ) async {
+      await pumpTimePanel(tester);
+      await tester.tap(find.byType(ZodiannIcon));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('15'));
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+      expect(find.byType(TimePickerDialog), findsOneWidget);
+      expect(find.text('AM'), findsNothing, reason: '24-hour time');
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+      expect(shownMoment(tester), DateTime.utc(2026, 11, 15, 10));
+      expect(inputText(tester), '15/11/2026 12:00');
+    });
+
+    testWidgets('cancelling the date changes nothing and shows no time '
+        'picker', (tester) async {
+      await pumpTimePanel(tester);
+      await tester.tap(find.byType(ZodiannIcon));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(find.byType(TimePickerDialog), findsNothing);
+      expect(shownMoment(tester), testMoment);
+    });
+
+    testWidgets('cancelling the time changes nothing', (tester) async {
+      await pumpTimePanel(tester);
+      await tester.tap(find.byType(ZodiannIcon));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('15'));
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(shownMoment(tester), testMoment);
+      expect(inputText(tester), '09/11/2026 12:00');
+    });
+  });
+
+  group('accessibility', () {
+    testWidgets('the calendar is an action on the field, and Now is a '
+        'button', (tester) async {
+      final handle = tester.ensureSemantics();
+      await pumpTimePanel(tester);
+      final data = tester
+          .getSemantics(find.bySemanticsLabel('Date and time'))
+          .getSemanticsData();
+      expect(
+        [
+          for (final id in data.customSemanticsActionIds!)
+            CustomSemanticsAction.getAction(id)!.label,
+        ],
+        ['Open the calendar'],
+      );
+      expect(
+        tester.getSemantics(find.text('Now')),
+        matchesSemantics(
+          label: 'Now',
+          isButton: true,
+          hasEnabledState: true,
+          isEnabled: true,
+          hasTapAction: true,
+          isFocusable: true,
+          hasFocusAction: true,
+        ),
+      );
+      handle.dispose();
+    });
+  });
+}

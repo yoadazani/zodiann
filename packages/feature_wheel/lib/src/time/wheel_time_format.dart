@@ -49,13 +49,20 @@ String formatWheelMoment(
   DateTime utc,
   LocalTimeZone zone, {
   required bool hebrew,
-}) {
-  final w = localWallClock(utc, zone);
-  final time = '${_two(w.hour)}:${_two(w.minute)}';
-  final year = w.year.toString().padLeft(4, '0');
+}) => formatWallClock(localWallClock(utc, zone), hebrew: hebrew);
+
+/// The field text for [wall], a UTC-flagged carrier of wall-clock fields (as
+/// `localWallClock` returns).
+String formatWallClock(DateTime wall, {required bool hebrew}) =>
+    '${formatWallDate(wall, hebrew: hebrew)} '
+    '${_two(wall.hour)}:${_two(wall.minute)}';
+
+/// The date part of [formatWallClock].
+String formatWallDate(DateTime wall, {required bool hebrew}) {
+  final year = wall.year.toString().padLeft(4, '0');
   return hebrew
-      ? '${w.day}.${w.month}.$year  $time'
-      : '${_two(w.day)}/${_two(w.month)}/$year  $time';
+      ? '${wall.day}.${wall.month}.$year'
+      : '${_two(wall.day)}/${_two(wall.month)}/$year';
 }
 
 final RegExp _english = RegExp(

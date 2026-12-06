@@ -225,4 +225,32 @@ class ZodiannLocalizationsHe extends ZodiannLocalizations {
   String wheelPositionsUnavailable(String bodies) {
     return 'אין מיקום עבור $bodies';
   }
+
+  @override
+  String get wheelTimeDateTime => 'תאריך ושעה';
+
+  @override
+  String get wheelTimeNow => 'עכשיו';
+
+  @override
+  String get wheelTimeOpenPicker => 'פתיחת לוח השנה';
+
+  @override
+  String wheelTimeZoneDevice(String zone, String offset) {
+    return 'שעון המכשיר, $zone ($offset)';
+  }
+
+  @override
+  String wheelTimeZoneDeviceNoName(String offset) {
+    return 'שעון המכשיר ($offset)';
+  }
+
+  @override
+  String wheelTimeErrorFormat(String example) {
+    return 'הזינו תאריך ושעה כמו $example, בשעון 24 שעות.';
+  }
+
+  @override
+  String get wheelTimeErrorSkipped =>
+      'השעה הזאת לא קיימת באזור הזמן שלכם, כי השעון משתנה אז. בחרו שעה אחרת.';
 }

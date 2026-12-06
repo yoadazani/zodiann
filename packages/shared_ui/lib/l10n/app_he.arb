@@ -68,5 +68,12 @@
   "wheelDragChangeDate": "שינוי תאריך",
   "wheelDragRotateHint": "גוררים כדי לסובב את הגלגל. הזמן לא משתנה.",
   "wheelDragChangeDateHint": "גרירה נגד כיוון השעון מקדמת את הזמן, מעלה ליום.",
-  "wheelPositionsUnavailable": "אין מיקום עבור {bodies}"
+  "wheelPositionsUnavailable": "אין מיקום עבור {bodies}",
+  "wheelTimeDateTime": "תאריך ושעה",
+  "wheelTimeNow": "עכשיו",
+  "wheelTimeOpenPicker": "פתיחת לוח השנה",
+  "wheelTimeZoneDevice": "שעון המכשיר, {zone} ({offset})",
+  "wheelTimeZoneDeviceNoName": "שעון המכשיר ({offset})",
+  "wheelTimeErrorFormat": "הזינו תאריך ושעה כמו {example}, בשעון 24 שעות.",
+  "wheelTimeErrorSkipped": "השעה הזאת לא קיימת באזור הזמן שלכם, כי השעון משתנה אז. בחרו שעה אחרת."
 }

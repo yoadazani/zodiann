@@ -297,5 +297,55 @@
         "example": "Moon, Mars"
       }
     }
+  },
+  "wheelTimeDateTime": "Date and time",
+  "@wheelTimeDateTime": {
+    "description": "Label of the Time panel's date-and-time field (kit.js dateTime; ZOD-WHL-014)."
+  },
+  "wheelTimeNow": "Now",
+  "@wheelTimeNow": {
+    "description": "The Time panel's button that shows the current moment (kit.js now; ZOD-WHL-014)."
+  },
+  "wheelTimeOpenPicker": "Open the calendar",
+  "@wheelTimeOpenPicker": {
+    "description": "Screen-reader action on the date-and-time field that opens the date and time pickers. Not in the kit: the kit's calendar icon is decoration (ZOD-WHL-014, owner decision)."
+  },
+  "wheelTimeZoneDevice": "Device time, {zone} ({offset})",
+  "@wheelTimeZoneDevice": {
+    "description": "The device time zone at the end of the Time panel's transport row (kit.js localTz, whose fixed text is the example). {zone} is the IANA name, {offset} the offset at the shown moment; the caller isolates both left to right (ZOD-WHL-014).",
+    "placeholders": {
+      "zone": {
+        "type": "String",
+        "example": "Asia/Jerusalem"
+      },
+      "offset": {
+        "type": "String",
+        "example": "UTC+2"
+      }
+    }
+  },
+  "wheelTimeZoneDeviceNoName": "Device time ({offset})",
+  "@wheelTimeZoneDeviceNoName": {
+    "description": "The same label when the device does not report a zone name (ZOD-WHL-014).",
+    "placeholders": {
+      "offset": {
+        "type": "String",
+        "example": "UTC+2"
+      }
+    }
+  },
+  "wheelTimeErrorFormat": "Enter the date and time like {example}, in 24-hour time.",
+  "@wheelTimeErrorFormat": {
+    "description": "Under the date-and-time field when the text is not a real date and time (NFR-R2; ZOD-WHL-014). {example} is a valid value in the language's format. Not in the kit.",
+    "placeholders": {
+      "example": {
+        "type": "String",
+        "example": "09/11/2026 12:00"
+      }
+    }
+  },
+  "wheelTimeErrorSkipped": "That time does not exist in your time zone, because the clock changes then. Choose another time.",
+  "@wheelTimeErrorSkipped": {
+    "description": "Under the date-and-time field when the time falls in the hour a clock change skips (NFR-A3; ZOD-WHL-014). Not in the kit."
   }
 }

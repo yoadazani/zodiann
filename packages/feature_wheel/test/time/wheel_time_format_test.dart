@@ -14,33 +14,45 @@ void main() {
   group('formatWheelMoment', () {
     final moment = DateTime.utc(2026, 11, 9, 10);
 
-    test('English is dd/MM/yyyy with two spaces and 24-hour time', () {
+    test('English is dd/MM/yyyy with one space and 24-hour time', () {
       expect(
         formatWheelMoment(moment, plus2, hebrew: false),
-        '09/11/2026  12:00',
+        '09/11/2026 12:00',
       );
     });
 
-    test('Hebrew is d.M.yyyy with two spaces', () {
-      expect(
-        formatWheelMoment(moment, plus2, hebrew: true),
-        '9.11.2026  12:00',
-      );
+    test('Hebrew is d.M.yyyy with one space', () {
+      expect(formatWheelMoment(moment, plus2, hebrew: true), '9.11.2026 12:00');
     });
 
     test('shows the zone wall clock, DST included', () {
       // 2026-07-01 10:00Z is 13:00 in Israel (UTC+3).
       expect(
         formatWheelMoment(DateTime.utc(2026, 7, 1, 10), israel, hebrew: false),
-        '01/07/2026  13:00',
+        '01/07/2026 13:00',
+      );
+    });
+  });
+
+  group('formatWallClock', () {
+    final wall = DateTime.utc(2026, 11, 9, 7, 5);
+    test('formats the fields of a wall-clock carrier', () {
+      expect(formatWallClock(wall, hebrew: false), '09/11/2026 07:05');
+      expect(formatWallClock(wall, hebrew: true), '9.11.2026 07:05');
+    });
+    test('the date part alone', () {
+      expect(formatWallDate(DateTime.utc(1900), hebrew: false), '01/01/1900');
+      expect(
+        formatWallDate(DateTime.utc(2100, 12, 31), hebrew: true),
+        '31.12.2100',
       );
     });
   });
 
   group('parseWheelMoment', () {
     test('round-trips both formats', () {
-      final en = parseWheelMoment('09/11/2026  12:00', plus2, hebrew: false);
-      final he = parseWheelMoment('9.11.2026  12:00', plus2, hebrew: true);
+      final en = parseWheelMoment('09/11/2026 12:00', plus2, hebrew: false);
+      final he = parseWheelMoment('9.11.2026 12:00', plus2, hebrew: true);
       expect(en, isA<ParsedMoment>());
       expect((en as ParsedMoment).utc, DateTime.utc(2026, 11, 9, 10));
       expect((he as ParsedMoment).utc, DateTime.utc(2026, 11, 9, 10));
