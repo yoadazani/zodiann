@@ -485,6 +485,30 @@ abstract class ZodiannLocalizations {
   /// In en, this message translates to:
   /// **'Within 3° of the pointer'**
   String get withinPointerOrb;
+
+  /// Wheel drag mode segment (kit.js rotate; ZOD-WHL-010, WH-9).
+  ///
+  /// In en, this message translates to:
+  /// **'Rotate wheel'**
+  String get wheelDragRotate;
+
+  /// Wheel drag mode segment (kit.js changeDate; ZOD-WHL-010, WH-9). ZOD-WHL-011 uses it.
+  ///
+  /// In en, this message translates to:
+  /// **'Change date'**
+  String get wheelDragChangeDate;
+
+  /// Hint beside the drag mode control in rotate-wheel mode (kit.js rotateHint; ZOD-WHL-010).
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to turn the wheel. Time stays fixed.'**
+  String get wheelDragRotateHint;
+
+  /// Hint beside the drag mode control in change-date mode (inline in wheel.html, not in kit.js; ZOD-WHL-010). ZOD-WHL-011 uses it.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag counterclockwise to move time forward, one degree per day.'**
+  String get wheelDragChangeDateHint;
 }
 
 class _ZodiannLocalizationsDelegate

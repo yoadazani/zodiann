@@ -207,4 +207,17 @@ class ZodiannLocalizationsHe extends ZodiannLocalizations {
 
   @override
   String get withinPointerOrb => 'בטווח 3° מהמחוג';
+
+  @override
+  String get wheelDragRotate => 'סיבוב הגלגל';
+
+  @override
+  String get wheelDragChangeDate => 'שינוי תאריך';
+
+  @override
+  String get wheelDragRotateHint => 'גוררים כדי לסובב את הגלגל. הזמן לא משתנה.';
+
+  @override
+  String get wheelDragChangeDateHint =>
+      'גרירה נגד כיוון השעון מקדמת את הזמן, מעלה ליום.';
 }

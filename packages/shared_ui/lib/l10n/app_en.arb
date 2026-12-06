@@ -271,5 +271,21 @@
   "withinPointerOrb": "Within 3° of the pointer",
   "@withinPointerOrb": {
     "description": "Wheel readout heading over the bodies near the pointer (kit.js within3; ZOD-WHL-009). The 3 is the orb of WH-7."
+  },
+  "wheelDragRotate": "Rotate wheel",
+  "@wheelDragRotate": {
+    "description": "Wheel drag mode segment (kit.js rotate; ZOD-WHL-010, WH-9)."
+  },
+  "wheelDragChangeDate": "Change date",
+  "@wheelDragChangeDate": {
+    "description": "Wheel drag mode segment (kit.js changeDate; ZOD-WHL-010, WH-9). ZOD-WHL-011 uses it."
+  },
+  "wheelDragRotateHint": "Drag to turn the wheel. Time stays fixed.",
+  "@wheelDragRotateHint": {
+    "description": "Hint beside the drag mode control in rotate-wheel mode (kit.js rotateHint; ZOD-WHL-010)."
+  },
+  "wheelDragChangeDateHint": "Drag counterclockwise to move time forward, one degree per day.",
+  "@wheelDragChangeDateHint": {
+    "description": "Hint beside the drag mode control in change-date mode (inline in wheel.html, not in kit.js; ZOD-WHL-010). ZOD-WHL-011 uses it."
   }
 }

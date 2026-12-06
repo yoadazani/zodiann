@@ -1,5 +1,4 @@
 import 'dart:math' as math;
-import 'dart:ui' show Offset;
 
 import 'package:feature_wheel/feature_wheel.dart';
 import 'package:flutter_test/flutter_test.dart';

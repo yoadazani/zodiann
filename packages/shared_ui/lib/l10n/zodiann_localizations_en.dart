@@ -208,4 +208,17 @@ class ZodiannLocalizationsEn extends ZodiannLocalizations {
 
   @override
   String get withinPointerOrb => 'Within 3° of the pointer';
+
+  @override
+  String get wheelDragRotate => 'Rotate wheel';
+
+  @override
+  String get wheelDragChangeDate => 'Change date';
+
+  @override
+  String get wheelDragRotateHint => 'Drag to turn the wheel. Time stays fixed.';
+
+  @override
+  String get wheelDragChangeDateHint =>
+      'Drag counterclockwise to move time forward, one degree per day.';
 }
