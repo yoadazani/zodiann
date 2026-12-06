@@ -1,5 +1,3 @@
-import 'dart:ui' show Offset;
-
 import 'package:astro_core/astro_core.dart' show Body;
 import 'package:feature_wheel/feature_wheel.dart';
 import 'package:flutter_test/flutter_test.dart';
