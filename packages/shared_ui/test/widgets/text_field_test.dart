@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
 import 'package:shared_ui/src/widgets/zodiann_text_field.dart';
+import 'package:shared_ui/src/widgets/zodiann_pressable.dart';
 
 import '../support/button_harness.dart';
 import '../support/load_bundled_fonts.dart';
@@ -32,6 +33,8 @@ Widget _field({
   ValueChanged<String>? onChanged,
   ValueChanged<String>? onSubmitted,
   double width = 320,
+  VoidCallback? onLeadingIconTap,
+  String? leadingIconSemanticLabel,
 }) => SizedBox(
   width: width,
   child: ZodiannTextField(
@@ -39,6 +42,8 @@ Widget _field({
     controller: controller,
     focusNode: focusNode,
     leadingIcon: leadingIcon,
+    onLeadingIconTap: onLeadingIconTap,
+    leadingIconSemanticLabel: leadingIconSemanticLabel,
     hintText: hintText,
     errorText: errorText,
     enabled: enabled,
@@ -748,5 +753,152 @@ void main() {
       expect(_border(tester), s.line);
       expect(tester.widget<Text>(find.text('Anchor')).style!.color, s.text2);
     }
+  });
+  group('the tappable leading icon (ZOD-WHL-014)', () {
+    Widget tappable({
+      required VoidCallback onTap,
+      FocusNode? node,
+      bool enabled = true,
+      TextDirection? direction,
+    }) {
+      final field = _field(
+        focusNode: node,
+        leadingIcon: ZodiannIcons.calendar,
+        onLeadingIconTap: onTap,
+        leadingIconSemanticLabel: 'Open calendar',
+        enabled: enabled,
+      );
+      return direction == null
+          ? field
+          : Directionality(textDirection: direction, child: field);
+    }
+
+    testWidgets('a tap on the icon calls the handler, not the field', (
+      tester,
+    ) async {
+      var taps = 0;
+      final node = FocusNode();
+      addTearDown(node.dispose);
+      await pumpInApp(tester, tappable(onTap: () => taps++, node: node));
+      await tester.tap(_icon(ZodiannIcons.calendar));
+      await tester.pump();
+      expect(taps, 1);
+      expect(node.hasFocus, isFalse);
+    });
+
+    testWidgets('a tap elsewhere in the box still focuses the field', (
+      tester,
+    ) async {
+      var taps = 0;
+      final node = FocusNode();
+      addTearDown(node.dispose);
+      await pumpInApp(tester, tappable(onTap: () => taps++, node: node));
+      await tester.tapAt(
+        tester.getRect(_box).centerRight - const Offset(40, 0),
+      );
+      await tester.pump();
+      expect(taps, 0);
+      expect(node.hasFocus, isTrue);
+    });
+
+    testWidgets('a screen reader gets the action on the field, and the label '
+        'stays the field label', (tester) async {
+      final handle = tester.ensureSemantics();
+      await pumpInApp(tester, tappable(onTap: () {}));
+      final data = tester
+          .getSemantics(find.bySemanticsLabel('Anchor'))
+          .getSemanticsData();
+      expect(data.label, 'Anchor');
+      final labels = [
+        for (final id in data.customSemanticsActionIds!)
+          CustomSemanticsAction.getAction(id)!.label,
+      ];
+      expect(labels, ['Open calendar']);
+      handle.dispose();
+    });
+
+    testWidgets('the custom action calls the handler', (tester) async {
+      final handle = tester.ensureSemantics();
+      var taps = 0;
+      await pumpInApp(tester, tappable(onTap: () => taps++));
+      final node = tester.getSemantics(find.bySemanticsLabel('Anchor'));
+      final id = node.getSemanticsData().customSemanticsActionIds!.single;
+      tester.semantics.performAction(
+        find.semantics.byLabel('Anchor'),
+        SemanticsAction.customAction,
+        args: id,
+      );
+      expect(taps, 1);
+      handle.dispose();
+    });
+
+    testWidgets('the hit area is the box height and 44 wide from the edge, '
+        'and the box stays 40 px', (tester) async {
+      await pumpInApp(tester, tappable(onTap: () {}));
+      expect(tester.getSize(_box).height, ZodiannSize.control);
+      final area = tester.getRect(find.byType(ZodiannPressable));
+      expect(area.height, ZodiannSize.control);
+      expect(area.width, ZodiannSize.minTouchTarget);
+      expect(area.left, tester.getRect(_box).left);
+    });
+
+    testWidgets('the icon is drawn where it is without a handler; the value '
+        'moves 8 px', (tester) async {
+      await pumpInApp(tester, _field(leadingIcon: ZodiannIcons.calendar));
+      final plain = tester.getRect(_icon(ZodiannIcons.calendar));
+      final plainText = tester.getTopLeft(_editable);
+      await pumpInApp(tester, tappable(onTap: () {}));
+      expect(tester.getRect(_icon(ZodiannIcons.calendar)), plain);
+      expect(
+        tester.getTopLeft(_editable).dx - plainText.dx,
+        ZodiannSize.minTouchTarget - 36,
+        reason: 'the value starts 8 px further along',
+      );
+    });
+
+    testWidgets('a disabled field ignores the tap', (tester) async {
+      var taps = 0;
+      await pumpInApp(tester, tappable(onTap: () => taps++, enabled: false));
+      await tester.tap(_icon(ZodiannIcons.calendar), warnIfMissed: false);
+      await tester.pump();
+      expect(taps, 0);
+    });
+
+    testWidgets('a handler without a label asserts', (tester) async {
+      expect(
+        () => ZodiannTextField(
+          label: 'x',
+          leadingIcon: ZodiannIcons.calendar,
+          onLeadingIconTap: () {},
+        ),
+        throwsAssertionError,
+      );
+    });
+
+    testWidgets('without a handler the icon stays excluded and untappable', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await pumpInApp(tester, _field(leadingIcon: ZodiannIcons.calendar));
+      expect(find.byType(ZodiannPressable), findsNothing);
+      final data = tester
+          .getSemantics(find.bySemanticsLabel('Anchor'))
+          .getSemanticsData();
+      expect(data.customSemanticsActionIds ?? const <int>[], isEmpty);
+      handle.dispose();
+    });
+
+    testWidgets('right to left: the icon sits at the start edge, right', (
+      tester,
+    ) async {
+      await pumpInApp(
+        tester,
+        tappable(onTap: () {}, direction: TextDirection.rtl),
+      );
+      expect(
+        tester.getCenter(_icon(ZodiannIcons.calendar)).dx,
+        greaterThan(tester.getCenter(_box).dx),
+      );
+    });
   });
 }
