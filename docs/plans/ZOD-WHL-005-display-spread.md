@@ -83,7 +83,7 @@
 
 - [ ] **Step 1: Write the failing tests.** `wheel_positions_test.dart`: `FakePort` bodies are 10° apart (`index * 10 + day`), so with separation 11 they spread. The existing `markers are in Body order at the true longitude` test keeps its Body-order and true-longitude assertions (call with `separation: 11`) and replaces `displayLongitude == longitude` with: every cyclic displayed gap `>= 11`. Add `close bodies: longitude is untouched, displayLongitude moves` (explicit map Sun 100, Moon 102, separation 11: `longitude` 100 and 102, displayed gap `>= 11`) and `far-apart bodies stay identical` (explicit map Mars 138.45, Pluto 302.87: `displayLongitude == longitude`). `wheel_screen_test.dart` (reuse `pumpWheelScreen` and its size parameter, lines 31-35): with `FakePort(longitudes: {Body.sun: 100, Body.moon: 102, ...})` find the `BodyMarkersLayer` in the painter's layers at a desktop width and at a phone width and assert the displayed gap is `>= 11` and `>= 16` respectively while the markers' `longitude` values are the port's; extend the existing `resizing across 1100` test (line 103) so the same pumped screen re-spreads (gap from `>= 11` to `>= 16`) with the port call count unchanged.
 - [ ] **Step 2: Run** `cd packages/feature_wheel && $FLUTTER test test/time/wheel_positions_test.dart test/wheel_screen_test.dart`. Expected: FAIL (`separation` is not a parameter; the screen does not spread).
-- [ ] **Step 3: Implement** the new `wheelMarkers` signature. In `WheelScreen.build` compute `proportions` first, then call `_refresh(results, proportions.spreadSeparation)`; `_refresh` stores the separation used, and its early return becomes `identical(results, _results) && separation == _separation` (the cache returns the same map across a resize, so without this the markers would not re-spread at 1100).
+- [ ] **Step 3: Implement** the new `wheelMarkers` signature. In `WheelScreen.build` compute `proportions` first, then call `_refresh(results, proportions.spreadSeparation)`; `_refresh` stores the separation used, and its early return becomes `identical(results, _results) && separation == _separation` (the cache returns the same map across a resize, so without this the markers would not re-spread at 1100). `_separation` is a nullable `double?`, so no default value can skip a rebuild. In `FakePort` the default longitudes stay `normalizeDegrees(index * 10 + day)`, so the override cannot change existing tests.
 - [ ] **Step 4: Run** the same command plus `test/wheel_screen_test.dart` regressions. Expected: PASS.
 - [ ] **Step 5: Commit** `feat(ZOD-WHL-005): spread the markers on the wheel screen`.
 
@@ -94,7 +94,7 @@
 - Test: `packages/feature_wheel/test/canvas/body_spread_legibility_test.dart` (new)
 
 - [ ] **Step 1: Write the failing test** `body_spread_legibility_test.dart`: for each of `WheelProportions.desktop` and `compact`, take the kit data, spread with that table's separation, place each disc centre at `bodyDiscRadiusAt` on the ring using `WheelGeometry.offsetOf`, and assert every pair of discs is `>= 2 * bodyDiscRadius` apart (non-overlapping), and that `BodyMarker.longitude` is unchanged. This is the acceptance criterion 1 and 2 check in pixels, not degrees.
-  Add a committed mutation test in the same file, so the assertion is shown able to fail: with separation 5 the kit data gives at least one pair of disc centres closer than `2 * bodyDiscRadius` (desktop: 2·192·sin(2.5°) = 16.7 < 28). The result is recorded in PROGRESS, not in a commit message.
+  Add a committed mutation test in the same file, so the assertion is shown able to fail: with separation 5 the kit data gives at least one pair of disc centres closer than `2 * bodyDiscRadius` (desktop, pixel figures at R = 300: 2·192·sin(2.5°) = 16.7 < 28; the test itself compares `2 * bodyDiscRadius` through the geometry). The result is recorded in PROGRESS, not in a commit message.
 - [ ] **Step 2: Run** `cd packages/feature_wheel && $FLUTTER test test/canvas/body_spread_legibility_test.dart`. It cannot be red against Task 1's code; the mutation test is the proof the check can fail. Expected: PASS.
 - [ ] **Step 3: Switch** the fidelity test to the app function (convert the returned map back with `shown[body.index]`; all 11 bodies are present), update the stale comment at lines 78-79, and run `$FLUTTER test test/canvas/body_markers_fidelity_test.dart`. Expected: PASS with unchanged ceilings (same displaced longitudes as before, because D1 is an exact port); any difference is a defect in Task 1.
 - [ ] **Step 4: Commit** `test(ZOD-WHL-005): check the spread against the kit's render and the disc geometry`.
@@ -129,4 +129,14 @@ Verdict: needs user decision (D5, D6) plus one Critical and several Important co
 
 Open items for the owner: **D5** (Sun/Moon swap on the compact wheel) and **D6** (wire 16° here or in ZOD-WHL-024).
 
-Round 2 (focused on the revision) follows.
+### Round 2 (focused on the revision)
+
+Verdict: needs user decision (D5, D6 unchanged); no Critical or Important findings. C1, I1 to I7 and M1 to M4 confirmed resolved, with no stale wording left.
+
+| ID | Severity | Finding | Done |
+|---|---|---|---|
+| M5 | Minor | Initial value of the stored separation in `_refresh` | Applied: nullable `double?` |
+| M6 | Minor | Mutation test mixed pixel and fraction units | Applied: "pixel figures at R = 300" |
+| M7 | Minor | `FakePort` default path must not change | Applied: stated in Task 2 Step 3 |
+
+Open items for the owner: **D5** and **D6** (above).
