@@ -13,6 +13,7 @@ import 'package:shared_ui/shared_ui.dart'
         ZodiannSurfaces,
         ZodiannTextStyles;
 
+import 'canvas/aspect_chords_layer.dart';
 import 'canvas/body_markers_layer.dart';
 import 'canvas/body_spread.dart';
 import 'canvas/degree_scale_layer.dart';
@@ -67,6 +68,8 @@ class _WheelScreenState extends ConsumerState<WheelScreen> {
     _failed = wheelFailedBodies(results);
     _layers = [
       ..._fixed,
+      // After the inner disc, before the bodies: the dots paint over the chord ends.
+      AspectChordsLayer(wheelAspectChords(results)),
       // 11 degrees at every width: the compact 16 waits on D6 (ZOD-WHL-024).
       BodyMarkersLayer(
         wheelMarkers(
