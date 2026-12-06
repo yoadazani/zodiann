@@ -123,3 +123,9 @@
 - **I4** (the harness's closing `setPointer` looks up `UnderPointerReadout`, which a legend-only pump does not contain, so every Task 1 test would fail in the harness): applied, the harness runs `setPointer` only when the readout is present; existing callers must still pass (Task 1 Step 4).
 - **M8** (phone legend width comes from the Column's cross-axis stretch): applied in D5.
 - Open items: none.
+
+## Implementation rulings
+
+- **D4 phone columns:** the plan said three equal thirds. The kit's `1fr` columns have a content minimum, so they are equal only when every label fits its third; otherwise a wide column keeps its content width (the Chrome measurement at 390: 90.4, 95.6 and 128.7 px in English, equal 104 px in Hebrew). `AspectLegend` follows that (`_frWidths`) and stacks when the labels' least widths do not fit at all. Cost if wrong: none visible at 390 and wider.
+- **Token name:** `ZodiannSize.aspectLegendGap` (rows and phone columns share the kit's 6 px), not `aspectLegendRowGap`.
+- **Fidelity tolerance:** 2.0 px (worst measured 1.17: Flutter's 17 px rows against the kit's 17.4); the kit's tablet legend is not compared in width because the kit overflows its column there.
