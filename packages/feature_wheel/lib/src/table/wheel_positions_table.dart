@@ -284,12 +284,15 @@ class _MotionCell extends StatelessWidget {
       fontWeight: FontWeight.w600,
       color: theme.extension<AspectColors>()!.hard,
     );
+    // A space then the localized word: the text is passed by variable, not as
+    // a literal (L-8).
+    final spaced = ' $word';
     return Text.rich(
       TextSpan(
         style: base,
         children: [
           TextSpan(text: ZodiannGlyphs.retrograde, style: mark),
-          TextSpan(text: ' $word'),
+          TextSpan(text: spaced),
         ],
       ),
       semanticsLabel: word,

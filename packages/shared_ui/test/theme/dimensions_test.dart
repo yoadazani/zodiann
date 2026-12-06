@@ -293,9 +293,10 @@ void main() {
   // cannot be parsed as a property, so it is asserted as a value.
   test("the positions table's cell sizes are kit.css's (ZOD-WHL-018)", () {
     final css = _kitCss();
-    String rule(String selector) => RegExp(
-      '${RegExp.escape(selector)} \\{([^}]*)\\}',
-    ).firstMatch(css)!.group(1)!;
+    String rule(String selector) =>
+        RegExp('${RegExp.escape(selector)} \\{([^}]*)\\}')
+            .firstMatch(css)!
+            .group(1)!;
     double px(String block, String property) => double.parse(
       RegExp('$property: (\\d+)px').firstMatch(block)!.group(1)!,
     );
