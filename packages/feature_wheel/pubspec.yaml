@@ -10,6 +10,8 @@ environment:
 dependencies:
   astro_core:
     path: ../astro_core
+  gann_core:
+    path: ../gann_core
   flutter:
     sdk: flutter
   flutter_riverpod: ^3.5.0
