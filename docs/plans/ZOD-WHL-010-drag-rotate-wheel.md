@@ -15,8 +15,8 @@
 - **D1. Mode in the one provider.** `WheelState` gains `dragMode` (`enum WheelDragMode { rotateWheel, changeDate }`, default `rotateWheel`) and `WheelController.setDragMode`. No second provider. `WheelState` equality and `hashCode` include it.
 - **D2. Grab-anchored rotation.** At pan start, record the touch angle `a0` and the pointer longitude `P0`. On every update with touch angle `a`, set `P = normalizeDegrees(P0 + a0 − a)`. The longitude that was under the finger stays under it. Derivation: a longitude `L` sits at screen angle `90 + L − P` (`WheelGeometry.angleOf`, counter-clockwise from +x); a finger on it satisfies `a = 90 + L − P`, so `P = P0 + a0 − a`. A counter-clockwise finger move therefore lowers the pointer longitude, and the sign ring turns with the finger. No per-event delta accumulation, so no wrap bookkeeping and no drift.
 - **D3. Touch angle** is `atan2(−dy, dx)` in degrees for the offset `(dx, dy)` from the wheel centre, screen y down. The wheel's centre and radius come from `WheelGeometry.fit` on the surface's own size, with the same proportion table the canvas uses.
-- **D4. Where a drag may start.** Within the outer sign ring's radius (`proportions.signBandOuter · R`) plus a slop of `ZodiannDimensions.wheelDragSlop` (a new token in `zodiann_dimensions.dart`, 12 logical px; `feature_wheel` reads it from `shared_ui`, whose barrel must export `ZodiannDimensions`: check in Task 1). A touch outside that does not start a drag, so on a phone the page still scrolls from beside the wheel. A drag that has started continues wherever the finger goes. **Risk, to confirm on a device:** a pan from inside the disc claims vertical drags, so the page cannot be scrolled by starting on the wheel; this is the intended price of WH-8 and is mitigated by the margin around the disc.
-- **D5. Dead zone.** Within `ZodiannDimensions.wheelDragDeadZone` (a token, 8 px) of the centre the angle is unstable (`atan2(0, 0)`). Updates there change nothing, and no NaN or out-of-range value is ever produced. A pan that starts inside the dead zone sets no anchor; the anchor is set lazily at the first update outside it, from the then-current pointer longitude. A finger that crosses the centre and leaves on the far side turns the wheel by about 180° at that moment: that follows from tracking the touch angle (D2) and is intended; the dead zone only guarantees that nothing happens, and nothing spikes, while the finger is inside it.
+- **D4. Where a drag may start.** Within the outer sign ring's radius (`proportions.signBandOuter · R`) plus a slop of `ZodiannSize.wheelDragSlop` (a new token on `ZodiannSize` in `zodiann_dimensions.dart`, 12 logical px; `feature_wheel` reads it from `shared_ui`, whose barrel already exports `zodiann_dimensions.dart`). A touch outside that does not start a drag, so on a phone the page still scrolls from beside the wheel. A drag that has started continues wherever the finger goes. **Risk, to confirm on a device:** a pan from inside the disc claims vertical drags, so the page cannot be scrolled by starting on the wheel; this is the intended price of WH-8 and is mitigated by the margin around the disc.
+- **D5. Dead zone.** Within `ZodiannSize.wheelDragDeadZone` (a token, 8 px) of the centre the angle is unstable (`atan2(0, 0)`). Updates there change nothing, and no NaN or out-of-range value is ever produced. A pan that starts inside the dead zone sets no anchor; the anchor is set lazily at the first update outside it, from the then-current pointer longitude. A finger that crosses the centre and leaves on the far side turns the wheel by about 180° at that moment: that follows from tracking the touch angle (D2) and is intended; the dead zone only guarantees that nothing happens, and nothing spikes, while the finger is inside it.
 - **D5a. Pan slop.** The detector uses `dragStartBehavior: DragStartBehavior.down`, so `onPanStart.localPosition` is the touch-down point (not the point 18 px later where Flutter's pan slop is crossed). The start-radius check (D4) and `a0` use that point, and the first update applies the slop's travel at once, which is the grab-anchored result: the longitude under the finger stays under it.
 - **D5b. The surface's box.** `WheelDragSurface` is the `GestureDetector` whose child is the `WheelCanvas` itself, so the detector sizes to the canvas box. The geometry is built at event time from the detector's `RenderBox` size (`context.size`), never from a separately computed constraint. A zero-size box gives a zero-radius geometry, and the drag is ignored.
 - **D6. Continuous, not on release.** `setPointerLongitude` runs on every `onPanUpdate`; no animation, no smoothing, no debounce. The notifier already skips an unchanged state.
@@ -51,7 +51,7 @@
 **Files:**
 - Create: `packages/feature_wheel/lib/src/geometry/wheel_drag.dart`
 - Test: `packages/feature_wheel/test/geometry/wheel_drag_test.dart`
-- Modify: `packages/feature_wheel/lib/feature_wheel.dart` (export), `packages/shared_ui/lib/src/theme/tokens/zodiann_dimensions.dart` (`ZodiannDimensions.wheelDragSlop`, `ZodiannDimensions.wheelDragDeadZone`), `packages/shared_ui/test/theme/dimensions_test.dart`
+- Modify: `packages/feature_wheel/lib/feature_wheel.dart` (export), `packages/shared_ui/lib/src/theme/tokens/zodiann_dimensions.dart` (`ZodiannSize.wheelDragSlop`, `ZodiannSize.wheelDragDeadZone`, each with a doc comment saying it is a wheel drag token, not a kit value, kept in the token file for ARCH-7, in the style of the neighbouring wheel tokens), `packages/shared_ui/test/theme/dimensions_test.dart`
 
 **Interfaces:**
 - Produces: `double touchAngle(Offset point, Offset center)` (degrees, counter-clockwise from +x); `final class WheelDragAnchor { WheelDragAnchor({required double touchAngle, required double pointerLongitude}); double longitudeFor(double touchAngle); }` returning `normalizeDegrees(pointerLongitude + anchor.touchAngle − touchAngle)`; `bool wheelDragStartsAt(Offset point, WheelGeometry g)`; `bool inDeadZone(Offset point, WheelGeometry g)`.
@@ -99,7 +99,7 @@
   7. A touch outside the start radius changes nothing, while a drag that starts inside and ends outside keeps turning.
   8. Dead zone: updates inside it leave the state unchanged; after the finger exits on the opposite side the longitude equals `normalizeDegrees(P0 + a0 − a_exit)` (a stated expected value, about 180° away); no value is NaN or outside `[0, 360)`.
   8a. A touch-down at the exact centre, then a move outward: no jump, and the anchor is the first point outside the dead zone.
-  8b. A touch-down just inside the start radius (the touch-down point, not the post-slop point) starts a drag; one just outside does not.
+  8b. A touch-down just inside the start radius (the touch-down point, not the post-slop point) starts a drag when followed by a move of at least 20 px (so the pan slop is crossed); one just outside does not, even if the move ends inside the radius.
   9. Desktop and compact proportion tables, a padded parent and a parent with one unbounded axis: the angle the surface computes for a touch on a known longitude's marker equals that longitude's angle in `WheelGeometry` (same box as the painter).
   10. Hebrew locale: the same drag gives the same longitude (the drawing does not mirror).
   11. The painter's repaint count per move is one (a recording `WheelLayer` counts paints), and a counting widget placed beside the screen (not in it) that does not watch the state does not rebuild.
@@ -116,7 +116,7 @@
 - Test: `packages/feature_wheel/test/wheel_drag_mode_bar_test.dart`
 
 **Interfaces:**
-- Produces: `class WheelDragModeBar extends ConsumerWidget`: a `ZodiannSegmentedControl<WheelDragMode>` (labels `wheelDragRotate`, `wheelDragChangeDate`; icons `rotate`, `datewheel`; `semanticLabel` from a new key) beside a hint (`wheelDragRotateHint` / `wheelDragChangeDateHint`, 12 px regular, `text-2`; the role is `ZodiannTextStyles.label.copyWith(fontWeight: FontWeight.w400)`, as `label` is 12 medium and no role is 12 regular) that follows `state.dragMode`.
+- Produces: `class WheelDragModeBar extends ConsumerWidget`: a `ZodiannSegmentedControl<WheelDragMode>` (labels `wheelDragRotate`, `wheelDragChangeDate`; icons `rotate`, `datewheel`; `semanticLabel` from a new key) beside a hint (`wheelDragRotateHint` / `wheelDragChangeDateHint`, 12 px regular, `text-2`; read through the `ZodiannTextStyles` theme extension like the other widgets, as `label.copyWith(fontWeight: FontWeight.w400)`; an inline `copyWith` because one 12-regular use does not justify a new role; as `label` is 12 medium and no role is 12 regular) that follows `state.dragMode`.
 
 - [ ] **Step 1: Write failing tests:** the control shows "Rotate wheel" selected by default with the rotate hint; tapping "Change date" sets `dragMode` and shows the change-date hint; tapping back restores both; the strings match the kit's in EN and HE; the bar fits a 320 px phone width at text scale 2.0 without overflow (the hint wraps or drops to its own line, nothing clipped); Hebrew mirrors the bar; the segments and hint are in semantics (asserted with `find.bySemanticsLabel` on the control's semantic label and each segment label, EN and HE).
 - [ ] **Step 2: Run** `"$D/flutter" test test/wheel_drag_mode_bar_test.dart` in `packages/feature_wheel` and `"$D/flutter" test test/l10n/screen_copy_test.dart` in `packages/shared_ui`. Expected: FAIL.
@@ -162,11 +162,23 @@ No Critical findings; no item needed a user decision.
 | I2 | Important | A pan that starts in the dead zone has a garbage anchor | Applied: D5 lazy anchor, test 8a |
 | I3 | Important | Test 8 ("does not jump") contradicted D2 | Applied: D5 and test 8 reworded to the stated ~180° value |
 | I4 | Important | Hint size 13 vs the kit's 12; no 12 regular role | Applied: Task 4 names `label` with `w400`; Task 5 agrees |
-| I5 | Important | Token names inconsistent (`k` prefix) | Applied: `ZodiannDimensions.wheelDragSlop` / `wheelDragDeadZone`; barrel export checked in Task 1 |
+| I5 | Important | Token names inconsistent (`k` prefix) | Applied, then corrected in round 2 (C1): `ZodiannSize.wheelDragSlop` / `wheelDragDeadZone` |
 | I6 | Important | How the surface gets its box was vague | Applied: D5b, test 9 adds an unbounded-axis parent |
 | M1 | Minor | Rebuild constraint wrong (`WheelScreen` watches the state) | Applied: constraint and test 11 reworded |
 | M2 | Minor | Criterion 3 is checked only in isolation | Applied: acceptance table says so |
 | M3 | Minor | ZOD-WHL-011 must consume, not re-add, the hint | Applied: Task 6 Step 4 |
 | M4 | Minor | Semantics assertions unnamed | Applied: Task 4 test |
 
-Open items: none. Round 2 (focused on the revision) follows.
+Open items: none after round 2 (below).
+
+### Round 2 (verdict: approve after corrections)
+
+No Important findings; no item needed a user decision. Round 1's I1 to I4, I6 and M1 to M4 were confirmed resolved.
+
+| ID | Severity | Finding | Done |
+| --- | --- | --- | --- |
+| C1 | Critical | `ZodiannDimensions` is not a class; the tokens live on `ZodiannSize` (the file name is `zodiann_dimensions.dart`). The round 1 fix for I5 had introduced the wrong name | Applied: `ZodiannSize.wheelDragSlop` / `wheelDragDeadZone` everywhere, with doc comments in the style of the neighbouring wheel tokens; the barrel already exports the file |
+| M1 | Minor | The hint style is read through the `ZodiannTextStyles` theme extension; say why `copyWith` and not a new role | Applied: Task 4 |
+| M2 | Minor | Test 8b needs a move of at least 20 px for `onPanStart` to fire | Applied: test 8b |
+
+The two-round limit for this cycle is reached. The corrections were a rename checked against the code (`grep` finds no `ZodiannDimensions` or `kWheelDrag` left in this plan) and two local wording changes; no open items remain.
