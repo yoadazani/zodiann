@@ -167,7 +167,7 @@ Every drawing task in this section renders onto a single `CustomPainter` (ARCH-5
 | ZOD-WHL-015 | [Build the Time panel: step-size segmented control](zodiac-wheel/ZOD-WHL-015-build-the-time-panel-step-size-segmented-control.md) | High | Not Started |
 | ZOD-WHL-016 | [Build the Time panel: back/forward step buttons](zodiac-wheel/ZOD-WHL-016-build-the-time-panel-back-forward-step-buttons.md) | High | Not Started |
 | ZOD-WHL-017 | [Build automatic playback (play/pause)](zodiac-wheel/ZOD-WHL-017-build-automatic-playback-play-pause.md) | High | Not Started |
-| ZOD-WHL-018 | [Build the positions table](zodiac-wheel/ZOD-WHL-018-build-the-positions-table.md) | Critical | Not Started |
+| ZOD-WHL-018 | [Build the positions table](zodiac-wheel/ZOD-WHL-018-build-the-positions-table.md) | Critical | In Progress |
 | ZOD-WHL-019 | [Implement tap-row-to-snap wheel animation](zodiac-wheel/ZOD-WHL-019-implement-tap-row-to-snap-wheel-animation.md) | Medium | Not Started |
 | ZOD-WHL-020 | [Build the degree-crossings filter row](zodiac-wheel/ZOD-WHL-020-build-the-degree-crossings-filter-row.md) | High | Not Started |
 | ZOD-WHL-021 | [Build the degree-crossings results table/list and Moon-exclusion rule](zodiac-wheel/ZOD-WHL-021-build-the-degree-crossings-results-table-list-and-moon-exclusion-rule.md) | Critical | Not Started |
