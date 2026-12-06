@@ -13,6 +13,7 @@ final class OrientationProbeLayer implements WheelLayer {
   final points = <Offset>[];
   final zodiacs = <ZodiacColors>[];
   final bodyColors = <BodyColors>[];
+  final aspectColors = <AspectColors>[];
   final glyphStyles = <TextStyle>[];
   final labelStyles = <TextStyle>[];
 
@@ -21,6 +22,7 @@ final class OrientationProbeLayer implements WheelLayer {
     directions.add(context.textDirection);
     zodiacs.add(context.zodiac);
     bodyColors.add(context.bodyColors);
+    aspectColors.add(context.aspectColors);
     glyphStyles.add(context.glyphStyle);
     labelStyles.add(context.labelStyle);
     final point = context.geometry.offsetOf(

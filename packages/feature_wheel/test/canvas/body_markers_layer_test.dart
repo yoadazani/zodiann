@@ -132,6 +132,7 @@ WheelPaintContext _context(
   surfaces: theme.extension<ZodiannSurfaces>()!,
   zodiac: theme.extension<ZodiacColors>()!,
   bodyColors: theme.extension<BodyColors>()!,
+  aspectColors: theme.extension<AspectColors>()!,
   glyphStyle: theme.extension<ZodiannTextStyles>()!.glyph,
   labelStyle: theme.extension<ZodiannTextStyles>()!.micro,
   textDirection: TextDirection.ltr,
