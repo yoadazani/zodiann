@@ -118,22 +118,28 @@ class _WheelTimeFieldState extends ConsumerState<WheelTimeField> {
     setState(() => _failure = null);
   }
 
+  /// The local calendar date of [utc] in the zone. The supported range is
+  /// judged on the UTC instant, so its local dates depend on the zone: in
+  /// Israel it ends on 1 January 2101 and in New York it starts on 31 December
+  /// 1899.
+  DateTime _localDate(DateTime utc) {
+    final w = localWallClock(utc, ref.read(wheelTimeZoneProvider));
+    return DateTime(w.year, w.month, w.day);
+  }
+
   Future<void> _pick() async {
     final zone = ref.read(wheelTimeZoneProvider);
     final wall = localWallClock(ref.read(wheelStateProvider).moment, zone);
+    final first = _localDate(SupportedDateRange.start);
+    final last = _localDate(SupportedDateRange.end);
+    var initial = DateTime(wall.year, wall.month, wall.day);
+    if (initial.isBefore(first)) initial = first;
+    if (initial.isAfter(last)) initial = last;
     final date = await showDatePicker(
       context: context,
-      initialDate: DateTime(wall.year, wall.month, wall.day),
-      firstDate: DateTime(
-        SupportedDateRange.start.year,
-        SupportedDateRange.start.month,
-        SupportedDateRange.start.day,
-      ),
-      lastDate: DateTime(
-        SupportedDateRange.end.year,
-        SupportedDateRange.end.month,
-        SupportedDateRange.end.day,
-      ),
+      initialDate: initial,
+      firstDate: first,
+      lastDate: last,
     );
     if (date == null || !mounted) return;
     final time = await showTimePicker(
@@ -160,9 +166,23 @@ class _WheelTimeFieldState extends ConsumerState<WheelTimeField> {
         formatWallClock(DateTime.utc(2026, 11, 9, 12), hebrew: hebrew),
       ),
       NonexistentLocalTime() => l10n.wheelTimeErrorSkipped,
+      // The range's ends as the zone's wall clock, so the message agrees with
+      // what was typed (the range is judged on the UTC instant).
       MomentOutsideSupportedRange() => l10n.rangeOutsideSupported(
-        formatWallDate(SupportedDateRange.start, hebrew: hebrew),
-        formatWallDate(SupportedDateRange.end, hebrew: hebrew),
+        formatWallClock(
+          localWallClock(
+            SupportedDateRange.start,
+            ref.read(wheelTimeZoneProvider),
+          ),
+          hebrew: hebrew,
+        ),
+        formatWallClock(
+          localWallClock(
+            SupportedDateRange.end,
+            ref.read(wheelTimeZoneProvider),
+          ),
+          hebrew: hebrew,
+        ),
       ),
       _ => '',
     };
@@ -171,30 +191,36 @@ class _WheelTimeFieldState extends ConsumerState<WheelTimeField> {
   @override
   Widget build(BuildContext context) {
     final l10n = ZodiannLocalizations.of(context);
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        Expanded(
-          child: ZodiannTextField(
-            label: l10n.wheelTimeDateTime,
-            controller: _controller,
-            focusNode: _focus,
-            leadingIcon: ZodiannIcons.calendar,
-            onLeadingIconTap: _pick,
-            leadingIconSemanticLabel: l10n.wheelTimeOpenPicker,
-            ltr: true,
-            errorText: _failure == null ? null : _errorText(l10n),
-            keyboardType: TextInputType.datetime,
-            onSubmitted: (_) => _commit(),
+    // One tap region for the field and Now: a touch tap anywhere else leaves
+    // the field (Flutter does not unfocus on a touch tap outside on Android or
+    // iOS), which applies the typed value. A tap on Now is inside the region.
+    return TapRegion(
+      onTapOutside: (_) => _focus.unfocus(),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Expanded(
+            child: ZodiannTextField(
+              label: l10n.wheelTimeDateTime,
+              controller: _controller,
+              focusNode: _focus,
+              leadingIcon: ZodiannIcons.calendar,
+              onLeadingIconTap: _pick,
+              leadingIconSemanticLabel: l10n.wheelTimeOpenPicker,
+              ltr: true,
+              errorText: _failure == null ? null : _errorText(l10n),
+              keyboardType: TextInputType.datetime,
+              onSubmitted: (_) => _commit(),
+            ),
           ),
-        ),
-        const SizedBox(width: ZodiannSpace.s3),
-        ZodiannButton(
-          label: l10n.wheelTimeNow,
-          variant: ZodiannButtonVariant.accentOutline,
-          onPressed: _now,
-        ),
-      ],
+          const SizedBox(width: ZodiannSpace.s3),
+          ZodiannButton(
+            label: l10n.wheelTimeNow,
+            variant: ZodiannButtonVariant.accentOutline,
+            onPressed: _now,
+          ),
+        ],
+      ),
     );
   }
 }

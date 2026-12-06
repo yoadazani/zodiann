@@ -1,4 +1,6 @@
 import 'package:feature_wheel/feature_wheel.dart';
+import 'package:flutter/foundation.dart'
+    show debugDefaultTargetPlatformOverride;
 import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -130,8 +132,8 @@ void main() {
       await submitTime(tester, '01/01/1900 00:00');
       expect(
         find.text(
-          'This date is outside the supported range (01/01/1900 to '
-          '31/12/2100). Choose a date within it.',
+          'This date is outside the supported range (01/01/1900 14:00 to '
+          '01/01/2101 13:59). Choose a date within it.',
         ),
         findsOneWidget,
       );
@@ -187,6 +189,86 @@ void main() {
     });
   });
 
+  group('the range edges in the zone (review, Important 1)', () {
+    testWidgets('+2: 01/01/2101 00:30 is inside, and the picker still opens '
+        'on it', (tester) async {
+      await pumpTimePanel(tester);
+      await submitTime(tester, '01/01/2101 00:30');
+      expect(shownMoment(tester), DateTime.utc(2100, 12, 31, 22, 30));
+      await tester.tap(find.byType(ZodiannIcon));
+      await tester.pumpAndSettle();
+      final dialog = tester.widget<DatePickerDialog>(
+        find.byType(DatePickerDialog),
+      );
+      expect(dialog.lastDate, DateTime(2101, 1, 1));
+      expect(dialog.initialDate, DateTime(2101, 1, 1));
+    });
+
+    testWidgets('-5: the picker reaches 31/12/1899, the local date of the '
+        'first supported instant', (tester) async {
+      await pumpTimePanel(
+        tester,
+        zone: FixedOffsetTimeZone(-300),
+        initial: DateTime.utc(1900, 1, 1, 6),
+      );
+      await tester.tap(find.byType(ZodiannIcon));
+      await tester.pumpAndSettle();
+      final dialog = tester.widget<DatePickerDialog>(
+        find.byType(DatePickerDialog),
+      );
+      expect(dialog.firstDate, DateTime(1899, 12, 31));
+      expect(dialog.initialDate, DateTime(1900, 1, 1));
+    });
+
+    testWidgets('+2: 01/01/1900 00:00 is rejected and the message names the '
+        'local start, so it does not contradict the input', (tester) async {
+      await pumpTimePanel(tester);
+      await submitTime(tester, '01/01/1900 00:00');
+      expect(
+        find.text(
+          'This date is outside the supported range (01/01/1900 02:00 to '
+          '01/01/2101 01:59). Choose a date within it.',
+        ),
+        findsOneWidget,
+      );
+    });
+  });
+
+  group('touch focus loss (review, Important 2)', () {
+    testWidgets('a touch tap outside the field applies the typed value, as '
+        'on a phone', (tester) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      await pumpTimePanel(tester);
+      await tester.tap(timeInput);
+      await tester.enterText(timeInput, '10/11/2026 14:30');
+      await tester.pump();
+      await tester.tapAt(const Offset(1000, 700));
+      await tester.pump();
+      expect(shownMoment(tester), DateTime.utc(2026, 11, 10, 12, 30));
+      expect(inputText(tester), '10/11/2026 14:30');
+    });
+
+    testWidgets('a tap on Now is not outside: Now applies once', (
+      tester,
+    ) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      final clock = await pumpTimePanel(tester);
+      final moments = <DateTime>[];
+      containerOf(tester).listen(
+        wheelStateProvider.select((s) => s.moment),
+        (_, next) => moments.add(next),
+      );
+      await tester.tap(timeInput);
+      await tester.enterText(timeInput, '10/11/2026 14:30');
+      clock.now = DateTime.utc(2031, 5, 6, 7, 8);
+      await tester.tap(find.text('Now'));
+      await tester.pump();
+      expect(moments, [DateTime.utc(2031, 5, 6, 7, 8)]);
+    });
+  });
+
   group('the picker', () {
     testWidgets('opens from the calendar icon, bounded to the supported '
         'range', (tester) async {
@@ -197,7 +279,11 @@ void main() {
         find.byType(DatePickerDialog),
       );
       expect(dialog.firstDate, DateTime(1900));
-      expect(dialog.lastDate, DateTime(2100, 12, 31));
+      expect(
+        dialog.lastDate,
+        DateTime(2101, 1, 1),
+        reason: 'the last supported instant is 01:59 on 1 January 2101 at +2',
+      );
       expect(dialog.initialDate, DateTime(2026, 11, 9));
     });
 
