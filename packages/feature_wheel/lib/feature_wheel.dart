@@ -3,6 +3,7 @@ library;
 
 export 'src/canvas/body_marker.dart';
 export 'src/canvas/body_markers_layer.dart';
+export 'src/canvas/body_spread.dart';
 export 'src/canvas/degree_scale_layer.dart';
 export 'src/canvas/inner_disc_layer.dart';
 export 'src/canvas/pointer_layer.dart';

@@ -15,8 +15,8 @@ Regenerate only when a kit file changes (the manifest holds their SHA-256):
 of the glyph and of the degree label (2 px), the centroid of the dot's own
 colour (1 px), ink at the connector's midpoint, and the mean absolute
 difference over the annulus `dot - 6 .. connector start + 1` units. The test's
-displaced longitudes come from a copy of `kit.js` `spreadDisplay`; the app's
-spread is ZOD-WHL-005.
+displaced longitudes come from the app's `spreadBodyLongitudes` (ZOD-WHL-005, an
+exact port of `kit.js` `spreadDisplay`), so these references check that port.
 
 ## Measured 2026-12-05 (Chrome 158.0.8127.37, headless, Windows)
 

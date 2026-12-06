@@ -6,7 +6,7 @@
 - **Category:** [Zodiac Wheel](../README.md#zodiac-wheel) (`zodiac-wheel/`)
 - **Phase:** Phase 2
 - **Priority:** High
-- **Status:** Not Started
+- **Status:** In Progress
 - **Scope:** MVP
 
 ## Description
@@ -25,9 +25,9 @@ When two or more bodies are closer than the spread threshold, push their **displ
 
 ## Acceptance Criteria
 
-- [ ] A cluster of 4 bodies within a few degrees of each other spreads into distinct, non-overlapping discs, matching the reference screenshot's cluster layout approach.
-- [ ] True position (scale tick + inner dot) never moves, only the displayed disc and its connector.
-- [ ] Compact threshold (16°) is implemented as a named, documented constant distinct from desktop's 11°, pending D6 approval.
+- [ ] A cluster of 4 bodies within a few degrees of each other spreads into distinct, non-overlapping discs, matching the reference screenshot's cluster layout approach. (Open for the phone: verified for the desktop wheel at 11°, in pixels and against the kit's Chrome render; the compact discs are shown not to overlap at 16°, which is not wired yet, so the phone wheel, spreading at 11°, can still overlap until ZOD-WHL-024.)
+- [x] True position (scale tick + inner dot) never moves, only the displayed disc and its connector. (Host: `BodyMarker.longitude` is the port's value at every width; only `displayLongitude` is spread.)
+- [x] Compact threshold (16°) is implemented as a named, documented constant distinct from desktop's 11°, pending D6 approval. (`BodySpread.compactSeparation`, defined and unused; `BodySpread.desktopSeparation` is what `WheelScreen` passes at every width.)
 
 ## Dependencies
 

@@ -3,6 +3,7 @@ import 'package:astro_core/astro_core.dart'
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../canvas/body_marker.dart';
+import '../canvas/body_spread.dart';
 
 /// The wheel's position source (ZOD-WHL-014, D1): a feature package cannot
 /// import the app layer, so the wheel declares its own provider and the app
@@ -37,12 +38,20 @@ List<Body> wheelFailedBodies(Map<Body, EphemerisResult> results) => [
     if (results[body] != null && results[body] is! EphemerisSuccess) body,
 ];
 
-/// A marker per body in [longitudes], in [Body] order, at its true longitude
-/// (the compact spread is ZOD-WHL-005 and ZOD-WHL-024).
-List<BodyMarker> wheelMarkers(Map<Body, double> longitudes) => [
-  for (final body in Body.values)
-    if (longitudes[body] case final longitude?) BodyMarker(body, longitude),
-];
+/// A marker per body in [longitudes], in [Body] order: at its true longitude,
+/// with its disc pushed apart from close bodies by [separation] degrees
+/// (WH-4; `spreadBodyLongitudes`).
+List<BodyMarker> wheelMarkers(
+  Map<Body, double> longitudes, {
+  required double separation,
+}) {
+  final shown = spreadBodyLongitudes(longitudes, separation: separation);
+  return [
+    for (final body in Body.values)
+      if (longitudes[body] case final longitude?)
+        BodyMarker(body, longitude, displayLongitude: shown[body]),
+  ];
+}
 
 /// The last computed positions, kept while the port and the moment stay the
 /// same, so a pointer drag never asks the port again (D9).
