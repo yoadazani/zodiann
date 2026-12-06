@@ -41,7 +41,7 @@ When the wheel has keyboard focus, left/right arrows move one degree (ten with S
 
 ## Notes
 
-_No additional notes._
+- **From ZOD-WHL-010 (2026-12-06):** the drag mode is `WheelState.dragMode` (`WheelDragMode.rotateWheel` / `changeDate`). Arrow keys follow it. In rotate mode, one degree is `setPointerLongitude(current ∓ 1)`; a counter-clockwise turn lowers the pointer longitude, as a drag does. `WheelDragSurface` is where the wheel's gestures live.
 
 ---
 

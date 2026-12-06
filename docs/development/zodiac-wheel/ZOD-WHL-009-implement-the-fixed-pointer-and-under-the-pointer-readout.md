@@ -42,6 +42,7 @@ Draw the fixed pointer at 12 o'clock (which never moves — the wheel rotates un
 
 ## Notes
 
+- **Drag half closed (2026-12-06, ZOD-WHL-010):** `wheel_drag_surface_test.dart` shows `UnderPointerReadout`'s text changing during a drag. Criterion 2 stays open for the playback half (ZOD-WHL-017).
 - **State (2026-12-06):** implemented and verified on the host. Criteria 1 and 3 are met. Criterion 2 stays open: the readout follows the state's pointer longitude, but drag (ZOD-WHL-010) and playback (ZOD-WHL-017) do not exist yet.
 - **A chip never cuts a body name:** when the name and position do not fit on one line, the position moves under the name.
 - **From ZOD-L10-007 (2026-11-14):** the sign under the pointer is a `ZodiacSign`; display it with `ZodiannLocalizations.signName`. Never keep or compare a display name.

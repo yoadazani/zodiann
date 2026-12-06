@@ -5,6 +5,7 @@ import 'package:shared_ui/shared_ui.dart' show ZodiannBreakpoint;
 import 'canvas/wheel_canvas.dart';
 import 'geometry/wheel_proportions.dart';
 import 'state/wheel_state.dart';
+import 'wheel_drag_surface.dart';
 
 /// The zodiac wheel screen host (ZOD-WHL-001): the wheel canvas on the
 /// screen's one provider.
@@ -23,11 +24,12 @@ class WheelScreen extends ConsumerWidget {
     final breakpoint = ZodiannBreakpoint.forWidth(
       MediaQuery.sizeOf(context).width,
     );
-    return WheelCanvas(
-      proportions: breakpoint == ZodiannBreakpoint.desktop
-          ? WheelProportions.desktop
-          : WheelProportions.compact,
-      state: state,
+    final proportions = breakpoint == ZodiannBreakpoint.desktop
+        ? WheelProportions.desktop
+        : WheelProportions.compact;
+    return WheelDragSurface(
+      proportions: proportions,
+      child: WheelCanvas(proportions: proportions, state: state),
     );
   }
 }

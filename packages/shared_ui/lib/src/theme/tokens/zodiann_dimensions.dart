@@ -214,6 +214,15 @@ abstract final class ZodiannSize {
   /// Wheel readout chip: the glyph's font size (`.near .chip .glyph`).
   static const double pointerChipGlyph = 15.0;
 
+  /// Wheel drag: how far outside the outer sign ring a drag may still start
+  /// (ZOD-WHL-010). A wheel drag token, not a kit value; it lives here so
+  /// layout numbers come from the token files (ARCH-7).
+  static const double wheelDragSlop = 12.0;
+
+  /// Wheel drag: the radius about the centre inside which the touch angle is
+  /// ignored (ZOD-WHL-010). A wheel drag token, not a kit value (ARCH-7).
+  static const double wheelDragDeadZone = 8.0;
+
   /// Radio list: the dot's diameter (settings.html `.radio .dot`).
   static const double radioDot = 18.0;
 

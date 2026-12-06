@@ -62,4 +62,48 @@ void main() {
     );
     expect(const WheelState(pointerLongitude: 3), isNot(const WheelState()));
   });
+
+  group('drag mode (ZOD-WHL-010)', () {
+    WheelDragMode mode(ProviderContainer c) =>
+        c.read(wheelStateProvider).dragMode;
+
+    test('starts in rotate-wheel mode', () {
+      expect(mode(make()), WheelDragMode.rotateWheel);
+    });
+
+    test('setDragMode changes the mode and leaves the pointer alone', () {
+      final c = make();
+      set(c, 77);
+      c.read(wheelStateProvider.notifier).setDragMode(WheelDragMode.changeDate);
+      expect(mode(c), WheelDragMode.changeDate);
+      expect(read(c), 77);
+    });
+
+    test('setPointerLongitude leaves the mode alone', () {
+      final c = make();
+      c.read(wheelStateProvider.notifier).setDragMode(WheelDragMode.changeDate);
+      set(c, 10);
+      expect(mode(c), WheelDragMode.changeDate);
+    });
+
+    test('setting the same mode does not notify', () {
+      final c = make();
+      var calls = 0;
+      c.listen(wheelStateProvider, (_, _) => calls++);
+      c
+          .read(wheelStateProvider.notifier)
+          .setDragMode(WheelDragMode.rotateWheel);
+      expect(calls, 0);
+      c.read(wheelStateProvider.notifier).setDragMode(WheelDragMode.changeDate);
+      expect(calls, 1);
+    });
+
+    test('equal fields give equal states and hash codes', () {
+      const a = WheelState(dragMode: WheelDragMode.changeDate);
+      const b = WheelState(dragMode: WheelDragMode.changeDate);
+      expect(a, b);
+      expect(a.hashCode, b.hashCode);
+      expect(a, isNot(const WheelState()));
+    });
+  });
 }

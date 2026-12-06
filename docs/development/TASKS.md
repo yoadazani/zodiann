@@ -159,7 +159,7 @@ Every drawing task in this section renders onto a single `CustomPainter` (ARCH-5
 | ZOD-WHL-007 | [Render aspect chords on the inner disc](zodiac-wheel/ZOD-WHL-007-render-aspect-chords-on-the-inner-disc.md) | High | Not Started |
 | ZOD-WHL-008 | [Build the aspect legend](zodiac-wheel/ZOD-WHL-008-build-the-aspect-legend.md) | Low | Not Started |
 | ZOD-WHL-009 | [Implement the fixed pointer and "under the pointer" readout](zodiac-wheel/ZOD-WHL-009-implement-the-fixed-pointer-and-under-the-pointer-readout.md) | Critical | In Progress |
-| ZOD-WHL-010 | [Implement wheel rotation via drag (rotate-wheel mode)](zodiac-wheel/ZOD-WHL-010-implement-wheel-rotation-via-drag-rotate-wheel-mode.md) | Critical | Not Started |
+| ZOD-WHL-010 | [Implement wheel rotation via drag (rotate-wheel mode)](zodiac-wheel/ZOD-WHL-010-implement-wheel-rotation-via-drag-rotate-wheel-mode.md) | Critical | In Progress |
 | ZOD-WHL-011 | [Implement change-date drag mode](zodiac-wheel/ZOD-WHL-011-implement-change-date-drag-mode.md) | High | Not Started |
 | ZOD-WHL-012 | [Implement external-keyboard controls for the wheel](zodiac-wheel/ZOD-WHL-012-implement-external-keyboard-controls-for-the-wheel.md) | Medium | Not Started |
 | ZOD-WHL-013 | [Implement screen-reader accessibility actions for the wheel](zodiac-wheel/ZOD-WHL-013-implement-screen-reader-accessibility-actions-for-the-wheel.md) | Medium | Not Started |

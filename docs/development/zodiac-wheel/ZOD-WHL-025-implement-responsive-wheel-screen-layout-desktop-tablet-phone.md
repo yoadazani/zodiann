@@ -40,6 +40,7 @@ Arrange the wheel panel, readout, Time panel, Positions table, and Degree crossi
 
 ## Notes
 
+- **From ZOD-WHL-010 (2026-12-06):** put `WheelDragModeBar` at the top of the wheel `ZodiannPanel`; it is a `ZodiannPanelHead` (control at the start, hint at the end edge, hint below the control on a phone), so add no second head. On a device, check that a drag started on the wheel in the scrolling phone page turns the wheel and a drag from beside the disc scrolls the page.
 - **From ZOD-WHL-009 (2026-12-06):** place `UnderPointerReadout` below the wheel, pass it ZOD-WHL-014's positions, and test that a chip appears on the assembled screen. Kit padding 20 / 24 / 24 with a `line-soft` top rule, a 250 column beside the wheel on tablet, 16 on phone; the aspect legend beside or below. The readout uses a `LayoutBuilder`, so give it no intrinsic-sizing parent. It takes its sizes from the screen's width, not its own.
 
 ---

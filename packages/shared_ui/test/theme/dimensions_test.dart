@@ -138,6 +138,9 @@ void main() {
       'pointerChipPaddingStart': (ZodiannSize.pointerChipPaddingStart, 10),
       'pointerChipPaddingEnd': (ZodiannSize.pointerChipPaddingEnd, 12),
       'pointerChipGlyph': (ZodiannSize.pointerChipGlyph, 15),
+      // ZOD-WHL-010: wheel drag (not kit values).
+      'wheelDragSlop': (ZodiannSize.wheelDragSlop, 12),
+      'wheelDragDeadZone': (ZodiannSize.wheelDragDeadZone, 8),
     };
     sizes.forEach((name, value) {
       expect(value.$1, value.$2, reason: name);

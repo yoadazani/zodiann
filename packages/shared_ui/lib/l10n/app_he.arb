@@ -63,5 +63,9 @@
   "rangeOutsideSupported": "התאריך מחוץ לטווח הנתמך ({start} עד {end}). בחרו תאריך בתוך הטווח.",
   "rangeDataUnavailable": "נתוני המיקום לתאריך זה אינם זמינים במכשיר.",
   "underPointer": "מתחת למחוג",
-  "withinPointerOrb": "בטווח 3° מהמחוג"
+  "withinPointerOrb": "בטווח 3° מהמחוג",
+  "wheelDragRotate": "סיבוב הגלגל",
+  "wheelDragChangeDate": "שינוי תאריך",
+  "wheelDragRotateHint": "גוררים כדי לסובב את הגלגל. הזמן לא משתנה.",
+  "wheelDragChangeDateHint": "גרירה נגד כיוון השעון מקדמת את הזמן, מעלה ליום."
 }

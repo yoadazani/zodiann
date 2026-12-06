@@ -25,6 +25,9 @@ final _keys = <String, String Function(ZodiannLocalizations)>{
   'exportXlsx': (l) => l.actionExportXlsx,
   'underPointer': (l) => l.underPointer,
   'within3': (l) => l.withinPointerOrb,
+  'rotate': (l) => l.wheelDragRotate,
+  'changeDate': (l) => l.wheelDragChangeDate,
+  'rotateHint': (l) => l.wheelDragRotateHint,
 };
 
 void main() {
@@ -58,5 +61,22 @@ void main() {
         expect(getter(l), scalar(kitBlock, key), reason: '$lang $key');
       });
     }
+  });
+
+  // The change-date hint is inline in wheel.html, not in kit.js (ZOD-WHL-010).
+  test('wheel.html agrees on the change-date hint', () {
+    final html = File('../../design-reference/zodiann/_source/wheel.html')
+        .readAsStringSync();
+    // The first conditional after the drag-hint span is the hint's.
+    final m = RegExp("LANG === 'he' \\? '([^']*)' : '([^']*)'")
+        .firstMatch(html.substring(html.indexOf('class="drag-hint end"')))!;
+    expect(
+      lookupZodiannLocalizations(const Locale('he')).wheelDragChangeDateHint,
+      m.group(1),
+    );
+    expect(
+      lookupZodiannLocalizations(const Locale('en')).wheelDragChangeDateHint,
+      m.group(2),
+    );
   });
 }
