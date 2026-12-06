@@ -166,6 +166,45 @@ void main() {
       expect(markers.first.longitude, closeTo((312 + 10 / 24) % 360, 1e-9));
     });
 
+    // Sun and Moon 2 degrees apart, every other body at least 30 degrees from
+    // them and from each other, so only that pair interacts.
+    const closePair = {
+      Body.sun: 100.0,
+      Body.moon: 102.0,
+      Body.mercury: 160.0,
+      Body.venus: 200.0,
+      Body.mars: 240.0,
+      Body.jupiter: 280.0,
+      Body.saturn: 320.0,
+      Body.uranus: 20.0,
+      Body.neptune: 50.0,
+      Body.pluto: 80.0,
+      Body.node: 130.0,
+    };
+
+    for (final (name, width) in [
+      ('desktop', 1400.0),
+      ('tablet', 800.0),
+      ('phone', 390.0),
+    ]) {
+      testWidgets('close bodies spread at 11 degrees on the $name wheel '
+          '(ZOD-WHL-005, D6: not 16)', (tester) async {
+        await pumpWheelScreen(
+          tester,
+          size: Size(width, 1000),
+          port: FakePort(longitudes: closePair),
+        );
+        final markers = markersOf(tester).markers;
+        final sun = markers.firstWhere((m) => m.body == Body.sun);
+        final moon = markers.firstWhere((m) => m.body == Body.moon);
+        expect(sun.longitude, 100);
+        expect(moon.longitude, 102);
+        final gap = (moon.displayLongitude - sun.displayLongitude).abs();
+        expect(gap, greaterThanOrEqualTo(BodySpread.desktopSeparation));
+        expect(gap, lessThan(BodySpread.compactSeparation));
+      });
+    }
+
     testWidgets('a moment change gives new markers', (tester) async {
       await pumpWheelScreen(tester);
       final before = markersOf(tester).markers;

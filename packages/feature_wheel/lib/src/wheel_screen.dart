@@ -14,6 +14,7 @@ import 'package:shared_ui/shared_ui.dart'
         ZodiannTextStyles;
 
 import 'canvas/body_markers_layer.dart';
+import 'canvas/body_spread.dart';
 import 'canvas/degree_scale_layer.dart';
 import 'canvas/inner_disc_layer.dart';
 import 'canvas/pointer_layer.dart';
@@ -66,7 +67,13 @@ class _WheelScreenState extends ConsumerState<WheelScreen> {
     _failed = wheelFailedBodies(results);
     _layers = [
       ..._fixed,
-      BodyMarkersLayer(wheelMarkers(wheelLongitudes(results))),
+      // 11 degrees at every width: the compact 16 waits on D6 (ZOD-WHL-024).
+      BodyMarkersLayer(
+        wheelMarkers(
+          wheelLongitudes(results),
+          separation: BodySpread.desktopSeparation,
+        ),
+      ),
       const PointerLayer(),
     ];
   }

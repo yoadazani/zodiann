@@ -40,12 +40,39 @@ void main() {
       expect(longitudes.length, Body.values.length - 1);
     });
 
-    test('markers are in Body order at the true longitude', () {
-      final markers = wheelMarkers(wheelLongitudes(results));
+    test('markers are in Body order at the true longitude, spread apart', () {
+      // FakePort puts bodies 10 degrees apart, closer than 11, so they spread.
+      final longitudes = wheelLongitudes(results);
+      final markers = wheelMarkers(longitudes, separation: 11);
       expect(markers.map((m) => m.body).toList(), [
         for (final b in Body.values)
           if (b != Body.moon) b,
       ]);
+      for (final m in markers) {
+        expect(m.longitude, longitudes[m.body]);
+      }
+      final shown = markers.map((m) => m.displayLongitude).toList()..sort();
+      for (var i = 0; i < shown.length; i++) {
+        final next = shown[(i + 1) % shown.length];
+        expect((next - shown[i] + 360) % 360, greaterThanOrEqualTo(11));
+      }
+    });
+
+    test('close bodies: longitude is untouched, displayLongitude moves', () {
+      final markers = wheelMarkers({
+        Body.sun: 100,
+        Body.moon: 102,
+      }, separation: 11);
+      expect(markers.map((m) => m.longitude).toList(), [100, 102]);
+      final gap = markers[1].displayLongitude - markers[0].displayLongitude;
+      expect(gap.abs(), greaterThanOrEqualTo(11));
+    });
+
+    test('far-apart bodies stay identical', () {
+      final markers = wheelMarkers({
+        Body.mars: 138.45,
+        Body.pluto: 302.87,
+      }, separation: 11);
       for (final m in markers) {
         expect(m.displayLongitude, m.longitude);
       }

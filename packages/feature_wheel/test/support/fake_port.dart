@@ -5,10 +5,14 @@ import 'package:astro_core/astro_core.dart';
 /// Bodies in [failing] return [OutsideSupportedRange].
 final class FakePort implements EphemerisPort {
   /// A port that fails for [failing].
-  FakePort({this.failing = const {}});
+  FakePort({this.failing = const {}, this.longitudes});
 
   /// The bodies that fail.
   final Set<Body> failing;
+
+  /// When set, the longitude of each body in it, instead of the default (a body
+  /// missing from it keeps the default).
+  final Map<Body, double>? longitudes;
 
   /// How many times `position` was called.
   int calls = 0;
@@ -28,7 +32,7 @@ final class FakePort implements EphemerisPort {
     final day = utc.difference(DateTime.utc(2026)).inHours / 24;
     return EphemerisSuccess(
       EclipticPosition(
-        longitude: normalizeDegrees(body.index * 10 + day),
+        longitude: longitudes?[body] ?? normalizeDegrees(body.index * 10 + day),
         speed: 1,
       ),
     );
