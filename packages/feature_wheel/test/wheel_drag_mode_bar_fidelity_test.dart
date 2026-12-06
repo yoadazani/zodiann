@@ -6,7 +6,6 @@ import 'dart:io';
 import 'package:feature_wheel/feature_wheel.dart';
 import 'package:shared_ui/shared_ui.dart' show ZodiannSegmentedControl;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 
 import 'support/repo_root.dart';
 import 'wheel_drag_mode_bar_test.dart' show pumpBar, rotateHint;
