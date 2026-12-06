@@ -244,4 +244,126 @@ void main() {
       expect(position.textDirection, TextDirection.ltr);
     });
   });
+
+  group('phone', () {
+    const phone = Size(390, 900);
+
+    testWidgets('drops the Motion column and the sign names', (tester) async {
+      await pumpPositionsTable(
+        tester,
+        results: kitResults(),
+        size: phone,
+        panelWidth: 360,
+      );
+      for (final label in ['Body', 'Sign', 'Position']) {
+        expect(find.text(label), findsOneWidget, reason: label);
+      }
+      expect(find.text('Motion'), findsNothing);
+      expect(find.text('Direct'), findsNothing);
+      expect(find.text('Scorpio'), findsNothing);
+      expect(find.text('Leo'), findsNothing);
+    });
+
+    testWidgets('puts ℞ after the position of a retrograde body and the node', (
+      tester,
+    ) async {
+      await pumpPositionsTable(
+        tester,
+        results: kitResults(),
+        size: phone,
+        panelWidth: 360,
+      );
+      final scorpio = ZodiannGlyphs.signs[ZodiacSign.scorpio.index];
+      expect(_texts(tester, _row(Body.sun)), [
+        ZodiannGlyphs.body(Body.sun),
+        'Sun',
+        scorpio,
+        '17°03′',
+      ]);
+      expect(_texts(tester, _row(Body.mercury)), [
+        ZodiannGlyphs.body(Body.mercury),
+        'Mercury',
+        scorpio,
+        '6°11′',
+        ZodiannGlyphs.retrograde,
+      ]);
+      expect(_texts(tester, _row(Body.node)).last, ZodiannGlyphs.retrograde);
+      expect(_texts(tester, _row(Body.pluto)).last, '2°52′');
+    });
+
+    testWidgets('still speaks the sign and the motion', (tester) async {
+      final handle = tester.ensureSemantics();
+      await pumpPositionsTable(
+        tester,
+        results: kitResults(),
+        size: phone,
+        panelWidth: 360,
+      );
+      Finder spoken(Body body, String label) => find.descendant(
+        of: _row(body),
+        // The cell's node merges the position and the word, so match a part.
+        matching: find.bySemanticsLabel(RegExp(RegExp.escape(label))),
+      );
+      expect(spoken(Body.sun, 'Scorpio'), findsWidgets);
+      expect(spoken(Body.mercury, 'Retrograde'), findsWidgets);
+      expect(spoken(Body.node, 'Mean'), findsWidgets);
+      expect(spoken(Body.sun, 'Retrograde'), findsNothing);
+      handle.dispose();
+    });
+
+    testWidgets('699 is a phone and 700 a tablet', (tester) async {
+      await pumpPositionsTable(
+        tester,
+        results: kitResults(),
+        size: const Size(699, 900),
+        panelWidth: 460,
+      );
+      expect(find.text('Motion'), findsNothing);
+      await pumpPositionsTable(
+        tester,
+        results: kitResults(),
+        size: const Size(700, 900),
+        panelWidth: 460,
+      );
+      expect(find.text('Motion'), findsOneWidget);
+    });
+
+    testWidgets('Hebrew keeps Body at the right edge', (tester) async {
+      await pumpPositionsTable(
+        tester,
+        results: kitResults(),
+        size: phone,
+        panelWidth: 360,
+        locale: const Locale('he'),
+      );
+      expect(find.text('תנועה'), findsNothing);
+      final panel = tester.getRect(find.byType(WheelPositionsTable));
+      expect(
+        tester.getRect(find.text('גוף')).right,
+        greaterThan(panel.center.dx),
+      );
+      expect(find.text('עקרב'), findsNothing);
+    });
+  });
+
+  group('large text', () {
+    for (final (label, size, width) in [
+      ('phone at 320', const Size(320, 900), 300.0),
+      ('tablet at 700', const Size(700, 900), 460.0),
+    ]) {
+      testWidgets('text scale 2 does not overflow on the $label', (
+        tester,
+      ) async {
+        await pumpPositionsTable(
+          tester,
+          results: kitResults(),
+          size: size,
+          panelWidth: width,
+          textScale: 2,
+        );
+        expect(tester.takeException(), isNull);
+        expect(find.byType(ZodiannTableRow), findsNWidgets(11));
+      });
+    }
+  });
 }

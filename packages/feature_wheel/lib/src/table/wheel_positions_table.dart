@@ -48,13 +48,26 @@ class WheelPositionsTable extends ConsumerWidget {
     final density = width <= ZodiannBreakpoints.desktop
         ? ZodiannTableDensity.compact
         : ZodiannTableDensity.regular;
+    // Below the tablet breakpoint the Motion column and the sign names go and
+    // the retrograde mark moves beside the position (wheel.html, 700 px).
+    final phone = width < ZodiannBreakpoints.tablet;
     return ZodiannTable(
       density: density,
       columns: [
-        ZodiannTableColumn(label: strings.tableColumnBody, flex: 1.6),
-        ZodiannTableColumn(label: strings.tableColumnSign, flex: 1.2),
-        ZodiannTableColumn(label: strings.tableColumnPosition, flex: 0.85),
-        ZodiannTableColumn(label: strings.tableColumnMotion, flex: 1),
+        ZodiannTableColumn(
+          label: strings.tableColumnBody,
+          flex: phone ? 2.8 : 1.6,
+        ),
+        ZodiannTableColumn(
+          label: strings.tableColumnSign,
+          flex: phone ? 1 : 1.2,
+        ),
+        ZodiannTableColumn(
+          label: strings.tableColumnPosition,
+          flex: phone ? 1.6 : 0.85,
+        ),
+        if (!phone)
+          ZodiannTableColumn(label: strings.tableColumnMotion, flex: 1),
       ],
       rows: [
         for (final row in positionsRows(results))
@@ -63,9 +76,12 @@ class WheelPositionsTable extends ConsumerWidget {
             selected: row.body == selected,
             cells: [
               _BodyCell(body: row.body),
-              _SignCell(position: row.position),
-              _PositionCell(position: row.position),
-              _MotionCell(motion: row.motion),
+              _SignCell(position: row.position, showName: !phone),
+              _PositionCell(
+                position: row.position,
+                motion: phone ? row.motion : null,
+              ),
+              if (!phone) _MotionCell(motion: row.motion),
             ],
           ),
       ],
@@ -135,38 +151,46 @@ class _BodyCell extends StatelessWidget {
 }
 
 class _SignCell extends StatelessWidget {
-  const _SignCell({required this.position});
+  const _SignCell({required this.position, required this.showName});
 
   final ZodiacPosition? position;
+
+  /// Whether the sign's name is written. Without it (the phone) the glyph is
+  /// all that shows, so the cell speaks the name instead.
+  final bool showName;
 
   @override
   Widget build(BuildContext context) {
     final sign = position?.sign;
     if (sign == null) return const ExcludeSemantics(child: Text(_noValue));
     final theme = Theme.of(context);
+    final name = ZodiannLocalizations.of(context).signName(sign);
+    final glyph = _GlyphBox(
+      glyph: ZodiannGlyphs.signs[sign.index],
+      size: ZodiannSize.positionsSignGlyph,
+      box: ZodiannSize.positionsSignGlyphBox,
+      color: elementColor(theme.extension<ZodiacColors>()!, elementOf(sign)),
+    );
+    if (!showName) return Semantics(label: name, child: glyph);
     return Row(
       mainAxisSize: MainAxisSize.min,
       spacing: ZodiannSize.positionsSignGap,
       children: [
-        _GlyphBox(
-          glyph: ZodiannGlyphs.signs[sign.index],
-          size: ZodiannSize.positionsSignGlyph,
-          box: ZodiannSize.positionsSignGlyphBox,
-          color: elementColor(
-            theme.extension<ZodiacColors>()!,
-            elementOf(sign),
-          ),
-        ),
-        Flexible(child: Text(ZodiannLocalizations.of(context).signName(sign))),
+        glyph,
+        Flexible(child: Text(name)),
       ],
     );
   }
 }
 
 class _PositionCell extends StatelessWidget {
-  const _PositionCell({required this.position});
+  const _PositionCell({required this.position, required this.motion});
 
   final ZodiacPosition? position;
+
+  /// The motion to mark after the position (the phone, which has no Motion
+  /// column), or null for none.
+  final BodyMotion? motion;
 
   @override
   Widget build(BuildContext context) {
@@ -183,10 +207,45 @@ class _PositionCell extends StatelessWidget {
         child: ExcludeSemantics(child: Text(_noValue, style: style)),
       );
     }
-    return Text(
+    final degree = Text(
       position.degreeMinute,
       textDirection: TextDirection.ltr,
       style: style,
+    );
+    final word = switch (motion) {
+      BodyMotion.retrograde => ZodiannLocalizations.of(
+        context,
+      ).motionRetrograde,
+      BodyMotion.meanRetrograde => ZodiannLocalizations.of(context).motionMean,
+      _ => null,
+    };
+    if (word == null) return degree;
+    final styles = theme.extension<ZodiannTextStyles>()!;
+    // The kit's `.retro` takes the cell's size: the phone is compact, 13.
+    final mark = styles.glyph.copyWith(
+      fontSize: styles.small.fontSize,
+      fontWeight: FontWeight.w600,
+      color: theme.extension<AspectColors>()!.hard,
+    );
+    // A position with its mark that does not fit the column scales down: a
+    // number is never cut.
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: AlignmentDirectional.centerStart,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: ZodiannSpace.s1,
+        children: [
+          degree,
+          // The Motion column is gone, so the mark speaks the word.
+          Semantics(
+            label: word,
+            child: ExcludeSemantics(
+              child: Text(ZodiannGlyphs.retrograde, style: mark),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
