@@ -214,6 +214,25 @@ abstract final class ZodiannSize {
   /// Wheel readout chip: the glyph's font size (`.near .chip .glyph`).
   static const double pointerChipGlyph = 15.0;
 
+  /// Positions table, Body cell: the glyph's font size (kit.css
+  /// `.body-cell .glyph`).
+  static const double positionsBodyGlyph = 17.0;
+
+  /// Positions table, Body cell: the glyph's box width (`.body-cell .glyph`).
+  static const double positionsBodyGlyphBox = 22.0;
+
+  /// Positions table, Body cell: the gap after the glyph (`.body-cell`).
+  static const double positionsBodyGap = 10.0;
+
+  /// Positions table, Sign cell: the glyph's font size (`.sign-cell .glyph`).
+  static const double positionsSignGlyph = 15.0;
+
+  /// Positions table, Sign cell: the glyph's box width (`.sign-cell .glyph`).
+  static const double positionsSignGlyphBox = 16.0;
+
+  /// Positions table, Sign cell: the gap after the glyph (`.sign-cell`).
+  static const double positionsSignGap = 8.0;
+
   /// Wheel drag: how far outside the outer sign ring a drag may still start
   /// (ZOD-WHL-010). A wheel drag token, not a kit value; it lives here so
   /// layout numbers come from the token files (ARCH-7).

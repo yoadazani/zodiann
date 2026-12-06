@@ -138,6 +138,13 @@ void main() {
       'pointerChipPaddingStart': (ZodiannSize.pointerChipPaddingStart, 10),
       'pointerChipPaddingEnd': (ZodiannSize.pointerChipPaddingEnd, 12),
       'pointerChipGlyph': (ZodiannSize.pointerChipGlyph, 15),
+      // ZOD-WHL-018: kit.css `.body-cell`, `.sign-cell`.
+      'positionsBodyGlyph': (ZodiannSize.positionsBodyGlyph, 17),
+      'positionsBodyGlyphBox': (ZodiannSize.positionsBodyGlyphBox, 22),
+      'positionsBodyGap': (ZodiannSize.positionsBodyGap, 10),
+      'positionsSignGlyph': (ZodiannSize.positionsSignGlyph, 15),
+      'positionsSignGlyphBox': (ZodiannSize.positionsSignGlyphBox, 16),
+      'positionsSignGap': (ZodiannSize.positionsSignGap, 8),
       // ZOD-WHL-010: wheel drag (not kit values).
       'wheelDragSlop': (ZodiannSize.wheelDragSlop, 12),
       'wheelDragDeadZone': (ZodiannSize.wheelDragDeadZone, 8),
@@ -284,6 +291,26 @@ void main() {
 
   // ZOD-UI-010. The selected bar's 3 px is an inset shadow in the kit, which
   // cannot be parsed as a property, so it is asserted as a value.
+  test("the positions table's cell sizes are kit.css's (ZOD-WHL-018)", () {
+    final css = _kitCss();
+    String rule(String selector) => RegExp(
+      '${RegExp.escape(selector)} \\{([^}]*)\\}',
+    ).firstMatch(css)!.group(1)!;
+    double px(String block, String property) => double.parse(
+      RegExp('$property: (\\d+)px').firstMatch(block)!.group(1)!,
+    );
+    final bodyCell = rule('.body-cell');
+    final bodyGlyph = rule('.body-cell .glyph');
+    final signCell = rule('.sign-cell');
+    final signGlyph = rule('.sign-cell .glyph');
+    expect(px(bodyCell, 'gap'), ZodiannSize.positionsBodyGap);
+    expect(px(bodyGlyph, 'width'), ZodiannSize.positionsBodyGlyphBox);
+    expect(px(bodyGlyph, 'font-size'), ZodiannSize.positionsBodyGlyph);
+    expect(px(signCell, 'gap'), ZodiannSize.positionsSignGap);
+    expect(px(signGlyph, 'width'), ZodiannSize.positionsSignGlyphBox);
+    expect(px(signGlyph, 'font-size'), ZodiannSize.positionsSignGlyph);
+  });
+
   test("the table's header padding, compact padding and bar", () {
     final css = _kitCss();
     expect(
