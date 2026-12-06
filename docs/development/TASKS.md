@@ -154,7 +154,7 @@ Every drawing task in this section renders onto a single `CustomPainter` (ARCH-5
 | ZOD-WHL-002 | [Render the zodiac sign ring](zodiac-wheel/ZOD-WHL-002-render-the-zodiac-sign-ring.md) | Critical | Done (see task notes) |
 | ZOD-WHL-003 | [Render the degree scale](zodiac-wheel/ZOD-WHL-003-render-the-degree-scale.md) | High | Done (see task notes) |
 | ZOD-WHL-004 | [Render body markers (glyph, degree label, connector, true-position dot)](zodiac-wheel/ZOD-WHL-004-render-body-markers-glyph-degree-label-connector-true-position-dot.md) | Critical | Done (see task notes) |
-| ZOD-WHL-005 | [Implement the body display-spread (collision avoidance) algorithm](zodiac-wheel/ZOD-WHL-005-implement-the-body-display-spread-collision-avoidance-algorithm.md) | High | Not Started |
+| ZOD-WHL-005 | [Implement the body display-spread (collision avoidance) algorithm](zodiac-wheel/ZOD-WHL-005-implement-the-body-display-spread-collision-avoidance-algorithm.md) | High | In Progress (see task notes) |
 | ZOD-WHL-006 | [Render the retrograde indicator (℞)](zodiac-wheel/ZOD-WHL-006-render-the-retrograde-indicator.md) | Medium | Not Started |
 | ZOD-WHL-007 | [Render aspect chords on the inner disc](zodiac-wheel/ZOD-WHL-007-render-aspect-chords-on-the-inner-disc.md) | High | Not Started |
 | ZOD-WHL-008 | [Build the aspect legend](zodiac-wheel/ZOD-WHL-008-build-the-aspect-legend.md) | Low | Not Started |
