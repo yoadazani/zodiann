@@ -2,26 +2,44 @@ import 'package:astro_core/astro_core.dart' show normalizeDegrees;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+/// What a drag on the wheel does (WH-9, ZOD-WHL-010).
+enum WheelDragMode {
+  /// Only the display rotates; time stays fixed.
+  rotateWheel,
+
+  /// A counter-clockwise drag advances time, one degree per day
+  /// (ZOD-WHL-011).
+  changeDate,
+}
+
 /// The zodiac wheel screen's state (ZOD-WHL-001).
 ///
-/// Only the longitude under the fixed pointer today; WHL-009/010/014 extend
-/// it (time, drag mode) and keep it the screen's one provider (ARCH-3).
+/// The longitude under the fixed pointer and the drag mode today; ZOD-WHL-014
+/// adds time. It stays the screen's one provider (ARCH-3).
 @immutable
 final class WheelState {
   /// A state with the pointer at [pointerLongitude] degrees.
-  const WheelState({this.pointerLongitude = 0})
+  const WheelState({
+    this.pointerLongitude = 0,
+    this.dragMode = WheelDragMode.rotateWheel,
+  })
     // A debug assert: release relies on `setPointerLongitude` normalising.
     : assert(pointerLongitude >= 0 && pointerLongitude < 360);
 
   /// The ecliptic longitude under the fixed pointer, in `[0, 360)`.
   final double pointerLongitude;
 
-  @override
-  bool operator ==(Object other) =>
-      other is WheelState && other.pointerLongitude == pointerLongitude;
+  /// What a drag on the wheel does.
+  final WheelDragMode dragMode;
 
   @override
-  int get hashCode => pointerLongitude.hashCode;
+  bool operator ==(Object other) =>
+      other is WheelState &&
+      other.pointerLongitude == pointerLongitude &&
+      other.dragMode == dragMode;
+
+  @override
+  int get hashCode => Object.hash(pointerLongitude, dragMode);
 }
 
 /// Holds the [WheelState] and changes it.
@@ -33,7 +51,19 @@ class WheelController extends Notifier<WheelState> {
   ///
   /// Throws [ArgumentError] for NaN or infinity (the state stays unchanged).
   void setPointerLongitude(double longitude) {
-    final next = WheelState(pointerLongitude: normalizeDegrees(longitude));
+    final next = WheelState(
+      pointerLongitude: normalizeDegrees(longitude),
+      dragMode: state.dragMode,
+    );
+    if (next != state) state = next;
+  }
+
+  /// Chooses what a drag does; the pointer stays where it is.
+  void setDragMode(WheelDragMode mode) {
+    final next = WheelState(
+      pointerLongitude: state.pointerLongitude,
+      dragMode: mode,
+    );
     if (next != state) state = next;
   }
 }
