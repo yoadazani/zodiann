@@ -12,10 +12,10 @@
 
 ## Decisions
 
-- **D1. Detection is not recomputed.** The adapter builds a `Map<Body, EclipticPosition>` from the `EphemerisSuccess` results and calls `findAspects(positions)` with the default orbs. Chord order is `findAspects` order (pairs in `Body` order), which is the kit's pair order, so overlapping chords paint in the kit's order. User orbs (ZOD-ASP-002) and a visible-bodies filter (settings) are out of scope; the later task passes its orbs and filters the map before `findAspects` (hand-off note written in ZOD-ASP-002's task file if it names the wheel, otherwise in this plan's record).
+- **D1. Detection is not recomputed.** The adapter builds a `Map<Body, EclipticPosition>` from the `EphemerisSuccess` results and calls `findAspects(positions)` with the default orbs. Chord order is `findAspects` order (pairs in `Body` order), which is the kit's pair order, so overlapping chords paint in the kit's order. The order was checked against `kit.js` lines 169-181: `Body` order without the node equals the kit's `BODIES` order. User orbs (ZOD-ASP-002) and a visible-bodies filter (settings) are out of scope. Hand-off, written now as a note in ZOD-ASP-002's task file: `wheelAspectChords` will gain an `orbs` parameter that ZOD-ASP-002 passes through to `findAspects`, and a visible-bodies filter must be applied to the positions before `findAspects`.
 - **D2. Chord value type.** `AspectChord { Aspect aspect; double firstLongitude; double secondLongitude }` in `canvas/aspect_chord.dart`, const-constructible, with `==`/`hashCode` (the painter compares layers with `listEquals`). It carries true longitudes only: the spread (`BodyMarker.displayLongitude`) is never an input, so a chord cannot use a displayed position (criterion 1).
 - **D3. The layer draws only what it is given.** `AspectChordsLayer(Iterable<AspectChord>)`, a `WheelLayer`. Each chord is one `drawLine` from `g.offsetOf(firstLongitude, p.innerDiscRadius, pointerLongitude: pointer)` to the same for the second, `StrokeCap.butt` (SVG default), colour `context.aspectColors.colorFor(kind)` with alpha `color.a * 0.9`, stroke `1.3` kit units: `g.radius / WheelProportions.referenceRadius * 1.3`, the pattern of `InnerDiscLayer`'s outline. The chord ends sit on the disc's rim (`rInner`), as the kit's do. No colour literal in the layer (ARCH-7).
-- **D4. The node never touches a chord, enforced three ways.** `findAspects` skips the node; `Aspect`'s constructor throws for it; `AspectChordsLayer`'s constructor throws `ArgumentError` for a chord whose aspect names the node (unreachable through `Aspect`, kept as the "verify here too" the task asks for, tested with a hand-built chord that cannot exist, so the check is exercised through a test double only if `Aspect` cannot be built with the node: in that case the test asserts the `Aspect` constructor throws and the layer test asserts a layer built from `wheelAspectChords` over results that include a node at an exact conjunction paints no chord for it).
+- **D4. The node never touches a chord, by construction, proven by tests.** `findAspects` skips the node, and `Aspect`'s constructor throws for it, so an `AspectChord` (which holds an `Aspect`) cannot name it. The layer adds no node check: it would be unreachable and untestable. The task's "verify here too" is met by: the `wheelAspectChords` tests (node at 0 with the Sun at 0, node at 180 with the Sun at 0: no chord) and a screen test over a full eleven-body chart asserting no chord's `aspect.first` or `aspect.second` is `Body.node`.
 - **D5. Failed positions are shown, not hidden.** A body whose position failed is absent from the map, and `findAspects` cannot tell. `WheelScreen` already names such bodies in `_PositionsUnavailable` (ZOD-WHL-014, D10). This task adds no new notice; a screen test proves the notice stays and chords are drawn only among the bodies that have positions. Task note for ZOD-WHL-025: the notice must stay wherever the wheel is placed.
 - **D6. Context change.** `WheelPaintContext` and `WheelPainter` gain a required `aspectColors` field read from `Theme.extension<AspectColors>()` in `WheelCanvas` (the way `bodyColors` is). `shouldRepaint` compares it. The four test helpers that build a `WheelPaintContext` are updated. No other layer changes.
 - **D7. Not in scope:** the aspect legend (ZOD-WHL-008), orb settings (ZOD-ASP-002), the compact drawing's other sizes (ZOD-WHL-024), ℞ (ZOD-WHL-006), any change to `astro_core`, `findAspects` or `AspectColors`.
@@ -43,14 +43,14 @@
 
 - Create: `packages/feature_wheel/lib/src/canvas/aspect_chord.dart` (value type), `packages/feature_wheel/lib/src/canvas/aspect_chords_layer.dart` (layer)
 - Modify: `lib/src/canvas/wheel_layer.dart` (context), `lib/src/canvas/wheel_painter.dart`, `lib/src/canvas/wheel_canvas.dart`, `lib/src/time/wheel_positions.dart` (`wheelAspectChords`), `lib/src/wheel_screen.dart`, `lib/feature_wheel.dart` (exports)
-- Tests: `test/canvas/aspect_chords_layer_test.dart`, `test/canvas/aspect_chords_fidelity_test.dart`, `test/time/wheel_positions_test.dart`, `test/wheel_screen_test.dart`; the four existing context helpers (`body_markers_layer_test.dart`, `degree_scale_layer_test.dart`, `pointer_layer_test.dart`, `sign_ring_layer_test.dart`)
+- Tests: `test/canvas/wheel_canvas_test.dart`, `test/support/wheel_harness.dart`, `test/canvas/aspect_chords_layer_test.dart`, `test/canvas/aspect_chords_fidelity_test.dart`, `test/time/wheel_positions_test.dart`, `test/wheel_screen_test.dart`; the four existing context helpers (`body_markers_layer_test.dart`, `degree_scale_layer_test.dart`, `pointer_layer_test.dart`, `sign_ring_layer_test.dart`)
 - Tooling and fixtures: `tool/wheel/render_aspect_chord_references.dart`, `packages/feature_wheel/test/fixtures/aspect_chords/`
 
 ## Tasks
 
 ### Task 1: The context carries the aspect colours
 
-**Files:** modify `wheel_layer.dart`, `wheel_painter.dart`, `wheel_canvas.dart` and the four test helpers listed above.
+**Files:** modify `wheel_layer.dart`, `wheel_painter.dart`, `wheel_canvas.dart`; the four test helpers listed above; `test/canvas/wheel_canvas_test.dart` (its `painter()` helper, which builds `WheelPainter`, takes an `aspectColors` parameter defaulting to graphite, as `bodyColors` does); `test/support/wheel_harness.dart` (its recording layer also records `aspectColors`).
 
 **Interfaces:**
 - Produces: `WheelPaintContext.aspectColors` (`AspectColors`, required), `WheelPainter.aspectColors` (required, in `shouldRepaint`).
@@ -70,8 +70,9 @@
 - Consumes: `findAspects(Map<Body, EclipticPosition>)` from `astro_core`.
 
 - [ ] **Step 1: Write the failing tests.**
-  - `wheelAspectChords` with a `FakePort(longitudes: ...)` through `computeWheelPositions`: Sun 0, Mars 8.0 gives one chord, kind `conjunction`, `firstLongitude 0`, `secondLongitude 8`, first and second in `Body` order; Mars 8.5 gives none.
-  - Edges, one chord each at the edge and none 0.5 beyond: Sun 0 / Venus 64 (sextile) and 64.5; Sun 0 / Jupiter 188 (opposition) and 188.5; Sun 0 / Saturn 96 (square, 90 + 6) and 96.5; Sun 0 / Uranus 126 (trine) and 126.5. Every other body is placed at a longitude far from all aspects of the others (the test asserts the full chord list, so the layout must be chosen with no accidental aspect: build each case from two bodies only, the rest absent from the map by passing only those two results).
+  - **Setup:** every `wheelAspectChords` test hand-builds its `Map<Body, EphemerisResult>`, e.g. `{Body.sun: EphemerisSuccess(EclipticPosition(longitude: 0, speed: 1)), Body.mars: ...}`, holding only the bodies under test (plus an `OutsideSupportedRange` for a failing one). `FakePort` is not used here: it fills every body it is not given, which would add chords. `FakePort` is for the screen and fidelity tests only.
+  - Sun 0, Mars 8.0 gives one chord, kind `conjunction`, `firstLongitude 0`, `secondLongitude 8`, first and second in `Body` order; Mars 8.5 gives none.
+  - Edges, one chord each at the edge and none 0.5 beyond: Sun 0 / Venus 64 (sextile) and 64.5; Sun 0 / Jupiter 188 (opposition) and 188.5; Sun 0 / Saturn 96 (square, 90 + 6) and 96.5; Sun 0 / Uranus 126 (trine) and 126.5. Each case is built from the two bodies only, and asserts the full chord list.
   - Node: the node at 0 with the Sun at 0 gives no chord; the node at 180 with the Sun at 0 gives none.
   - Failure: a result map where Mars is `OutsideSupportedRange` and Sun/Moon are at an exact trine gives the Sun-Moon chord only.
   - Empty map and a one-body map give an empty list; the list is unmodifiable.
@@ -94,8 +95,8 @@
   - One `drawLine` per chord, nothing else drawn, in the chord order.
   - Endpoints: for chords at pointer 0 and at pointer 123.4, desktop and compact proportions, both ends equal `g.offsetOf(longitude, p.innerDiscRadius, pointerLongitude: pointer)` within 1e-6, so each end is on the disc rim at the **true** longitude.
   - Stroke width equals `g.radius / 300 * 1.3`; `strokeCap` is butt; style stroke.
-  - Colour: conjunction uses `conj` (amber), sextile and trine `soft`, square and opposition `hard`, each with alpha `token.a * 0.9`, in both themes (graphite and porcelain), compared to the token values, not to literals in the layer.
-  - A chord list built from a spread pair (Sun 227.05, Moon 228.69 through `wheelMarkers` at 11 degrees and `wheelAspectChords`): the line ends equal the true-longitude offsets and differ from the displayed-longitude offsets.
+  - Colour: conjunction uses `conj` (amber), sextile and trine `soft`, square and opposition `hard`, each with alpha `closeTo(token.a * 0.9, 1e-6)` (`withValues` stores a float), in both themes (graphite and porcelain), compared to the token values, not to literals in the layer.
+  - A chord list built from a spread pair (a hand-built two-body result map, Sun 227.05 and Moon 228.69, through `wheelMarkers(wheelLongitudes(results), separation: 11)` and `wheelAspectChords(results)`): the line ends equal the true-longitude offsets and differ from the displayed-longitude offsets.
   - Empty list paints nothing and does not throw.
   - `BodyMarker` and chord layers together: with the layer order `InnerDiscLayer`, chords, markers, the recorded draw order puts every chord line before the first marker connector.
   - Layer equality (same chords equal, different chord not) and that two `AspectChordsLayer` over equal lists are `==` (so the painter does not repaint on rebuild).
@@ -114,8 +115,8 @@
 
 - [ ] **Step 1: Write the failing tests** (the screen's existing harness with `FakePort(longitudes: ...)`):
   - The painter's layer list has `AspectChordsLayer` between `InnerDiscLayer` and `BodyMarkersLayer`.
-  - T-ASP-1 edges visible on the screen (criterion 3): for each of the pairs in Task 2's edge table, at the edge the screen's chords layer holds one chord of the right kind, 0.5 beyond it holds none. Moving the moment (a `FakePort` that depends on the moment is not needed: build two ports) swaps the list.
-  - Node: the node at the Sun's longitude gives no chord, and a fully populated chart (all eleven bodies) never has a chord naming the node (assert over every chord).
+  - T-ASP-1 edges visible on the screen (criterion 3): the screen computes all eleven bodies, and `FakePort` gives any body it is not told the default longitude, so the chord list holds other chords too. For each pair in Task 2's edge table the test therefore filters the screen's chords layer by `aspect.first` and `aspect.second` (the other nine bodies stay at their defaults and are ignored): at the edge one chord of the right kind, 0.5 beyond it none. Two ports (edge and beyond) are built, no moment change is needed.
+  - Node: the node at the Sun's longitude gives no chord naming the node, and over the fully populated chart no chord's `aspect.first` or `aspect.second` is `Body.node` (assert over every chord).
   - Failure: with Mars failing, the "positions unavailable" notice names Mars, the chords layer holds only chords among the other bodies, and a chart with no failures shows no notice.
   - Identity: rebuilding the screen with the same results (a drag) does not rebuild the chords layer (the layer instance in the painter is the same), so a drag repaints no more than before.
 - [ ] **Step 2: Run** `$FLUTTER test test/wheel_screen_test.dart`. Expected: FAIL (no chords layer).
@@ -135,7 +136,7 @@
 
 ### Task 6: Verify and record
 
-- [ ] Run, one package at a time: `cd packages/feature_wheel && $FLUTTER test`; `$FLUTTER analyze`; `$DART format --set-exit-if-changed .` in the package and for `tool/wheel`. Also the architecture guards that run from the app (ARCH-3 allowlist for names; layers hold no colour literal): run the repository's guard tests that `feature_wheel` changes can touch (`test/architecture` at the root, as `ci.md` names them). Record actual commands, counts and the head commit.
+- [ ] Run, one package at a time: `cd packages/feature_wheel && $FLUTTER test`; `$FLUTTER analyze`; `$DART format --set-exit-if-changed .` in the package and for `tool/wheel`. Also the root architecture guards (`cd <repo root> && $FLUTTER test test/architecture`; the relevant ones are the no-colour-literal and no-magic-dimension guards, which the layer's 1.3 and 0.9 constants must satisfy; the exact guard file names are read from `test/architecture` and `docs/ci.md` section 9 when running). Record actual commands, counts and the head commit.
 - [ ] Independent whole-branch review by a fresh reviewer (Section 5 step 5); fix important findings test-first.
 - [ ] Update the task file (tick criteria 1 and 2 and 3 with the evidence; criterion 3 is "visually verifiable": ticked from the screen's layer test and the fidelity render, with a scope note that the app has no route to the wheel until ZOD-WHL-025, so there is no device check), `docs/development/TASKS.md`, `docs/PROGRESS.md` (plan path, decisions, verification, git state).
 - [ ] Commit, push, open the PR into `main`, record the PR link.
@@ -143,3 +144,15 @@
 ## Execution method
 
 Sequential in this session (`executing-plans`). The tasks share `WheelPaintContext` and the screen's layer list in order, so none is independent; no subagent use except the plan review and the final branch review.
+
+## Plan review
+
+**Round 1 (2026-12-06): approve after corrections.** No Critical finding.
+- **I1 Important, D4 garbled with a dead layer check:** applied. D4 now states the node is excluded by construction (`findAspects`, the `Aspect` constructor), the layer adds no check, and the evidence is the adapter tests and a screen test over a full chart.
+- **I2 Important, Task 2 test setup ambiguous (`FakePort` fills missing bodies):** applied. Adapter tests hand-build their result maps; `FakePort` is for the screen and fidelity tests only; the spread-pair test is built by hand.
+- **I3 Important, Task 4 edge tests could not hold "one chord / none" with eleven bodies:** applied, option (a): filter the chords by the pair under test.
+- **I4 Important, Task 1 file list incomplete:** applied. `wheel_canvas_test.dart` and `test/support/wheel_harness.dart` added to Task 1 and the file structure.
+- **M1 (guard command), M2 (ASP-002 hand-off, note written in its task file), M3 (Body order verified against `kit.js` 169-181), M4 (alpha tolerance):** applied.
+- **N1 Needs user decision, criterion 3 evidenced by tests and the Chrome-render fidelity check, with the device check deferred to ZOD-WHL-025 (no route to `WheelScreen` yet):** open; asked of the owner with the plan.
+
+Round 2: pending.
