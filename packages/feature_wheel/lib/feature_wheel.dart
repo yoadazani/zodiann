@@ -2,6 +2,7 @@
 library;
 
 export 'src/canvas/aspect_chord.dart';
+export 'src/canvas/aspect_chords_layer.dart';
 export 'src/canvas/body_marker.dart';
 export 'src/canvas/body_markers_layer.dart';
 export 'src/canvas/body_spread.dart';
