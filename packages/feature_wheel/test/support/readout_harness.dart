@@ -5,6 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
 
+import 'test_moment.dart';
+
 /// Mounts an [UnderPointerReadout] in a themed app on a view of [size] logical
 /// pixels (which is what picks the breakpoint), with the pointer at [pointer].
 /// [boxWidth] narrows the readout's box without changing the view.
@@ -26,6 +28,7 @@ Future<void> pumpReadout(
   final readout = UnderPointerReadout(longitudes: longitudes);
   await tester.pumpWidget(
     ProviderScope(
+      overrides: [wheelClockProvider.overrideWithValue(() => testMoment)],
       observers: observers,
       child: MaterialApp(
         theme: ZodiannTheme.porcelain,

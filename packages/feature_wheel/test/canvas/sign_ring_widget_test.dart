@@ -7,6 +7,7 @@ import 'package:shared_ui/shared_ui.dart';
 import '../support/load_wheel_fonts.dart';
 import '../support/wheel_capture.dart';
 import '../support/wheel_harness.dart';
+import '../support/test_moment.dart';
 
 Future<List<int>> _bytes(WidgetTester tester) => captureBytes(tester);
 
@@ -72,7 +73,7 @@ void main() {
     await pumpWheelCanvas(
       tester,
       wrap: _onSurface(),
-      state: const WheelState(pointerLongitude: 30),
+      state: WheelState(moment: testMoment, pointerLongitude: 30),
     );
     final atThirty = await _bytes(tester);
     // One sign (30°) further: the sector pattern is 12-fold, so the tints land
@@ -99,7 +100,7 @@ void l6Tests() {
             await pumpWheelCanvas(
               tester,
               proportions: proportions,
-              state: const WheelState(pointerLongitude: 227.05),
+              state: WheelState(moment: testMoment, pointerLongitude: 227.05),
               layers: const [SignRingLayer()],
               locale: Locale(language),
               brightness: brightness,

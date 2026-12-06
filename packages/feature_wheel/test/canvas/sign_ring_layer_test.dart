@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart' show ThemeData;
 import 'package:shared_ui/shared_ui.dart';
 
 import '../support/load_wheel_fonts.dart';
+import '../support/test_moment.dart';
 
 const _desktop = WheelProportions.desktop;
 const _compact = WheelProportions.compact;
@@ -68,7 +69,7 @@ WheelPaintContext _context(
 ) => WheelPaintContext(
   canvas: canvas,
   geometry: geometry,
-  state: WheelState(pointerLongitude: pointer),
+  state: WheelState(moment: testMoment, pointerLongitude: pointer),
   surfaces: theme.extension<ZodiannSurfaces>()!,
   zodiac: theme.extension<ZodiacColors>()!,
   bodyColors: theme.extension<BodyColors>()!,

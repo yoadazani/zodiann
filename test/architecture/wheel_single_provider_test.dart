@@ -87,11 +87,58 @@ void main() {
     expect(files, isNotEmpty);
   });
 
-  test('exactly one provider declaration in feature_wheel/lib', () {
+  group('the injection allowlist (ZOD-WHL-014, D3)', () {
+    test('names the declared providers', () {
+      expect(
+        providerDeclarationNames(
+          'final Provider<int> aProvider = Provider<int>((r) => 1);\n'
+          'final bProvider =\n    NotifierProvider<X, Y>(X.new);',
+        ),
+        ['aProvider', 'bProvider'],
+      );
+    });
+
+    test('a fifth, unlisted provider counts as screen state', () {
+      expect(
+        countScreenStateProviders(
+          'final wheelStateProvider = NotifierProvider<X, Y>(X.new);\n'
+          'final extraProvider = Provider<int>((r) => 1);',
+        ),
+        2,
+      );
+    });
+
+    test('allowlisted providers are not screen state', () {
+      expect(
+        countScreenStateProviders(
+          'final wheelClockProvider = Provider<int>((r) => 1);\n'
+          'final deviceZoneNameProvider = Provider<String?>((r) => null);',
+        ),
+        0,
+      );
+    });
+
+    test('every allowlist entry says why', () {
+      for (final reason in injectionProviders.values) {
+        expect(reason.trim(), isNotEmpty);
+      }
+    });
+  });
+
+  test('exactly one screen-state provider declaration in feature_wheel/lib', () {
     final count = files
-        .map((f) => countProviderDeclarations(f.readAsStringSync()))
+        .map((f) => countScreenStateProviders(f.readAsStringSync()))
         .fold<int>(0, (a, b) => a + b);
     expect(count, 1, reason: 'expected 1 provider declaration, found $count');
+  });
+
+  test('each allowlisted injection provider is declared at most once', () {
+    final names = [
+      for (final f in files) ...providerDeclarationNames(f.readAsStringSync()),
+    ];
+    for (final name in injectionProviders.keys) {
+      expect(names.where((n) => n == name).length, lessThanOrEqualTo(1));
+    }
   });
 
   test('no ProviderScope or ProviderContainer in feature_wheel/lib', () {

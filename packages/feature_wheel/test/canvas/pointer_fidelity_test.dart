@@ -11,6 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../support/repo_root.dart';
 import '../support/wheel_capture.dart';
 import '../support/wheel_harness.dart';
+import '../support/test_moment.dart';
 
 // Fidelity of the pointer and centre dot against Chrome's rendering of the
 // design kit (tool/wheel/render_pointer_references.dart): one reference per
@@ -86,7 +87,7 @@ void main() {
         await pumpWheelCanvas(
           tester,
           proportions: proportions,
-          state: const WheelState(pointerLongitude: _pointer),
+          state: WheelState(moment: testMoment, pointerLongitude: _pointer),
           layers: const [PointerLayer()],
           brightness: brightness,
           wrap: onSurface(),

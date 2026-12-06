@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
 
 import 'support/wheel_harness.dart';
+import 'support/test_moment.dart';
 
 final class CountingObserver extends ProviderObserver {
   final added = <Object>[];
@@ -30,6 +31,7 @@ Future<void> pumpWheelScreen(
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     ProviderScope(
+      overrides: [wheelClockProvider.overrideWithValue(() => testMoment)],
       observers: [?observer],
       child: MaterialApp(
         theme: ZodiannTheme.porcelain,
@@ -50,7 +52,9 @@ void main() {
   testWidgets('ARCH-3: one provider, and no scope of its own', (tester) async {
     final observer = CountingObserver();
     await pumpWheelScreen(tester, observer: observer);
-    expect(observer.added, [wheelStateProvider]);
+    expect(observer.added.where((p) => p != wheelClockProvider), [
+      wheelStateProvider,
+    ], reason: 'one state provider, plus the injected clock');
     expect(find.byType(ProviderScope), findsOneWidget);
   });
 
@@ -65,7 +69,7 @@ void main() {
     container.read(wheelStateProvider.notifier).setPointerLongitude(42);
     await tester.pump();
     final painter = painterOf(tester);
-    expect(painter.state, const WheelState(pointerLongitude: 42));
+    expect(painter.state, WheelState(moment: testMoment, pointerLongitude: 42));
     expect(painter.proportions, proportions);
   });
 

@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
 
+import 'test_moment.dart';
+
 /// A test-only layer that records what the painter hands every layer and
 /// draws one mark at longitude 90 (9 o'clock when the pointer is at 0°), the
 /// asymmetry a rotationally symmetric disc lacks.
@@ -53,7 +55,7 @@ Future<void> pumpWheelCanvas(
   WidgetTester tester, {
   Size size = const Size(644, 656),
   WheelProportions proportions = WheelProportions.desktop,
-  WheelState state = const WheelState(),
+  WheelState? state,
   List<WheelLayer> layers = const [
     SignRingLayer(),
     DegreeScaleLayer(),
@@ -68,7 +70,7 @@ Future<void> pumpWheelCanvas(
   addTearDown(tester.view.reset);
   final canvas = WheelCanvas(
     proportions: proportions,
-    state: state,
+    state: state ?? WheelState(moment: testMoment),
     layers: layers,
   );
   await tester.pumpWidget(

@@ -12,6 +12,7 @@ import '../support/load_wheel_fonts.dart';
 import '../support/repo_root.dart';
 import '../support/wheel_capture.dart';
 import '../support/wheel_harness.dart';
+import '../support/test_moment.dart';
 
 // Fidelity of the sign ring against Chrome's rendering of the design kit
 // (tool/wheel/render_sign_ring_references.dart): one reference per table and
@@ -61,7 +62,7 @@ void main() {
         await pumpWheelCanvas(
           tester,
           proportions: proportions,
-          state: const WheelState(pointerLongitude: 227.05),
+          state: WheelState(moment: testMoment, pointerLongitude: 227.05),
           layers: const [SignRingLayer()],
           brightness: brightness,
           wrap: onSurface(),

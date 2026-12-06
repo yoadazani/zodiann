@@ -11,6 +11,7 @@ import 'package:shared_ui/shared_ui.dart';
 import '../support/load_wheel_fonts.dart';
 import '../support/wheel_capture.dart';
 import '../support/wheel_harness.dart';
+import '../support/test_moment.dart';
 
 const _desktop = WheelProportions.desktop;
 const _compact = WheelProportions.compact;
@@ -58,7 +59,7 @@ WheelPaintContext _context(
 ) => WheelPaintContext(
   canvas: canvas,
   geometry: geometry,
-  state: WheelState(pointerLongitude: pointer),
+  state: WheelState(moment: testMoment, pointerLongitude: pointer),
   surfaces: theme.extension<ZodiannSurfaces>()!,
   zodiac: theme.extension<ZodiacColors>()!,
   bodyColors: theme.extension<BodyColors>()!,
@@ -475,7 +476,7 @@ void main() {
               await pumpWheelCanvas(
                 tester,
                 proportions: proportions,
-                state: const WheelState(pointerLongitude: 227.05),
+                state: WheelState(moment: testMoment, pointerLongitude: 227.05),
                 layers: const [DegreeScaleLayer()],
                 locale: Locale(language),
                 brightness: brightness,
@@ -506,7 +507,7 @@ void main() {
       Future<List<int>> shot(ui.Brightness brightness, double pointer) async {
         await pumpWheelCanvas(
           tester,
-          state: WheelState(pointerLongitude: pointer),
+          state: WheelState(moment: testMoment, pointerLongitude: pointer),
           layers: layers,
           wrap: onSurface(),
           brightness: brightness,
