@@ -51,23 +51,25 @@ class WheelPositionsTable extends ConsumerWidget {
     // Below the tablet breakpoint the Motion column and the sign names go and
     // the retrograde mark moves beside the position (wheel.html, 700 px).
     final phone = width < ZodiannBreakpoints.tablet;
+    // The kit's `.tbl` sizes its columns from their content; these shares
+    // approximate what Chrome measured there (test/fixtures/positions_table).
     return ZodiannTable(
       density: density,
       columns: [
         ZodiannTableColumn(
           label: strings.tableColumnBody,
-          flex: phone ? 2.8 : 1.6,
+          flex: phone ? 4.9 : 3.1,
         ),
         ZodiannTableColumn(
           label: strings.tableColumnSign,
-          flex: phone ? 1 : 1.2,
+          flex: phone ? 1.85 : 2.6,
         ),
         ZodiannTableColumn(
           label: strings.tableColumnPosition,
-          flex: phone ? 1.6 : 0.85,
+          flex: phone ? 3.2 : 1.75,
         ),
         if (!phone)
-          ZodiannTableColumn(label: strings.tableColumnMotion, flex: 1),
+          ZodiannTableColumn(label: strings.tableColumnMotion, flex: 2.55),
       ],
       rows: [
         for (final row in positionsRows(results))
