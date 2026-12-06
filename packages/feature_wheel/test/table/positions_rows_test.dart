@@ -39,6 +39,17 @@ void main() {
       expect(bodyUnderPointer({Body.sun: 357}, 0.5), isNull);
     });
 
+    test('a longitude that is not a number is refused', () {
+      expect(
+        () => bodyUnderPointer({Body.sun: double.nan}, 10),
+        throwsArgumentError,
+      );
+      expect(
+        () => bodyUnderPointer({Body.sun: 10}, double.infinity),
+        throwsArgumentError,
+      );
+    });
+
     test('no body near, an empty map, and a missing body give null', () {
       expect(bodyUnderPointer({Body.sun: 100}, 200), isNull);
       expect(bodyUnderPointer(const {}, 10), isNull);

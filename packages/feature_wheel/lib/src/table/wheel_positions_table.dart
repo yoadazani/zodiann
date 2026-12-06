@@ -198,7 +198,6 @@ class _PositionCell extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final style = theme.extension<ZodiannTextStyles>()!.body.copyWith(
-      fontSize: 14,
       fontWeight: FontWeight.w500,
       color: theme.extension<ZodiannSurfaces>()!.text,
     );

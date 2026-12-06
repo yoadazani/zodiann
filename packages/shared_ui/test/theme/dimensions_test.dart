@@ -289,8 +289,6 @@ void main() {
     expect(_px(tag, 'padding-inline'), ZodiannSpace.s2, reason: '.tag');
   });
 
-  // ZOD-UI-010. The selected bar's 3 px is an inset shadow in the kit, which
-  // cannot be parsed as a property, so it is asserted as a value.
   test("the positions table's cell sizes are kit.css's (ZOD-WHL-018)", () {
     final css = _kitCss();
     String rule(String selector) =>
@@ -312,6 +310,8 @@ void main() {
     expect(px(signGlyph, 'font-size'), ZodiannSize.positionsSignGlyph);
   });
 
+  // ZOD-UI-010. The selected bar's 3 px is an inset shadow in the kit, which
+  // cannot be parsed as a property, so it is asserted as a value.
   test("the table's header padding, compact padding and bar", () {
     final css = _kitCss();
     expect(
