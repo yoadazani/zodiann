@@ -182,3 +182,13 @@ No Important findings; no item needed a user decision. Round 1's I1 to I4, I6 an
 | M2 | Minor | Test 8b needs a move of at least 20 px for `onPanStart` to fire | Applied: test 8b |
 
 The two-round limit for this cycle is reached. The corrections were a rename checked against the code (`grep` finds no `ZodiannDimensions` or `kWheelDrag` left in this plan) and two local wording changes; no open items remain.
+
+## Corrections made during implementation
+
+Found by the independent whole-branch review and fixed test-first (`c188319`); the decisions above are amended as follows.
+
+- **D4, D5a and test 0 (pan slop):** Flutter's touch pan recognizer accepts after 36 px, not 18, while a vertical scroll parent accepts after 18. A plain `GestureDetector` therefore lost a mostly vertical drag to a scrolling page. The surface uses its own `PanGestureRecognizer` that takes a single finger on the wheel at once (so the slop no longer matters) and refuses a touch outside the start radius, a second finger, and any touch in change-date mode. The risk in D4 is the opposite of what it said: drags that start on the wheel turn it, and drags that start beside the disc scroll the page.
+- **D9 and Task 4:** `WheelDragModeBar` is a `ZodiannPanelHead` (control as `leading`, hint as `end`), so the hint sits at the panel head's end edge (kit `.panel-head .end`) and drops below the control on a phone; it is no longer a bare `Wrap`.
+- **Task 3 test 11:** split into a recording-layer paint count (one paint per move) and a select-only consumer that must not rebuild; the earlier sibling "bystander" test could not fail and was removed.
+- **Task 5:** the control's 44 px slot is asserted; the 40 px drawn track is covered by `shared_ui`'s own tests.
+- **Task 4:** the segmented control has no group `semanticLabel`: the owner's rule is copy from the kit only and the kit has no such string.
