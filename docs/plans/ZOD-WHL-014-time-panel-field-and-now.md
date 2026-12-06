@@ -80,7 +80,7 @@ Owner decisions (2026-12-06, this conversation) are D1, D2, D3 (the ARCH-3 allow
 
 - [ ] **Step 1: Write failing tests:** the initial `moment` is the injected clock's value, read once; `setMoment` changes it and leaves pointer and mode alone; `setPointerLongitude` and `setDragMode` leave `moment` alone; a non-UTC argument throws `ArgumentError` and the state stays; the same moment does not notify; `setNow` reads the clock again; equal states are equal with equal hash codes; `deviceZoneNameProvider` defaults to null. Guard: the allowlisted providers pass and a fifth, unlisted one fails.
 - [ ] **Step 2: Run** `"$D/flutter" test test/state test/time` in `packages/feature_wheel`, and the guard test from the repository root. Expected: FAIL.
-- [ ] **Step 3: Implement.** Update every existing `WheelState(...)` call site in tests and the screen; keep the class doc's note and correct it ("derived values are pure functions of the state and the injected providers").
+- [ ] **Step 3: Implement.** `WheelController.build` reads `wheelClockProvider` once, so only the `WheelState(...)` call sites in tests need the new argument. Update them; keep the class doc's note and correct it ("derived values are pure functions of the state and the injected providers").
 - [ ] **Step 4: Run** the same commands and the whole package suite. Expected: PASS.
 - [ ] **Step 5: Commit** `feat(ZOD-WHL-014): add the moment to the wheel state`.
 
@@ -97,7 +97,7 @@ Owner decisions (2026-12-06, this conversation) are D1, D2, D3 (the ARCH-3 allow
 
 - [ ] **Step 1: Write failing tests** (a fake `EphemerisPort` that records calls): positions cover all `Body.values`; `wheelLongitudes` holds only successes; markers are in `Body` order with `displayLongitude == longitude`; the cache returns the same object for the same `(port, moment)` and calls the port zero more times, and recomputes once per body for a new moment or port; the unbound port provider throws a `StateError` that names `bootstrapOverrides`; an `OutsideSupportedRange` result is absent from longitudes and present in positions. App test: `bootstrapOverrides` binds the wheel port to the same range-guarded source as `ephemerisPortProvider`, and the zone name provider is bound (a failing lookup binds null). Guard tests: the amended `port_binding` allows only the one feature declaration and fails a second declaration and an unwrapped binding (negative controls).
 - [ ] **Step 2: Run** the feature test, the app test, then the guards from the repository root (one at a time). Expected: FAIL.
-- [ ] **Step 3: Implement.** Check `flutter_timezone`'s current API (verify, do not assume: 5.x returns a `TimezoneInfo` from `getLocalTimezone()`) and its Android build needs before wiring; add it with `pub add` in the app only. Make `ephemeris_wiring.dart` produce one wrapped instance used by both bindings, without tripping rule R3.
+- [ ] **Step 3: Implement.** Check `flutter_timezone`'s current API (verify, do not assume: 5.x returns a `TimezoneInfo` from `getLocalTimezone()`) and its Android build needs before wiring; add it with `pub add` in the app only. Make `ephemeris_wiring.dart` produce one wrapped instance used by both bindings, without tripping rule R3. The R2 exemption is keyed on the file `packages/feature_wheel/lib/src/time/wheel_positions.dart` and the name `wheelEphemerisProvider`, never loosened globally; the "second declaration" negative control is a second `Provider<EphemerisPort>` in that same file and one elsewhere.
 - [ ] **Step 4: Run** the same commands and the guards that cover dependencies. Expected: PASS.
 - [ ] **Step 5: Commit** `feat(ZOD-WHL-014): compute the body positions for the moment`.
 
@@ -120,13 +120,13 @@ Owner decisions (2026-12-06, this conversation) are D1, D2, D3 (the ARCH-3 allow
 ### Task 5a: A tappable leading icon on `ZodiannTextField`
 
 **Files:**
-- Modify: `packages/shared_ui/lib/src/widgets/zodiann_text_field.dart`, `docs/development/shared-ui-design-system/ZOD-UI-005-implement-the-input-field-component.md` (a note; check the exact path)
+- Modify: `packages/shared_ui/lib/src/widgets/zodiann_text_field.dart`, `docs/development/shared-ui-design-system/ZOD-UI-005-implement-the-input-field-component.md` (a note)
 - Test: the field's existing test file in `packages/shared_ui/test` (find it; extend it)
 
 **Interfaces:**
-- Produces: optional `onLeadingIconTap` (`VoidCallback?`) and `leadingIconSemanticLabel` (`String?`). Both null: today's behaviour exactly. With a handler the icon is a button with the label (the label is required when the handler is set: assert), a hit target of at least the minimum target size from the tokens, keyboard-focusable and activatable, and inert when the field is disabled.
+- Produces: optional `onLeadingIconTap` (`VoidCallback?`) and `leadingIconSemanticLabel` (`String?`). Both null: today's behaviour exactly. With a handler the icon is a button with the label (the label is required when the handler is set: assert), a hit area the field's full height (40 px: the box must not grow) by at least `ZodiannDimensions.minTouchTarget` wide (the 4 px shortfall against a 44 px square is a recorded design note; a 44 px height would be a design change), keyboard-focusable and activatable, and inert when the field is disabled.
 
-- [ ] **Step 1: Write failing tests:** tapping the icon calls the handler and neither focuses the field nor changes the text; the label and button role are exposed; with no handler the icon stays excluded from semantics and the existing tests pass unchanged; a disabled field ignores the tap; the handler without a label asserts; the target size; Hebrew placement unchanged.
+- [ ] **Step 1: Write failing tests:** tapping the icon calls the handler and neither focuses the field nor changes the text; the label and button role are exposed; with no handler the icon stays excluded from semantics and the existing tests pass unchanged; a disabled field ignores the tap; the handler without a label asserts; the hit area is exactly the box height by at least `minTouchTarget` wide, and the field box is still 40 px tall with the handler set; Hebrew placement unchanged.
 - [ ] **Step 2: Run** the field's test file in `packages/shared_ui`. Expected: FAIL.
 - [ ] **Step 3: Implement** the smallest change; no new token unless the target size has none (then add it to the token file, ARCH-7).
 - [ ] **Step 4: Run** the same file, the whole `shared_ui` suite, and `no_text_literals_test.dart` from the repository root. Expected: PASS.
@@ -192,3 +192,17 @@ Verdict: needs user decision (three owner decisions, since answered). No claim w
 | M5 | Minor | SDK-by-path form of the lint command | Task 6 step 2. Applied |
 
 Open items: none from round 1. Round 2 follows on the revision.
+
+### Round 2 (focused, `plan-reviewer`, on `3e8f7b9..2882c54`)
+
+Verdict: approve. Round 1's findings C1 to C3 and I1 to I7 and M1 to M5 are resolved; no stale wording remains. No claim was run; the D7 algorithm was hand-traced for the Israel 2026 zone and the range literals were checked.
+
+| ID | Severity | Finding | Done |
+|----|----------|---------|------|
+| I1 | Important | Task 5a: a 44 px target cannot fit a 40 px field | Hit area is the box height by at least `minTouchTarget` wide; the field stays 40 px and a test asserts it; the shortfall is a design note. Applied |
+| M1 | Minor | The ZOD-UI-005 path | Named. Applied |
+| M2 | Minor | The R2 exemption must be keyed, not global | Task 3 step 3 says so; negative control specified. Applied |
+| M3 | Minor | `moment` is required: only test call sites change | Task 2 step 3. Applied |
+| M4 | Minor | Offset literals use a hyphen | Kept; the ARB `{offset}` tests use the same literal. No change |
+
+Open items: none. The two design gaps (the picker's look, the notice's look) are recorded in Risks and open items.
