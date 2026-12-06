@@ -18,11 +18,11 @@ Future<void> pumpDragWheel(
   Locale locale = const Locale('en'),
   List<ProviderObserver> observers = const [],
   Map<Body, double> longitudes = const {},
+  Widget screen = const WheelScreen(),
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = size;
   addTearDown(tester.view.reset);
-  const screen = WheelScreen();
   await tester.pumpWidget(
     ProviderScope(
       observers: observers,

@@ -17,6 +17,7 @@ final class _Observer extends ProviderObserver {
 }
 
 void main() {
+  reviewFixes();
   // Angles are counter-clockwise from 3 o'clock; 90 is 12 o'clock.
   testWidgets('a quarter turn counter-clockwise lowers the longitude by 90, '
       'and the readout follows during the drag', (tester) async {
@@ -224,16 +225,119 @@ void main() {
     await dragThrough(tester, drawnGeometry(tester), 90, [120, 150]);
     expect(pointerLongitude(tester), closeTo(40, 1e-6));
   });
+}
 
-  testWidgets('a bystander does not rebuild', (tester) async {
-    var bystander = 0;
+// Review fixes (whole-branch review, I1, I2, M2, M3).
+final class _CountingLayer implements WheelLayer {
+  int paints = 0;
+  @override
+  void paint(WheelPaintContext context) => paints++;
+}
+
+void reviewFixes() {
+  testWidgets('a vertical scroll parent does not take a drag that started on '
+      'the wheel (small vertical steps at 3 o\'clock)', (tester) async {
+    final controller = ScrollController();
+    addTearDown(controller.dispose);
+    await pumpDragWheel(
+      tester,
+      size: const Size(700, 900),
+      wrap: (s) => SizedBox(
+        width: 700,
+        height: 600,
+        child: SingleChildScrollView(
+          controller: controller,
+          child: Column(
+            children: [
+              SizedBox(width: 700, height: 560, child: s),
+              const SizedBox(height: 1200),
+            ],
+          ),
+        ),
+      ),
+    );
+    final g = drawnGeometry(tester);
+    await setPointer(tester, 100);
+    final gesture = await tester.startGesture(pointAt(g, 0, 0.6));
+    for (var i = 0; i < 5; i++) {
+      await gesture.moveBy(const Offset(0, -8));
+      await tester.pump();
+    }
+    await gesture.up();
+    expect(controller.offset, 0);
+    expect(pointerLongitude(tester), isNot(100));
+  });
+
+  testWidgets('a second finger does not move the wheel', (tester) async {
+    await pumpDragWheel(tester);
+    await setPointer(tester, 100);
+    final g = drawnGeometry(tester);
+    final first = await tester.startGesture(pointAt(g, 90, 0.6), pointer: 1);
+    await first.moveTo(pointAt(g, 120, 0.6));
+    await tester.pump();
+    final held = pointerLongitude(tester);
+    final second = await tester.startGesture(pointAt(g, 200, 0.6), pointer: 2);
+    await second.moveTo(pointAt(g, 230, 0.6));
+    await tester.pump();
+    expect(pointerLongitude(tester), held);
+    await second.up();
+    await first.up();
+  });
+
+  testWidgets('the dead zone is skipped at any angle', (tester) async {
+    await pumpDragWheel(tester);
+    await setPointer(tester, 100);
+    final g = drawnGeometry(tester);
+    final gesture = await tester.startGesture(pointAt(g, 90, 0.6));
+    await gesture.moveTo(pointAt(g, 90, 0.3));
+    await tester.pump();
+    await gesture.moveTo(pointAt(g, 200, 0.02)); // inside, another angle
+    await tester.pump();
+    expect(pointerLongitude(tester), closeTo(100, 1e-6));
+    await gesture.up();
+  });
+
+  testWidgets('one paint of the wheel per move', (tester) async {
+    final layer = _CountingLayer();
+    await pumpDragWheel(
+      tester,
+      screen: Consumer(
+        builder: (context, ref, _) {
+          const proportions = WheelProportions.desktop;
+          return WheelDragSurface(
+            proportions: proportions,
+            child: WheelCanvas(
+              proportions: proportions,
+              state: ref.watch(wheelStateProvider),
+              layers: [layer],
+            ),
+          );
+        },
+      ),
+    );
+    final g = drawnGeometry(tester);
+    final gesture = await tester.startGesture(pointAt(g, 90, 0.6));
+    await tester.pump();
+    final before = layer.paints;
+    for (var i = 1; i <= 3; i++) {
+      await gesture.moveTo(pointAt(g, 90 + 20.0 * i, 0.6));
+      await tester.pump();
+      expect(layer.paints - before, i);
+    }
+    await gesture.up();
+  });
+
+  testWidgets('a consumer that selects only the mode does not rebuild during '
+      'a drag', (tester) async {
+    var builds = 0;
     await pumpDragWheel(
       tester,
       wrap: (s) => Column(
         children: [
-          Builder(
-            builder: (_) {
-              bystander++;
+          Consumer(
+            builder: (context, ref, _) {
+              ref.watch(wheelStateProvider.select((s) => s.dragMode));
+              builds++;
               return const SizedBox(height: 1);
             },
           ),
@@ -242,13 +346,8 @@ void main() {
       ),
     );
     final g = drawnGeometry(tester);
-    final builds = bystander;
-    final gesture = await tester.startGesture(pointAt(g, 90, 0.6));
-    await gesture.moveTo(pointAt(g, 110, 0.6));
-    await tester.pump();
-    await gesture.moveTo(pointAt(g, 130, 0.6));
-    await tester.pump();
-    await gesture.up();
-    expect(bystander, builds);
+    final before = builds;
+    await dragThrough(tester, g, 90, [110, 130, 150]);
+    expect(builds, before);
   });
 }

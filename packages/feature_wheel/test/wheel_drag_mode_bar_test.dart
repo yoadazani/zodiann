@@ -37,9 +37,9 @@ Future<void> pumpBar(
           ),
         ),
         home: const Material(
-          child: Align(
-            alignment: AlignmentDirectional.topStart,
-            child: WheelDragModeBar(),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [WheelDragModeBar()],
           ),
         ),
       ),

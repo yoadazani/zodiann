@@ -1,4 +1,4 @@
-import 'package:flutter/gestures.dart' show DragStartBehavior;
+import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -44,13 +44,17 @@ class _WheelDragSurfaceState extends ConsumerState<WheelDragSurface> {
     pointerLongitude: ref.read(wheelStateProvider).pointerLongitude,
   );
 
+  // Whether a finger landing at [point] may take the gesture (D4, D7): in
+  // rotate-wheel mode, on the wheel.
+  bool _startsInside(Offset point) =>
+      ref.read(wheelStateProvider).dragMode == WheelDragMode.rotateWheel &&
+      wheelDragStartsAt(point, _geometry());
+
   void _start(DragStartDetails details) {
     final g = _geometry();
     final point = details.localPosition;
     _anchor = null;
-    _allowed =
-        ref.read(wheelStateProvider).dragMode == WheelDragMode.rotateWheel &&
-        wheelDragStartsAt(point, g);
+    _allowed = _startsInside(point);
     if (_allowed && !inDeadZone(point, g)) _anchor = _anchorAt(point, g);
   }
 
@@ -74,14 +78,55 @@ class _WheelDragSurfaceState extends ConsumerState<WheelDragSurface> {
   Widget build(BuildContext context) {
     // A mode change takes the wheel out of the finger's hands (D7).
     ref.listen(wheelStateProvider.select((s) => s.dragMode), (_, _) => _end());
-    return GestureDetector(
+    return RawGestureDetector(
       behavior: HitTestBehavior.translucent,
-      dragStartBehavior: DragStartBehavior.down,
-      onPanStart: _start,
-      onPanUpdate: _update,
-      onPanEnd: (_) => _end(),
-      onPanCancel: _end,
+      gestures: {
+        _WheelPanRecognizer:
+            GestureRecognizerFactoryWithHandlers<_WheelPanRecognizer>(
+              () => _WheelPanRecognizer(_startsInside),
+              (r) {
+                r
+                  ..dragStartBehavior = DragStartBehavior.down
+                  ..onStart = _start
+                  ..onUpdate = _update
+                  ..onEnd = ((_) => _end())
+                  ..onCancel = _end;
+              },
+            ),
+      },
       child: widget.child,
     );
+  }
+}
+
+/// A pan that takes the gesture the moment a single finger lands on the wheel
+/// (ZOD-WHL-010, review I1): without it a vertical scroll parent (18 px of
+/// slop) beats a plain pan (36 px) and the wheel cannot be turned from the
+/// sides of the disc. A touch outside the disc is refused, so the page
+/// scrolls from beside the wheel, and a second finger is refused so it cannot
+/// move the anchor the first one set.
+final class _WheelPanRecognizer extends PanGestureRecognizer {
+  _WheelPanRecognizer(this._startsInside);
+
+  final bool Function(Offset localPosition) _startsInside;
+  int? _active;
+
+  @override
+  bool isPointerAllowed(PointerEvent event) =>
+      _active == null &&
+      _startsInside(event.localPosition) &&
+      super.isPointerAllowed(event);
+
+  @override
+  void addAllowedPointer(PointerDownEvent event) {
+    super.addAllowedPointer(event);
+    _active = event.pointer;
+    resolve(GestureDisposition.accepted);
+  }
+
+  @override
+  void didStopTrackingLastPointer(int pointer) {
+    _active = null;
+    super.didStopTrackingLastPointer(pointer);
   }
 }
