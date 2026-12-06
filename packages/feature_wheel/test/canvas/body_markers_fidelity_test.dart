@@ -75,29 +75,14 @@ const _coveredDots = {
   'compact': {Body.sun, Body.saturn},
 };
 
-/// An exact copy of `kit.js` `spreadDisplay` (282-294), so the render puts the
-/// discs where the kit does. Test code only: the app's spread is ZOD-WHL-005.
-List<double> _kitSpread(double separation) {
-  final items = [
-    for (var i = 0; i < _kit.length; i++) [i.toDouble(), _kit[i]],
-  ];
-  for (var pass = 0; pass < 400; pass++) {
-    items.sort((p, q) => p[1].compareTo(q[1]));
-    var moved = false;
-    for (var i = 0; i < items.length; i++) {
-      final p = items[i], q = items[(i + 1) % items.length];
-      final gap = (q[1] - p[1] + 360) % 360;
-      if (gap < separation) {
-        final push = (separation - gap) / 2 + .01;
-        p[1] = (p[1] - push + 360) % 360;
-        q[1] = (q[1] + push) % 360;
-        moved = true;
-      }
-    }
-    if (!moved) break;
-  }
-  items.sort((p, q) => p[0].compareTo(q[0]));
-  return [for (final item in items) item[1]];
+/// The kit's display spread, from the app's function (ZOD-WHL-005): the Chrome
+/// references were made with `kit.js` `spreadDisplay`, so the render only
+/// matches if the port is exact. Indexed by body.
+List<double> _spread(double separation) {
+  final shown = spreadBodyLongitudes({
+    for (final body in Body.values) body: _kit[body.index],
+  }, separation: separation);
+  return [for (final body in Body.values) shown[body]!];
 }
 
 Offset _at(double longitude, double units) {
@@ -168,7 +153,7 @@ void main() {
       ('light', Brightness.light, ZodiannTheme.porcelain),
     ]) {
       testWidgets('$table $name matches the Chrome reference', (tester) async {
-        final shown = _kitSpread(units.separation);
+        final shown = _spread(units.separation);
         await pumpWheelCanvas(
           tester,
           proportions: proportions,
