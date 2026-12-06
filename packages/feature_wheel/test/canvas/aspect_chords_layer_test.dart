@@ -46,6 +46,7 @@ _Recording _paint(
   Iterable<AspectChord> chords, {
   WheelProportions proportions = WheelProportions.desktop,
   ThemeData? theme,
+  Size box = _box,
   double pointer = 0,
 }) {
   final t = theme ?? ZodiannTheme.graphite;
@@ -53,7 +54,7 @@ _Recording _paint(
   AspectChordsLayer(chords).paint(
     WheelPaintContext(
       canvas: canvas,
-      geometry: WheelGeometry.fit(_box, proportions),
+      geometry: WheelGeometry.fit(box, proportions),
       state: WheelState(moment: testMoment, pointerLongitude: pointer),
       surfaces: t.extension<ZodiannSurfaces>()!,
       zodiac: t.extension<ZodiacColors>()!,
@@ -102,6 +103,12 @@ void main() {
     }
   }
 
+  test('the stroke scales with the wheel: half the size, half the width', () {
+    final paint = _paint([
+      sunMars,
+    ], box: const Size(322, 328)).lines.single.paint;
+    expect(paint.strokeWidth, closeTo(0.65, 1e-6));
+  });
   test('the stroke is 1.3 kit units, butt capped', () {
     final paint = _paint([sunMars]).lines.single.paint;
     expect(paint.style, PaintingStyle.stroke);

@@ -6,7 +6,7 @@
 - **Category:** [Zodiac Wheel](../README.md#zodiac-wheel) (`zodiac-wheel/`)
 - **Phase:** Phase 2
 - **Priority:** High
-- **Status:** Not Started
+- **Status:** Done (see task notes)
 - **Scope:** MVP
 
 ## Description
@@ -25,9 +25,9 @@ Draw a line between each pair of bodies (excluding the node) whose angle falls w
 
 ## Acceptance Criteria
 
-- [ ] Chords render only between true positions, matching ZOD-ASP-001's output exactly (one chord per detected aspect, correct color).
-- [ ] No chord ever originates from or terminates at the node.
-- [ ] T-ASP-1's boundary cases are visually verifiable (a chord appears/disappears exactly at the orb boundary).
+- [x] Chords render only between true positions, matching ZOD-ASP-001's output exactly (one chord per detected aspect, correct color).
+- [x] No chord ever originates from or terminates at the node.
+- [x] T-ASP-1's boundary cases are visually verifiable (a chord appears/disappears exactly at the orb boundary).
 
 ## Dependencies
 
@@ -49,6 +49,7 @@ Draw a line between each pair of bodies (excluding the node) whose angle falls w
   - It may start once ZOD-ASP-001's implementation, host tests and independent code review have passed (its other dependencies still apply).
 
 - **From ZOD-WHL-004 (2026-12-05):** the chords' layer goes after `InnerDiscLayer` and before `BodyMarkersLayer`, so the true-position dots paint over the chord ends.
+- **Done 2026-12-06 (host).** `AspectChordsLayer` draws one chord per `findAspects` result (`wheelAspectChords`), between the true longitudes on the inner disc rim, 1.3 units at 90 % opacity, in the `AspectColors` token for its kind; the screen runs it after `InnerDiscLayer` and before `BodyMarkersLayer`. Plan: `docs/plans/ZOD-WHL-007-aspect-chords.md`.- **Criterion 3, scope note:** it is verified through the screen-level edge tests (each kind present at its orb edge, absent 0.5 beyond it) and the comparison with Chrome's render of the kit (`test/fixtures/aspect_chords/`). That is **not an on-device verification**: no route to `WheelScreen` exists before ZOD-WHL-025, which carries the on-device check (note written there).- **Failed positions:** a body whose position failed has no chord; `WheelScreen`'s existing line (ZOD-WHL-014) names it, and ZOD-WHL-025 must keep that line wherever it places the wheel.- **For ZOD-ASP-002 and the settings:** `wheelAspectChords` takes the default orbs; pass the configured orbs through it, and filter hidden bodies from the positions before detection.
 
 ---
 
