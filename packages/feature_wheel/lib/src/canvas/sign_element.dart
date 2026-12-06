@@ -1,4 +1,7 @@
+import 'dart:ui' show Color;
+
 import 'package:astro_core/astro_core.dart' show ZodiacSign;
+import 'package:shared_ui/shared_ui.dart' show ZodiacColors;
 
 /// The four classical elements; each colours three signs (MASTER §2.3).
 enum ZodiacElement {
@@ -30,3 +33,12 @@ ZodiacElement elementOf(ZodiacSign sign) => switch (sign) {
   ZodiacSign.scorpio ||
   ZodiacSign.pisces => ZodiacElement.water,
 };
+
+/// The theme colour of [element].
+Color elementColor(ZodiacColors colors, ZodiacElement element) =>
+    switch (element) {
+      ZodiacElement.fire => colors.fire,
+      ZodiacElement.earth => colors.earth,
+      ZodiacElement.air => colors.air,
+      ZodiacElement.water => colors.water,
+    };

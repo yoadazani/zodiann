@@ -3,7 +3,7 @@ import 'dart:ui' show Color, Offset, Paint, PaintingStyle, Path, Rect;
 
 import 'package:astro_core/astro_core.dart' show ZodiacSign;
 import 'package:flutter/painting.dart' show TextPainter, TextSpan;
-import 'package:shared_ui/shared_ui.dart' show ZodiacColors, ZodiannGlyphs;
+import 'package:shared_ui/shared_ui.dart' show ZodiannGlyphs;
 
 import '../geometry/wheel_proportions.dart';
 import 'sign_element.dart';
@@ -55,7 +55,7 @@ final class SignRingLayer implements WheelLayer {
     for (final sign in ZodiacSign.values) {
       final a0 = sign.index * _sectorDegrees;
       final a1 = a0 + _sectorDegrees;
-      final color = _elementColor(zodiac, elementOf(sign));
+      final color = elementColor(zodiac, elementOf(sign));
 
       // The canvas measures arc angles clockwise from +x; a longitude's angle
       // is counter-clockwise (WheelGeometry.angleOf), hence the negations.
@@ -121,12 +121,4 @@ final class SignRingLayer implements WheelLayer {
         stroke(surfaces.line.withValues(alpha: surfaces.line.a * _haloOpacity)),
       );
   }
-
-  static Color _elementColor(ZodiacColors zodiac, ZodiacElement element) =>
-      switch (element) {
-        ZodiacElement.fire => zodiac.fire,
-        ZodiacElement.earth => zodiac.earth,
-        ZodiacElement.air => zodiac.air,
-        ZodiacElement.water => zodiac.water,
-      };
 }

@@ -1,5 +1,6 @@
 // ZOD-NAV-001: the top bar's copy (screen titles and subtitles, the
-// hamburger's label, the Square actions) is the design kit's, verbatim, in
+// hamburger's label, the Square actions) and the wheel readout's headings
+// (ZOD-WHL-009) are the design kit's, verbatim, in
 // English and Hebrew (product-owner decision: copy from kit.js only).
 import 'dart:io';
 
@@ -22,6 +23,8 @@ final _keys = <String, String Function(ZodiannLocalizations)>{
   'openMenu': (l) => l.openMenu,
   'save': (l) => l.actionSave,
   'exportXlsx': (l) => l.actionExportXlsx,
+  'underPointer': (l) => l.underPointer,
+  'within3': (l) => l.withinPointerOrb,
 };
 
 void main() {

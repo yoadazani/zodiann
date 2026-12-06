@@ -63,3 +63,14 @@ Future<void> _load(Map<String, List<String>> files) async {
     await loader.load();
   }
 }
+
+/// The Light faces the readout's degree draws with (weight 300).
+const _lightFontFiles = {
+  ZodiannFonts.plexSans: ['ibm-plex-sans/IBMPlexSans-Light.ttf'],
+  ZodiannFonts.plexSansHebrew: [
+    'ibm-plex-sans-hebrew/IBMPlexSansHebrew-Light.ttf',
+  ],
+};
+
+/// Loads the faces of the "under the pointer" degree (ZOD-WHL-009).
+Future<void> loadWheelLightFonts() => _load(_lightFontFiles);

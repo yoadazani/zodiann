@@ -6,7 +6,7 @@
 - **Category:** [Zodiac Wheel](../README.md#zodiac-wheel) (`zodiac-wheel/`)
 - **Phase:** Phase 2
 - **Priority:** Critical
-- **Status:** Not Started
+- **Status:** In Progress
 - **Scope:** MVP
 
 ## Description
@@ -26,9 +26,9 @@ Draw the fixed pointer at 12 o'clock (which never moves — the wheel rotates un
 
 ## Acceptance Criteria
 
-- [ ] Pointer position is fixed on screen at all times; only the wheel rotates beneath it.
+- [x] Pointer position is fixed on screen at all times; only the wheel rotates beneath it.
 - [ ] Readout text updates live as the wheel rotates (drag or playback).
-- [ ] Pill chips appear/disappear correctly as bodies cross the 3° threshold.
+- [x] Pill chips appear/disappear correctly as bodies cross the 3° threshold.
 
 ## Dependencies
 
@@ -42,8 +42,17 @@ Draw the fixed pointer at 12 o'clock (which never moves — the wheel rotates un
 
 ## Notes
 
+- **State (2026-12-06):** implemented and verified on the host. Criteria 1 and 3 are met. Criterion 2 stays open: the readout follows the state's pointer longitude, but drag (ZOD-WHL-010) and playback (ZOD-WHL-017) do not exist yet.
+- **A chip never cuts a body name:** when the name and position do not fit on one line, the position moves under the name.
 - **From ZOD-L10-007 (2026-11-14):** the sign under the pointer is a `ZodiacSign`; display it with `ZodiannLocalizations.signName`. Never keep or compare a display name.
 - **From ZOD-EPH-005 (2026-11-30):** the readout and the chips use `ZodiacPosition.fromLongitude` and its `degreeMinute`; check the string in the Hebrew layout.
+- **Decisions from planning (2026-12-06; [plan](../../plans/ZOD-WHL-009-pointer-readout.md)):**
+  - With no body within 3°, the "Within 3°" heading stays and the chip row keeps one chip's height, with no new wording.
+  - The degree is 44 on desktop, 38 on tablet and 34 on phone.
+  - A reading too wide for one line moves the sign glyph and name below the degree, which keeps its size.
+  - This task also draws the kit's centre dot (radius 2.5, `accent`).
+  - The readout takes the body longitudes as an input; ZOD-WHL-014 supplies real positions.
+  - Criterion 2 is closed by ZOD-WHL-010 (drag) and ZOD-WHL-017 (playback). ZOD-WHL-010, 014 and 018 may start once this task's implementation, host tests and independent code review pass; the same lifts ZOD-WHL-024's dependency on this task.
 
 ---
 

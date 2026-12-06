@@ -38,6 +38,7 @@ Apply the compact proportion set from [ZOD-WHL-001](../zodiac-wheel/ZOD-WHL-001-
 
 ## Notes
 
+- **From ZOD-WHL-009 planning (2026-12-06):** ZOD-WHL-009 stops blocking this task once its implementation, host tests and independent code review pass, even while it is In Progress. ZOD-WHL-005 to 008 must still be Done.
 ZOD-WHL-001 owns the desktop / compact proportion-table switch at the 1100 breakpoint (`WheelScreen`, decided 2026-11-17). This task applies the compact sizes inside each layer and applies ZOD-WHL-005's 16° display-spread threshold in compact mode (design decision D6, still pending approval); it does not re-implement the switch.
 
 **From ZOD-UI-010 (2026-11-23):** the kit's compact table range is `max-width: 1100px` (inclusive, `wheel.html`), while `ZodiannBreakpoint` treats 1100 as desktop. `ZodiannTable` does not read the breakpoint: the screen passes `ZodiannTableDensity.compact`, so this task decides the exact width.

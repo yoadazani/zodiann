@@ -38,6 +38,11 @@ final class WheelProportions {
     required this.bodyDiscStroke,
     required this.bodyConnectorClearance,
     required this.bodyGlyphRise,
+    required this.pointerHalfWidth,
+    required this.pointerBaseRadius,
+    required this.pointerTipRadius,
+    required this.pointerLineStroke,
+    required this.hubRadius,
     required this.extentX,
     required this.extentTop,
     required this.extentBottom,
@@ -74,6 +79,11 @@ final class WheelProportions {
     bodyDiscStroke: 1.2 / referenceRadius,
     bodyConnectorClearance: 1 / referenceRadius,
     bodyGlyphRise: 0.5 / referenceRadius,
+    pointerHalfWidth: 9 / referenceRadius,
+    pointerBaseRadius: 330 / referenceRadius,
+    pointerTipRadius: 312 / referenceRadius,
+    pointerLineStroke: 1.5 / referenceRadius,
+    hubRadius: 2.5 / referenceRadius,
     extentX: 322 / referenceRadius,
     extentTop: 334 / referenceRadius,
     extentBottom: 322 / referenceRadius,
@@ -106,6 +116,11 @@ final class WheelProportions {
     bodyDiscStroke: 1.2 / referenceRadius,
     bodyConnectorClearance: 1 / referenceRadius,
     bodyGlyphRise: 0.5 / referenceRadius,
+    pointerHalfWidth: 9 / referenceRadius,
+    pointerBaseRadius: 330 / referenceRadius,
+    pointerTipRadius: 312 / referenceRadius,
+    pointerLineStroke: 1.5 / referenceRadius,
+    hubRadius: 2.5 / referenceRadius,
     extentX: 322 / referenceRadius,
     extentTop: 334 / referenceRadius,
     extentBottom: 322 / referenceRadius,
@@ -199,6 +214,22 @@ final class WheelProportions {
   /// How far a body glyph sits above its disc's centre (`kit.js` `by - .5`).
   final double bodyGlyphRise;
 
+  /// Half the width of the pointer triangle's base (`kit.js` `M-9 -330 L9`).
+  final double pointerHalfWidth;
+
+  /// How far above the centre the pointer triangle's base is (330 units).
+  final double pointerBaseRadius;
+
+  /// How far above the centre the pointer triangle's tip is (312 units).
+  final double pointerTipRadius;
+
+  /// Stroke width of the pointer line (1.5 units, `kit.css`
+  /// `.wheel .pointer-line`).
+  final double pointerLineStroke;
+
+  /// Radius of the centre dot (`kit.js` `.hub`, r 2.5).
+  final double hubRadius;
+
   /// Half the drawing's width, in R: the kit viewBox is `-322 -334 644 656`.
   final double extentX;
 
@@ -239,6 +270,11 @@ final class WheelProportions {
       other.bodyDiscStroke == bodyDiscStroke &&
       other.bodyConnectorClearance == bodyConnectorClearance &&
       other.bodyGlyphRise == bodyGlyphRise &&
+      other.pointerHalfWidth == pointerHalfWidth &&
+      other.pointerBaseRadius == pointerBaseRadius &&
+      other.pointerTipRadius == pointerTipRadius &&
+      other.pointerLineStroke == pointerLineStroke &&
+      other.hubRadius == hubRadius &&
       other.extentX == extentX &&
       other.extentTop == extentTop &&
       other.extentBottom == extentBottom;
@@ -270,6 +306,11 @@ final class WheelProportions {
     bodyDiscStroke,
     bodyConnectorClearance,
     bodyGlyphRise,
+    pointerHalfWidth,
+    pointerBaseRadius,
+    pointerTipRadius,
+    pointerLineStroke,
+    hubRadius,
     extentX,
     extentTop,
     extentBottom,
