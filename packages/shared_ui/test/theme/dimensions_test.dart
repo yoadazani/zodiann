@@ -138,6 +138,10 @@ void main() {
       'pointerChipPaddingStart': (ZodiannSize.pointerChipPaddingStart, 10),
       'pointerChipPaddingEnd': (ZodiannSize.pointerChipPaddingEnd, 12),
       'pointerChipGlyph': (ZodiannSize.pointerChipGlyph, 15),
+      // ZOD-WHL-008: wheel.html `.asp-legend`.
+      'aspectLegendSwatchWidth': (ZodiannSize.aspectLegendSwatchWidth, 18),
+      'aspectLegendSwatchStroke': (ZodiannSize.aspectLegendSwatchStroke, 2),
+      'aspectLegendGap': (ZodiannSize.aspectLegendGap, 6),
       // ZOD-WHL-018: kit.css `.body-cell`, `.sign-cell`.
       'positionsBodyGlyph': (ZodiannSize.positionsBodyGlyph, 17),
       'positionsBodyGlyphBox': (ZodiannSize.positionsBodyGlyphBox, 22),
@@ -448,6 +452,27 @@ void _readoutRulesMatchTokens() {
     expect(
       _px(rule(base, '.near .chip .glyph'), 'font-size'),
       ZodiannSize.pointerChipGlyph,
+    );
+  });
+
+  test("the aspect legend sizes are wheel.html's (ZOD-WHL-008)", () {
+    final html = File('../../design-reference/zodiann/_source/wheel.html')
+        .readAsStringSync();
+    String rule(String selector) {
+      final match = RegExp(RegExp.escape(selector) + r'\s*\{([^}]*)\}')
+          .firstMatch(html);
+      expect(match, isNotNull, reason: 'wheel.html rule $selector');
+      return match!.group(1)!;
+    }
+
+    expect(_px(rule('.asp-legend'), 'gap'), ZodiannSize.aspectLegendGap);
+    expect(
+      _px(rule('.asp-legend i'), 'width'),
+      ZodiannSize.aspectLegendSwatchWidth,
+    );
+    expect(
+      rule('.asp-legend i'),
+      contains('border-top: ${ZodiannSize.aspectLegendSwatchStroke.toInt()}px'),
     );
   });
 }

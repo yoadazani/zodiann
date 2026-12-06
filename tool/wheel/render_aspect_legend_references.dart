@@ -4,7 +4,7 @@
 // manually from the workspace root when the kit changes (not part of lint /
 // test):
 //
-//   fvm dart run tool/wheel/render_aspect_legend_references.dart
+//   dart run tool/wheel/render_aspect_legend_references.dart  (pinned SDK, by path)
 //
 // Like the positions table, this records GEOMETRY, in CSS pixels. Every box is
 // relative to the `.readout` content box (inside its border and padding), with

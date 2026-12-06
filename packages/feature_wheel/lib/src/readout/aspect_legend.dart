@@ -74,7 +74,10 @@ class AspectLegend extends StatelessWidget {
           spacing: ZodiannSize.aspectLegendGap,
           children: [
             for (var i = 0; i < rows.length; i++)
-              SizedBox(width: widths[i], child: _LegendRow(rows[i], style)),
+              SizedBox(
+                width: widths[i],
+                child: _LegendRow(rows[i], style, wrap: false),
+              ),
           ],
         );
       },
@@ -85,7 +88,7 @@ class AspectLegend extends StatelessWidget {
     mainAxisSize: MainAxisSize.min,
     crossAxisAlignment: CrossAxisAlignment.start,
     spacing: ZodiannSize.aspectLegendGap,
-    children: [for (final row in rows) _LegendRow(row, style)],
+    children: [for (final row in rows) _LegendRow(row, style, wrap: true)],
   );
 }
 
@@ -142,10 +145,15 @@ class _RowData {
 }
 
 class _LegendRow extends StatelessWidget {
-  const _LegendRow(this.data, this.style);
+  const _LegendRow(this.data, this.style, {required this.wrap});
 
   final _RowData data;
   final TextStyle style;
+
+  /// Whether the label may wrap. A stacked row wraps when its box is narrower
+  /// than the label (large text); a column of the phone row never does, since
+  /// it was sized to hold the label on one line.
+  final bool wrap;
 
   @override
   Widget build(BuildContext context) {
@@ -163,11 +171,13 @@ class _LegendRow extends StatelessWidget {
             height: ZodiannSize.aspectLegendSwatchStroke,
             child: ColoredBox(color: data.color),
           ),
-          Text(
-            data.text,
-            key: ValueKey('aspect-legend-${data.id}-text'),
-            style: style,
-            softWrap: false,
+          Flexible(
+            child: Text(
+              data.text,
+              key: ValueKey('aspect-legend-${data.id}-text'),
+              style: style,
+              softWrap: wrap,
+            ),
           ),
         ],
       ),

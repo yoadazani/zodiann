@@ -5,7 +5,7 @@ measured by headless Chrome from `design-reference/zodiann/_source/wheel.html`.
 These are **generated measurements, not designer assets**: `kit.css`,
 `wheel.html` and `MASTER.md` stay authoritative.
 
-- Regenerate: `fvm dart run tool/wheel/render_aspect_legend_references.dart`
+- Regenerate: `dart run tool/wheel/render_aspect_legend_references.dart` (the pinned SDK called by path, not the `fvm` launcher)
   from the workspace root (needs local Chrome; `CHROME` overrides the path).
   `manifest.json` holds the SHA-256 of the kit files the numbers came from.
 - Cases: desktop 1440, tablet 1000, phone 390, each in English and Hebrew.

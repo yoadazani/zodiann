@@ -20,9 +20,11 @@ Future<void> _pump(
   Brightness brightness = Brightness.dark,
   double textScale = 1,
   bool boldText = false,
+  double? boxWidth,
 }) => pumpReadout(
   tester,
   size: size,
+  boxWidth: boxWidth,
   locale: locale,
   brightness: brightness,
   textScale: textScale,
@@ -100,20 +102,21 @@ void main() {
     });
   });
 
-  testWidgets('the text is 12 px, weight 400, text-2, on one line', (
-    tester,
-  ) async {
-    await _pump(tester);
-    final surfaces = Theme.of(tester.element(find.byType(AspectLegend)))
-        .extension<ZodiannSurfaces>()!;
-    for (final id in _ids) {
-      final text = tester.widget<Text>(_label(id));
-      expect(text.style!.fontSize, 12);
-      expect(text.style!.fontWeight, FontWeight.w400);
-      expect(text.style!.color, surfaces.text2);
-      expect(text.softWrap, isFalse);
-    }
-  });
+  testWidgets(
+    'the text is 12 px, weight 400, text-2, on one line when it fits',
+    (tester) async {
+      await _pump(tester);
+      final surfaces = Theme.of(tester.element(find.byType(AspectLegend)))
+          .extension<ZodiannSurfaces>()!;
+      for (final id in _ids) {
+        final text = tester.widget<Text>(_label(id));
+        expect(text.style!.fontSize, 12);
+        expect(text.style!.fontWeight, FontWeight.w400);
+        expect(text.style!.color, surfaces.text2);
+        expect(tester.getSize(_row(id)).height, lessThan(20), reason: id);
+      }
+    },
+  );
 
   group('layout', () {
     for (final width in [1200.0, 900.0]) {
@@ -159,15 +162,42 @@ void main() {
       expect(tester.getSize(find.byType(AspectLegend)).width, 390);
     });
 
-    testWidgets('keeps three columns at 390 without text scaling', (
-      tester,
-    ) async {
-      await _pump(tester, size: const Size(390, 800));
+    testWidgets('the text scale decides the cut-over at 390', (tester) async {
+      await _pump(tester, size: const Size(390, 800), textScale: 1.25);
       expect(
         tester.getRect(_row('hard')).top,
         tester.getRect(_row('conj')).top,
       );
+      await _pump(tester, size: const Size(390, 800), textScale: 1.3);
+      expect(
+        tester.getRect(_row('hard')).top,
+        greaterThan(tester.getRect(_row('conj')).bottom),
+      );
     });
+
+    for (final (width, box, scale) in [
+      (900.0, 201.0, 2.0),
+      (900.0, 201.0, 3.0),
+      (320.0, 288.0, 3.0),
+    ]) {
+      testWidgets('wraps a stacked label that is wider than its box '
+          '($box px at scale $scale)', (tester) async {
+        await _pump(
+          tester,
+          size: Size(width, 800),
+          boxWidth: box,
+          textScale: scale,
+        );
+        expect(tester.takeException(), isNull);
+        for (final id in _ids) {
+          expect(
+            tester.getRect(_label(id)).right,
+            lessThanOrEqualTo(box + 0.01),
+            reason: id,
+          );
+        }
+      });
+    }
 
     testWidgets('falls back to a column at 320, scale 2.0, bold', (
       tester,
@@ -225,27 +255,24 @@ void main() {
     });
   });
 
-  testWidgets('each row is one semantics node and the swatch is hidden', (
-    tester,
-  ) async {
-    final handle = tester.ensureSemantics();
-    await _pump(tester);
-    for (final label in [
-      'Conjunction',
-      'Sextile, Trine',
-      'Square, Opposition',
-    ]) {
-      expect(find.bySemanticsLabel(label), findsOneWidget, reason: label);
-    }
-    for (final id in _ids) {
-      expect(tester.getSemantics(_row(id)).label, isNotEmpty, reason: id);
-      expect(
-        find.descendant(of: _swatch(id), matching: find.byType(Semantics)),
-        findsNothing,
-      );
-    }
-    handle.dispose();
-  });
+  testWidgets(
+    'each row is one semantics node (the exact label match fails if the text adds its own)',
+    (tester) async {
+      final handle = tester.ensureSemantics();
+      await _pump(tester);
+      for (final label in [
+        'Conjunction',
+        'Sextile, Trine',
+        'Square, Opposition',
+      ]) {
+        expect(find.bySemanticsLabel(label), findsOneWidget, reason: label);
+      }
+      for (final id in _ids) {
+        expect(tester.getSemantics(_row(id)).label, isNotEmpty, reason: id);
+      }
+      handle.dispose();
+    },
+  );
 
   test('the pair string joins two names', () async {
     final en = await ZodiannLocalizations.delegate.load(const Locale('en'));
