@@ -78,7 +78,7 @@
 
 **Files:** same widget and test files.
 
-- [ ] Red (Run: the same test file; expected failure: the Motion column still exists at 390): view width 390 (and 699 and 700 for the edge): the sign cell's semantics contain `Scorpio` and no sign-name `Text` is in the tree; three columns (Body, Sign, Position), no sign names, no Motion header; ℞ after the position for a retrograde body and for the node, none for a direct body; the ℞ node's spoken text is the motion word; Hebrew phone layout; text scale 2.0 at 320 wide, and at 700 wide with the Motion column present, throw no overflow exception and overlap no cell (a long name ends in an ellipsis).
+- [ ] Red (Run: the same test file; expected failure: the Motion column still exists at 390): view width 390 (and 699 phone, 700 tablet with four columns, for the edge): the sign cell's semantics contain `Scorpio` and no sign-name `Text` is in the tree; three columns (Body, Sign, Position), no sign names, no Motion header; ℞ after the position for a retrograde body and for the node, none for a direct body; the ℞ node's spoken text is the motion word; Hebrew phone layout; text scale 2.0 at 320 wide, and at 700 wide with the Motion column present, throw no overflow exception and overlap no cell (a long name ends in an ellipsis).
 - [ ] Implement: the same widget with the reduced column set and cells; no second widget.
 - [ ] Commit.
 
@@ -86,7 +86,7 @@
 
 **Files:** `packages/feature_wheel/test/table/wheel_positions_table_fidelity_test.dart`, reference data under `test/fixtures/positions_table/` (generated as the earlier wheel layers' fixtures were).
 
-- [ ] Add `tool/wheel/render_positions_table_references.dart` (as the earlier `render_*_references.dart`) and `test/fixtures/positions_table/` with `README.md` and `manifest.json` (a SHA-256 per kit file used), regenerated with the command the README states. Render the kit's positions table in Chrome at desktop (1440), tablet (1000) and phone (390), EN dark, and extract column left edges, row height, glyph and text positions, the selected bar width and the ℞ position. The test compares the widget's geometry to them in a panel of the reference width. The kit's `.tbl` is auto-layout, so the flex shares approximate it: tolerances are set as in the pointer README (ceiling = worst measured × 1.5, rounded up) and recorded with the per-case table.
+- [ ] Add `tool/wheel/render_positions_table_references.dart` (as the earlier `render_*_references.dart`) and `test/fixtures/positions_table/` with `README.md` and `manifest.json` (a SHA-256 per kit file used), regenerated with the command the README states. Render the kit's positions table in Chrome at desktop (1440), tablet (1000) and phone (390), EN dark, and extract column left edges, row height, glyph and text positions, the selected bar width and the ℞ position. The test compares the widget's geometry to them in a panel of the reference width. The kit's `.tbl` is auto-layout, so the flex shares approximate it: tolerances are set as in the pointer README (ceiling = worst measured × 1.5, rounded up to 0.05) and recorded with the per-case table.
 - [ ] Commit.
 
 ### Task 6: Verify, review and record
@@ -123,3 +123,12 @@ Sequential, in this session: the tasks share one widget and its test files.
 | I8 | Important | The 700 px edge differs from the kit and was unsaid | Applied (D5: follows `ZodiannBreakpoint`; accepted) |
 | M1–M6 | Minor | Kit font sizes, `BodyColors` instance call, 1100 and 1101 tests, tablet text scale, HE string and key, commit format | All applied |
 | N1 | Decision | Who owns the row `onTap` and `semanticLabel` | Settled by the owner: ZOD-WHL-019 (D4); Task 6 writes it into that task file |
+
+**Round 2** (focused, `e6e16b0..0a96f67`): verdict "approve"; no Critical or Important finding; every round 1 finding and the owner decision confirmed applied.
+
+| ID | Severity | Finding | Done |
+|---|---|---|---|
+| M1 | Minor | The 699 and 700 edge outcomes were not stated in Task 4 | Applied |
+| M2 | Minor | The tolerance rounding was "rounded up", the pointer README says "to 0.05" | Applied |
+
+**Open items:** none.
