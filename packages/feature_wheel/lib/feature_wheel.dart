@@ -18,6 +18,7 @@ export 'src/readout/bodies_near_pointer.dart';
 export 'src/readout/under_pointer_readout.dart';
 export 'src/state/wheel_state.dart';
 export 'src/time/wheel_clock.dart';
+export 'src/time/wheel_positions.dart';
 export 'src/time/wheel_time_format.dart';
 export 'src/wheel_drag_surface.dart';
 export 'src/wheel_drag_mode_bar.dart';

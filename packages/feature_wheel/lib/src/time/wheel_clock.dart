@@ -5,12 +5,14 @@ import 'package:gann_core/gann_core.dart' show DeviceTimeZone, LocalTimeZone;
 // the app or a test binds them. They are the named allowlist in
 // test/architecture/wheel_single_provider.dart (ARCH-3).
 
+/// Reads the current UTC instant.
+typedef WheelClock = DateTime Function();
+
 /// The current UTC instant. Tests override it to fix the time (D3).
-final Provider<DateTime Function()> wheelClockProvider =
-    Provider<DateTime Function()>(
-      (ref) =>
-          () => DateTime.now().toUtc(),
-    );
+final Provider<WheelClock> wheelClockProvider = Provider<WheelClock>(
+  (ref) =>
+      () => DateTime.now().toUtc(),
+);
 
 /// The device's IANA zone name (for example `Asia/Jerusalem`), resolved once
 /// by the app, or null when it is unknown (D2).

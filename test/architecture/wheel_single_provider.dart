@@ -63,8 +63,8 @@ List<String> providerDeclarationNames(String source) {
 /// How many provider declarations in [source] are screen state: all of them
 /// except the named [injectionProviders].
 int countScreenStateProviders(String source) {
-  final allowed = providerDeclarationNames(
-    source,
-  ).where(injectionProviders.containsKey).length;
+  final allowed = providerDeclarationNames(source)
+      .where(injectionProviders.containsKey)
+      .length;
   return countProviderDeclarations(source) - allowed;
 }

@@ -125,19 +125,22 @@ void main() {
     });
   });
 
-  test('exactly one screen-state provider declaration in feature_wheel/lib', () {
-    final count = files
-        .map((f) => countScreenStateProviders(f.readAsStringSync()))
-        .fold<int>(0, (a, b) => a + b);
-    expect(count, 1, reason: 'expected 1 provider declaration, found $count');
-  });
+  test(
+    'exactly one screen-state provider declaration in feature_wheel/lib',
+    () {
+      final count = files
+          .map((f) => countScreenStateProviders(f.readAsStringSync()))
+          .fold<int>(0, (a, b) => a + b);
+      expect(count, 1, reason: 'expected 1 provider declaration, found $count');
+    },
+  );
 
-  test('each allowlisted injection provider is declared at most once', () {
+  test('each allowlisted injection provider is declared exactly once', () {
     final names = [
       for (final f in files) ...providerDeclarationNames(f.readAsStringSync()),
     ];
     for (final name in injectionProviders.keys) {
-      expect(names.where((n) => n == name).length, lessThanOrEqualTo(1));
+      expect(names.where((n) => n == name).length, equals(1));
     }
   });
 
