@@ -272,6 +272,14 @@
   "@withinPointerOrb": {
     "description": "Wheel readout heading over the bodies near the pointer (kit.js within3; ZOD-WHL-009). The 3 is the orb of WH-7."
   },
+  "aspectLegendPair": "{first}, {second}",
+  "@aspectLegendPair": {
+    "description": "Aspect legend row naming two aspects that share a colour, e.g. Sextile, Trine (kit.js: the two names joined by a comma; ZOD-WHL-008).",
+    "placeholders": {
+      "first": {"type": "String"},
+      "second": {"type": "String"}
+    }
+  },
   "wheelDragRotate": "Rotate wheel",
   "@wheelDragRotate": {
     "description": "Wheel drag mode segment (kit.js rotate; ZOD-WHL-010, WH-9)."

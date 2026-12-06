@@ -64,6 +64,7 @@
   "rangeDataUnavailable": "נתוני המיקום לתאריך זה אינם זמינים במכשיר.",
   "underPointer": "מתחת למחוג",
   "withinPointerOrb": "בטווח 3° מהמחוג",
+  "aspectLegendPair": "{first}, {second}",
   "wheelDragRotate": "סיבוב הגלגל",
   "wheelDragChangeDate": "שינוי תאריך",
   "wheelDragRotateHint": "גוררים כדי לסובב את הגלגל. הזמן לא משתנה.",

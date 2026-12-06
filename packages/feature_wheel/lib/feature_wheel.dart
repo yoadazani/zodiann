@@ -17,6 +17,7 @@ export 'src/canvas/wheel_painter.dart';
 export 'src/geometry/wheel_drag.dart';
 export 'src/geometry/wheel_geometry.dart';
 export 'src/geometry/wheel_proportions.dart';
+export 'src/readout/aspect_legend.dart';
 export 'src/readout/bodies_near_pointer.dart';
 export 'src/readout/under_pointer_readout.dart';
 export 'src/state/wheel_state.dart';

@@ -214,6 +214,17 @@ abstract final class ZodiannSize {
   /// Wheel readout chip: the glyph's font size (`.near .chip .glyph`).
   static const double pointerChipGlyph = 15.0;
 
+  /// Aspect legend: the swatch line's width (wheel.html `.asp-legend i`).
+  static const double aspectLegendSwatchWidth = 18.0;
+
+  /// Aspect legend: the swatch line's thickness (`.asp-legend i`,
+  /// `border-top: 2px`).
+  static const double aspectLegendSwatchStroke = 2.0;
+
+  /// Aspect legend: the gap between rows, and between columns on a phone
+  /// (`.asp-legend` `gap: 6px`).
+  static const double aspectLegendGap = 6.0;
+
   /// Positions table, Body cell: the glyph's font size (kit.css
   /// `.body-cell .glyph`).
   static const double positionsBodyGlyph = 17.0;

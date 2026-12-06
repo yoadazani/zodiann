@@ -486,6 +486,12 @@ abstract class ZodiannLocalizations {
   /// **'Within 3° of the pointer'**
   String get withinPointerOrb;
 
+  /// Aspect legend row naming two aspects that share a colour, e.g. Sextile, Trine (kit.js: the two names joined by a comma; ZOD-WHL-008).
+  ///
+  /// In en, this message translates to:
+  /// **'{first}, {second}'**
+  String aspectLegendPair(String first, String second);
+
   /// Wheel drag mode segment (kit.js rotate; ZOD-WHL-010, WH-9).
   ///
   /// In en, this message translates to:

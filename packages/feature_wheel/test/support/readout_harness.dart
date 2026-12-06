@@ -10,6 +10,8 @@ import 'test_moment.dart';
 /// Mounts an [UnderPointerReadout] in a themed app on a view of [size] logical
 /// pixels (which is what picks the breakpoint), with the pointer at [pointer].
 /// [boxWidth] narrows the readout's box without changing the view.
+/// [child] replaces the readout (for the legend and the readout block); the
+/// pointer is then set only if a readout is in the tree.
 Future<void> pumpReadout(
   WidgetTester tester, {
   Map<Body, double> longitudes = const {},
@@ -21,11 +23,14 @@ Future<void> pumpReadout(
   double textScale = 1,
   bool boldText = false,
   List<ProviderObserver> observers = const [],
+  Widget Function()? child,
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = size;
   addTearDown(tester.view.reset);
-  final readout = UnderPointerReadout(longitudes: longitudes);
+  final readout = child != null
+      ? child()
+      : UnderPointerReadout(longitudes: longitudes);
   await tester.pumpWidget(
     ProviderScope(
       overrides: [wheelClockProvider.overrideWithValue(() => testMoment)],
@@ -67,7 +72,9 @@ Future<void> pumpReadout(
       ),
     ),
   );
-  await setPointer(tester, pointer);
+  if (find.byType(UnderPointerReadout).evaluate().isNotEmpty) {
+    await setPointer(tester, pointer);
+  }
 }
 
 /// Turns the wheel so that [longitude] is under the pointer.
