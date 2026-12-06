@@ -70,7 +70,7 @@
 - Consumes: `findAspects(Map<Body, EclipticPosition>)` from `astro_core`.
 
 - [ ] **Step 1: Write the failing tests.**
-  - **Setup:** every `wheelAspectChords` test hand-builds its `Map<Body, EphemerisResult>`, e.g. `{Body.sun: EphemerisSuccess(EclipticPosition(longitude: 0, speed: 1)), Body.mars: ...}`, holding only the bodies under test (plus an `OutsideSupportedRange` for a failing one). `FakePort` is not used here: it fills every body it is not given, which would add chords. `FakePort` is for the screen and fidelity tests only.
+  - **Setup:** every `wheelAspectChords` test hand-builds its `Map<Body, EphemerisResult>`, e.g. `{Body.sun: EphemerisSuccess(EclipticPosition(longitude: 0, speed: 1)), Body.mars: ...}`, holding only the bodies under test (plus an `OutsideSupportedRange` for a failing one). `FakePort` is not used here: it fills every body it is not given, which would add chords. `FakePort` is for the screen and fidelity tests only (see Task 4 for the pair filter).
   - Sun 0, Mars 8.0 gives one chord, kind `conjunction`, `firstLongitude 0`, `secondLongitude 8`, first and second in `Body` order; Mars 8.5 gives none.
   - Edges, one chord each at the edge and none 0.5 beyond: Sun 0 / Venus 64 (sextile) and 64.5; Sun 0 / Jupiter 188 (opposition) and 188.5; Sun 0 / Saturn 96 (square, 90 + 6) and 96.5; Sun 0 / Uranus 126 (trine) and 126.5. Each case is built from the two bodies only, and asserts the full chord list.
   - Node: the node at 0 with the Sun at 0 gives no chord; the node at 180 with the Sun at 0 gives none.
@@ -153,6 +153,6 @@ Sequential in this session (`executing-plans`). The tasks share `WheelPaintConte
 - **I3 Important, Task 4 edge tests could not hold "one chord / none" with eleven bodies:** applied, option (a): filter the chords by the pair under test.
 - **I4 Important, Task 1 file list incomplete:** applied. `wheel_canvas_test.dart` and `test/support/wheel_harness.dart` added to Task 1 and the file structure.
 - **M1 (guard command), M2 (ASP-002 hand-off, note written in its task file), M3 (Body order verified against `kit.js` 169-181), M4 (alpha tolerance):** applied.
-- **N1 Needs user decision, criterion 3 evidenced by tests and the Chrome-render fidelity check, with the device check deferred to ZOD-WHL-025 (no route to `WheelScreen` yet):** open; asked of the owner with the plan.
+- **M5 (Task 2 cross-reference to Task 4's pair filter):** applied.
 
-Round 2: pending.
+**Round 2 (focused): approve.** All round 1 findings resolved; no new Critical or Important finding. Open item: criterion 3 ("visually verifiable") is evidenced by the screen's layer tests and the Chrome-render fidelity check, with the on-device look left to ZOD-WHL-025 (no route to `WheelScreen` exists yet).
