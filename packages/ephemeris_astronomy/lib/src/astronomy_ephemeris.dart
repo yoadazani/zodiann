@@ -66,7 +66,9 @@ import 'longitude_rate.dart';
 /// The vendored library keeps unsynchronised global state (the Pluto segment
 /// cache publishes a segment before it is filled), so calls from several
 /// isolates or threads at once can return a wrong Pluto position without any
-/// error. Serialize calls (the same rule as for the Swiss binding).
+/// error. Serialize calls, or fill the Pluto segments of [coveredRange] from one
+/// isolate before any other calls in: later calls only read them. The app does
+/// that at startup (ZOD-WHL-021).
 ///
 /// ## Range
 ///

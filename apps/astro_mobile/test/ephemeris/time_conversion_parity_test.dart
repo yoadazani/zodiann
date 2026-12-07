@@ -175,6 +175,8 @@ void main() {
       swiss: _Swiss(),
       backup: backup,
     );
+    // Startup's own calls, which fill the backup's Pluto cache (ZOD-WHL-021).
+    backup.asked.clear();
     // Inside the supported range and the backup's own.
     final instants = [
       for (final utc in _instants)

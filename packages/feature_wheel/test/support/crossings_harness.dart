@@ -1,3 +1,4 @@
+import 'package:astro_core/astro_core.dart' show Crossing;
 import 'package:feature_wheel/feature_wheel.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -92,5 +93,111 @@ Future<void> submitDate(WidgetTester tester, int index, String text) async {
   await tester.pump();
   await tester.enterText(dateInput(index), text);
   await tester.testTextInput.receiveAction(TextInputAction.done);
+  await tester.pump();
+}
+
+/// A themed app in [locale] around [child], for the crossings widgets.
+Widget crossingsApp({
+  required Widget child,
+  Locale locale = const Locale('en'),
+  double textScale = 1,
+  EdgeInsets padding = EdgeInsets.zero,
+}) => MaterialApp(
+  theme: ZodiannTheme.graphite,
+  locale: locale,
+  localizationsDelegates: const [
+    ZodiannLocalizations.delegate,
+    ...GlobalMaterialLocalizations.delegates,
+  ],
+  supportedLocales: ZodiannLocalizations.supportedLocales,
+  builder: (context, app) => MediaQuery(
+    data: MediaQuery.of(context)
+        .copyWith(textScaler: TextScaler.linear(textScale), padding: padding),
+    child: Theme(
+      data: withZodiannScript(
+        Theme.of(context),
+        ZodiannScript.forLocale(Localizations.localeOf(context)),
+      ),
+      child: app!,
+    ),
+  ),
+  home: Material(child: child),
+);
+
+/// Mounts [WheelCrossingResults] over [rows] in a view of [window], [width]
+/// wide (default the view's width), [left] from the left edge, times shown in
+/// [zone] (default UTC+2).
+Future<void> pumpCrossingResults(
+  WidgetTester tester,
+  List<Crossing> rows, {
+  Size window = const Size(1440, 900),
+  double? width,
+  double left = 0,
+  LocalTimeZone? zone,
+  Locale locale = const Locale('en'),
+  double textScale = 1,
+  EdgeInsets padding = EdgeInsets.zero,
+}) async {
+  tester.view.devicePixelRatio = 1;
+  tester.view.physicalSize = window;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        wheelClockProvider.overrideWithValue(() => testMoment),
+        wheelTimeZoneProvider.overrideWithValue(
+          zone ?? FixedOffsetTimeZone(120),
+        ),
+      ],
+      child: crossingsApp(
+        locale: locale,
+        textScale: textScale,
+        padding: padding,
+        child: Padding(
+          padding: EdgeInsets.only(left: left),
+          child: Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: width ?? window.width - left,
+              child: WheelCrossingResults(rows: rows),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+  await tester.pump();
+}
+
+/// Mounts [WheelCrossingsPanel] over [search] on a view of [window], the clock
+/// at [testMoment], in [zone] (default UTC+2).
+Future<void> pumpCrossingsPanel(
+  WidgetTester tester,
+  WheelCrossingSearch search, {
+  LocalTimeZone? zone,
+  Locale locale = const Locale('en'),
+  Size window = const Size(1440, 900),
+  double textScale = 1,
+}) async {
+  tester.view.devicePixelRatio = 1;
+  tester.view.physicalSize = window;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        wheelClockProvider.overrideWithValue(() => testMoment),
+        wheelTimeZoneProvider.overrideWithValue(
+          zone ?? FixedOffsetTimeZone(120),
+        ),
+        wheelCrossingSearchProvider.overrideWithValue(search),
+      ],
+      child: crossingsApp(
+        locale: locale,
+        textScale: textScale,
+        child: const SingleChildScrollView(child: WheelCrossingsPanel()),
+      ),
+    ),
+  );
+  await tester.pump();
   await tester.pump();
 }

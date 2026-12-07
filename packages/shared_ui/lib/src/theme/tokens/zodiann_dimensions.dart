@@ -301,6 +301,45 @@ abstract final class ZodiannSize {
   /// The filter row's Degree column.
   static const int crossingFiltersDegreeFlex = 7;
 
+  /// Degree crossings: the tallest the results grow before they scroll,
+  /// header included (wheel.html `.cross-wrap`).
+  static const double crossingListMaxHeight = 590.0;
+
+  /// The fade over the bottom of the results while rows remain
+  /// (`.cross-wrap::after`).
+  static const double crossingFadeHeight = 64.0;
+
+  /// A crossings list row: the padding above and below (`.xrow`).
+  static const double crossingRowPaddingBlock = 10.0;
+
+  /// The list row's gap between its two lines (`.xrow` row gap).
+  static const double crossingRowLineGap = 2.0;
+
+  /// The list row's body glyph size (`.xrow .glyph`).
+  static const double crossingRowGlyph = 18.0;
+
+  /// The list row's body glyph box (`.xrow .glyph`).
+  static const double crossingRowGlyphBox = 26.0;
+
+  /// The gap between the sign glyph, degree and mark (`.xrow .deg`).
+  static const double crossingRowEndGap = 6.0;
+
+  /// The crossings table's column shares: the widths of the 1390 px desktop
+  /// reference. Local date and time.
+  static const double crossingTableDateFlex = 345.0;
+
+  /// The crossings table's Body share.
+  static const double crossingTableBodyFlex = 292.0;
+
+  /// The crossings table's Sign share.
+  static const double crossingTableSignFlex = 305.0;
+
+  /// The crossings table's Degree share.
+  static const double crossingTableDegreeFlex = 177.0;
+
+  /// The crossings table's Motion share.
+  static const double crossingTableMotionFlex = 271.0;
+
   /// Step control: from the label to the segmented control's 44 px slot, which
   /// adds the other 2 of [fieldGap] above its 40 px track (ZOD-WHL-015).
   static const double stepLabelGap = 4.0;

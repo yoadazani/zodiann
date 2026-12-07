@@ -349,4 +349,43 @@ class ZodiannLocalizationsHe extends ZodiannLocalizations {
 
     return 'הטווח יכול להיות עד $daysString ימים. בחרו $latest או מוקדם יותר.';
   }
+
+  @override
+  String get crossingsColumnDateTime => 'תאריך ושעה מקומיים';
+
+  @override
+  String crossingsRowMove(String body, String sign) {
+    return '$body ← $sign';
+  }
+
+  @override
+  String get crossingsTitle => 'מעברי מעלות';
+
+  @override
+  String crossingsCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString מעברים',
+      one: 'מעבר אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get crossingsComputing => 'מחשבים מעברים…';
+
+  @override
+  String get crossingsNone => 'אין מעברים שמתאימים לסינון.';
+
+  @override
+  String get crossingsFailed => 'לא ניתן היה לחשב את המעברים.';
+
+  @override
+  String get crossingsDatesNotSearchable =>
+      'אי אפשר לחפש בתאריכים האלה. בחרו תאריכים אחרים.';
 }

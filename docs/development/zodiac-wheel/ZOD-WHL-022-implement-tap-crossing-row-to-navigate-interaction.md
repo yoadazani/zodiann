@@ -39,8 +39,8 @@ No new visual element — this is an interaction wired across the already-specif
 
 ## Notes
 
-_No additional notes._
 - **From ZOD-WHL-019 (2026-12-07):** call `snapTo(degree, animate:)`, with `animate` false when `MediaQuery.disableAnimationsOf` or `MediaQuery.reduceMotionOf` is set. `snapTo` does not pause playback: decide here whether a crossing row does.
+- **From ZOD-WHL-021 (2026-12-07):** add the tap to `WheelCrossingResults` rows; the rows are read-only today. Set the time to `crossingDisplayInstant`, which differs from criterion 1's "exact crossing moment" by up to 0.5 s (settle that here), and decide whether playback pauses.
 
 ---
 

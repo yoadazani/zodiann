@@ -350,4 +350,43 @@ class ZodiannLocalizationsEn extends ZodiannLocalizations {
 
     return 'The range can be at most $daysString days. Choose $latest or earlier.';
   }
+
+  @override
+  String get crossingsColumnDateTime => 'Local date and time';
+
+  @override
+  String crossingsRowMove(String body, String sign) {
+    return '$body → $sign';
+  }
+
+  @override
+  String get crossingsTitle => 'Degree crossings';
+
+  @override
+  String crossingsCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString crossings',
+      one: '1 crossing',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get crossingsComputing => 'Computing crossings…';
+
+  @override
+  String get crossingsNone => 'No crossings match these filters.';
+
+  @override
+  String get crossingsFailed => 'The crossings could not be computed.';
+
+  @override
+  String get crossingsDatesNotSearchable =>
+      'These dates cannot be searched. Choose other dates.';
 }

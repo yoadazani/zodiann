@@ -2,13 +2,15 @@
 // source. It is also the only file of the app library that may import the
 // astronomy-engine backup (test/di/astronomy_swap_test.dart).
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:astro_core/astro_core.dart';
 import 'package:ephemeris_astronomy/ephemeris_astronomy.dart';
 import 'package:ephemeris_astronomy/ephemeris_astronomy_native.dart';
 import 'package:ephemeris_swiss/ephemeris_swiss.dart';
 import 'package:ephemeris_swiss/ephemeris_swiss_native.dart';
-import 'package:feature_wheel/feature_wheel.dart' show wheelEphemerisProvider;
+import 'package:feature_wheel/feature_wheel.dart'
+    show wheelCrossingSearchProvider, wheelEphemerisProvider;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -113,7 +115,9 @@ Future<List<Override>> ephemerisOverrides(
     }
   } else if (_loads('backup', dependencies.backupLoads)) {
     try {
-      backup = dependencies.openBackupSource();
+      final opened = dependencies.openBackupSource();
+      _fillPlutoCache(opened);
+      backup = opened;
       active = ActiveEphemerisSource.backup;
     } catch (error) {
       debugPrint('zodiann ephemeris: backup source unusable: $error');
@@ -141,9 +145,47 @@ Future<List<Override>> ephemerisOverrides(
             : AstronomyEphemeris(source: backup, leapSeconds: leapSeconds),
       ),
     ),
+    wheelCrossingSearchProvider.overrideWithValue(
+      (query) => _searchInIsolate(swiss, backup, leapSeconds, query),
+    ),
     ephemerisStatusProvider.overrideWithValue(EphemerisStatus(active)),
   ];
 }
+
+// ZOD-WHL-021: the backup library publishes a Pluto cache segment before it
+// fills it, so two isolates at once could read a half-filled one. Fill every
+// segment of the covered range while this is the only isolate calling it.
+void _fillPlutoCache(BodyStateSource source) {
+  for (final instant in [
+    DateTime.utc(1900, 1, 2),
+    DateTime.utc(1960),
+    DateTime.utc(2040),
+    DateTime.utc(2090),
+  ]) {
+    source.bodyState(Body.pluto, instant);
+  }
+}
+
+/// `queryCrossings` in a new isolate (ARCH-1), over a port built there from the
+/// sources chosen at startup. It is a top-level function so that the closure
+/// holds only what can be sent. The Swiss data path set at startup applies to
+/// the whole process.
+Future<CrossingQueryResult> _searchInIsolate(
+  SwissCalculationSource swiss,
+  BodyStateSource? backup,
+  LeapSecondTable leapSeconds,
+  CrossingQuery query,
+) => Isolate.run(
+  () => queryCrossings(
+    SupportedRangeEphemeris(
+      backup == null
+          ? SwissEphemeris(source: swiss, leapSeconds: leapSeconds)
+          : AstronomyEphemeris(source: backup, leapSeconds: leapSeconds),
+    ),
+    query,
+    leapSeconds: leapSeconds,
+  ),
+);
 
 bool _loads(String name, bool Function() probe) {
   try {

@@ -488,5 +488,54 @@
         "example": "15/11/2036"
       }
     }
+  },
+  "crossingsColumnDateTime": "Local date and time",
+  "@crossingsColumnDateTime": {
+    "description": "Column heading of the degree-crossings table (kit.js localDateTime; ZOD-WHL-021)."
+  },
+  "crossingsRowMove": "{body} → {sign}",
+  "@crossingsRowMove": {
+    "description": "Second line of a degree-crossings list row (wheel.html .xrow .what). The arrow is part of the translation: it does not mirror by itself.",
+    "placeholders": {
+      "body": {
+        "type": "String",
+        "example": "Sun"
+      },
+      "sign": {
+        "type": "String",
+        "example": "Sagittarius"
+      }
+    }
+  },
+  "crossingsTitle": "Degree crossings",
+  "@crossingsTitle": {
+    "description": "Title of the degree-crossings panel (kit.js crossings; ZOD-WHL-021)."
+  },
+  "crossingsCount": "{count, plural, =1{1 crossing} other{{count} crossings}}",
+  "@crossingsCount": {
+    "description": "Panel counter: how many crossings match, also when not all are listed (kit.js crossingsCount; WH-17). The singular is not in the kit: an owner-approved exception, 2026-12-07.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern",
+        "example": "43"
+      }
+    }
+  },
+  "crossingsComputing": "Computing crossings…",
+  "@crossingsComputing": {
+    "description": "In place of the degree-crossings rows while they are computed. Not in the kit: an owner-approved exception, 2026-12-07 (ZOD-WHL-021)."
+  },
+  "crossingsNone": "No crossings match these filters.",
+  "@crossingsNone": {
+    "description": "In place of the rows when the search found none. Not in the kit: an owner-approved exception, 2026-12-07 (ZOD-WHL-021)."
+  },
+  "crossingsFailed": "The crossings could not be computed.",
+  "@crossingsFailed": {
+    "description": "In place of the rows when the search failed (NFR-R2). Not in the kit: an owner-approved exception, 2026-12-07 (ZOD-WHL-021)."
+  },
+  "crossingsDatesNotSearchable": "These dates cannot be searched. Choose other dates.",
+  "@crossingsDatesNotSearchable": {
+    "description": "In place of the rows when the dates are rejected although supported, for example a day the time zone skipped. Not in the kit: an owner-approved exception, 2026-12-07 (ZOD-WHL-021)."
   }
 }

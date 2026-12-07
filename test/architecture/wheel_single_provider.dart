@@ -48,6 +48,9 @@ const Map<String, String> injectionProviders = {
       'the device IANA zone name, resolved once by the app (D2)',
   'wheelTimeZoneProvider':
       'the device zone rule, so tests inject a fake zone (D7)',
+  'wheelCrossingSearchProvider':
+      'runs the crossing query off the UI thread, bound by the app '
+      '(ZOD-WHL-021)',
 };
 
 /// The variable names the provider declarations in [source] are assigned to
