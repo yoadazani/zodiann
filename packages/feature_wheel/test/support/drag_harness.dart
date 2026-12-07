@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
+import 'package:gann_core/gann_core.dart' show FixedOffsetTimeZone;
 
 import 'fake_port.dart';
 import 'test_moment.dart';
@@ -31,6 +32,7 @@ Future<void> pumpDragWheel(
     ProviderScope(
       overrides: [
         wheelClockProvider.overrideWithValue(() => testMoment),
+        wheelTimeZoneProvider.overrideWithValue(FixedOffsetTimeZone(0)),
         wheelEphemerisProvider.overrideWithValue(port ?? FakePort()),
       ],
       observers: observers,

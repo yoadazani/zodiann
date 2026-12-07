@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
+import 'package:gann_core/gann_core.dart' show FixedOffsetTimeZone;
 
 Future<void> pumpBar(
   WidgetTester tester, {
@@ -15,6 +16,9 @@ Future<void> pumpBar(
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     ProviderScope(
+      overrides: [
+        wheelTimeZoneProvider.overrideWithValue(FixedOffsetTimeZone(0)),
+      ],
       child: MaterialApp(
         theme: ZodiannTheme.porcelain,
         darkTheme: ZodiannTheme.graphite,

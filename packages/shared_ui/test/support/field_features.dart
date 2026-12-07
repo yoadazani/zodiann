@@ -30,6 +30,8 @@ final class FieldFeatures {
     required this.iconBox,
     required this.messageInk,
     required this.messageBox,
+    this.trailingInk = 0,
+    this.trailingBox,
   });
 
   /// Absolute x and y of the box's top-left border pixel.
@@ -63,6 +65,11 @@ final class FieldFeatures {
   final List<int>? iconBox;
   final int messageInk;
   final List<int>? messageBox;
+
+  /// The icon at the box's right end (a select field's chevron,
+  /// ZOD-WHL-020), when asked for.
+  final int trailingInk;
+  final List<int>? trailingBox;
 
   @override
   String toString() =>
@@ -141,6 +148,7 @@ FieldFeatures measureField(
   required int iconColour,
   required int messageColour,
   int? valueRight,
+  bool hasTrailingIcon = false,
 }) {
   final mid = top + 20;
   var left = scanFrom;
@@ -214,6 +222,21 @@ FieldFeatures measureField(
         )
       : (0, null);
 
+  final trailing = hasTrailingIcon
+      ? _ink(
+          px,
+          right - 30,
+          right - 8,
+          top + 8,
+          top + height - 9,
+          boxFill,
+          iconColour,
+          left,
+          top,
+          threshold: 60,
+        )
+      : (0, null);
+
   var clear = true;
   for (var y = top - 6; y <= bottom + 6 && clear; y += 3) {
     if (px.argb(left - 4, y) != backdrop) clear = false;
@@ -240,5 +263,7 @@ FieldFeatures measureField(
     iconBox: icon.$2,
     messageInk: message.$1,
     messageBox: message.$2,
+    trailingInk: trailing.$1,
+    trailingBox: trailing.$2,
   );
 }

@@ -2,14 +2,19 @@ import 'package:astro_core/astro_core.dart' show SupportedDateRange;
 import 'package:feature_wheel/feature_wheel.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gann_core/gann_core.dart' show DeviceTimeZone;
+import 'package:gann_core/gann_core.dart'
+    show DeviceTimeZone, FixedOffsetTimeZone;
 
 import '../support/fake_zone.dart';
 import '../support/test_moment.dart';
 
 void main() {
   ProviderContainer make() {
-    final container = ProviderContainer();
+    final container = ProviderContainer(
+      overrides: [
+        wheelTimeZoneProvider.overrideWithValue(FixedOffsetTimeZone(0)),
+      ],
+    );
     addTearDown(container.dispose);
     return container;
   }
@@ -124,7 +129,10 @@ void main() {
     final fixed = DateTime.utc(2026, 11, 9, 10);
     ProviderContainer withClock(DateTime Function() clock) {
       final c = ProviderContainer(
-        overrides: [wheelClockProvider.overrideWithValue(clock)],
+        overrides: [
+          wheelClockProvider.overrideWithValue(clock),
+          wheelTimeZoneProvider.overrideWithValue(FixedOffsetTimeZone(0)),
+        ],
       );
       addTearDown(c.dispose);
       return c;
@@ -202,7 +210,8 @@ void main() {
     });
 
     test('the zone name defaults to none and the zone to the device', () {
-      final c = make();
+      final c = ProviderContainer();
+      addTearDown(c.dispose);
       expect(c.read(deviceZoneNameProvider), isNull);
       expect(c.read(wheelTimeZoneProvider), isA<DeviceTimeZone>());
     });
@@ -211,7 +220,10 @@ void main() {
   group('the step (ZOD-WHL-015)', () {
     ProviderContainer fixedClock() {
       final c = ProviderContainer(
-        overrides: [wheelClockProvider.overrideWithValue(() => testMoment)],
+        overrides: [
+          wheelClockProvider.overrideWithValue(() => testMoment),
+          wheelTimeZoneProvider.overrideWithValue(FixedOffsetTimeZone(0)),
+        ],
       );
       addTearDown(c.dispose);
       return c;

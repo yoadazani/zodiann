@@ -4,6 +4,7 @@ import 'package:astro_core/astro_core.dart' show SupportedDateRange;
 import 'package:feature_wheel/feature_wheel.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gann_core/gann_core.dart' show FixedOffsetTimeZone;
 
 import '../support/test_moment.dart';
 
@@ -18,7 +19,10 @@ void main() {
 
   setUp(() {
     container = ProviderContainer(
-      overrides: [wheelClockProvider.overrideWithValue(() => testMoment)],
+      overrides: [
+        wheelClockProvider.overrideWithValue(() => testMoment),
+        wheelTimeZoneProvider.overrideWithValue(FixedOffsetTimeZone(0)),
+      ],
     );
   });
   tearDown(() => container.dispose());
@@ -168,7 +172,10 @@ void main() {
 
   testWidgets('disposing the container cancels the timer', (tester) async {
     final own = ProviderContainer(
-      overrides: [wheelClockProvider.overrideWithValue(() => testMoment)],
+      overrides: [
+        wheelClockProvider.overrideWithValue(() => testMoment),
+        wheelTimeZoneProvider.overrideWithValue(FixedOffsetTimeZone(0)),
+      ],
     );
     own.read(wheelStateProvider.notifier).play();
     own.dispose();

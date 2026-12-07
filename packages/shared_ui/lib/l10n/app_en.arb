@@ -433,5 +433,60 @@
         "example": "Moon"
       }
     }
+  },
+  "crossingsFilterFrom": "From",
+  "@crossingsFilterFrom": {
+    "description": "Label of the degree-crossings filter's first date (kit.js from; ZOD-WHL-020)."
+  },
+  "crossingsFilterTo": "To",
+  "@crossingsFilterTo": {
+    "description": "Label of the degree-crossings filter's last date (kit.js to)."
+  },
+  "crossingsFilterDegree": "Degree",
+  "@crossingsFilterDegree": {
+    "description": "Label of the degree-crossings filter's degree-within-sign field (kit.js degree)."
+  },
+  "crossingsFilterAllButMoon": "All except the Moon",
+  "@crossingsFilterAllButMoon": {
+    "description": "The default choice of the degree-crossings body filter (kit.js allButMoon; WH-20)."
+  },
+  "crossingsFilterAnySign": "Any sign",
+  "@crossingsFilterAnySign": {
+    "description": "The default choice of the degree-crossings sign filter (kit.js anySign)."
+  },
+  "crossingsErrorDateFormat": "Enter a date like {example}.",
+  "@crossingsErrorDateFormat": {
+    "description": "Under a degree-crossings date field when the text is not a real date (NFR-R2). {example} is a valid value in the language's format. Not in the kit.",
+    "placeholders": {
+      "example": {
+        "type": "String",
+        "example": "09/11/2026"
+      }
+    }
+  },
+  "crossingsErrorEndBeforeStart": "To is before From. Choose {from} or later.",
+  "@crossingsErrorEndBeforeStart": {
+    "description": "Under the degree-crossings To field when it is earlier than From (NFR-R2). {from} is the From date. Not in the kit.",
+    "placeholders": {
+      "from": {
+        "type": "String",
+        "example": "09/11/2026"
+      }
+    }
+  },
+  "crossingsErrorTooLong": "The range can be at most {days} days. Choose {latest} or earlier.",
+  "@crossingsErrorTooLong": {
+    "description": "Under the degree-crossings To field when the range is longer than the limit (WH-16, NFR-R2). {latest} is the last accepted To date. Not in the kit.",
+    "placeholders": {
+      "days": {
+        "type": "int",
+        "format": "decimalPattern",
+        "example": "3660"
+      },
+      "latest": {
+        "type": "String",
+        "example": "15/11/2036"
+      }
+    }
   }
 }

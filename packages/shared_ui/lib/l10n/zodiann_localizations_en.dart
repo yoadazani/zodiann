@@ -315,4 +315,39 @@ class ZodiannLocalizationsEn extends ZodiannLocalizations {
   String wheelSnapToBody(String body) {
     return 'Rotate wheel to $body';
   }
+
+  @override
+  String get crossingsFilterFrom => 'From';
+
+  @override
+  String get crossingsFilterTo => 'To';
+
+  @override
+  String get crossingsFilterDegree => 'Degree';
+
+  @override
+  String get crossingsFilterAllButMoon => 'All except the Moon';
+
+  @override
+  String get crossingsFilterAnySign => 'Any sign';
+
+  @override
+  String crossingsErrorDateFormat(String example) {
+    return 'Enter a date like $example.';
+  }
+
+  @override
+  String crossingsErrorEndBeforeStart(String from) {
+    return 'To is before From. Choose $from or later.';
+  }
+
+  @override
+  String crossingsErrorTooLong(int days, String latest) {
+    final intl.NumberFormat daysNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String daysString = daysNumberFormat.format(days);
+
+    return 'The range can be at most $daysString days. Choose $latest or earlier.';
+  }
 }

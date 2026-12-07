@@ -102,6 +102,20 @@ ParsedMomentResult parseWheelMoment(
   return ParsedMoment(utc);
 }
 
+final RegExp _englishDate = RegExp(r'^(\d{1,2})/(\d{1,2})/(\d{4})$');
+final RegExp _hebrewDate = RegExp(r'^(\d{1,2})\.(\d{1,2})\.(\d{4})$');
+
+/// The date typed in the locale's format (that of [formatWallDate]), as a UTC
+/// midnight, or null when [text] is not a real date in it.
+DateTime? parseWallDate(String text, {required bool hebrew}) {
+  final m = (hebrew ? _hebrewDate : _englishDate).firstMatch(text.trim());
+  if (m == null) return null;
+  final day = int.parse(m[1]!);
+  final month = int.parse(m[2]!);
+  final date = DateTime.utc(int.parse(m[3]!), month, day);
+  return date.month == month && date.day == day ? date : null;
+}
+
 /// The UTC instant whose wall clock in [zone] reads the given fields, or null
 /// when [zone] skips that time. A repeated time gives the first occurrence.
 ///

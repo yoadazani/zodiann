@@ -10,7 +10,9 @@ import 'package:flutter/animation.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gann_core/gann_core.dart' show FixedOffsetTimeZone;
 
+import '../crossings/crossing_filter.dart';
 import '../time/wheel_clock.dart';
 
 /// What a drag on the wheel does (WH-9, ZOD-WHL-010).
@@ -50,23 +52,29 @@ enum WheelStep {
 /// The zodiac wheel screen's state (ZOD-WHL-001).
 ///
 /// The longitude under the fixed pointer, the drag mode, the displayed moment
-/// (ZOD-WHL-014), the step size (ZOD-WHL-015) and whether it is playing
-/// (ZOD-WHL-017). It stays the screen's one state provider (ARCH-3);
+/// (ZOD-WHL-014), the step size (ZOD-WHL-015), whether it is playing
+/// (ZOD-WHL-017) and the degree-crossings filter (ZOD-WHL-020). It stays the screen's one state provider (ARCH-3);
 /// everything derived from it is a pure function of it and of the injected
 /// providers.
 @immutable
 final class WheelState {
   /// A state with the pointer at [pointerLongitude] degrees, at [moment].
+  /// Without a [crossingFilter] it has the default one for [moment] in UTC;
+  /// the controller passes the one for the device's zone.
   WheelState({
     this.pointerLongitude = 0,
     this.dragMode = WheelDragMode.rotateWheel,
     required this.moment,
     this.step = WheelStep.day,
     this.playing = false,
+    CrossingFilter? crossingFilter,
   })
     // Debug asserts: release relies on the controller normalising.
     : assert(pointerLongitude >= 0 && pointerLongitude < 360),
-       assert(moment.isUtc, 'the moment must be UTC');
+       assert(moment.isUtc, 'the moment must be UTC'),
+       crossingFilter =
+           crossingFilter ??
+           defaultCrossingFilter(moment, FixedOffsetTimeZone(0));
 
   /// The ecliptic longitude under the fixed pointer, in `[0, 360)`. A drag
   /// sets it, and so does a snap (ZOD-WHL-019), frame by frame.
@@ -84,6 +92,10 @@ final class WheelState {
   /// Whether time is advancing by itself (ZOD-WHL-017).
   final bool playing;
 
+  /// What the degree-crossings fields hold (ZOD-WHL-020), always a valid range
+  /// when it was set.
+  final CrossingFilter crossingFilter;
+
   /// Whether moving [units] steps from [moment] (backward when negative) lands
   /// inside the supported date range (ZOD-WHL-016). Only the target counts.
   bool canStepBy(int units) =>
@@ -97,12 +109,14 @@ final class WheelState {
     DateTime? moment,
     WheelStep? step,
     bool? playing,
+    CrossingFilter? crossingFilter,
   }) => WheelState(
     pointerLongitude: pointerLongitude ?? this.pointerLongitude,
     dragMode: dragMode ?? this.dragMode,
     moment: moment ?? this.moment,
     step: step ?? this.step,
     playing: playing ?? this.playing,
+    crossingFilter: crossingFilter ?? this.crossingFilter,
   );
 
   @override
@@ -112,11 +126,18 @@ final class WheelState {
       other.dragMode == dragMode &&
       other.moment == moment &&
       other.step == step &&
-      other.playing == playing;
+      other.playing == playing &&
+      other.crossingFilter == crossingFilter;
 
   @override
-  int get hashCode =>
-      Object.hash(pointerLongitude, dragMode, moment, step, playing);
+  int get hashCode => Object.hash(
+    pointerLongitude,
+    dragMode,
+    moment,
+    step,
+    playing,
+    crossingFilter,
+  );
 }
 
 /// Holds the [WheelState] and changes it.
@@ -139,7 +160,14 @@ class WheelController extends Notifier<WheelState> {
       _timer?.cancel();
       cancelSnap();
     });
-    return WheelState(moment: ref.read(wheelClockProvider)().toUtc());
+    final now = ref.read(wheelClockProvider)().toUtc();
+    return WheelState(
+      moment: now,
+      crossingFilter: defaultCrossingFilter(
+        now,
+        ref.read(wheelTimeZoneProvider),
+      ),
+    );
   }
 
   /// Steps forward by the selected step every [playbackInterval], the first
@@ -241,6 +269,26 @@ class WheelController extends Notifier<WheelState> {
   void stepBy(int units) {
     if (!state.canStepBy(units)) return;
     setMoment(state.moment.add(state.step.length * units));
+  }
+
+  /// Sets the degree-crossings filter; everything else stays.
+  ///
+  /// Throws [ArgumentError] (the state stays unchanged) when new dates are not
+  /// accepted by [checkCrossingDates]. Unchanged dates are not checked again,
+  /// so another field can still change after the device's zone has.
+  void setCrossingFilter(CrossingFilter filter) {
+    final held = state.crossingFilter;
+    if (filter.from != held.from || filter.to != held.to) {
+      final problem = checkCrossingDates(
+        filter.from,
+        filter.to,
+        ref.read(wheelTimeZoneProvider),
+      );
+      if (problem != null) {
+        throw ArgumentError.value(filter, 'filter', problem.name);
+      }
+    }
+    _show(state.copyWith(crossingFilter: filter));
   }
 
   void _show(WheelState next) {

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
+import 'package:gann_core/gann_core.dart' show FixedOffsetTimeZone;
 
 import 'test_moment.dart';
 
@@ -54,7 +55,10 @@ Future<void> pumpPositionsTable(
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [wheelClockProvider.overrideWithValue(() => testMoment)],
+      overrides: [
+        wheelClockProvider.overrideWithValue(() => testMoment),
+        wheelTimeZoneProvider.overrideWithValue(FixedOffsetTimeZone(0)),
+      ],
       observers: observers,
       child: MaterialApp(
         theme: ZodiannTheme.porcelain,

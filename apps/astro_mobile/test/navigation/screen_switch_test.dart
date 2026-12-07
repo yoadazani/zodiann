@@ -12,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
+import 'package:gann_core/gann_core.dart' show FixedOffsetTimeZone;
 
 final _en = lookupZodiannLocalizations(const Locale('en'));
 
@@ -35,6 +36,7 @@ Future<ProviderContainer> _pump(
   final container = ProviderContainer(
     overrides: [
       wheelClockProvider.overrideWithValue(() => _now),
+      wheelTimeZoneProvider.overrideWithValue(FixedOffsetTimeZone(0)),
       appRouterProvider.overrideWith((ref) {
         final router = buildAppRouter(screenBuilder: _longScreen);
         ref.onDispose(router.dispose);

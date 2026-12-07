@@ -6,7 +6,7 @@
 - **Category:** [Zodiac Wheel](../README.md#zodiac-wheel) (`zodiac-wheel/`)
 - **Phase:** Phase 2
 - **Priority:** High
-- **Status:** Not Started
+- **Status:** Done
 - **Scope:** MVP
 
 ## Description
@@ -25,9 +25,9 @@ Build the filter controls for the degree table: body, date range (up to 3,660 da
 
 ## Acceptance Criteria
 
-- [ ] Default filter state matches the spec exactly (all except Moon, today → +1 year).
-- [ ] Selecting a date range beyond 3,660 days is rejected or clamped with a clear message (NFR-R2).
-- [ ] Layout matches the fr-unit proportions on desktop and the two-column form on tablet/phone.
+- [x] Default filter state matches the spec exactly (all except Moon, today → +1 year).
+- [x] Selecting a date range beyond 3,660 days is rejected or clamped with a clear message (NFR-R2).
+- [x] Layout matches the fr-unit proportions on desktop and the two-column form on tablet/phone.
 
 ## Dependencies
 
@@ -45,6 +45,8 @@ Build the filter controls for the degree table: body, date range (up to 3,660 da
 - **From ZOD-L10-007 (2026-11-14):** the sign filter's state stores `ZodiacSign` values (JSON `ZodiacSign.name`), never a display name. Labels come from `signName`.
 - **From ZOD-CRS-004 (2026-11-29):** read `CrossingQuery.maxSpan`. The span is elapsed time, so local dates 3,660 calendar days apart can be an hour over across a clock change: adjust the end instant. Handle each `CrossingQueryRejectionReason`, `outsideSupportedRange` with the `rangeOutsideSupported` message ([record](../../decisions/ZOD-FND-011-ephemeris-data-file-coverage-range.md), section 10); the default "today to one year ahead" is clamped near 2100 (same record, sections 11 and 12).
 - **Start condition (owner decision, 2026-11-29):** this task may start once ZOD-CRS-004 has its implementation, host tests and independent code review passed, even while its criteria 2 and 4 are open (met, `7a57df7`; `fe56900` changed the device test only). Its other dependencies still apply.
+- **Done on the host (2026-12-07, code head `f2fed8b`):** the three criteria are verified by host tests only. Nothing mounts the row before [ZOD-WHL-025](ZOD-WHL-025-implement-responsive-wheel-screen-layout-desktop-tablet-phone.md), so there is no device check yet. A range over the limit is rejected with a message, not clamped.
+- **Reading of the 3,660-day cap:** From and To both count, so the latest accepted To is From plus 3,659 calendar days. Where a clock change makes that range an hour longer than `CrossingQuery.maxSpan`, the end instant is trimmed, not the date.
 
 ---
 

@@ -448,9 +448,13 @@ void main() {
   testWidgets('adds no provider of its own (ARCH-3)', (tester) async {
     final observer = _Observer();
     await pumpReadout(tester, longitudes: _bodies, observers: [observer]);
-    expect(observer.added.where((p) => p != wheelClockProvider), [
-      wheelStateProvider,
-    ], reason: 'one state provider, plus the injected clock');
+    expect(
+      observer.added.where(
+        (p) => p != wheelClockProvider && p != wheelTimeZoneProvider,
+      ),
+      [wheelStateProvider],
+      reason: 'one state provider, plus the injected clock',
+    );
   });
 
   // A visual check, not an assertion: set WHEEL_PNG_DIR to write the images.

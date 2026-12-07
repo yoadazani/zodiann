@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
+import 'package:gann_core/gann_core.dart' show FixedOffsetTimeZone;
 
 import 'support/wheel_harness.dart';
 import 'support/fake_port.dart';
@@ -38,6 +39,7 @@ Future<void> pumpWheelScreen(
     ProviderScope(
       overrides: [
         wheelClockProvider.overrideWithValue(() => testMoment),
+        wheelTimeZoneProvider.overrideWithValue(FixedOffsetTimeZone(0)),
         wheelEphemerisProvider.overrideWithValue(port ?? FakePort()),
       ],
       observers: [?observer],
@@ -68,10 +70,13 @@ void main() {
     await pumpWheelScreen(tester, observer: observer);
     expect(
       observer.added.where(
-        (p) => p != wheelClockProvider && p != wheelEphemerisProvider,
+        (p) =>
+            p != wheelClockProvider &&
+            p != wheelTimeZoneProvider &&
+            p != wheelEphemerisProvider,
       ),
       [wheelStateProvider],
-      reason: 'one state provider, plus the injected clock and port',
+      reason: 'one state provider, plus the injected clock, zone and port',
     );
     expect(find.byType(ProviderScope), findsOneWidget);
   });
