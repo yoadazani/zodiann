@@ -14,12 +14,36 @@ enum WheelDragMode {
   changeDate,
 }
 
+/// How far one back, forward or playback step moves the moment (WH-11,
+/// ZOD-WHL-015).
+///
+/// The lengths are fixed durations: across a daylight-saving change the clock
+/// time shown moves by one hour (NFR-A3).
+enum WheelStep {
+  /// One hour.
+  hour(Duration(hours: 1)),
+
+  /// 24 hours.
+  day(Duration(hours: 24)),
+
+  /// 168 hours.
+  week(Duration(hours: 168)),
+
+  /// 720 hours.
+  thirtyDays(Duration(hours: 720));
+
+  const WheelStep(this.length);
+
+  /// The absolute time one step covers.
+  final Duration length;
+}
+
 /// The zodiac wheel screen's state (ZOD-WHL-001).
 ///
-/// The longitude under the fixed pointer, the drag mode and the displayed
-/// moment (ZOD-WHL-014). It stays the screen's one state provider (ARCH-3);
-/// everything derived from it is a pure function of it and of the injected
-/// providers.
+/// The longitude under the fixed pointer, the drag mode, the displayed moment
+/// (ZOD-WHL-014) and the step size (ZOD-WHL-015). It stays the screen's one
+/// state provider (ARCH-3); everything derived from it is a pure function of
+/// it and of the injected providers.
 @immutable
 final class WheelState {
   /// A state with the pointer at [pointerLongitude] degrees, at [moment].
@@ -27,6 +51,7 @@ final class WheelState {
     this.pointerLongitude = 0,
     this.dragMode = WheelDragMode.rotateWheel,
     required this.moment,
+    this.step = WheelStep.day,
   })
     // Debug asserts: release relies on the controller normalising.
     : assert(pointerLongitude >= 0 && pointerLongitude < 360),
@@ -41,15 +66,32 @@ final class WheelState {
   /// The moment the wheel shows, a UTC instant.
   final DateTime moment;
 
+  /// The selected step size.
+  final WheelStep step;
+
+  /// This state with the given fields replaced.
+  WheelState copyWith({
+    double? pointerLongitude,
+    WheelDragMode? dragMode,
+    DateTime? moment,
+    WheelStep? step,
+  }) => WheelState(
+    pointerLongitude: pointerLongitude ?? this.pointerLongitude,
+    dragMode: dragMode ?? this.dragMode,
+    moment: moment ?? this.moment,
+    step: step ?? this.step,
+  );
+
   @override
   bool operator ==(Object other) =>
       other is WheelState &&
       other.pointerLongitude == pointerLongitude &&
       other.dragMode == dragMode &&
-      other.moment == moment;
+      other.moment == moment &&
+      other.step == step;
 
   @override
-  int get hashCode => Object.hash(pointerLongitude, dragMode, moment);
+  int get hashCode => Object.hash(pointerLongitude, dragMode, moment, step);
 }
 
 /// Holds the [WheelState] and changes it.
@@ -61,40 +103,36 @@ class WheelController extends Notifier<WheelState> {
   /// Puts [longitude] under the pointer, normalised into `[0, 360)`.
   ///
   /// Throws [ArgumentError] for NaN or infinity (the state stays unchanged).
-  void setPointerLongitude(double longitude) {
-    final next = WheelState(
-      pointerLongitude: normalizeDegrees(longitude),
-      dragMode: state.dragMode,
-      moment: state.moment,
-    );
-    if (next != state) state = next;
-  }
+  void setPointerLongitude(double longitude) =>
+      _show(state.copyWith(pointerLongitude: normalizeDegrees(longitude)));
 
   /// Chooses what a drag does; the pointer stays where it is.
-  void setDragMode(WheelDragMode mode) {
-    final next = WheelState(
-      pointerLongitude: state.pointerLongitude,
-      dragMode: mode,
-      moment: state.moment,
-    );
-    if (next != state) state = next;
-  }
+  void setDragMode(WheelDragMode mode) => _show(state.copyWith(dragMode: mode));
 
-  /// Shows [utc]; the pointer and the mode stay.
+  /// Shows [utc]; everything else stays.
   ///
   /// Throws [ArgumentError] if [utc] is not UTC (the state stays unchanged).
   void setMoment(DateTime utc) {
     if (!utc.isUtc) throw ArgumentError.value(utc, 'utc', 'must be UTC');
-    final next = WheelState(
-      pointerLongitude: state.pointerLongitude,
-      dragMode: state.dragMode,
-      moment: utc,
-    );
-    if (next != state) state = next;
+    _show(state.copyWith(moment: utc));
   }
 
   /// Shows the current instant, read from [wheelClockProvider].
   void setNow() => setMoment(ref.read(wheelClockProvider)().toUtc());
+
+  /// Chooses the step size; the moment stays.
+  void setStep(WheelStep step) => _show(state.copyWith(step: step));
+
+  /// Moves the moment by [units] of the selected step, backward when
+  /// negative.
+  ///
+  /// No supported-range limit is applied, as [setMoment] applies none.
+  void stepBy(int units) =>
+      setMoment(state.moment.add(state.step.length * units));
+
+  void _show(WheelState next) {
+    if (next != state) state = next;
+  }
 }
 
 /// The wheel screen's one provider; every derived value is a pure function of
