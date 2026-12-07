@@ -20,7 +20,7 @@
 
 ## Decisions
 
-- **Start condition.** ZOD-WHL-001 to 004 and 006 to 009 are Done. ZOD-WHL-005 is In Progress only because its criterion 1 (phone) needs this task's 16° wiring, so it does not block the start; Task 4 closes it.
+- **Start condition.** ZOD-WHL-001 to 004 and 006 to 009 are Done. ZOD-WHL-005 is In Progress only because its criterion 1 (phone) needs this task's 16° wiring, so it does not block the start; Task 4 closes it. This replaces, for ZOD-WHL-005 only, the earlier condition that ZOD-WHL-005 to 008 be Done first (`PROGRESS.md` Blockers; this task's Notes), which could not be met as written.
 - **D1. 16° in compact mode** (design decision D6, product owner, 2026-12-08).
 - **D2. The wheel is compact at 1100 px and narrower, desktop above** (product owner, 2026-12-08). This follows the kit (`innerWidth <= 1100`) and matches the positions table and crossings panel. It differs from MASTER §6, which lists 1100 as desktop, and replaces ZOD-WHL-001's "1100 and wider is desktop". `ZodiannBreakpoint` is not changed, so the readout and the aspect legend still treat 1100 as desktop; ZOD-WHL-025 gets a note.
 - **D3. No size clamp.** The compact glyph is about 14.9 px on a 390 px phone and 12.0 px on a 320 px one (the desktop table would give 9.4 px at 390), so ZOD-WHL-001's optional clamp is not added. This is about glyphs only: at 390 / 320 px the compact body labels are about 10.5 / 8.4 px and the degree numbers about 7.7 / 6.2 px.
@@ -116,6 +116,9 @@ These pin behaviour that should already hold, so they are expected to pass at on
   - Record the start condition (Decisions) in the ZOD-WHL-024 task Notes.
   - Write D1 and D2 into the ZOD-WHL-024 and ZOD-WHL-005 task Notes; update the evidence text of ZOD-WHL-005 criteria 1 and 3 (no longer "unused" or "pending D6 approval"). Add a ZOD-WHL-001 task note that D2 replaces "1100 and wider is desktop" for the wheel drawing.
   - `docs/PROGRESS.md`: in the Tables convention replace "(WHL-024 decides)" with "the wheel, positions table and crossings are compact at 1100 and below"; correct the "What exists (WHL-005)" sentence about the separation.
+  - Mark the earlier records as superseded: the "ZOD-WHL-005 to 008 must still be Done" sentence in `docs/PROGRESS.md` (ZOD-WHL-009 downstream start condition) and in the ZOD-WHL-024 task Notes; and, for the wheel drawing only, "D5 compact is not desktop (desktop from 1100)" in the ZOD-WHL-001 row of PROGRESS Technical Decisions.
+  - Correct the "still pending approval" and "only after D6 is approved" wording in the ZOD-WHL-024 task Notes.
+  - Set ZOD-WHL-005's `TASKS.md` row to Done with its task-file Status, and update its PROGRESS Completed Tasks entry and Hand-offs line (criterion 1 closed by ZOD-WHL-024; 16° wired). Remove D6 from PROGRESS's open design approvals.
   - `TASKS.md` D6 row: 16° approved. Add D2 to PROGRESS Technical Decisions, with D1.
   - ZOD-WHL-025 notes: check the compact wheel on a device (glyph, label and degree-number sizes of D3, spread, ℞ overlap of D4); at exactly 1100 the wheel is compact while `ZodiannBreakpoint` (readout, legend) says desktop, so the tablet layout there would put the desktop readout row in the 250 px column; ZOD-WHL-025 handles it.
   - `docs/PROGRESS.md`: Current Task, Completed Tasks, Verification, Git State, Next Recommended Task.
@@ -139,3 +142,14 @@ These pin behaviour that should already hold, so they are expected to pass at on
 | M3 | Minor | The `closePair` test comment becomes false | Applied |
 | M4 | Minor | D3 covered glyphs only | Applied |
 | M5 | Minor | The ZOD-WHL-025 note on 1100 could be specific | Applied |
+
+**Round 2 (2026-12-08): approve after corrections.** Focused on the revision; the code, test and command changes held.
+
+| ID | Severity | Finding | Done |
+|---|---|---|---|
+| I1 | Important | Earlier records that the plan replaces were left standing | Applied |
+| I2 | Important | ZOD-WHL-005's status records would stay stale | Applied |
+| M1 | Minor | Old D6 wording in the task Notes | Applied |
+| M2 | Minor | PROGRESS lists D6 as an open design approval | Applied |
+
+No open items.
