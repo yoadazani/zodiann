@@ -30,6 +30,11 @@ final _keys = <String, String Function(ZodiannLocalizations)>{
   'rotateHint': (l) => l.wheelDragRotateHint,
   'dateTime': (l) => l.wheelTimeDateTime,
   'now': (l) => l.wheelTimeNow,
+  'step': (l) => l.wheelTimeStep,
+  'hour': (l) => l.wheelTimeStepHour,
+  'day': (l) => l.wheelTimeStepDay,
+  'week': (l) => l.wheelTimeStepWeek,
+  'd30': (l) => l.wheelTimeStepThirtyDays,
   // The positions table (ZOD-WHL-018); ZOD-WHL-021 reuses the column names.
   'body': (l) => l.tableColumnBody,
   'sign': (l) => l.tableColumnSign,

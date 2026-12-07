@@ -611,6 +611,36 @@ abstract class ZodiannLocalizations {
   /// In en, this message translates to:
   /// **'No position'**
   String get wheelPositionNone;
+
+  /// The label of the Time panel step-size control.
+  ///
+  /// In en, this message translates to:
+  /// **'Step'**
+  String get wheelTimeStep;
+
+  /// Step-size option: one hour.
+  ///
+  /// In en, this message translates to:
+  /// **'Hour'**
+  String get wheelTimeStepHour;
+
+  /// Step-size option: one day (24 hours).
+  ///
+  /// In en, this message translates to:
+  /// **'Day'**
+  String get wheelTimeStepDay;
+
+  /// Step-size option: one week.
+  ///
+  /// In en, this message translates to:
+  /// **'Week'**
+  String get wheelTimeStepWeek;
+
+  /// Step-size option: thirty days.
+  ///
+  /// In en, this message translates to:
+  /// **'30 days'**
+  String get wheelTimeStepThirtyDays;
 }
 
 class _ZodiannLocalizationsDelegate

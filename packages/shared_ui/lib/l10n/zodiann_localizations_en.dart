@@ -283,4 +283,19 @@ class ZodiannLocalizationsEn extends ZodiannLocalizations {
 
   @override
   String get wheelPositionNone => 'No position';
+
+  @override
+  String get wheelTimeStep => 'Step';
+
+  @override
+  String get wheelTimeStepHour => 'Hour';
+
+  @override
+  String get wheelTimeStepDay => 'Day';
+
+  @override
+  String get wheelTimeStepWeek => 'Week';
+
+  @override
+  String get wheelTimeStepThirtyDays => '30 days';
 }

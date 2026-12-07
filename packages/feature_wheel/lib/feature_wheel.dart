@@ -26,6 +26,7 @@ export 'src/table/positions_rows.dart';
 export 'src/table/wheel_positions_table.dart';
 export 'src/time/wheel_clock.dart';
 export 'src/time/wheel_positions.dart';
+export 'src/time/wheel_step_control.dart';
 export 'src/time/wheel_time_field.dart';
 export 'src/time/wheel_time_format.dart';
 export 'src/time/wheel_time_zone_label.dart';

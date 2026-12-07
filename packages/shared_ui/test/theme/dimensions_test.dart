@@ -467,6 +467,10 @@ void _readoutRulesMatchTokens() {
     );
   });
 
+  test('the step label gap is the field gap less the slot above the track', () {
+    expect(ZodiannSize.stepLabelGap, ZodiannSize.fieldGap - 2);
+  });
+
   test("the aspect legend sizes are wheel.html's (ZOD-WHL-008)", () {
     final html = File('../../design-reference/zodiann/_source/wheel.html')
         .readAsStringSync();

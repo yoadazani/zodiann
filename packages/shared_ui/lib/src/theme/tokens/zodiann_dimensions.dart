@@ -284,6 +284,10 @@ abstract final class ZodiannSize {
   /// error message, and inside the message row (kit.css `.field` gap 6).
   static const double fieldGap = 6.0;
 
+  /// Step control: from the label to the segmented control's 44 px slot, which
+  /// adds the other 2 of [fieldGap] above its 40 px track (ZOD-WHL-015).
+  static const double stepLabelGap = 4.0;
+
   /// Field: the width of the focus and error halo painted outside the
   /// border (kit.css `0 0 0 3px`; MASTER §10).
   static const double fieldHalo = 3.0;
