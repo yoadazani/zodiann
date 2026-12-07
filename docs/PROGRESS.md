@@ -1201,6 +1201,7 @@ ZOD-FND-001, final run on 2026-11-12 (Flutter 3.50.0 / Dart 3.14.0 via FVM):
 - Pure-Dart members inherit `lints` without declaring it (works via the shared resolution).
 
 ## Git State
+- **ZOD-WHL-024:** branch `task/ZOD-WHL-024-compact-wheel` (from `main` @ `f466c02`, which holds the merged ZOD-WHL-021, PR #104): the plan and its two review rounds. Not pushed.
 - **ZOD-WHL-021:** branch `task/ZOD-WHL-021-crossing-results` (from `main` @ `f083781`; PR #103 is merged): plan and review rounds, implementation to `3bd14fd`, then the records commits. Pushed; [PR #104](https://github.com/yoadazani/zodiann/pull/104) into `main`, not merged.
 - **ZOD-WHL-020:** branch `task/ZOD-WHL-020-crossing-filter-row` (from `main` @ `7cb3570`): plan and review rounds, then implementation to `f2fed8b` and the records commits. Pushed; [PR #103](https://github.com/yoadazani/zodiann/pull/103) into `main`, not merged. Later tasks that build on it: ZOD-WHL-021, ZOD-WHL-025.
 - **ZOD-WHL-019:** branch `task/ZOD-WHL-019-row-snap` (from `main` @ `36d9a12`, which holds the merged ZOD-WHL-017, PR #101): the plan and its two review rounds; snap `9ba30ba`; row tap `fb51511`; line endings `269e496`; records. [PR #102](https://github.com/yoadazani/zodiann/pull/102) into `main`, open (unmerged): ZOD-WHL-023 builds on it.
