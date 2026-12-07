@@ -34,6 +34,29 @@ void main() {
     });
   });
 
+  group('parseWallDate', () {
+    test('reads the locale format', () {
+      final day = DateTime.utc(2026, 11, 9);
+      expect(parseWallDate('09/11/2026', hebrew: false), day);
+      expect(parseWallDate(' 9/11/2026 ', hebrew: false), day);
+      expect(parseWallDate('9.11.2026', hebrew: true), day);
+    });
+
+    test('is null for anything else', () {
+      for (final text in [
+        '31/02/2026',
+        '09/13/2026',
+        '09/11/26',
+        '',
+        '9.11.2026',
+        '09/11/2026 12:00',
+      ]) {
+        expect(parseWallDate(text, hebrew: false), isNull, reason: text);
+      }
+      expect(parseWallDate('09/11/2026', hebrew: true), isNull);
+    });
+  });
+
   group('formatWallClock', () {
     final wall = DateTime.utc(2026, 11, 9, 7, 5);
     test('formats the fields of a wall-clock carrier', () {

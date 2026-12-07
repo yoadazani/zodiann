@@ -14,6 +14,7 @@ export 'src/canvas/sign_ring_layer.dart';
 export 'src/canvas/wheel_canvas.dart';
 export 'src/canvas/wheel_layer.dart';
 export 'src/canvas/wheel_painter.dart';
+export 'src/crossings/crossing_filter.dart';
 export 'src/geometry/wheel_drag.dart';
 export 'src/geometry/wheel_geometry.dart';
 export 'src/geometry/wheel_proportions.dart';
