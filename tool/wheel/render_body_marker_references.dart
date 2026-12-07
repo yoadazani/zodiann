@@ -8,7 +8,10 @@
 // The Chrome invocation, size check and manifest are shared with the other
 // wheel reference tools (`kit_reference.dart`, which explains the wrapper
 // page). Only the inner disc and the body markers are shown, with the kit's
-// own display spread. ℞ is hidden: it belongs to ZOD-WHL-006.
+// own display spread and ℞ marks (ZOD-WHL-006). The kit ships no font with ℞,
+// so Chrome would take one from the operating system; the page declares the
+// app's bundled Noto Sans for it, which the manifest does not hash (the
+// fixtures' README records its SHA-256).
 //
 // These are GENERATED visual references, not designer assets: kit.css and
 // MASTER.md stay authoritative.
@@ -25,8 +28,16 @@ const _outDir = 'packages/feature_wheel/test/fixtures/body_markers';
 // the true-position dots are its only circles without a class.
 const _hide =
     'svg.wheel > *:not(.inner):not(.connector):not(.body-bg):not(.body-glyph)'
-    ':not(.body-deg):not(circle:not([class])) { display: none; } '
-    '.body-deg .rx { display: none; }';
+    ':not(.body-deg):not(circle:not([class])) { display: none; }';
+
+const _retrogradeFont =
+    'packages/shared_ui/assets/fonts/noto-sans/NotoSans-Regular.ttf';
+
+/// [_hide], and the bundled face for ℞. The file URL is built at run time.
+String _css() =>
+    "$_hide @font-face { font-family: 'ZodRetrograde'; "
+    "src: url('${Uri.file(File(_retrogradeFont).absolute.path)}'); } "
+    ".body-deg .rx { font-family: 'ZodRetrograde'; }";
 
 Future<void> main() async {
   final chrome = chromePath();
@@ -42,7 +53,7 @@ Future<void> main() async {
           filePrefix: 'markers',
           theme: theme,
           table: table,
-          hideCss: _hide,
+          hideCss: _css(),
         );
       }
     }

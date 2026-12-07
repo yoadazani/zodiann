@@ -1,9 +1,9 @@
 import 'dart:ui' show Color, Offset, Paint, PaintingStyle, StrokeCap;
 
-import 'package:astro_core/astro_core.dart' show ZodiacPosition;
+import 'package:astro_core/astro_core.dart' show BodyMotion, ZodiacPosition;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart'
-    show FontWeight, StrutStyle, TextPainter, TextSpan, TextStyle;
+    show FontWeight, InlineSpan, StrutStyle, TextPainter, TextSpan, TextStyle;
 import 'package:shared_ui/shared_ui.dart' show ZodiannGlyphs;
 
 import 'body_marker.dart';
@@ -11,7 +11,8 @@ import 'wheel_layer.dart';
 
 /// The body markers (ZOD-WHL-004, WH-3): for each body a connector from its
 /// true position on the scale, its glyph disc, its whole degree within the
-/// sign, and a dot at its true position on the inner disc.
+/// sign, and a dot at its true position on the inner disc. A retrograde body's
+/// degree is followed by ℞ in `asp-hard` (ZOD-WHL-006, WH-5).
 ///
 /// A body is never identified by colour alone: its glyph is always drawn
 /// (MASTER §2.3). The drawing order is the kit's (`kit.js` `wheelSVG`): body
@@ -70,14 +71,9 @@ final class BodyMarkersLayer implements WheelLayer {
     Offset at(double longitude, double ring) =>
         g.offsetOf(longitude, ring, pointerLongitude: pointer);
 
-    void text(
-      String value,
-      TextStyle style,
-      Offset centre, {
-      StrutStyle? strut,
-    }) {
+    void text(InlineSpan span, Offset centre, {StrutStyle? strut}) {
       final painter = TextPainter(
-        text: TextSpan(text: value, style: style),
+        text: span,
         textDirection: context.textDirection,
         strutStyle: strut,
       )..layout();
@@ -91,7 +87,8 @@ final class BodyMarkersLayer implements WheelLayer {
     // Every glyph sits on the primary glyph font's baseline, as the kit's
     // `dominant-baseline: central` does. Without the strut a glyph from a
     // fallback font (☉, from Noto Sans Symbols 2) takes that font's metrics
-    // and sits high.
+    // and sits high. The labels need it for the same reason: ℞ comes from Noto
+    // Sans, and would otherwise move the baseline.
     StrutStyle strutOf(TextStyle style) =>
         StrutStyle.fromTextStyle(style, forceStrutHeight: true);
 
@@ -130,18 +127,30 @@ final class BodyMarkersLayer implements WheelLayer {
         color: color,
       );
       text(
-        ZodiannGlyphs.body(marker.body),
-        glyphStyle,
+        TextSpan(text: ZodiannGlyphs.body(marker.body), style: glyphStyle),
         disc +
             Offset(0, glyphCentringFactor * glyphSize) -
             Offset(0, g.ringRadius(p.bodyGlyphRise)),
         strut: strutOf(glyphStyle),
       );
+      // One paragraph, so `6°℞` is centred as a whole (`kit.js` `wheelSVG`).
+      final degree =
+          '${ZodiacPosition.fromLongitude(marker.longitude).degree}°';
       text(
-        '${ZodiacPosition.fromLongitude(marker.longitude).degree}°',
-        labelStyle,
+        TextSpan(
+          text: degree,
+          style: labelStyle,
+          children: [
+            if (marker.motion == BodyMotion.retrograde)
+              TextSpan(
+                text: ZodiannGlyphs.retrograde,
+                style: TextStyle(color: context.aspectColors.hard),
+              ),
+          ],
+        ),
         at(shown, p.bodyLabelRadiusAt) +
             Offset(0, labelCentringFactor * labelStyle.fontSize!),
+        strut: strutOf(labelStyle),
       );
       canvas.drawCircle(
         at(marker.longitude, p.innerDiscRadius),

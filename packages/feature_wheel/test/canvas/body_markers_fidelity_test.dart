@@ -4,7 +4,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:astro_core/astro_core.dart' show Body;
+import 'package:astro_core/astro_core.dart' show Body, BodyMotion;
 import 'package:feature_wheel/feature_wheel.dart';
 import 'package:flutter/widgets.dart' show Brightness;
 import 'package:flutter_test/flutter_test.dart';
@@ -33,6 +33,21 @@ const _kit = [
   227.05, 228.69, 216.20, 202.80, 138.45, 143.60, //
   3.74, 61.97, 359.69, 302.87, 326.32,
 ];
+
+// kit.js BODIES marked `rx`. The node is `rx` there too, but never marked.
+const _retrograde = {
+  Body.mercury,
+  Body.venus,
+  Body.saturn,
+  Body.uranus,
+  Body.neptune,
+};
+
+BodyMotion _motion(Body body) => body == Body.node
+    ? BodyMotion.meanRetrograde
+    : _retrograde.contains(body)
+    ? BodyMotion.retrograde
+    : BodyMotion.direct;
 
 // The kit's sizes in its own units, per table.
 typedef _Units = ({
@@ -166,6 +181,7 @@ void main() {
                   body,
                   _kit[body.index],
                   displayLongitude: shown[body.index],
+                  motion: _motion(body),
                 ),
             ]),
           ],
@@ -268,6 +284,33 @@ void _compare(
     expect(glyphGap, lessThanOrEqualTo(2), reason: '$tag ${body.name} glyph');
     expect(labelGap, lessThanOrEqualTo(2), reason: '$tag ${body.name} label');
 
+    // ℞: pixels near asp-hard, right of the label point (℞ ends the centred
+    // label). Discs and dots are skipped: Mars's colour equals asp-hard, and
+    // light Venus is within the tolerance of it.
+    if (_retrograde.contains(body)) {
+      final hard = theme.brightness == Brightness.dark ? 0xF2555A : 0xDC3545;
+      final point = _at(shown[i], u.label);
+      final half = u.labelSize * 0.75;
+      Offset? mark(List<int> px) =>
+          _centroid(point + Offset(half, 0), half, half, (x, y) {
+            final p = Offset(x + 0.5, y + 0.5);
+            for (final other in Body.values) {
+              final disc = _at(shown[other.index], u.disc);
+              final dot = _at(_kit[other.index], u.dot);
+              if ((p - disc).distance <= u.discR + 1) return 0;
+              if ((p - dot).distance <= u.dotR + 1) return 0;
+            }
+            for (var k = 0; k < 3; k++) {
+              final c = (hard >> (16 - 8 * k)) & 255;
+              if ((px[_idx(x, y) + k] - c).abs() > 60) return 0;
+            }
+            return 1;
+          });
+      final markGap = distance(mark(actual), mark(expected), '${body.name} ℞');
+      worst('℞ centroid', markGap);
+      expect(markGap, lessThanOrEqualTo(2), reason: '$tag ${body.name} ℞');
+    }
+
     // Dot: only pixels of the body's colour (the disc outline crosses it).
     if (!_coveredDots[table]!.contains(body)) {
       final argb = colors.of(body).toARGB32();
@@ -323,11 +366,11 @@ void _compare(
   expect(sum / n, lessThanOrEqualTo(_ceilings[tag]!), reason: '$tag mean');
 }
 
-/// Calibrated 2026-12-05: worst measured x 1.5, rounded up to 0.05 (measured
-/// 0.47 / 0.45 / 0.73 / 0.76; see fixtures/body_markers/README.md).
+/// Calibrated 2026-12-07, with ℞: worst measured x 1.5, rounded up to 0.05
+/// (measured 0.55 / 0.52 / 0.81 / 0.82; see fixtures/body_markers/README.md).
 const _ceilings = <String, double>{
-  'desktop/dark': 0.75,
-  'desktop/light': 0.7,
-  'compact/dark': 1.1,
-  'compact/light': 1.15,
+  'desktop/dark': 0.85,
+  'desktop/light': 0.8,
+  'compact/dark': 1.25,
+  'compact/light': 1.25,
 };

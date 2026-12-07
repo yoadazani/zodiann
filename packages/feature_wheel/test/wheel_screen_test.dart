@@ -209,6 +209,21 @@ void main() {
       });
     }
 
+    testWidgets('the markers carry the port\'s motion', (tester) async {
+      await pumpWheelScreen(
+        tester,
+        port: FakePort(speeds: {Body.saturn: -0.1}),
+      );
+      expect(
+        {for (final m in markersOf(tester).markers) m.body: m.motion},
+        {
+          for (final body in Body.values) body: BodyMotion.direct,
+          Body.saturn: BodyMotion.retrograde,
+          Body.node: BodyMotion.meanRetrograde,
+        },
+      );
+    });
+
     testWidgets('a moment change gives new markers', (tester) async {
       await pumpWheelScreen(tester);
       final before = markersOf(tester).markers;

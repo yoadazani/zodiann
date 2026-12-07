@@ -5,7 +5,8 @@ import 'package:astro_core/astro_core.dart'
         EphemerisPort,
         EphemerisResult,
         EphemerisSuccess,
-        findAspects;
+        findAspects,
+        motionOf;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../canvas/aspect_chord.dart';
@@ -45,18 +46,27 @@ List<Body> wheelFailedBodies(Map<Body, EphemerisResult> results) => [
     if (results[body] != null && results[body] is! EphemerisSuccess) body,
 ];
 
-/// A marker per body in [longitudes], in [Body] order: at its true longitude,
-/// with its disc pushed apart from close bodies by [separation] degrees
-/// (WH-4; `spreadBodyLongitudes`).
+/// A marker per body whose position in [results] succeeded, in [Body] order:
+/// at its true longitude, with its disc pushed apart from close bodies by
+/// [separation] degrees (WH-4; `spreadBodyLongitudes`), and with its motion
+/// (WH-5; `motionOf`).
 List<BodyMarker> wheelMarkers(
-  Map<Body, double> longitudes, {
+  Map<Body, EphemerisResult> results, {
   required double separation,
 }) {
-  final shown = spreadBodyLongitudes(longitudes, separation: separation);
+  final shown = spreadBodyLongitudes(
+    wheelLongitudes(results),
+    separation: separation,
+  );
   return [
     for (final body in Body.values)
-      if (longitudes[body] case final longitude?)
-        BodyMarker(body, longitude, displayLongitude: shown[body]),
+      if (results[body] case EphemerisSuccess(:final position))
+        BodyMarker(
+          body,
+          position.longitude,
+          displayLongitude: shown[body],
+          motion: motionOf(body, position),
+        ),
   ];
 }
 
