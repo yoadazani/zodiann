@@ -6,7 +6,7 @@
 - **Category:** [Zodiac Wheel](../README.md#zodiac-wheel) (`zodiac-wheel/`)
 - **Phase:** Phase 2
 - **Priority:** High
-- **Status:** Done (see Notes)
+- **Status:** Done
 - **Scope:** MVP
 
 ## Description
