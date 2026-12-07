@@ -18,6 +18,7 @@ Future<void> pumpTransport(
   double screen = 1440,
   double textScale = 1,
   String zoneName = 'Asia/Jerusalem',
+  Widget? after,
 }) async {
   tester.view.devicePixelRatio = 1;
   // Tall: at large text and a narrow width the three widgets pass 900 px.
@@ -58,13 +59,14 @@ Future<void> pumpTransport(
             alignment: Alignment.topLeft,
             child: SizedBox(
               width: width,
-              child: const Column(
+              child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  WheelTimeField(),
-                  WheelStepControl(),
-                  WheelTransportRow(),
+                  const WheelTimeField(),
+                  const WheelStepControl(),
+                  const WheelTransportRow(),
+                  ?after,
                 ],
               ),
             ),

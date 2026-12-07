@@ -31,10 +31,15 @@ class _WheelTransportRowState extends ConsumerState<WheelTransportRow> {
   final FocusNode _back = FocusNode();
   final FocusNode _forward = FocusNode();
 
+  /// Where the focus rests when its button disables: the gap between the
+  /// buttons, which does nothing when activated and is not a Tab stop.
+  final FocusNode _rest = FocusNode(skipTraversal: true);
+
   @override
   void dispose() {
     _back.dispose();
     _forward.dispose();
+    _rest.dispose();
     super.dispose();
   }
 
@@ -49,12 +54,13 @@ class _WheelTransportRowState extends ConsumerState<WheelTransportRow> {
     ref.read(wheelStateProvider.notifier).stepBy(units);
   }
 
-  /// A button that disables while it has the focus gives it up: otherwise the
-  /// focus falls back to the step control, where Enter changes the step.
+  /// A button that disables while it has the focus hands it to [_rest].
+  /// Otherwise it falls back to the step control, where Enter changes the step,
+  /// or, if just dropped, Tab restarts from the top of the screen.
   void _releaseFocus(FocusNode node, int units) => ref.listen(
     wheelStateProvider.select((s) => s.canStepBy(units)),
     (_, can) {
-      if (!can && node.hasFocus) node.unfocus();
+      if (!can && node.hasFocus) _rest.requestFocus();
     },
   );
 
@@ -78,7 +84,16 @@ class _WheelTransportRowState extends ConsumerState<WheelTransportRow> {
           variant: ZodiannIconButtonVariant.boxed,
           onPressed: canBack ? () => _step(-1) : null,
         ),
-        const SizedBox(width: ZodiannSpace.s3),
+        // Between the buttons in reading order, so Tab and Shift+Tab go on from
+        // here to Forward or Back.
+        Focus(
+          focusNode: _rest,
+          includeSemantics: false,
+          child: const SizedBox(
+            width: ZodiannSpace.s3,
+            height: ZodiannSize.playButton,
+          ),
+        ),
         // The play button's place (ZOD-WHL-017).
         const SizedBox.square(dimension: ZodiannSize.playButton),
         const SizedBox(width: ZodiannSpace.s3),

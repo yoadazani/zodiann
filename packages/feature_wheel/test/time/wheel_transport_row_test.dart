@@ -236,6 +236,44 @@ void main() {
     expect(transportState(tester).step, WheelStep.day);
   });
 
+  for (final (language, back, forward) in const [
+    ('en', 'Back', 'Forward'),
+    ('he', 'אחורה', 'קדימה'),
+  ]) {
+    testWidgets('after the first edge, Tab goes on to Forward, $language', (
+      tester,
+    ) async {
+      await pumpTransport(
+        tester,
+        locale: Locale(language),
+        initial: SupportedDateRange.start.add(_day),
+      );
+      await _tabTo(tester, back);
+      await _press(tester, LogicalKeyboardKey.enter);
+      expect(_focusedButton(), isNull);
+      await _press(tester, LogicalKeyboardKey.tab);
+      expect(_focusedButton(), forward);
+    });
+  }
+
+  testWidgets('after the last edge, Shift+Tab goes back to Back', (
+    tester,
+  ) async {
+    await pumpTransport(
+      tester,
+      initial: SupportedDateRange.end.subtract(_day),
+      // Something after the row, so Shift+Tab cannot reach Back by wrapping.
+      after: ZodiannButton(label: 'After', onPressed: () {}),
+    );
+    await _tabTo(tester, 'Forward');
+    await _press(tester, LogicalKeyboardKey.enter);
+    expect(_focusedButton(), isNull);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+    await _press(tester, LogicalKeyboardKey.tab);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+    expect(_focusedButton(), 'Back');
+  });
+
   testWidgets('the zone label ends the row', (tester) async {
     await pumpTransport(tester);
     final label = find.descendant(
