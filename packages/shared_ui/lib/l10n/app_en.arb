@@ -423,5 +423,15 @@
   "wheelTimePause": "Pause",
   "@wheelTimePause": {
     "description": "The accessible name of the Time panel's play button while playback is running."
+  },
+  "wheelSnapToBody": "Rotate wheel to {body}",
+  "@wheelSnapToBody": {
+    "description": "The spoken name of a row of the positions table, which turns the wheel until that body is under the pointer; {body} is its name. Not in the kit (ZOD-WHL-019).",
+    "placeholders": {
+      "body": {
+        "type": "String",
+        "example": "Moon"
+      }
+    }
   }
 }

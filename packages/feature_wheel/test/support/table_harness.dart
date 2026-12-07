@@ -31,7 +31,10 @@ Map<Body, EphemerisResult> kitResults() => {
 
 /// Mounts a [WheelPositionsTable] over [results] in a themed app on a view of
 /// [size] logical pixels (which picks the layout), the pointer at [pointer].
-/// [panelWidth] is the table's own width.
+/// [panelWidth] is the table's own width. [reducedMotion] is Android's "Remove
+/// animations" and [iosReduceMotion] iOS's "Reduce Motion". With [resultsAt]
+/// the table's results are built from the state's moment, as the screen builds
+/// them, and [results] is ignored.
 Future<void> pumpPositionsTable(
   WidgetTester tester, {
   required Map<Body, EphemerisResult> results,
@@ -42,6 +45,9 @@ Future<void> pumpPositionsTable(
   Brightness brightness = Brightness.dark,
   double textScale = 1,
   List<ProviderObserver> observers = const [],
+  bool reducedMotion = false,
+  bool iosReduceMotion = false,
+  Map<Body, EphemerisResult> Function(DateTime moment)? resultsAt,
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = size;
@@ -63,8 +69,11 @@ Future<void> pumpPositionsTable(
         ],
         supportedLocales: ZodiannLocalizations.supportedLocales,
         builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context)
-              .copyWith(textScaler: TextScaler.linear(textScale)),
+          data: MediaQuery.of(context).copyWith(
+            textScaler: TextScaler.linear(textScale),
+            disableAnimations: reducedMotion,
+            reduceMotion: iosReduceMotion,
+          ),
           child: Theme(
             data: withZodiannScript(
               Theme.of(context),
@@ -78,7 +87,15 @@ Future<void> pumpPositionsTable(
             alignment: AlignmentDirectional.topStart,
             child: SizedBox(
               width: panelWidth,
-              child: WheelPositionsTable(results: results),
+              child: resultsAt == null
+                  ? WheelPositionsTable(results: results)
+                  : Consumer(
+                      builder: (context, ref, _) => WheelPositionsTable(
+                        results: resultsAt(
+                          ref.watch(wheelStateProvider.select((s) => s.moment)),
+                        ),
+                      ),
+                    ),
             ),
           ),
         ),

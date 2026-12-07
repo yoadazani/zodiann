@@ -1,5 +1,5 @@
 import 'package:astro_core/astro_core.dart'
-    show Body, BodyMotion, EphemerisResult, ZodiacPosition;
+    show Body, BodyMotion, EphemerisResult, EphemerisSuccess, ZodiacPosition;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart' show Theme;
@@ -21,12 +21,17 @@ const String _noValue = '—';
 /// [results] is the screen's own positions (`WheelScreen` computes them once
 /// per moment); the table never asks the port. It watches the screen's state
 /// only for the selected body, so a drag that keeps the same body selected
-/// rebuilds nothing. Rows are read-only: tapping a row is ZOD-WHL-019.
+/// rebuilds nothing.
+///
+/// Tapping a row with a position pauses playback and turns the wheel until that
+/// body is under the pointer (ZOD-WHL-019, WH-13), at once when the system
+/// asks for reduced motion. The target is read from [results] after the next
+/// frame, so they must be built from the state's moment.
 ///
 /// Needs a bounded width and sits in a panel that clips (`Clip.antiAlias`), as
 /// `ZodiannTable` says. The layout follows the screen's width, not the
 /// table's.
-class WheelPositionsTable extends ConsumerWidget {
+class WheelPositionsTable extends ConsumerStatefulWidget {
   /// A table over [results], one row for each body.
   const WheelPositionsTable({super.key, required this.results});
 
@@ -35,7 +40,34 @@ class WheelPositionsTable extends ConsumerWidget {
   final Map<Body, EphemerisResult> results;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<WheelPositionsTable> createState() =>
+      _WheelPositionsTableState();
+}
+
+class _WheelPositionsTableState extends ConsumerState<WheelPositionsTable> {
+  /// Pauses, then turns to [body] where it is at the paused moment. A playback
+  /// step, or a date committed by this same touch, may have moved the moment
+  /// since the table was last built.
+  void _snapToBody(Body body, {required bool animate}) {
+    final controller = ref.read(wheelStateProvider.notifier)..pause();
+    WidgetsBinding.instance
+      ..addPostFrameCallback((_) {
+        if (!mounted) return;
+        if (widget.results[body] case EphemerisSuccess(:final position)) {
+          controller.snapTo(position.longitude, animate: animate);
+        }
+      })
+      // A post-frame callback alone asks for no frame.
+      ..scheduleFrame();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final results = widget.results;
+    // Android's "Remove animations" and iOS's "Reduce Motion" are two flags.
+    final animate =
+        !(MediaQuery.disableAnimationsOf(context) ||
+            MediaQuery.reduceMotionOf(context));
     final longitudes = wheelLongitudes(results);
     final selected = ref.watch(
       wheelStateProvider.select(
@@ -76,6 +108,13 @@ class WheelPositionsTable extends ConsumerWidget {
           ZodiannTableRow(
             key: ValueKey(row.body),
             selected: row.body == selected,
+            // No position, nowhere to turn to: the row stays read-only.
+            onTap: row.position == null
+                ? null
+                : () => _snapToBody(row.body, animate: animate),
+            semanticLabel: row.position == null
+                ? null
+                : strings.wheelSnapToBody(strings.bodyName(row.body)),
             cells: [
               _BodyCell(body: row.body),
               _SignCell(position: row.position, showName: !phone),

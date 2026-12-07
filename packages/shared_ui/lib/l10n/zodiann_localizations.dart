@@ -665,6 +665,12 @@ abstract class ZodiannLocalizations {
   /// In en, this message translates to:
   /// **'Pause'**
   String get wheelTimePause;
+
+  /// The spoken name of a row of the positions table, which turns the wheel until that body is under the pointer; {body} is its name. Not in the kit (ZOD-WHL-019).
+  ///
+  /// In en, this message translates to:
+  /// **'Rotate wheel to {body}'**
+  String wheelSnapToBody(String body);
 }
 
 class _ZodiannLocalizationsDelegate

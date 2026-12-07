@@ -93,5 +93,6 @@
   "wheelTimeStepBack": "אחורה",
   "wheelTimeStepForward": "קדימה",
   "wheelTimePlay": "ניגון",
-  "wheelTimePause": "השהיה"
+  "wheelTimePause": "השהיה",
+  "wheelSnapToBody": "סיבוב הגלגל אל {body}"
 }
