@@ -95,7 +95,7 @@ List<BodyMarker> _fixture() => [
 ];
 
 typedef _Call = ({Symbol name, List<dynamic> args});
-typedef _Text = ({double fontHeight, Offset centre});
+typedef _Text = ({double fontHeight, double baseline, Offset centre});
 
 final class _Recording extends TestRecordingCanvas {
   final texts = <_Text>[];
@@ -104,6 +104,7 @@ final class _Recording extends TestRecordingCanvas {
   void drawParagraph(ui.Paragraph paragraph, Offset offset) {
     texts.add((
       fontHeight: paragraph.height,
+      baseline: paragraph.alphabeticBaseline,
       centre: offset + Offset(paragraph.longestLine / 2, paragraph.height / 2),
     ));
     super.drawParagraph(paragraph, offset);
@@ -468,9 +469,10 @@ void main() {
       TextStyle style,
       Offset centre, {
       StrutStyle? strut,
+      List<InlineSpan>? children,
     }) {
       final painter = TextPainter(
-        text: TextSpan(text: s, style: style),
+        text: TextSpan(text: s, style: style, children: children),
         textDirection: TextDirection.ltr,
         strutStyle: strut,
       )..layout();
@@ -485,10 +487,139 @@ void main() {
     final surfaces = theme.extension<ZodiannSurfaces>()!;
     final styles = theme.extension<ZodiannTextStyles>()!;
 
-    Future<List<int>> layerRender(BodyMarker marker) => render(
+    Future<List<int>> layerRender(
+      BodyMarker marker, {
+      ThemeData? as,
+      double pointer = 0,
+    }) => render(
       (canvas, g) =>
-          BodyMarkersLayer([marker]).paint(_context(canvas, g, theme)),
+          BodyMarkersLayer([marker])
+              .paint(_context(canvas, g, as ?? theme, pointer)),
     );
+
+    TextStyle labelStyleOf(ThemeData of) =>
+        of.extension<ZodiannTextStyles>()!.micro.copyWith(
+          fontSize: 11.5,
+          fontWeight: FontWeight.w600,
+          color: of.extension<ZodiannSurfaces>()!.text,
+        );
+
+    /// [value] centred on [at] as a label, with ℞ in [mark] when given.
+    Future<List<int>> labelImage(
+      String value,
+      ThemeData of,
+      Offset at, {
+      Color? mark,
+    }) => render((canvas, g) {
+      final style = labelStyleOf(of);
+      text(
+        canvas,
+        value,
+        style,
+        at + const Offset(0, BodyMarkersLayer.labelCentringFactor * 11.5),
+        strut: StrutStyle.fromTextStyle(style, forceStrutHeight: true),
+        children: [
+          if (mark != null)
+            TextSpan(
+              text: '\u{211E}\u{FE0E}',
+              style: TextStyle(color: mark),
+            ),
+        ],
+      );
+    });
+
+    // The pointer is at the marker's longitude: its disc is then straight
+    // above the label and outside the crop.
+    testWidgets('a retrograde label is the degree followed by ℞ in asp-hard', (
+      tester,
+    ) async {
+      await tester.runAsync(() async {
+        const lon = 216.20;
+        final at = _at(lon, 164, lon);
+        for (final (of, hard) in [
+          (ZodiannTheme.graphite, _rgb(0xF2555A)),
+          (ZodiannTheme.porcelain, _rgb(0xDC3545)),
+        ]) {
+          final actual = crop(
+            await layerRender(
+              BodyMarker(Body.mercury, lon, motion: BodyMotion.retrograde),
+              as: of,
+              pointer: lon,
+            ),
+            at,
+            20,
+            9,
+          );
+          Future<List<int>> expected(Color? mark) async =>
+              crop(await labelImage('6°', of, at, mark: mark), at, 20, 9);
+          final why = of.brightness.name;
+          expect(
+            listEquals(actual, await expected(hard)),
+            isTrue,
+            reason: '$why reads 6°℞ with ℞ in asp-hard',
+          );
+          expect(
+            listEquals(actual, await expected(null)),
+            isFalse,
+            reason: '$why has the mark',
+          );
+          expect(
+            listEquals(
+              actual,
+              await expected(of.extension<ZodiannSurfaces>()!.text),
+            ),
+            isFalse,
+            reason: '$why: the mark is not in the text colour',
+          );
+        }
+      });
+    });
+
+    testWidgets('no ℞ for direct motion or the node', (tester) async {
+      await tester.runAsync(() async {
+        for (final (marker, label) in [
+          (BodyMarker(Body.mercury, 216.20), '6°'),
+          (
+            BodyMarker(Body.node, 326.32, motion: BodyMotion.meanRetrograde),
+            '26°',
+          ),
+        ]) {
+          final lon = marker.longitude;
+          final at = _at(lon, 164, lon);
+          expect(
+            listEquals(
+              crop(await layerRender(marker, pointer: lon), at, 20, 9),
+              crop(await labelImage(label, theme, at), at, 20, 9),
+            ),
+            isTrue,
+            reason: '${marker.body.name} reads $label only',
+          );
+        }
+      });
+    });
+
+    test('℞ does not move the digits', () {
+      _Text labelOf(BodyMotion motion) =>
+          _paint([BodyMarker(Body.mercury, 216.20, motion: motion)]).texts[1];
+      final direct = labelOf(BodyMotion.direct);
+      final marked = labelOf(BodyMotion.retrograde);
+      expect(marked.fontHeight, direct.fontHeight);
+      expect(marked.baseline, direct.baseline);
+      expect(marked.centre.dy, direct.centre.dy);
+    });
+
+    // Two label points at the desktop spread: radius 164, 11 degrees apart.
+    test('retrograde labels fit the desktop spread', () {
+      final painter = TextPainter(
+        text: TextSpan(
+          text: '29°${ZodiannGlyphs.retrograde}',
+          style: labelStyleOf(theme),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      expect(painter.width, lessThan(2 * 164 * math.sin(5.5 * math.pi / 180)));
+      painter.dispose();
+    });
 
     testWidgets('each marker draws its own glyph in its own colour', (
       tester,
@@ -576,19 +707,7 @@ void main() {
         ];
         for (final (marker, degree) in cases) {
           final centre = _at(marker.displayLongitude, 164);
-          Future<List<int>> labelOf(int n) => render((canvas, g) {
-            text(
-              canvas,
-              '$n°',
-              styles.micro.copyWith(
-                fontSize: 11.5,
-                fontWeight: FontWeight.w600,
-                color: surfaces.text,
-              ),
-              centre +
-                  const Offset(0, BodyMarkersLayer.labelCentringFactor * 11.5),
-            );
-          });
+          Future<List<int>> labelOf(int n) => labelImage('$n°', theme, centre);
           final actual = crop(await layerRender(marker), centre, 10, 6);
           final why = '${marker.body.name} at ${marker.longitude}';
           expect(
@@ -653,11 +772,29 @@ void main() {
             return captureBytes(tester);
           }
 
-          final english = await shot(_fixture());
+          // With the kit's retrograde bodies, so ℞ is covered too.
+          const retrograde = {
+            Body.mercury,
+            Body.venus,
+            Body.saturn,
+            Body.uranus,
+            Body.neptune,
+          };
+          final markers = [
+            for (final MapEntry(:key, :value) in _kit.entries)
+              BodyMarker(
+                key,
+                value,
+                motion: retrograde.contains(key)
+                    ? BodyMotion.retrograde
+                    : BodyMotion.direct,
+              ),
+          ];
+          final english = await shot(markers);
           expect(listEquals(english, await shot(const [])), isFalse);
           const he = Locale('he');
-          expect(await shot(_fixture(), locale: he), english);
-          expect(await shot(_fixture(), locale: he, textScale: 2), english);
+          expect(await shot(markers, locale: he), english);
+          expect(await shot(markers, locale: he, textScale: 2), english);
         });
       }
     }
