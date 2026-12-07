@@ -415,5 +415,13 @@
   "wheelTimeStepForward": "Forward",
   "@wheelTimeStepForward": {
     "description": "The accessible name of the Time panel's button that steps time forward."
+  },
+  "wheelTimePlay": "Play",
+  "@wheelTimePlay": {
+    "description": "The accessible name of the Time panel's play button when playback is stopped."
+  },
+  "wheelTimePause": "Pause",
+  "@wheelTimePause": {
+    "description": "The accessible name of the Time panel's play button while playback is running."
   }
 }

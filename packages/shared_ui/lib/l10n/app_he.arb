@@ -91,5 +91,7 @@
   "wheelTimeStepWeek": "שבוע",
   "wheelTimeStepThirtyDays": "30 יום",
   "wheelTimeStepBack": "אחורה",
-  "wheelTimeStepForward": "קדימה"
+  "wheelTimeStepForward": "קדימה",
+  "wheelTimePlay": "ניגון",
+  "wheelTimePause": "השהיה"
 }

@@ -37,6 +37,7 @@ double _px(String body, String property) {
 
 void main() {
   _radioRulesMatchTokens();
+  _playRulesMatchTokens();
   _readoutRulesMatchTokens();
   test("the spacing scale is MASTER's 4-based scale", () {
     expect(ZodiannSpace.scale, [4, 8, 12, 16, 20, 24, 32, 40, 48]);
@@ -117,6 +118,7 @@ void main() {
       'segmentGap': (ZodiannSize.segmentGap, 2),
       'segmentIconGap': (ZodiannSize.segmentIconGap, 6),
       'tagOutline': (ZodiannSize.tagOutline, 1.5),
+      'playRing': (ZodiannSize.playRing, 1.5),
       // ZOD-UI-007: kit.css `.switch::after`, `.stepper`, `.chk`.
       'switchThumb': (ZodiannSize.switchThumb, 16),
       'switchThumbInset': (ZodiannSize.switchThumbInset, 3),
@@ -489,6 +491,27 @@ void _readoutRulesMatchTokens() {
     expect(
       rule('.asp-legend i'),
       contains('border-top: ${ZodiannSize.aspectLegendSwatchStroke.toInt()}px'),
+    );
+  });
+}
+
+// ZOD-WHL-017: the play button's disc and ring are kit.css's `.play` rules.
+void _playRulesMatchTokens() {
+  test("the play button's tokens are kit.css's `.play` rules", () {
+    final css = File('../../design-reference/zodiann/_source/kit.css')
+        .readAsStringSync();
+    expect(
+      css,
+      contains('width: ${ZodiannSize.playButton.toInt()}px; '),
+      reason: '.play size',
+    );
+    expect(
+      css,
+      contains(
+        '.play.on { background: transparent; '
+        'border: ${ZodiannSize.playRing}px solid var(--accent)',
+      ),
+      reason: '.play.on border',
     );
   });
 }

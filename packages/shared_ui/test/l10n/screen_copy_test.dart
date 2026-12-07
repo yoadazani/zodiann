@@ -1,6 +1,7 @@
 // ZOD-NAV-001: the top bar's copy (screen titles and subtitles, the
 // hamburger's label, the Square actions) and the wheel readout's headings
-// (ZOD-WHL-009) are the design kit's, verbatim, in
+// (ZOD-WHL-009) and the Time panel's play button (ZOD-WHL-017) are the design
+// kit's, verbatim, in
 // English and Hebrew (product-owner decision: copy from kit.js only).
 import 'dart:io';
 
@@ -35,6 +36,7 @@ final _keys = <String, String Function(ZodiannLocalizations)>{
   'day': (l) => l.wheelTimeStepDay,
   'week': (l) => l.wheelTimeStepWeek,
   'd30': (l) => l.wheelTimeStepThirtyDays,
+  'play': (l) => l.wheelTimePlay,
   // The positions table (ZOD-WHL-018); ZOD-WHL-021 reuses the column names.
   'body': (l) => l.tableColumnBody,
   'sign': (l) => l.tableColumnSign,
@@ -76,6 +78,18 @@ void main() {
         expect(getter(l), scalar(kitBlock, key), reason: '$lang $key');
       });
     }
+  });
+
+  // Not in the kit (ZOD-WHL-017): the play button's name while playing.
+  test('the pause label reads as written', () {
+    expect(
+      lookupZodiannLocalizations(const Locale('en')).wheelTimePause,
+      'Pause',
+    );
+    expect(
+      lookupZodiannLocalizations(const Locale('he')).wheelTimePause,
+      'השהיה',
+    );
   });
 
   // Not in the kit (ZOD-WHL-018): a body with no position in the table.
