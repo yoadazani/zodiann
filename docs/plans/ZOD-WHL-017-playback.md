@@ -112,7 +112,7 @@ testWidgets('one step every 110 ms, the first after 110 ms', (tester) async {
   - the semantics node is a button named `semanticLabel`, with no toggled state;
   - the keyboard focus ring painter has `radius: 24`.
   In `dimensions_test.dart` add `'playRing': (ZodiannSize.playRing, 1.5)` and pin it to kit.css `.play.on` the way `radioDotBorder` is pinned.
-  In `screen_copy_test.dart` add `'play': (l) => l.wheelTimePlay` to `_keys` (kit.js has it in both languages), and a test that pins `wheelTimePause` to `Pause` / `השהיה`, commented as not in the kit, like `wheelPositionNone`.
+  In `screen_copy_test.dart` add `'play': (l) => l.wheelTimePlay` to `_keys` after `'d30'` (kit.js has it in both languages), and a test `the pause label reads as written` that pins `wheelTimePause` to `Pause` / `השהיה`, commented as not in the kit, like `wheelPositionNone`. Extend the file's header comment to name the Time panel's play button (ZOD-WHL-017).
 - [ ] **Step 2: Run** the three test files in `packages/shared_ui`. Expected: FAIL to compile.
 - [ ] **Step 3: Implement** the widget on `ZodiannPressable`, passing `focusRingRadius: ZodiannSize.playButton / 2` (a token expression, not the literal 24; the `no_magic_dimensions` guard does not scan this parameter), with a doc comment naming the kit classes and the ≥ 4 px unclipped focus-ring space; add the token and the two ARB entries with `@` descriptions (`The accessible name of the Time panel's play button when playback is stopped.` / `… while playback is running.`).
 - [ ] **Step 4: Run** `"$FLUTTER" test` in `packages/shared_ui`. Expected: PASS.
@@ -204,5 +204,11 @@ Open items: none.
 ### Round 2 (focused on the round 1 corrections): approve
 
 No Critical or Important finding. Four Minor wording corrections, all applied: single-press Tab assertions at the range edge; pausing in the app tests that leave playback running; the RED expectation; the focus-ring radius note.
+
+Open items: none.
+
+### Revision: the play and pause copy test
+
+Round 1 (focused on the added test): approve. No Critical or Important finding; two Minor wording corrections (the test's place and name, the file header), both applied.
 
 Open items: none.
