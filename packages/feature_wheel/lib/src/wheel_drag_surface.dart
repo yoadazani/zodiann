@@ -12,7 +12,8 @@ import 'state/wheel_state.dart';
 ///
 /// It wraps the `WheelCanvas` directly, so the detector has the canvas's own
 /// box, and builds the geometry from that box at event time (D5b). It acts
-/// only in rotate-wheel mode; change-date mode is ZOD-WHL-011.
+/// only in rotate-wheel mode; change-date mode is ZOD-WHL-011. A finger
+/// landing on the wheel also stops a running snap (ZOD-WHL-019).
 class WheelDragSurface extends ConsumerStatefulWidget {
   /// A drag surface over [child], the canvas drawn with [proportions].
   const WheelDragSurface({
@@ -55,7 +56,11 @@ class _WheelDragSurfaceState extends ConsumerState<WheelDragSurface> {
     final point = details.localPosition;
     _anchor = null;
     _allowed = _startsInside(point);
-    if (_allowed && !inDeadZone(point, g)) _anchor = _anchorAt(point, g);
+    if (!_allowed) return;
+    // Before the anchor is read, and in the dead zone too: the finger holds
+    // the wheel.
+    ref.read(wheelStateProvider.notifier).cancelSnap();
+    if (!inDeadZone(point, g)) _anchor = _anchorAt(point, g);
   }
 
   void _update(DragUpdateDetails details) {

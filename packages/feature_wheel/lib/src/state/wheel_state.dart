@@ -1,8 +1,14 @@
 import 'dart:async';
 
 import 'package:astro_core/astro_core.dart'
-    show SupportedDateRange, SupportedRangeSide, normalizeDegrees;
+    show
+        SupportedDateRange,
+        SupportedRangeSide,
+        normalizeDegrees,
+        signedDegreesBetween;
+import 'package:flutter/animation.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../time/wheel_clock.dart';
@@ -62,7 +68,8 @@ final class WheelState {
     : assert(pointerLongitude >= 0 && pointerLongitude < 360),
        assert(moment.isUtc, 'the moment must be UTC');
 
-  /// The ecliptic longitude under the fixed pointer, in `[0, 360)`.
+  /// The ecliptic longitude under the fixed pointer, in `[0, 360)`. A drag
+  /// sets it, and so does a snap (ZOD-WHL-019), frame by frame.
   final double pointerLongitude;
 
   /// What a drag on the wheel does.
@@ -117,12 +124,21 @@ class WheelController extends Notifier<WheelState> {
   /// The time between two playback steps (WH-11, MASTER §12).
   static const Duration playbackInterval = Duration(milliseconds: 110);
 
+  /// How long a snap takes (WH-13, MASTER §12).
+  static const Duration snapDuration = Duration(milliseconds: 450);
+
   /// Runs only while [WheelState.playing].
   Timer? _timer;
 
+  /// Runs only while a snap turns the wheel.
+  Ticker? _snap;
+
   @override
   WheelState build() {
-    ref.onDispose(() => _timer?.cancel());
+    ref.onDispose(() {
+      _timer?.cancel();
+      cancelSnap();
+    });
     return WheelState(moment: ref.read(wheelClockProvider)().toUtc());
   }
 
@@ -150,11 +166,54 @@ class WheelController extends Notifier<WheelState> {
     if (!state.canStepBy(1)) pause();
   }
 
-  /// Puts [longitude] under the pointer, normalised into `[0, 360)`.
+  /// Puts [longitude] under the pointer, normalised into `[0, 360)`, and
+  /// cancels a running snap.
   ///
-  /// Throws [ArgumentError] for NaN or infinity (the state stays unchanged).
-  void setPointerLongitude(double longitude) =>
-      _show(state.copyWith(pointerLongitude: normalizeDegrees(longitude)));
+  /// Throws [ArgumentError] for NaN or infinity (the state stays unchanged,
+  /// and a running snap goes on).
+  void setPointerLongitude(double longitude) {
+    final target = normalizeDegrees(longitude);
+    cancelSnap();
+    _show(state.copyWith(pointerLongitude: target));
+  }
+
+  /// Turns the wheel until [longitude] is under the pointer, by the shortest
+  /// arc (ZOD-WHL-019, WH-13): over [snapDuration] with `easeInOutCubic`, or in
+  /// one change when [animate] is false (the system asks for reduced motion).
+  /// At exactly 180° the longitude decreases. It replaces a running snap,
+  /// starting from where the wheel is. Playback is left as it is.
+  ///
+  /// Throws [ArgumentError] for NaN or infinity, changing nothing.
+  void snapTo(double longitude, {required bool animate}) {
+    final target = normalizeDegrees(longitude);
+    cancelSnap();
+    final from = state.pointerLongitude;
+    final arc = signedDegreesBetween(from, target);
+    if (!animate || arc == 0) {
+      _show(state.copyWith(pointerLongitude: target));
+      return;
+    }
+    _snap = Ticker((elapsed) {
+      final t = elapsed.inMicroseconds / snapDuration.inMicroseconds;
+      final done = t >= 1;
+      if (done) cancelSnap();
+      _show(
+        state.copyWith(
+          pointerLongitude: done
+              ? target
+              : normalizeDegrees(
+                  from + arc * Curves.easeInOutCubic.transform(t),
+                ),
+        ),
+      );
+    })..start();
+  }
+
+  /// Stops a running snap; the wheel stays where it is.
+  void cancelSnap() {
+    _snap?.dispose();
+    _snap = null;
+  }
 
   /// Chooses what a drag does; the pointer stays where it is.
   void setDragMode(WheelDragMode mode) => _show(state.copyWith(dragMode: mode));
