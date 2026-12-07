@@ -1,14 +1,12 @@
 // ZOD-NAV-003 (NAV-4, WH-12): switching screens lands the new screen at the
-// top, and every switch is announced through `activeRouteProvider`, so the
-// wheel's playback can stop when the user leaves it (ZOD-WHL-017 wires the real
-// timer; this file proves the seam with a fake one).
-import 'dart:async';
-
+// top, and every switch is announced through `activeRouteProvider`.
+// ZOD-WHL-017: the app pauses the wheel's playback when the user leaves the
+// wheel or the app is hidden.
 import 'package:astro_mobile/src/app.dart';
-import 'package:astro_mobile/src/navigation/active_route.dart';
 import 'package:astro_mobile/src/navigation/app_route.dart';
 import 'package:astro_mobile/src/navigation/app_router.dart';
 import 'package:astro_mobile/src/navigation/app_shell.dart';
+import 'package:feature_wheel/feature_wheel.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -17,47 +15,7 @@ import 'package:shared_ui/shared_ui.dart';
 
 final _en = lookupZodiannLocalizations(const Locale('en'));
 
-/// A stand-in for the wheel's playback: ticks every 110 ms (MASTER §12) until
-/// stopped. It knows nothing about routes.
-class _Playback extends Notifier<int> {
-  Timer? _timer;
-
-  bool get playing => _timer != null;
-
-  @override
-  int build() {
-    ref.onDispose(() => _timer?.cancel());
-    return 0;
-  }
-
-  void play() {
-    _timer ??= Timer.periodic(
-      const Duration(milliseconds: 110),
-      (_) => state++,
-    );
-  }
-
-  void stop() {
-    _timer?.cancel();
-    _timer = null;
-  }
-}
-
-final _playbackProvider = NotifierProvider<_Playback, int>(_Playback.new);
-
-/// The app-layer wiring WHL-017 will add: stop playback when the screen leaves
-/// the wheel.
-class _WithPlaybackStop extends ConsumerWidget {
-  const _WithPlaybackStop();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    ref.listen(activeRouteProvider, (_, next) {
-      if (next != AppRoute.wheel) ref.read(_playbackProvider.notifier).stop();
-    });
-    return const ZodiannApp();
-  }
-}
+final _now = DateTime.utc(2026, 11, 9, 10);
 
 /// Every screen is the same widget type with no per-route key, so scroll state
 /// could only survive a switch through a shared page.
@@ -70,13 +28,13 @@ Widget _longScreen(AppRoute route) => ListView(
 Future<ProviderContainer> _pump(
   WidgetTester tester, {
   Size size = const Size(1440, 900),
-  bool withPlayback = false,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final container = ProviderContainer(
     overrides: [
+      wheelClockProvider.overrideWithValue(() => _now),
       appRouterProvider.overrideWith((ref) {
         final router = buildAppRouter(screenBuilder: _longScreen);
         ref.onDispose(router.dispose);
@@ -86,10 +44,7 @@ Future<ProviderContainer> _pump(
   );
   addTearDown(container.dispose);
   await tester.pumpWidget(
-    UncontrolledProviderScope(
-      container: container,
-      child: withPlayback ? const _WithPlaybackStop() : const ZodiannApp(),
-    ),
+    UncontrolledProviderScope(container: container, child: const ZodiannApp()),
   );
   await tester.pumpAndSettle();
   return container;
@@ -183,35 +138,39 @@ void main() {
   group('leaving the wheel stops playback (WH-12)', () {
     Future<void> ticks(WidgetTester tester, int n) async {
       for (var i = 0; i < n; i++) {
-        await tester.pump(const Duration(milliseconds: 110));
+        await tester.pump(WheelController.playbackInterval);
       }
+    }
+
+    WheelState wheel(ProviderContainer c) => c.read(wheelStateProvider);
+    WheelController controller(ProviderContainer c) =>
+        c.read(wheelStateProvider.notifier);
+
+    /// Starts playback and runs it a few steps.
+    Future<void> startPlaying(WidgetTester tester, ProviderContainer c) async {
+      controller(c).play();
+      await ticks(tester, 3);
+      expect(wheel(c).moment.difference(_now).inDays, greaterThanOrEqualTo(3));
+      expect(wheel(c).playing, isTrue);
     }
 
     Future<void> expectStoppedAfterLeaving(
       WidgetTester tester,
       Future<void> Function(ProviderContainer) leave,
     ) async {
-      final c = await _pump(tester, withPlayback: true);
-      final playback = c.read(_playbackProvider.notifier);
-      playback.play();
-      await ticks(tester, 3);
-      expect(c.read(_playbackProvider), greaterThanOrEqualTo(3));
-      expect(playback.playing, isTrue);
+      final c = await _pump(tester);
+      await startPlaying(tester, c);
 
       await leave(c);
-      final atLeave = c.read(_playbackProvider);
-      expect(playback.playing, isFalse);
+      final atLeave = wheel(c).moment;
+      expect(wheel(c).playing, isFalse);
       await ticks(tester, 3);
-      expect(
-        c.read(_playbackProvider),
-        atLeave,
-        reason: 'no tick after leaving',
-      );
+      expect(wheel(c).moment, atLeave, reason: 'no tick after leaving');
 
       await _viaGo(tester, c, AppRoute.wheel);
       await ticks(tester, 3);
-      expect(playback.playing, isFalse, reason: 'back on the wheel: idle');
-      expect(c.read(_playbackProvider), atLeave, reason: 'not advancing');
+      expect(wheel(c).playing, isFalse, reason: 'back on the wheel: idle');
+      expect(wheel(c).moment, atLeave, reason: 'not advancing');
     }
 
     testWidgets('by the drawer', (tester) async {
@@ -236,18 +195,77 @@ void main() {
     });
 
     testWidgets('staying on the wheel keeps it playing', (tester) async {
-      final c = await _pump(tester, withPlayback: true);
-      final playback = c.read(_playbackProvider.notifier);
-      playback.play();
-      await ticks(tester, 2);
-      // A refresh and a go to the same screen are not a switch.
-      _router(c).refresh();
-      await _viaGo(tester, c, AppRoute.wheel);
-      final before = c.read(_playbackProvider);
-      await ticks(tester, 2);
-      expect(playback.playing, isTrue);
-      expect(c.read(_playbackProvider), greaterThan(before));
-      playback.stop();
+      final c = await _pump(tester);
+      await startPlaying(tester, c);
+      try {
+        // A refresh and a go to the same screen are not a switch.
+        _router(c).refresh();
+        await _viaGo(tester, c, AppRoute.wheel);
+        final before = wheel(c).moment;
+        await ticks(tester, 2);
+        expect(wheel(c).playing, isTrue);
+        expect(wheel(c).moment.isAfter(before), isTrue);
+      } finally {
+        controller(c).pause();
+      }
+    });
+
+    testWidgets('the open drawer is not a screen change', (tester) async {
+      final c = await _pump(tester);
+      await startPlaying(tester, c);
+      try {
+        await tester.tap(
+          find
+              .descendant(
+                of: find.byType(ZodiannTopBar),
+                matching: find.byType(ZodiannIconButton),
+              )
+              .first,
+        );
+        await tester.pumpAndSettle();
+        expect(find.byType(ZodiannDrawer), findsOneWidget);
+        await ticks(tester, 2);
+        expect(wheel(c).playing, isTrue);
+        await tester.tap(find.bySemanticsLabel(_en.closeMenu));
+        await tester.pumpAndSettle();
+        expect(find.byType(ZodiannDrawer), findsNothing);
+        expect(wheel(c).playing, isTrue);
+      } finally {
+        controller(c).pause();
+      }
+    });
+
+    testWidgets('hiding the app pauses, and it does not resume', (
+      tester,
+    ) async {
+      final c = await _pump(tester);
+      void send(AppLifecycleState state) =>
+          tester.binding.handleAppLifecycleStateChanged(state);
+      send(AppLifecycleState.resumed);
+      await startPlaying(tester, c);
+      send(AppLifecycleState.inactive);
+      await ticks(tester, 1);
+      expect(wheel(c).playing, isTrue, reason: 'inactive alone');
+      send(AppLifecycleState.hidden);
+      expect(wheel(c).playing, isFalse);
+      final atHide = wheel(c).moment;
+      send(AppLifecycleState.paused);
+      await ticks(tester, 3);
+      send(AppLifecycleState.hidden);
+      send(AppLifecycleState.inactive);
+      send(AppLifecycleState.resumed);
+      await ticks(tester, 3);
+      expect(wheel(c).playing, isFalse);
+      expect(wheel(c).moment, atHide);
+    });
+
+    testWidgets('switching screens does not create the wheel state', (
+      tester,
+    ) async {
+      final c = await _pump(tester);
+      await _viaGo(tester, c, AppRoute.settings);
+      await _viaGo(tester, c, AppRoute.about);
+      expect(c.read(wheelStateProvider.exists), isFalse);
     });
   });
 }

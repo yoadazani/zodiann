@@ -10,7 +10,7 @@ import 'app_router.dart';
 ///
 /// Feature packages never import this. To stop work when the user leaves a
 /// screen, the app layer listens (`ref.listen(activeRouteProvider, …)`) and
-/// calls a stop method the feature exposes (ZOD-WHL-017 adds that wiring for
+/// calls a stop method the feature exposes (`WheelPlaybackGuard` does so for
 /// the wheel's playback, WH-12). A screen's `State`, and `autoDispose`
 /// providers watched only by that screen, are disposed on leave, because each
 /// route has its own page.
