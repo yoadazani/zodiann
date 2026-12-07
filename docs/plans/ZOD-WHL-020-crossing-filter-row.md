@@ -131,6 +131,8 @@ final class CrossingFilter {
   // == and hashCode over all five fields
 }
 
+/// `0°`: a whole degree within a sign, for this row and the results table.
+String wholeDegree(int degree);
 /// The local dates of the supported range's two ends (P3).
 ({DateTime first, DateTime last}) crossingDateBounds(LocalTimeZone zone);
 /// The latest To that [from] accepts: from + 3,659 days (P1).
@@ -157,6 +159,7 @@ DateTime? parseWallDate(String text, {required bool hebrew});
 - [ ] **Step 1: Write the failing tests.** With `utc = FixedOffsetTimeZone(0)`:
 
 ```dart
+expect(wholeDegree(0), '0°');
 // defaults
 expect(defaultCrossingFilter(DateTime.utc(2026, 11, 9, 10), FixedOffsetTimeZone(120)),
     CrossingFilter(from: DateTime.utc(2026, 11, 9), to: DateTime.utc(2027, 11, 9)));
@@ -240,7 +243,7 @@ expect(checkCrossingDates(DateTime.utc(2200, 1, 1), DateTime.utc(2027, 1, 1), ut
 - Strings (each with an `@` description): from `kit.js` — `crossingsFilterFrom` (From / מתאריך), `crossingsFilterTo` (To / עד תאריך), `crossingsFilterDegree` (Degree / מעלה), `crossingsFilterAllButMoon` (All except the Moon / כולם חוץ מהירח), `crossingsFilterAnySign` (Any sign / כל המזלות); the three of P9 (`days` is an `int` with `"format": "decimalPattern"`). Reuse `tableColumnBody`, `tableColumnSign`, `wheelTimeOpenPicker`, `rangeOutsideSupported` (given the two bound dates of `crossingDateBounds`, formatted with `formatWallDate`). Preserve `app_he.arb`'s line endings.
 
 **Behaviour:**
-- Order Body, From, To, Sign, Degree. Body items: "All except the Moon", then `Body.values`. Sign items: "Any sign", then `ZodiacSign.values`. Degree items: `0°` to `29°`, `ltr: true`. A menu choice applies at once over the **state's** (valid) filter.
+- Order Body, From, To, Sign, Degree. Body items: "All except the Moon", then `Body.values`. Sign items: "Any sign", then `ZodiacSign.values`. Degree items: `wholeDegree(0)` to `wholeDegree(29)`, `ltr: true`. A menu choice applies at once over the **state's** (valid) filter.
 - `CrossingDateField(label, value, errorText, onCommitted(DateTime?))`: a `ZodiannTextField` (`ltr`, `datetime` keyboard, calendar icon) that commits on Enter, on losing focus and from the picker, always calling `onCommitted` with `parseWallDate` of its text; it rewrites its text only when `value` or the locale changes, so bad text stays. Wrapped in a `TapRegion` that unfocuses, as `WheelTimeField`. The picker is `showDatePicker` bounded by `crossingDateBounds`, its initial date clamped into them.
 - The row watches `wheelStateProvider.select((s) => s.crossingFilter)` only (playback changes the state every 110 ms).
 - The row keeps pending dates (`DateTime? _from, _to`) and two "bad text" flags. `onCommitted(null)` only sets that field's flag; `_from` / `_to` stay, so the field is not rewritten. A parsed date clears the flag and sets the pending value. On a locale change both flags are cleared, because both texts are rewritten, and the commit check runs again in a post-frame callback (a provider cannot be changed from `didChangeDependencies`): a valid pending pair is applied, an invalid one shows its P5 message.
@@ -285,6 +288,7 @@ expect(checkCrossingDates(DateTime.utc(2200, 1, 1), DateTime.utc(2027, 1, 1), ut
 - [ ] **Step 4: Hand-off notes:**
   - ZOD-WHL-021: watch `wheelStateProvider.select((s) => s.crossingFilter)` (always valid), build with `crossingQueryFor(filter, ref.read(wheelTimeZoneProvider))`, run it in an isolate; a zone change after the filter was set can still make the core reject, so handle `CrossingQueryRejected`; so can From = To on a day the zone skipped entirely (Samoa, 30 December 2011). Both cases are rejected as `endBeforeStart` although the user's dates are not reversed, so do not word the message from that reason alone (`checkCrossingDates` tells an unsupported date apart).
   - ZOD-WHL-025: place `WheelCrossingFilters` directly under the crossings panel head with `bodyPadding: EdgeInsets.zero`, give it a bounded width; device check of the menus, the keyboard, the date picker and both languages.
+  - ZOD-WHL-021 also: print the Degree column with `wholeDegree`.
   - ZOD-L10-010: `parseWallDate` goes with `wheel_time_format.dart`.
   - ZOD-UI-005: the select field it left out (O3) now exists as `ZodiannSelectField`.
 - [ ] **Step 5:** commit, push and open the PR (workflow Section 8).

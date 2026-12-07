@@ -1187,6 +1187,7 @@ ZOD-FND-001, final run on 2026-11-12 (Flutter 3.50.0 / Dart 3.14.0 via FVM):
 - Pure-Dart members inherit `lints` without declaring it (works via the shared resolution).
 
 ## Git State
+- **ZOD-WHL-020:** branch `task/ZOD-WHL-020-crossing-filter-row` (from `main` @ `7cb3570`): the plan and its two review rounds only; not pushed.
 - **ZOD-WHL-019:** branch `task/ZOD-WHL-019-row-snap` (from `main` @ `36d9a12`, which holds the merged ZOD-WHL-017, PR #101): the plan and its two review rounds; snap `9ba30ba`; row tap `fb51511`; line endings `269e496`; records. [PR #102](https://github.com/yoadazani/zodiann/pull/102) into `main`, open (unmerged): ZOD-WHL-023 builds on it.
 - **ZOD-WHL-017:** branch `task/ZOD-WHL-017-playback` (from `main` @ `8dda5ea`): plan and reviews; playback state `bf81c3d`; play button `ae8c16f`; transport row `95e91da`; app guard `c635f77`; line endings `9c4383f`; records. [PR #101](https://github.com/yoadazani/zodiann/pull/101) into `main`, merged: ZOD-WHL-011 and 012 build on its playback state.
 - **ZOD-WHL-016:** branch `task/ZOD-WHL-016-step-buttons` (from `main` @ `74337d6`): plan and its two review rounds `0b74367`, `ac37308`, `3907782`; range limit `ce27706`; buttons `1c35252`; review fix `e7db8e2`; then the records. [PR #100](https://github.com/yoadazani/zodiann/pull/100) into `main`, merged.
