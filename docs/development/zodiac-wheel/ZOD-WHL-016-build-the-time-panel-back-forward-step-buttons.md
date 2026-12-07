@@ -40,6 +40,7 @@ Build the two transport buttons that step the wheel's time backward/forward by t
 
 ## Notes
 
+- **From ZOD-WHL-015 (2026-12-07):** the buttons call `WheelController.stepBy(-1)` and `stepBy(1)`; test that changing the step changes what a tap moves, and tick ZOD-WHL-015 criterion 2 (then set that task Done). `stepBy` applies no date-range limit: decide here what a button does at the 1900 to 2100 edge.
 - **Icon buttons (ZOD-UI-004):** follow the button state model: `ZodiannStates` (hover brightness 1.12 over 150 ms, pressed 0.94 + 1 px down, disabled 0.42), the keyboard-only 2 px `focus` ring at offset 2 (`ZodiannFocusRingPainter` pattern) and a ≥ 44 × 44 hit target.
 
 ---
