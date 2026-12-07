@@ -287,6 +287,10 @@ abstract final class ZodiannSize {
   /// error message, and inside the message row (kit.css `.field` gap 6).
   static const double fieldGap = 6.0;
 
+  /// The tallest a select field's menu grows before it scrolls
+  /// (ZOD-WHL-020; no design shows it).
+  static const double selectMenuMaxHeight = 320.0;
+
   /// Step control: from the label to the segmented control's 44 px slot, which
   /// adds the other 2 of [fieldGap] above its 40 px track (ZOD-WHL-015).
   static const double stepLabelGap = 4.0;
