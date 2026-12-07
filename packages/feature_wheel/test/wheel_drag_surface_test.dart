@@ -87,6 +87,50 @@ void main() {
     expect(after.pointerLongitude, isNot(before.pointerLongitude));
   });
 
+  // ZOD-WHL-019: a finger on the wheel takes it out of a snap's hands.
+  for (final c in [('on the wheel', 0.6), ('in the dead zone', 0.0)]) {
+    testWidgets('a finger landing ${c.$1} stops a snap', (tester) async {
+      await pumpDragWheel(tester);
+      containerOf(tester)
+          .read(wheelStateProvider.notifier)
+          .snapTo(100, animate: true);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 150));
+      final g = drawnGeometry(tester);
+      final gesture = await tester.startGesture(pointAt(g, 0, c.$2));
+      await tester.pump();
+      final mid = pointerLongitude(tester);
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(pointerLongitude(tester), mid);
+      expect(mid, inExclusiveRange(0, 100));
+      await gesture.up();
+    });
+  }
+
+  testWidgets('a finger beside the wheel leaves a snap running', (
+    tester,
+  ) async {
+    await pumpDragWheel(tester);
+    containerOf(tester)
+        .read(wheelStateProvider.notifier)
+        .snapTo(100, animate: true);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 150));
+    final g = drawnGeometry(tester);
+    final outside =
+        (g.proportions.signBandOuter * g.radius +
+            ZodiannSize.wheelDragSlop +
+            6) /
+        g.radius;
+    final point = pointAt(g, 90, outside);
+    // On the canvas, so the touch does reach the surface.
+    expect(tester.getRect(find.byType(WheelCanvas)).contains(point), isTrue);
+    final gesture = await tester.startGesture(point);
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(pointerLongitude(tester), 100);
+    await gesture.up();
+  });
+
   testWidgets('change-date mode ignores the drag', (tester) async {
     await pumpDragWheel(tester);
     containerOf(tester)

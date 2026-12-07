@@ -310,4 +310,9 @@ class ZodiannLocalizationsEn extends ZodiannLocalizations {
 
   @override
   String get wheelTimePause => 'Pause';
+
+  @override
+  String wheelSnapToBody(String body) {
+    return 'Rotate wheel to $body';
+  }
 }

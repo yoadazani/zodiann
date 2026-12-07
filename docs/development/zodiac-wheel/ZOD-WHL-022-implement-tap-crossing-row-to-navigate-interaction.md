@@ -40,6 +40,7 @@ No new visual element — this is an interaction wired across the already-specif
 ## Notes
 
 _No additional notes._
+- **From ZOD-WHL-019 (2026-12-07):** call `snapTo(degree, animate:)`, with `animate` false when `MediaQuery.disableAnimationsOf` or `MediaQuery.reduceMotionOf` is set. `snapTo` does not pause playback: decide here whether a crossing row does.
 
 ---
 
