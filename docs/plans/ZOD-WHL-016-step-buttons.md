@@ -30,7 +30,7 @@
 - **D4:** the row is an ordinary `Row` following the ambient direction. With `iconBack()` / `iconFwd()` that puts back on the right, pointing right, in Hebrew (L-4).
 - **D5:** with invalid typed text in the date field, a step moves from the last valid moment and the field keeps the typed text and its error (existing ZOD-WHL-014 behaviour, D8 there). The field is not changed.
 - **D6:** typed text is applied before the step however the button is activated. A screen-reader tap sends no pointer event, so the button itself leaves the focused text field first. A button that is disabled when pressed does not step, even if the press commits typed text that would enable it.
-- **D7:** a button that becomes disabled while it has keyboard focus gives the focus up, so focus does not jump to the step control, where the next Enter would change the step.
+- **D7:** a button that becomes disabled while it has keyboard focus hands it to a node on the gap after Back, which is not a Tab stop and does nothing when activated. Focus therefore does not jump to the step control (where the next Enter would change the step), and Tab and Shift+Tab continue from the row.
 
 ## Review Focus
 
