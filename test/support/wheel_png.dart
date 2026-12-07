@@ -28,9 +28,13 @@ List<List<int>> wheelTints(bool dark) {
 
 /// A wheel found in a screenshot: centre and the sign band's outer radius.
 class Wheel {
-  Wheel(this.cx, this.cy, this.rim, this.tintPixels);
+  Wheel(this.cx, this.cy, this.rim, this.tintPixels, this.bandInner);
   final double cx, cy, rim;
   final int tintPixels;
+
+  /// Where the sign band's tint ends, in kit units from the centre: the 0.5th
+  /// percentile of the tint pixels' distance, so stray matches do not count.
+  final double bandInner;
 
   /// Pixels per kit unit (the band's outer edge is 296 units).
   double get unit => rim / 296;
@@ -72,9 +76,11 @@ Wheel findWheel(img.Image image, bool dark) {
           h,
     ];
   }
-  var rim = 0.0;
-  for (final (x, y) in kept) {
-    rim = math.max(rim, math.sqrt(math.pow(x - cx, 2) + math.pow(y - cy, 2)));
-  }
-  return Wheel(cx, cy, rim, kept.length);
+  final distances = [
+    for (final (x, y) in kept)
+      math.sqrt(math.pow(x - cx, 2) + math.pow(y - cy, 2)),
+  ]..sort();
+  final rim = distances.last;
+  final inner = distances[(distances.length * 0.005).floor()];
+  return Wheel(cx, cy, rim, kept.length, inner / (rim / 296));
 }
