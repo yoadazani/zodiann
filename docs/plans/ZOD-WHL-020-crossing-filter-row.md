@@ -1,0 +1,276 @@
+# ZOD-WHL-020 Degree-Crossings Filter Row Implementation Plan
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task (sequential, in the current session). Steps use checkbox (`- [ ]`) syntax for tracking.
+
+**Goal:** Build the Body, From, To, Sign and Degree filters of the degree-crossings panel, holding an always-valid filter that ZOD-WHL-021 turns into a `CrossingQuery`.
+
+**Architecture:** A new `ZodiannSelectField` in `shared_ui` (a closed field plus a themed Flutter menu). In `feature_wheel`, pure date rules (`crossing_filter.dart`), one new `WheelState.crossingFilter` field (ARCH-3: no new provider) and a `WheelCrossingFilters` widget. Nothing runs a query and nothing mounts the row on a screen (ZOD-WHL-021, ZOD-WHL-025).
+
+**Tech Stack:** Flutter 3.50.0 / Dart 3.14.0, `material_ui` (`MenuAnchor`, `showDatePicker`), Riverpod, gen-l10n. No new dependency.
+
+**Spec:** `assets/zodiann-specification.md` WH-16, WH-20, NFR-R2; `docs/development/zodiac-wheel/ZOD-WHL-020-build-the-degree-crossings-filter-row.md`; `design-reference/zodiann/MASTER.md` §7.3, `_source/wheel.html` (`.filters`), `_source/kit.css` (`.field`, `.input.select`).
+
+## Global Constraints
+
+- Defaults: body "All except the Moon", From today, To one year ahead, sign "Any sign", degree 0°.
+- Degree is 0 to 29, with **no** "any degree" option.
+- Range cap: `CrossingQuery.maxSpan` (3,660 days). Range limits: `SupportedDateRange`. Read both from `astro_core`; never restate them.
+- Filter state holds `Body?` / `ZodiacSign?` values, never display names (ZOD-L10-007).
+- Every visible string comes from `ZodiannLocalizations`; dates and degrees are left to right in Hebrew (L-7).
+- Sizes come from tokens (`no_magic_dimensions_test.dart`); sentence case; icons only through `ZodiannIcon`.
+- `feature_wheel` keeps one screen-state provider (`wheel_single_provider_test.dart`).
+- Never read the machine's time zone in a test: use `FixedOffsetTimeZone` or `RuleZone`.
+- Run the SDK as `"$HOME/fvm/versions/3.50.0/bin/flutter"` / `dart`, not through `fvm.bat` (it can report exit 0 for a failure). Run suites one at a time.
+
+## Decisions
+
+Owner decisions (this task):
+
+- **O1:** Body, Sign and Degree open Flutter's standard menu under the field, in app colours. No design shows the open state.
+- **O2:** a range that is too long, reversed or outside the supported range is **rejected with a message**; the typed text stays and the last valid filter keeps applying. Nothing is auto-corrected.
+
+Decided by this plan (confirm with the plan):
+
+- **P1, the range includes both days.** From is the first instant of its local day, To the last instant of its local day. The longest accepted To is From + 3,659 calendar days (3,660 days counted inclusively).
+- **P2, instants are trimmed, never dates.** `end = min(end of To, start + maxSpan, SupportedDateRange.end)` and `start = max(start of From, SupportedDateRange.start)`. A clock change makes at most the last hour of the longest range drop off.
+- **P3, which dates exist:** From and To must lie between the local dates of `SupportedDateRange.start` and `.end` (as the ZOD-WHL-014 picker).
+- **P4, "today"** is the local date of `wheelClockProvider` in `wheelTimeZoneProvider`, read once when the state is built; it does not follow `WheelState.moment` or midnight. "One year ahead" is the same date next year (29 February gives 28 February). Both are clamped into P3.
+- **P5, where errors show:** a bad date text or a date outside P3 under its own field; a reversed or too long range under To.
+- **P6, the row owns its own padding and bottom rule** (`.filters`: 16/20, phone 12/16, `line-soft`). The panel and its head are ZOD-WHL-025's and ZOD-WHL-021's.
+- **P7, breakpoints** as the positions table: two columns at width ≤ 1100, phone padding below 700. Body spans both columns (`.f-body`).
+- **P8, menu look** (design gap): `surface-2`, 1 px `line` outline, no shadow, 44 px items, at most 320 high and scrolling, as wide as the field; the selected item has the `accent-soft` fill **and** the 3 px `accent` start bar (not colour alone).
+- **P9, new copy** not in `kit.js` (needs approval, as ZOD-FND-011 Q5):
+
+| Key | English | Hebrew |
+|---|---|---|
+| `crossingsErrorDateFormat(example)` | Enter a date like {example}. | יש להזין תאריך כמו {example}. |
+| `crossingsErrorEndBeforeStart(from)` | To is before From. Choose {from} or later. | תאריך הסיום קודם לתאריך ההתחלה. יש לבחור {from} או מאוחר יותר. |
+| `crossingsErrorTooLong(days, latest)` | The range can be at most {days} days. Choose {latest} or earlier. | הטווח יכול להיות עד {days} ימים. יש לבחור {latest} או מוקדם יותר. |
+
+## Review Focus
+
+1. Moving both dates forward: From past the old To shows an error, then fixing To applies **both** (Task 4).
+2. A zone that skips local midnight: the day starts at its first existing instant, no crash (Task 2).
+3. Going back to "All except the Moon" / "Any sign" (a `null` value) after picking one (Tasks 1 and 4).
+4. Hebrew: dates and "0°" read left to right, `d.M.yyyy` parses (Tasks 1 and 4).
+5. A 320 px phone with text scale 2.0: no overflow, the menu still opens and scrolls (Tasks 1 and 4).
+
+---
+
+### Task 1: `ZodiannSelectField` (shared_ui)
+
+**Files:**
+- Create: `packages/shared_ui/lib/src/widgets/zodiann_select_field.dart`
+- Modify: `packages/shared_ui/lib/shared_ui.dart`, `packages/shared_ui/lib/src/theme/tokens/zodiann_dimensions.dart`
+- Test: `packages/shared_ui/test/widgets/select_field_test.dart`, `select_field_sheet_test.dart`
+
+**Interfaces:**
+- Produces:
+
+```dart
+final class ZodiannSelectOption<T> {
+  const ZodiannSelectOption({required T value, required String label});
+}
+
+class ZodiannSelectField<T> extends StatelessWidget /* or Stateful */ {
+  ZodiannSelectField({
+    Key? key,
+    required String label,
+    required List<ZodiannSelectOption<T>> options, // non-empty, unique values
+    required T value,                              // one of the options; T may be nullable
+    required ValueChanged<T>? onChanged,           // null disables
+    bool ltr = false,                              // value and items laid out left to right
+  });
+  static const Key boxKey;                         // the drawn 40 px box
+}
+```
+
+- Tokens: `ZodiannSize.selectMenuMaxHeight = 320.0`.
+
+**Behaviour:** closed, it draws kit `.field` + `.input.select` exactly as `ZodiannTextField` draws its box (label 12/500 `text-2`, `fieldGap`, 40 px, `bg-raised`, `line`, radius 8, padding 12), the value on one line with an ellipsis and `ZodiannIcons.chevD` (16, `text-3`) at the end, never mirrored. Keyboard focus shows the field's `accent` border and 3 px `accent-soft` halo. The menu is `MenuAnchor` + `MenuItemButton` (P8) with `childFocusNode`, so Enter / Space open it, arrows move, Escape closes and focus returns. The selected item has focus when the menu opens and is scrolled into view. Choosing the current value does not call `onChanged`. Semantics: the closed field is one button with the label and the current value; the selected item carries `selected`.
+
+- [ ] **Step 1: Write the failing tests** in `select_field_test.dart` (options `<String?>`: `null: 'Any'`, `'a': 'Alpha'`, 28 more):
+  - `closed field shows label and current value, 40 px box, chevron at the end`
+  - `tap opens the menu; choosing calls onChanged and closes`
+  - `choosing the null option calls onChanged(null)`
+  - `choosing the current value does not call onChanged`
+  - `Enter opens, arrow and Enter choose, Escape closes and focus returns`
+  - `null onChanged: disabled opacity 0.45, no menu, semantics disabled`
+  - `menu is at most 320 high, as wide as the field, and shows a selected item far down the list`
+  - `selected item has accent-soft fill and the 3 px start bar`
+  - `Hebrew: chevron at the left, ltr value starts at the physical left`
+  - `semantics: one button with label and value`
+  - `320 wide, text scale 2.0: no overflow closed or open`
+- [ ] **Step 2: Run** `flutter test test/widgets/select_field_test.dart` in `packages/shared_ui`. Expected: fails to compile (`ZodiannSelectField` undefined).
+- [ ] **Step 3: Implement** the widget, export it, add the token.
+- [ ] **Step 4: Run** the same command. Expected: PASS.
+- [ ] **Step 5: Add `select_field_sheet_test.dart`:** render the component sheet's "Body" select (`_source/components.html`, "Inputs and selectors"; copy its strings) in both themes and compare with `components_dark.png` / `_light.png` through `test/support/field_features.dart`, with the tolerances `text_field_sheet_test.dart` uses (justify any other in the test). Run it. Expected: PASS.
+- [ ] **Step 6: Commit** `feat(ZOD-WHL-020): add the Zodiann select field`.
+
+### Task 2: filter value and date rules (feature_wheel)
+
+**Files:**
+- Create: `packages/feature_wheel/lib/src/crossings/crossing_filter.dart`
+- Modify: `packages/feature_wheel/lib/src/time/wheel_time_format.dart`, `packages/feature_wheel/lib/feature_wheel.dart`
+- Test: `packages/feature_wheel/test/crossings/crossing_filter_test.dart`, `test/time/wheel_time_format_test.dart`
+
+**Interfaces:**
+- Consumes: `CrossingQuery`, `CrossingBodies`, `CrossingQueryRejectionReason`, `SupportedDateRange` (`astro_core`); `LocalTimeZone`, `localWallClock` (`gann_core`); `utcFromLocalWallClock`.
+- Produces (calendar dates are UTC-flagged midnight `DateTime` carriers):
+
+```dart
+@immutable
+final class CrossingFilter {
+  CrossingFilter({Body? body, required DateTime from, required DateTime to,
+      ZodiacSign? sign, int degree = 0}); // body null = all except the Moon
+  // ArgumentError: from/to not UTC midnight, degree outside 0..29.
+  CrossingFilter withBody(Body? body);
+  CrossingFilter withSign(ZodiacSign? sign);
+  CrossingFilter copyWith({DateTime? from, DateTime? to, int? degree});
+  // == and hashCode over all five fields
+}
+
+/// The local dates of the supported range's two ends (P3).
+({DateTime first, DateTime last}) crossingDateBounds(LocalTimeZone zone);
+/// The latest To that [from] accepts: from + 3,659 days (P1).
+DateTime latestCrossingTo(DateTime from);
+CrossingFilter defaultCrossingFilter(DateTime nowUtc, LocalTimeZone zone);
+/// Null when valid. Same order as the core: reversed, outside, too long.
+CrossingQueryRejectionReason? checkCrossingDates(DateTime from, DateTime to, LocalTimeZone zone);
+/// The query for a valid filter (P1, P2). ArgumentError if the dates are invalid.
+CrossingQuery crossingQueryFor(CrossingFilter filter, LocalTimeZone zone, {bool allRows = false});
+
+// wheel_time_format.dart
+/// The date typed in the locale's format (the formats of formatWallDate), or null.
+DateTime? parseWallDate(String text, {required bool hebrew});
+```
+
+**The one non-obvious rule, the start of a local day:** `utcFromLocalWallClock(y, m, d, 0, 0, zone)`; if null (midnight skipped), try each following 15 minutes of wall clock, up to 48 hours (Samoa skipped a whole day in 2011), and take the first that exists. The end of To is one microsecond before the start of the next day.
+
+- [ ] **Step 1: Write the failing tests.** With `utc = FixedOffsetTimeZone(0)`:
+
+```dart
+// defaults
+expect(defaultCrossingFilter(DateTime.utc(2026, 11, 9, 10), FixedOffsetTimeZone(120)),
+    CrossingFilter(from: DateTime.utc(2026, 11, 9), to: DateTime.utc(2027, 11, 9)));
+// local today, not UTC today
+expect(defaultCrossingFilter(DateTime.utc(2026, 11, 9, 23), FixedOffsetTimeZone(120)).from,
+    DateTime.utc(2026, 11, 10));
+// leap day
+expect(defaultCrossingFilter(DateTime.utc(2028, 2, 29, 12), utc).to, DateTime.utc(2029, 2, 28));
+// near and past the ends
+//   2100-06-01 -> (2100-06-01, 2100-12-31)
+//   2100-12-31 -> (2100-12-31, 2100-12-31)
+//   2150-01-01 -> (2100-12-31, 2100-12-31)
+//   1850-01-01 -> (1900-01-01, 1901-01-01)
+
+// cap: from 2026-01-01
+expect(latestCrossingTo(from), from.add(const Duration(days: 3659)));
+expect(checkCrossingDates(from, latestCrossingTo(from), utc), isNull);
+expect(checkCrossingDates(from, latestCrossingTo(from).add(const Duration(days: 1)), utc),
+    CrossingQueryRejectionReason.rangeTooLong);
+expect(checkCrossingDates(from, from, utc), isNull); // one day
+expect(checkCrossingDates(from, from.subtract(const Duration(days: 1)), utc),
+    CrossingQueryRejectionReason.endBeforeStart);
+// P3: with FixedOffsetTimeZone(120) the last date is 2101-01-01; 2101-01-02 is
+// outsideSupportedRange. With FixedOffsetTimeZone(-300) the first is 1899-12-31.
+
+// instants, FixedOffsetTimeZone(120), 2026-11-09..2026-11-09
+//   start 2026-11-08T22:00Z, end 2026-11-09T21:59:59.999999Z
+// longest range over a clock change: RuleZone.israel2026(), from 2026-06-01,
+//   to latestCrossingTo(from): end - start == CrossingQuery.maxSpan
+// range ends: start clamped to SupportedDateRange.start for from 1899-12-31 in
+//   UTC-5; end clamped to SupportedDateRange.end for to 2101-01-01 in UTC+2
+// skipped midnight: RuleZone(standard: -180, dst: -120,
+//   dstStartUtc: 2026-09-06T03:00Z, dstEndUtc: 2027-01-01T00:00Z),
+//   from 2026-09-06: start == 2026-09-06T03:00Z
+
+// query fields: body null -> isA<AllExceptMoon>(); Body.moon -> SingleBody(moon);
+//   sign and degree pass through as sign / degreeInSign; allRows passes through
+```
+
+  Add the agreement test: a port whose every member throws `_Reached` (`noSuchMethod`). For each valid filter above, `queryCrossings(port, crossingQueryFor(f, zone))` throws `_Reached` (the core accepted the range). `parseWallDate`: `09/11/2026` (en) and `9.11.2026` (he) give 2026-11-09; `31/02/2026`, `09/11/26`, `''`, the other locale's format give null.
+- [ ] **Step 2: Run** `flutter test test/crossings/crossing_filter_test.dart test/time/wheel_time_format_test.dart` in `packages/feature_wheel`. Expected: compile failure.
+- [ ] **Step 3: Implement** and export. Keep `crossing_filter.dart` free of Flutter widgets and Riverpod.
+- [ ] **Step 4: Run** the same command. Expected: PASS.
+- [ ] **Step 5: Commit** `feat(ZOD-WHL-020): add the crossing filter and its date rules`.
+
+### Task 3: filter state in `WheelState`
+
+**Files:**
+- Modify: `packages/feature_wheel/lib/src/state/wheel_state.dart`
+- Test: `packages/feature_wheel/test/state/wheel_crossing_filter_test.dart`
+
+**Interfaces:**
+- Produces: `WheelState.crossingFilter` (non-null); `WheelState({..., CrossingFilter? crossingFilter})`, defaulting to `defaultCrossingFilter(moment, FixedOffsetTimeZone(0))` so existing test constructions stand; `copyWith(crossingFilter:)`, `==`, `hashCode`; `WheelController.setCrossingFilter(CrossingFilter filter)`, which throws `ArgumentError` (state unchanged) when `checkCrossingDates` fails in `wheelTimeZoneProvider`.
+- `WheelController.build` reads the clock **once** and passes `defaultCrossingFilter(now, ref.read(wheelTimeZoneProvider))`.
+
+- [ ] **Step 1: Write the failing tests:** `the initial filter uses the zone's local today` (clock 2026-11-09T23:00Z, UTC+2 gives from 2026-11-10); `setMoment, stepBy and setPointerLongitude leave the filter`; `setCrossingFilter changes only the filter`; `setCrossingFilter rejects a reversed, too long and out-of-range filter`; `states differing only in the filter are unequal`.
+- [ ] **Step 2: Run** `flutter test test/state/wheel_crossing_filter_test.dart`. Expected: compile failure.
+- [ ] **Step 3: Implement.**
+- [ ] **Step 4: Run** `flutter test test/state` and, from the repo root, `dart test test/architecture/wheel_single_provider_test.dart`. Expected: PASS.
+- [ ] **Step 5: Commit** `feat(ZOD-WHL-020): hold the crossing filter in the wheel state`.
+
+### Task 4: the filter row
+
+**Files:**
+- Create: `packages/feature_wheel/lib/src/crossings/crossing_date_field.dart`, `wheel_crossing_filters.dart`
+- Modify: `packages/feature_wheel/lib/feature_wheel.dart` (export `wheel_crossing_filters.dart` only), `packages/shared_ui/lib/l10n/app_en.arb`, `app_he.arb` and the generated `zodiann_localizations*.dart`, `zodiann_dimensions.dart`
+- Test: `packages/feature_wheel/test/crossings/wheel_crossing_filters_test.dart`, `test/support/crossings_harness.dart`
+
+**Interfaces:**
+- Consumes: Tasks 1 to 3; `l10n.bodyName`, `l10n.signName`; `ZodiannTextField` with `onLeadingIconTap`.
+- Produces: `class WheelCrossingFilters extends ConsumerStatefulWidget` (no parameters; needs a bounded width).
+- Tokens: `ZodiannSize.crossingFiltersBodyFlex = 13`, `crossingFiltersFlex = 10`, `crossingFiltersDegreeFlex = 7` (`int`).
+- Strings (each with an `@` description): from `kit.js` — `crossingsFilterFrom` (From / מתאריך), `crossingsFilterTo` (To / עד תאריך), `crossingsFilterDegree` (Degree / מעלה), `crossingsFilterAllButMoon` (All except the Moon / כולם חוץ מהירח), `crossingsFilterAnySign` (Any sign / כל המזלות); the three of P9 (`days` is an `int` with `"format": "decimalPattern"`). Reuse `tableColumnBody`, `tableColumnSign`, `wheelTimeOpenPicker`, `rangeOutsideSupported` (given the two bound dates of `crossingDateBounds`, formatted with `formatWallDate`). Preserve `app_he.arb`'s line endings.
+
+**Behaviour:**
+- Order Body, From, To, Sign, Degree. Body items: "All except the Moon", then `Body.values`. Sign items: "Any sign", then `ZodiacSign.values`. Degree items: `0°` to `29°`, `ltr: true`. A menu choice applies at once over the **state's** (valid) filter.
+- `CrossingDateField(label, value, errorText, onCommitted(DateTime?))`: a `ZodiannTextField` (`ltr`, `datetime` keyboard, calendar icon) that commits on Enter, on losing focus and from the picker, always calling `onCommitted` with `parseWallDate` of its text; it rewrites its text only when `value` or the locale changes, so bad text stays. Wrapped in a `TapRegion` that unfocuses, as `WheelTimeField`. The picker is `showDatePicker` bounded by `crossingDateBounds`, its initial date clamped into them.
+- The row keeps pending dates (`DateTime? _from, _to`) and two "bad text" flags. After a commit, if neither text is bad and `checkCrossingDates(pendingOrState from, to)` is null, it calls `setCrossingFilter` and clears the pending dates; otherwise it shows the P5 message and leaves the state. The fields show the pending value, else the state's.
+- Layout (P6, P7): desktop is one row of `Expanded` with the flex tokens; ≤ 1100 is Body, then From | To, then Sign | Degree. Gaps `s3`, fields top-aligned, bottom rule 1 px `line-soft`.
+
+- [ ] **Step 1: Write the harness** (like `time_harness.dart`: one `ProviderScope`, clock `testMoment`, zone `FixedOffsetTimeZone(120)`, parameters `locale`, `window`, `width`, `zone`, `brightness`) and the failing tests:
+  - `default state: All except the Moon, 09/11/2026, 09/11/2027, Any sign, 0°`
+  - `desktop geometry`: window 1440, width 1390 gives box lefts/widths Body 20/338.5, From 370.5/260.4, To 642.9/260.4, Sign 915.4/260.4, Degree 1187.8/182.3 (±1), one row, boxes 40 high (matches `01-zodiac-wheel_desktop_en_dark.png`)
+  - `tablet geometry`: window 834, width 380: Body 340 wide; From and To 164 each on one line; Sign and Degree below
+  - `phone geometry`: window 390, width 356: padding 16, Body 324, pairs 156
+  - `1100 is two columns, 1101 is one row`
+  - `choosing body, sign and degree updates the state`; `returning to All except the Moon and Any sign stores null`; `Body offers all except the Moon and all eleven bodies`
+  - `a typed valid date applies on Enter and on a tap outside`
+  - `too long`: To = From + 3,660 days shows "The range can be at most 3,660 days. Choose … or earlier." under To, keeps the typed text, state unchanged; one day earlier applies
+  - `To before From` shows the message under To, state unchanged
+  - `From past the old To, then a new To, applies both`
+  - `bad text` under its own field, state unchanged; retyping the original clears the error
+  - `a date outside the supported range` shows `rangeOutsideSupported` under that field
+  - `the picker applies the chosen date` and `opens on a clamped date`
+  - `a menu choice while a date is in error keeps the valid dates and the typed text`
+  - `Hebrew`: labels from the right (Body rightmost), `9.11.2026` parses, dates and `0°` are LTR, no `°0`
+  - `window 320, text scale 2.0: no overflow with all three errors' longest message, and the Degree menu opens and scrolls`
+- [ ] **Step 2: Run** `flutter test test/crossings/wheel_crossing_filters_test.dart`. Expected: compile failure.
+- [ ] **Step 3: Add the strings** and run `flutter gen-l10n` in `packages/shared_ui`.
+- [ ] **Step 4: Implement** the tokens, the date field and the row; export.
+- [ ] **Step 5: Run** `flutter test` in `packages/feature_wheel`, then `packages/shared_ui`. Expected: PASS.
+- [ ] **Step 6: Commit** `feat(ZOD-WHL-020): add the degree-crossings filter row`.
+
+### Task 5: review, verification and records
+
+- [ ] **Step 1:** independent review of the whole branch by a fresh reviewer (`superpowers:requesting-code-review`); fix Critical and Important findings test-first.
+- [ ] **Step 2: Verify**, recording commands, counts and the code head: `flutter test` in `feature_wheel` and `shared_ui`; `flutter analyze --fatal-infos` and `dart format --output=none --set-exit-if-changed .` for both; `dart test test/architecture` from the root; the l10n staleness check (`melos run l10n:check`, pinned SDK on `PATH`).
+- [ ] **Step 3: Records:** task file status `Done (host)`, criteria ticked as host-verified only (no device: nothing mounts the row before ZOD-WHL-025); `TASKS.md`; `PROGRESS.md` (Current Task, decisions O1, O2, P1 to P9, verification, Git State, next task).
+- [ ] **Step 4: Hand-off notes:**
+  - ZOD-WHL-021: watch `wheelStateProvider.select((s) => s.crossingFilter)` (always valid), build with `crossingQueryFor(filter, ref.read(wheelTimeZoneProvider))`, run it in an isolate; a zone change after the filter was set can still make the core reject, so handle `CrossingQueryRejected`.
+  - ZOD-WHL-025: place `WheelCrossingFilters` directly under the crossings panel head with `bodyPadding: EdgeInsets.zero`, give it a bounded width; device check of the menus, the keyboard, the date picker and both languages.
+  - ZOD-L10-010: `parseWallDate` goes with `wheel_time_format.dart`.
+  - ZOD-UI-005: the select field it left out (O3) now exists as `ZodiannSelectField`.
+- [ ] **Step 5:** commit, push and open the PR (workflow Section 8).
+
+## Execution
+
+Sequential, native: each task consumes the one before it, so no subagent-driven work is justified.
+
+## Risks
+
+- `MenuAnchor` is Material's: its focus, scrolling and semantics behaviour may differ from the assumptions in Task 1. If a listed behaviour cannot be had from it, stop and report before replacing it (O1).
+- The sheet comparison for the closed select may need its own measurement; do not widen a tolerance to pass.
+- Not verified on a device.
