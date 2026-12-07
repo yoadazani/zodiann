@@ -3,7 +3,8 @@
 // 44 px layout), expansion, the panel head, RTL, text scale, the 120 ms linear
 // crossfade, theme switching and the shared pressable's opacity.
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
-import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
+import 'package:flutter/rendering.dart'
+    show RenderParagraph, RenderRepaintBoundary;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -859,6 +860,58 @@ void main() {
         throwsAssertionError,
       );
     });
+  });
+
+  group('tight segments (ZOD-WHL-015)', () {
+    const steps = [
+      ZodiannSegment(value: 'hour', label: 'Hour'),
+      ZodiannSegment(value: 'day', label: 'Day'),
+      ZodiannSegment(value: 'week', label: 'Week'),
+      ZodiannSegment(value: 'd30', label: '30 days'),
+    ];
+
+    Widget stepsControl({required bool tight, bool? expand}) =>
+        ZodiannSegmentedControl<String>(
+          segments: steps,
+          value: 'day',
+          onChanged: (_) {},
+          expand: expand,
+          tightSegments: tight,
+        );
+
+    bool cut(WidgetTester tester, String label) {
+      final paragraph = tester.renderObject<RenderParagraph>(
+        find.descendant(of: find.text(label), matching: find.byType(RichText)),
+      );
+      return paragraph.size.width + 0.01 <
+          paragraph.getMaxIntrinsicWidth(double.infinity);
+    }
+
+    for (final (tight, padding) in const [(false, 24.0), (true, 8.0)]) {
+      testWidgets('tight $tight: a thumb is its label plus $padding', (
+        tester,
+      ) async {
+        await pumpInApp(tester, stepsControl(tight: tight, expand: false));
+        expect(
+          tester.getSize(_thumb('30 days')).width -
+              tester.getSize(find.text('30 days')).width,
+          closeTo(padding, 0.01),
+        );
+      });
+    }
+
+    for (final tight in const [false, true]) {
+      testWidgets('tight $tight in a 254 px row: "30 days" is '
+          '${tight ? 'whole' : 'cut'}', (tester) async {
+        await pumpInApp(
+          tester,
+          SizedBox(width: 254, child: stepsControl(tight: tight, expand: true)),
+        );
+        expect(cut(tester, '30 days'), !tight);
+        expect(tester.getSize(_controlFinder()).height, 44);
+        expect(tester.getSize(_track()).height, 40);
+      });
+    }
   });
 }
 

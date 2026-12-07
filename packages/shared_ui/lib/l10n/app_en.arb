@@ -387,5 +387,25 @@
   "wheelPositionNone": "No position",
   "@wheelPositionNone": {
     "description": "Spoken text for a body whose position could not be computed, in its row of the positions table (not in the kit; ZOD-WHL-018)."
+  },
+  "wheelTimeStep": "Step",
+  "@wheelTimeStep": {
+    "description": "The label of the Time panel step-size control."
+  },
+  "wheelTimeStepHour": "Hour",
+  "@wheelTimeStepHour": {
+    "description": "Step-size option: one hour."
+  },
+  "wheelTimeStepDay": "Day",
+  "@wheelTimeStepDay": {
+    "description": "Step-size option: one day (24 hours)."
+  },
+  "wheelTimeStepWeek": "Week",
+  "@wheelTimeStepWeek": {
+    "description": "Step-size option: one week."
+  },
+  "wheelTimeStepThirtyDays": "30 days",
+  "@wheelTimeStepThirtyDays": {
+    "description": "Step-size option: thirty days."
   }
 }

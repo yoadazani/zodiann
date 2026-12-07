@@ -115,6 +115,11 @@ abstract final class ZodiannSize {
   /// Segmented-control track: inset around the thumbs.
   static const double segmentTrackInset = 3.0;
 
+  /// Segmented control with `tightSegments`: a segment's side padding,
+  /// ring included (wheel.html `.seg.steps > span`, ZOD-WHL-015). The
+  /// default is 12.
+  static const double segmentTightPadding = 4.0;
+
   /// Table rows: height.
   static const double tableRow = 44.0;
 
@@ -278,6 +283,10 @@ abstract final class ZodiannSize {
   /// Field: gap from the label to the input, and from the input to its
   /// error message, and inside the message row (kit.css `.field` gap 6).
   static const double fieldGap = 6.0;
+
+  /// Step control: from the label to the segmented control's 44 px slot, which
+  /// adds the other 2 of [fieldGap] above its 40 px track (ZOD-WHL-015).
+  static const double stepLabelGap = 4.0;
 
   /// Field: the width of the focus and error halo painted outside the
   /// border (kit.css `0 0 0 3px`; MASTER §10).

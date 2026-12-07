@@ -74,3 +74,19 @@ const _lightFontFiles = {
 
 /// Loads the faces of the "under the pointer" degree (ZOD-WHL-009).
 Future<void> loadWheelLightFonts() => _load(_lightFontFiles);
+
+/// The Medium faces, with Regular, that the step control's label and segments
+/// draw with (ZOD-WHL-015).
+const _mediumFontFiles = {
+  ZodiannFonts.plexSans: [
+    'ibm-plex-sans/IBMPlexSans-Regular.ttf',
+    'ibm-plex-sans/IBMPlexSans-Medium.ttf',
+  ],
+  ZodiannFonts.plexSansHebrew: [
+    'ibm-plex-sans-hebrew/IBMPlexSansHebrew-Regular.ttf',
+    'ibm-plex-sans-hebrew/IBMPlexSansHebrew-Medium.ttf',
+  ],
+};
+
+/// Loads the faces of the step control (weight 500).
+Future<void> loadWheelMediumFonts() => _load(_mediumFontFiles);

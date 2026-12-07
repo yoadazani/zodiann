@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gann_core/gann_core.dart' show DeviceTimeZone;
 
+import '../support/fake_zone.dart';
 import '../support/test_moment.dart';
 
 void main() {
@@ -203,6 +204,124 @@ void main() {
       final c = make();
       expect(c.read(deviceZoneNameProvider), isNull);
       expect(c.read(wheelTimeZoneProvider), isA<DeviceTimeZone>());
+    });
+  });
+
+  group('the step (ZOD-WHL-015)', () {
+    ProviderContainer fixedClock() {
+      final c = ProviderContainer(
+        overrides: [wheelClockProvider.overrideWithValue(() => testMoment)],
+      );
+      addTearDown(c.dispose);
+      return c;
+    }
+
+    WheelController controller(ProviderContainer c) =>
+        c.read(wheelStateProvider.notifier);
+    WheelState state(ProviderContainer c) => c.read(wheelStateProvider);
+
+    test('it starts at Day, and the steps are fixed lengths', () {
+      expect(state(fixedClock()).step, WheelStep.day);
+      expect(WheelStep.values.map((s) => s.length).toList(), const [
+        Duration(hours: 1),
+        Duration(hours: 24),
+        Duration(hours: 168),
+        Duration(hours: 720),
+      ]);
+    });
+
+    test('setStep changes the step only, and notifies once', () {
+      final c = fixedClock();
+      set(c, 77);
+      controller(c).setDragMode(WheelDragMode.changeDate);
+      var calls = 0;
+      c.listen(wheelStateProvider, (_, _) => calls++);
+      controller(c).setStep(WheelStep.week);
+      expect(state(c).step, WheelStep.week);
+      expect(state(c).pointerLongitude, 77);
+      expect(state(c).dragMode, WheelDragMode.changeDate);
+      expect(state(c).moment, testMoment);
+      expect(calls, 1);
+      controller(c).setStep(WheelStep.week);
+      expect(calls, 1);
+    });
+
+    test('every other setter keeps the chosen step', () {
+      final c = fixedClock();
+      controller(c).setStep(WheelStep.week);
+      set(c, 42);
+      expect(state(c).step, WheelStep.week);
+      controller(c).setDragMode(WheelDragMode.changeDate);
+      expect(state(c).step, WheelStep.week);
+      controller(c).setMoment(DateTime.utc(2027));
+      expect(state(c).step, WheelStep.week);
+      controller(c).setNow();
+      expect(state(c).moment, testMoment);
+      expect(state(c).step, WheelStep.week);
+    });
+
+    for (final step in WheelStep.values) {
+      test('stepBy moves by whole ${step.name} steps', () {
+        for (final units in const [1, -1, 3, -3]) {
+          final c = fixedClock();
+          controller(c).setStep(step);
+          controller(c).stepBy(units);
+          expect(
+            state(c).moment,
+            testMoment.add(step.length * units),
+            reason: '$units',
+          );
+        }
+      });
+    }
+
+    test('changing the step changes the next stepBy', () {
+      final c = fixedClock();
+      controller(c).stepBy(1);
+      expect(state(c).moment, testMoment.add(const Duration(hours: 24)));
+      controller(c).setStep(WheelStep.hour);
+      controller(c).stepBy(1);
+      expect(state(c).moment, testMoment.add(const Duration(hours: 25)));
+    });
+
+    test('stepBy(0) changes nothing and does not notify', () {
+      final c = fixedClock();
+      var calls = 0;
+      c.listen(wheelStateProvider, (_, _) => calls++);
+      controller(c).stepBy(0);
+      expect(state(c).moment, testMoment);
+      expect(calls, 0);
+    });
+
+    test('stepBy leaves the pointer, mode and step alone', () {
+      final c = fixedClock();
+      set(c, 12);
+      controller(c).setDragMode(WheelDragMode.changeDate);
+      controller(c).setStep(WheelStep.thirtyDays);
+      controller(c).stepBy(1);
+      expect(state(c).pointerLongitude, 12);
+      expect(state(c).dragMode, WheelDragMode.changeDate);
+      expect(state(c).step, WheelStep.thirtyDays);
+    });
+
+    test('a day step across a clock change is 24 hours: the clock shown '
+        'moves by one', () {
+      final c = fixedClock();
+      final zone = RuleZone.israel2026();
+      String shown() => formatWheelMoment(state(c).moment, zone, hebrew: false);
+      controller(c).setMoment(DateTime.utc(2026, 3, 26, 10));
+      expect(shown(), '26/03/2026 12:00');
+      controller(c).stepBy(1);
+      expect(state(c).moment, DateTime.utc(2026, 3, 27, 10));
+      expect(shown(), '27/03/2026 13:00');
+    });
+
+    test('states differing only in the step are unequal', () {
+      final a = WheelState(moment: testMoment, step: WheelStep.week);
+      final b = WheelState(moment: testMoment, step: WheelStep.week);
+      expect(a, b);
+      expect(a.hashCode, b.hashCode);
+      expect(a, isNot(WheelState(moment: testMoment)));
     });
   });
 }

@@ -84,5 +84,10 @@
   "motionDirect": "ישירה",
   "motionRetrograde": "נסיגה",
   "motionMean": "ממוצע",
-  "wheelPositionNone": "אין מיקום"
+  "wheelPositionNone": "אין מיקום",
+  "wheelTimeStep": "צעד",
+  "wheelTimeStepHour": "שעה",
+  "wheelTimeStepDay": "יום",
+  "wheelTimeStepWeek": "שבוע",
+  "wheelTimeStepThirtyDays": "30 יום"
 }
