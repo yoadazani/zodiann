@@ -41,6 +41,7 @@ Implement the second drag mode: a counterclockwise drag advances time at a fixed
 
 ## Notes
 
+- **From ZOD-WHL-017 (2026-12-07):** other time controls do not stop playback, but that was decided before a drag could change the date (a rotate drag only turns the wheel). Decide here what a change-date drag does while playing; `WheelController.pause` stops it.
 - **From ZOD-WHL-016 (2026-12-07):** `setMoment` applies no date-range limit (only `stepBy` does): decide here what happens at the 1900 to 2100 edge.
 - **From ZOD-WHL-010 (2026-12-06):** the mode switch, the state (`WheelState.dragMode`, `setDragMode`) and the hint copy exist: ARB keys `wheelDragChangeDate` and `wheelDragChangeDateHint` (the kit's wheel.html text). Do not add them again. Fill the `changeDate` branch of `WheelDragSurface` (`lib/src/wheel_drag_surface.dart`): the recognizer already takes the gesture only in rotate-wheel mode, so it must also take it in change-date mode.
 - This task has an **explicit design gap** — no design reference covers it yet. Do not invent a visual treatment; request design work before implementing (see Design Reference above).

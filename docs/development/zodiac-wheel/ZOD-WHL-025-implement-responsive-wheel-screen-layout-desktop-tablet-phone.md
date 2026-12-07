@@ -40,6 +40,7 @@ Arrange the wheel panel, readout, Time panel, Positions table, and Degree crossi
 
 ## Notes
 
+- **From ZOD-WHL-017 (2026-12-07):** on a device, check that 110 ms playback keeps up (each tick computes eleven positions, the aspects and the layout; not measured), that leaving the real wheel screen and backgrounding the app pause it, and the play button's look. The play slot is filled, so the ZOD-WHL-016 condition on it is met.
 - **From ZOD-WHL-016 (2026-12-07):** place `WheelTransportRow` under `WheelStepControl`; it already holds the zone label. Do not ship its empty play slot without ZOD-WHL-017. Keep at least 4 px unclipped around the row for the focus ring. With large text and a long zone name the label wraps into a tall narrow column (no overflow); no design covers this.
 - **From ZOD-WHL-015 (2026-12-07):** place `WheelStepControl` between the date field row and the transport row. Its 44 px slot already adds 2 px above and below the 40 px track, so take them out of the panel's gap below it. At tablet width it sits beside the field. Check it on a device (it is verified on the host only).
 - **From ZOD-WHL-007 (2026-12-06):** the aspect chords are verified on the host only (screen-level tests and a Chrome-render comparison); this task carries the on-device check of ZOD-WHL-007 criterion 3 once `WheelScreen` is routed. Keep the "positions unavailable" line (ZOD-WHL-014) wherever the wheel is placed: a body without a position has no chord, and that line is how the chart is shown to be partial.

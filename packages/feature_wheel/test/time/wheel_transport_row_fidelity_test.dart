@@ -72,6 +72,23 @@ void main() {
       }
     });
 
+    testWidgets('the play disc fills its place, $language', (tester) async {
+      await pumpTransport(tester, locale: Locale(language));
+      final disc = tester
+          .getRect(
+            find
+                .descendant(
+                  of: find.byType(ZodiannPlayButton),
+                  matching: find.byType(DecoratedBox),
+                )
+                .first,
+          )
+          .shift(-_row(tester).topLeft);
+      expect(disc.left, closeTo(slotLeft, _tolerance));
+      expect(disc.top, closeTo(0, _tolerance));
+      expect(disc.size, const Size(48, 48));
+    });
+
     testWidgets('the zone label reaches the end edge, $language', (
       tester,
     ) async {

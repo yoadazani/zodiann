@@ -303,4 +303,10 @@ class ZodiannLocalizationsHe extends ZodiannLocalizations {
 
   @override
   String get wheelTimeStepForward => 'קדימה';
+
+  @override
+  String get wheelTimePlay => 'ניגון';
+
+  @override
+  String get wheelTimePause => 'השהיה';
 }

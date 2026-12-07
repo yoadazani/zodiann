@@ -653,6 +653,18 @@ abstract class ZodiannLocalizations {
   /// In en, this message translates to:
   /// **'Forward'**
   String get wheelTimeStepForward;
+
+  /// The accessible name of the Time panel's play button when playback is stopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get wheelTimePlay;
+
+  /// The accessible name of the Time panel's play button while playback is running.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get wheelTimePause;
 }
 
 class _ZodiannLocalizationsDelegate

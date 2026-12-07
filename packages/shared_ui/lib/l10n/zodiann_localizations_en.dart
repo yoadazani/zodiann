@@ -304,4 +304,10 @@ class ZodiannLocalizationsEn extends ZodiannLocalizations {
 
   @override
   String get wheelTimeStepForward => 'Forward';
+
+  @override
+  String get wheelTimePlay => 'Play';
+
+  @override
+  String get wheelTimePause => 'Pause';
 }

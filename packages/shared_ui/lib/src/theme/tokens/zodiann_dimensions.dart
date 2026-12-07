@@ -145,6 +145,9 @@ abstract final class ZodiannSize {
   /// Play button: circle diameter.
   static const double playButton = 48.0;
 
+  /// Play button: the ring while playing (kit.css `.play.on`).
+  static const double playRing = 1.5;
+
   /// Switch: width.
   static const double switchWidth = 40.0;
 

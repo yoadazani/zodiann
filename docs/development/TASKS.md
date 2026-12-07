@@ -158,7 +158,7 @@ Every drawing task in this section renders onto a single `CustomPainter` (ARCH-5
 | ZOD-WHL-006 | [Render the retrograde indicator (℞)](zodiac-wheel/ZOD-WHL-006-render-the-retrograde-indicator.md) | Medium | Done (see task notes) |
 | ZOD-WHL-007 | [Render aspect chords on the inner disc](zodiac-wheel/ZOD-WHL-007-render-aspect-chords-on-the-inner-disc.md) | High | Done (see task notes) |
 | ZOD-WHL-008 | [Build the aspect legend](zodiac-wheel/ZOD-WHL-008-build-the-aspect-legend.md) | Low | Done (see task notes) |
-| ZOD-WHL-009 | [Implement the fixed pointer and "under the pointer" readout](zodiac-wheel/ZOD-WHL-009-implement-the-fixed-pointer-and-under-the-pointer-readout.md) | Critical | In Progress |
+| ZOD-WHL-009 | [Implement the fixed pointer and "under the pointer" readout](zodiac-wheel/ZOD-WHL-009-implement-the-fixed-pointer-and-under-the-pointer-readout.md) | Critical | Done (see task notes) |
 | ZOD-WHL-010 | [Implement wheel rotation via drag (rotate-wheel mode)](zodiac-wheel/ZOD-WHL-010-implement-wheel-rotation-via-drag-rotate-wheel-mode.md) | Critical | Done |
 | ZOD-WHL-011 | [Implement change-date drag mode](zodiac-wheel/ZOD-WHL-011-implement-change-date-drag-mode.md) | High | Not Started |
 | ZOD-WHL-012 | [Implement external-keyboard controls for the wheel](zodiac-wheel/ZOD-WHL-012-implement-external-keyboard-controls-for-the-wheel.md) | Medium | Not Started |
@@ -166,7 +166,7 @@ Every drawing task in this section renders onto a single `CustomPainter` (ARCH-5
 | ZOD-WHL-014 | [Build the Time panel: date/time field and Now button](zodiac-wheel/ZOD-WHL-014-build-the-time-panel-date-time-field-and-now-button.md) | Critical | Not Started |
 | ZOD-WHL-015 | [Build the Time panel: step-size segmented control](zodiac-wheel/ZOD-WHL-015-build-the-time-panel-step-size-segmented-control.md) | High | Done (see task notes) |
 | ZOD-WHL-016 | [Build the Time panel: back/forward step buttons](zodiac-wheel/ZOD-WHL-016-build-the-time-panel-back-forward-step-buttons.md) | High | Done (see task notes) |
-| ZOD-WHL-017 | [Build automatic playback (play/pause)](zodiac-wheel/ZOD-WHL-017-build-automatic-playback-play-pause.md) | High | Not Started |
+| ZOD-WHL-017 | [Build automatic playback (play/pause)](zodiac-wheel/ZOD-WHL-017-build-automatic-playback-play-pause.md) | High | Done (see task notes) |
 | ZOD-WHL-018 | [Build the positions table](zodiac-wheel/ZOD-WHL-018-build-the-positions-table.md) | Critical | In Progress |
 | ZOD-WHL-019 | [Implement tap-row-to-snap wheel animation](zodiac-wheel/ZOD-WHL-019-implement-tap-row-to-snap-wheel-animation.md) | Medium | Not Started |
 | ZOD-WHL-020 | [Build the degree-crossings filter row](zodiac-wheel/ZOD-WHL-020-build-the-degree-crossings-filter-row.md) | High | Not Started |
