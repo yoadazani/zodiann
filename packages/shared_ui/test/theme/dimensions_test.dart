@@ -455,6 +455,18 @@ void _readoutRulesMatchTokens() {
     );
   });
 
+  test("the tight segment padding is wheel.html's (ZOD-WHL-015)", () {
+    final html = File('../../design-reference/zodiann/_source/wheel.html')
+        .readAsStringSync();
+    final match = RegExp(RegExp.escape('.seg.steps > span') + r'\s*\{([^}]*)\}')
+        .firstMatch(html);
+    expect(match, isNotNull, reason: 'wheel.html rule .seg.steps > span');
+    expect(
+      _px(match!.group(1)!, 'padding-inline'),
+      ZodiannSize.segmentTightPadding,
+    );
+  });
+
   test("the aspect legend sizes are wheel.html's (ZOD-WHL-008)", () {
     final html = File('../../design-reference/zodiann/_source/wheel.html')
         .readAsStringSync();

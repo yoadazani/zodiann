@@ -43,7 +43,7 @@ Build the segmented control used for mode switches (drag mode, square mode, size
 
 ## Notes
 
-_No additional notes._
+- ZOD-WHL-015 added `tightSegments` (default false): 4 px thumb side padding instead of 12 (kit `.seg.steps` phone rule).
 
 
 ## Completion notes

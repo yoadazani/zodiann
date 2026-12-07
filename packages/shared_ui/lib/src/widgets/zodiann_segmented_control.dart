@@ -73,6 +73,7 @@ class ZodiannSegmentedControl<T> extends StatefulWidget {
     required this.onChanged,
     this.expand,
     this.semanticLabel,
+    this.tightSegments = false,
   }) : assert(segments.isNotEmpty, 'a segmented control needs a segment'),
        assert(
          segments.map((s) => s.value).toSet().length == segments.length,
@@ -99,6 +100,10 @@ class ZodiannSegmentedControl<T> extends StatefulWidget {
 
   /// Names the group for screen readers.
   final String? semanticLabel;
+
+  /// Narrows each segment's side padding from 12 to 4, so that more segments
+  /// fit a phone row with their labels whole.
+  final bool tightSegments;
 
   @override
   State<ZodiannSegmentedControl<T>> createState() =>
@@ -207,6 +212,9 @@ class _ZodiannSegmentedControlState<T>
         : ZodiannStates.selectionDuration;
     final labelStyle = styles.small.copyWith(fontWeight: FontWeight.w500);
     final scaler = MediaQuery.textScalerOf(context);
+    final inset = widget.tightSegments
+        ? ZodiannSize.segmentTightPadding
+        : ZodiannSpace.s3;
 
     double textWidth(String text) {
       final painter = TextPainter(
@@ -250,11 +258,9 @@ class _ZodiannSegmentedControlState<T>
         duration: duration,
         curve: Curves.linear,
         height: thumbHeight,
-        // The 1 px ring is part of the box, so the padding is the sheet's
-        // 12 less that pixel and the content box never moves.
-        padding: const EdgeInsets.symmetric(
-          horizontal: ZodiannSpace.s3 - ZodiannSize.hairline,
-        ),
+        // The 1 px ring is part of the box, so the padding is the inset
+        // (the sheet's 12) less that pixel and the content box never moves.
+        padding: EdgeInsets.symmetric(horizontal: inset - ZodiannSize.hairline),
         decoration: BoxDecoration(
           color: selected ? s.surface3 : unselectedFill,
           borderRadius: ZodiannRadius.segmentThumb,
@@ -317,7 +323,7 @@ class _ZodiannSegmentedControlState<T>
     }
 
     double natural(ZodiannSegment<T> segment) =>
-        2 * ZodiannSpace.s3 +
+        2 * inset +
         (segment.icon == null
             ? 0
             : ZodiannSize.iconSmall + ZodiannSize.segmentIconGap) +

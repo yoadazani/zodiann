@@ -115,6 +115,11 @@ abstract final class ZodiannSize {
   /// Segmented-control track: inset around the thumbs.
   static const double segmentTrackInset = 3.0;
 
+  /// Segmented control with `tightSegments`: a segment's side padding,
+  /// ring included (wheel.html `.seg.steps > span`, ZOD-WHL-015). The
+  /// default is 12.
+  static const double segmentTightPadding = 4.0;
+
   /// Table rows: height.
   static const double tableRow = 44.0;
 
