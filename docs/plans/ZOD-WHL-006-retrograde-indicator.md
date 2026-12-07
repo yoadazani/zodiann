@@ -94,7 +94,7 @@
   - `retrograde labels fit the desktop spread`: the laid-out width of `29°℞` at 11.5 / w600 is below `2 * 164 * sin(5.5°)` (31.4 px), the distance between two label points at the 11° spread.
 - [ ] **Step 2: Run** `flutter test test/canvas/body_markers_layer_test.dart`: the first test fails (no ℞ drawn).
 - [ ] **Step 3: Implement:** let the local `text` helper take an `InlineSpan`, and give the label a child `TextSpan` for ℞ when `marker.motion == BodyMotion.retrograde`. Give every label a forced `StrutStyle` built from the label style (the glyph's `strutOf` pattern): without it ℞'s fallback font moves the baseline by 0.15 px. Update the class doc comment.
-- [ ] **Step 4: Run again:** all pass. If `℞ does not move the digits` fails, give every label a forced `StrutStyle` built from the label style (the glyph's `strutOf` pattern), give the expected painters of the label tests the same strut, and run again. If the width test fails, stop and ask: the kit's placement would then collide on desktop.
+- [ ] **Step 4: Run again:** all pass. If the width test fails, stop and ask: the kit's placement would then collide on desktop.
 - [ ] **Step 5: Commit** `feat(ZOD-WHL-006): draw ℞ beside a retrograde body's degree`.
 
 ### Task 3: Fidelity against the kit, verification and records
