@@ -96,14 +96,22 @@ void main() {
     expect(painter.proportions, proportions);
   });
 
-  testWidgets('1100 and wider uses the desktop table, narrower the compact', (
-    tester,
-  ) async {
-    await pumpWheelScreen(tester, size: const Size(1100, 1000));
-    expect(painterOf(tester).proportions, WheelProportions.desktop);
-    await pumpWheelScreen(tester, size: const Size(1099, 1000));
-    expect(painterOf(tester).proportions, WheelProportions.compact);
-  });
+  testWidgets(
+    'above 1100 uses the desktop table, 1100 and narrower the compact',
+    (tester) async {
+      await pumpWheelScreen(tester, size: const Size(1101, 1000));
+      expect(painterOf(tester).proportions, WheelProportions.desktop);
+      await pumpWheelScreen(tester, size: const Size(1100, 1000));
+      expect(painterOf(tester).proportions, WheelProportions.compact);
+      // The drag surface hit-tests with the table that is drawn.
+      expect(
+        tester
+            .widget<WheelDragSurface>(find.byType(WheelDragSurface))
+            .proportions,
+        WheelProportions.compact,
+      );
+    },
+  );
 
   testWidgets('resizing across 1100 keeps the state and repaints', (
     tester,
@@ -175,8 +183,8 @@ void main() {
       expect(markers.first.longitude, closeTo((312 + 10 / 24) % 360, 1e-9));
     });
 
-    // Sun and Moon 2 degrees apart, every other body at least 30 degrees from
-    // them and from each other, so only that pair interacts.
+    // Sun and Moon 2 degrees apart. At 11 degrees only that pair interacts; at
+    // 16 the Sun also pushes Pluto.
     const closePair = {
       Body.sun: 100.0,
       Body.moon: 102.0,
@@ -191,28 +199,51 @@ void main() {
       Body.node: 130.0,
     };
 
-    for (final (name, width) in [
-      ('desktop', 1400.0),
-      ('tablet', 800.0),
-      ('phone', 390.0),
+    double sunMoonGap(WidgetTester t) {
+      final markers = markersOf(t).markers;
+      final sun = markers.firstWhere((m) => m.body == Body.sun);
+      final moon = markers.firstWhere((m) => m.body == Body.moon);
+      expect(sun.longitude, 100);
+      expect(moon.longitude, 102);
+      return (moon.displayLongitude - sun.displayLongitude).abs();
+    }
+
+    for (final (width, separation) in [
+      (1400.0, 11),
+      (1101.0, 11),
+      (1100.0, 16),
+      (800.0, 16),
+      (390.0, 16),
     ]) {
-      testWidgets('close bodies spread at 11 degrees on the $name wheel '
-          '(ZOD-WHL-005, D6: not 16)', (tester) async {
+      testWidgets('close bodies spread at $separation degrees at $width wide', (
+        tester,
+      ) async {
         await pumpWheelScreen(
           tester,
           size: Size(width, 1000),
           port: FakePort(longitudes: closePair),
         );
-        final markers = markersOf(tester).markers;
-        final sun = markers.firstWhere((m) => m.body == Body.sun);
-        final moon = markers.firstWhere((m) => m.body == Body.moon);
-        expect(sun.longitude, 100);
-        expect(moon.longitude, 102);
-        final gap = (moon.displayLongitude - sun.displayLongitude).abs();
-        expect(gap, greaterThanOrEqualTo(BodySpread.desktopSeparation));
-        expect(gap, lessThan(BodySpread.compactSeparation));
+        final gap = sunMoonGap(tester);
+        expect(gap, greaterThanOrEqualTo(separation));
+        // The desktop wheel must not take the compact spread.
+        if (separation == 11) {
+          expect(gap, lessThan(BodySpread.compactSeparation));
+        }
       });
     }
+
+    testWidgets('resizing across 1100 re-spreads without a new moment', (
+      tester,
+    ) async {
+      await pumpWheelScreen(tester, port: FakePort(longitudes: closePair));
+      expect(sunMoonGap(tester), lessThan(16));
+      tester.view.physicalSize = const Size(800, 1000);
+      await tester.pump();
+      expect(sunMoonGap(tester), greaterThanOrEqualTo(16));
+      tester.view.physicalSize = const Size(1200, 1000);
+      await tester.pump();
+      expect(sunMoonGap(tester), lessThan(16));
+    });
 
     testWidgets('the markers carry the port\'s motion', (tester) async {
       await pumpWheelScreen(

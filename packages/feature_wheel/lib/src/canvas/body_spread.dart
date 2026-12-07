@@ -7,10 +7,8 @@ abstract final class BodySpread {
   static const double desktopSeparation = 11;
 
   /// The compact (phone and tablet) wheel's separation: 16°, because a phone
-  /// needs more room (`DESIGN_DECISIONS.md` D6, **pending approval**; WH-4
-  /// says 11°). Not used by any screen yet: ZOD-WHL-024 wires it in compact
-  /// mode once D6 is approved. Until then the compact wheel spreads at
-  /// [desktopSeparation].
+  /// needs more room (`DESIGN_DECISIONS.md` D6; WH-4 says 11°, which stays on
+  /// the desktop wheel).
   static const double compactSeparation = 16;
 }
 
