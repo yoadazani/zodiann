@@ -94,7 +94,7 @@
   - `retrograde labels fit the desktop spread`: the laid-out width of `29°℞` at 11.5 / w600 is below `2 * 164 * sin(5.5°)` (31.4 px), the distance between two label points at the 11° spread.
 - [ ] **Step 2: Run** `flutter test test/canvas/body_markers_layer_test.dart`: the first test fails (no ℞ drawn).
 - [ ] **Step 3: Implement:** let the local `text` helper take an `InlineSpan`, and give the label a child `TextSpan` for ℞ when `marker.motion == BodyMotion.retrograde`. Give every label a forced `StrutStyle` built from the label style (the glyph's `strutOf` pattern): without it ℞'s fallback font moves the baseline by 0.15 px. Update the class doc comment.
-- [ ] **Step 4: Run again:** all pass. If the width test fails, stop and ask: the kit's placement would then collide on desktop.
+- [ ] **Step 4: Run again:** all pass. If the width test fails, stop and ask: the kit's placement would then collide on desktop. Then temporarily remove the label strut: `℞ does not move the digits` must fail on the baseline; restore.
 - [ ] **Step 5: Commit** `feat(ZOD-WHL-006): draw ℞ beside a retrograde body's degree`.
 
 ### Task 3: Fidelity against the kit, verification and records
@@ -104,10 +104,10 @@
 **Interfaces:**
 - Consumes: `renderReference(hideCss: …)` from `tool/wheel/kit_reference.dart` (unchanged).
 
-- [ ] **Step 1: Change the render tool.** Remove `.body-deg .rx { display: none; }`; add to the CSS an `@font-face` named `ZodRetrograde` whose `src` is the file URL of `packages/shared_ui/assets/fonts/noto-sans/NotoSans-Regular.ttf` (built at run time with `Uri.file`; no absolute path in the source), and `.body-deg .rx { font-family: 'ZodRetrograde'; }`. Update the header comment. Run `dart run tool/wheel/render_body_marker_references.dart` from the root: four PNGs of 644 x 656. Look at them: five ℞ marks, none beside the node. The ℞ must be sans-serif; a serifed one, as in the designer's screenshot, means the bundled font did not load.
+- [ ] **Step 1: Change the render tool.** Remove `.body-deg .rx { display: none; }`; add to the CSS an `@font-face` named `ZodRetrograde` whose `src` is the file URL of `packages/shared_ui/assets/fonts/noto-sans/NotoSans-Regular.ttf` (built at run time with `Uri.file`; no absolute path in the source), and `.body-deg .rx { font-family: 'ZodRetrograde'; }`. Update the header comment. Run `dart run tool/wheel/render_body_marker_references.dart` from the root: four PNGs of 644 x 656. Look at them: five ℞ marks, none beside the node. The ℞ must be sans-serif; a serifed one, as in the designer's screenshot, means the bundled font did not load. To confirm, render once into a temporary folder with a `src` that names no file: those PNGs must differ from the real ones (identical pixels mean the bundled font never loaded). Undo that temporary change to the tool.
 - [ ] **Step 2: Update the fidelity test.** Give the markers `retrograde` for Mercury, Venus, Saturn, Uranus and Neptune and `meanRetrograde` for the node (typed from `kit.js` `BODIES`), and call `loadWheelBodyFonts` and `loadWheelGlyphFonts` as now. Add per retrograde body a `℞ centroid` check: pixels within 60 per channel of the theme's `asp-hard` literal, in a box from the label point to `1.5 x labelSize` to its right (℞ is the right-hand end of the centred label) and `0.75 x labelSize` above and below, skipping pixels within `discR + 1` of any disc centre and within `dotR + 1` of any true-position dot (Mars's body colour equals `asp-hard`; light Venus is within 60 of it); present in both images and within 2 px. Keep every existing bound.
-- [ ] **Step 3: Run** `flutter test test/canvas/body_markers_fidelity_test.dart`. Recalibrate only the four mean ceilings by the recorded rule (worst x 1.5, rounded up to 0.05) from the printed values, and update the README (what is shown, the font rule of D5, the new measurements). A glyph, label, ℞ or dot bound that fails is a defect to fix, not a bound to raise.
-- [ ] **Step 4: Prove the check can fail:** temporarily remove the ℞ child in the layer, run the fidelity test, expect a failure on `℞ centroid`; restore it. Then drop `retrograde` for Venus only in the test's markers and expect the compact cases to fail on Venus's `℞ centroid`; restore.
+- [ ] **Step 3: Run** `flutter test test/canvas/body_markers_fidelity_test.dart`. Recalibrate only the four mean ceilings by the recorded rule (worst x 1.5, rounded up to 0.05) from the printed values, and update the README (what is shown, the font rule of D5, the SHA-256 of `NotoSans-Regular.ttf`, which the manifest does not hash, and the new measurements). A glyph, label, ℞ or dot bound that fails is a defect to fix, not a bound to raise.
+- [ ] **Step 4: Prove the check can fail:** temporarily remove the ℞ child in the layer, run the fidelity test, expect a failure on `℞ centroid`; restore it. Then drop `retrograde` for Venus only in the test's markers and expect desktop dark, desktop light and compact light to fail on Venus's `℞ centroid`; compact dark fails earlier, on Mercury's label centroid (Venus's label sits inside Mercury's box), which is also expected; restore.
 - [ ] **Step 5: Commit** `test(ZOD-WHL-006): check ℞ against the kit's rendering`.
 - [ ] **Step 6: Independent whole-branch review** (superpowers:requesting-code-review); fix important findings test-first.
 - [ ] **Step 7: Verify,** one package at a time: `flutter test`, `flutter analyze` and `dart format --set-exit-if-changed .` in `packages/feature_wheel`; `dart format --set-exit-if-changed tool/wheel`, `dart analyze --fatal-infos tool/wheel` and `dart test test/architecture` at the root. Record counts and the commit they cover.
@@ -128,3 +128,14 @@
 | M2 | Minor | No Hebrew or text-scale test painted ℞ | Applied |
 | M3 | Minor | The render tool was not analyzed | Applied |
 | M4 | Minor | Nothing showed that Chrome loaded the declared font | Applied: sans-serif check |
+
+### Round 2: approve
+
+All round 1 findings resolved. No Critical or Important finding; nothing open.
+
+| ID | Severity | Finding | Done |
+|---|---|---|---|
+| M1 | Minor | The Venus-only mutant's expected result was inaccurate | Applied |
+| M2 | Minor | The digits test was never seen to fail | Applied: strut mutant |
+| M3 | Minor | The font-load check rested on eyesight | Applied: missing-file comparison render |
+| M4 | Minor | The font input was not recorded | Applied: its hash goes in the README |
