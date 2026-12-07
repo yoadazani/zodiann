@@ -1,3 +1,4 @@
+import 'package:astro_core/astro_core.dart' show SupportedDateRange;
 import 'package:feature_wheel/feature_wheel.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -314,6 +315,67 @@ void main() {
       controller(c).stepBy(1);
       expect(state(c).moment, DateTime.utc(2026, 3, 27, 10));
       expect(shown(), '27/03/2026 13:00');
+    });
+
+    const hour = Duration(hours: 1);
+
+    test('a step may land on either end of the supported range', () {
+      final c = fixedClock();
+      controller(c).setStep(WheelStep.hour);
+      controller(c).setMoment(SupportedDateRange.start.add(hour));
+      expect(state(c).canStepBy(-1), isTrue);
+      controller(c).stepBy(-1);
+      expect(state(c).moment, SupportedDateRange.start);
+      expect(state(c).canStepBy(-1), isFalse);
+      expect(state(c).canStepBy(1), isTrue);
+      controller(c).setMoment(SupportedDateRange.end.subtract(hour));
+      controller(c).stepBy(1);
+      expect(state(c).moment, SupportedDateRange.end);
+      expect(state(c).canStepBy(1), isFalse);
+    });
+
+    test('a step that would leave the range does nothing', () {
+      for (final (moment, units) in [
+        (SupportedDateRange.start.add(hour), -1),
+        (SupportedDateRange.end.subtract(hour), 1),
+      ]) {
+        final c = fixedClock();
+        controller(c).setMoment(moment);
+        var calls = 0;
+        c.listen(wheelStateProvider, (_, _) => calls++);
+        expect(state(c).canStepBy(units), isFalse, reason: '$units');
+        controller(c).stepBy(units);
+        expect(state(c).moment, moment, reason: '$units');
+        expect(calls, 0, reason: '$units');
+      }
+    });
+
+    test('the step size decides what is allowed', () {
+      final c = fixedClock();
+      controller(c).setMoment(SupportedDateRange.start.add(hour));
+      expect(state(c).canStepBy(-1), isFalse);
+      controller(c).setStep(WheelStep.hour);
+      expect(state(c).canStepBy(-1), isTrue);
+    });
+
+    test('repeated steps stop at the edge', () {
+      final c = fixedClock();
+      controller(c).setStep(WheelStep.hour);
+      controller(c).setMoment(SupportedDateRange.start.add(hour * 2));
+      for (var i = 0; i < 5; i++) {
+        controller(c).stepBy(-1);
+      }
+      expect(state(c).moment, SupportedDateRange.start);
+    });
+
+    test('from outside the range only a step that lands inside is taken', () {
+      final c = fixedClock();
+      controller(c).setStep(WheelStep.hour);
+      controller(c).setMoment(SupportedDateRange.start.subtract(hour));
+      expect(state(c).canStepBy(1), isTrue);
+      expect(state(c).canStepBy(-1), isFalse);
+      controller(c).setMoment(SupportedDateRange.start.subtract(hour * 2));
+      expect(state(c).canStepBy(1), isFalse);
     });
 
     test('states differing only in the step are unequal', () {

@@ -89,5 +89,7 @@
   "wheelTimeStepHour": "שעה",
   "wheelTimeStepDay": "יום",
   "wheelTimeStepWeek": "שבוע",
-  "wheelTimeStepThirtyDays": "30 יום"
+  "wheelTimeStepThirtyDays": "30 יום",
+  "wheelTimeStepBack": "אחורה",
+  "wheelTimeStepForward": "קדימה"
 }

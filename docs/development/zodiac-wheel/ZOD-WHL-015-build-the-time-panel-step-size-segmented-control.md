@@ -6,7 +6,7 @@
 - **Category:** [Zodiac Wheel](../README.md#zodiac-wheel) (`zodiac-wheel/`)
 - **Phase:** Phase 2
 - **Priority:** High
-- **Status:** In Progress
+- **Status:** Done
 - **Scope:** MVP
 
 ## Description
@@ -25,7 +25,7 @@ Build the Hour/Day/Week/30 days step-size selector that governs the back/forward
 ## Acceptance Criteria
 
 - [x] Matches the reference screenshot exactly (default selection: Day). (Host only, not checked on a device: positions measured from the English and Hebrew desktop screens, `wheel_step_control_fidelity_test.dart`. One accepted difference in Hebrew: the short "יום" keeps a 44 px touch slot, so "שבוע" and "30 יום" sit about 5 px further along than drawn.)
-- [ ] Selecting a step size immediately changes the back/forward button's time delta. (Open until ZOD-WHL-016 builds the buttons. The shared step, `WheelController.stepBy`, follows the selection and is tested.)
+- [x] Selecting a step size immediately changes the back/forward button's time delta. (Host tests, not on a device: ZOD-WHL-016, "choosing another step changes what a tap moves".)
 
 ## Dependencies
 
@@ -39,7 +39,7 @@ Build the Hour/Day/Week/30 days step-size selector that governs the back/forward
 
 ## Notes
 
-- **State (2026-12-07):** implemented, independently reviewed and verified on the host; criterion 2 waits for ZOD-WHL-016. Plan: `docs/plans/ZOD-WHL-015-step-size-control.md`.
+- **State (2026-12-07):** Done on host evidence; criterion 2 closed with ZOD-WHL-016. Plan: `docs/plans/ZOD-WHL-015-step-size-control.md`.
 - **What exists:** `WheelStep` (fixed durations: 1, 24, 168 and 720 hours), `WheelState.step`, `setStep` and `stepBy`; `WheelStepControl`; `ZodiannSegmentedControl.tightSegments`.
 
 ---

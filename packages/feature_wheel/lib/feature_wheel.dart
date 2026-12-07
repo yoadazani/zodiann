@@ -30,6 +30,7 @@ export 'src/time/wheel_step_control.dart';
 export 'src/time/wheel_time_field.dart';
 export 'src/time/wheel_time_format.dart';
 export 'src/time/wheel_time_zone_label.dart';
+export 'src/time/wheel_transport_row.dart';
 export 'src/wheel_drag_surface.dart';
 export 'src/wheel_drag_mode_bar.dart';
 export 'src/wheel_screen.dart';

@@ -1,4 +1,5 @@
-import 'package:astro_core/astro_core.dart' show normalizeDegrees;
+import 'package:astro_core/astro_core.dart'
+    show SupportedDateRange, SupportedRangeSide, normalizeDegrees;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -69,6 +70,12 @@ final class WheelState {
   /// The selected step size.
   final WheelStep step;
 
+  /// Whether moving [units] steps from [moment] (backward when negative) lands
+  /// inside the supported date range (ZOD-WHL-016). Only the target counts.
+  bool canStepBy(int units) =>
+      SupportedDateRange.classify(moment.add(step.length * units)) ==
+      SupportedRangeSide.inside;
+
   /// This state with the given fields replaced.
   WheelState copyWith({
     double? pointerLongitude,
@@ -126,9 +133,13 @@ class WheelController extends Notifier<WheelState> {
   /// Moves the moment by [units] of the selected step, backward when
   /// negative.
   ///
-  /// No supported-range limit is applied, as [setMoment] applies none.
-  void stepBy(int units) =>
-      setMoment(state.moment.add(state.step.length * units));
+  /// Does nothing when the target would leave the supported date range
+  /// ([WheelState.canStepBy]): a step is never shortened. [setMoment] itself
+  /// applies no limit.
+  void stepBy(int units) {
+    if (!state.canStepBy(units)) return;
+    setMoment(state.moment.add(state.step.length * units));
+  }
 
   void _show(WheelState next) {
     if (next != state) state = next;

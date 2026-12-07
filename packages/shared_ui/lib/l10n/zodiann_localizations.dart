@@ -641,6 +641,18 @@ abstract class ZodiannLocalizations {
   /// In en, this message translates to:
   /// **'30 days'**
   String get wheelTimeStepThirtyDays;
+
+  /// The accessible name of the Time panel's button that steps time backward.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get wheelTimeStepBack;
+
+  /// The accessible name of the Time panel's button that steps time forward.
+  ///
+  /// In en, this message translates to:
+  /// **'Forward'**
+  String get wheelTimeStepForward;
 }
 
 class _ZodiannLocalizationsDelegate

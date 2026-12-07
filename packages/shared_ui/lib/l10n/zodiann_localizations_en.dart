@@ -298,4 +298,10 @@ class ZodiannLocalizationsEn extends ZodiannLocalizations {
 
   @override
   String get wheelTimeStepThirtyDays => '30 days';
+
+  @override
+  String get wheelTimeStepBack => 'Back';
+
+  @override
+  String get wheelTimeStepForward => 'Forward';
 }
