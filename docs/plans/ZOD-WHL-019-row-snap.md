@@ -33,6 +33,7 @@
 - **D6:** at exactly 180° the longitude decreases (what `signedDegreesBetween` returns, −180).
 - **D7:** `setPointerLongitude` cancels a running snap, so any direct turn of the wheel wins. Step buttons, Now and a typed date do not cancel it: the target is a fixed longitude.
 - **D8:** the screen does not scroll to the wheel (the specification asks that only for a crossing row, WH-19).
+- **D9:** "reduced motion (system setting)" covers both platform flags: `disableAnimations` (Android) and `reduceMotion` (iOS). Reading only the first, as the earlier `shared_ui` animations do, would still animate for an iOS user who turned Reduce Motion on.
 
 ## Review Focus
 
