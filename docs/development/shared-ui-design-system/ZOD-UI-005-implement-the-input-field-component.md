@@ -42,6 +42,7 @@ Build the text/date/number input used throughout (anchor field, time field, cell
 ## Notes
 
 - **From ZOD-WHL-014 (2026-12-06, owner decision):** `ZodiannTextField` gained an optional tappable leading icon: `onLeadingIconTap` with a required `leadingIconSemanticLabel`. Without a handler nothing changes (the icon stays decorative and a tap on it focuses the field). With one, the icon sits in a 44 px wide, full-height button from the box edge; the icon stays where the kit draws it and the value starts 8 px further along (the kit has no tappable icon, so this is a design note, not a kit value). A screen reader gets the action as a custom action on the field, because the field merges its label and value into one node.
+- **From ZOD-WHL-020 (2026-12-07):** the select field this task left out now exists as `ZodiannSelectField` in `shared_ui`. It needs a bounded width.
 
 ## Completion notes
 

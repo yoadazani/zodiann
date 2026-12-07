@@ -52,6 +52,7 @@ Arrange the wheel panel, readout, Time panel, Positions table, and Degree crossi
 
 - **From ZOD-WHL-006 (2026-12-07):** ℞ is verified on the host only; check it on a device once the wheel screen is mounted.
 - **From ZOD-WHL-019 (2026-12-07):** pass `WheelPositionsTable` results computed from `WheelState.moment` and rebuilt in the same frame as the state changes (a row tap reads its target after the next frame). Check on a device: the row tap, the turn, and reduced motion.
+- **From ZOD-WHL-020 (2026-12-07):** place `WheelCrossingFilters` directly under the crossings panel head with `bodyPadding: EdgeInsets.zero` and a bounded width (the row has its own padding and bottom rule). Device check: the menus, the keyboard (including whether it offers "." for Hebrew dates), the date picker and both languages. Also check whether the From and To dates are cut off on a 320 px phone with large text (estimated in review, not measured).
 
 ---
 

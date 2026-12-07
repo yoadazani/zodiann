@@ -59,6 +59,7 @@ Render the filtered, sorted crossing results, with the "Moon excluded from All" 
 - **Start condition (owner decision, 2026-11-29):** this task may start once ZOD-CRS-004 has its implementation, host tests and independent code review passed, even while its criteria 2 and 4 are open (met, `7a57df7`; `fe56900` changed the device test only). Its other dependencies still apply.
 - **From ZOD-EPH-005 (2026-11-30):** take a row's sign and degree from `Crossing.degree`, not by splitting the longitude at the crossing moment, which can sit just below the degree and floor to the one before.
 - **From ZOD-EPH-006 (2026-12-01):** the backup source now has the primary's leap-second steps from 1972, a 26 ms step at 1972-01-01, and small steps before it (up to 88 ms, at its delta T joins). A crossing search on the backup near the pre-1972 ones is untested. [Record](../../decisions/ZOD-EPH-006-backup-time-scale.md) section 3.
+- **From ZOD-WHL-020 (2026-12-07):** watch `wheelStateProvider.select((s) => s.crossingFilter)` (valid when it was set), build the query with `crossingQueryFor(filter, ref.read(wheelTimeZoneProvider))` and run it in an isolate. Handle `CrossingQueryRejected`: a zone change after the filter was set, or From equal to To on a day the zone skipped entirely (Samoa, 30 December 2011), is rejected as `endBeforeStart` although the dates are not reversed, so do not word the message from that reason alone (`checkCrossingDates` tells an unsupported date apart). Print the Degree column with `wholeDegree`.
 
 ---
 
