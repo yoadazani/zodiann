@@ -134,9 +134,11 @@ final class BodyMarkersLayer implements WheelLayer {
         strut: strutOf(glyphStyle),
       );
       // One paragraph, so `6°℞` is centred as a whole (`kit.js` `wheelSVG`).
+      final degree =
+          '${ZodiacPosition.fromLongitude(marker.longitude).degree}°';
       text(
         TextSpan(
-          text: '${ZodiacPosition.fromLongitude(marker.longitude).degree}°',
+          text: degree,
           style: labelStyle,
           children: [
             if (marker.motion == BodyMotion.retrograde)
