@@ -731,6 +731,42 @@ abstract class ZodiannLocalizations {
   /// In en, this message translates to:
   /// **'{body} → {sign}'**
   String crossingsRowMove(String body, String sign);
+
+  /// Title of the degree-crossings panel (kit.js crossings; ZOD-WHL-021).
+  ///
+  /// In en, this message translates to:
+  /// **'Degree crossings'**
+  String get crossingsTitle;
+
+  /// Panel counter: how many crossings match, also when not all are listed (kit.js crossingsCount; WH-17). The singular is not in the kit: an owner-approved exception, 2026-12-07.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 crossing} other{{count} crossings}}'**
+  String crossingsCount(int count);
+
+  /// In place of the degree-crossings rows while they are computed. Not in the kit: an owner-approved exception, 2026-12-07 (ZOD-WHL-021).
+  ///
+  /// In en, this message translates to:
+  /// **'Computing crossings…'**
+  String get crossingsComputing;
+
+  /// In place of the rows when the search found none. Not in the kit: an owner-approved exception, 2026-12-07 (ZOD-WHL-021).
+  ///
+  /// In en, this message translates to:
+  /// **'No crossings match these filters.'**
+  String get crossingsNone;
+
+  /// In place of the rows when the search failed (NFR-R2). Not in the kit: an owner-approved exception, 2026-12-07 (ZOD-WHL-021).
+  ///
+  /// In en, this message translates to:
+  /// **'The crossings could not be computed.'**
+  String get crossingsFailed;
+
+  /// In place of the rows when the dates are rejected although supported, for example a day the time zone skipped. Not in the kit: an owner-approved exception, 2026-12-07 (ZOD-WHL-021).
+  ///
+  /// In en, this message translates to:
+  /// **'These dates cannot be searched. Choose other dates.'**
+  String get crossingsDatesNotSearchable;
 }
 
 class _ZodiannLocalizationsDelegate

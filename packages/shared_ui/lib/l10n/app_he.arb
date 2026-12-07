@@ -104,5 +104,11 @@
   "crossingsErrorEndBeforeStart": "תאריך הסיום קודם לתאריך ההתחלה. בחרו {from} או מאוחר יותר.",
   "crossingsErrorTooLong": "הטווח יכול להיות עד {days} ימים. בחרו {latest} או מוקדם יותר.",
   "crossingsColumnDateTime": "תאריך ושעה מקומיים",
-  "crossingsRowMove": "{body} ← {sign}"
+  "crossingsRowMove": "{body} ← {sign}",
+  "crossingsTitle": "מעברי מעלות",
+  "crossingsCount": "{count, plural, =1{מעבר אחד} other{{count} מעברים}}",
+  "crossingsComputing": "מחשבים מעברים…",
+  "crossingsNone": "אין מעברים שמתאימים לסינון.",
+  "crossingsFailed": "לא ניתן היה לחשב את המעברים.",
+  "crossingsDatesNotSearchable": "אי אפשר לחפש בתאריכים האלה. בחרו תאריכים אחרים."
 }

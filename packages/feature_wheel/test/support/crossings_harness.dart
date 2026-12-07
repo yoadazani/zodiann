@@ -168,3 +168,36 @@ Future<void> pumpCrossingResults(
   );
   await tester.pump();
 }
+
+/// Mounts [WheelCrossingsPanel] over [search] on a view of [window], the clock
+/// at [testMoment], in [zone] (default UTC+2).
+Future<void> pumpCrossingsPanel(
+  WidgetTester tester,
+  WheelCrossingSearch search, {
+  LocalTimeZone? zone,
+  Locale locale = const Locale('en'),
+  Size window = const Size(1440, 900),
+  double textScale = 1,
+}) async {
+  tester.view.devicePixelRatio = 1;
+  tester.view.physicalSize = window;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        wheelClockProvider.overrideWithValue(() => testMoment),
+        wheelTimeZoneProvider.overrideWithValue(
+          zone ?? FixedOffsetTimeZone(120),
+        ),
+        wheelCrossingSearchProvider.overrideWithValue(search),
+      ],
+      child: crossingsApp(
+        locale: locale,
+        textScale: textScale,
+        child: const SingleChildScrollView(child: WheelCrossingsPanel()),
+      ),
+    ),
+  );
+  await tester.pump();
+  await tester.pump();
+}

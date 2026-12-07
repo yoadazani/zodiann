@@ -19,6 +19,7 @@ export 'src/crossings/crossing_row.dart';
 export 'src/crossings/crossing_search_provider.dart';
 export 'src/crossings/wheel_crossing_filters.dart';
 export 'src/crossings/wheel_crossing_results.dart';
+export 'src/crossings/wheel_crossings_panel.dart';
 export 'src/geometry/wheel_drag.dart';
 export 'src/geometry/wheel_geometry.dart';
 export 'src/geometry/wheel_proportions.dart';
