@@ -170,9 +170,10 @@ void main() {
         .widget<ProviderScope>(find.byType(ProviderScope))
         .overrides;
     // Every DI binding, the position source and its status, the wheel's port
-    // and the device zone name (ZOD-WHL-014), and the
+    // and the device zone name (ZOD-WHL-014), its crossing search
+    // (ZOD-WHL-021), and the
     // language resolved before the first frame.
-    expect(overrides.length, appOverrides.length + 5);
+    expect(overrides.length, appOverrides.length + 6);
     expect(find.byType(ZodiannApp), findsOneWidget);
     await tester.pumpAndSettle();
     expect(

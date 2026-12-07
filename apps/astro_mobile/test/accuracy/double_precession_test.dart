@@ -108,7 +108,8 @@ double _daysSinceJ2000(DateTime instant) =>
 
 /// The Horizons dataset in place of the astronomy-engine shim: before 1972 it is
 /// asked in UT, from 1972 at the Terrestrial Time of the row, as days since
-/// J2000. Anything else is an error.
+/// J2000. Anything else is an error, except startup's filling of the library's
+/// Pluto cache (ZOD-WHL-021), whose answer nothing reads.
 final class _ReplayBackup implements BodyStateSource {
   _ReplayBackup() {
     for (final row in horizonsReference) {
@@ -144,9 +145,21 @@ final class _ReplayBackup implements BodyStateSource {
     );
   }
 
+  static final _cacheFill = {
+    DateTime.utc(1900, 1, 2),
+    DateTime.utc(1960),
+    DateTime.utc(2040),
+    DateTime.utc(2090),
+  };
+
   @override
-  BodyState bodyState(Body body, DateTime utc) =>
-      _answer(_ut[(body, utc)], body, utc);
+  BodyState bodyState(Body body, DateTime utc) {
+    final row = _ut[(body, utc)];
+    if (row == null && body == Body.pluto && _cacheFill.contains(utc)) {
+      return _answer(0, body, utc);
+    }
+    return _answer(row, body, utc);
+  }
 
   @override
   BodyState bodyStateTt(Body body, double ttDaysSinceJ2000) =>
