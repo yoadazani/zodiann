@@ -6,7 +6,7 @@
 - **Category:** [Zodiac Wheel](../README.md#zodiac-wheel) (`zodiac-wheel/`)
 - **Phase:** Phase 2
 - **Priority:** Medium
-- **Status:** Not Started
+- **Status:** Done (see task notes)
 - **Scope:** MVP
 
 ## Description
@@ -25,9 +25,9 @@ Mark a backward-moving body with ℞ next to its degree label on the wheel.
 
 ## Acceptance Criteria
 
-- [ ] ℞ appears only on bodies with negative speed.
-- [ ] ℞ never appears next to the node on the wheel face.
-- [ ] Color matches `asp-hard` token exactly.
+- [x] ℞ appears only on bodies with negative speed.
+- [x] ℞ never appears next to the node on the wheel face.
+- [x] Color matches `asp-hard` token exactly.
 
 ## Dependencies
 
@@ -45,6 +45,10 @@ Mark a backward-moving body with ℞ next to its degree label on the wheel.
 - **From ZOD-EPH-005 (2026-11-30):** draw ℞ only when `motionOf` gives `BodyMotion.retrograde`, never for `meanRetrograde` (the node).
 
 - **From ZOD-WHL-004 (2026-12-05):** add the motion to `BodyMarker` (and to its equality) and draw ℞ beside the label in `BodyMarkersLayer`.
+
+- **Done 2026-12-07 (host).** `BodyMarker.motion` (from `motionOf`), `wheelMarkers(results, …)`, and ℞ in `asp-hard` directly after the degree in `BodyMarkersLayer`. Plan: `docs/plans/ZOD-WHL-006-retrograde-indicator.md`. The criteria are ticked on the host tests and the comparison with Chrome renderings of the kit, **not on a device**: the app does not mount the wheel screen before ZOD-WHL-025.
+- **Correction to Design Reference (2026-12-07):** the sample data and the screenshot mark Mercury, Venus, Saturn, Uranus and Neptune; Jupiter is direct.
+- **The ℞ face (2026-12-07):** the app draws the bundled Noto Sans ℞ (sans); the screenshot shows a serifed one.
 
 ---
 

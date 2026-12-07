@@ -47,6 +47,8 @@ ZOD-WHL-001 owns the desktop / compact proportion-table switch at the 1100 break
 
 **From ZOD-WHL-004 (2026-12-05):** `BodyMarkersLayer` already applies the compact body sizes from the table.
 
+**From ZOD-WHL-006 (2026-12-07):** `29°℞` is about 43.5 units wide at the compact label size, while neighbouring label points are about 26.8 units apart at an 11° spread and 39.0 at 16°, so retrograde labels can overlap on phone and tablet. Check this when wiring the compact drawing.
+
 ---
 
 *Part of the [Zodiann development task breakdown](../TASKS.md). Source category: "Zodiac Wheel" — see [`../TASKS.md`](../TASKS.md) for the full index, execution order, and open decisions.*

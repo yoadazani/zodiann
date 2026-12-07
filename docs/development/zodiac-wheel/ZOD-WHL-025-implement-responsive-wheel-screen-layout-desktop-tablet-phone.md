@@ -47,6 +47,8 @@ Arrange the wheel panel, readout, Time panel, Positions table, and Degree crossi
 - **From ZOD-WHL-009 (2026-12-06):** place `UnderPointerReadout` below the wheel, pass it ZOD-WHL-014's positions, and test that a chip appears on the assembled screen. Kit padding 20 / 24 / 24 with a `line-soft` top rule, a 250 column beside the wheel on tablet, 16 on phone; the aspect legend beside or below. The readout uses a `LayoutBuilder`, so give it no intrinsic-sizing parent. It takes its sizes from the screen's width, not its own.
 - **From ZOD-WHL-008 (2026-12-06):** place `WheelReadoutPanel(longitudes: …)` instead of `UnderPointerReadout`; it already puts the aspect legend beside the readout (desktop, level with its bottom edge) or below it (tablet, phone), from the view width. It adds none of the panel padding, the `line-soft` rule or the 250 column. Its on-device and screenshot match (ZOD-WHL-008 criteria 1 and 2) can only be checked once this task mounts it.
 
+- **From ZOD-WHL-006 (2026-12-07):** ℞ is verified on the host only; check it on a device once the wheel screen is mounted.
+
 ---
 
 *Part of the [Zodiann development task breakdown](../TASKS.md). Source category: "Zodiac Wheel" — see [`../TASKS.md`](../TASKS.md) for the full index, execution order, and open decisions.*
