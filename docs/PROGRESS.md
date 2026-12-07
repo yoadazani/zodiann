@@ -1173,6 +1173,7 @@ ZOD-FND-001, final run on 2026-11-12 (Flutter 3.50.0 / Dart 3.14.0 via FVM):
 - Pure-Dart members inherit `lints` without declaring it (works via the shared resolution).
 
 ## Git State
+- **ZOD-WHL-017:** branch `task/ZOD-WHL-017-playback` (from `main` @ `8dda5ea`): plan and its two review rounds; not pushed.
 - **ZOD-WHL-016:** branch `task/ZOD-WHL-016-step-buttons` (from `main` @ `74337d6`): plan and its two review rounds `0b74367`, `ac37308`, `3907782`; range limit `ce27706`; buttons `1c35252`; review fix `e7db8e2`; then the records. [PR #100](https://github.com/yoadazani/zodiann/pull/100) into `main`, open.
 - **ZOD-WHL-015:** branch `task/ZOD-WHL-015-step-size-control` (from `main` @ `5a87492`): the plan and its two review rounds `108fc48`, `99a3719`, `f5292c0`; state `1c44862`; tight padding `a7d8277`; control `c8eeca3`; then the records. [PR #99](https://github.com/yoadazani/zodiann/pull/99) into `main`, merged as `74337d6`.
 - **ZOD-WHL-006:** branch `task/ZOD-WHL-006-retrograde-indicator` (from `main` @ `f0511f0`): the plan and its review corrections; motion `9b03c65`; mark `cb95864`; fidelity `539de12`; L-8 fix `7b08b82`; then the records. [PR #98](https://github.com/yoadazani/zodiann/pull/98) into `main`, open. Unmerged dependency: none (ZOD-WHL-008 merged as PR #97).
