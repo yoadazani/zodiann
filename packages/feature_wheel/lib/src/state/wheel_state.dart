@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:astro_core/astro_core.dart'
     show SupportedDateRange, SupportedRangeSide, normalizeDegrees;
 import 'package:flutter/foundation.dart';
@@ -42,9 +44,10 @@ enum WheelStep {
 /// The zodiac wheel screen's state (ZOD-WHL-001).
 ///
 /// The longitude under the fixed pointer, the drag mode, the displayed moment
-/// (ZOD-WHL-014) and the step size (ZOD-WHL-015). It stays the screen's one
-/// state provider (ARCH-3); everything derived from it is a pure function of
-/// it and of the injected providers.
+/// (ZOD-WHL-014), the step size (ZOD-WHL-015) and whether it is playing
+/// (ZOD-WHL-017). It stays the screen's one state provider (ARCH-3);
+/// everything derived from it is a pure function of it and of the injected
+/// providers.
 @immutable
 final class WheelState {
   /// A state with the pointer at [pointerLongitude] degrees, at [moment].
@@ -53,6 +56,7 @@ final class WheelState {
     this.dragMode = WheelDragMode.rotateWheel,
     required this.moment,
     this.step = WheelStep.day,
+    this.playing = false,
   })
     // Debug asserts: release relies on the controller normalising.
     : assert(pointerLongitude >= 0 && pointerLongitude < 360),
@@ -70,6 +74,9 @@ final class WheelState {
   /// The selected step size.
   final WheelStep step;
 
+  /// Whether time is advancing by itself (ZOD-WHL-017).
+  final bool playing;
+
   /// Whether moving [units] steps from [moment] (backward when negative) lands
   /// inside the supported date range (ZOD-WHL-016). Only the target counts.
   bool canStepBy(int units) =>
@@ -82,11 +89,13 @@ final class WheelState {
     WheelDragMode? dragMode,
     DateTime? moment,
     WheelStep? step,
+    bool? playing,
   }) => WheelState(
     pointerLongitude: pointerLongitude ?? this.pointerLongitude,
     dragMode: dragMode ?? this.dragMode,
     moment: moment ?? this.moment,
     step: step ?? this.step,
+    playing: playing ?? this.playing,
   );
 
   @override
@@ -95,17 +104,51 @@ final class WheelState {
       other.pointerLongitude == pointerLongitude &&
       other.dragMode == dragMode &&
       other.moment == moment &&
-      other.step == step;
+      other.step == step &&
+      other.playing == playing;
 
   @override
-  int get hashCode => Object.hash(pointerLongitude, dragMode, moment, step);
+  int get hashCode =>
+      Object.hash(pointerLongitude, dragMode, moment, step, playing);
 }
 
 /// Holds the [WheelState] and changes it.
 class WheelController extends Notifier<WheelState> {
+  /// The time between two playback steps (WH-11, MASTER §12).
+  static const Duration playbackInterval = Duration(milliseconds: 110);
+
+  /// Runs only while [WheelState.playing].
+  Timer? _timer;
+
   @override
-  WheelState build() =>
-      WheelState(moment: ref.read(wheelClockProvider)().toUtc());
+  WheelState build() {
+    ref.onDispose(() => _timer?.cancel());
+    return WheelState(moment: ref.read(wheelClockProvider)().toUtc());
+  }
+
+  /// Steps forward by the selected step every [playbackInterval], the first
+  /// time one interval from now, until [pause] or the end of the supported
+  /// range. Other changes to the state do not stop it or restart its timer.
+  ///
+  /// Does nothing when already playing, or when no step fits.
+  void play() {
+    if (state.playing || !state.canStepBy(1)) return;
+    _timer = Timer.periodic(playbackInterval, (_) => _tick());
+    _show(state.copyWith(playing: true));
+  }
+
+  /// Stops playback; the moment stays.
+  void pause() {
+    _timer?.cancel();
+    _timer = null;
+    _show(state.copyWith(playing: false));
+  }
+
+  /// One step, then stops at once if the next one would not fit.
+  void _tick() {
+    stepBy(1);
+    if (!state.canStepBy(1)) pause();
+  }
 
   /// Puts [longitude] under the pointer, normalised into `[0, 360)`.
   ///
