@@ -78,13 +78,13 @@ Sequential, in the current session: Task 2 consumes Task 1's interface. No subag
 | `cancelSnap leaves the wheel where it is` | `start(0, 100)`; pump 225 ms; `mid = p()`; `cancelSnap()`; pump 500 ms: `p() == mid` |
 | `a late frame lands on the target` | `start(0, 100)`; pump 5 s: `p() == 100`, `transientCallbackCount == 0` |
 | `a step during the snap does not stop it` | `start(0, 100)`; `stepBy(1)`; pump 450 ms: `p() == 100`, moment is `testMoment` + 24 h |
-| `a rejected longitude leaves a snap running` | `start(0, 100)`; `setPointerLongitude(double.nan)` throws `ArgumentError`; pump 450 ms: `p() == 100` |
+| `a rejected longitude leaves a snap running` | `start(0, 100)`; `setPointerLongitude(double.nan)` throws `ArgumentError`; `snapTo(double.nan, animate: true)` also throws `ArgumentError`; pump 450 ms: `p() == 100` |
 | `disposing the scope stops it` | `start(0, 100)`; `container.dispose()`; pump 500 ms: no exception, `transientCallbackCount == 0` (this test makes its own container) |
 
 `Curves.easeInOutCubic.transform(0.5)` is 0.516875 in Flutter 3.50.0, not 0.5.
 
 In `wheel_drag_surface_test.dart` (harness `support/drag_harness.dart`), add:
-- `a finger landing on the wheel stops a snap`: `snapTo(100, animate: true)`, pump, pump 150 ms; `final g = await tester.startGesture(pointAt(drawnGeometry(tester), 0, 0.6))`; `await tester.pump()`; record `mid`; pump 500 ms: pointer still `mid`, and `mid < 100`; `g.up()`.
+- `a finger landing on the wheel stops a snap`: `snapTo(100, animate: true)`, pump, pump 150 ms; `final g = drawnGeometry(tester); final gesture = await tester.startGesture(pointAt(g, 0, 0.6))`; `await tester.pump()`; record `mid`; pump 500 ms: pointer still `mid`, and `mid < 100`; `gesture.up()`.
 - `a finger in the dead zone stops a snap`: the same with the gesture at `g.center`.
 - `a finger beside the wheel leaves a snap running`: the same with the gesture at `pointAt(g, 90, outside)`, where `outside = (g.proportions.signBandOuter * g.radius + ZodiannSize.wheelDragSlop + 6) / g.radius` (as the existing start-radius test). First assert `tester.getRect(find.byType(WheelCanvas)).contains(point)`, so the touch really reaches the surface. After 500 ms the pointer is 100.
 
@@ -227,5 +227,7 @@ Replace the class comment's "Rows are read-only: tapping a row is ZOD-WHL-019" w
 | I2 | Important | The "touch beside the wheel" test touched outside the canvas and could not fail | Applied |
 | I3 | Important | No lint or architecture run before the commits | Applied |
 | M1–M8 | Minor | Missing dead-zone and NaN tests; imports and wording; ZOD-WHL-013 hand-off; reading of "within 450ms" | Applied |
+
+**Round 2: approve.** Every round 1 finding is resolved. Two Minor, both applied: M1 one name for two things in the drag-surface tests; M2 no test that a rejected `snapTo` leaves a running snap alone.
 
 **Open items:** none.
