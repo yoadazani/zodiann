@@ -86,12 +86,14 @@
 - Produces: no API change. One paragraph per label, as before (six draws per marker).
 
 - [ ] **Step 1: Write the failing tests** (group `glyphs and labels in the bundled fonts`, which already loads the fonts).
-  - `a retrograde label is the degree followed by ℞ in asp-hard`: for dark (`0xFFF2555A`) and light (`0xFFDC3545`), the pixels around the label of `BodyMarker(Body.mercury, 216.20, motion: BodyMotion.retrograde)` equal those of an expected painter drawing `TextSpan(text: '6°', style: <label style>, children: [TextSpan(text: '\u{211E}\u{FE0E}', style: TextStyle(color: <literal>))])` centred on the label point. They differ from the same drawing without the child, and from one with the child in the text colour. Crop at least 20 x 9 px each side, so the whole `6°℞` is inside.
+  - `a retrograde label is the degree followed by ℞ in asp-hard`: for dark (`0xFFF2555A`) and light (`0xFFDC3545`), the pixels around the label of `BodyMarker(Body.mercury, 216.20, motion: BodyMotion.retrograde)` equal those of an expected painter drawing `TextSpan(text: '6°', style: <label style>, children: [TextSpan(text: '\u{211E}\u{FE0E}', style: TextStyle(color: <literal>))])` centred on the label point. They differ from the same drawing without the child, and from one with the child in the text colour. Crop 20 x 9 px each side, so the whole `6°℞` is inside. In this test and the next, paint the layer with `pointerLongitude` equal to the marker's longitude and centre the expected painter and crop on `_at(lon, 164, lon)`: the disc is then straight above the label and outside the crop (at pointer 0 it enters it). Give `layerRender` pointer and theme parameters, so the light case paints the layer with `ZodiannTheme.porcelain` and the expected painter with porcelain's `text` colour.
   - `no ℞ for direct motion or the node`: the label pixels of a direct Mercury equal plain `6°`; those of `BodyMarker(Body.node, 326.32, motion: BodyMotion.meanRetrograde)` equal plain `26°`.
   - `℞ does not move the digits`: record `alphabeticBaseline` as well as height in `_Recording`; a retrograde and a direct marker at the same longitude give equal label height, baseline and vertical centre.
+  - The expected painters of all label tests, including the existing `each label is the whole degree within the sign`, lay out with the forced strut of Step 3.
+  - In the existing `Hebrew and text scale 2.0 draw the same pixels as English` test, mark Mercury, Venus, Saturn, Uranus and Neptune `retrograde`, so ℞ is covered.
   - `retrograde labels fit the desktop spread`: the laid-out width of `29°℞` at 11.5 / w600 is below `2 * 164 * sin(5.5°)` (31.4 px), the distance between two label points at the 11° spread.
 - [ ] **Step 2: Run** `flutter test test/canvas/body_markers_layer_test.dart`: the first test fails (no ℞ drawn).
-- [ ] **Step 3: Implement:** let the local `text` helper take an `InlineSpan`, and give the label a child `TextSpan` for ℞ when `marker.motion == BodyMotion.retrograde`. Update the class doc comment.
+- [ ] **Step 3: Implement:** let the local `text` helper take an `InlineSpan`, and give the label a child `TextSpan` for ℞ when `marker.motion == BodyMotion.retrograde`. Give every label a forced `StrutStyle` built from the label style (the glyph's `strutOf` pattern): without it ℞'s fallback font moves the baseline by 0.15 px. Update the class doc comment.
 - [ ] **Step 4: Run again:** all pass. If `℞ does not move the digits` fails, give every label a forced `StrutStyle` built from the label style (the glyph's `strutOf` pattern), give the expected painters of the label tests the same strut, and run again. If the width test fails, stop and ask: the kit's placement would then collide on desktop.
 - [ ] **Step 5: Commit** `feat(ZOD-WHL-006): draw ℞ beside a retrograde body's degree`.
 
@@ -102,14 +104,27 @@
 **Interfaces:**
 - Consumes: `renderReference(hideCss: …)` from `tool/wheel/kit_reference.dart` (unchanged).
 
-- [ ] **Step 1: Change the render tool.** Remove `.body-deg .rx { display: none; }`; add to the CSS an `@font-face` named `ZodRetrograde` whose `src` is the file URL of `packages/shared_ui/assets/fonts/noto-sans/NotoSans-Regular.ttf` (built at run time with `Uri.file`; no absolute path in the source), and `.body-deg .rx { font-family: 'ZodRetrograde'; }`. Update the header comment. Run `dart run tool/wheel/render_body_marker_references.dart` from the root: four PNGs of 644 x 656. Look at them: five ℞ marks, none beside the node.
-- [ ] **Step 2: Update the fidelity test.** Give the markers `retrograde` for Mercury, Venus, Saturn, Uranus and Neptune and `meanRetrograde` for the node (typed from `kit.js` `BODIES`), and call `loadWheelBodyFonts` and `loadWheelGlyphFonts` as now. Add per retrograde body a `℞ centroid` check: pixels within 60 per channel of the theme's `asp-hard` literal, in a box `1.5 x labelSize` by `0.75 x labelSize` each side of the label point, skipping pixels within `discR + 1` of any disc centre (Mars's body colour equals `asp-hard`); present in both images and within 2 px. Keep every existing bound.
+- [ ] **Step 1: Change the render tool.** Remove `.body-deg .rx { display: none; }`; add to the CSS an `@font-face` named `ZodRetrograde` whose `src` is the file URL of `packages/shared_ui/assets/fonts/noto-sans/NotoSans-Regular.ttf` (built at run time with `Uri.file`; no absolute path in the source), and `.body-deg .rx { font-family: 'ZodRetrograde'; }`. Update the header comment. Run `dart run tool/wheel/render_body_marker_references.dart` from the root: four PNGs of 644 x 656. Look at them: five ℞ marks, none beside the node. The ℞ must be sans-serif; a serifed one, as in the designer's screenshot, means the bundled font did not load.
+- [ ] **Step 2: Update the fidelity test.** Give the markers `retrograde` for Mercury, Venus, Saturn, Uranus and Neptune and `meanRetrograde` for the node (typed from `kit.js` `BODIES`), and call `loadWheelBodyFonts` and `loadWheelGlyphFonts` as now. Add per retrograde body a `℞ centroid` check: pixels within 60 per channel of the theme's `asp-hard` literal, in a box from the label point to `1.5 x labelSize` to its right (℞ is the right-hand end of the centred label) and `0.75 x labelSize` above and below, skipping pixels within `discR + 1` of any disc centre and within `dotR + 1` of any true-position dot (Mars's body colour equals `asp-hard`; light Venus is within 60 of it); present in both images and within 2 px. Keep every existing bound.
 - [ ] **Step 3: Run** `flutter test test/canvas/body_markers_fidelity_test.dart`. Recalibrate only the four mean ceilings by the recorded rule (worst x 1.5, rounded up to 0.05) from the printed values, and update the README (what is shown, the font rule of D5, the new measurements). A glyph, label, ℞ or dot bound that fails is a defect to fix, not a bound to raise.
-- [ ] **Step 4: Prove the check can fail:** temporarily remove the ℞ child in the layer, run the fidelity test, expect a failure on `℞ centroid`; restore it.
+- [ ] **Step 4: Prove the check can fail:** temporarily remove the ℞ child in the layer, run the fidelity test, expect a failure on `℞ centroid`; restore it. Then drop `retrograde` for Venus only in the test's markers and expect the compact cases to fail on Venus's `℞ centroid`; restore.
 - [ ] **Step 5: Commit** `test(ZOD-WHL-006): check ℞ against the kit's rendering`.
 - [ ] **Step 6: Independent whole-branch review** (superpowers:requesting-code-review); fix important findings test-first.
-- [ ] **Step 7: Verify,** one package at a time: `flutter test`, `flutter analyze` and `dart format --set-exit-if-changed .` in `packages/feature_wheel`; `dart format --set-exit-if-changed tool/wheel` and `dart test test/architecture` at the root. Record counts and the commit they cover.
+- [ ] **Step 7: Verify,** one package at a time: `flutter test`, `flutter analyze` and `dart format --set-exit-if-changed .` in `packages/feature_wheel`; `dart format --set-exit-if-changed tool/wheel`, `dart analyze --fatal-infos tool/wheel` and `dart test test/architecture` at the root. Record counts and the commit they cover.
 - [ ] **Step 8: Records.**
   - Task file: tick the criteria the tests prove, set the status, add notes for D5 and D6.
   - Task notes: ZOD-WHL-024 (the compact label width, see Known limit), ZOD-WHL-025 (check ℞ on a device when the wheel is mounted), ZOD-WHL-013 (the canvas ℞ is not spoken; retrograde needs wording in the wheel's semantics).
   - `TASKS.md`, `PROGRESS.md`; commit, push, open the PR.
+
+## Plan review
+
+### Round 1: approve after corrections
+
+| ID | Severity | Finding | Done |
+|---|---|---|---|
+| C1 | Critical | The label crop took in the body's own disc at pointer 0 | Applied: pointer at the marker's longitude; `layerRender` takes pointer and theme |
+| I1 | Important | The ℞ centroid box could be satisfied by Venus's dot or Mercury's ℞ | Applied: right-hand box, dots skipped, Venus-only mutant added |
+| M1 | Minor | The strut is certainly needed (baseline moves 0.15 px) | Applied: unconditional |
+| M2 | Minor | No Hebrew or text-scale test painted ℞ | Applied |
+| M3 | Minor | The render tool was not analyzed | Applied |
+| M4 | Minor | Nothing showed that Chrome loaded the declared font | Applied: sans-serif check |
