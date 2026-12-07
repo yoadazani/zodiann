@@ -71,10 +71,10 @@
 **Interfaces:**
 - Produces: `ZodiannSegmentedControl({..., bool tightSegments = false})`; `ZodiannSize.segmentTightPadding = 4.0`.
 
-- [ ] **Step 1: Write failing tests:** with `tightSegments: true` and content-wide segments, `thumb width - label width` is `8` for a segment wider than the 44 px minimum slot (default: `24`, as today); with `tightSegments: true, expand: true` in a 254 px parent, the label of the widest of `Hour / Day / Week / 30 days` (value `Day`, bundled fonts loaded with `load_bundled_fonts.dart`) is not cut (`getMaxIntrinsicWidth` of its `RenderParagraph` fits its width), and with `tightSegments: false` it is cut; the track stays 40 px in a 44 px layout; in `dimensions_test.dart`, the `.seg.steps > span` `padding-inline` parsed from `wheel.html` equals `ZodiannSize.segmentTightPadding`.
-- [ ] **Step 2: Run** `"$D/flutter" test test/widgets/segmented_control_test.dart` in `packages/shared_ui`, and `test/theme/dimensions_test.dart`. Expected: FAIL (no named parameter `tightSegments`; no `segmentTightPadding`).
+- [ ] **Step 1: Write failing tests:** with `tightSegments: true` and content-wide segments, `thumb width - label width` is `8` for a segment wider than the 44 px minimum slot (default: `24`, as today); with `tightSegments: true, expand: true` in a 254 px parent, the label of the widest of `Hour / Day / Week / 30 days` (value `Day`, bundled fonts loaded with `load_bundled_fonts.dart`) is not cut (`getMaxIntrinsicWidth` of its `RenderParagraph` fits its width), and with `tightSegments: false` it is cut; the track stays 40 px in a 44 px layout; in `dimensions_test.dart`, the `.seg.steps > span` `padding-inline` parsed from `wheel.html` equals `ZodiannSize.segmentTightPadding` (with a local unanchored `rule` helper, as the ZOD-WHL-008 checks in that file use, then `_px(body, 'padding-inline')`).
+- [ ] **Step 2: Run** `"$D/flutter" test test/widgets/segmented_control_test.dart test/theme/dimensions_test.dart` in `packages/shared_ui`. Expected: FAIL (no named parameter `tightSegments`; no `segmentTightPadding`).
 - [ ] **Step 3: Implement.** One local inset (`tightSegments ? ZodiannSize.segmentTightPadding : ZodiannSpace.s3`) feeds both the thumb padding (less the 1 px ring) and `natural()`.
-- [ ] **Step 4: Run** the same file, then the whole `shared_ui` suite (the UI-006 sheet test must pass unchanged). Expected: PASS.
+- [ ] **Step 4: Run** the same two files, then the whole `shared_ui` suite (the UI-006 sheet test must pass unchanged). Expected: PASS.
 - [ ] **Step 5: Commit** `feat(ZOD-WHL-015): add a tight padding option to the segmented control`.
 
 ### Task 3: `WheelStepControl`
@@ -101,10 +101,10 @@ New ARB keys (with `@` descriptions), mapped in `screen_copy_test.dart` to the k
 - [ ] **Step 2: Write failing fidelity tests** (`wheel_step_control_fidelity_test.dart`, bundled fonts including Medium; screen 1440, control 428 wide, positions relative to the control's left edge, tolerance 3 px, literals measured from the two PNGs):
   - the drawn track is 428 wide and 40 high;
   - English: the `Day` thumb spans x 59 to 106 and is 32 high; the `Hour` text starts at x 16; the `30 days` text ends at x 226;
-  - Hebrew: the `יום` thumb spans x 332 to 372; the `שעה` text ends at x 412; the `שבוע` text box is at x 285 to 314 and `30 יום` at x 225 to 259. The last two are the app's positions, not the screenshot's (which draws them from about 290 and 230): the accepted difference of D6;
+  - Hebrew: the `יום` thumb spans x 332 to 372; the `שעה` text ends at x 412; the `שבוע` text box is at x 285 to 314 and `30 יום` at x 225 to 259. The last two are the app's positions, not the screenshot's (which draws them from about 290 and 230): the accepted difference of D6 (the same 44 px slot also draws the `יום` thumb about 2 to 2.5 px left of the screenshot, inside the tolerance);
   - the label's bottom is 6 px above the track's top, and its start edge is the track's start edge;
   - the label is `text-2` in both themes.
-  Before writing the literals, open both PNGs and confirm them; if a measurement differs by more than the tolerance from what the control draws, stop and report it rather than widening the tolerance.
+  Before writing the literals, open both PNGs and confirm the screenshot-derived ones (all but the `שבוע` and `30 יום` boxes, D6); if one of those differs by more than the tolerance from what the control draws, stop and report it rather than widening the tolerance.
 - [ ] **Step 3: Run** `"$D/flutter" test test/time/wheel_step_control_test.dart test/time/wheel_step_control_fidelity_test.dart` in `packages/feature_wheel`. Then `"$D/flutter" test test/l10n/screen_copy_test.dart test/theme/dimensions_test.dart` in `packages/shared_ui`. Expected: FAIL (`WheelStepControl`, getter `wheelTimeStep` and `stepLabelGap` undefined).
 - [ ] **Step 4: Implement.** Add the ARB keys and run `"$D/flutter" gen-l10n` in `packages/shared_ui`. The widget is a stretch `Column` (label, `stepLabelGap`, control), watching `wheelStateProvider.select((s) => s.step)`; `tightSegments: ZodiannLayout.of(context) == ZodiannLayout.phone`.
 - [ ] **Step 5: Run** the two files, the `feature_wheel` suite, `"$D/flutter" test test/l10n test/theme/dimensions_test.dart` in `packages/shared_ui`, and `"$D/dart" test test/architecture` from the repository root. Expected: PASS.
@@ -145,3 +145,15 @@ Verdict: needs user decision (two, both answered). The reviewer measured a proto
 | M8 | Minor | `formatWheelMoment` needs `hebrew:` | Task 1. Applied |
 | N1 | Decision | The Hebrew difference against criterion 1 | Owner: accept and record (D6) |
 | N2 | Decision | ZOD-WHL-014 is still In Progress | Owner: proceed (D8) |
+
+### Round 2 (focused, `plan-reviewer`, on `108fc48..99a3719`)
+
+Verdict: approve. All round 1 findings resolved; no Critical or Important finding. The Hebrew and English positions were re-derived from the font advance widths; no tests were run.
+
+| ID | Severity | Finding | Done |
+|----|----------|---------|------|
+| M1 | Minor | The "stop and report" rule contradicted the two pinned app positions | Task 3 Step 2. Applied |
+| M2 | Minor | The `יום` thumb is also offset by its slot, inside the tolerance | Task 3 Step 2. Applied |
+| M3 | Minor | Task 2's run commands and the parsing helper | Task 2. Applied |
+
+Open items: none. The 1900 to 2100 edge behaviour of a step is left to ZOD-WHL-016 and 017 (D4).
