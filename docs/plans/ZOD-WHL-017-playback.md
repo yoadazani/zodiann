@@ -30,7 +30,7 @@
 - **D2 Ticks:** the first step is 110 ms after `play`, not at once. A tick calls `stepBy(1)` and pauses in the same tick if the next step would leave the range. A tick never touches keyboard focus.
 - **D3 Range edge:** playback stops on the last full step (ZOD-WHL-016 decision). The button is enabled while playing or while `canStepBy(1)`; otherwise disabled.
 - **D4 Other controls:** Back, Forward, Now, a typed date, a step-size change and a rotate drag do not stop playback; it continues from the new state. The timer is not restarted.
-- **D5 Date field while playing:** a focused field keeps its text and cursor (a tick must not overwrite them); it catches up when it loses focus. Typed text still applies on Enter or leaving. Focused but untouched text is never applied.
+- **D5 Date field while playing:** a focused field keeps its text and cursor (a tick must not overwrite them); it catches up when it loses focus or when playback stops (untouched text only; typed text is kept). Typed text still applies on Enter or leaving. Focused but untouched text is never applied.
 - **D6 Press:** a press first leaves a focused text field (which applies typed text), as the step buttons do.
 - **D7 Label:** the accessible name is the action: `Play` when idle, `Pause` while playing.
 - **D8 Leaving:** the app pauses playback when the active route is not the wheel, and when the app is hidden (`AppLifecycleListener.onHide`; `inactive` alone, such as a pulled notification shade, does not pause). Playback never resumes by itself. The open drawer is not a screen change.
@@ -57,7 +57,7 @@
 - Consumes: `WheelState.canStepBy`, `WheelController.stepBy`, `wheelClockProvider`, `SupportedDateRange`.
 - Produces: `bool WheelState.playing` (constructor default `false`, in `copyWith`, `==`, `hashCode`); `static const Duration WheelController.playbackInterval` (110 ms); `void WheelController.play()`; `void WheelController.pause()`.
 
-- [ ] **Step 1: Write the failing tests.** Use `testWidgets` (no widget needed; `tester.pump(d)` drives the timer) with a `ProviderContainer` whose `wheelClockProvider` returns `testMoment`; every test ends with `pause()`.
+- [ ] **Step 1: Write the failing tests.** Use `testWidgets` (no widget needed; `tester.pump(d)` drives the timer) with a `ProviderContainer` whose `wheelClockProvider` returns `testMoment`; every test that plays ends with `pause()`, in a `try` / `finally` (`addTearDown` runs after the pending-timer check), except the disposal test.
 
 ```dart
 testWidgets('one step every 110 ms, the first after 110 ms', (tester) async {
@@ -84,6 +84,8 @@ testWidgets('one step every 110 ms, the first after 110 ms', (tester) async {
   - `a step that stops fitting ends playback without moving`: playing at `end - 2 h` with the hour step, `setStep(WheelStep.day)`; one interval leaves the moment and `playing` is false.
   - `other changes keep playing`: `setMoment`, `setNow`, `stepBy(-1)`, `setStep`, `setPointerLongitude` each leave `playing` true, and the next tick steps from the new moment by the new step.
   - `disposing the container cancels the timer`: `play()`, `container.dispose()`, no `pause()`; the test ends with no pending-timer failure.
+  - `play after pause resumes`: play, one interval, pause, play; nothing moves at once, and one interval later exactly one more step. The same after an automatic stop: `setMoment` back inside the range, `play()`, it ticks.
+  - `a change does not restart the timer`: make each of those changes 50 ms into an interval; the next step arrives 60 ms later (the original boundary), not 110 ms after the change.
   - In `copyWith` / equality: two states that differ only in `playing` are unequal.
 
 - [ ] **Step 2: Run** `cd packages/feature_wheel && "$FLUTTER" test test/state/wheel_playback_test.dart`. Expected: FAIL to compile (`play` is not defined).
@@ -111,7 +113,7 @@ testWidgets('one step every 110 ms, the first after 110 ms', (tester) async {
   - the keyboard focus ring painter has `radius: 24`.
   In `dimensions_test.dart` add `'playRing': (ZodiannSize.playRing, 1.5)` and pin it to kit.css `.play.on` the way `radioDotBorder` is pinned.
 - [ ] **Step 2: Run** the two test files in `packages/shared_ui`. Expected: FAIL to compile.
-- [ ] **Step 3: Implement** the widget on `ZodiannPressable`, with a doc comment naming the kit classes and the ≥ 4 px unclipped focus-ring space; add the token and the two ARB entries with `@` descriptions (`The accessible name of the Time panel's play button when playback is stopped.` / `… while playback is running.`).
+- [ ] **Step 3: Implement** the widget on `ZodiannPressable`, passing `focusRingRadius: ZodiannSize.playButton / 2` (never the literal 24, `no_magic_dimensions`), with a doc comment naming the kit classes and the ≥ 4 px unclipped focus-ring space; add the token and the two ARB entries with `@` descriptions (`The accessible name of the Time panel's play button when playback is stopped.` / `… while playback is running.`).
 - [ ] **Step 4: Run** `"$FLUTTER" test` in `packages/shared_ui`. Expected: PASS.
 - [ ] **Step 5: Lint, commit** `feat(ZOD-WHL-017): add the play button component`.
 
@@ -128,27 +130,31 @@ testWidgets('one step every 110 ms, the first after 110 ms', (tester) async {
 - [ ] **Step 1: Write the failing tests.** While playing, never call `pumpAndSettle`; use `pump()` after a press and `pump(WheelController.playbackInterval)` per step. Each test that leaves playback running pauses it before ending.
 
   Row (`wheel_transport_row_test.dart`):
+  - update the existing helpers for the new Tab stop: `_focusedButton()` returns the `semanticLabel` of the focused `ZodiannIconButton` **or** `ZodiannPlayButton` (`ZodiannPressable` is not exported), and add a play-button finder for taps;
+  - update the existing test `after the first edge, Tab goes on to Forward` (EN and HE): one Tab now reaches `Play` / `ניגון`, a second reaches Forward;
   - a press on `Play` starts: the label becomes `Pause`, one interval moves one step; a press on `Pause` stops and the label returns to `Play`;
   - Hebrew: `ניגון` then `השהיה`;
   - typed `15/03/2027 08:00` without Enter, then `Play`: after one interval the moment is `DateTime.utc(2027, 3, 16, 6)` (also by a screen-reader tap);
   - Back and Forward while playing step and keep playing;
   - at `SupportedDateRange.end` the play button is disabled;
-  - Tab to `Play`, Enter, from `SupportedDateRange.end - 1 day`: after one interval it is disabled, the primary focus is on no button, `Tab` does not land on the step control, and a further Enter changes nothing.
+  - pump from `SupportedDateRange.end - 1 day` with `after:` an `After` button; Tab to `Play`, Enter, pump one interval: Play is disabled, and the primary focus is inside no `ZodiannIconButton`, `ZodiannPlayButton` or `WheelStepControl`; Enter changes neither moment nor step; Tab reaches `After`. In a second run, Shift+Tab from the resting point reaches `Back`.
 
   Fidelity: the play button's circle is `Rect.fromLTWH(slotLeft, 0, 48, 48)` (x 58 EN, 322 HE, ± 1); keep the buttons' no-overlap check against it. Add `Play` to the narrow large-text test's size check (48 × 48).
 
-  Date field (`wheel_time_field_test.dart` or the playback file, with `pumpTransport`):
+  Date field (`wheel_time_field_test.dart` or the playback file, with `pumpTransport`; start playback with `play()` on the controller from the `ProviderScope` container, since a press on Play leaves the field):
   - focus the field, set the cursor in the middle, play: after three intervals the text and selection are unchanged while the moment has moved three steps; unfocus: the moment is not set back, and the field shows the current moment;
   - focus, type a new valid value while playing, wait two intervals: the typed text stays; submit: the moment is the typed value and the next tick steps from it;
-  - not focused: the field text follows each tick.
+  - not focused: the field text follows each tick;
+  - focused and untouched at `SupportedDateRange.end - 1 day`, `play()`, one interval: playback has stopped, the field still has focus and shows the end moment;
+  - the same with typed text: the typed text stays.
 
   Screen (`wheel_playback_screen_test.dart`): mount `WheelScreen`, `WheelTransportRow` and a `Consumer` that passes `wheelLongitudes(computeWheelPositions(port, moment))` to `UnderPointerReadout`, with `FakePort()` (its longitudes move 1° per day).
-  - `readoutText` differs after one playback interval (ZOD-WHL-009 criterion 2, playback half);
-  - with `MediaQuery(disableAnimations: true)`, after each of three intervals the moment has moved exactly one step and `tester.hasRunningAnimations` is false.
+  - `readoutText` differs after one playback interval (ZOD-WHL-009 criterion 2, playback half); the change is in the chips (the main reading follows the pointer, which playback never moves), so assert the Jupiter chip is there before and gone after;
+  - with motion enabled and again with `MediaQuery(disableAnimations: true)`, starting with `play()` on the controller (no press or hover animation), after each of three intervals the moment has moved exactly one step and `tester.hasRunningAnimations` is false.
 
-- [ ] **Step 2: Run** `"$FLUTTER" test test/time` in `packages/feature_wheel`. Expected: the new tests FAIL (no `Play` button; the focused field's text changes).
-- [ ] **Step 3: Implement the row.** Replace the `SizedBox.square` slot with `ZodiannPlayButton`; add its `FocusNode`. Move the "leave the focused text field" code from `_step` into a method used by both. Press: `playing ? pause() : play()`. Generalise `_releaseFocus` to take the node and an enabled predicate on `WheelState`; play's is `s.playing || s.canStepBy(1)`. Update the class comment.
-- [ ] **Step 4: Implement the field (D5).** `_syncText` returns without changing `_controller` or `_canonical` while the field has focus and the state is playing; `_onFocus` calls `_syncText()` after `_commit()`. Update the class comment.
+- [ ] **Step 2: Run** `"$FLUTTER" test test/time` in `packages/feature_wheel`. Expected: the row, fidelity and focused-field tests that need the button or D5 FAIL (no `Play` button; the focused field's text changes); the screen tests and the not-focused and typed-text field cases need only Task 1 and may already pass.
+- [ ] **Step 3: Implement the row.** Replace the `SizedBox.square` slot with `ZodiannPlayButton`; add its `FocusNode`. Move the "leave the focused text field" code from `_step` into a method used by both. Press: `playing ? pause() : play()`. Generalise `_releaseFocus` to take the node and an enabled predicate on `WheelState`; play's is `s.playing || s.canStepBy(1)`. Update the class comment and the `_rest` comment (Tab goes on to Play, or past it when disabled; Shift+Tab to Back).
+- [ ] **Step 4: Implement the field (D5).** `_syncText` returns without changing `_controller` or `_canonical` while the field has focus and the state is playing; `_onFocus` calls `_syncText()` after `_commit()`; the `listenManual` selects `(s.moment, s.playing)` instead of the moment alone, so the pause itself syncs (on the last tick the moment changes while still playing). Update the class comment.
 - [ ] **Step 5: Run** `"$FLUTTER" test` in `packages/feature_wheel`. Expected: PASS.
 - [ ] **Step 6: Lint, run** `"$DART" test test/architecture` from the root (PASS), **commit** `feat(ZOD-WHL-017): add play and pause to the transport row`.
 
@@ -165,6 +171,7 @@ testWidgets('one step every 110 ms, the first after 110 ms', (tester) async {
 
 - [ ] **Step 1: Rewrite the playback tests on the real controller.** Delete `_Playback`, `_playbackProvider`, `_WithPlaybackStop` and the `withPlayback` flag; always pump `ZodiannApp`; override `wheelClockProvider` with a fixed instant. Observe `c.read(wheelStateProvider).moment` and `.playing`. Keep the four existing cases (drawer, `router.go`, warm deep link, refresh / same screen keeps playing). Update the file's header comment. Add:
   - `hiding the app pauses`: send `resumed`, play, `inactive` (still playing), then `hidden` (paused); `paused`, then back `hidden`, `inactive`, `resumed`: still paused and the moment unchanged. Use `tester.binding.handleAppLifecycleStateChanged`.
+  - `the open drawer is not a screen change`: open the drawer while playing and close it: still playing;
   - `switching screens does not create the wheel state`: go to settings, then about; `c.exists(wheelStateProvider)` is false.
 - [ ] **Step 2: Run** `"$FLUTTER" test test/navigation/screen_switch_test.dart` in `apps/astro_mobile`. Expected: the leave and hide tests FAIL (still playing).
 - [ ] **Step 3: Implement** the guard: `ref.listen(activeRouteProvider, …)` in `build`, an `AppLifecycleListener(onHide: …)` created in `initState` and disposed. Both call one method: `if (ref.exists(wheelStateProvider)) ref.read(wheelStateProvider.notifier).pause();` (so a screen switch never creates the wheel state, which would fix its "now" early). In `ZodiannApp.build`, return `WheelPlaybackGuard(child: MaterialApp.router(…))`, keeping `ref.watch(warmLinkProvider)` first.
@@ -175,5 +182,20 @@ testWidgets('one step every 110 ms, the first after 110 ms', (tester) async {
 
 - [ ] **Step 1:** independent whole-branch review (`superpowers:requesting-code-review`); fix important findings test-first.
 - [ ] **Step 2:** `superpowers:verification-before-completion`: `melos run lint`; `"$FLUTTER" test` in `shared_ui`, `feature_wheel`, `astro_mobile`, one at a time; `"$DART" test test/architecture`; `"$FLUTTER" build apk --debug` in `apps/astro_mobile` (build only: do not install).
-- [ ] **Step 3:** record results. Tick this task's criteria (host). Tick ZOD-NAV-003 criterion 2 (its criterion 1 stays open for ZOD-DAT-007). Tick ZOD-WHL-009 criterion 2 and set it Done (the drag half closed in ZOD-WHL-010). Update `TASKS.md` and `docs/PROGRESS.md`. Add a ZOD-WHL-025 note: on a device, check that 110 ms playback keeps up (each tick computes eleven positions, aspects and the layout; not measured), that leaving the real wheel screen and backgrounding pause it, and the button's look.
+- [ ] **Step 3:** record results. Tick this task's criteria (host). Tick ZOD-NAV-003 criterion 2 (its criterion 1 stays open for ZOD-DAT-007). Tick ZOD-WHL-009 criterion 2 and set it Done (the drag half closed in ZOD-WHL-010). Update `TASKS.md` and `docs/PROGRESS.md`. Add a ZOD-WHL-025 note: on a device, check that 110 ms playback keeps up (each tick computes eleven positions, aspects and the layout; not measured), that leaving the real wheel screen and backgrounding pause it, and the button's look. Add a ZOD-WHL-011 note (D4 covers the rotate drag only: decide how a change-date drag behaves while playing) and a ZOD-WHL-012 note (the same for keyboard and screen-reader date actions). In PROGRESS Technical Decisions, record `Pause` / `השהיה` as an exception to the kit-only copy rule (the kit has only `play`).
 - [ ] **Step 4:** commit, push, open the PR, record its link (skill Section 8).
+
+## Plan review
+
+### Round 1: approve after corrections
+
+| ID | Severity | Finding | Action |
+|----|----------|---------|--------|
+| C1 | Critical | Existing Tab-order tests fail once Play fills the slot | Applied differently: the test helper matches `ZodiannPlayButton`, because `ZodiannPressable` is not exported |
+| I1 | Important | A focused date field stayed stale after playback stopped | Applied |
+| I2 | Important | The edge-focus test could pass with the bug present | Applied (same helper adjustment as C1) |
+| I3 | Important | No test resumed after a pause | Applied |
+| I4 | Important | "The timer is not restarted" had no failing test | Applied |
+| M1–M8 | Minor | No-easing with motion on; drawer test; start field tests from the controller; RED expectation; Jupiter chip assertion; `try`/`finally`; hand-off notes and copy record; focus-ring radius token | All applied |
+
+Open items: none.
