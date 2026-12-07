@@ -40,17 +40,18 @@ Owner decisions (2026-12-07):
 | `crossingsDatesNotSearchable` | These dates cannot be searched. Choose other dates. | אי אפשר לחפש בתאריכים האלה. בחרו תאריכים אחרים. |
 
 - **O3:** one new injection provider, `wheelCrossingSearchProvider`, with a named ARCH-3 allowlist entry.
+- **O4, the backup source's Pluto race** (PROGRESS, open since ZOD-EPH-006): the vendored library publishes a Pluto cache segment before filling it, so two isolates at once can get a wrong Pluto position silently. When the backup is chosen, startup fills the four segments its covered range uses, on the main isolate, before any query can run (Task 1). A native lock stays a possible later hardening.
 
 Plan decisions:
 
 - **P1, the panel is this task's.** `WheelCrossingsPanel` = `ZodiannPanel` (head: title, counter) + `WheelCrossingFilters` + results. ZOD-WHL-025 places the panel instead of building a head. No Export button: it belongs to ZOD-XLS-013 / ZOD-XLS-010, and a button that does nothing is not shipped.
-- **P2, one query at a time.** `Isolate.run` cannot be cancelled and native calls are serialized across isolates, so while one query runs only the newest next one is remembered, and a superseded answer is dropped. Progress and Stop stay with ZOD-NFR-001.
+- **P2, one query at a time.** `Isolate.run` cannot be cancelled, and Swiss native calls are serialized across isolates (the backup library's are not: O4), so while one query runs only the newest next one is remembered, and a superseded answer is dropped. Progress and Stop stay with ZOD-NFR-001.
 - **P3, while computing** the area says so and shows no old rows and no counter, so rows never stand under filters they do not answer.
 - **P4, the counter** shows for every successful answer, including `0 crossings` (with `crossingsNone` below), and for no other state.
 - **P5, messages:** rejected → if `checkCrossingDates` says `outsideSupportedRange`, `rangeOutsideSupported(first, last)`, else `crossingsDatesNotSearchable`. Failed → `CrossingEphemerisFailure(OutsideSupportedRange)` is `rangeOutsideSupported`, `CrossingEphemerisFailure(OutOfCoveredRange)` is `rangeDataUnavailable`, the other failures and a thrown error are `crossingsFailed`.
 - **P6, table iff view width > `ZodiannBreakpoints.desktop` (1100)**, else the list (kit `max-width: 1100px`; MASTER §7.1; the 1194 px tablet-landscape reference shows the table).
 - **P7, the scroll area** is at most 590 high including the table header, which stays above the scrolling rows. The 64 px fade to `surface` takes no touches and shows only while there are rows further down, so the last row is readable at the end (the kit's mockup is static).
-- **P8, row time:** the instant is rounded to the nearest second (`crossingDisplayInstant`), then formatted, which drops the seconds as the time field does. ZOD-WHL-022 sets the time to the same instant so field and row agree.
+- **P8, row time:** the instant is rounded to the nearest second (`crossingDisplayInstant`), then written with `formatWallDate` and `formatWallTime` (new, public, in `wheel_time_format.dart`) over `localWallClock`, which drops the seconds as the time field does. ZOD-WHL-022 sets the time to the same instant so field and row agree.
 - **P9, motion:** the node is `meanRetrograde` (`℞ Mean`); otherwise `Crossing.retrograde` decides. The list shows `℞` for both retrograde kinds, as the phone positions table does.
 - **P10, rows are read-only.** The tap is ZOD-WHL-022's.
 - **P11, no new Chrome measurement tool.** Column edges and the list row height are pinned to numbers read from the committed kit CSS and reference screenshots.
@@ -70,8 +71,8 @@ Plan decisions:
 
 **Files:**
 - Create: `packages/feature_wheel/lib/src/crossings/crossing_search_provider.dart`
-- Modify: `packages/feature_wheel/lib/feature_wheel.dart`, `apps/astro_mobile/lib/src/di/ephemeris_wiring.dart`, `test/architecture/wheel_single_provider.dart`
-- Test: `apps/astro_mobile/test/di/crossing_search_wiring_test.dart`, `test/architecture/wheel_single_provider_test.dart` (only if it pins the allowlist)
+- Modify: `packages/feature_wheel/lib/feature_wheel.dart`, `apps/astro_mobile/lib/src/di/ephemeris_wiring.dart`, `test/architecture/wheel_single_provider.dart`, `packages/ephemeris_astronomy/lib/src/astronomy_ephemeris.dart` (its Threading comment)
+- Test: `apps/astro_mobile/test/di/crossing_search_wiring_test.dart`
 
 **Interfaces:**
 - Produces:
@@ -90,6 +91,8 @@ final Provider<WheelCrossingSearch> wheelCrossingSearchProvider;
   - `backup: true` → `isA<CrossingQuerySuccess>()`
   - neither → `CrossingQueryFailed` whose failure is `CrossingEphemerisFailure` holding `OutOfCoveredRange`
   - a range starting 1899-06-01 → `CrossingQueryRejected(outsideSupportedRange)`
+  - off the UI thread (ARCH-1): the test's own `EphemerisDependencies` with a Swiss source that counts `calcUt` / `calcTt` in a field. After a successful search the main isolate's instance still counts 0; asking `wheelEphemerisProvider` for the Sun then raises it.
+  - Pluto warm-up (O4): a backup source that records its calls. After `ephemerisOverrides` alone it was asked `Body.pluto` at `DateTime.utc(1900, 1, 2)`, `utc(1960)`, `utc(2040)`, `utc(2090)`. With the primary chosen the backup is not opened. A backup whose warm-up call throws gives source `none` and startup does not throw.
 - [ ] **Step 2: Run** `cd apps/astro_mobile && flutter test test/di/crossing_search_wiring_test.dart`. Expected: FAIL, `wheelCrossingSearchProvider` undefined.
 - [ ] **Step 3: Declare the provider** and export it. Add to `injectionProviders`: `'wheelCrossingSearchProvider': 'runs the crossing query off the UI thread, bound by the app (ZOD-WHL-021)'`.
 - [ ] **Step 4: Bind it in `ephemerisOverrides`.** A top-level function, so the isolate closure captures only what it sends (the two sources, the leap-second table, the query; never `EphemerisDependencies`):
@@ -114,8 +117,21 @@ Future<CrossingQueryResult> _searchInIsolate(
 ```
 
 The isolate never calls `setEphePath`: the path set at startup is process-wide (`swiss_ephemeris_concurrency_test.dart`).
-- [ ] **Step 5: Run** the new test, `flutter test test/di`, and from the root `dart test test/architecture`. Expected: PASS.
-- [ ] **Step 6: Commit** `feat(ZOD-WHL-021): run the crossing query in an isolate`.
+- [ ] **Step 5: Warm the cache** in `ephemerisOverrides`, inside the existing `try` that opens the backup, before `active` is set to backup, so a failure leaves the source unused (`backup` back to null):
+
+```dart
+// ZOD-WHL-021: the library publishes a Pluto cache segment before filling
+// it, so fill every segment of the covered range here, while this is the
+// only isolate calling it.
+for (final year in [DateTime.utc(1900, 1, 2), DateTime.utc(1960),
+    DateTime.utc(2040), DateTime.utc(2090)]) {
+  opened.bodyState(Body.pluto, year);
+}
+```
+
+Reword the adapter's "Threading" comment: calls from several isolates are safe for Pluto only after those segments are filled, which the app does at startup.
+- [ ] **Step 6: Run** the new test, `flutter test test/di`, and from the root `dart test test/architecture`. Expected: PASS.
+- [ ] **Step 7: Commit** `feat(ZOD-WHL-021): run the crossing query in an isolate`.
 
 ### Task 2: One query at a time
 
@@ -147,6 +163,7 @@ final class CrossingSearch extends ChangeNotifier {
 - [ ] **Step 1: Write the failing tests** with a runner that records each query and returns a `Completer` future:
   - `request(a)` → state computing, runner called once with `a`.
   - `request(a); request(b); request(c)` → one call; complete `a` → state still computing, second call is `c` (`b` never runs); complete `c` → `Done` with `c`'s result.
+  - `request(a); request(b)`; fail `a` → state stays computing and `b` runs; complete `b` → `Done` with `b`'s result.
   - after `Done`, `request(d)` → computing at once.
   - the runner's future fails → `Error`; a following `request` runs again.
   - a runner that throws synchronously → `Error`.
@@ -160,7 +177,7 @@ final class CrossingSearch extends ChangeNotifier {
 
 **Files:**
 - Create: `packages/feature_wheel/lib/src/crossings/crossing_row.dart` (the values of one row), `wheel_crossing_results.dart` (table, list, scroll area, fade), `packages/feature_wheel/lib/src/table/glyph_cells.dart`
-- Modify: `packages/feature_wheel/lib/src/table/wheel_positions_table.dart` (use the moved cells), `lib/feature_wheel.dart`, `packages/shared_ui/lib/src/theme/tokens/zodiann_dimensions.dart`, `packages/shared_ui/lib/l10n/app_en.arb`, `app_he.arb` and the generated files
+- Modify: `packages/feature_wheel/lib/src/table/wheel_positions_table.dart` (use the moved cells), `lib/feature_wheel.dart`, `lib/src/time/wheel_time_format.dart` (`formatWallTime`), `packages/shared_ui/test/l10n/screen_copy_test.dart`, `packages/shared_ui/lib/src/theme/tokens/zodiann_dimensions.dart`, `packages/shared_ui/lib/l10n/app_en.arb`, `app_he.arb` and the generated files
 - Test: `packages/feature_wheel/test/crossings/crossing_row_test.dart`, `wheel_crossing_results_test.dart`
 
 **Interfaces:**
@@ -169,8 +186,11 @@ final class CrossingSearch extends ChangeNotifier {
 ```dart
 /// timeUtc rounded to the nearest second (P8).
 DateTime crossingDisplayInstant(Crossing crossing);
-BodyMotion crossingMotion(Crossing crossing);          // P9
+BodyMotion crossingMotion(Crossing crossing);          // P9; body.hasConstantMeanRetrograde first
 ZodiacPosition crossingPosition(Crossing crossing);    // sign and degree
+
+/// `07:36`, in wheel_time_format.dart; formatWallClock uses it too.
+String formatWallTime(DateTime wall);
 
 /// The rows, in the order given. Needs a bounded width; rows is non-empty.
 class WheelCrossingResults extends ConsumerWidget {
@@ -179,12 +199,13 @@ class WheelCrossingResults extends ConsumerWidget {
 ```
 
 - `glyph_cells.dart` holds `GlyphBox`, `BodyNameCell(body:)`, `SignNameCell(sign:, showName:)` (nullable sign, as today) and `MotionCell(motion:)`, moved unchanged from the positions table and not exported from the package.
-- New strings: `crossingsColumnDateTime` ("Local date and time" / "תאריך ושעה מקומיים", kit `localDateTime`), `crossingsRowMove(body, sign)` (P12). Column headings reuse `tableColumnBody`, `tableColumnSign`, `crossingsFilterDegree`, `tableColumnMotion`.
-- New tokens in `ZodiannSize`: `crossingListMaxHeight = 590`, `crossingFadeHeight = 64`, `crossingRowPaddingBlock = 10`, `crossingRowLineGap = 2`, `crossingRowGlyph = 18`, `crossingRowGlyphBox = 26`, `crossingRowEndGap = 6`; table flexes `crossingTableDateFlex = 345`, `crossingTableBodyFlex = 292`, `crossingTableSignFlex = 305`, `crossingTableDegreeFlex = 177`, `crossingTableMotionFlex = 271`.
+- New strings: `crossingsColumnDateTime` ("Local date and time" / "תאריך ושעה מקומיים", kit `localDateTime`), `crossingsRowMove(body, sign)` (P12). Column headings reuse `tableColumnBody`, `tableColumnSign`, `crossingsFilterDegree`, `tableColumnMotion`. Add kit `localDateTime` → `crossingsColumnDateTime` to `screen_copy_test.dart`.
+- New tokens in `ZodiannSize`: `crossingListMaxHeight = 590`, `crossingFadeHeight = 64`, `crossingRowPaddingBlock = 10`, `crossingRowLineGap = 2`, `crossingRowGlyph = 18`, `crossingRowGlyphBox = 26`, `crossingRowEndGap = 6`; table flexes, declared `static const double` (`ZodiannTableColumn.flex` is `double?`), `crossingTableDateFlex = 345`, `crossingTableBodyFlex = 292`, `crossingTableSignFlex = 305`, `crossingTableDegreeFlex = 177`, `crossingTableMotionFlex = 271`.
 
 **Layout:**
-- Both forms: `ConstrainedBox(maxHeight: crossingListMaxHeight)` around a min-size `Column`; the rows are a `Flexible(ListView.builder(shrinkWrap: true))`, so they stay lazy and a short list takes only its height.
+- Both forms: `ConstrainedBox(maxHeight: crossingListMaxHeight)` around a min-size `Column`; the rows are a `Flexible(ListView.builder(shrinkWrap: true, padding: EdgeInsets.zero))` (without it the list takes the screen's `MediaQuery` padding: the app shell draws behind the top bar), so they stay lazy and a short list takes only its height.
 - Table: `ZodiannTableHeader` above `ZodiannTableRow(columns:, isLast:)`. Date cell: date, two spaces, time in `text3`, laid out left to right.
+- The date and the time are never cut or broken inside: each scales down (`FittedBox(fit: BoxFit.scaleDown)`), aligned `AlignmentDirectional.centerStart`, in the table cell and the list, so in Hebrew they sit at the right edge.
 - List (kit `.xrow`): padding 10 / `s4`, column gap `s3`, `line-soft` rule under every row but the last. Body glyph (18 in a 26 box, body colour) | date and time (body style, 500, time `text3`) over `crossingsRowMove` (12, `text2`) | sign glyph (`positionsSignGlyph`, element colour), degree (500), `℞`. Text wraps rather than overflows.
 - Each row is one semantics node. Glyphs are excluded from semantics, except that the table's cells keep their current labels; the list's `℞` speaks `motionRetrograde` or `motionMean`.
 - Fade: a bottom-aligned `IgnorePointer` gradient from transparent to `surface`, present only while the scroll metrics report `extentAfter > 0` (listen to `ScrollMetricsNotification` and `ScrollNotification`).
@@ -192,18 +213,22 @@ class WheelCrossingResults extends ConsumerWidget {
 
 - [ ] **Step 1: Write the failing `crossing_row_test.dart`:**
   - `crossingDisplayInstant` of `…07:36:59.700Z` is `…07:37:00Z`; of `…07:36:59.400Z` is `…07:36:59Z`; of `2016-12-31T23:59:59.999999Z` is `2017-01-01T00:00:00Z`.
-  - node with `retrograde: true` → `meanRetrograde`; Mercury `true` → `retrograde`; Mercury `false` → `direct`.
+  - node with `retrograde: true` or `false` → `meanRetrograde`; Mercury `true` → `retrograde`; Mercury `false` → `direct`.
   - degree 240 → Sagittarius 0; degree 359 → Pisces 29; degree 0 → Aries 0.
 - [ ] **Step 2: Write the failing `wheel_crossing_results_test.dart`** (zone UTC+2; rows built by hand):
   - widths 390 and 1000 and 1100: no `ZodiannTableHeader`, the row shows `Sun → Sagittarius` and `0°`; widths 1101 and 1440: header labels `Local date and time`, `Body`, `Sign`, `Degree`, `Motion` (NFR-C2).
-  - a crossing at 05:36Z on 2026-11-22 shows `22/11/2026` and `07:36` in English, `22.11.2026` and `07:36` in Hebrew, with `Sun ← …` order through `crossingsRowMove` in Hebrew.
+  - a crossing at 05:36Z on 2026-11-22 shows `22/11/2026` and `07:36` in English, `22.11.2026` and `07:36` in Hebrew, and in Hebrew the Hebrew body and sign names joined by `←`.
+  - in `RuleZone.israel2026()` a July crossing shows UTC+3 local time and a December one UTC+2.
   - motion: table shows `Direct`, `℞ Retrograde`, `℞ Mean`; the list shows `℞` on the last two only.
   - rows appear in the given order.
+  - each form: one semantics node per row; the list's `℞` is spoken as `Retrograde` or `Mean`.
+  - under `MediaQuery` padding top 80 and bottom 34, the first row starts directly under the header (table) and at the top of the area (list).
   - at view 1440, panel width 1392 placed at x 24: header label left edges are within 4 px of 41, 386, 678, 983, 1160 (`01-zodiac-wheel_desktop_en_dark.png`).
   - list at 390: a row is 61 ± 3 high.
   - 2,500 rows: the area is 590 high and fewer than 40 rows are built; 3 rows: the area is shorter than 590.
   - fade present at the top of a long list; after scrolling to the end it is gone and the last row's rect lies inside the area; no fade for 3 rows; a drag starting on the fade scrolls the list.
-  - Review Focus 4: width 320, text scale 2.0, Hebrew and English, Mercury in Sagittarius: no exception; the date's text direction is LTR.
+  - Review Focus 4: width 320, text scale 2.0, Hebrew and English, Mercury in Sagittarius: no exception; the date and the time are each one line; date and degree are laid out LTR; in Hebrew the date's right edge equals the second line's right edge.
+  - width 1101, text scale 2.0: the whole date and time are painted, with no ellipsis.
 - [ ] **Step 3: Run** `cd packages/feature_wheel && flutter test test/crossings`. Expected: FAIL, symbols undefined.
 - [ ] **Step 4: Move the cells** to `glyph_cells.dart` and run `flutter test test/table`. Expected: PASS, unchanged tests.
 - [ ] **Step 5: Add the strings and tokens**, run `cd packages/shared_ui && flutter gen-l10n`, then implement `crossing_row.dart` and `wheel_crossing_results.dart`.
@@ -220,19 +245,19 @@ class WheelCrossingResults extends ConsumerWidget {
 **Interfaces:**
 - Consumes: `WheelCrossingFilters`, `crossingQueryFor`, `checkCrossingDates`, `crossingDateBounds`, `CrossingSearch`, `WheelCrossingResults`, `wheelCrossingSearchProvider`.
 - Produces: `class WheelCrossingsPanel extends ConsumerStatefulWidget { const WheelCrossingsPanel({Key? key}); }` — needs a bounded width.
-- New strings: `crossingsTitle` ("Degree crossings" / "מעברי מעלות", kit `crossings`) and the O2 table. `crossingsCount` is an ICU plural (`=1`, `other`) with `count` an int, `decimalPattern`.
+- New strings: `crossingsTitle` ("Degree crossings" / "מעברי מעלות", kit `crossings`; add it to `screen_copy_test.dart`) and the O2 table, whose ARB descriptions say they are owner-approved exceptions to the kit-only copy rule, as `rangeDataUnavailable`'s does. `crossingsCount` is an ICU plural (`=1`, `other`) with `count` an int, `decimalPattern`.
 
-**Behaviour:** the state owns a `CrossingSearch` over `ref.read(wheelCrossingSearchProvider)` and disposes it. It watches only the filter (`ref.listenManual(wheelStateProvider.select((s) => s.crossingFilter), …, fireImmediately: true)`) and requests `crossingQueryFor(filter, ref.read(wheelTimeZoneProvider))`; nothing else triggers a query. The panel is `ZodiannPanel(bodyPadding: EdgeInsets.zero, clipBehavior: Clip.antiAlias, head: ZodiannPanelHead(title:, meta: counter or null))` over a column of `WheelCrossingFilters` and the results area. A state that is not "rows" is one centred line (small, `text2`, padding `s5`) marked as a live region.
+**Behaviour:** `rangeOutsideSupported` takes `formatWallDate` of `crossingDateBounds(zone)`'s two dates. The state owns a `CrossingSearch` over `ref.read(wheelCrossingSearchProvider)` and disposes it. It watches only the filter (`ref.listenManual(wheelStateProvider.select((s) => s.crossingFilter), …, fireImmediately: true)`) and requests `crossingQueryFor(filter, ref.read(wheelTimeZoneProvider))`; nothing else triggers a query. The panel is `ZodiannPanel(bodyPadding: EdgeInsets.zero, clipBehavior: Clip.antiAlias, head: ZodiannPanelHead(title:, meta: counter or null))` over a column of `WheelCrossingFilters` and the results area. A state that is not "rows" is one centred line (small, `text2`, padding `s5`) marked as a live region.
 
-**Test ports** (`crossing_ports.dart`): an `EphemerisPort` from `longitude(days)` and `speed(days)` since `DateTime.utc(2026)`, recording the set of bodies asked. Do not use `FakePort` for queries: it steps by the hour.
+**Test ports** (`crossing_ports.dart`): an `EphemerisPort` from `longitude(days)` and `speed(days)` since `DateTime.utc(2026)`, recording the set of bodies asked. It applies `normalizeDegrees` to the longitude. Do not use `FakePort` for queries: it steps by the hour.
 
-- [ ] **Step 1: Write the failing tests.** The runner in most tests is `(q) async => queryCrossings(port, q)`.
+- [ ] **Step 1: Write the failing tests.** The runner in most tests is `(q) async => queryCrossings(port, q)`; assert once that the recorded query has `allRows == false`. "Rows say Moon" is looked for inside `WheelCrossingResults` only (the body field says it too).
   - **Moon exclusion (criterion 3):** linear port `longitude = d`, `speed = 1`. Default filter → bodies asked are exactly `AllExceptMoon().included`, no row says `Moon`. Choose `Moon` in the body menu → bodies asked since are `{Body.moon}`, rows say `Moon`. Back to "All except the Moon" → the Moon is not asked and no row says it.
-  - **Retrograde triple crossing (criterion 2):** `x = d − 60`, `longitude = 15 + x(x² − 900)/20000`, `speed = (3x² − 900)/20000`. Filter: Mercury, 21/01/2026 to 11/04/2026, Aries, 15° → counter `3 crossings`, three rows dated 31/01, 02/03, 01/04/2026 in that order, motion Direct, ℞ Retrograde, Direct.
+  - **Retrograde triple crossing (criterion 2):** `x = d − 60`, `longitude = 15 + x(x² − 900)/20000`, `speed = (3x² − 900)/20000`. Zone UTC+2 (the first crossing solves to a hair before midnight UTC). Filter: Mercury, 21/01/2026 to 11/04/2026, Aries, 15° → counter `3 crossings`, three rows dated 31/01, 02/03, 01/04/2026 in that order, motion Direct, ℞ Retrograde, Direct.
   - **Cap and counter (criterion 1):** a runner answering 2,500 hand-built rows with `total: 3412` → counter `3,412 crossings`, the list's item count is 2,500.
   - `total: 1` → `1 crossing` / `מעבר אחד`; `total: 0` → `0 crossings` and `crossingsNone`, no table.
   - computing: an unanswered runner → `crossingsComputing`, no counter; after a later filter change the old rows are gone until the new answer.
-  - messages (P5), each with no counter and no table: rejected `endBeforeStart` with in-range dates → `crossingsDatesNotSearchable`; a zone whose bounds exclude the filter's dates → `rangeOutsideSupported`; failure `OutOfCoveredRange` → `rangeDataUnavailable`; `OutsideSupportedRange` → `rangeOutsideSupported`; `CrossingUnexplainedJump` → `crossingsFailed`; a throwing runner → `crossingsFailed`.
+  - messages (P5), each with no counter and no table: rejected `endBeforeStart` with in-range dates → `crossingsDatesNotSearchable`; with a mutable fake zone, set From 31/12/1899 under UTC−1, switch the zone to UTC+2, change the degree, and have the runner answer `Rejected(outsideSupportedRange)` → `rangeOutsideSupported`; failure `OutOfCoveredRange` → `rangeDataUnavailable`; `OutsideSupportedRange` → `rangeOutsideSupported`; `CrossingUnexplainedJump` → `crossingsFailed`; a throwing runner → `crossingsFailed`.
   - playback and a pointer drag (`play()`, `setPointerLongitude`) cause no further query.
   - removing the panel while the runner is unanswered, then answering → no exception.
 - [ ] **Step 2: Run** `cd packages/feature_wheel && flutter test test/crossings/wheel_crossings_panel_test.dart`. Expected: FAIL.
@@ -242,15 +267,15 @@ class WheelCrossingResults extends ConsumerWidget {
 
 ### Task 5: Verify, hand off, record
 
-**Files:** Modify the task files of ZOD-WHL-021, 022, 025, ZOD-NFR-001, ZOD-L10-010, ZOD-XLS-013; `docs/development/TASKS.md`; `docs/PROGRESS.md`.
+**Files:** Modify the task files of ZOD-WHL-021, 022, 025, ZOD-NFR-001, ZOD-L10-010, ZOD-XLS-013; `docs/development/TASKS.md`; `docs/PROGRESS.md` (also close the open Pluto item under Blockers, saying how and that no device run covers it).
 
-- [ ] **Step 1: Run, one at a time, with that SDK folder on `PATH`:** `dart run melos run lint`, then `dart run melos run test:prepare`, then `flutter test` / `dart test` for `shared_ui`, `feature_wheel`, `apps/astro_mobile`, `astro_core`, and `dart test test/architecture` at the root. Expected: exit 0 each.
+- [ ] **Step 1: Run, one at a time, with that SDK folder on `PATH`:** `dart run melos run lint`, then `dart run melos run test:prepare`, then `flutter test` / `dart test` for `shared_ui`, `feature_wheel`, `apps/astro_mobile`, `astro_core`, `ephemeris_astronomy`, and `dart test test/architecture` at the root. Expected: exit 0 each.
 - [ ] **Step 2: Independent whole-branch review** (`superpowers:requesting-code-review`); fix important findings test-first.
 - [ ] **Step 3: Write the hand-off notes:**
-  - ZOD-WHL-025: place `WheelCrossingsPanel` (replaces the ZOD-WHL-020 note about a head and `WheelCrossingFilters`); device check: the real isolate search with the Swiss files, a drag staying smooth during a long query, the nested scroll of the list inside the phone page, a real retrograde triple crossing, both languages.
-  - ZOD-WHL-022: add the tap to `WheelCrossingResults` rows; set the time to `crossingDisplayInstant`; decide whether playback pauses.
-  - ZOD-NFR-001: the isolate call is `_searchInIsolate` in `ephemeris_wiring.dart`; one query at a time (`CrossingSearch`); progress and Stop remain.
-  - ZOD-L10-010: rows format through `formatWheelMoment`.
+  - ZOD-WHL-025: place `WheelCrossingsPanel` (replaces the ZOD-WHL-020 note about a head and `WheelCrossingFilters`); device check: the real isolate search with the Swiss files, a drag staying smooth during a long query, the nested scroll of the list inside the phone page, a real retrograde triple crossing, both languages. Keep the panel's state across layout changes (a stable key): "one query at a time" holds per panel, and a remount starts another.
+  - ZOD-WHL-022: add the tap to `WheelCrossingResults` rows; set the time to `crossingDisplayInstant`, which differs from its criterion's "exact crossing moment" by up to 0.5 s (022 settles it); decide whether playback pauses.
+  - ZOD-NFR-001: the isolate call is `_searchInIsolate` in `ephemeris_wiring.dart`; one query at a time (`CrossingSearch`). The `Isolate.run` part of its description is done; progress and Stop remain.
+  - ZOD-L10-010: rows format through `formatWallDate` and `formatWallTime`.
   - ZOD-XLS-013: the Export button goes in this panel's head `end`.
 - [ ] **Step 4: Update the task status** (criteria ticked on host evidence only, saying so), `TASKS.md` and `PROGRESS.md` (commands, results, code head).
 - [ ] **Step 5: Commit, scan `git log -p origin/main..HEAD` for device identifiers and personal data, push, open the PR**, record its link.
@@ -261,6 +286,22 @@ Sequential, in the current session: Tasks 2 to 4 build on each other's interface
 
 ## Risks
 
+- O4 covers the Pluto cache only, derived from reading `astronomy.c` (four segments, 1900 to 2100); the rest of the library's globals were not audited and no device run covers it.
 - The isolate search is proven on the host with fake sources only. The real native libraries inside an isolate through this path are checked on a device at ZOD-WHL-025.
 - On a phone the 590 px list scrolls inside the scrolling page; reaching the page from the end of the list needs a second drag outside it. The design shows only a still frame. ZOD-WHL-025 checks it on a device.
 - ZOD-CRS-004's speed criterion is still open: a 3,660-day query has been timed only on one fast phone.
+
+## Plan review
+
+**Round 1 (plan-reviewer, on `a52c67f`): Needs user decision.**
+
+| ID | Severity | Finding | Done |
+|---|---|---|---|
+| C1 / D1 | Critical | the background query can race the UI thread in the backup library (Pluto) | owner chose the startup warm-up (O4); applied in Task 1 |
+| I1 | Important | the inner `ListView` would take the top bar's height as padding | applied |
+| I2 | Important | no test showed the query runs off the UI thread | applied |
+| I3 | Important | a superseded query that fails was untested | applied |
+| I4 | Important | large text and Hebrew could cut or misalign the date | applied |
+| M1 to M11 | Minor | time formatter, DST case, node case, flex type, semantics test, Hebrew wording, kit copy test, test recipes, outside-bounds recipe, hand-offs, a needless test file | all applied |
+
+Open items: none from round 1.
