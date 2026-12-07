@@ -15,7 +15,8 @@
 ## Global Constraints
 
 - Branch `task/ZOD-WHL-016-step-buttons`, from `main` @ `74337d6` (holds the merged ZOD-WHL-015, PR #99).
-- Call the SDK by path, never through `fvm.bat`: `FLUTTER="$HOME/fvm/versions/3.50.0/bin/flutter"`, `DART="$HOME/fvm/versions/3.50.0/bin/dart"`.
+- Call the SDK by path, never through `fvm.bat`: `FLUTTER="$HOME/fvm/versions/3.50.0/bin/flutter"`, `DART="$HOME/fvm/versions/3.50.0/bin/dart"` (set them again in each new shell).
+- Before each commit, from the root: `PATH="$HOME/fvm/versions/3.50.0/bin:$PATH" "$DART" run melos run lint`, exit 0 (it covers analyze, format and the generated l10n for every package). Never combine that `PATH` with `fvm.bat`.
 - The supported range comes only from `SupportedDateRange` (`astro_core`); no file restates its dates in `lib/`.
 - No new provider in `feature_wheel`; no text or dimension literals in widgets (the `test/architecture` guards).
 - Copy (kit.js): EN `Back`, `Forward`; HE `אחורה`, `קדימה`.
@@ -24,18 +25,20 @@
 ## Decisions
 
 - **D1 Range edge (product owner):** a button is disabled when its next step would leave the supported range; playback (ZOD-WHL-017) stops there too. A step is never shortened. This replaces the "no date-range limit" part of ZOD-WHL-015's decision (b); `setMoment` stays unlimited.
-- **D2:** the limit is enforced inside `stepBy` as well as shown on the button, so two activations before a rebuild, and later playback or keys, cannot pass the edge. A step is allowed when its **target** is inside the range, wherever it starts.
+- **D2:** the limit is enforced inside `stepBy` as well as shown on the button, so two activations before a rebuild, later playback, or anything else that calls `stepBy`, cannot pass the edge. A step is allowed when its **target** is inside the range, wherever it starts.
 - **D3:** this task builds the whole transport row except play: an empty 48 × 48 slot holds play's place, so forward is already where the design puts it. ZOD-WHL-017 replaces the slot. The zone label goes at the row's end (its hand-off from ZOD-WHL-014).
 - **D4:** the row is an ordinary `Row` following the ambient direction. With `iconBack()` / `iconFwd()` that puts back on the right, pointing right, in Hebrew (L-4).
 - **D5:** with invalid typed text in the date field, a step moves from the last valid moment and the field keeps the typed text and its error (existing ZOD-WHL-014 behaviour, D8 there). The field is not changed.
+- **D6:** typed text is applied before the step however the button is activated. A screen-reader tap sends no pointer event, so the button itself leaves the focused text field first. A button that is disabled when pressed does not step, even if the press commits typed text that would enable it.
+- **D7:** a button that becomes disabled while it has keyboard focus gives the focus up, so focus does not jump to the step control, where the next Enter would change the step.
 
 ## Review Focus
 
-1. The user types a date and taps forward without pressing Enter: the result is the typed time plus one step, not one or the other.
+1. The user types a date and taps forward without pressing Enter: the result is the typed time plus one step, not one or the other, also for a screen-reader tap.
 2. At the range edge, the step size changes which buttons are enabled (30 days disabled, Hour still enabled).
 3. Several quick activations near the edge never cross it.
 4. A narrow phone, large text and a long zone name: the buttons keep their size and nothing overflows.
-5. A keyboard user: Enter and Space step once each; a disabled button is not focusable.
+5. A keyboard user: Enter and Space step once each; a disabled button is not focusable; reaching the edge does not move focus onto another control.
 
 ---
 
@@ -90,7 +93,7 @@ test('from outside the range only a step that lands inside is taken', () {
   `cd packages/feature_wheel && "$FLUTTER" test test/state/wheel_state_test.dart`
 - [ ] **Step 3: Implement** `canStepBy` as `classify(moment.add(step.length * units)) == SupportedRangeSide.inside`; make `stepBy` return early when it is false; replace its "No supported-range limit" doc comment with the rule.
 - [ ] **Step 4: Run, expect all pass** (same command, including the existing `stepBy` tests).
-- [ ] **Step 5: Commit** `feat(ZOD-WHL-016): stop a step at the supported range`.
+- [ ] **Step 5: Lint (Global Constraints), then commit** `feat(ZOD-WHL-016): stop a step at the supported range`.
 
 ---
 
@@ -105,8 +108,8 @@ test('from outside the range only a step that lands inside is taken', () {
 - Test: `packages/feature_wheel/test/time/wheel_transport_row_test.dart`, `wheel_transport_row_fidelity_test.dart`
 
 **Interfaces:**
-- Consumes: Task 1; `ZodiannIconButton(icon:, semanticLabel:, onPressed:, variant: ZodiannIconButtonVariant.boxed)`; `iconBack()`, `iconFwd()`; `WheelTimeZoneLabel()`.
-- Produces: `class WheelTransportRow extends ConsumerWidget` (`const WheelTransportRow({super.key})`); l10n getters `wheelTimeStepBack`, `wheelTimeStepForward`.
+- Consumes: Task 1; `ZodiannIconButton(icon:, semanticLabel:, onPressed:, focusNode:, variant: ZodiannIconButtonVariant.boxed)`; `iconBack()`, `iconFwd()`; `WheelTimeZoneLabel()`.
+- Produces: `class WheelTransportRow extends ConsumerStatefulWidget` (`const WheelTransportRow({super.key})`); l10n getters `wheelTimeStepBack`, `wheelTimeStepForward`.
 - Harness: `Future<void> pumpTransport(WidgetTester tester, {DateTime? initial, Locale locale, double width = 428, double screen = 1440, double textScale = 1, String zoneName = 'Asia/Jerusalem'})` mounts `WheelTimeField`, `WheelStepControl`, `WheelTransportRow` in a `width`-wide column at the top left, with the clock at `initial ?? testMoment`, the zone `FixedOffsetTimeZone(120)`, and the theme setup of `step_harness.dart`. `WheelState transportState(WidgetTester)`.
 
 - [ ] **Step 1: Add the two strings** to both ARB files (with `@` descriptions in EN), then `cd packages/shared_ui && "$FLUTTER" gen-l10n`.
@@ -132,8 +135,8 @@ testWidgets('English: back is on the left and points left', (tester) async {
 testWidgets('Hebrew: back is on the right, points right and goes back', (
   tester,
 ) async {
-  // center('אחורה').dx > center('קדימה').dx; icons chevR and chevL;
-  // tapping 'אחורה' gives testMoment - 24 h.
+  // center(_button('אחורה')).dx > center(_button('קדימה')).dx; icons chevR
+  // and chevL; tapping 'אחורה' gives testMoment - 24 h.
 });
 
 testWidgets('at the first supported moment Back is disabled', (tester) async {
@@ -158,6 +161,17 @@ testWidgets('typed text is applied first, then the step', (tester) async {
   // expect moment == DateTime.utc(2027, 3, 16, 6), field '16/03/2027 08:00'.
 });
 
+testWidgets('a screen-reader tap applies typed text first', (tester) async {
+  // ensureSemantics(); enterText(field, '15/03/2027 08:00');
+  // tester.semantics.tap(find.semantics.byLabel('Forward')); pumpAndSettle().
+  // expect moment == DateTime.utc(2027, 3, 16, 6), field '16/03/2027 08:00'.
+});
+
+testWidgets('a button disabled when pressed does not step', (tester) async {
+  // initial: start; enterText '15/03/2027 08:00'; tap Back:
+  // moment == DateTime.utc(2027, 3, 15, 6).
+});
+
 testWidgets('invalid typed text stays; the step moves the last moment', (
   tester,
 ) async {
@@ -166,8 +180,14 @@ testWidgets('invalid typed text stays; the step moves the last moment', (
 });
 
 testWidgets('Tab reaches the buttons; Enter and Space step once', (tester) async {
-  // Focus Back by keyboard: Enter: -24 h; Space: -48 h in total.
-  // With initial: start, Tab never focuses Back.
+  // Send Tab until the focused node's ZodiannIconButton ancestor is Back, at
+  // most 20 times. Enter: -24 h; Space: -48 h in total.
+  // With initial: start, send 20 Tabs: Back is never focused.
+});
+
+testWidgets('reaching the edge by keyboard leaves nothing armed', (tester) async {
+  // initial: start + 24 h; focus Back; Enter twice.
+  // expect moment == SupportedDateRange.start, step == WheelStep.day.
 });
 
 testWidgets('the zone label ends the row', (tester) async {
@@ -176,14 +196,14 @@ testWidgets('the zone label ends the row', (tester) async {
 
 for (final language in const ['en', 'he']) {
   testWidgets('narrow, large text, long zone name, $language', (tester) async {
-    // screen 320, width 280, textScale 2, zoneName
+    // screen 320, width 254 (the panel body there), textScale 2, zoneName
     // 'America/Argentina/Buenos_Aires': takeException() is null; each button's
-    // box is 46 x 46; the label's rect lies inside the row's.
+    // box is 46 x 46.
   });
 }
 ```
 
-If "typed text is applied first" fails, the field's commit runs after the tap: stop and report it before changing `WheelTimeField`.
+If either typed-text test still fails after Step 5, stop and report it before changing `WheelTimeField`.
 
 - [ ] **Step 3: Write the failing fidelity test** (`loadWheelMediumFonts`, as the step control's does). Boxes are each button's `DecoratedBox`, relative to the row's left and top; tolerance 1.
 
@@ -197,10 +217,12 @@ Also assert the row is 48 high, each box 46 high and centred (top 1), and no `Zo
 - [ ] **Step 4: Run, expect failure** (`WheelTransportRow` is not defined):
   `cd packages/feature_wheel && "$FLUTTER" test test/time/wheel_transport_row_test.dart test/time/wheel_transport_row_fidelity_test.dart`
 - [ ] **Step 5: Implement** `WheelTransportRow`: `Row` of back, gap, `SizedBox.square(dimension: ZodiannSize.playButton)` (commented as ZOD-WHL-017's slot), gap, forward, gap, `Expanded(child: WheelTimeZoneLabel())`. Each button watches `wheelStateProvider.select((s) => s.canStepBy(∓1))` and passes `null` for `onPressed` when false; otherwise it calls `stepBy(∓1)`. Add the label's `textAlign` and the export.
-- [ ] **Step 6: Run the package and the checks, expect pass**
-  - `cd packages/feature_wheel && "$FLUTTER" test` and `"$FLUTTER" analyze`
-  - from the root, one at a time: `"$DART" run tool/check_l10n.dart`, `"$DART" test test/architecture`, `"$DART" format --output=none --set-exit-if-changed packages/feature_wheel packages/shared_ui`
+  - Before `stepBy`, if the primary focus is inside a text field (`primaryFocus?.context?.findAncestorStateOfType<EditableTextState>() != null`), call `unfocus()` on it and then `FocusManager.instance.applyFocusChangesIfNeeded()`, so the field commits first (D6).
+  - Each button gets its own `FocusNode`, disposed with the row. The row `ref.listen`s each `canStepBy` and calls `unfocus()` on that button's node when it turns false while the node has focus (D7).
+- [ ] **Step 6: Run the tests and lint, one at a time, expect pass**
+  - `cd packages/feature_wheel && "$FLUTTER" test`
   - `cd packages/shared_ui && "$FLUTTER" test`
+  - from the root: `"$DART" test test/architecture`, then lint (Global Constraints)
 - [ ] **Step 7: Commit** `feat(ZOD-WHL-016): add the back and forward step buttons`.
 
 ---
@@ -209,11 +231,30 @@ Also assert the row is 48 high, each box 46 high and centred (top 1), and no `Zo
 
 Independent whole-branch code review, then verification, then documentation:
 
-- ZOD-WHL-016: tick criteria 1 and 2 as host-verified, not on a device (nothing mounts the row before ZOD-WHL-025).
+- ZOD-WHL-016: tick criteria 1 and 2 as host-verified, not on a device (nothing mounts the row before ZOD-WHL-025); set its status (task file, `TASKS.md`).
 - ZOD-WHL-015: tick criterion 2 and set it Done (task file, `TASKS.md`).
-- Hand-off notes: ZOD-WHL-017 (replace the 48 px slot in `WheelTransportRow`; stop playback when `canStepBy(1)` is false); ZOD-WHL-025 (place `WheelTransportRow` under `WheelStepControl`; it already holds the zone label; do not ship the empty play slot without ZOD-WHL-017).
-- `docs/PROGRESS.md`: plan path, D1 and D2 as Technical Decisions, verification results, Git State.
+- Hand-off notes:
+  - ZOD-WHL-017: replace the 48 px slot in `WheelTransportRow`; stop playback when `canStepBy(1)` is false.
+  - ZOD-WHL-025: place `WheelTransportRow` under `WheelStepControl` (it already holds the zone label); do not ship the empty play slot without ZOD-WHL-017; keep at least 4 px unclipped around the row for the focus ring; with large text and a long zone name the label wraps into a tall narrow column, without overflow, and no design covers this.
+  - ZOD-WHL-011 and ZOD-WHL-012: `setMoment` applies no date-range limit; decide the edge there.
+- `docs/PROGRESS.md`: plan path, D1 and D2 as Technical Decisions with the ZOD-WHL-015 decision (b) there amended, verification results, Git State.
 
 ## Out of scope
 
 Play and pause (ZOD-WHL-017), the Time panel's layout and mounting (ZOD-WHL-025), keyboard shortcuts on the wheel (ZOD-WHL-012), repeat on long press (not in the specification or the design).
+
+## Plan review
+
+### Round 1: approve after corrections
+
+| ID | Severity | Finding | Outcome |
+|---|---|---|---|
+| I1 | Important | A screen-reader tap stepped before the typed text was applied, and the step was later lost | Applied (D6, test, Step 5) |
+| I2 | Important | A focused button that disabled handed focus to the step control; the next Enter changed the step | Applied (D7, test, Step 5, Review Focus 5) |
+| I3 | Important | The lint gate was missing before the commits | Applied (Global Constraints, Tasks 1 and 2) |
+| M1 | Minor | Pressing a disabled button with typed text was undefined | Applied (D6, test) |
+| M2 | Minor | Narrow test width wrong and one assertion could not fail | Applied (254 px, assertion removed, ZOD-WHL-025 note) |
+| M3 | Minor | Keyboard test had no method | Applied |
+| M4 | Minor | Hebrew finder and shell variables unclear | Applied |
+| M5 | Minor | D2 claimed keys; no ZOD-WHL-011 / 012 hand-off | Applied |
+| M6 | Minor | Task status and amended decision not listed in records | Applied |
