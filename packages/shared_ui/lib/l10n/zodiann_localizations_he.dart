@@ -314,4 +314,39 @@ class ZodiannLocalizationsHe extends ZodiannLocalizations {
   String wheelSnapToBody(String body) {
     return 'סיבוב הגלגל אל $body';
   }
+
+  @override
+  String get crossingsFilterFrom => 'מתאריך';
+
+  @override
+  String get crossingsFilterTo => 'עד תאריך';
+
+  @override
+  String get crossingsFilterDegree => 'מעלה';
+
+  @override
+  String get crossingsFilterAllButMoon => 'כולם חוץ מהירח';
+
+  @override
+  String get crossingsFilterAnySign => 'כל המזלות';
+
+  @override
+  String crossingsErrorDateFormat(String example) {
+    return 'הזינו תאריך כמו $example.';
+  }
+
+  @override
+  String crossingsErrorEndBeforeStart(String from) {
+    return 'תאריך הסיום קודם לתאריך ההתחלה. בחרו $from או מאוחר יותר.';
+  }
+
+  @override
+  String crossingsErrorTooLong(int days, String latest) {
+    final intl.NumberFormat daysNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String daysString = daysNumberFormat.format(days);
+
+    return 'הטווח יכול להיות עד $daysString ימים. בחרו $latest או מוקדם יותר.';
+  }
 }

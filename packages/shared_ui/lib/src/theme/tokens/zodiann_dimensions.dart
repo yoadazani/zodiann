@@ -291,6 +291,16 @@ abstract final class ZodiannSize {
   /// (ZOD-WHL-020; no design shows it).
   static const double selectMenuMaxHeight = 320.0;
 
+  /// The degree-crossings filter row on desktop (wheel.html's grid
+  /// `1.3fr 1fr 1fr 1fr .7fr`, as whole flex factors): Body.
+  static const int crossingFiltersBodyFlex = 13;
+
+  /// The filter row's From, To and Sign columns.
+  static const int crossingFiltersFlex = 10;
+
+  /// The filter row's Degree column.
+  static const int crossingFiltersDegreeFlex = 7;
+
   /// Step control: from the label to the segmented control's 44 px slot, which
   /// adds the other 2 of [fieldGap] above its 40 px track (ZOD-WHL-015).
   static const double stepLabelGap = 4.0;

@@ -671,6 +671,54 @@ abstract class ZodiannLocalizations {
   /// In en, this message translates to:
   /// **'Rotate wheel to {body}'**
   String wheelSnapToBody(String body);
+
+  /// Label of the degree-crossings filter's first date (kit.js from; ZOD-WHL-020).
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get crossingsFilterFrom;
+
+  /// Label of the degree-crossings filter's last date (kit.js to).
+  ///
+  /// In en, this message translates to:
+  /// **'To'**
+  String get crossingsFilterTo;
+
+  /// Label of the degree-crossings filter's degree-within-sign field (kit.js degree).
+  ///
+  /// In en, this message translates to:
+  /// **'Degree'**
+  String get crossingsFilterDegree;
+
+  /// The default choice of the degree-crossings body filter (kit.js allButMoon; WH-20).
+  ///
+  /// In en, this message translates to:
+  /// **'All except the Moon'**
+  String get crossingsFilterAllButMoon;
+
+  /// The default choice of the degree-crossings sign filter (kit.js anySign).
+  ///
+  /// In en, this message translates to:
+  /// **'Any sign'**
+  String get crossingsFilterAnySign;
+
+  /// Under a degree-crossings date field when the text is not a real date (NFR-R2). {example} is a valid value in the language's format. Not in the kit.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a date like {example}.'**
+  String crossingsErrorDateFormat(String example);
+
+  /// Under the degree-crossings To field when it is earlier than From (NFR-R2). {from} is the From date. Not in the kit.
+  ///
+  /// In en, this message translates to:
+  /// **'To is before From. Choose {from} or later.'**
+  String crossingsErrorEndBeforeStart(String from);
+
+  /// Under the degree-crossings To field when the range is longer than the limit (WH-16, NFR-R2). {latest} is the last accepted To date. Not in the kit.
+  ///
+  /// In en, this message translates to:
+  /// **'The range can be at most {days} days. Choose {latest} or earlier.'**
+  String crossingsErrorTooLong(int days, String latest);
 }
 
 class _ZodiannLocalizationsDelegate

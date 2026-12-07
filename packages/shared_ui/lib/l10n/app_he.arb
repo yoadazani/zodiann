@@ -94,5 +94,13 @@
   "wheelTimeStepForward": "קדימה",
   "wheelTimePlay": "ניגון",
   "wheelTimePause": "השהיה",
-  "wheelSnapToBody": "סיבוב הגלגל אל {body}"
+  "wheelSnapToBody": "סיבוב הגלגל אל {body}",
+  "crossingsFilterFrom": "מתאריך",
+  "crossingsFilterTo": "עד תאריך",
+  "crossingsFilterDegree": "מעלה",
+  "crossingsFilterAllButMoon": "כולם חוץ מהירח",
+  "crossingsFilterAnySign": "כל המזלות",
+  "crossingsErrorDateFormat": "הזינו תאריך כמו {example}.",
+  "crossingsErrorEndBeforeStart": "תאריך הסיום קודם לתאריך ההתחלה. בחרו {from} או מאוחר יותר.",
+  "crossingsErrorTooLong": "הטווח יכול להיות עד {days} ימים. בחרו {latest} או מוקדם יותר."
 }
