@@ -6,7 +6,7 @@
 - **Category:** [Zodiac Wheel](../README.md#zodiac-wheel) (`zodiac-wheel/`)
 - **Phase:** Phase 2
 - **Priority:** Critical
-- **Status:** Not Started
+- **Status:** Done
 - **Scope:** MVP
 
 ## Description
@@ -28,10 +28,10 @@ Render the filtered, sorted crossing results, with the "Moon excluded from All" 
 
 ## Acceptance Criteria
 
-- [ ] Rows are sorted by time, capped at 2,500, with an accurate true-total counter.
-- [ ] A known retrograde triple-crossing produces three distinct, individually-marked rows.
-- [ ] "All" selection never includes the Moon; explicit Moon selection does include it.
-- [ ] Phone/tablet-portrait renders the two-line list, not the 5-column table (NFR-C2).
+- [x] Rows are sorted by time, capped at 2,500, with an accurate true-total counter.
+- [x] A known retrograde triple-crossing produces three distinct, individually-marked rows.
+- [x] "All" selection never includes the Moon; explicit Moon selection does include it.
+- [x] Phone/tablet-portrait renders the two-line list, not the 5-column table (NFR-C2).
 
 ## Dependencies
 
@@ -60,6 +60,7 @@ Render the filtered, sorted crossing results, with the "Moon excluded from All" 
 - **From ZOD-EPH-005 (2026-11-30):** take a row's sign and degree from `Crossing.degree`, not by splitting the longitude at the crossing moment, which can sit just below the degree and floor to the one before.
 - **From ZOD-EPH-006 (2026-12-01):** the backup source now has the primary's leap-second steps from 1972, a 26 ms step at 1972-01-01, and small steps before it (up to 88 ms, at its delta T joins). A crossing search on the backup near the pre-1972 ones is untested. [Record](../../decisions/ZOD-EPH-006-backup-time-scale.md) section 3.
 - **From ZOD-WHL-020 (2026-12-07):** watch `wheelStateProvider.select((s) => s.crossingFilter)` (valid when it was set), build the query with `crossingQueryFor(filter, ref.read(wheelTimeZoneProvider))` and run it in an isolate. Handle `CrossingQueryRejected`: a zone change after the filter was set, or From equal to To on a day the zone skipped entirely (Samoa, 30 December 2011), is rejected as `endBeforeStart` although the dates are not reversed, so do not word the message from that reason alone (`checkCrossingDates` tells an unsupported date apart). Print the Degree column with `wholeDegree`.
+- **Done on the host (2026-12-08, code head `3bd14fd`):** the four criteria are verified by host tests only; the retrograde triple crossing uses a synthetic motion. Nothing mounts the panel before [ZOD-WHL-025](ZOD-WHL-025-implement-responsive-wheel-screen-layout-desktop-tablet-phone.md), so there is no device check yet. The row date uses the app's date format and the messages that are not in the kit are owner-approved (plan decisions O1 and O2).
 
 ---
 

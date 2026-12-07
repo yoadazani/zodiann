@@ -39,6 +39,7 @@ Apply the date-format rule across every date display in the app: Hebrew always `
 ## Notes
 
 - **From ZOD-WHL-020 (2026-12-07):** `parseWallDate` in `feature_wheel`'s `wheel_time_format.dart` parses the degree-crossings dates and must follow the date-order setting together with `formatWallDate`.
+- **From ZOD-WHL-021 (2026-12-07):** the degree-crossings rows format through `formatWallDate` and `formatWallTime`.
 
 ---
 
