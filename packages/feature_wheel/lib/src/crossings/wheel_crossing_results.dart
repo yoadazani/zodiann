@@ -1,0 +1,371 @@
+import 'package:astro_core/astro_core.dart'
+    show BodyMotion, Crossing, ZodiacPosition;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gann_core/gann_core.dart' show LocalTimeZone, localWallClock;
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_ui/shared_ui.dart';
+
+import '../canvas/sign_element.dart';
+import '../table/glyph_cells.dart';
+import '../time/wheel_clock.dart';
+import '../time/wheel_time_format.dart';
+import 'crossing_filter.dart';
+import 'crossing_row.dart';
+
+/// The degree-crossings rows (ZOD-WHL-021, WH-17, WH-18, MASTER §7.3): a
+/// five-column table above 1100 px of view width, a two-line list at and below
+/// it (DESIGN_DECISIONS D9, NFR-C2).
+///
+/// The rows are shown in the order given, in the device's zone. They scroll
+/// inside at most [ZodiannSize.crossingListMaxHeight], with a fade at the
+/// bottom while more remain. Needs a bounded width; [rows] is not empty.
+class WheelCrossingResults extends ConsumerWidget {
+  /// The results over [rows].
+  const WheelCrossingResults({super.key, required this.rows});
+
+  /// The crossings to show.
+  final List<Crossing> rows;
+
+  /// The fade over the bottom of the scroll area.
+  static const Key fadeKey = ValueKey<String>('wheel-crossings-fade');
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final zone = ref.watch(wheelTimeZoneProvider);
+    final l10n = ZodiannLocalizations.of(context);
+    // The kit's compact range is `max-width: 1100px`, inclusive.
+    final wide = MediaQuery.sizeOf(context).width > ZodiannBreakpoints.desktop;
+    final columns = [
+      ZodiannTableColumn(
+        label: l10n.crossingsColumnDateTime,
+        flex: ZodiannSize.crossingTableDateFlex,
+      ),
+      ZodiannTableColumn(
+        label: l10n.tableColumnBody,
+        flex: ZodiannSize.crossingTableBodyFlex,
+      ),
+      ZodiannTableColumn(
+        label: l10n.tableColumnSign,
+        flex: ZodiannSize.crossingTableSignFlex,
+      ),
+      ZodiannTableColumn(
+        label: l10n.crossingsFilterDegree,
+        flex: ZodiannSize.crossingTableDegreeFlex,
+      ),
+      ZodiannTableColumn(
+        label: l10n.tableColumnMotion,
+        flex: ZodiannSize.crossingTableMotionFlex,
+      ),
+    ];
+    return ConstrainedBox(
+      constraints: const BoxConstraints(
+        maxHeight: ZodiannSize.crossingListMaxHeight,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (wide) ZodiannTableHeader(columns: columns),
+          Flexible(
+            child: _FadingScroll(
+              child: ListView.builder(
+                shrinkWrap: true,
+                // Without it the list takes the screen's own padding: the app
+                // shell draws behind the top bar.
+                padding: EdgeInsets.zero,
+                itemCount: rows.length,
+                itemBuilder: (context, i) => MergeSemantics(
+                  child: wide
+                      ? _tableRow(context, columns, rows[i], zone, i)
+                      : _ListRow(
+                          crossing: rows[i],
+                          zone: zone,
+                          isLast: i == rows.length - 1,
+                        ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _tableRow(
+    BuildContext context,
+    List<ZodiannTableColumn> columns,
+    Crossing crossing,
+    LocalTimeZone zone,
+    int index,
+  ) {
+    final position = crossingPosition(crossing);
+    return ZodiannTableRow(
+      columns: columns,
+      isLast: index == rows.length - 1,
+      cells: [
+        _DateAndTime(
+          wall: localWallClock(crossingDisplayInstant(crossing), zone),
+        ),
+        BodyNameCell(body: crossing.body),
+        SignNameCell(sign: position.sign, showName: true),
+        Text(wholeDegree(position.degree), textDirection: TextDirection.ltr),
+        MotionCell(motion: crossingMotion(crossing)),
+      ],
+    );
+  }
+}
+
+/// Writes [text] on one line, scaled down when it does not fit: a date or a
+/// time is never cut. Left to right in either language (L-7), at the start edge
+/// of the surrounding direction.
+class _Whole extends StatelessWidget {
+  const _Whole(this.text);
+
+  final InlineSpan text;
+
+  @override
+  Widget build(BuildContext context) => FittedBox(
+    fit: BoxFit.scaleDown,
+    alignment: AlignmentDirectional.centerStart,
+    child: Text.rich(text, textDirection: TextDirection.ltr),
+  );
+}
+
+/// The table's first cell: the date, two spaces, the time in `text-3`.
+class _DateAndTime extends StatelessWidget {
+  const _DateAndTime({required this.wall});
+
+  final DateTime wall;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = Theme.of(context).extension<ZodiannSurfaces>()!;
+    final hebrew = Localizations.localeOf(context).languageCode == 'he';
+    final date = formatWallDate(wall, hebrew: hebrew);
+    // Passed by variable, not as a literal (L-8).
+    final time = '  ${formatWallTime(wall)}';
+    return _Whole(
+      TextSpan(
+        text: date,
+        children: [
+          TextSpan(
+            text: time,
+            style: TextStyle(color: s.text3),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A list row (wheel.html `.xrow`): the body's glyph, the date and time over
+/// "Body → Sign", then the sign's glyph, the degree and ℞.
+class _ListRow extends StatelessWidget {
+  const _ListRow({
+    required this.crossing,
+    required this.zone,
+    required this.isLast,
+  });
+
+  final Crossing crossing;
+  final LocalTimeZone zone;
+  final bool isLast;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final s = theme.extension<ZodiannSurfaces>()!;
+    final styles = theme.extension<ZodiannTextStyles>()!;
+    final l10n = ZodiannLocalizations.of(context);
+    final position = crossingPosition(crossing);
+    final wall = localWallClock(crossingDisplayInstant(crossing), zone);
+    final hebrew = Localizations.localeOf(context).languageCode == 'he';
+    final when = styles.body.copyWith(
+      fontWeight: FontWeight.w500,
+      color: s.text,
+    );
+    final row = Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: ZodiannSpace.s4,
+        vertical: ZodiannSize.crossingRowPaddingBlock,
+      ),
+      child: Row(
+        spacing: ZodiannSpace.s3,
+        children: [
+          GlyphBox(
+            glyph: ZodiannGlyphs.body(crossing.body),
+            size: ZodiannSize.crossingRowGlyph,
+            box: ZodiannSize.crossingRowGlyphBox,
+            color: theme.extension<BodyColors>()!.of(crossing.body),
+          ),
+          Expanded(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: ZodiannSize.crossingRowLineGap,
+              children: [
+                // The line breaks only between the date and the time.
+                Wrap(
+                  spacing: ZodiannSpace.s2,
+                  children: [
+                    _Whole(
+                      TextSpan(
+                        text: formatWallDate(wall, hebrew: hebrew),
+                        style: when,
+                      ),
+                    ),
+                    _Whole(
+                      TextSpan(
+                        text: formatWallTime(wall),
+                        style: when.copyWith(color: s.text3),
+                      ),
+                    ),
+                  ],
+                ),
+                Text(
+                  l10n.crossingsRowMove(
+                    l10n.bodyName(crossing.body),
+                    l10n.signName(position.sign),
+                  ),
+                  style: styles.label.copyWith(
+                    fontWeight: FontWeight.w400,
+                    color: s.text2,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          _ListEnd(position: position, motion: crossingMotion(crossing)),
+        ],
+      ),
+    );
+    if (isLast) return row;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        border: Border(
+          bottom: BorderSide(color: s.lineSoft, width: ZodiannSize.hairline),
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: ZodiannSize.hairline),
+        child: row,
+      ),
+    );
+  }
+}
+
+/// The end of a list row: the sign's glyph, the degree and, for a retrograde
+/// body or the node, ℞.
+class _ListEnd extends StatelessWidget {
+  const _ListEnd({required this.position, required this.motion});
+
+  final ZodiacPosition position;
+  final BodyMotion motion;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final styles = theme.extension<ZodiannTextStyles>()!;
+    final l10n = ZodiannLocalizations.of(context);
+    final degree = styles.body.copyWith(
+      fontWeight: FontWeight.w500,
+      color: theme.extension<ZodiannSurfaces>()!.text,
+    );
+    final word = switch (motion) {
+      BodyMotion.retrograde => l10n.motionRetrograde,
+      BodyMotion.meanRetrograde => l10n.motionMean,
+      BodyMotion.direct => null,
+    };
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: ZodiannSize.crossingRowEndGap,
+      children: [
+        GlyphBox(
+          glyph: ZodiannGlyphs.signs[position.sign.index],
+          size: ZodiannSize.positionsSignGlyph,
+          box: ZodiannSize.positionsSignGlyphBox,
+          color: elementColor(
+            theme.extension<ZodiacColors>()!,
+            elementOf(position.sign),
+          ),
+        ),
+        Text(
+          wholeDegree(position.degree),
+          textDirection: TextDirection.ltr,
+          style: degree,
+        ),
+        // The list has no Motion column, so the mark speaks the word.
+        if (word != null)
+          Semantics(
+            label: word,
+            child: ExcludeSemantics(
+              child: Text(
+                ZodiannGlyphs.retrograde,
+                style: styles.glyph.copyWith(
+                  fontSize: styles.body.fontSize,
+                  fontWeight: FontWeight.w600,
+                  color: theme.extension<AspectColors>()!.hard,
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// [child], a scroll view, with a fade to `surface` over its bottom edge while
+/// there is more to scroll to. The fade takes no touches.
+class _FadingScroll extends StatefulWidget {
+  const _FadingScroll({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_FadingScroll> createState() => _FadingScrollState();
+}
+
+class _FadingScrollState extends State<_FadingScroll> {
+  bool _more = false;
+
+  bool _update(ScrollMetrics metrics) {
+    final more = metrics.extentAfter > 0;
+    if (more != _more) setState(() => _more = more);
+    return false;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final surface = Theme.of(context).extension<ZodiannSurfaces>()!.surface;
+    return NotificationListener<ScrollMetricsNotification>(
+      onNotification: (n) => _update(n.metrics),
+      child: NotificationListener<ScrollNotification>(
+        onNotification: (n) => _update(n.metrics),
+        child: Stack(
+          children: [
+            widget.child,
+            if (_more)
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                height: ZodiannSize.crossingFadeHeight,
+                child: IgnorePointer(
+                  child: DecoratedBox(
+                    key: WheelCrossingResults.fadeKey,
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [surface.withValues(alpha: 0), surface],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}

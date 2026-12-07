@@ -45,6 +45,8 @@ final _keys = <String, String Function(ZodiannLocalizations)>{
   'direct': (l) => l.motionDirect,
   'retro': (l) => l.motionRetrograde,
   'mean': (l) => l.motionMean,
+  // The degree-crossings results (ZOD-WHL-021).
+  'localDateTime': (l) => l.crossingsColumnDateTime,
 };
 
 void main() {

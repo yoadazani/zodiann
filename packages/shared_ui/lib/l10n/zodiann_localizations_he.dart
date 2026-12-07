@@ -349,4 +349,12 @@ class ZodiannLocalizationsHe extends ZodiannLocalizations {
 
     return 'הטווח יכול להיות עד $daysString ימים. בחרו $latest או מוקדם יותר.';
   }
+
+  @override
+  String get crossingsColumnDateTime => 'תאריך ושעה מקומיים';
+
+  @override
+  String crossingsRowMove(String body, String sign) {
+    return '$body ← $sign';
+  }
 }

@@ -102,5 +102,7 @@
   "crossingsFilterAnySign": "כל המזלות",
   "crossingsErrorDateFormat": "הזינו תאריך כמו {example}.",
   "crossingsErrorEndBeforeStart": "תאריך הסיום קודם לתאריך ההתחלה. בחרו {from} או מאוחר יותר.",
-  "crossingsErrorTooLong": "הטווח יכול להיות עד {days} ימים. בחרו {latest} או מוקדם יותר."
+  "crossingsErrorTooLong": "הטווח יכול להיות עד {days} ימים. בחרו {latest} או מוקדם יותר.",
+  "crossingsColumnDateTime": "תאריך ושעה מקומיים",
+  "crossingsRowMove": "{body} ← {sign}"
 }

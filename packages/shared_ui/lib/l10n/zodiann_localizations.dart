@@ -719,6 +719,18 @@ abstract class ZodiannLocalizations {
   /// In en, this message translates to:
   /// **'The range can be at most {days} days. Choose {latest} or earlier.'**
   String crossingsErrorTooLong(int days, String latest);
+
+  /// Column heading of the degree-crossings table (kit.js localDateTime; ZOD-WHL-021).
+  ///
+  /// In en, this message translates to:
+  /// **'Local date and time'**
+  String get crossingsColumnDateTime;
+
+  /// Second line of a degree-crossings list row (wheel.html .xrow .what). The arrow is part of the translation: it does not mirror by itself.
+  ///
+  /// In en, this message translates to:
+  /// **'{body} → {sign}'**
+  String crossingsRowMove(String body, String sign);
 }
 
 class _ZodiannLocalizationsDelegate

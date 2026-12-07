@@ -5,14 +5,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart' show Theme;
 import 'package:shared_ui/shared_ui.dart';
 
-import '../canvas/sign_element.dart';
 import '../state/wheel_state.dart';
 import '../time/wheel_positions.dart';
+import 'glyph_cells.dart';
 import 'positions_rows.dart';
-
-/// Stands for "no value" in a cell of a body whose position failed. A
-/// placeholder, not copy: it is the same in every language.
-const String _noValue = '—';
 
 /// The positions table (ZOD-WHL-018, WH-15, MASTER §7.3): a row for each body
 /// with its glyph and name, sign, position and motion. The row of the body
@@ -116,109 +112,15 @@ class _WheelPositionsTableState extends ConsumerState<WheelPositionsTable> {
                 ? null
                 : strings.wheelSnapToBody(strings.bodyName(row.body)),
             cells: [
-              _BodyCell(body: row.body),
-              _SignCell(position: row.position, showName: !phone),
+              BodyNameCell(body: row.body),
+              SignNameCell(sign: row.position?.sign, showName: !phone),
               _PositionCell(
                 position: row.position,
                 motion: phone ? row.motion : null,
               ),
-              if (!phone) _MotionCell(motion: row.motion),
+              if (!phone) MotionCell(motion: row.motion),
             ],
           ),
-      ],
-    );
-  }
-}
-
-/// A glyph centred in a box of [box], in [color].
-class _GlyphBox extends StatelessWidget {
-  const _GlyphBox({
-    required this.glyph,
-    required this.size,
-    required this.box,
-    required this.color,
-  });
-
-  final String glyph;
-  final double size;
-  final double box;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    final style = Theme.of(context)
-        .extension<ZodiannTextStyles>()!
-        .glyph
-        .copyWith(fontSize: size, color: color);
-    return ExcludeSemantics(
-      child: SizedBox(
-        width: box,
-        child: Center(
-          child: Text(
-            glyph,
-            style: style,
-            // Keeps a glyph from a fallback font on the primary font's
-            // baseline, as the wheel's body markers do.
-            strutStyle: StrutStyle.fromTextStyle(style, forceStrutHeight: true),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _BodyCell extends StatelessWidget {
-  const _BodyCell({required this.body});
-
-  final Body body;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      spacing: ZodiannSize.positionsBodyGap,
-      children: [
-        _GlyphBox(
-          glyph: ZodiannGlyphs.body(body),
-          size: ZodiannSize.positionsBodyGlyph,
-          box: ZodiannSize.positionsBodyGlyphBox,
-          color: theme.extension<BodyColors>()!.of(body),
-        ),
-        Flexible(child: Text(ZodiannLocalizations.of(context).bodyName(body))),
-      ],
-    );
-  }
-}
-
-class _SignCell extends StatelessWidget {
-  const _SignCell({required this.position, required this.showName});
-
-  final ZodiacPosition? position;
-
-  /// Whether the sign's name is written. Without it (the phone) the glyph is
-  /// all that shows, so the cell speaks the name instead.
-  final bool showName;
-
-  @override
-  Widget build(BuildContext context) {
-    final sign = position?.sign;
-    if (sign == null) return const ExcludeSemantics(child: Text(_noValue));
-    final theme = Theme.of(context);
-    final name = ZodiannLocalizations.of(context).signName(sign);
-    final glyph = _GlyphBox(
-      glyph: ZodiannGlyphs.signs[sign.index],
-      size: ZodiannSize.positionsSignGlyph,
-      box: ZodiannSize.positionsSignGlyphBox,
-      color: elementColor(theme.extension<ZodiacColors>()!, elementOf(sign)),
-    );
-    if (!showName) return Semantics(label: name, child: glyph);
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      spacing: ZodiannSize.positionsSignGap,
-      children: [
-        glyph,
-        Flexible(child: Text(name)),
       ],
     );
   }
@@ -244,7 +146,7 @@ class _PositionCell extends StatelessWidget {
     if (position == null) {
       return Semantics(
         label: ZodiannLocalizations.of(context).wheelPositionNone,
-        child: ExcludeSemantics(child: Text(_noValue, style: style)),
+        child: ExcludeSemantics(child: Text(noValue, style: style)),
       );
     }
     final degree = Text(
@@ -286,54 +188,6 @@ class _PositionCell extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _MotionCell extends StatelessWidget {
-  const _MotionCell({required this.motion});
-
-  final BodyMotion? motion;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final surfaces = theme.extension<ZodiannSurfaces>()!;
-    final styles = theme.extension<ZodiannTextStyles>()!;
-    final strings = ZodiannLocalizations.of(context);
-    final base = styles.small.copyWith(color: surfaces.text);
-    return switch (motion) {
-      null => const ExcludeSemantics(child: Text(_noValue)),
-      BodyMotion.direct => Text(
-        strings.motionDirect,
-        style: base.copyWith(color: surfaces.text2),
-      ),
-      BodyMotion.retrograde => _marked(context, base, strings.motionRetrograde),
-      BodyMotion.meanRetrograde => _marked(context, base, strings.motionMean),
-    };
-  }
-
-  /// `℞` in `asp-hard` 600, then the [word] (kit `.retro`). The mark is not
-  /// spoken: the word says it.
-  Widget _marked(BuildContext context, TextStyle base, String word) {
-    final theme = Theme.of(context);
-    final mark = theme.extension<ZodiannTextStyles>()!.glyph.copyWith(
-      fontSize: base.fontSize,
-      fontWeight: FontWeight.w600,
-      color: theme.extension<AspectColors>()!.hard,
-    );
-    // A space then the localized word: the text is passed by variable, not as
-    // a literal (L-8).
-    final spaced = ' $word';
-    return Text.rich(
-      TextSpan(
-        style: base,
-        children: [
-          TextSpan(text: ZodiannGlyphs.retrograde, style: mark),
-          TextSpan(text: spaced),
-        ],
-      ),
-      semanticsLabel: word,
     );
   }
 }

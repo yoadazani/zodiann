@@ -54,7 +54,10 @@ String formatWheelMoment(
 /// The field text for [wall], a UTC-flagged carrier of wall-clock fields (as
 /// `localWallClock` returns).
 String formatWallClock(DateTime wall, {required bool hebrew}) =>
-    '${formatWallDate(wall, hebrew: hebrew)} '
+    '${formatWallDate(wall, hebrew: hebrew)} ${formatWallTime(wall)}';
+
+/// The time part of [formatWallClock], 24-hour.
+String formatWallTime(DateTime wall) =>
     '${_two(wall.hour)}:${_two(wall.minute)}';
 
 /// The date part of [formatWallClock].

@@ -350,4 +350,12 @@ class ZodiannLocalizationsEn extends ZodiannLocalizations {
 
     return 'The range can be at most $daysString days. Choose $latest or earlier.';
   }
+
+  @override
+  String get crossingsColumnDateTime => 'Local date and time';
+
+  @override
+  String crossingsRowMove(String body, String sign) {
+    return '$body → $sign';
+  }
 }

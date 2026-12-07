@@ -488,5 +488,23 @@
         "example": "15/11/2036"
       }
     }
+  },
+  "crossingsColumnDateTime": "Local date and time",
+  "@crossingsColumnDateTime": {
+    "description": "Column heading of the degree-crossings table (kit.js localDateTime; ZOD-WHL-021)."
+  },
+  "crossingsRowMove": "{body} → {sign}",
+  "@crossingsRowMove": {
+    "description": "Second line of a degree-crossings list row (wheel.html .xrow .what). The arrow is part of the translation: it does not mirror by itself.",
+    "placeholders": {
+      "body": {
+        "type": "String",
+        "example": "Sun"
+      },
+      "sign": {
+        "type": "String",
+        "example": "Sagittarius"
+      }
+    }
   }
 }
