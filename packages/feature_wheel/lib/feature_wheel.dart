@@ -15,6 +15,7 @@ export 'src/canvas/wheel_canvas.dart';
 export 'src/canvas/wheel_layer.dart';
 export 'src/canvas/wheel_painter.dart';
 export 'src/crossings/crossing_filter.dart';
+export 'src/crossings/crossing_search_provider.dart';
 export 'src/crossings/wheel_crossing_filters.dart';
 export 'src/geometry/wheel_drag.dart';
 export 'src/geometry/wheel_geometry.dart';
