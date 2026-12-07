@@ -17,7 +17,7 @@
 ## Global Constraints
 
 - Snap: 450 ms, `easeInOutCubic`, the shortest arc (WH-13, MASTER §12).
-- Reduced motion (`MediaQuery.disableAnimationsOf`): an instant jump with no animation frames.
+- Reduced motion (`MediaQuery.disableAnimationsOf`, Android's "Remove animations", **or** `MediaQuery.reduceMotionOf`, iOS "Reduce Motion", which does not set the first): an instant jump with no animation frames.
 - A row whose body has no position gets no `onTap` and no `semanticLabel`.
 - One screen-state provider (ARCH-3; `test/architecture/wheel_single_provider_test.dart` stays unchanged).
 - Strings come from `ZodiannLocalizations`, in EN and HE (L-8). Keep each ARB file's line endings.
@@ -28,7 +28,7 @@
 - **D1 (owner):** a row tap during playback pauses, then turns. Playback does not resume by itself. Back, Forward, Now, a typed date and a step change still do not pause (ZOD-WHL-017).
 - **D2 (owner):** the row's spoken name is `Rotate wheel to {body}` / `סיבוב הגלגל אל {body}`, key `wheelSnapToBody`. The kit has no such string, so it is not added to `screen_copy_test.dart`.
 - **D3:** the controller owns the animation. A widget-owned `AnimationController` would need a state field to carry the request from the table to the wheel (siblings under ZOD-WHL-025) and to learn of a drag. With the controller, ZOD-WHL-022 calls `snapTo` with a degree and ZOD-WHL-023 calls it with `animate: false`.
-- **D4:** the table pauses, then reads the target **after the next frame**, from the `results` it has then. A playback tick (or a date committed by the same touch) can move the moment before the table has rebuilt; reading at tap time would aim at the old position, up to 13° off for the Moon at the Day step. This relies on the table's parent computing `results` from `WheelState.moment` (a ZOD-WHL-025 hand-off).
+- **D4:** the table pauses, then reads the target **after the next frame**, from the `results` it has then. A playback tick (or a date committed by the same touch) can move the moment before the table has rebuilt; reading at tap time would aim at the old position, about 13° off for the Moon at the Day step, up to about 15°. This relies on the table's parent computing `results` from `WheelState.moment` (a ZOD-WHL-025 hand-off).
 - **D5:** `snapTo` itself does not pause: playback never moves the pointer. Whether another caller pauses is that caller's decision.
 - **D6:** at exactly 180° the longitude decreases (what `signedDegreesBetween` returns, −180).
 - **D7:** `setPointerLongitude` cancels a running snap, so any direct turn of the wheel wins. Step buttons, Now and a typed date do not cancel it: the target is a fixed longitude.
@@ -66,10 +66,10 @@ Sequential, in the current session: Task 2 consumes Task 1's interface. No subag
 | Test name | Steps and assertions |
 | --- | --- |
 | `the duration is 450 ms` | `snapDuration == Duration(milliseconds: 450)` |
-| `crosses 0° on the short arc and lands at 450 ms` | `start(350, 10)`; pump 225 ms: `degreesApart(p(), 0) < 0.1`; pump 224 ms: `p() != 10`; pump 1 ms: `p() == 10` exactly, `tester.binding.transientCallbackCount == 0` |
-| `goes the short way downwards` | `start(10, 350)`; pump 225 ms: `degreesApart(p(), 0) < 0.1` |
+| `crosses 0° on the short arc and lands at 450 ms` | `start(350, 10)`; pump 225 ms: `p()` is `closeTo(0.3375, 1e-6)`; pump 224 ms: `p() != 10`; pump 1 ms: `p() == 10` exactly, `tester.binding.transientCallbackCount == 0` |
+| `goes the short way downwards` | `start(10, 350)`; pump 225 ms: `p()` is `closeTo(359.6625, 1e-6)` |
 | `eases in and out` | `start(0, 100)`; pump 112 500 µs: `p()` is `closeTo(100 * Curves.easeInOutCubic.transform(0.25), 1e-6)` and `< 25` |
-| `at 180° the longitude decreases` | `start(0, 180)`; pump 225 ms: `p()` is `closeTo(270, 0.5)` |
+| `at 180° the longitude decreases` | `start(0, 180)`; pump 225 ms: `p()` is `closeTo(266.9625, 1e-6)` (the other way round would be 93.0375) |
 | `without animation it jumps in one change` | listen to `wheelStateProvider`; `snapTo(200, animate: false)`: `p() == 200` at once, exactly one notification after the call, `transientCallbackCount == 0` |
 | `no turn when the target is already there` | pointer 40, `snapTo(40, animate: true)`: no notification, `transientCallbackCount == 0` |
 | `normalises the target and refuses NaN` | `snapTo(370, animate: false)` gives 10; `snapTo(double.nan, animate: true)` throws `ArgumentError`, `p()` unchanged |
@@ -78,11 +78,15 @@ Sequential, in the current session: Task 2 consumes Task 1's interface. No subag
 | `cancelSnap leaves the wheel where it is` | `start(0, 100)`; pump 225 ms; `mid = p()`; `cancelSnap()`; pump 500 ms: `p() == mid` |
 | `a late frame lands on the target` | `start(0, 100)`; pump 5 s: `p() == 100`, `transientCallbackCount == 0` |
 | `a step during the snap does not stop it` | `start(0, 100)`; `stepBy(1)`; pump 450 ms: `p() == 100`, moment is `testMoment` + 24 h |
+| `a rejected longitude leaves a snap running` | `start(0, 100)`; `setPointerLongitude(double.nan)` throws `ArgumentError`; pump 450 ms: `p() == 100` |
 | `disposing the scope stops it` | `start(0, 100)`; `container.dispose()`; pump 500 ms: no exception, `transientCallbackCount == 0` (this test makes its own container) |
+
+`Curves.easeInOutCubic.transform(0.5)` is 0.516875 in Flutter 3.50.0, not 0.5.
 
 In `wheel_drag_surface_test.dart` (harness `support/drag_harness.dart`), add:
 - `a finger landing on the wheel stops a snap`: `snapTo(100, animate: true)`, pump, pump 150 ms; `final g = await tester.startGesture(pointAt(drawnGeometry(tester), 0, 0.6))`; `await tester.pump()`; record `mid`; pump 500 ms: pointer still `mid`, and `mid < 100`; `g.up()`.
-- `a finger beside the wheel leaves a snap running`: same with the gesture outside the disc (a point `drawnGeometry(tester)` places at radius fraction 1.2): after 500 ms the pointer is 100.
+- `a finger in the dead zone stops a snap`: the same with the gesture at `g.center`.
+- `a finger beside the wheel leaves a snap running`: the same with the gesture at `pointAt(g, 90, outside)`, where `outside = (g.proportions.signBandOuter * g.radius + ZodiannSize.wheelDragSlop + 6) / g.radius` (as the existing start-radius test). First assert `tester.getRect(find.byType(WheelCanvas)).contains(point)`, so the touch really reaches the surface. After 500 ms the pointer is 100.
 
 - [ ] **Step 2: Run and confirm the failure**
 
@@ -116,14 +120,14 @@ void snapTo(double longitude, {required bool animate}) {
 }
 ```
 
-`cancelSnap` disposes the ticker (stopping it first) and nulls the field. `setPointerLongitude` normalises, then calls `cancelSnap`, then shows (a rejected NaN leaves a running snap alone). `build`'s `ref.onDispose` also cancels the snap, without reading `state`. In `WheelDragSurface._start`, when `_allowed`, call `cancelSnap()` **before** the anchor is read, so the dead zone counts too. Update the doc comments of `WheelController.setPointerLongitude` and `WheelState` where they now say less than is true.
+`cancelSnap` disposes the ticker (stopping it first) and nulls the field. `setPointerLongitude` normalises, then calls `cancelSnap`, then shows (a rejected NaN leaves a running snap alone). `build`'s `ref.onDispose` also cancels the snap, without reading `state`. In `WheelDragSurface._start`, when `_allowed`, call `cancelSnap()` **before** the anchor is read, so the dead zone counts too. `wheel_state.dart` also imports `package:flutter/animation.dart` (`Curves`) and adds `signedDegreesBetween` to its `astro_core` `show` list. Doc comments: `setPointerLongitude` cancels a running snap; `WheelState.pointerLongitude` is also changed by a snap; `WheelDragSurface` stops a snap when a finger lands on the wheel.
 
 - [ ] **Step 4: Run the tests of Step 2, then the whole package**
 
 Run: `"$HOME/fvm/versions/3.50.0/bin/flutter" test` in `packages/feature_wheel`
 Expected: exit 0.
 
-- [ ] **Step 5: Commit** `feat(ZOD-WHL-019): add the wheel snap to the controller`
+- [ ] **Step 5:** Run `dart run melos run lint` at the root (pinned SDK by path, its `bin` on `PATH`). Expected: exit 0. Then commit `feat(ZOD-WHL-019): add the wheel snap to the controller`.
 
 ---
 
@@ -139,30 +143,31 @@ Expected: exit 0.
 - Consumes: `WheelController.snapTo(double, {required bool animate})`, `pause()`.
 - Produces: `String ZodiannLocalizations.wheelSnapToBody(String body)`. `WheelPositionsTable`'s constructor is unchanged; it becomes a `ConsumerStatefulWidget`.
 
-- [ ] **Step 1: Extend the harness.** `pumpPositionsTable` gains `bool reducedMotion = false` (sets `disableAnimations` in the existing `MediaQuery` copy) and `Map<Body, EphemerisResult> Function(DateTime moment)? resultsAt` (when given, the table sits in a `Consumer` that watches the state's moment and builds `results` from it; `results` is then ignored).
+- [ ] **Step 1: Extend the harness.** `pumpPositionsTable` gains `bool reducedMotion = false` (sets `disableAnimations` in the existing `MediaQuery` copy), `bool iosReduceMotion = false` (sets `reduceMotion` there) and `Map<Body, EphemerisResult> Function(DateTime moment)? resultsAt` (when given, the table sits in a `Consumer` that watches the state's moment and builds `results` from it; `results` is then ignored, and those tests pass `results: const {}`).
 
 - [ ] **Step 2: Write the failing tests** in `wheel_positions_table_tap_test.dart`. Targets are `kitResults()` literals. `afterTap()` is `await tester.pump(); await tester.pump();` (the frame that reads the target, then the ticker's first frame). Reset the pointer with `setTablePointer`.
 
 | Test name | Assertions |
 | --- | --- |
-| `a tap turns the wheel to the body in 450 ms` | pointer 0; tap the Moon row; `afterTap()`; pump 225 ms: pointer strictly inside (228.69, 360); pump 225 ms: pointer `== 228.69`; the Moon or Sun selection is the one `bodyUnderPointer` gives (Sun is 1.64° off: Moon is selected) |
+| `a tap turns the wheel to the body in 450 ms` | pointer 0; tap the Moon row; `afterTap()`; pump 225 ms: pointer strictly inside (228.69, 360); pump 225 ms: pointer `== 228.69`; the Moon's row is selected, not the Sun's (1.64° away) |
 | `every row with a position turns to its body` | for each `Body`: `setTablePointer(0)`, tap, `afterTap()`, pump 450 ms, pointer equals that body's `kitResults()` longitude |
 | `reduced motion jumps in one change` | `reducedMotion: true`; record the pointer values the provider notifies; tap Pluto; `await tester.pump()`: recorded `== [302.87]`, `tester.binding.transientCallbackCount == 0` |
+| `iOS Reduce Motion jumps too` | `iosReduceMotion: true`; the same assertions as the row above |
 | `a tap pauses playback` | `play()`; tap Mars; `afterTap()`: `playing == false`; pump 450 ms: pointer 138.45; pump 500 ms: moment unchanged since the tap |
 | `aims at the paused moment, not the last drawn one` | `resultsAt: (m) => {Body.sun: at(m == testMoment ? 100 : 113)}`; `play()`; `stepBy(1)` with **no pump**; tap the Sun row; `afterTap()`; pump 450 ms: pointer `== 113` |
 | `Enter and Space activate a row` | Tab once (the Sun row), Enter, `afterTap()`, pump 450 ms: 227.05. `setTablePointer(0)`, Space, same: 227.05 |
 | `a row is a button named for the turn` | `ensureSemantics`; the Moon row's node (the first `Semantics` in the row, as `_selected` finds it) is `isSemantics(label: 'Rotate wheel to Moon', isButton: true, hasTapAction: true)` |
-| `the Hebrew name` | `locale: Locale('he')`; the Moon row's label is `'סיבוב הגלגל אל ירח'` (the body name as `ZodiannEntityNames.bodyName` gives it; use that getter's value if it differs) |
+| `the Hebrew name` | `locale: Locale('he')`; the Moon row's label is `'סיבוב הגלגל אל ירח'` |
 | `a body with no position is not a button` | `results` with the Moon removed: its node has `isButton: false`, `hasTapAction: false`; tapping it and `afterTap()`, pump 450 ms leaves the pointer at 0 |
 
 - [ ] **Step 3: Run and confirm the failure**
 
-Run: `"$HOME/fvm/versions/3.50.0/bin/flutter" test test/table/wheel_positions_table_tap_test.dart`
-Expected: non-zero exit; the pointer stays 0 and the rows are not buttons.
+Run (in `packages/feature_wheel`): `"$HOME/fvm/versions/3.50.0/bin/flutter" test test/table/wheel_positions_table_tap_test.dart`
+Expected: non-zero exit; the pointer stays 0 and the rows are not buttons (`a body with no position is not a button` already passes).
 
 - [ ] **Step 4: Add the string.** `app_en.arb`: `"wheelSnapToBody": "Rotate wheel to {body}"` with `@wheelSnapToBody` (description: the spoken name of a positions-table row, which turns the wheel to that body; not in the kit; ZOD-WHL-019) and a `String` placeholder `body`, example `Moon`. `app_he.arb`: `"wheelSnapToBody": "סיבוב הגלגל אל {body}"`. Run `"$HOME/fvm/versions/3.50.0/bin/flutter" gen-l10n` in `packages/shared_ui`.
 
-- [ ] **Step 5: Wire the rows.** For a row with a position: `onTap` and `semanticLabel: strings.wheelSnapToBody(strings.bodyName(row.body))`; otherwise both null. `animate` is `!MediaQuery.disableAnimationsOf(context)`, read in `build`. The tap handler (D1, D4):
+- [ ] **Step 5: Wire the rows.** For a row with a position: `onTap` and `semanticLabel: strings.wheelSnapToBody(strings.bodyName(row.body))`; otherwise both null. `animate` is `!(MediaQuery.disableAnimationsOf(context) || MediaQuery.reduceMotionOf(context))`, both read in `build`. Add `EphemerisSuccess` to the file's `astro_core` `show` list. The tap handler (D1, D4):
 
 ```dart
 void _snapToBody(Body body, {required bool animate}) {
@@ -180,9 +185,9 @@ void _snapToBody(Body body, {required bool animate}) {
 
 Replace the class comment's "Rows are read-only: tapping a row is ZOD-WHL-019" with what the tap does.
 
-- [ ] **Step 6: Run** the new test, then `flutter test` in `packages/feature_wheel` and in `packages/shared_ui` (one at a time). Expected: exit 0 for each; the table's existing tests and fidelity tests unchanged.
+- [ ] **Step 6: Run** the new test, then `flutter test` in `packages/feature_wheel` and in `packages/shared_ui` (one at a time). Then `dart test test/architecture` at the root (L-8 and ARB parity guards). Expected: exit 0 for each; the table's existing tests and fidelity tests unchanged.
 
-- [ ] **Step 7: Commit** `feat(ZOD-WHL-019): turn the wheel to a tapped body`
+- [ ] **Step 7:** Run `dart run melos run lint` at the root (pinned SDK by path, its `bin` on `PATH`). Expected: exit 0. Then commit `feat(ZOD-WHL-019): turn the wheel to a tapped body`.
 
 ---
 
@@ -192,10 +197,11 @@ Replace the class comment's "Rows are read-only: tapping a row is ZOD-WHL-019" w
 - [ ] **Step 2:** Verify, one package at a time, recording exit codes, counts and the head commit: `flutter test` in `packages/feature_wheel`, `packages/shared_ui` and `apps/astro_mobile`; `dart test test/architecture` at the root; `dart run melos run lint`. Call the pinned SDK by path, with its `bin` on `PATH` for Melos.
 - [ ] **Step 3:** Records. Task file: tick the two criteria with host evidence (not on a device: nothing mounts the table before ZOD-WHL-025), status Done (host). `docs/development/TASKS.md` and `docs/PROGRESS.md` (plan path, decisions, verification, next task, Git State). Task notes:
   - ZOD-WHL-011: a change-date drag must call `cancelSnap()` when the finger lands.
-  - ZOD-WHL-012: turn the wheel through `setPointerLongitude`, which cancels a snap.
-  - ZOD-WHL-022: call `snapTo(degree, animate:)` with `animate` from `MediaQuery.disableAnimationsOf`; decide there whether it pauses.
+  - ZOD-WHL-012 and ZOD-WHL-013 (screen-reader actions): turn the wheel through `setPointerLongitude`, which cancels a snap.
+  - ZOD-WHL-022: call `snapTo(degree, animate:)`, with `animate` false when `disableAnimationsOf` or `reduceMotionOf` is set; decide there whether it pauses.
   - ZOD-WHL-023: `snapTo(sunLongitude, animate: false)` for the first position.
   - ZOD-WHL-025: pass the table `results` computed from `WheelState.moment`, rebuilt in the same frame as the state changes (D4); a device check of the tap and of reduced motion.
+  - ZOD-NFR-010: the earlier animations in `shared_ui` read only `disableAnimationsOf`; audit them for iOS `reduceMotion` (not changed here).
 - [ ] **Step 4:** Commit, push and open the PR (zodiann-development §8).
 
 ## Acceptance criteria to tests
@@ -203,9 +209,23 @@ Replace the class comment's "Rows are read-only: tapping a row is ZOD-WHL-019" w
 | Criterion | Evidence |
 | --- | --- |
 | Tapping any row rotates the wheel to that body within 450 ms via the shortest arc | Task 1 (arc, duration, curve); Task 2 (`every row…`, `a tap turns…`) |
-| With reduced motion, an instant jump with no animation frames | Task 2 `reduced motion jumps in one change`; Task 1 `without animation…` |
+| With reduced motion, an instant jump with no animation frames | Task 2 `reduced motion jumps in one change`, `iOS Reduce Motion jumps too`; Task 1 `without animation…` |
 
 ## Risks
 
-- The 450 ms runs from the first animation frame, one frame after the tap (D4).
+- The criterion's 450 ms is read as the animation's duration (WH-13: "about 450 milliseconds"); from tap to landing is one or two frames more (D4). Use that wording in the tick evidence.
 - No device check is possible until ZOD-WHL-025 mounts the table.
+
+## Plan review
+
+**Round 1: approve after corrections.** No item needed a product-owner decision. All findings applied as proposed.
+
+| ID | Severity | Finding | Done |
+| --- | --- | --- | --- |
+| C1 | Critical | Three tests assumed the curve is 0.5 at its midpoint; it is 0.516875 | Applied |
+| I1 | Important | iOS Reduce Motion does not set `disableAnimations` | Applied: both flags, an iOS test, an NFR-010 note |
+| I2 | Important | The "touch beside the wheel" test touched outside the canvas and could not fail | Applied |
+| I3 | Important | No lint or architecture run before the commits | Applied |
+| M1–M8 | Minor | Missing dead-zone and NaN tests; imports and wording; ZOD-WHL-013 hand-off; reading of "within 450ms" | Applied |
+
+**Open items:** none.
