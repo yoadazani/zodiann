@@ -15,7 +15,7 @@ import 'wheel_time_format.dart';
 /// The name is the device's, from [deviceZoneNameProvider] (null: the offset
 /// alone), and the offset is the one in force at the shown moment, so it
 /// follows daylight saving. Nothing here is a fixed value (criterion 3).
-/// ZOD-WHL-016, 017 and 025 place it at the end of the transport row.
+/// `WheelTransportRow` places it at the end of its row.
 class WheelTimeZoneLabel extends ConsumerWidget {
   /// The zone label.
   const WheelTimeZoneLabel({super.key});
@@ -41,6 +41,7 @@ class WheelTimeZoneLabel extends ConsumerWidget {
       fontWeight: FontWeight.w400,
       color: theme.extension<ZodiannSurfaces>()!.text2,
     );
-    return Text(text, style: style);
+    // Kit `.tz`: end-aligned when it wraps.
+    return Text(text, style: style, textAlign: TextAlign.end);
   }
 }

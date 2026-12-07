@@ -407,5 +407,13 @@
   "wheelTimeStepThirtyDays": "30 days",
   "@wheelTimeStepThirtyDays": {
     "description": "Step-size option: thirty days."
+  },
+  "wheelTimeStepBack": "Back",
+  "@wheelTimeStepBack": {
+    "description": "The accessible name of the Time panel's button that steps time backward."
+  },
+  "wheelTimeStepForward": "Forward",
+  "@wheelTimeStepForward": {
+    "description": "The accessible name of the Time panel's button that steps time forward."
   }
 }
