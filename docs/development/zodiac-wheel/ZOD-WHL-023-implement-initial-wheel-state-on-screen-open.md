@@ -38,6 +38,7 @@ No direct design reference applies — behavioral initial-state rule.
 ## Notes
 
 _No additional notes._
+- **From ZOD-WHL-019 (2026-12-07):** use `snapTo(sunLongitude, animate: false)` for the first position.
 
 ---
 

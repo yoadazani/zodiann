@@ -44,6 +44,7 @@ When the wheel has keyboard focus, left/right arrows move one degree (ten with S
 - **From ZOD-WHL-017 (2026-12-07):** decide here whether keyboard and screen-reader date actions stop playback (the buttons and the date field do not). Holding Enter or Space on play repeats the toggle (a deferred review minor).
 - **From ZOD-WHL-016 (2026-12-07):** `setMoment` applies no date-range limit (only `stepBy` does): decide here what happens at the 1900 to 2100 edge.
 - **From ZOD-WHL-010 (2026-12-06):** the drag mode is `WheelState.dragMode` (`WheelDragMode.rotateWheel` / `changeDate`). Arrow keys follow it. In rotate mode, one degree is `setPointerLongitude(current ∓ 1)`; a counter-clockwise turn lowers the pointer longitude, as a drag does. `WheelDragSurface` is where the wheel's gestures live.
+- **From ZOD-WHL-019 (2026-12-07):** turn the wheel through `setPointerLongitude`, which cancels a running snap.
 
 ---
 

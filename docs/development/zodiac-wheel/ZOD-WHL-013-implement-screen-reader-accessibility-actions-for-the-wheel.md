@@ -43,6 +43,7 @@ No direct design reference applies — this is a non-visual accessibility behavi
 - **From ZOD-WHL-009 (2026-12-06):** `UnderPointerReadout` is deliberately not a live region (it changes on every frame of a drag); the announcement of the reading belongs here.
 
 - **From ZOD-WHL-006 (2026-12-07):** the ℞ on the wheel is canvas text and is not spoken. The wheel's semantics need a retrograde wording for each body marked.
+- **From ZOD-WHL-019 (2026-12-07):** turn the wheel through `setPointerLongitude`, which cancels a running snap.
 
 ---
 

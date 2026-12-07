@@ -51,6 +51,7 @@ Arrange the wheel panel, readout, Time panel, Positions table, and Degree crossi
 - **From ZOD-WHL-008 (2026-12-06):** place `WheelReadoutPanel(longitudes: …)` instead of `UnderPointerReadout`; it already puts the aspect legend beside the readout (desktop, level with its bottom edge) or below it (tablet, phone), from the view width. It adds none of the panel padding, the `line-soft` rule or the 250 column. Its on-device and screenshot match (ZOD-WHL-008 criteria 1 and 2) can only be checked once this task mounts it.
 
 - **From ZOD-WHL-006 (2026-12-07):** ℞ is verified on the host only; check it on a device once the wheel screen is mounted.
+- **From ZOD-WHL-019 (2026-12-07):** pass `WheelPositionsTable` results computed from `WheelState.moment` and rebuilt in the same frame as the state changes (a row tap reads its target after the next frame). Check on a device: the row tap, the turn, and reduced motion.
 
 ---
 
