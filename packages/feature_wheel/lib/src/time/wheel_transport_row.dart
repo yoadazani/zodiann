@@ -5,6 +5,7 @@ import 'package:shared_ui/shared_ui.dart'
         ZodiannIconButton,
         ZodiannIconButtonVariant,
         ZodiannLocalizations,
+        ZodiannPlayButton,
         ZodiannSize,
         ZodiannSpace,
         iconBack,
@@ -13,12 +14,14 @@ import 'package:shared_ui/shared_ui.dart'
 import '../state/wheel_state.dart';
 import 'wheel_time_zone_label.dart';
 
-/// The Time panel's transport row (WH-11, MASTER §7.3; ZOD-WHL-016): back,
-/// play, forward, then the device's time zone at the end.
+/// The Time panel's transport row (WH-11, MASTER §7.3; ZOD-WHL-016, 017):
+/// back, play, forward, then the device's time zone at the end.
 ///
-/// A tap moves the moment by one selected step. A button whose step would
-/// leave the supported date range is disabled. The row follows the reading
-/// direction, so in Hebrew back is on the right and points right (L-4).
+/// Back and forward move the moment by one selected step. Play starts and
+/// stops [WheelController.play]; stepping while it plays does not stop it. A
+/// button whose step would leave the supported date range is disabled, play
+/// only while it is not playing. The row follows the reading direction, so in
+/// Hebrew back is on the right and points right (L-4).
 class WheelTransportRow extends ConsumerStatefulWidget {
   /// The transport row.
   const WheelTransportRow({super.key});
@@ -29,52 +32,67 @@ class WheelTransportRow extends ConsumerStatefulWidget {
 
 class _WheelTransportRowState extends ConsumerState<WheelTransportRow> {
   final FocusNode _back = FocusNode();
+  final FocusNode _play = FocusNode();
   final FocusNode _forward = FocusNode();
 
-  /// Where the focus rests when its button disables: the gap between the
-  /// buttons, which does nothing when activated and is not a Tab stop.
+  /// Where the focus rests when its button disables: the gap after Back,
+  /// which does nothing when activated and is not a Tab stop.
   final FocusNode _rest = FocusNode(skipTraversal: true);
 
   @override
   void dispose() {
     _back.dispose();
+    _play.dispose();
     _forward.dispose();
     _rest.dispose();
     super.dispose();
   }
 
-  void _step(int units) {
-    // A screen-reader tap sends no pointer event, so a focused text field is
-    // left here, which applies its typed value before the step.
+  /// A screen-reader tap sends no pointer event, so a focused text field is
+  /// left here, which applies its typed value before the button acts.
+  void _leaveTextField() {
     final focus = FocusManager.instance.primaryFocus;
     if (focus?.context?.findAncestorStateOfType<EditableTextState>() != null) {
       focus!.unfocus();
       FocusManager.instance.applyFocusChangesIfNeeded();
     }
+  }
+
+  void _step(int units) {
+    _leaveTextField();
     ref.read(wheelStateProvider.notifier).stepBy(units);
   }
+
+  void _togglePlayback() {
+    _leaveTextField();
+    final controller = ref.read(wheelStateProvider.notifier);
+    ref.read(wheelStateProvider).playing
+        ? controller.pause()
+        : controller.play();
+  }
+
+  static bool _canBack(WheelState s) => s.canStepBy(-1);
+  static bool _canPlay(WheelState s) => s.playing || s.canStepBy(1);
+  static bool _canForward(WheelState s) => s.canStepBy(1);
 
   /// A button that disables while it has the focus hands it to [_rest].
   /// Otherwise it falls back to the step control, where Enter changes the step,
   /// or, if just dropped, Tab restarts from the top of the screen.
-  void _releaseFocus(FocusNode node, int units) => ref.listen(
-    wheelStateProvider.select((s) => s.canStepBy(units)),
-    (_, can) {
-      if (!can && node.hasFocus) _rest.requestFocus();
-    },
-  );
+  void _releaseFocus(FocusNode node, bool Function(WheelState) enabled) =>
+      ref.listen(wheelStateProvider.select(enabled), (_, can) {
+        if (!can && node.hasFocus) _rest.requestFocus();
+      });
 
   @override
   Widget build(BuildContext context) {
-    _releaseFocus(_back, -1);
-    _releaseFocus(_forward, 1);
+    _releaseFocus(_back, _canBack);
+    _releaseFocus(_play, _canPlay);
+    _releaseFocus(_forward, _canForward);
     final l10n = ZodiannLocalizations.of(context);
-    final canBack = ref.watch(
-      wheelStateProvider.select((s) => s.canStepBy(-1)),
-    );
-    final canForward = ref.watch(
-      wheelStateProvider.select((s) => s.canStepBy(1)),
-    );
+    final canBack = ref.watch(wheelStateProvider.select(_canBack));
+    final canPlay = ref.watch(wheelStateProvider.select(_canPlay));
+    final canForward = ref.watch(wheelStateProvider.select(_canForward));
+    final playing = ref.watch(wheelStateProvider.select((s) => s.playing));
     return Row(
       children: [
         ZodiannIconButton(
@@ -84,8 +102,8 @@ class _WheelTransportRowState extends ConsumerState<WheelTransportRow> {
           variant: ZodiannIconButtonVariant.boxed,
           onPressed: canBack ? () => _step(-1) : null,
         ),
-        // Between the buttons in reading order, so Tab and Shift+Tab go on from
-        // here to Forward or Back.
+        // After Back in reading order, so from here Tab goes on to Play (past it
+        // when it is disabled) and Shift+Tab to Back.
         Focus(
           focusNode: _rest,
           includeSemantics: false,
@@ -94,8 +112,12 @@ class _WheelTransportRowState extends ConsumerState<WheelTransportRow> {
             height: ZodiannSize.playButton,
           ),
         ),
-        // The play button's place (ZOD-WHL-017).
-        const SizedBox.square(dimension: ZodiannSize.playButton),
+        ZodiannPlayButton(
+          playing: playing,
+          focusNode: _play,
+          semanticLabel: playing ? l10n.wheelTimePause : l10n.wheelTimePlay,
+          onPressed: canPlay ? _togglePlayback : null,
+        ),
         const SizedBox(width: ZodiannSpace.s3),
         ZodiannIconButton(
           icon: iconFwd(),

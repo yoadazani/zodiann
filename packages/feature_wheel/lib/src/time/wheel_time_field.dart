@@ -26,7 +26,9 @@ import 'wheel_time_format.dart';
 /// value goes to [WheelController.setMoment] at once. An invalid one shows
 /// how to fix it under the field (NFR-R2), keeps the typed text, and leaves
 /// the last valid moment (D8). A change made elsewhere updates the text unless
-/// the user is mid-edit. The kit lays the button at the end of the field's row.
+/// the user is mid-edit. While playing (ZOD-WHL-017) a focused field is left
+/// as it is, cursor included, and catches up when it loses focus or playback
+/// stops. The kit lays the button at the end of the field's row.
 class WheelTimeField extends ConsumerStatefulWidget {
   /// The field and the Now button.
   const WheelTimeField({super.key});
@@ -57,9 +59,12 @@ class _WheelTimeFieldState extends ConsumerState<WheelTimeField> {
   void initState() {
     super.initState();
     _focus.addListener(_onFocus);
-    ref.listenManual(wheelStateProvider.select((s) => s.moment), (_, _) {
-      _syncText();
-    });
+    // `playing` too: on the last tick the moment changes while still playing,
+    // so the stop itself has to bring a focused field up to date.
+    ref.listenManual(
+      wheelStateProvider.select((s) => (s.moment, s.playing)),
+      (_, _) => _syncText(),
+    );
   }
 
   @override
@@ -79,7 +84,11 @@ class _WheelTimeFieldState extends ConsumerState<WheelTimeField> {
   }
 
   /// Shows the state's moment, unless the user has typed something else.
+  ///
+  /// Does nothing to a focused field while playing: neither the text nor
+  /// [_canonical] moves, so untouched text is never taken for an edit.
   void _syncText() {
+    if (_focus.hasFocus && ref.read(wheelStateProvider).playing) return;
     final next = _format(ref.read(wheelStateProvider).moment);
     final editing = _controller.text != _canonical;
     _canonical = next;
@@ -87,7 +96,9 @@ class _WheelTimeFieldState extends ConsumerState<WheelTimeField> {
   }
 
   void _onFocus() {
-    if (!_focus.hasFocus) _commit();
+    if (_focus.hasFocus) return;
+    _commit();
+    _syncText();
   }
 
   /// Applies the typed text if it is a valid, different value.

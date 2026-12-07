@@ -1,6 +1,7 @@
 // ZOD-WHL-016: the Time panel's back and forward buttons: what a tap moves,
 // their order and chevrons in both directions, the supported-range edge, the
 // date field, keyboard and screen-reader use, and narrow large text.
+// ZOD-WHL-017: the play button between them.
 import 'package:astro_core/astro_core.dart' show SupportedDateRange;
 import 'package:feature_wheel/feature_wheel.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
@@ -41,10 +42,33 @@ Future<void> _type(WidgetTester tester, String text) async {
   await tester.pump();
 }
 
-/// The accessible name of the icon button holding the primary focus, or null.
-String? _focusedButton() => FocusManager.instance.primaryFocus?.context
-    ?.findAncestorWidgetOfExactType<ZodiannIconButton>()
-    ?.semanticLabel;
+/// The accessible name of the row button holding the primary focus, or null.
+String? _focusedButton() {
+  final context = FocusManager.instance.primaryFocus?.context;
+  return context
+          ?.findAncestorWidgetOfExactType<ZodiannIconButton>()
+          ?.semanticLabel ??
+      context
+          ?.findAncestorWidgetOfExactType<ZodiannPlayButton>()
+          ?.semanticLabel;
+}
+
+const _tick = WheelController.playbackInterval;
+
+Finder _playButton() => find.byType(ZodiannPlayButton);
+
+ZodiannPlayButton _playWidget(WidgetTester tester) =>
+    tester.widget<ZodiannPlayButton>(_playButton());
+
+WheelController _controller(WidgetTester tester) =>
+    ProviderScope.containerOf(tester.element(find.byType(WheelTransportRow)))
+        .read(wheelStateProvider.notifier);
+
+/// Presses play or pause. Never settles: a running playback never does.
+Future<void> _pressPlay(WidgetTester tester) async {
+  await tester.tap(_playButton());
+  await tester.pump();
+}
 
 Future<void> _tabTo(WidgetTester tester, String label) async {
   for (var i = 0; i < 20 && _focusedButton() != label; i++) {
@@ -240,9 +264,8 @@ void main() {
     ('en', 'Back', 'Forward'),
     ('he', 'אחורה', 'קדימה'),
   ]) {
-    testWidgets('after the first edge, Tab goes on to Forward, $language', (
-      tester,
-    ) async {
+    testWidgets('after the first edge, Tab goes on to Play, then Forward, '
+        '$language', (tester) async {
       await pumpTransport(
         tester,
         locale: Locale(language),
@@ -251,6 +274,8 @@ void main() {
       await _tabTo(tester, back);
       await _press(tester, LogicalKeyboardKey.enter);
       expect(_focusedButton(), isNull);
+      await _press(tester, LogicalKeyboardKey.tab);
+      expect(_focusedButton(), language == 'he' ? 'ניגון' : 'Play');
       await _press(tester, LogicalKeyboardKey.tab);
       expect(_focusedButton(), forward);
     });
@@ -268,6 +293,118 @@ void main() {
     await _tabTo(tester, 'Forward');
     await _press(tester, LogicalKeyboardKey.enter);
     expect(_focusedButton(), isNull);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+    await _press(tester, LogicalKeyboardKey.tab);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+    expect(_focusedButton(), 'Back');
+  });
+
+  for (final (language, play, pause) in const [
+    ('en', 'Play', 'Pause'),
+    ('he', 'ניגון', 'השהיה'),
+  ]) {
+    testWidgets('play starts, pause stops, and the name follows, $language', (
+      tester,
+    ) async {
+      await pumpTransport(tester, locale: Locale(language));
+      expect(_playWidget(tester).semanticLabel, play);
+      expect(_playWidget(tester).playing, isFalse);
+      await _pressPlay(tester);
+      expect(_playWidget(tester).semanticLabel, pause);
+      expect(_playWidget(tester).playing, isTrue);
+      await tester.pump(_tick);
+      expect(_moment(tester), testMoment.add(_day));
+      await _pressPlay(tester);
+      expect(_playWidget(tester).semanticLabel, play);
+      await tester.pump(_tick);
+      expect(_moment(tester), testMoment.add(_day));
+    });
+  }
+
+  testWidgets('typed text is applied first, then playback steps from it', (
+    tester,
+  ) async {
+    await pumpTransport(tester);
+    await _type(tester, '15/03/2027 08:00');
+    await _pressPlay(tester);
+    await tester.pump(_tick);
+    expect(_moment(tester), DateTime.utc(2027, 3, 16, 6));
+    _controller(tester).pause();
+  });
+
+  testWidgets('a screen-reader play applies typed text first', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await pumpTransport(tester);
+    await _type(tester, '15/03/2027 08:00');
+    tester.semantics.tap(find.semantics.byLabel('Play'));
+    await tester.pump();
+    await tester.pump(_tick);
+    expect(_moment(tester), DateTime.utc(2027, 3, 16, 6));
+    _controller(tester).pause();
+    semantics.dispose();
+  });
+
+  testWidgets('Back and Forward step without stopping playback', (
+    tester,
+  ) async {
+    await pumpTransport(tester);
+    await _pressPlay(tester);
+    await tester.tap(_button('Forward'));
+    await tester.pump();
+    expect(_moment(tester), testMoment.add(_day));
+    await tester.tap(_button('Back'));
+    await tester.pump();
+    expect(_moment(tester), testMoment);
+    expect(transportState(tester).playing, isTrue);
+    _controller(tester).pause();
+  });
+
+  testWidgets('at the last supported moment play is disabled', (tester) async {
+    await pumpTransport(tester, initial: SupportedDateRange.end);
+    expect(_playWidget(tester).onPressed, isNull);
+    _expectEnabled(tester, 'Play', false);
+    await _pressPlay(tester);
+    expect(transportState(tester).playing, isFalse);
+  });
+
+  Future<void> playToTheEndByKeyboard(WidgetTester tester) async {
+    await pumpTransport(
+      tester,
+      initial: SupportedDateRange.end.subtract(_day),
+      after: ZodiannButton(label: 'After', onPressed: () {}),
+    );
+    await _tabTo(tester, 'Play');
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pump();
+    await tester.pump(_tick);
+    await tester.pumpAndSettle();
+    expect(transportState(tester).playing, isFalse);
+    expect(_playWidget(tester).onPressed, isNull);
+    final context = FocusManager.instance.primaryFocus?.context;
+    expect(_focusedButton(), isNull);
+    expect(context?.findAncestorWidgetOfExactType<WheelStepControl>(), isNull);
+    await _press(tester, LogicalKeyboardKey.enter);
+    expect(_moment(tester), SupportedDateRange.end);
+    expect(transportState(tester).step, WheelStep.day);
+  }
+
+  testWidgets('playing to the end by keyboard: one Tab goes on past the row', (
+    tester,
+  ) async {
+    await playToTheEndByKeyboard(tester);
+    await _press(tester, LogicalKeyboardKey.tab);
+    expect(
+      FocusManager.instance.primaryFocus?.context
+          ?.findAncestorWidgetOfExactType<ZodiannButton>()
+          ?.label,
+      'After',
+    );
+  });
+
+  testWidgets('playing to the end by keyboard: one Shift+Tab goes to Back', (
+    tester,
+  ) async {
+    await playToTheEndByKeyboard(tester);
     await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
     await _press(tester, LogicalKeyboardKey.tab);
     await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
@@ -306,6 +443,17 @@ void main() {
         zoneName: 'America/Argentina/Buenos_Aires',
       );
       expect(tester.takeException(), isNull);
+      expect(
+        tester.getSize(
+          find
+              .descendant(
+                of: _playButton(),
+                matching: find.byType(DecoratedBox),
+              )
+              .first,
+        ),
+        const Size(48, 48),
+      );
       for (final label in [back, forward]) {
         final box = find
             .descendant(of: _button(label), matching: find.byType(DecoratedBox))
