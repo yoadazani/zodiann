@@ -72,10 +72,7 @@ class _WheelScreenState extends ConsumerState<WheelScreen> {
       AspectChordsLayer(wheelAspectChords(results)),
       // 11 degrees at every width: the compact 16 waits on D6 (ZOD-WHL-024).
       BodyMarkersLayer(
-        wheelMarkers(
-          wheelLongitudes(results),
-          separation: BodySpread.desktopSeparation,
-        ),
+        wheelMarkers(results, separation: BodySpread.desktopSeparation),
       ),
       const PointerLayer(),
     ];

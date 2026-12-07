@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
-import 'package:astro_core/astro_core.dart' show Body;
+import 'package:astro_core/astro_core.dart' show Body, BodyMotion;
 import 'package:feature_wheel/feature_wheel.dart';
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/painting.dart';
@@ -403,6 +403,27 @@ void main() {
       ]) {
         expect(other == base, isFalse, reason: '${other.markers}');
       }
+    });
+
+    test('the motion defaults to direct and makes layers unequal', () {
+      expect(BodyMarker(Body.sun, 1).motion, BodyMotion.direct);
+      expect(
+        BodyMarkersLayer([
+          BodyMarker(Body.mars, 10, motion: BodyMotion.retrograde),
+        ]),
+        isNot(BodyMarkersLayer([BodyMarker(Body.mars, 10)])),
+      );
+    });
+
+    test('the node is never retrograde, only meanRetrograde', () {
+      expect(
+        () => BodyMarker(Body.node, 1, motion: BodyMotion.retrograde),
+        throwsArgumentError,
+      );
+      expect(
+        BodyMarker(Body.node, 1, motion: BodyMotion.meanRetrograde).motion,
+        BodyMotion.meanRetrograde,
+      );
     });
 
     test('a subset draws exactly those bodies', () {

@@ -8,6 +8,12 @@ import '../support/fake_port.dart';
 void main() {
   final moment = DateTime.utc(2026, 1, 11);
 
+  /// The results for the bodies of [longitudes] only.
+  Map<Body, EphemerisResult> only(Map<Body, double> longitudes) {
+    final all = computeWheelPositions(FakePort(longitudes: longitudes), moment);
+    return {for (final body in longitudes.keys) body: all[body]!};
+  }
+
   group('computeWheelPositions', () {
     test('covers every body, asking the port once each', () {
       final port = FakePort();
@@ -43,7 +49,7 @@ void main() {
     test('markers are in Body order at the true longitude, spread apart', () {
       // FakePort puts bodies 10 degrees apart, closer than 11, so they spread.
       final longitudes = wheelLongitudes(results);
-      final markers = wheelMarkers(longitudes, separation: 11);
+      final markers = wheelMarkers(results, separation: 11);
       expect(markers.map((m) => m.body).toList(), [
         for (final b in Body.values)
           if (b != Body.moon) b,
@@ -59,23 +65,42 @@ void main() {
     });
 
     test('close bodies: longitude is untouched, displayLongitude moves', () {
-      final markers = wheelMarkers({
-        Body.sun: 100,
-        Body.moon: 102,
-      }, separation: 11);
+      final markers = wheelMarkers(
+        only({Body.sun: 100, Body.moon: 102}),
+        separation: 11,
+      );
       expect(markers.map((m) => m.longitude).toList(), [100, 102]);
       final gap = markers[1].displayLongitude - markers[0].displayLongitude;
       expect(gap.abs(), greaterThanOrEqualTo(11));
     });
 
     test('far-apart bodies stay identical', () {
-      final markers = wheelMarkers({
-        Body.mars: 138.45,
-        Body.pluto: 302.87,
-      }, separation: 11);
+      final markers = wheelMarkers(
+        only({Body.mars: 138.45, Body.pluto: 302.87}),
+        separation: 11,
+      );
       for (final m in markers) {
         expect(m.displayLongitude, m.longitude);
       }
+    });
+
+    test('a marker takes its motion from the speed', () {
+      final markers = wheelMarkers(
+        computeWheelPositions(
+          FakePort(
+            failing: {Body.moon},
+            speeds: {Body.mercury: -0.5, Body.venus: 0, Body.node: -0.05},
+          ),
+          moment,
+        ),
+        separation: 11,
+      );
+      final motions = {for (final m in markers) m.body: m.motion};
+      expect(motions[Body.sun], BodyMotion.direct);
+      expect(motions[Body.mercury], BodyMotion.retrograde);
+      expect(motions[Body.venus], BodyMotion.direct);
+      expect(motions[Body.node], BodyMotion.meanRetrograde);
+      expect(motions.containsKey(Body.moon), isFalse);
     });
 
     test('failed bodies are listed in Body order', () {

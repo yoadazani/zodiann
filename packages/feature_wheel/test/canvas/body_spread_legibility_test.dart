@@ -2,6 +2,8 @@ import 'package:astro_core/astro_core.dart' show Body;
 import 'package:feature_wheel/feature_wheel.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../support/fake_port.dart';
+
 // Acceptance criteria 1 and 2 of ZOD-WHL-005 in pixels, not degrees: the
 // discs of the kit's four-body cluster (and every other body) do not overlap,
 // and the true position of each body is unchanged.
@@ -66,7 +68,11 @@ void main() {
 
   test('the true position is not changed by the spread', () {
     final longitudes = {for (final body in Body.values) body: _kit[body.index]};
-    for (final marker in wheelMarkers(longitudes, separation: 11)) {
+    final results = computeWheelPositions(
+      FakePort(longitudes: longitudes),
+      DateTime.utc(2026),
+    );
+    for (final marker in wheelMarkers(results, separation: 11)) {
       expect(marker.longitude, longitudes[marker.body]);
     }
   });

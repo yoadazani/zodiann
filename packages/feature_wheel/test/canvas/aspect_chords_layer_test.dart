@@ -154,7 +154,7 @@ void main() {
           EclipticPosition(longitude: 228.69, speed: 1),
         ),
       };
-      final markers = wheelMarkers(wheelLongitudes(results), separation: 11);
+      final markers = wheelMarkers(results, separation: 11);
       expect(
         markers.every((m) => m.displayLongitude != m.longitude),
         isTrue,
