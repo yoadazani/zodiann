@@ -98,7 +98,7 @@ testWidgets('one step every 110 ms, the first after 110 ms', (tester) async {
 **Files:**
 - Create: `packages/shared_ui/lib/src/widgets/zodiann_play_button.dart`
 - Modify: `packages/shared_ui/lib/shared_ui.dart` (export), `lib/src/theme/tokens/zodiann_dimensions.dart`, `lib/l10n/app_en.arb`, `app_he.arb` (and regenerate with `"$FLUTTER" gen-l10n` in the package)
-- Test: create `packages/shared_ui/test/widgets/play_button_test.dart`; modify `test/theme/dimensions_test.dart`
+- Test: create `packages/shared_ui/test/widgets/play_button_test.dart`; modify `test/theme/dimensions_test.dart`, `test/l10n/screen_copy_test.dart`
 
 **Interfaces:**
 - Consumes: `ZodiannPressable` (`onPressed`, `semanticLabel`, `focusNode`, `focusRingRadius`), `ZodiannSurfaces.accent / accentStrong / onAccent`, `ZodiannSize.playButton`, `ZodiannSize.icon`.
@@ -112,7 +112,8 @@ testWidgets('one step every 110 ms, the first after 110 ms', (tester) async {
   - the semantics node is a button named `semanticLabel`, with no toggled state;
   - the keyboard focus ring painter has `radius: 24`.
   In `dimensions_test.dart` add `'playRing': (ZodiannSize.playRing, 1.5)` and pin it to kit.css `.play.on` the way `radioDotBorder` is pinned.
-- [ ] **Step 2: Run** the two test files in `packages/shared_ui`. Expected: FAIL to compile.
+  In `screen_copy_test.dart` add `'play': (l) => l.wheelTimePlay` to `_keys` (kit.js has it in both languages), and a test that pins `wheelTimePause` to `Pause` / `השהיה`, commented as not in the kit, like `wheelPositionNone`.
+- [ ] **Step 2: Run** the three test files in `packages/shared_ui`. Expected: FAIL to compile.
 - [ ] **Step 3: Implement** the widget on `ZodiannPressable`, passing `focusRingRadius: ZodiannSize.playButton / 2` (a token expression, not the literal 24; the `no_magic_dimensions` guard does not scan this parameter), with a doc comment naming the kit classes and the ≥ 4 px unclipped focus-ring space; add the token and the two ARB entries with `@` descriptions (`The accessible name of the Time panel's play button when playback is stopped.` / `… while playback is running.`).
 - [ ] **Step 4: Run** `"$FLUTTER" test` in `packages/shared_ui`. Expected: PASS.
 - [ ] **Step 5: Lint, commit** `feat(ZOD-WHL-017): add the play button component`.
