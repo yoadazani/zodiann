@@ -12,7 +12,7 @@ Verified record of actual development state. See `docs/development/TASKS.md` for
 
 | ID | Name | Status | Verification evidence |
 |---|---|---|---|
-| ZOD-WHL-024 | Build the compact (phone/tablet) wheel drawing variant | Done 2026-12-08 (host; no device run) | Criteria ticked; see Verification, code head `f2d46a8` |
+| ZOD-WHL-024 | Build the compact (phone/tablet) wheel drawing variant | Done 2026-12-08 (host; no device run); [PR #105](https://github.com/yoadazani/zodiann/pull/105) | Criteria ticked; see Verification, code head `f2d46a8` |
 | ZOD-WHL-005 | Implement the body display-spread (collision avoidance) algorithm | Done 2026-12-08 (host; no device run); criterion 1 closed by ZOD-WHL-024 | See Verification, code head `f2d46a8` |
 | ZOD-WHL-016 | Build the Time panel: back/forward step buttons | Done 2026-12-07 (host; no device run) | Criteria ticked; see Verification, code head `e7db8e2` |
 | ZOD-WHL-017 | Build automatic playback (play/pause) | Done 2026-12-07 (host; no device run) | Criteria ticked; see Verification, code head `9c4383f` |
@@ -89,7 +89,7 @@ Verified record of actual development state. See `docs/development/TASKS.md` for
 | ZOD-FND-003 | Swiss Ephemeris FFI spike (Android and shared scope) | Done 2026-11-24 (the iOS half is ZOD-IOS-001, tracked separately) | The Android half's own evidence, unchanged: `ZOD-FND-003 (Android half), final run on 2026-11-20` in Verification, covering `9d3df06` (PR #48, merged as `61a1ff0`): emulator run, Sun and Moon within 0.03 to 0.24 arcseconds of Horizons, files proved used, Moshier control, APK contents and 16 KB alignment. Gaps that stay open: arm64-v8a and armeabi-v7a never executed; thread-safety untested. The status change on 2026-11-24 is the owner-approved scope split; no criterion was weakened (each is split into an Android clause here and an iOS clause in ZOD-IOS-001) |
 
 ## Current Task
-- **ZOD-WHL-024 (compact phone and tablet wheel drawing): Done (host) 2026-12-08; implemented, independently reviewed and verified on the host (code head `f2d46a8`).** Branch `task/ZOD-WHL-024-compact-wheel` (from `main` @ `f466c02`). Plan: [`plans/ZOD-WHL-024-compact-wheel.md`](plans/ZOD-WHL-024-compact-wheel.md). Not run on a device: nothing mounts the screen before ZOD-WHL-025.
+- **ZOD-WHL-024 (compact phone and tablet wheel drawing): Done (host) 2026-12-08; implemented, independently reviewed and verified on the host (code head `f2d46a8`); [PR #105](https://github.com/yoadazani/zodiann/pull/105).** Branch `task/ZOD-WHL-024-compact-wheel` (from `main` @ `f466c02`). Plan: [`plans/ZOD-WHL-024-compact-wheel.md`](plans/ZOD-WHL-024-compact-wheel.md). Not run on a device: nothing mounts the screen before ZOD-WHL-025.
 - **What exists (WHL-024):** `WheelScreen` picks the proportion table and the display spread from one width test (compact with 16° at 1100 and narrower, desktop with 11° above); new tests for cluster overlap, glyph size and the designer's screenshots (`Wheel.bandInner`).
 - **Independent review (WHL-024), `f466c02..f2d46a8`, whole branch:** no Critical or Important finding. Minors left open: the compact screenshot assertion has 0.5 units of margin; `findWheel` now throws `RangeError`, not "wheel not found", on a picture with no wheel.
 - **Hand-offs (WHL-024; the task note is written):** ZOD-WHL-025.
@@ -1209,7 +1209,7 @@ ZOD-FND-001, final run on 2026-11-12 (Flutter 3.50.0 / Dart 3.14.0 via FVM):
 - Pure-Dart members inherit `lints` without declaring it (works via the shared resolution).
 
 ## Git State
-- **ZOD-WHL-024:** branch `task/ZOD-WHL-024-compact-wheel` (from `main` @ `f466c02`, which holds the merged ZOD-WHL-021, PR #104): the plan and its review rounds, implementation `399a626` to `f2d46a8`, then the records.
+- **ZOD-WHL-024:** branch `task/ZOD-WHL-024-compact-wheel` (from `main` @ `f466c02`, which holds the merged ZOD-WHL-021, PR #104): the plan and its review rounds, implementation `399a626` to `f2d46a8`, then the records. Pushed; [PR #105](https://github.com/yoadazani/zodiann/pull/105) into `main`, not merged.
 - **ZOD-WHL-021:** branch `task/ZOD-WHL-021-crossing-results` (from `main` @ `f083781`; PR #103 is merged): plan and review rounds, implementation to `3bd14fd`, then the records commits. Pushed; [PR #104](https://github.com/yoadazani/zodiann/pull/104) into `main`, not merged.
 - **ZOD-WHL-020:** branch `task/ZOD-WHL-020-crossing-filter-row` (from `main` @ `7cb3570`): plan and review rounds, then implementation to `f2fed8b` and the records commits. Pushed; [PR #103](https://github.com/yoadazani/zodiann/pull/103) into `main`, not merged. Later tasks that build on it: ZOD-WHL-021, ZOD-WHL-025.
 - **ZOD-WHL-019:** branch `task/ZOD-WHL-019-row-snap` (from `main` @ `36d9a12`, which holds the merged ZOD-WHL-017, PR #101): the plan and its two review rounds; snap `9ba30ba`; row tap `fb51511`; line endings `269e496`; records. [PR #102](https://github.com/yoadazani/zodiann/pull/102) into `main`, open (unmerged): ZOD-WHL-023 builds on it.
