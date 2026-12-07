@@ -6,7 +6,7 @@
 - **Category:** [Zodiac Wheel](../README.md#zodiac-wheel) (`zodiac-wheel/`)
 - **Phase:** Phase 2
 - **Priority:** Critical
-- **Status:** In Progress
+- **Status:** Done
 - **Scope:** MVP
 
 ## Description
@@ -27,7 +27,7 @@ Draw the fixed pointer at 12 o'clock (which never moves — the wheel rotates un
 ## Acceptance Criteria
 
 - [x] Pointer position is fixed on screen at all times; only the wheel rotates beneath it.
-- [ ] Readout text updates live as the wheel rotates (drag or playback).
+- [x] Readout text updates live as the wheel rotates (drag or playback).
 - [x] Pill chips appear/disappear correctly as bodies cross the 3° threshold.
 
 ## Dependencies
@@ -42,6 +42,7 @@ Draw the fixed pointer at 12 o'clock (which never moves — the wheel rotates un
 
 ## Notes
 
+- **Done (2026-12-07, host):** criterion 2's playback half is closed by `wheel_playback_screen_test.dart` (ZOD-WHL-017). No device run; nothing mounts the readout before ZOD-WHL-025.
 - **Drag half closed (2026-12-06, ZOD-WHL-010):** `wheel_drag_surface_test.dart` shows `UnderPointerReadout`'s text changing during a drag. Criterion 2 stays open for the playback half (ZOD-WHL-017).
 - **State (2026-12-06):** implemented and verified on the host. Criteria 1 and 3 are met. Criterion 2 stays open: the readout follows the state's pointer longitude, but drag (ZOD-WHL-010) and playback (ZOD-WHL-017) do not exist yet.
 - **A chip never cuts a body name:** when the name and position do not fit on one line, the position moves under the name.

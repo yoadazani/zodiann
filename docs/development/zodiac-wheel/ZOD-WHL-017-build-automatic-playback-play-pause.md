@@ -6,7 +6,7 @@
 - **Category:** [Zodiac Wheel](../README.md#zodiac-wheel) (`zodiac-wheel/`)
 - **Phase:** Phase 2
 - **Priority:** High
-- **Status:** Not Started
+- **Status:** Done
 - **Scope:** MVP
 
 ## Description
@@ -26,9 +26,9 @@ Build the play button that automatically steps time forward at a fixed interval 
 
 ## Acceptance Criteria
 
-- [ ] Playback advances exactly one step every 110ms while active.
-- [ ] Navigating away from the wheel screen stops playback (verified jointly with ZOD-NAV-003/T-UI test).
-- [ ] With reduced motion enabled, playback still steps at 110ms but without inter-step animation.
+- [x] Playback advances exactly one step every 110ms while active.
+- [x] Navigating away from the wheel screen stops playback (verified jointly with ZOD-NAV-003/T-UI test).
+- [x] With reduced motion enabled, playback still steps at 110ms but without inter-step animation.
 
 ## Dependencies
 
@@ -45,6 +45,7 @@ Build the play button that automatically steps time forward at a fixed interval 
 
 ## Notes
 
+- **State (2026-12-07):** Done on host evidence; nothing mounts the wheel screen before ZOD-WHL-025, and the leave-screen proof runs against the app's routes with stub screens. Plan: `docs/plans/ZOD-WHL-017-playback.md`. Playback also pauses when the app is hidden; Back, Forward, Now, a typed date and a step change do not stop it.
 - **From ZOD-WHL-016 (2026-12-07):** playback calls `WheelController.stepBy(1)` and stops when `WheelState.canStepBy(1)` is false (`stepBy` refuses a step that would leave 1900 to 2100). The play button replaces the empty 48 px `SizedBox` in `WheelTransportRow`. Keep the `Focus` node on the gap after Back: a disabling button hands the keyboard focus to it.
 - **From ZOD-NAV-003:** stop playback when the user leaves the wheel (WH-12) by listening in the **app layer**, not in `feature_wheel` (feature packages never import the app layer): `ref.listen(activeRouteProvider, (_, next) { if (next != AppRoute.wheel) <call the feature's stop method>; })`. The seam is proven with a fake 110 ms timer in `apps/astro_mobile/test/navigation/screen_switch_test.dart` (drawer, `router.go` and a warm deep link each stop it; a refresh or a `go` to the same screen does not). Closing this task's playback criterion means adding the real timer to that wiring and re-running that proof against it. A screen's own `State` is disposed on leave, so a timer owned by the screen needs no listener.
 
