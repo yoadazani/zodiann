@@ -1,4 +1,6 @@
 // ZOD-WHL-021: the crossings as a table (wide) or a two-line list.
+import 'dart:math' as math;
+
 import 'package:astro_core/astro_core.dart' show Body, Crossing;
 import 'package:feature_wheel/feature_wheel.dart';
 import 'package:flutter/rendering.dart';
@@ -139,6 +141,28 @@ void main() {
     );
 
     expect(find.text('שמש ← קשת'), findsOneWidget);
+  });
+
+  testWidgets('in Hebrew the list reads date then time', (tester) async {
+    await pumpCrossingResults(
+      tester,
+      [_sun()],
+      window: _phone,
+      locale: const Locale('he'),
+    );
+
+    expect(
+      tester.getTopLeft(_text('22.11.2026')).dx,
+      lessThan(tester.getTopLeft(_text('07:36')).dx),
+    );
+  });
+
+  testWidgets('in Hebrew the table reads date then time', (tester) async {
+    await pumpCrossingResults(tester, [_sun()], locale: const Locale('he'));
+
+    final cell = _paragraph(tester, '07:36');
+    expect(cell.text.toPlainText(), '22.11.2026  07:36');
+    expect(cell.textDirection, TextDirection.ltr);
   });
 
   testWidgets('each row is shown at its own offset', (tester) async {
@@ -315,10 +339,10 @@ void main() {
       expect(_paragraph(tester, date).textDirection, TextDirection.ltr);
       expect(_paragraph(tester, '0°').textDirection, TextDirection.ltr);
       if (locale.languageCode == 'he') {
-        expect(
-          tester.getRect(_text(date)).right,
-          closeTo(tester.getRect(_text('←')).right, 1),
-        );
+        final edge = tester.getRect(_text('←')).right;
+        final dateBox = tester.getRect(_text(date));
+        final time = tester.getRect(_text('19:05'));
+        expect(math.max(dateBox.right, time.right), closeTo(edge, 1));
       }
     });
   }

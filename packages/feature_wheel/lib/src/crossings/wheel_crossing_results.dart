@@ -204,8 +204,12 @@ class _ListRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: ZodiannSize.crossingRowLineGap,
               children: [
-                // The line breaks only between the date and the time.
+                // Date then time, left to right in either language (kit
+                // `.when .num`), at the start edge. The line breaks only
+                // between the two.
                 Wrap(
+                  textDirection: TextDirection.ltr,
+                  alignment: hebrew ? WrapAlignment.end : WrapAlignment.start,
                   spacing: ZodiannSpace.s2,
                   children: [
                     _Whole(
