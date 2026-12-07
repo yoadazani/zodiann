@@ -50,6 +50,8 @@ Create the `CustomPainter` foundation every other wheel-drawing task paints onto
 
 Handed over from ZOD-FND-005 criterion 3. ARCH-3 requires one Provider per screen, not one ProviderScope per screen. This task owns verifying it for its screen.
 
+- **From ZOD-WHL-024 (2026-12-08):** the wheel drawing is now compact at 1100 px and narrower and desktop above. This replaces "1100 and wider is desktop" for the drawing; `ZodiannBreakpoint` is unchanged.
+
 ---
 
 *Part of the [Zodiann development task breakdown](../TASKS.md). Source category: "Zodiac Wheel" — see [`../TASKS.md`](../TASKS.md) for the full index, execution order, and open decisions.*

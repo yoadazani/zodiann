@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart' show Theme;
 import 'package:shared_ui/shared_ui.dart'
     show
-        ZodiannBreakpoint,
+        ZodiannBreakpoints,
         ZodiannIcon,
         ZodiannIcons,
         ZodiannLocalizations,
@@ -30,10 +30,11 @@ import 'wheel_drag_surface.dart';
 /// The zodiac wheel screen host (ZOD-WHL-001): the wheel canvas on the
 /// screen's one provider.
 ///
-/// It picks the desktop proportion table from the desktop breakpoint (1100
-/// and up, MASTER §6) and the compact one below it (MASTER §7.2). It adds no
-/// `ProviderScope`: it uses the app's root scope (ARCH-3). WHL-025 builds the
-/// screen layout around it.
+/// A view wider than 1100 draws the desktop proportion table with the 11°
+/// display spread; 1100 and narrower draws the compact table (MASTER §7.2)
+/// with 16° (ZOD-WHL-024), as the design kit does. It adds no `ProviderScope`:
+/// it uses the app's root scope (ARCH-3). WHL-025 builds the screen layout
+/// around it.
 ///
 /// It computes the body positions for the state's moment through
 /// `wheelEphemerisProvider` (ZOD-WHL-014), keeps them while neither the port
@@ -59,21 +60,20 @@ class _WheelScreenState extends ConsumerState<WheelScreen> {
 
   final WheelPositionsCache _cache = WheelPositionsCache();
   Map<Body, EphemerisResult>? _results;
+  double? _separation;
   List<WheelLayer> _layers = _fixed;
   List<Body> _failed = const [];
 
-  void _refresh(Map<Body, EphemerisResult> results) {
-    if (identical(results, _results)) return;
+  void _refresh(Map<Body, EphemerisResult> results, double separation) {
+    if (identical(results, _results) && separation == _separation) return;
     _results = results;
+    _separation = separation;
     _failed = wheelFailedBodies(results);
     _layers = [
       ..._fixed,
       // After the inner disc, before the bodies: the dots paint over the chord ends.
       AspectChordsLayer(wheelAspectChords(results)),
-      // 11 degrees at every width: the compact 16 waits on D6 (ZOD-WHL-024).
-      BodyMarkersLayer(
-        wheelMarkers(results, separation: BodySpread.desktopSeparation),
-      ),
+      BodyMarkersLayer(wheelMarkers(results, separation: separation)),
       const PointerLayer(),
     ];
   }
@@ -82,13 +82,16 @@ class _WheelScreenState extends ConsumerState<WheelScreen> {
   Widget build(BuildContext context) {
     final state = ref.watch(wheelStateProvider);
     final port = ref.watch(wheelEphemerisProvider);
-    _refresh(_cache.resolve(port, state.moment));
-    final breakpoint = ZodiannBreakpoint.forWidth(
-      MediaQuery.sizeOf(context).width,
+    // One width decision picks both, so they cannot disagree.
+    final compact =
+        MediaQuery.sizeOf(context).width <= ZodiannBreakpoints.desktop;
+    final proportions = compact
+        ? WheelProportions.compact
+        : WheelProportions.desktop;
+    _refresh(
+      _cache.resolve(port, state.moment),
+      compact ? BodySpread.compactSeparation : BodySpread.desktopSeparation,
     );
-    final proportions = breakpoint == ZodiannBreakpoint.desktop
-        ? WheelProportions.desktop
-        : WheelProportions.compact;
     final wheel = WheelDragSurface(
       proportions: proportions,
       child: WheelCanvas(

@@ -15,15 +15,19 @@ const _kit = [
 ];
 
 /// The centres of the discs at R = 300 for [proportions], spread by
-/// [separation].
-List<Offset> _discCentres(WheelProportions proportions, double separation) {
+/// [separation]. [longitudes] are in [Body] order.
+List<Offset> _discCentres(
+  WheelProportions proportions,
+  double separation, [
+  List<double> longitudes = _kit,
+]) {
   final geometry = WheelGeometry(
     proportions: proportions,
     radius: WheelProportions.referenceRadius,
     center: Offset.zero,
   );
   final shown = spreadBodyLongitudes({
-    for (final body in Body.values) body: _kit[body.index],
+    for (final body in Body.values) body: longitudes[body.index],
   }, separation: separation);
   return [
     for (final body in Body.values)
@@ -64,6 +68,45 @@ void main() {
     final diameter =
         2 * proportions.bodyDiscRadius * WheelProportions.referenceRadius;
     expect(_closestPair(_discCentres(proportions, 5)), lessThan(diameter));
+  });
+
+  // The worst cases: every body at one point, and a tight cluster across 0°.
+  final clusters = {
+    'on one longitude': List.filled(Body.values.length, 100.0),
+    'across 0 degrees': [
+      for (var i = 0; i < Body.values.length; i++) (358 + 0.4 * i) % 360,
+    ],
+  };
+  for (final (name, proportions, separation) in [
+    ('desktop', WheelProportions.desktop, BodySpread.desktopSeparation),
+    ('compact', WheelProportions.compact, BodySpread.compactSeparation),
+  ]) {
+    for (final MapEntry(key: where, value: longitudes) in clusters.entries) {
+      test('$name discs do not overlap with all bodies $where', () {
+        final diameter =
+            2 * proportions.bodyDiscRadius * WheelProportions.referenceRadius;
+        expect(
+          _closestPair(_discCentres(proportions, separation, longitudes)),
+          greaterThanOrEqualTo(diameter),
+        );
+      });
+    }
+  }
+
+  test('the compact discs would overlap at the desktop separation', () {
+    const proportions = WheelProportions.compact;
+    final diameter =
+        2 * proportions.bodyDiscRadius * WheelProportions.referenceRadius;
+    expect(
+      _closestPair(
+        _discCentres(
+          proportions,
+          BodySpread.desktopSeparation,
+          clusters['on one longitude']!,
+        ),
+      ),
+      lessThan(diameter),
+    );
   });
 
   test('the true position is not changed by the spread', () {

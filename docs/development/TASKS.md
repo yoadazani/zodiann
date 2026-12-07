@@ -154,7 +154,7 @@ Every drawing task in this section renders onto a single `CustomPainter` (ARCH-5
 | ZOD-WHL-002 | [Render the zodiac sign ring](zodiac-wheel/ZOD-WHL-002-render-the-zodiac-sign-ring.md) | Critical | Done (see task notes) |
 | ZOD-WHL-003 | [Render the degree scale](zodiac-wheel/ZOD-WHL-003-render-the-degree-scale.md) | High | Done (see task notes) |
 | ZOD-WHL-004 | [Render body markers (glyph, degree label, connector, true-position dot)](zodiac-wheel/ZOD-WHL-004-render-body-markers-glyph-degree-label-connector-true-position-dot.md) | Critical | Done (see task notes) |
-| ZOD-WHL-005 | [Implement the body display-spread (collision avoidance) algorithm](zodiac-wheel/ZOD-WHL-005-implement-the-body-display-spread-collision-avoidance-algorithm.md) | High | In Progress (see task notes) |
+| ZOD-WHL-005 | [Implement the body display-spread (collision avoidance) algorithm](zodiac-wheel/ZOD-WHL-005-implement-the-body-display-spread-collision-avoidance-algorithm.md) | High | Done (see task notes) |
 | ZOD-WHL-006 | [Render the retrograde indicator (℞)](zodiac-wheel/ZOD-WHL-006-render-the-retrograde-indicator.md) | Medium | Done (see task notes) |
 | ZOD-WHL-007 | [Render aspect chords on the inner disc](zodiac-wheel/ZOD-WHL-007-render-aspect-chords-on-the-inner-disc.md) | High | Done (see task notes) |
 | ZOD-WHL-008 | [Build the aspect legend](zodiac-wheel/ZOD-WHL-008-build-the-aspect-legend.md) | Low | Done (see task notes) |
@@ -173,7 +173,7 @@ Every drawing task in this section renders onto a single `CustomPainter` (ARCH-5
 | ZOD-WHL-021 | [Build the degree-crossings results table/list and Moon-exclusion rule](zodiac-wheel/ZOD-WHL-021-build-the-degree-crossings-results-table-list-and-moon-exclusion-rule.md) | Critical | Done (see task notes) |
 | ZOD-WHL-022 | [Implement tap-crossing-row-to-navigate interaction](zodiac-wheel/ZOD-WHL-022-implement-tap-crossing-row-to-navigate-interaction.md) | Medium | Not Started |
 | ZOD-WHL-023 | [Implement initial wheel state on screen open](zodiac-wheel/ZOD-WHL-023-implement-initial-wheel-state-on-screen-open.md) | Medium | Not Started |
-| ZOD-WHL-024 | [Build the compact (phone/tablet) wheel drawing variant](zodiac-wheel/ZOD-WHL-024-build-the-compact-phone-tablet-wheel-drawing-variant.md) | High | Not Started |
+| ZOD-WHL-024 | [Build the compact (phone/tablet) wheel drawing variant](zodiac-wheel/ZOD-WHL-024-build-the-compact-phone-tablet-wheel-drawing-variant.md) | High | Done (see task notes) |
 | ZOD-WHL-025 | [Implement responsive wheel-screen layout (desktop/tablet/phone)](zodiac-wheel/ZOD-WHL-025-implement-responsive-wheel-screen-layout-desktop-tablet-phone.md) | High | Not Started |
 
 ### Gann Square of Nine (`gann-square/`)
@@ -466,7 +466,7 @@ These are places the design reference made a judgment call that stretches or int
 
 | ID | Item | Owning task |
 |---|---|---|
-| D6 | Compact-wheel display-spread threshold is 16°, not WH-4's literal 11° | ZOD-WHL-005, ZOD-WHL-024 |
+| D6 | Compact-wheel display-spread threshold is 16°, not WH-4's literal 11° (decided: 16°, ZOD-WHL-024) | ZOD-WHL-005, ZOD-WHL-024 |
 | D11 | Light-theme selected-cell border adds an ink outline outside the spec's literal "white border" | ZOD-SQR-008 |
 | D14 | Tablet-portrait square details use the phone ("above") rule, as an interpretation of SQ-16's undefined "wide screen" | ZOD-SQR-020 |
 | D15 | Numbers mode hides the anchor field entirely (doesn't resolve the separate open numeric-anchor Excel question) | ZOD-SQR-002 |
