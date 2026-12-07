@@ -110,7 +110,7 @@ test('from outside the range only a step that lands inside is taken', () {
 **Interfaces:**
 - Consumes: Task 1; `ZodiannIconButton(icon:, semanticLabel:, onPressed:, focusNode:, variant: ZodiannIconButtonVariant.boxed)`; `iconBack()`, `iconFwd()`; `WheelTimeZoneLabel()`.
 - Produces: `class WheelTransportRow extends ConsumerStatefulWidget` (`const WheelTransportRow({super.key})`); l10n getters `wheelTimeStepBack`, `wheelTimeStepForward`.
-- Harness: `Future<void> pumpTransport(WidgetTester tester, {DateTime? initial, Locale locale, double width = 428, double screen = 1440, double textScale = 1, String zoneName = 'Asia/Jerusalem'})` mounts `WheelTimeField`, `WheelStepControl`, `WheelTransportRow` in a `width`-wide column at the top left, with the clock at `initial ?? testMoment`, the zone `FixedOffsetTimeZone(120)`, and the theme setup of `step_harness.dart`. `WheelState transportState(WidgetTester)`.
+- Harness: `Future<void> pumpTransport(WidgetTester tester, {DateTime? initial, Locale locale, double width = 428, double screen = 1440, double textScale = 1, String zoneName = 'Asia/Jerusalem'})` mounts `WheelTimeField`, `WheelStepControl`, `WheelTransportRow` in a `width`-wide column at the top left, with the clock at `initial ?? testMoment`, the zone `FixedOffsetTimeZone(120)`, and the theme setup of `step_harness.dart`. The view is `Size(screen, 2000)`, not `step_harness.dart`'s 900 high: at 254 px and text scale 2 the three widgets are about 974 px tall in Hebrew, and the harness column would overflow. `WheelState transportState(WidgetTester)`.
 
 - [ ] **Step 1: Add the two strings** to both ARB files (with `@` descriptions in EN), then `cd packages/shared_ui && "$FLUTTER" gen-l10n`.
 - [ ] **Step 2: Write the harness and the failing tests.** `_button(label)` finds the `ZodiannIconButton` with that `semanticLabel`.
@@ -186,8 +186,11 @@ testWidgets('Tab reaches the buttons; Enter and Space step once', (tester) async
 });
 
 testWidgets('reaching the edge by keyboard leaves nothing armed', (tester) async {
-  // initial: start + 24 h; focus Back; Enter twice.
-  // expect moment == SupportedDateRange.start, step == WheelStep.day.
+  // initial: start + 24 h; reach Back with Tab, as in the test above (not
+  // requestFocus, which leaves no earlier focus to fall back to); Enter
+  // twice, pumping after each. expect the primary focus has no
+  // WheelStepControl ancestor, moment == SupportedDateRange.start,
+  // step == WheelStep.day.
 });
 
 testWidgets('the zone label ends the row', (tester) async {
@@ -258,3 +261,14 @@ Play and pause (ZOD-WHL-017), the Time panel's layout and mounting (ZOD-WHL-025)
 | M4 | Minor | Hebrew finder and shell variables unclear | Applied |
 | M5 | Minor | D2 claimed keys; no ZOD-WHL-011 / 012 hand-off | Applied |
 | M6 | Minor | Task status and amended decision not listed in records | Applied |
+
+### Round 2 (focused): approve after corrections
+
+Round 1 findings confirmed resolved; the lint command was run as written and exits 0.
+
+| ID | Severity | Finding | Outcome |
+|---|---|---|---|
+| I4 | Important | The narrow Hebrew test would overflow the 900 px harness view with a correct row | Applied (harness view 2000 high) |
+| I5 | Important | The D7 test could pass without D7 if focus was requested directly | Applied (reach Back by Tab, assert where focus is) |
+
+Open items: none. The two round 2 corrections are test wording only and were not re-reviewed.
