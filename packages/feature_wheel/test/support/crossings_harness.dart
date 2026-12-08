@@ -102,6 +102,8 @@ Widget crossingsApp({
   Locale locale = const Locale('en'),
   double textScale = 1,
   EdgeInsets padding = EdgeInsets.zero,
+  bool disableAnimations = false,
+  bool reduceMotion = false,
 }) => MaterialApp(
   theme: ZodiannTheme.graphite,
   locale: locale,
@@ -111,8 +113,12 @@ Widget crossingsApp({
   ],
   supportedLocales: ZodiannLocalizations.supportedLocales,
   builder: (context, app) => MediaQuery(
-    data: MediaQuery.of(context)
-        .copyWith(textScaler: TextScaler.linear(textScale), padding: padding),
+    data: MediaQuery.of(context).copyWith(
+      textScaler: TextScaler.linear(textScale),
+      padding: padding,
+      disableAnimations: disableAnimations,
+      reduceMotion: reduceMotion,
+    ),
     child: Theme(
       data: withZodiannScript(
         Theme.of(context),
@@ -137,6 +143,7 @@ Future<void> pumpCrossingResults(
   Locale locale = const Locale('en'),
   double textScale = 1,
   EdgeInsets padding = EdgeInsets.zero,
+  ValueChanged<Crossing>? onSelected,
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = window;
@@ -159,7 +166,10 @@ Future<void> pumpCrossingResults(
             alignment: Alignment.topLeft,
             child: SizedBox(
               width: width ?? window.width - left,
-              child: WheelCrossingResults(rows: rows),
+              child: WheelCrossingResults(
+                rows: rows,
+                onSelected: onSelected ?? (_) {},
+              ),
             ),
           ),
         ),
@@ -194,10 +204,70 @@ Future<void> pumpCrossingsPanel(
       child: crossingsApp(
         locale: locale,
         textScale: textScale,
-        child: const SingleChildScrollView(child: WheelCrossingsPanel()),
+        // Nothing carries the key, so a tap scrolls nothing.
+        child: SingleChildScrollView(
+          child: WheelCrossingsPanel(wheelKey: GlobalKey()),
+        ),
       ),
     ),
   );
   await tester.pump();
   await tester.pump();
+}
+
+/// Mounts [WheelCrossingsPanel] far down a page shaped like the app's: a
+/// 64-high top bar the content scrolls behind, then a 300 gap, the 500-high
+/// box the returned key names (the wheel's place), the time field when
+/// [withField], a 700 gap, the panel and a 900 gap.
+Future<GlobalKey> pumpCrossingsPage(
+  WidgetTester tester,
+  WheelCrossingSearch search, {
+  Size window = const Size(1440, 900),
+  bool reducedMotion = false,
+  bool iosReduceMotion = false,
+  bool withField = false,
+}) async {
+  tester.view.devicePixelRatio = 1;
+  tester.view.physicalSize = window;
+  addTearDown(tester.view.reset);
+  final wheelKey = GlobalKey();
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        wheelClockProvider.overrideWithValue(() => testMoment),
+        wheelTimeZoneProvider.overrideWithValue(FixedOffsetTimeZone(120)),
+        wheelCrossingSearchProvider.overrideWithValue(search),
+      ],
+      child: crossingsApp(
+        disableAnimations: reducedMotion,
+        reduceMotion: iosReduceMotion,
+        child: Scaffold(
+          extendBodyBehindAppBar: true,
+          appBar: const PreferredSize(
+            preferredSize: Size.fromHeight(64),
+            child: SizedBox.expand(),
+          ),
+          body: Builder(
+            builder: (context) => SingleChildScrollView(
+              padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const SizedBox(height: 300),
+                  SizedBox(key: wheelKey, height: 500),
+                  if (withField) const WheelTimeField(),
+                  const SizedBox(height: 700),
+                  WheelCrossingsPanel(wheelKey: wheelKey),
+                  const SizedBox(height: 900),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+  await tester.pump();
+  await tester.pump();
+  return wheelKey;
 }

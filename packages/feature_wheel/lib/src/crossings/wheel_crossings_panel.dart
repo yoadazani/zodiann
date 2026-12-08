@@ -1,5 +1,6 @@
 import 'package:astro_core/astro_core.dart'
     show
+        Crossing,
         CrossingEphemerisFailure,
         CrossingQueryFailed,
         CrossingQueryRejected,
@@ -9,14 +10,17 @@ import 'package:astro_core/astro_core.dart'
         CrossingUnshownReversal,
         OutOfCoveredRange,
         OutsideSupportedRange;
+import 'package:flutter/rendering.dart' show RenderAbstractViewport;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
 
 import '../state/wheel_state.dart';
+import '../time/leave_text_field.dart';
 import '../time/wheel_clock.dart';
 import '../time/wheel_time_format.dart';
 import 'crossing_filter.dart';
+import 'crossing_row.dart';
 import 'crossing_search.dart';
 import 'crossing_search_provider.dart';
 import 'wheel_crossing_filters.dart';
@@ -30,9 +34,20 @@ import 'wheel_crossing_results.dart';
 /// filter changes, and are kept here: they are derived and never stored. A
 /// rejection or a failure is said in words, never shown as an empty table. The
 /// Export button is ZOD-XLS-013's.
+///
+/// Activating a row (ZOD-WHL-022, WH-19) pauses playback, shows the row's time,
+/// turns the wheel to the crossed degree and scrolls the page up to the widget
+/// under [wheelKey]; with reduced motion the wheel and the page jump. Create the
+/// key once and put it on a widget that stays mounted inside the page's scroll
+/// view (not a lazy list), or the page does not scroll. The panel's top
+/// `MediaQuery` padding is taken as the height of the top bar the page scrolls
+/// behind.
 class WheelCrossingsPanel extends ConsumerStatefulWidget {
-  /// The panel.
-  const WheelCrossingsPanel({super.key});
+  /// The panel, scrolling to [wheelKey]'s widget.
+  const WheelCrossingsPanel({super.key, required this.wheelKey});
+
+  /// Names the wheel on the page.
+  final GlobalKey wheelKey;
 
   @override
   ConsumerState<WheelCrossingsPanel> createState() =>
@@ -63,6 +78,51 @@ class _WheelCrossingsPanelState extends ConsumerState<WheelCrossingsPanel> {
     super.dispose();
   }
 
+  void _goTo(
+    Crossing crossing, {
+    required bool animate,
+    required double topInset,
+  }) {
+    // First, so typed text is applied before the row's time and never after.
+    leaveTextField();
+    ref.read(wheelStateProvider.notifier)
+      // Playback would move the time off the crossing at its next step.
+      ..pause()
+      ..goToMoment(crossingDisplayInstant(crossing))
+      ..snapTo(crossing.degree.toDouble(), animate: animate);
+    // After the next frame, so a height the new time changed is counted.
+    WidgetsBinding.instance
+      ..addPostFrameCallback(
+        (_) => _scrollToWheel(animate: animate, topInset: topInset),
+      )
+      // A post-frame callback alone asks for no frame.
+      ..scheduleFrame();
+  }
+
+  /// Puts the wheel's top just below the top bar. `Scrollable.ensureVisible`
+  /// would put it behind the bar.
+  void _scrollToWheel({required bool animate, required double topInset}) {
+    if (!mounted) return;
+    final wheel = widget.wheelKey.currentContext;
+    if (wheel == null) return;
+    final position = Scrollable.maybeOf(wheel)?.position;
+    final box = wheel.findRenderObject();
+    if (position == null || box == null) return;
+    final target =
+        (RenderAbstractViewport.of(box).getOffsetToReveal(box, 0).offset -
+                topInset)
+            .clamp(position.minScrollExtent, position.maxScrollExtent);
+    if (animate) {
+      position.animateTo(
+        target,
+        duration: WheelController.snapDuration,
+        curve: Curves.easeInOutCubic,
+      );
+    } else {
+      position.jumpTo(target);
+    }
+  }
+
   String _outsideSupported(ZodiannLocalizations l10n) {
     final hebrew = Localizations.localeOf(context).languageCode == 'he';
     final bounds = crossingDateBounds(ref.read(wheelTimeZoneProvider));
@@ -89,6 +149,11 @@ class _WheelCrossingsPanelState extends ConsumerState<WheelCrossingsPanel> {
   @override
   Widget build(BuildContext context) {
     final l10n = ZodiannLocalizations.of(context);
+    // Android's "Remove animations" and iOS's "Reduce Motion" are two flags.
+    final animate =
+        !(MediaQuery.disableAnimationsOf(context) ||
+            MediaQuery.reduceMotionOf(context));
+    final topInset = MediaQuery.paddingOf(context).top;
     String? counter;
     Widget? rows;
     var message = '';
@@ -104,7 +169,11 @@ class _WheelCrossingsPanelState extends ConsumerState<WheelCrossingsPanel> {
             if (found.isEmpty) {
               message = l10n.crossingsNone;
             } else {
-              rows = WheelCrossingResults(rows: found);
+              rows = WheelCrossingResults(
+                rows: found,
+                onSelected: (crossing) =>
+                    _goTo(crossing, animate: animate, topInset: topInset),
+              );
             }
           case CrossingQueryRejected():
             message = _rejection(l10n);

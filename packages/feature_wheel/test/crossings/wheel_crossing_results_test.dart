@@ -3,7 +3,9 @@ import 'dart:math' as math;
 
 import 'package:astro_core/astro_core.dart' show Body, Crossing;
 import 'package:feature_wheel/feature_wheel.dart';
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
@@ -358,5 +360,131 @@ void main() {
     expect(tester.takeException(), isNull);
     _expectWhole(tester, '22/11/2026');
     _expectWhole(tester, '07:36');
+  });
+
+  group('a tap (ZOD-WHL-022)', () {
+    for (final window in [_phone, const Size(1440, 900)]) {
+      testWidgets('reports the tapped row at ${window.width}', (tester) async {
+        final selected = <Crossing>[];
+        await pumpCrossingResults(
+          tester,
+          [_sun(), _mercury, _node],
+          window: window,
+          onSelected: selected.add,
+        );
+
+        await tester.tap(_text('04/12/2026'));
+        await tester.pump();
+
+        expect(selected, [_mercury]);
+      });
+
+      testWidgets('Enter and Space select a row at ${window.width}', (
+        tester,
+      ) async {
+        final first = _sun();
+        final selected = <Crossing>[];
+        await pumpCrossingResults(
+          tester,
+          [first, _mercury],
+          window: window,
+          onSelected: selected.add,
+        );
+
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pump();
+        await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+        await tester.sendKeyEvent(LogicalKeyboardKey.space);
+        await tester.pump();
+
+        expect(selected, [first, first]);
+      });
+
+      for (final (locale, action) in [
+        (const Locale('en'), 'Show on wheel'),
+        (const Locale('he'), 'הצגה על הגלגל'),
+      ]) {
+        testWidgets('a row is a button named "$action" at ${window.width}', (
+          tester,
+        ) async {
+          final handle = tester.ensureSemantics();
+          await pumpCrossingResults(
+            tester,
+            [_mercury],
+            window: window,
+            locale: locale,
+          );
+
+          final node = tester.getSemantics(_item);
+          expect(node, isSemantics(isButton: true, hasTapAction: true));
+          expect(node.getSemanticsData().label, contains(action));
+          expect(node.getSemanticsData().label, contains('0°'));
+          handle.dispose();
+        });
+      }
+
+      testWidgets('a drag on a row scrolls and selects nothing at '
+          '${window.width}', (tester) async {
+        final selected = <Crossing>[];
+        await pumpCrossingResults(
+          tester,
+          _many(100),
+          window: window,
+          onSelected: selected.add,
+        );
+
+        await tester.drag(_text('03/01/2026'), const Offset(0, -200));
+        await tester.pumpAndSettle();
+
+        expect(_position(tester).pixels, greaterThan(0));
+        expect(selected, isEmpty);
+      });
+    }
+
+    final surfaces = ZodiannTheme.graphite.extension<ZodiannSurfaces>()!;
+    final hoverFill = find.byWidgetPredicate(
+      (w) => w is ColoredBox && w.color == surfaces.surface2,
+    );
+    final focusRing = find.byWidgetPredicate((w) {
+      if (w is! DecoratedBox) return false;
+      final decoration = w.decoration;
+      if (decoration is! BoxDecoration) return false;
+      final border = decoration.border;
+      return border is Border && border.top.color == surfaces.focus;
+    });
+
+    testWidgets('a hovered list row alone is filled', (tester) async {
+      await pumpCrossingResults(tester, [_sun(), _mercury], window: _phone);
+      expect(hoverFill, findsNothing);
+
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      addTearDown(mouse.removePointer);
+      await mouse.addPointer(location: Offset.zero);
+      await mouse.moveTo(tester.getCenter(_text('04/12/2026')));
+      await tester.pump();
+
+      expect(hoverFill, findsOneWidget);
+      final fill = tester.getRect(hoverFill);
+      expect(fill.contains(tester.getCenter(_text('04/12/2026'))), isTrue);
+      expect(fill.contains(tester.getCenter(_text('22/11/2026'))), isFalse);
+    });
+
+    testWidgets('a list row focused by keyboard has a ring inside it', (
+      tester,
+    ) async {
+      await pumpCrossingResults(tester, [_sun(), _mercury], window: _phone);
+      expect(focusRing, findsNothing);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+
+      expect(focusRing, findsOneWidget);
+      final ring = tester.getRect(focusRing);
+      final area = tester.getRect(find.byType(WheelCrossingResults));
+      expect(ring.contains(tester.getCenter(_text('22/11/2026'))), isTrue);
+      expect(ring.left, greaterThanOrEqualTo(area.left));
+      expect(ring.right, lessThanOrEqualTo(area.right));
+      expect(ring.top, greaterThanOrEqualTo(area.top));
+    });
   });
 }

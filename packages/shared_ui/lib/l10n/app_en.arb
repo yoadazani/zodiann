@@ -507,6 +507,10 @@
       }
     }
   },
+  "crossingsShowOnWheel": "Show on wheel",
+  "@crossingsShowOnWheel": {
+    "description": "Spoken action of a degree-crossings row, read with the row's date, body, sign and degree. Not in the kit (ZOD-WHL-022)."
+  },
   "crossingsTitle": "Degree crossings",
   "@crossingsTitle": {
     "description": "Title of the degree-crossings panel (kit.js crossings; ZOD-WHL-021)."
