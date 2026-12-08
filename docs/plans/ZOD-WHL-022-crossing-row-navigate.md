@@ -160,7 +160,7 @@ Sequential, in the current session: Task 3 consumes Tasks 1 and 2. No subagent s
 ## Risks
 
 - No device check until ZOD-WHL-025 mounts the screen; the scroll is proven against a harness shaped like the app shell, not the real layout.
-- With a filter date typed but not applied, a touch on a row applies it first and the rows are recomputed, so that touch may select nothing. The rows then answer the new filter.
+- With a filter date typed but not applied, activating a row applies the date and recomputes the rows. A touch may then select nothing; a screen-reader tap still goes to the activated row, which can lie outside the new range.
 - A touch during the 450 ms page scroll stops it where it is and selects nothing.
 - At the set time the body can read one arcminute short of the crossed degree: the minute is rounded down, and the solver's moment is itself approximate (ZOD-CRS-002). Checked on a device with ZOD-WHL-025.
 - Focus stays on the tapped row after the page moves; moving screen-reader focus to the wheel is not asked by WH-19.

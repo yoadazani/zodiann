@@ -43,6 +43,7 @@ Confirm every animated behavior in the app — not just the two explicitly spec'
 
 - **Button hover (ZOD-UI-004):** `ZodiannButton` animates hover (brightness 1 → 1.12) over 150 ms (`ZodiannStates.hoverDuration`, `Curves.ease`) and is instant when `MediaQuery.disableAnimationsOf` is true; covered by `button_behavior_test.dart`. Press is instant.
 - **From ZOD-WHL-019 (2026-12-07):** iOS "Reduce Motion" sets `MediaQueryData.reduceMotion`, not `disableAnimations`. The wheel snap reads both; the earlier animations in `shared_ui` read only `disableAnimationsOf`: audit them.
+- **From ZOD-WHL-022 (2026-12-08):** tapping a degree-crossing row scrolls the page (450 ms, instant under either reduced-motion flag): a new animation to audit.
 
 ---
 
