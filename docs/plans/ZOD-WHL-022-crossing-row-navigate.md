@@ -64,7 +64,7 @@
 - [ ] **Step 2: Run** `cd packages/feature_wheel && flutter test test/crossings/wheel_crossing_results_test.dart`. Expected: FAIL, no `onSelected` parameter.
 - [ ] **Step 3: Add the string** (`@crossingsShowOnWheel` description: the spoken action of a degree-crossings row; not in the kit; ZOD-WHL-022) and run `flutter gen-l10n` in `packages/shared_ui`.
 - [ ] **Step 4: Implement.** Table rows pass `onTap` and `semanticLabel` to `ZodiannTableRow`. List rows are wrapped, inside the divider, in a private `_TappableRow({required VoidCallback onTap, required String semanticLabel, required Widget child})` that follows `ZodiannTableRow`'s own structure (`Semantics(container, button, label, onTap)` over `FocusableActionDetector` with `ActivateIntent`, `MouseRegion`, opaque `GestureDetector` excluded from semantics; fill under, ring over; `ZodiannStates.focusRingWidth`). The `MergeSemantics` per row stays. Update the class comment.
-- [ ] **Step 5: Run** the same command, then `flutter test` in `packages/feature_wheel`, `flutter test test/l10n` in `packages/shared_ui` and `dart run melos run lint` at the root. Expected: PASS.
+- [ ] **Step 5: Run** the same command, then `flutter test` in `packages/feature_wheel`, `flutter test test/l10n` in `packages/shared_ui` and `dart run melos run lint` at the root (pinned SDK's `bin` on `PATH`). Expected: PASS.
 - [ ] **Step 6: Commit** `feat(ZOD-WHL-022): make the crossing rows tappable`.
 
 ### Task 2: A time the field cannot hold against
@@ -128,14 +128,14 @@ final target = (RenderAbstractViewport.of(box).getOffsetToReveal(box, 0).offset 
 // animateTo(snapDuration, easeInOutCubic), or jumpTo when not animating
 ```
 
-- [ ] **Step 1: Harness.** `pumpCrossingsPanel` passes a fresh unattached `GlobalKey()`. Add `pumpCrossingsPage(tester, search, {Size window, bool reducedMotion, bool iosReduceMotion, bool withField})`: under `crossingsApp`, a `Scaffold(extendBodyBehindAppBar: true)` with a 64-high app bar whose body is a `SingleChildScrollView` padded at the top by the body's `MediaQuery` top padding, holding: a 300-high gap, a 500-high box carrying `wheelKey`, the `WheelTimeField` when `withField`, a 700-high gap, the panel, a 900-high gap. Returns `wheelKey`. The search answers 100 hand-built Sun and Mercury rows with distinct degrees and times.
-- [ ] **Step 2: Write the failing tests** (windows 390 × 844 and 1440 × 900 for the first). Timing: the page scroll starts in a post-frame callback, one frame after the snap's ticker. After a tap use `pump()`, `pump()`, then `pump(450 ms)` (or `pumpAndSettle`); for mid-way `pump()`, `pump()`, `pump(225 ms)`.
+- [ ] **Step 1: Harness.** `pumpCrossingsPanel` passes a fresh unattached `GlobalKey()`. Add `pumpCrossingsPage(tester, search, {Size window, bool reducedMotion, bool iosReduceMotion, bool withField})`: under `crossingsApp`, a `Scaffold(extendBodyBehindAppBar: true)` with a 64-high app bar whose body is a `SingleChildScrollView` padded at the top by the body's `MediaQuery` top padding, holding: a 300-high gap, a 500-high box carrying `wheelKey`, the `WheelTimeField` when `withField`, a 700-high gap, the panel, a 900-high gap. Returns `wheelKey`. The search answers 100 hand-built Sun and Mercury rows with distinct degrees and times. `crossingsApp` gains `disableAnimations` and `reduceMotion` (default false), applied in its builder's `copyWith`, as `table_harness.dart` does.
+- [ ] **Step 2: Write the failing tests** (windows 390 × 844 and 1440 × 900 for the first). Timing: the page scroll starts in a post-frame callback, one frame after the snap's ticker. After a tap use `pump()`, `pump()`, then `pump(450 ms)` (or `pumpAndSettle`); for mid-way `pump()`, `pump()`, `pump(225 ms)`. Set starting offsets with `jumpTo`, then `pumpAndSettle` before the tap.
   - scroll the page so the panel is at the top, scroll the inner list deep, tap a visible row and let both animations end: moment is the row's `crossingDisplayInstant`; pointer equals its degree; the wheel box's top is at 64 (± 0.5) and the page offset is 300; the inner list's offset is unchanged (criteria 1 to 3);
   - mid-way (225 ms) the page offset is strictly between start and end;
   - while playing: `playing` is false afterwards and the moment is unchanged after 500 ms more;
   - `reducedMotion`, and separately `iosReduceMotion`: after two `pump()`s, pointer and page are final and `tester.binding.transientCallbackCount == 0`;
   - (`pumpCrossingsPanel`, where the page does not scroll) a second row tapped at 225 ms: moment and pointer end at the second;
-  - (`pumpCrossingsPage`) a touch on a row at 225 ms of the page scroll: the moment stays the first row's, the page stays between start and target, the wheel still ends on the first degree, no exception;
+  - (`pumpCrossingsPage`, 1440 × 900) `jumpTo` page offset 1800 and settle; tap the sixth row; `pump()`, `pump()`, `pump(225 ms)`; `tapAt` the centre of the first row, now on screen: the moment stays the sixth row's, the page offset is between 300 and 1800 and stays there, the wheel still ends on the sixth row's degree, no exception;
   - `withField`, rejected text in the field, tap a row: the field shows the row's time, no error;
   - `withField`, focused field with a valid typed time, row activated by the semantics tap action: the moment is the row's, stays after another pump, and no text field holds the focus;
   - focused From filter date with a new, unapplied date, row activated by the semantics tap action: the filter's From is the typed date and the moment is the tapped row's;
@@ -143,7 +143,7 @@ final target = (RenderAbstractViewport.of(box).getOffsetToReveal(box, 0).offset 
   - a 2026-11-22 05:36:59.700Z crossing sets the moment to 05:37:00Z.
 - [ ] **Step 3: Run** `cd packages/feature_wheel && flutter test test/crossings/wheel_crossings_navigate_test.dart`. Expected: FAIL, no `wheelKey` parameter.
 - [ ] **Step 4: Implement,** and extend the panel's class comment: what a tap does; that `wheelKey` is created once and sits on a widget that stays mounted inside the page's scroll view; and that the panel's top `MediaQuery` padding is taken as the top bar's height.
-- [ ] **Step 5: Run** the same command, then `flutter test` in `packages/feature_wheel`, `dart test test/architecture` at the root and `dart run melos run lint`. Expected: exit 0 each.
+- [ ] **Step 5: Run** the same command, then `flutter test` in `packages/feature_wheel`, `dart test test/architecture` at the root and `dart run melos run lint` (pinned SDK's `bin` on `PATH`). Expected: exit 0 each.
 - [ ] **Step 6: Commit** `feat(ZOD-WHL-022): go to a tapped crossing`.
 
 ### Task 4: Review, verification and records
@@ -176,3 +176,12 @@ Sequential, in the current session: Task 3 consumes Tasks 1 and 2. No subagent s
 | I2 | Important | with the wheel at offset 0, "scroll to top" would pass every test | applied: a gap above the wheel |
 | I3 | Important | no test failed without `leaveTextField()` | applied: a focus assertion and a filter-date test |
 | M1 to M5 | Minor | mounted check; records; wheel key and top padding hand-off; arcminute risk; lint in Task 1 | all applied |
+
+**Round 2 (focused, `aad2ae8..e9d92b5`): approve after corrections.** Every round 1 finding is resolved.
+
+| ID | Severity | Finding | Done |
+|---|---|---|---|
+| I1 | Important | the touch-during-scroll test had no window or start offset, so no row might be on screen | applied |
+| M1 to M3 | Minor | reduced-motion flags in the harness; `PATH` for lint; settle setup scrolls | all applied |
+
+Open items: none.
