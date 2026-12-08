@@ -104,7 +104,7 @@ class _WheelCrossingsPanelState extends ConsumerState<WheelCrossingsPanel> {
             if (found.isEmpty) {
               message = l10n.crossingsNone;
             } else {
-              rows = WheelCrossingResults(rows: found);
+              rows = WheelCrossingResults(rows: found, onSelected: (_) {});
             }
           case CrossingQueryRejected():
             message = _rejection(l10n);

@@ -105,6 +105,7 @@
   "crossingsErrorTooLong": "הטווח יכול להיות עד {days} ימים. בחרו {latest} או מוקדם יותר.",
   "crossingsColumnDateTime": "תאריך ושעה מקומיים",
   "crossingsRowMove": "{body} ← {sign}",
+  "crossingsShowOnWheel": "הצגה על הגלגל",
   "crossingsTitle": "מעברי מעלות",
   "crossingsCount": "{count, plural, =1{מעבר אחד} other{{count} מעברים}}",
   "crossingsComputing": "מחשבים מעברים…",

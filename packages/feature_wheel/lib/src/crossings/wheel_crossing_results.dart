@@ -19,12 +19,22 @@ import 'crossing_row.dart';
 /// The rows are shown in the order given, in the device's zone. They scroll
 /// inside at most [ZodiannSize.crossingListMaxHeight], with a fade at the
 /// bottom while more remain. Needs a bounded width; [rows] is not empty.
+///
+/// A row is a button (ZOD-WHL-022, WH-19): a tap, Enter, Space or a screen
+/// reader reports it to [onSelected].
 class WheelCrossingResults extends ConsumerWidget {
   /// The results over [rows].
-  const WheelCrossingResults({super.key, required this.rows});
+  const WheelCrossingResults({
+    super.key,
+    required this.rows,
+    required this.onSelected,
+  });
 
   /// The crossings to show.
   final List<Crossing> rows;
+
+  /// Called with the activated row's crossing.
+  final ValueChanged<Crossing> onSelected;
 
   /// The fade over the bottom of the scroll area.
   static const Key fadeKey = ValueKey<String>('wheel-crossings-fade');
@@ -81,6 +91,7 @@ class WheelCrossingResults extends ConsumerWidget {
                           crossing: rows[i],
                           zone: zone,
                           isLast: i == rows.length - 1,
+                          onTap: () => onSelected(rows[i]),
                         ),
                 ),
               ),
@@ -102,6 +113,8 @@ class WheelCrossingResults extends ConsumerWidget {
     return ZodiannTableRow(
       columns: columns,
       isLast: index == rows.length - 1,
+      onTap: () => onSelected(crossing),
+      semanticLabel: ZodiannLocalizations.of(context).crossingsShowOnWheel,
       cells: [
         _DateAndTime(
           wall: localWallClock(crossingDisplayInstant(crossing), zone),
@@ -165,11 +178,13 @@ class _ListRow extends StatelessWidget {
     required this.crossing,
     required this.zone,
     required this.isLast,
+    required this.onTap,
   });
 
   final Crossing crossing;
   final LocalTimeZone zone;
   final bool isLast;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -243,7 +258,12 @@ class _ListRow extends StatelessWidget {
         ],
       ),
     );
-    if (isLast) return row;
+    final target = _TappableRow(
+      onTap: onTap,
+      semanticLabel: l10n.crossingsShowOnWheel,
+      child: row,
+    );
+    if (isLast) return target;
     return DecoratedBox(
       decoration: BoxDecoration(
         border: Border(
@@ -252,7 +272,88 @@ class _ListRow extends StatelessWidget {
       ),
       child: Padding(
         padding: const EdgeInsets.only(bottom: ZodiannSize.hairline),
-        child: row,
+        child: target,
+      ),
+    );
+  }
+}
+
+/// A list row's interaction, as `ZodiannTableRow` has it: a `surface-2` fill on
+/// hover, a `focus` ring inside the edge for the keyboard (so no clip hides
+/// it), activation by tap, Enter, Space or a screen reader.
+class _TappableRow extends StatefulWidget {
+  const _TappableRow({
+    required this.onTap,
+    required this.semanticLabel,
+    required this.child,
+  });
+
+  final VoidCallback onTap;
+  final String semanticLabel;
+  final Widget child;
+
+  @override
+  State<_TappableRow> createState() => _TappableRowState();
+}
+
+class _TappableRowState extends State<_TappableRow> {
+  bool _hover = false;
+  bool _focusRing = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = Theme.of(context).extension<ZodiannSurfaces>()!;
+    return Semantics(
+      container: true,
+      button: true,
+      label: widget.semanticLabel,
+      onTap: widget.onTap,
+      child: FocusableActionDetector(
+        mouseCursor: SystemMouseCursors.click,
+        onShowFocusHighlight: (v) {
+          if (_focusRing != v) setState(() => _focusRing = v);
+        },
+        actions: <Type, Action<Intent>>{
+          ActivateIntent: CallbackAction<ActivateIntent>(
+            onInvoke: (_) {
+              widget.onTap();
+              return null;
+            },
+          ),
+        },
+        child: MouseRegion(
+          onEnter: (_) => setState(() => _hover = true),
+          onExit: (_) => setState(() => _hover = false),
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            excludeFromSemantics: true,
+            onTap: widget.onTap,
+            child: Stack(
+              children: [
+                if (_hover)
+                  Positioned.fill(child: ColoredBox(color: s.surface2)),
+                // Keyed so the fill added above does not rebuild the row.
+                KeyedSubtree(
+                  key: const ValueKey<String>('wheel-crossing-row'),
+                  child: widget.child,
+                ),
+                if (_focusRing)
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          border: Border.all(
+                            color: s.focus,
+                            width: ZodiannStates.focusRingWidth,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

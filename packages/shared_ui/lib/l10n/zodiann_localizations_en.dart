@@ -360,6 +360,9 @@ class ZodiannLocalizationsEn extends ZodiannLocalizations {
   }
 
   @override
+  String get crossingsShowOnWheel => 'Show on wheel';
+
+  @override
   String get crossingsTitle => 'Degree crossings';
 
   @override

@@ -359,6 +359,9 @@ class ZodiannLocalizationsHe extends ZodiannLocalizations {
   }
 
   @override
+  String get crossingsShowOnWheel => 'הצגה על הגלגל';
+
+  @override
   String get crossingsTitle => 'מעברי מעלות';
 
   @override

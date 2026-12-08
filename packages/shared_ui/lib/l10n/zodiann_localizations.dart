@@ -732,6 +732,12 @@ abstract class ZodiannLocalizations {
   /// **'{body} → {sign}'**
   String crossingsRowMove(String body, String sign);
 
+  /// Spoken action of a degree-crossings row, read with the row's date, body, sign and degree. Not in the kit (ZOD-WHL-022).
+  ///
+  /// In en, this message translates to:
+  /// **'Show on wheel'**
+  String get crossingsShowOnWheel;
+
   /// Title of the degree-crossings panel (kit.js crossings; ZOD-WHL-021).
   ///
   /// In en, this message translates to:

@@ -137,6 +137,7 @@ Future<void> pumpCrossingResults(
   Locale locale = const Locale('en'),
   double textScale = 1,
   EdgeInsets padding = EdgeInsets.zero,
+  ValueChanged<Crossing>? onSelected,
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = window;
@@ -159,7 +160,10 @@ Future<void> pumpCrossingResults(
             alignment: Alignment.topLeft,
             child: SizedBox(
               width: width ?? window.width - left,
-              child: WheelCrossingResults(rows: rows),
+              child: WheelCrossingResults(
+                rows: rows,
+                onSelected: onSelected ?? (_) {},
+              ),
             ),
           ),
         ),
