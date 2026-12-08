@@ -39,7 +39,7 @@
 1. Typed text in the date field, valid or rejected, when a row is tapped (touch or screen reader): the field ends on the crossing's time and stays there (Task 2).
 2. A tap during playback: playback stops and the time stays on the crossing (Task 2).
 3. A tap deep in the list and far down the page: the wheel arrives fully below the top bar; the inner list does not move (Task 3).
-4. A second row tapped while the wheel and page are still moving: both end at the second (Task 3).
+4. A second row tapped while the wheel is still turning: moment and pointer end at the second. A touch while the page is still scrolling stops the page and selects nothing, as Flutter does for any animated scroll (Task 3).
 5. A drag that starts on a row, to scroll the list: it scrolls and selects nothing (Task 1).
 
 ---
@@ -64,7 +64,7 @@
 - [ ] **Step 2: Run** `cd packages/feature_wheel && flutter test test/crossings/wheel_crossing_results_test.dart`. Expected: FAIL, no `onSelected` parameter.
 - [ ] **Step 3: Add the string** (`@crossingsShowOnWheel` description: the spoken action of a degree-crossings row; not in the kit; ZOD-WHL-022) and run `flutter gen-l10n` in `packages/shared_ui`.
 - [ ] **Step 4: Implement.** Table rows pass `onTap` and `semanticLabel` to `ZodiannTableRow`. List rows are wrapped, inside the divider, in a private `_TappableRow({required VoidCallback onTap, required String semanticLabel, required Widget child})` that follows `ZodiannTableRow`'s own structure (`Semantics(container, button, label, onTap)` over `FocusableActionDetector` with `ActivateIntent`, `MouseRegion`, opaque `GestureDetector` excluded from semantics; fill under, ring over; `ZodiannStates.focusRingWidth`). The `MergeSemantics` per row stays. Update the class comment.
-- [ ] **Step 5: Run** the same command, then `flutter test` in `packages/feature_wheel` and `flutter test test/l10n` in `packages/shared_ui`. Expected: PASS.
+- [ ] **Step 5: Run** the same command, then `flutter test` in `packages/feature_wheel`, `flutter test test/l10n` in `packages/shared_ui` and `dart run melos run lint` at the root. Expected: PASS.
 - [ ] **Step 6: Commit** `feat(ZOD-WHL-022): make the crossing rows tappable`.
 
 ### Task 2: A time the field cannot hold against
@@ -117,6 +117,7 @@ void leaveTextField();
 **On a tap, in this order:** `leaveTextField()`; `pause()`; `goToMoment(crossingDisplayInstant(crossing))`; `snapTo(crossing.degree.toDouble(), animate: animate)`; then, in a post-frame callback (with `scheduleFrame()`), the scroll. `animate` and `MediaQuery.paddingOf(context).top` are read in `build`. The scroll:
 
 ```dart
+if (!mounted) return;
 final wheel = widget.wheelKey.currentContext;
 if (wheel == null) return;
 final position = Scrollable.maybeOf(wheel)?.position;
@@ -127,19 +128,21 @@ final target = (RenderAbstractViewport.of(box).getOffsetToReveal(box, 0).offset 
 // animateTo(snapDuration, easeInOutCubic), or jumpTo when not animating
 ```
 
-- [ ] **Step 1: Harness.** `pumpCrossingsPanel` passes a fresh unattached `GlobalKey()`. Add `pumpCrossingsPage(tester, search, {Size window, bool reducedMotion, bool iosReduceMotion, bool withField})`: under `crossingsApp`, a `Scaffold(extendBodyBehindAppBar: true)` with a 64-high app bar whose body is a `SingleChildScrollView` padded at the top by the body's `MediaQuery` top padding, holding: a 500-high box carrying `wheelKey`, the `WheelTimeField` when `withField`, a 700-high gap, the panel, a 900-high gap. Returns `wheelKey`. The search answers 100 hand-built Sun and Mercury rows with distinct degrees and times.
-- [ ] **Step 2: Write the failing tests** (windows 390 × 844 and 1440 × 900 for the first):
-  - scroll the page so the panel is at the top, scroll the inner list deep, tap a visible row, pump the frame and 450 ms: moment is the row's `crossingDisplayInstant`; pointer equals its degree; the wheel box's top is at 64 (± 0.5); the inner list's offset is unchanged (criteria 1 to 3);
+- [ ] **Step 1: Harness.** `pumpCrossingsPanel` passes a fresh unattached `GlobalKey()`. Add `pumpCrossingsPage(tester, search, {Size window, bool reducedMotion, bool iosReduceMotion, bool withField})`: under `crossingsApp`, a `Scaffold(extendBodyBehindAppBar: true)` with a 64-high app bar whose body is a `SingleChildScrollView` padded at the top by the body's `MediaQuery` top padding, holding: a 300-high gap, a 500-high box carrying `wheelKey`, the `WheelTimeField` when `withField`, a 700-high gap, the panel, a 900-high gap. Returns `wheelKey`. The search answers 100 hand-built Sun and Mercury rows with distinct degrees and times.
+- [ ] **Step 2: Write the failing tests** (windows 390 × 844 and 1440 × 900 for the first). Timing: the page scroll starts in a post-frame callback, one frame after the snap's ticker. After a tap use `pump()`, `pump()`, then `pump(450 ms)` (or `pumpAndSettle`); for mid-way `pump()`, `pump()`, `pump(225 ms)`.
+  - scroll the page so the panel is at the top, scroll the inner list deep, tap a visible row and let both animations end: moment is the row's `crossingDisplayInstant`; pointer equals its degree; the wheel box's top is at 64 (± 0.5) and the page offset is 300; the inner list's offset is unchanged (criteria 1 to 3);
   - mid-way (225 ms) the page offset is strictly between start and end;
   - while playing: `playing` is false afterwards and the moment is unchanged after 500 ms more;
-  - `reducedMotion`, and separately `iosReduceMotion`: after the frames of the tap, pointer and page are final and `tester.binding.transientCallbackCount == 0`;
-  - second row tapped at 225 ms: moment, pointer and page end at the second;
+  - `reducedMotion`, and separately `iosReduceMotion`: after two `pump()`s, pointer and page are final and `tester.binding.transientCallbackCount == 0`;
+  - (`pumpCrossingsPanel`, where the page does not scroll) a second row tapped at 225 ms: moment and pointer end at the second;
+  - (`pumpCrossingsPage`) a touch on a row at 225 ms of the page scroll: the moment stays the first row's, the page stays between start and target, the wheel still ends on the first degree, no exception;
   - `withField`, rejected text in the field, tap a row: the field shows the row's time, no error;
-  - `withField`, focused field with a valid typed time, row activated by the semantics tap action: the moment is the row's, and stays after another pump;
+  - `withField`, focused field with a valid typed time, row activated by the semantics tap action: the moment is the row's, stays after another pump, and no text field holds the focus;
+  - focused From filter date with a new, unapplied date, row activated by the semantics tap action: the filter's From is the typed date and the moment is the tapped row's;
   - panel with an unattached key (`pumpCrossingsPanel`): tap sets moment and pointer, no exception;
   - a 2026-11-22 05:36:59.700Z crossing sets the moment to 05:37:00Z.
 - [ ] **Step 3: Run** `cd packages/feature_wheel && flutter test test/crossings/wheel_crossings_navigate_test.dart`. Expected: FAIL, no `wheelKey` parameter.
-- [ ] **Step 4: Implement,** and extend the panel's class comment: what a tap does, and that `wheelKey` must sit on a widget that stays mounted inside the page's scroll view.
+- [ ] **Step 4: Implement,** and extend the panel's class comment: what a tap does; that `wheelKey` is created once and sits on a widget that stays mounted inside the page's scroll view; and that the panel's top `MediaQuery` padding is taken as the top bar's height.
 - [ ] **Step 5: Run** the same command, then `flutter test` in `packages/feature_wheel`, `dart test test/architecture` at the root and `dart run melos run lint`. Expected: exit 0 each.
 - [ ] **Step 6: Commit** `feat(ZOD-WHL-022): go to a tapped crossing`.
 
@@ -147,7 +150,7 @@ final target = (RenderAbstractViewport.of(box).getOffsetToReveal(box, 0).offset 
 
 - [ ] **Step 1:** Independent whole-branch review (superpowers:requesting-code-review) of `ca7bb57..HEAD`; fix important findings test-first.
 - [ ] **Step 2:** Verify one at a time, recording exit codes, counts and the head: `flutter test` in `packages/feature_wheel`, `packages/shared_ui` and `apps/astro_mobile`; `dart test test/architecture`; `dart run melos run lint` (pinned SDK's `bin` on `PATH`).
-- [ ] **Step 3:** Task file: tick the three criteria on host evidence, saying no device run covers them. `docs/development/TASKS.md`, `docs/PROGRESS.md`. Note in ZOD-WHL-025: pass `WheelCrossingsPanel` a `wheelKey` on the wheel panel; use one non-lazy page scroll view (`SingleChildScrollView`, not `ListView`), or the wheel is unmounted when the user is far down and the page will not scroll; device check of the tap, the scroll under the top bar in both languages, and reduced motion.
+- [ ] **Step 3:** Task file: tick the three criteria on host evidence, saying no device run covers them. `docs/development/TASKS.md`, `docs/PROGRESS.md`. Note in ZOD-WHL-025: pass `WheelCrossingsPanel` a `wheelKey` on the wheel panel; use one non-lazy page scroll view (`SingleChildScrollView`, not `ListView`), or the wheel is unmounted when the user is far down and the page will not scroll; create `wheelKey` once, in the screen's `State`; do not remove the top `MediaQuery` padding between the shell and the panel; device check of the tap, the scroll under the top bar in both languages, reduced motion, and whether the positions table reads the crossed degree. Record D1 in this task's Notes; D1 to D3, and D2's string being outside the kit, under PROGRESS Technical Decisions. Note in ZOD-NFR-010: the crossing-row page scroll is a new animation to audit.
 - [ ] **Step 4:** Commit, scan `git log -p origin/main..HEAD` for device identifiers and personal data, push, open the PR, record its link.
 
 ## Execution notes
@@ -158,4 +161,18 @@ Sequential, in the current session: Task 3 consumes Tasks 1 and 2. No subagent s
 
 - No device check until ZOD-WHL-025 mounts the screen; the scroll is proven against a harness shaped like the app shell, not the real layout.
 - With a filter date typed but not applied, a touch on a row applies it first and the rows are recomputed, so that touch may select nothing. The rows then answer the new filter.
+- A touch during the 450 ms page scroll stops it where it is and selects nothing.
+- At the set time the body can read one arcminute short of the crossed degree: the minute is rounded down, and the solver's moment is itself approximate (ZOD-CRS-002). Checked on a device with ZOD-WHL-025.
 - Focus stays on the tapped row after the page moves; moving screen-reader focus to the wheel is not asked by WH-19.
+
+## Plan review
+
+**Round 1 (plan-reviewer, on `aad2ae8`): approve after corrections.**
+
+| ID | Severity | Finding | Done |
+|---|---|---|---|
+| C1 | Critical | a planned test tapped a row while the page was scrolling, which Flutter does not allow | applied: two tests, Review Focus 4, a risk |
+| I1 | Important | the pump timings would fail a correct implementation | applied |
+| I2 | Important | with the wheel at offset 0, "scroll to top" would pass every test | applied: a gap above the wheel |
+| I3 | Important | no test failed without `leaveTextField()` | applied: a focus assertion and a filter-date test |
+| M1 to M5 | Minor | mounted check; records; wheel key and top padding hand-off; arcminute risk; lint in Task 1 | all applied |
