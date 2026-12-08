@@ -68,6 +68,7 @@ final class WheelState {
     this.step = WheelStep.day,
     this.playing = false,
     CrossingFilter? crossingFilter,
+    this.momentResets = 0,
   })
     // Debug asserts: release relies on the controller normalising.
     : assert(pointerLongitude >= 0 && pointerLongitude < 360),
@@ -96,6 +97,10 @@ final class WheelState {
   /// when it was set.
   final CrossingFilter crossingFilter;
 
+  /// How many times a moment was chosen that replaces whatever the date field
+  /// holds ([WheelController.goToMoment]).
+  final int momentResets;
+
   /// Whether moving [units] steps from [moment] (backward when negative) lands
   /// inside the supported date range (ZOD-WHL-016). Only the target counts.
   bool canStepBy(int units) =>
@@ -110,6 +115,7 @@ final class WheelState {
     WheelStep? step,
     bool? playing,
     CrossingFilter? crossingFilter,
+    int? momentResets,
   }) => WheelState(
     pointerLongitude: pointerLongitude ?? this.pointerLongitude,
     dragMode: dragMode ?? this.dragMode,
@@ -117,6 +123,7 @@ final class WheelState {
     step: step ?? this.step,
     playing: playing ?? this.playing,
     crossingFilter: crossingFilter ?? this.crossingFilter,
+    momentResets: momentResets ?? this.momentResets,
   );
 
   @override
@@ -127,7 +134,8 @@ final class WheelState {
       other.moment == moment &&
       other.step == step &&
       other.playing == playing &&
-      other.crossingFilter == crossingFilter;
+      other.crossingFilter == crossingFilter &&
+      other.momentResets == momentResets;
 
   @override
   int get hashCode => Object.hash(
@@ -137,6 +145,7 @@ final class WheelState {
     step,
     playing,
     crossingFilter,
+    momentResets,
   );
 }
 
@@ -252,6 +261,15 @@ class WheelController extends Notifier<WheelState> {
   void setMoment(DateTime utc) {
     if (!utc.isUtc) throw ArgumentError.value(utc, 'utc', 'must be UTC');
     _show(state.copyWith(moment: utc));
+  }
+
+  /// Shows [utc] and counts a reset, so the date field drops whatever it holds
+  /// (ZOD-WHL-022): typed or rejected text cannot stand against a chosen time.
+  ///
+  /// Throws [ArgumentError] if [utc] is not UTC (the state stays unchanged).
+  void goToMoment(DateTime utc) {
+    if (!utc.isUtc) throw ArgumentError.value(utc, 'utc', 'must be UTC');
+    _show(state.copyWith(moment: utc, momentResets: state.momentResets + 1));
   }
 
   /// Shows the current instant, read from [wheelClockProvider].

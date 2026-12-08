@@ -12,6 +12,7 @@ import 'package:shared_ui/shared_ui.dart'
         iconFwd;
 
 import '../state/wheel_state.dart';
+import 'leave_text_field.dart';
 import 'wheel_time_zone_label.dart';
 
 /// The Time panel's transport row (WH-11, MASTER §7.3; ZOD-WHL-016, 017):
@@ -48,23 +49,13 @@ class _WheelTransportRowState extends ConsumerState<WheelTransportRow> {
     super.dispose();
   }
 
-  /// A screen-reader tap sends no pointer event, so a focused text field is
-  /// left here, which applies its typed value before the button acts.
-  void _leaveTextField() {
-    final focus = FocusManager.instance.primaryFocus;
-    if (focus?.context?.findAncestorStateOfType<EditableTextState>() != null) {
-      focus!.unfocus();
-      FocusManager.instance.applyFocusChangesIfNeeded();
-    }
-  }
-
   void _step(int units) {
-    _leaveTextField();
+    leaveTextField();
     ref.read(wheelStateProvider.notifier).stepBy(units);
   }
 
   void _togglePlayback() {
-    _leaveTextField();
+    leaveTextField();
     final controller = ref.read(wheelStateProvider.notifier);
     ref.read(wheelStateProvider).playing
         ? controller.pause()

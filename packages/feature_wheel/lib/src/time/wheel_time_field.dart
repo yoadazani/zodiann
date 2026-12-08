@@ -65,6 +65,10 @@ class _WheelTimeFieldState extends ConsumerState<WheelTimeField> {
       wheelStateProvider.select((s) => (s.moment, s.playing)),
       (_, _) => _syncText(),
     );
+    ref.listenManual(
+      wheelStateProvider.select((s) => s.momentResets),
+      (_, _) => _showMoment(),
+    );
   }
 
   @override
@@ -124,6 +128,11 @@ class _WheelTimeFieldState extends ConsumerState<WheelTimeField> {
 
   void _now() {
     ref.read(wheelStateProvider.notifier).setNow();
+    _showMoment();
+  }
+
+  /// Shows the state's moment over anything typed, and drops the error.
+  void _showMoment() {
     _canonical = _format(ref.read(wheelStateProvider).moment);
     _controller.text = _canonical;
     setState(() => _failure = null);

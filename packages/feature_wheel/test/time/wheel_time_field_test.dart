@@ -359,4 +359,79 @@ void main() {
       handle.dispose();
     });
   });
+
+  group('a chosen moment replaces the draft (ZOD-WHL-022)', () {
+    // 05:36Z, shown 07:36 in UTC+2.
+    final target = DateTime.utc(2026, 11, 22, 5, 36);
+    const shown = '22/11/2026 07:36';
+
+    Future<void> goTo(WidgetTester tester, DateTime utc) async {
+      containerOf(tester).read(wheelStateProvider.notifier).goToMoment(utc);
+      await tester.pump();
+    }
+
+    testWidgets('rejected text and its error go', (tester) async {
+      await pumpTimePanel(tester);
+      await submitTime(tester, '31/02/2026 12:00');
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pump();
+
+      await goTo(tester, target);
+
+      expect(shownMoment(tester), target);
+      expect(inputText(tester), shown);
+      expect(find.text(_formatEn), findsNothing);
+    });
+
+    testWidgets('uncommitted text goes and is not applied later', (
+      tester,
+    ) async {
+      await pumpTimePanel(tester);
+      await tester.tap(timeInput);
+      await tester.enterText(timeInput, '10/11/2026 14:30');
+
+      await goTo(tester, target);
+      expect(inputText(tester), shown);
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pump();
+
+      expect(shownMoment(tester), target);
+      expect(inputText(tester), shown);
+    });
+
+    testWidgets('rejected text goes even when the moment is unchanged', (
+      tester,
+    ) async {
+      await pumpTimePanel(tester);
+      await submitTime(tester, '31/02/2026 12:00');
+
+      await goTo(tester, testMoment);
+
+      expect(inputText(tester), '09/11/2026 12:00');
+      expect(find.text(_formatEn), findsNothing);
+    });
+
+    testWidgets('a local time is refused and nothing changes', (tester) async {
+      await pumpTimePanel(tester);
+      final controller = containerOf(tester).read(wheelStateProvider.notifier);
+      final before = containerOf(tester).read(wheelStateProvider);
+
+      expect(
+        () => controller.goToMoment(DateTime(2026, 11, 22)),
+        throwsArgumentError,
+      );
+      expect(containerOf(tester).read(wheelStateProvider), before);
+    });
+
+    testWidgets('setMoment still keeps rejected text', (tester) async {
+      await pumpTimePanel(tester);
+      await submitTime(tester, '31/02/2026 12:00');
+
+      containerOf(tester).read(wheelStateProvider.notifier).setMoment(target);
+      await tester.pump();
+
+      expect(inputText(tester), '31/02/2026 12:00');
+      expect(find.text(_formatEn), findsOneWidget);
+    });
+  });
 }
