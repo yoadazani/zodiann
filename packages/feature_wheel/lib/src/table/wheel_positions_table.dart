@@ -14,7 +14,7 @@ import 'positions_rows.dart';
 /// with its glyph and name, sign, position and motion. The row of the body
 /// under the pointer is selected (DESIGN_DECISIONS D8).
 ///
-/// [results] is the screen's own positions (`WheelScreen` computes them once
+/// [results] is the screen's own positions (`WheelDrawing` computes them once
 /// per moment); the table never asks the port. It watches the screen's state
 /// only for the selected body, so a drag that keeps the same body selected
 /// rebuilds nothing.

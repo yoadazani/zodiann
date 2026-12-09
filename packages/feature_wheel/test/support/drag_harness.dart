@@ -23,7 +23,7 @@ Future<void> pumpDragWheel(
   Locale locale = const Locale('en'),
   List<ProviderObserver> observers = const [],
   Map<Body, double> longitudes = const {},
-  Widget screen = const WheelScreen(),
+  Widget screen = const WheelDrawing(),
   FakePort? port,
   bool pinPointer = true,
   LocalTimeZone? zone,
@@ -85,7 +85,7 @@ Future<void> pumpDragWheel(
 }
 
 ProviderContainer containerOf(WidgetTester tester) =>
-    ProviderScope.containerOf(tester.element(find.byType(WheelScreen)));
+    ProviderScope.containerOf(tester.element(find.byType(WheelDrawing)));
 
 double pointerLongitude(WidgetTester tester) =>
     containerOf(tester).read(wheelStateProvider).pointerLongitude;

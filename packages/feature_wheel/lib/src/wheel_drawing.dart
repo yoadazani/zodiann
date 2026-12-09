@@ -27,7 +27,7 @@ import 'state/wheel_state.dart';
 import 'time/wheel_positions.dart';
 import 'wheel_drag_surface.dart';
 
-/// The zodiac wheel screen host (ZOD-WHL-001): the wheel canvas on the
+/// The wheel drawing (ZOD-WHL-001): the wheel canvas on the
 /// screen's one provider.
 ///
 /// A view wider than 1100 draws the desktop proportion table with the 11°
@@ -41,15 +41,21 @@ import 'wheel_drag_surface.dart';
 /// nor the moment changes (a pointer drag never asks the port again), and
 /// draws them as the body markers. A body whose position failed has no marker,
 /// so a line under the wheel names it.
-class WheelScreen extends ConsumerStatefulWidget {
-  /// The wheel screen.
-  const WheelScreen({super.key});
+class WheelDrawing extends ConsumerStatefulWidget {
+  /// The wheel drawing.
+  const WheelDrawing({super.key, this.results});
+
+  /// The body positions to draw, when the screen has already computed them
+  /// for the state's moment (ZOD-WHL-025): the screen computes them once for
+  /// the drawing, the positions table and the readout. Null makes the drawing
+  /// resolve its own through `wheelEphemerisProvider`.
+  final Map<Body, EphemerisResult>? results;
 
   @override
-  ConsumerState<WheelScreen> createState() => _WheelScreenState();
+  ConsumerState<WheelDrawing> createState() => _WheelDrawingState();
 }
 
-class _WheelScreenState extends ConsumerState<WheelScreen> {
+class _WheelDrawingState extends ConsumerState<WheelDrawing> {
   // The three fixed layers are const: they have no `==`, so a non-const
   // instance would force a repaint on every rebuild.
   static const List<WheelLayer> _fixed = [
@@ -89,7 +95,7 @@ class _WheelScreenState extends ConsumerState<WheelScreen> {
         ? WheelProportions.compact
         : WheelProportions.desktop;
     _refresh(
-      _cache.resolve(port, state.moment),
+      widget.results ?? _cache.resolve(port, state.moment),
       compact ? BodySpread.compactSeparation : BodySpread.desktopSeparation,
     );
     final wheel = WheelDragSurface(

@@ -52,7 +52,7 @@ Future<void> _pumpScreen(
         home: Material(
           child: Column(
             children: [
-              const SizedBox.square(dimension: 600, child: WheelScreen()),
+              const SizedBox.square(dimension: 600, child: WheelDrawing()),
               const SizedBox(width: 428, child: WheelTransportRow()),
               Consumer(
                 builder: (context, ref, _) => UnderPointerReadout(
