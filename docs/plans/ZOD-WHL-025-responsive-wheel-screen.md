@@ -18,18 +18,20 @@
 - One non-lazy vertical scroll view (`SingleChildScrollView`), no sideways scroll view between the page and the wheel (WHL-022 note). Keep the top `MediaQuery` padding from the shell: the page's top padding is that value plus the gutter.
 - The panels are mounted under the screen's own `MediaQuery` (the positions table and the crossings panel read the width from it). No `IntrinsicHeight`/`IntrinsicWidth` anywhere above the readout, the table or the wheel.
 - The screen reads no provider before it is first shown beyond what the parts already read (WHL-023).
-- Each panel keeps its state across a layout change (window resize, rotation): the wheel panel, Time panel, Positions panel and crossings panel each get a `GlobalKey` created once in the screen's `State`.
+- Each stateful part keeps its state across a layout change (window resize, rotation): `WheelDrawing`, `WheelTimeField`, `WheelStepControl`, `WheelTransportRow`, `WheelPositionsTable`, `WheelCrossingsPanel`, and the wheel panel (as `wheelKey`) each get a `GlobalKey` created once in the screen's `State`, and each is used exactly once per frame in every layout branch. A key on an outer panel alone does not keep state when the inner structure changes (R1-I2).
+- The screen's `build` watches only `wheelStateProvider.select((s) => s.moment)` and `wheelEphemerisProvider`; `WheelDrawing` keeps its own full-state watch. A pointer move rebuilds the screen zero times (R1-I5).
+- Kit metrics (`_source/wheel.html`): wheel stage padding `s5 s6 s3` (desktop), `s5` (tablet), `s3 0 s2` (phone, so the drawing is the full panel width); the drawing is capped at 680 px and centred in the stage; readout padding `s5 s6 s6`; phone page padding `s3 s4 s6` (24 at the bottom). State the value used for the page's bottom padding in the code and the test (R1-I3). Content box: 1440 including the gutters; tested at 1920 (R1-M1).
 - No new dependency, no new provider. New strings only for the three panel heads that have none (Task 1).
 - No change under `design-reference/`. Out of scope: the crossings Export button's behaviour (ZOD-XLS-013), the Hebrew wording of anything the kit already has, any change to a part's own internals except where Task 5 names one.
 - Call the SDK by path (`.fvm/flutter_sdk/bin/…`), not `fvm.bat`; one package's tests at a time (low memory).
 
 ## Decisions
 
-- **D1. Name.** The assembled screen takes the name `WheelScreen` because the router and the task name it; the existing class becomes `WheelDrawing` (public, exported, same file moved to `wheel_drawing.dart`). Tests that host the drawing on its own switch to `WheelDrawing` (harnesses `drag_harness.dart`, `step_harness.dart`, and the four test files). *Recommendation; the alternative is a new name for the assembled screen and no rename. The rename keeps the public name honest at the cost of one mechanical diff.*
-- **D2. Which width rule.** The layout uses `ZodiannBreakpoint.forWidth` (desktop from 1100 inclusive). The wheel drawing keeps its own rule from ZOD-WHL-024 (compact at 1100 and narrower). At exactly 1100 the page is therefore the desktop layout with the compact drawing in a roughly 562 px wide wheel panel. That settles the ZOD-WHL-024 hand-off ("at exactly 1100 handle it"): the readout row never lands in the 250 px column, because the 250 column only exists below 1100. Task 3 tests 1100 and 1099.
+- **D1. Name.** The assembled screen takes the name `WheelScreen` because the router and the task name it; the existing class becomes `WheelDrawing` (public, exported, same file moved to `wheel_drawing.dart`). Files that mention `WheelScreen` today: `test/wheel_screen_test.dart` (about 34 hits, renamed to `wheel_drawing_test.dart`), `test/wheel_initial_screen_test.dart`, `test/time/wheel_playback_screen_test.dart`, `test/support/drag_harness.dart`, `test/support/step_harness.dart`, `test/fixtures/aspect_chords/README.md`, `lib/src/table/wheel_positions_table.dart` (doc comment). These switch to `WheelDrawing`. *Recommendation; the alternative is a new name for the assembled screen and no rename. The rename keeps the public name honest at the cost of one mechanical diff.*
+- **D2. Which width rule (open: needs the owner).** The layout uses `ZodiannBreakpoint.forWidth` (desktop from 1100 inclusive). The wheel drawing keeps its own rule from ZOD-WHL-024 (compact at 1100 and narrower). At exactly 1100 the page is therefore the desktop layout with the compact drawing in a roughly 562 px wide wheel panel. The kit's own CSS differs: its tablet rule is `max-width: 1100px` and its phone rule `max-width: 700px`, so in the kit 1100 and 700 are tablet and phone, while MASTER §6 and `ZodiannBreakpoint` say desktop from 1100 and phone below 700. Recommendation (a): keep MASTER §6 and `ZodiannBreakpoint` (outranks the kit CSS; every existing part already follows it; no part changes) and check kit fidelity at 1101, 1180, 699 and 701, not at the boundaries, recording the deliberate deviation. Option (b) follows the kit CSS with a page-local rule, which would also need `WheelReadoutPanel` to change. That settles the ZOD-WHL-024 hand-off ("at exactly 1100 handle it"): the readout row never lands in the 250 px column, because the 250 column only exists below 1100. Task 3 tests 1100 and 1099.
 - **D3. Row heights on desktop.** The wheel panel and the end column align at the start and take their own heights (the kit's panels end at different heights: the wheel panel is taller). No stretch, so no `IntrinsicHeight`.
-- **D4. Panel heads.** Time: title "Time". Positions: title "Positions", meta "11 bodies" (plural of the body count). Wheel panel: `WheelDragModeBar` is its head (WHL-010 note), no second head. Strings and their Hebrew come from the kit's own text (read in Task 1); if the kit has no Hebrew for one, ask the owner rather than invent it.
-- **D5. Router wiring.** `appRouterProvider` passes a `screenBuilder` that returns `WheelScreen` for `AppRoute.wheel` and the existing stub for the others. Tests that override `appRouterProvider` are unaffected. A new app-level test proves `/wheel` shows the screen.
+- **D4. Panel heads.** Time: title "Time". Positions: title "Positions", meta "11 bodies" (plural of the body count; mind Hebrew's plural categories). Wheel panel: `WheelDragModeBar` renders its own head (see the parts table), no second head. The kit has the text in both languages (`kit.js` ~96 to 99: 'זמן', 'מיקומים', '11 גופים'); take it from there.
+- **D5. Router wiring.** `appRouterProvider` passes a `screenBuilder` that returns `WheelScreen` for `AppRoute.wheel` and the existing stub for the others. Tests that override `appRouterProvider` are unaffected, but four that pump `ZodiannApp` without an override are not: `app_shell_test.dart`, `l10n_test.dart`, `localization/first_launch_test.dart`, `theme_switch_test.dart` (`/wheel` is the initial route, and the unbound `wheelEphemerisProvider` throws `StateError: No EphemerisPort is bound for the wheel`). Task 8 gives them a stub `screenBuilder` through an `appRouterProvider` override (or the wheel's fake bindings if a test needs the real screen). A new app-level test proves `/wheel` shows the screen.
 - **D6. Verification scope.** Host tests close the layout criteria's structure (order, column counts, proportions, no horizontal scroll). "Matches the screenshot" is closed by measured geometry against the kit and by a by-eye comparison of renders next to the screenshots. The device checks the earlier tasks handed to this one are listed in Task 7; they need the owner's approval to install, and no installed app is overwritten or removed (memory rule).
 - **D7. Subagents.** Sequential, native (`executing-plans`). Tasks 3 to 5 touch the same file and depend on each other, so nothing here is independent.
 
@@ -37,7 +39,7 @@
 
 | Part | Mount | Note |
 |---|---|---|
-| `WheelDragModeBar` | head of the wheel `ZodiannPanel` | hint wraps below on phone by itself |
+| `WheelDragModeBar` | first child of the wheel panel's body column | it is a widget that *returns* a `ZodiannPanelHead` (not one itself, so it cannot be `ZodiannPanel.head`, which is typed `ZodiannPanelHead?`); it draws its own head and rule, so the panel has `bodyPadding: EdgeInsets.zero` and no `head` (R1-C1) |
 | `WheelDrawing` (old `WheelScreen`) | wheel panel body | needs a bounded width; owns the drag surface and the failed-positions line |
 | `WheelReadoutPanel(longitudes:)` | below the wheel (desktop, phone) or in a 250 column beside it (tablet) | padding 20/24/24 (16 phone) and the `line-soft` rule belong to the screen |
 | `WheelTimeField`, `WheelStepControl`, `WheelTransportRow` | Time panel body | the step control's 44 px slot already adds 2 px above and below: take them out of the gap; at tablet width the step control sits beside the field |
@@ -61,7 +63,7 @@ The one positions map: `WheelScreen` resolves it once per build through `WheelPo
 
 **Files:** `docs/development/TASKS.md`.
 
-- [ ] Read the statuses of ZOD-WHL-014 (reads "Not Started") and ZOD-WHL-018 (reads "In Progress") against PROGRESS (both implemented, In Progress for their device check). Set TASKS.md to what PROGRESS and the task files record, and say so in the commit. Do not change any task file's criteria.
+- [ ] ZOD-WHL-014 reads "Not Started" in `TASKS.md` (line 166) while its task file and PROGRESS record it implemented and In Progress for its device check; ZOD-WHL-018 already reads "In Progress". Change only the WHL-014 row, and say so in the commit. Do not change any task file's criteria.
 - [ ] Commit `docs(ZOD-WHL-025): reconcile the WHL-014 and WHL-018 statuses`.
 
 ### Task 1: Panel head strings
@@ -69,8 +71,8 @@ The one positions map: `WheelScreen` resolves it once per build through `WheelPo
 **Files:** `packages/shared_ui/lib/l10n/app_en.arb`, `app_he.arb` (keep the Hebrew file's line endings: diff against `main` must show only the new lines, see the WHL-013 review), generated l10n output as the repo does it, a string test in `packages/shared_ui/test`.
 
 - [ ] Read the kit's wheel page text for the three heads (search `design-reference/zodiann/` for "11 bodies"), EN and HE.
-- [ ] Write the failing test: `wheelTimeTitle`, `wheelPositionsTitle`, `wheelPositionsCount(count)` exist in EN and HE with the kit's text (plural form in both).
-- [ ] Add the strings with `@` descriptions as the neighbours have; regenerate; run the test green; `dart run melos run lint` for the l10n check.
+- [ ] Write the failing test: `wheelTimeTitle`, `wheelPositionsTitle`, `wheelPositionsCount(count)` exist in EN and HE with the kit's text (plural form in both). Run: from `packages/shared_ui`, `<sdk>/flutter test test/<l10n test file>`. Expected RED: `The getter 'wheelTimeTitle' isn't defined`.
+- [ ] Add the strings with `@` descriptions as the neighbours have; regenerate (`flutter gen-l10n` in `packages/shared_ui`, per its `l10n.yaml`); run the test green; `dart run melos run lint` for the l10n check.
 - [ ] Commit `feat(ZOD-WHL-025): add the Time and Positions panel head strings`.
 
 ### Task 2: Extract `WheelDrawing`; share one positions map
@@ -78,8 +80,8 @@ The one positions map: `WheelScreen` resolves it once per build through `WheelPo
 **Files:** `lib/src/wheel_drawing.dart` (moved from `wheel_screen.dart`), `lib/feature_wheel.dart`, the harnesses and tests that host the drawing, `lib/src/table/wheel_positions_table.dart` (doc comment mention only).
 
 - [ ] Move the class and `_PositionsUnavailable` to `wheel_drawing.dart` as `WheelDrawing`; add `results` (optional `Map<Body, EphemerisResult>?`) used instead of the cache when given.
-- [ ] Rename the 33 usages in tests and the two harnesses; run `feature_wheel` tests: same pass count as before (871 passed, 7 skipped at `139b1c0`) apart from the renamed file names. This is the refactor step: it must be green before the screen exists.
-- [ ] Failing test first for the new parameter: a drawing given `results` does not call the port (a counting fake port), and draws the same markers.
+- [ ] Rename in the files listed under D1; run `flutter test` from `packages/feature_wheel`: same pass count as before (871 passed, 7 skipped at `139b1c0`); the renamed `wheel_drawing_test.dart` keeps its tests. This is the refactor step: it must be green before the screen exists.
+- [ ] Failing test first for the new parameter (Expected RED: `No named parameter with the name 'results'`; run `flutter test test/wheel_drawing_test.dart` from `packages/feature_wheel`): a drawing given `results` does not call the port (a counting fake port), and draws the same markers.
 - [ ] Commit `refactor(ZOD-WHL-025): split the wheel drawing from the screen`.
 
 ### Task 3: The phone layout (single column) and the page shell
@@ -87,15 +89,15 @@ The one positions map: `WheelScreen` resolves it once per build through `WheelPo
 **Files:** `lib/src/wheel_screen.dart` (new assembled screen), `lib/src/layout/wheel_panels.dart` (the wheel panel, Time panel, Positions panel builders), test `test/wheel_screen_layout_test.dart`, harness `test/support/screen_harness.dart`.
 
 - [ ] Harness: pumps `WheelScreen` under the theme, localizations, a fake ephemeris port and a fixed clock at a given logical size, text scale and text direction, under a `MediaQuery` with a 56 px top padding (as the shell supplies).
-- [ ] Failing tests at 390 and 320 wide: the five regions appear in the order wheel, readout (and legend), Time, Positions, crossings, top to bottom, each full width minus the 16 gutters; a chip appears for the Sun (WHL-009 note); the positions table's rows appear and the selected row follows the pointer (WHL-018 note); no horizontal `Scrollable` and no overflow exception.
-- [ ] Implement: `SingleChildScrollView` → `Center` → `ConstrainedBox(maxWidth 1440)` → column with the panel gap; page padding `gutter` plus the top padding; `GlobalKey` per panel in `State`; the wheel panel is `ZodiannPanel(head: WheelDragModeBar, clipBehavior…)` with the drawing and, below a `line-soft` rule, the readout panel (padding 16 on phone). The Time panel is `ZodiannPanel(head: title "Time")` with the field row (field and Now), the step control, the transport row, spacing as the kit (the step control's 44 px slot: subtract its 2 px margins from the gap).
+- [ ] Failing tests (run `flutter test test/wheel_screen_layout_test.dart`; Expected RED: `Finder found 0 widgets` for `WheelReadoutPanel`, `WheelPositionsTable`, `WheelCrossingsPanel`; regions are found by `find.byType` of those parts) at 390 and 320 wide: the five regions appear in the order wheel, readout (and legend), Time, Positions, crossings, top to bottom, each full width minus the 16 gutters; a chip appears for the Sun (WHL-009 note); the positions table's rows appear and the selected row follows the pointer (WHL-018 note); no horizontal `Scrollable` and no overflow exception; the drawing is the full panel width (zero stage padding on phone); the drag bar's rule and the panel border are 1 px, not doubled; a pointer move rebuilds the screen zero times (a build-counting wrapper); a resize 390 → 700 → 390 keeps a typed date (state survival is tested here and in Tasks 4 and 5, not only in Task 6).
+- [ ] Implement: `SingleChildScrollView` → `Center` → `ConstrainedBox(maxWidth 1440)` → column with the panel gap; page padding `gutter` plus the top padding; `GlobalKey` per panel in `State`; the wheel panel is `ZodiannPanel(bodyPadding: EdgeInsets.zero, child: Column[WheelDragModeBar(), stage (kit padding, drawing capped at 680 and centred), line-soft rule, readout (kit padding)])`. The Time panel is `ZodiannPanel(head: title "Time")` with the field row (field and Now), the step control, the transport row, spacing as the kit (the step control's 44 px slot: subtract its 2 px margins from the gap).
 - [ ] Green; commit `feat(ZOD-WHL-025): add the wheel screen with the phone layout`.
 
 ### Task 4: Tablet layout
 
 **Files:** same two files, same test file.
 
-- [ ] Failing tests at 700, 834 and 1099: the wheel panel is full width with the readout in a 250 px column at its end side (a left rule in LTR: logical), the wheel drawing fills the rest; Time full width with the step control beside the field; Positions and Degree crossings side by side with equal widths and the crossings panel at a bounded width; the page has no horizontal scroll; at 700 the drawing is not narrower than its minimum (record the number).
+- [ ] Failing tests at 700, 834 and 1099: the wheel panel is full width with the readout in a 250 px column at its end side (a left rule in LTR: logical), the wheel drawing fills the rest (the readout is found by `find.byType(WheelReadoutPanel)` inside a 250 px box; Task 5's 470 column likewise by a keyed box); the drawing is capped at 680 and centred at 1440 and 1920; Time full width with the step control beside the field; Positions and Degree crossings side by side with equal widths and the crossings panel at a bounded width; the page has no horizontal scroll; at 700 the drawing is not narrower than its minimum (record the number).
 - [ ] Implement with `ZodiannBreakpoint.forWidth`. The readout column holds `WheelReadoutPanel`, whose legend sits below the readout at tablet (it decides itself).
 - [ ] Green; commit `feat(ZOD-WHL-025): add the tablet layout`.
 
@@ -103,7 +105,7 @@ The one positions map: `WheelScreen` resolves it once per build through `WheelPo
 
 **Files:** same.
 
-- [ ] Failing tests at 1100, 1180, 1440 and 1920: the end column is exactly 470 wide, the wheel panel takes the rest (at 1100: 1100 − 48 − 20 − 470 = 562), Time above Positions in the end column with the panel gap between, Degree crossings full width below both, content centred and at most 1440 wide; the readout row has the legend beside the readout; the drawing is compact at 1100 and desktop above (D2), and the compact drawing at 1100 does not overflow its panel.
+- [ ] Failing tests at 1100, 1101, 1180, 1440 and 1920: the end column is exactly 470 wide, the wheel panel takes the rest (at 1100: 1100 − 48 − 20 − 470 = 562), Time above Positions in the end column with the panel gap between, Degree crossings full width below both, content centred and at most 1440 wide; the readout row has the legend beside the readout; the drawing is compact at 1100 and desktop above (D2), and the compact drawing at 1100 does not overflow its panel.
 - [ ] Implement as a `Row` (`crossAxisAlignment: start`, D3) over `Expanded` and a 470 `SizedBox`.
 - [ ] Green; commit `feat(ZOD-WHL-025): add the desktop layout`.
 
@@ -115,7 +117,7 @@ The one positions map: `WheelScreen` resolves it once per build through `WheelPo
   - Resize 390 → 834 → 1440 → 390 with a typed, unsubmitted date, a crossing query result and playback running: the text, the result list and the playing state survive; the crossings query ran once.
   - Hebrew at the three widths: the wheel panel is at the right (start) on desktop, the drawing's painter is under an LTR `Directionality`, nothing mirrors in the drawing.
   - Text scale 2.0 at 320: no overflow exception, no horizontal scroll. Record any clipped date field in the plan (WHL-020 note) instead of fixing it in this task unless it is a one-line layout fix in the screen.
-  - Drag: a drag started on the disc in the scrolling phone page turns the wheel and the page offset does not change; a vertical drag from beside the disc (the panel padding) scrolls the page.
+  - Drag: a drag started on the disc in the scrolling phone page turns the wheel and the page offset does not change; a vertical drag that starts in the stage's top padding (outside the drag surface's hit area, asserted by offset) scrolls the page.
   - A crossing row tap scrolls the page to the wheel panel and sets the time (WHL-022), under the top bar padding.
 - [ ] Fix what fails, minimally, in the screen only. If a failure points into a part (for example the positions table's width), stop and report it before changing the part.
 - [ ] Commit `test(ZOD-WHL-025): cover state survival, Hebrew, large text and gestures`.
@@ -124,7 +126,7 @@ The one positions map: `WheelScreen` resolves it once per build through `WheelPo
 
 **Files:** `test/wheel_screen_fidelity_test.dart`, fixtures under `test/fixtures/wheel_screen/` (measurements only; no copy of the kit's images).
 
-- [ ] Measure the kit's panel rectangles at 1440, 1100, 1000, 834 and 390 with the method the earlier fixtures used (see `test/fixtures/aspect_legend/` and its README or generator). If the kit cannot be rendered here, take the rectangles from the supplied screenshots and say so in the fixture header.
+- [ ] Measure the kit's panel rectangles at 1440, 1180, 1101, 1000, 834, 701, 699 and 390 (off the boundaries, D2) with the method the earlier fixtures used (see `test/fixtures/aspect_legend/` and its README or generator). If the kit cannot be rendered here, take the rectangles from the supplied screenshots and say so in the fixture header.
 - [ ] Failing test: each panel's rectangle in the Flutter layout is within 4 px of the measurement (as ZOD-WHL-018's edges).
 - [ ] Render the screen at the three breakpoints and look at it beside the screenshots (by eye, as in WHL-024); record the result and any difference in PROGRESS.
 - [ ] Commit `test(ZOD-WHL-025): check the layout against the kit's measurements`.
@@ -133,7 +135,7 @@ The one positions map: `WheelScreen` resolves it once per build through `WheelPo
 
 **Files:** `apps/astro_mobile/lib/src/navigation/app_router.dart`, `apps/astro_mobile/test/navigation/wheel_route_test.dart`.
 
-- [ ] Failing test: the real `appRouterProvider` shows `WheelScreen` at `/wheel` and the stub on the other routes; leaving to `/square` pauses playback (the existing guard; do not change it); the shell's top bar sits over the page and the first panel starts below it.
+- [ ] Run the full `apps/astro_mobile` suite before this task's commit. Expected RED for the four `ZodiannApp` tests above: `StateError: No EphemerisPort is bound for the wheel`; fix them as D5 says. Failing test: the real `appRouterProvider` shows `WheelScreen` at `/wheel` and the stub on the other routes; leaving to `/square` pauses playback (the existing guard; do not change it); the shell's top bar sits over the page and the first panel starts below it.
 - [ ] Implement D5. Run the full `apps/astro_mobile` suite: the existing router tests that override the provider keep passing.
 - [ ] Commit `feat(ZOD-WHL-025): route the wheel screen`.
 
@@ -149,14 +151,19 @@ The one positions map: `WheelScreen` resolves it once per build through `WheelPo
 
 Handed to this task by earlier notes: drag on the wheel in the scrolling page versus beside it (WHL-010); keyboard on a Bluetooth keyboard (WHL-012); TalkBack lists the four actions and each speaks, and a silent change-date action may need an announcement (WHL-013); 110 ms playback keeps up, leaving the screen and backgrounding pause it, the play button's look (WHL-017); the step control and transport row (WHL-015, 016); the compact wheel's glyph, label and degree sizes, the 16° spread, ℞ overlap (WHL-024); body markers, ℞, chords (WHL-004, 006, 007); legend and readout (WHL-008, 009); table match to the phone screenshot, row tap, reduced motion (WHL-018, 019); filter menus, keyboard, date picker, both languages, the 320 px large-text date fields (WHL-020); real background search with the Swiss files, drag smooth during a long query, list scrolling in the page, a real retrograde triple crossing (WHL-021); the tap, the scroll under the top bar, whether the table reads the crossed degree (WHL-022); the initial state (WHL-023). Install only as a separate test application id and ask first.
 
+## Plan review
+
+Round 1 (plan-reviewer): verdict Needs user decision. Applied: C1 (the drag bar is a widget returning a head, so the panel has no `head`), I1 (four `ZodiannApp` tests), I2 (a key per stateful part, state tests from Task 3), I3 (kit stage padding, 680 cap, page padding), I5 (narrow watch, no longer a risk-only item), I6 (commands and expected RED added for the early tasks; later tasks name test files and finders), I7 (file list), I8 (drag region), M1 to M4. M5: fix the `WheelDragModeBar` doc comment when it is next touched. Needs user decision: D2 and D1 (see Open items).
+
 ## Risks
 
 - **Assembly mismatch with a part's width assumptions** (table, crossings panel, readout): caught by Tasks 3 to 7; a needed change inside a part is reported, not made silently.
 - **GlobalKey reparenting across layouts** can throw if a key appears twice in one frame: Task 6's resize test covers it.
-- **Playback at 110 ms rebuilding the whole page**: the screen watches only what it needs; if a rebuild per tick is measurable, narrow the `ref.watch` with `select`. Not measured on the host; device check.
-- **Three panel strings** need kit text in both languages; if one is missing in Hebrew, it goes to the owner.
+- **Playback at 110 ms**: the screen watches only the moment and the port (Global Constraints); the per-tick cost is a device check.
 
 ## Open items for the owner
 
 1. D1 (rename to `WheelDrawing`) versus a new name for the assembled screen.
-2. D2: confirm the layout switches at 1100 (MASTER §6) while the drawing stays compact up to and including 1100 (ZOD-WHL-024 D2).
+2. D2: (a) layout switches at 1100 and 700 per MASTER §6 and `ZodiannBreakpoint`, kit fidelity checked at 1101, 1180, 699, 701 (recommended); or (b) follow the kit CSS (tablet at 1100 and narrower, phone at 700 and narrower), which also changes `WheelReadoutPanel`. The drawing stays compact up to and including 1100 either way (ZOD-WHL-024 D2).
+
+Task 5 and Task 7 assume (a); they change if the owner picks (b).
