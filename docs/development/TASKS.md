@@ -163,7 +163,7 @@ Every drawing task in this section renders onto a single `CustomPainter` (ARCH-5
 | ZOD-WHL-011 | [Implement change-date drag mode](zodiac-wheel/ZOD-WHL-011-implement-change-date-drag-mode.md) | High | Done (see task notes) |
 | ZOD-WHL-012 | [Implement external-keyboard controls for the wheel](zodiac-wheel/ZOD-WHL-012-implement-external-keyboard-controls-for-the-wheel.md) | Medium | Done (see task notes) |
 | ZOD-WHL-013 | [Implement screen-reader accessibility actions for the wheel](zodiac-wheel/ZOD-WHL-013-implement-screen-reader-accessibility-actions-for-the-wheel.md) | Medium | Done (see task notes) |
-| ZOD-WHL-014 | [Build the Time panel: date/time field and Now button](zodiac-wheel/ZOD-WHL-014-build-the-time-panel-date-time-field-and-now-button.md) | Critical | Not Started |
+| ZOD-WHL-014 | [Build the Time panel: date/time field and Now button](zodiac-wheel/ZOD-WHL-014-build-the-time-panel-date-time-field-and-now-button.md) | Critical | In Progress |
 | ZOD-WHL-015 | [Build the Time panel: step-size segmented control](zodiac-wheel/ZOD-WHL-015-build-the-time-panel-step-size-segmented-control.md) | High | Done (see task notes) |
 | ZOD-WHL-016 | [Build the Time panel: back/forward step buttons](zodiac-wheel/ZOD-WHL-016-build-the-time-panel-back-forward-step-buttons.md) | High | Done (see task notes) |
 | ZOD-WHL-017 | [Build automatic playback (play/pause)](zodiac-wheel/ZOD-WHL-017-build-automatic-playback-play-pause.md) | High | Done (see task notes) |
