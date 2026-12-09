@@ -69,6 +69,12 @@
   "wheelDragChangeDate": "שינוי תאריך",
   "wheelDragRotateHint": "גוררים כדי לסובב את הגלגל. הזמן לא משתנה.",
   "wheelDragChangeDateHint": "גרירה נגד כיוון השעון מקדמת את הזמן, מעלה ליום.",
+  "wheelSemanticsLabel": "גלגל המזלות, מיקום המחוג",
+  "wheelSemanticsValue": "{sign}, מעלה {degree}, דקה {minute}",
+  "wheelActionCcw1": "סיבוב במעלה אחת נגד כיוון השעון",
+  "wheelActionCcw10": "סיבוב בעשר מעלות נגד כיוון השעון",
+  "wheelActionCw1": "סיבוב במעלה אחת עם כיוון השעון",
+  "wheelActionCw10": "סיבוב בעשר מעלות עם כיוון השעון",
   "wheelPositionsUnavailable": "אין מיקום עבור {bodies}",
   "wheelTimeDateTime": "תאריך ושעה",
   "wheelTimeNow": "עכשיו",
