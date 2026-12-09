@@ -176,10 +176,17 @@ void main() {
     containerOf(tester).read(wheelStateProvider.notifier).play();
     await tester.pump();
     final g = drawnGeometry(tester);
-    final outside =
-        g.center + Offset(g.radius + ZodiannSize.wheelDragSlop + 40, 0);
+    final edge = g.proportions.signBandOuter;
+    final outside = pointAt(
+      g,
+      90,
+      (edge * g.radius + ZodiannSize.wheelDragSlop + 6) / g.radius,
+    );
+    // On the canvas, so the detector sees it and refuses it.
+    expect(tester.getRect(find.byType(WheelCanvas)).contains(outside), isTrue);
     final gesture = await tester.startGesture(outside);
-    await gesture.moveBy(const Offset(0, -80));
+    await gesture.moveBy(const Offset(80, 0));
+    await gesture.moveBy(const Offset(80, 0));
     await tester.pump();
     expect(wheelState(tester).playing, isTrue);
     await gesture.up();
@@ -228,10 +235,45 @@ void main() {
         .setDragMode(WheelDragMode.rotateWheel);
     await tester.pump();
     final pointer = pointerLongitude(tester);
-    await gesture.moveTo(pointAt(g, 150, 0.6));
-    await tester.pump();
+    for (final a in [150.0, 180.0]) {
+      await gesture.moveTo(pointAt(g, a, 0.6));
+      await tester.pump();
+    }
     expect(_moment(tester), at);
     expect(pointerLongitude(tester), pointer);
+    await gesture.up();
+  });
+
+  testWidgets('switching from rotate to change-date mid-drag does not start '
+      'moving the date', (tester) async {
+    await pumpDateWheel(tester);
+    final notifier = containerOf(tester).read(wheelStateProvider.notifier)
+      ..setDragMode(WheelDragMode.rotateWheel);
+    await tester.pump();
+    final g = drawnGeometry(tester);
+    final gesture = await tester.startGesture(pointAt(g, 90, 0.6));
+    await gesture.moveTo(pointAt(g, 120, 0.6));
+    await tester.pump();
+    notifier.setDragMode(WheelDragMode.changeDate);
+    await tester.pump();
+    for (final a in [150.0, 180.0]) {
+      await gesture.moveTo(pointAt(g, a, 0.6));
+      await tester.pump();
+    }
+    expect(_moment(tester), _start);
+    await gesture.up();
+  });
+
+  testWidgets('a move inside the dead zone adds no update', (tester) async {
+    final observer = _Observer();
+    await pumpDateWheel(tester, observers: [observer]);
+    final g = drawnGeometry(tester);
+    final gesture = await tester.startGesture(pointAt(g, 90, 0.6));
+    await tester.pump();
+    final afterGrab = observer.updates;
+    await gesture.moveTo(g.center + const Offset(2, 2));
+    await tester.pump();
+    expect(observer.updates, afterGrab);
     await gesture.up();
   });
 
@@ -314,7 +356,12 @@ void main() {
       expect(_moment(tester), SupportedDateRange.end);
       await gesture.moveTo(pointAt(g, 80, 0.6));
       await tester.pump();
-      expect(_moment(tester).isBefore(SupportedDateRange.end), isTrue);
+      expect(
+        _moment(tester)
+            .difference(SupportedDateRange.end.subtract(_day * 10))
+            .abs(),
+        lessThanOrEqualTo(const Duration(microseconds: 1)),
+      );
       await gesture.up();
     });
 
