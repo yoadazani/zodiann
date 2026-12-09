@@ -259,6 +259,21 @@ class ZodiannLocalizationsEn extends ZodiannLocalizations {
   String get wheelTimeNow => 'Now';
 
   @override
+  String get wheelTimeTitle => 'Time';
+
+  @override
+  String get wheelPositionsTitle => 'Positions';
+
+  @override
+  String wheelPositionsCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString bodies';
+  }
+
+  @override
   String get wheelTimeOpenPicker => 'Open the calendar';
 
   @override
