@@ -6,13 +6,16 @@ import 'geometry/wheel_drag.dart';
 import 'geometry/wheel_geometry.dart';
 import 'geometry/wheel_proportions.dart';
 import 'state/wheel_state.dart';
+import 'time/leave_text_field.dart';
 
-/// Turns the wheel by dragging it (ZOD-WHL-010, WH-8): the longitude under
-/// the finger stays under it (D2).
+/// Turns the wheel by dragging it (ZOD-WHL-010, WH-8): in rotate-wheel mode
+/// the longitude under the finger stays under it (D2). In change-date mode
+/// (ZOD-WHL-011, WH-9) the wheel keeps its orientation and the moment moves
+/// one day per degree swept counter-clockwise ([WheelDateDrag]); a finger
+/// that takes hold then also pauses playback.
 ///
 /// It wraps the `WheelCanvas` directly, so the detector has the canvas's own
-/// box, and builds the geometry from that box at event time (D5b). It acts
-/// only in rotate-wheel mode; change-date mode is ZOD-WHL-011. A finger
+/// box, and builds the geometry from that box at event time (D5b). A finger
 /// landing on the wheel also stops a running snap (ZOD-WHL-019).
 class WheelDragSurface extends ConsumerStatefulWidget {
   /// A drag surface over [child], the canvas drawn with [proportions].
@@ -36,6 +39,7 @@ class _WheelDragSurfaceState extends ConsumerState<WheelDragSurface> {
   // Whether the current gesture may turn the wheel, and where it took hold.
   bool _allowed = false;
   WheelDragAnchor? _anchor;
+  WheelDateDrag? _dateDrag;
 
   WheelGeometry _geometry() =>
       WheelGeometry.fit(context.size ?? Size.zero, widget.proportions);
@@ -45,21 +49,37 @@ class _WheelDragSurfaceState extends ConsumerState<WheelDragSurface> {
     pointerLongitude: ref.read(wheelStateProvider).pointerLongitude,
   );
 
-  // Whether a finger landing at [point] may take the gesture (D4, D7): in
-  // rotate-wheel mode, on the wheel.
-  bool _startsInside(Offset point) =>
-      ref.read(wheelStateProvider).dragMode == WheelDragMode.rotateWheel &&
-      wheelDragStartsAt(point, _geometry());
+  WheelDateDrag _dateDragAt(Offset point, WheelGeometry g) => WheelDateDrag(
+    touchAngle: touchAngle(point, g.center),
+    moment: ref.read(wheelStateProvider).moment,
+  );
+
+  // Whether a finger landing at [point] may take the gesture (D4, D7), in
+  // either mode: on the wheel.
+  bool _startsInside(Offset point) => wheelDragStartsAt(point, _geometry());
 
   void _start(DragStartDetails details) {
     final g = _geometry();
     final point = details.localPosition;
     _anchor = null;
+    _dateDrag = null;
     _allowed = _startsInside(point);
     if (!_allowed) return;
+    final controller = ref.read(wheelStateProvider.notifier);
     // Before the anchor is read, and in the dead zone too: the finger holds
     // the wheel.
-    ref.read(wheelStateProvider.notifier).cancelSnap();
+    controller.cancelSnap();
+    if (ref.read(wheelStateProvider).dragMode == WheelDragMode.changeDate) {
+      // A typed date is applied first, then any typed or rejected text is
+      // dropped (a reset), so the field follows the dragged moment (D7); the
+      // drag stops playback (D5).
+      leaveTextField();
+      controller
+        ..goToMoment(ref.read(wheelStateProvider).moment)
+        ..pause();
+      if (!inDeadZone(point, g)) _dateDrag = _dateDragAt(point, g);
+      return;
+    }
     if (!inDeadZone(point, g)) _anchor = _anchorAt(point, g);
   }
 
@@ -68,6 +88,13 @@ class _WheelDragSurfaceState extends ConsumerState<WheelDragSurface> {
     final g = _geometry();
     final point = details.localPosition;
     if (inDeadZone(point, g)) return;
+    if (ref.read(wheelStateProvider).dragMode == WheelDragMode.changeDate) {
+      final drag = _dateDrag ??= _dateDragAt(point, g);
+      ref
+          .read(wheelStateProvider.notifier)
+          .setMoment(drag.momentFor(touchAngle(point, g.center)));
+      return;
+    }
     final anchor = _anchor ??= _anchorAt(point, g);
     ref
         .read(wheelStateProvider.notifier)
@@ -77,6 +104,7 @@ class _WheelDragSurfaceState extends ConsumerState<WheelDragSurface> {
   void _end() {
     _allowed = false;
     _anchor = null;
+    _dateDrag = null;
   }
 
   @override

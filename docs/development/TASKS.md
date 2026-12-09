@@ -160,7 +160,7 @@ Every drawing task in this section renders onto a single `CustomPainter` (ARCH-5
 | ZOD-WHL-008 | [Build the aspect legend](zodiac-wheel/ZOD-WHL-008-build-the-aspect-legend.md) | Low | Done (see task notes) |
 | ZOD-WHL-009 | [Implement the fixed pointer and "under the pointer" readout](zodiac-wheel/ZOD-WHL-009-implement-the-fixed-pointer-and-under-the-pointer-readout.md) | Critical | Done (see task notes) |
 | ZOD-WHL-010 | [Implement wheel rotation via drag (rotate-wheel mode)](zodiac-wheel/ZOD-WHL-010-implement-wheel-rotation-via-drag-rotate-wheel-mode.md) | Critical | Done |
-| ZOD-WHL-011 | [Implement change-date drag mode](zodiac-wheel/ZOD-WHL-011-implement-change-date-drag-mode.md) | High | Not Started |
+| ZOD-WHL-011 | [Implement change-date drag mode](zodiac-wheel/ZOD-WHL-011-implement-change-date-drag-mode.md) | High | Done (see task notes) |
 | ZOD-WHL-012 | [Implement external-keyboard controls for the wheel](zodiac-wheel/ZOD-WHL-012-implement-external-keyboard-controls-for-the-wheel.md) | Medium | Not Started |
 | ZOD-WHL-013 | [Implement screen-reader accessibility actions for the wheel](zodiac-wheel/ZOD-WHL-013-implement-screen-reader-accessibility-actions-for-the-wheel.md) | Medium | Not Started |
 | ZOD-WHL-014 | [Build the Time panel: date/time field and Now button](zodiac-wheel/ZOD-WHL-014-build-the-time-panel-date-time-field-and-now-button.md) | Critical | Not Started |
@@ -573,6 +573,6 @@ Confirms every category of actionable requirement in the spec is converted into 
 
 **Appendices (A–F):** [x] A (Terms) informs vocabulary throughout; B (Ring table) → ZOD-TST-011; C (Highlighted angles) → ZOD-SQR-017, ZOD-TST-010; D (Color roles) → ZOD-UI-001; E (Building the Excel file) → `excel-export/` throughout; F (Sources) → ZOD-ABT-002, ZOD-ABT-007
 
-**Design reference coverage:** every UI task in `shared-ui-design-system/` through `about/` cites a specific file or file set under `design-reference/zodiann/`; every explicit design gap (rotating rings, on-square planets, saved-squares mobile capture, change-date-mode hint styling) is called out by name in its task rather than silently invented. No task in `shared-ui-design-system/` through `about/` introduces a new visual design, component, or color not already present in `design-reference/zodiann/MASTER.md`, `DESIGN_DECISIONS.md`, or the screenshots.
+**Design reference coverage:** every UI task in `shared-ui-design-system/` through `about/` cites a specific file or file set under `design-reference/zodiann/`; every explicit design gap (rotating rings, on-square planets, saved-squares mobile capture; the change-date-mode hint, once listed here, is covered by `_source/wheel.html:109`) is called out by name in its task rather than silently invented. No task in `shared-ui-design-system/` through `about/` introduces a new visual design, component, or color not already present in `design-reference/zodiann/MASTER.md`, `DESIGN_DECISIONS.md`, or the screenshots.
 
 **Optional extensions kept separate from MVP:** [x] all items from "Planned extensions to the wheel," "Planned extensions to the square," and the ics export row live exclusively in `optional-extensions/` (`Scope: Optional Extension`), none are mixed into the MVP task list in `foundations-architecture/` through `release-preparation/`.
