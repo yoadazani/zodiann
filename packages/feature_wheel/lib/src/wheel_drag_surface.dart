@@ -1,7 +1,11 @@
+import 'package:astro_core/astro_core.dart' show ZodiacPosition;
 import 'package:flutter/gestures.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_ui/shared_ui.dart'
+    show ZodiannEntityNames, ZodiannLocalizations;
 
 import 'canvas/wheel_focus_ring.dart';
 import 'geometry/wheel_drag.dart';
@@ -24,6 +28,11 @@ import 'time/leave_text_field.dart';
 /// (ZOD-WHL-012, WH-10), as the selected mode says ([WheelController.turnBy]);
 /// Left is counter-clockwise, in either language. A mouse press on the wheel
 /// gives it focus, a touch does not.
+///
+/// For a screen reader (ZOD-WHL-013, WH-10, NFR-X2) the wheel is one node: a
+/// label, the position under the pointer as its value, the drag mode's hint,
+/// and four custom actions that turn it 1° or 10° either way through the same
+/// [WheelController.turnBy] as the keys.
 class WheelDragSurface extends ConsumerStatefulWidget {
   /// A drag surface over [child], the canvas drawn with [proportions].
   const WheelDragSurface({
@@ -175,11 +184,13 @@ class _WheelDragSurfaceState extends ConsumerState<WheelDragSurface> {
   Widget build(BuildContext context) {
     // A mode change takes the wheel out of the finger's hands (D7).
     ref.listen(wheelStateProvider.select((s) => s.dragMode), (_, _) => _end());
-    return Focus(
-      key: const Key('wheel-focus'),
-      focusNode: _focus,
-      onKeyEvent: _onKey,
-      child: _gestures(),
+    return _WheelSemantics(
+      child: Focus(
+        key: const Key('wheel-focus'),
+        focusNode: _focus,
+        onKeyEvent: _onKey,
+        child: _gestures(),
+      ),
     );
   }
 
@@ -245,5 +256,48 @@ final class _WheelPanRecognizer extends PanGestureRecognizer {
   void didStopTrackingLastPointer(int pointer) {
     _active = null;
     super.didStopTrackingLastPointer(pointer);
+  }
+}
+
+/// The wheel's one semantics node (ZOD-WHL-013): label, value (the sign,
+/// degree and minute under the pointer, from the same source as the readout),
+/// the drag mode's hint, and the four turn actions.
+///
+/// Not a live region: the value changes on every frame of a drag. The actions
+/// call [WheelController.turnBy], so they follow the drag mode, clamp and
+/// pause playback exactly as the arrow keys do; counter-clockwise is positive.
+class _WheelSemantics extends ConsumerWidget {
+  const _WheelSemantics({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final pointer = ref.watch(
+      wheelStateProvider.select((s) => s.pointerLongitude),
+    );
+    final mode = ref.watch(wheelStateProvider.select((s) => s.dragMode));
+    final l10n = ZodiannLocalizations.of(context);
+    final position = ZodiacPosition.fromLongitude(pointer);
+    void turn(int degrees) =>
+        ref.read(wheelStateProvider.notifier).turnBy(degrees);
+    return Semantics(
+      label: l10n.wheelSemanticsLabel,
+      value: l10n.wheelSemanticsValue(
+        l10n.signName(position.sign),
+        position.degree,
+        position.minute,
+      ),
+      hint: mode == WheelDragMode.rotateWheel
+          ? l10n.wheelDragRotateHint
+          : l10n.wheelDragChangeDateHint,
+      customSemanticsActions: {
+        CustomSemanticsAction(label: l10n.wheelActionCcw1): () => turn(1),
+        CustomSemanticsAction(label: l10n.wheelActionCcw10): () => turn(10),
+        CustomSemanticsAction(label: l10n.wheelActionCw1): () => turn(-1),
+        CustomSemanticsAction(label: l10n.wheelActionCw10): () => turn(-10),
+      },
+      child: child,
+    );
   }
 }
