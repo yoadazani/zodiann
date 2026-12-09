@@ -27,6 +27,7 @@ Future<void> pumpWheelScreen(
   double textScale = 1,
   FakePort? port,
   Key? screenKey,
+  WheelCrossingSearch? search,
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = size;
@@ -39,7 +40,7 @@ Future<void> pumpWheelScreen(
         wheelTimeZoneProvider.overrideWithValue(FixedOffsetTimeZone(120)),
         wheelEphemerisProvider.overrideWithValue(port ?? FakePort()),
         wheelCrossingSearchProvider.overrideWithValue(
-          (query) async => queryCrossings(linear, query),
+          search ?? (query) async => queryCrossings(linear, query),
         ),
       ],
       child: MaterialApp(
