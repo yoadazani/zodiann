@@ -78,9 +78,12 @@ class _WheelScreenState extends ConsumerState<WheelScreen> {
     final port = ref.watch(wheelEphemerisProvider);
     final results = _cache.resolve(port, moment);
 
-    final media = MediaQuery.of(context);
+    // Only the size and the padding, so nothing else in `MediaQuery` rebuilds
+    // the page.
+    final size = MediaQuery.sizeOf(context);
+    final padding = MediaQuery.paddingOf(context);
     final layout = ZodiannLayout.of(context);
-    final breakpoint = ZodiannBreakpoint.forWidth(media.size.width);
+    final breakpoint = ZodiannBreakpoint.forWidth(size.width);
     final phone = breakpoint == ZodiannBreakpoint.phone;
 
     final gap = SizedBox(height: layout.panelGap);
@@ -143,20 +146,31 @@ class _WheelScreenState extends ConsumerState<WheelScreen> {
       },
     );
 
+    // The system's side and bottom insets (a cut-out, the navigation bar) are
+    // kept clear outside the content box; the top inset is the top bar's
+    // height, kept inside it so the page starts below the bar.
     return SingleChildScrollView(
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(
-            maxWidth: ZodiannBreakpoints.contentMaxWidth,
-          ),
-          child: Padding(
-            padding: EdgeInsetsDirectional.fromSTEB(
-              layout.gutter,
-              media.padding.top + (phone ? ZodiannSpace.s3 : ZodiannSpace.s6),
-              layout.gutter,
-              ZodiannSpace.s6,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+          padding.left,
+          0,
+          padding.right,
+          padding.bottom,
+        ),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              maxWidth: ZodiannBreakpoints.contentMaxWidth,
             ),
-            child: content,
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(
+                layout.gutter,
+                padding.top + (phone ? ZodiannSpace.s3 : ZodiannSpace.s6),
+                layout.gutter,
+                ZodiannSpace.s6,
+              ),
+              child: content,
+            ),
           ),
         ),
       ),

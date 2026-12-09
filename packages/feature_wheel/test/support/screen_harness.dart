@@ -28,6 +28,7 @@ Future<void> pumpWheelScreen(
   FakePort? port,
   Key? screenKey,
   WheelCrossingSearch? search,
+  EdgeInsets insets = EdgeInsets.zero,
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = size;
@@ -57,7 +58,7 @@ Future<void> pumpWheelScreen(
           final media = MediaQuery.of(context);
           return MediaQuery(
             data: media.copyWith(
-              padding: media.padding.copyWith(top: shellTopPadding),
+              padding: insets.copyWith(top: shellTopPadding),
               textScaler: TextScaler.linear(textScale),
             ),
             child: Theme(

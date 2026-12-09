@@ -35,4 +35,4 @@ Ceilings for the mean are the worst value x 1.5, rounded up to 0.05: 0.3, 0.3,
 0.25, 0.25.
 
 This is a render comparison against the kit, not a device check: no route to
-`WheelDrawing` exists before ZOD-WHL-025.
+`WheelScreen` exists before ZOD-WHL-025.

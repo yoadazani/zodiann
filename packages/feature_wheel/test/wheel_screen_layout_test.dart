@@ -319,4 +319,34 @@ void main() {
       );
     });
   });
+  group('system insets', () {
+    testWidgets('the last panel clears a bottom inset', (tester) async {
+      await pumpWheelScreen(
+        tester,
+        size: const Size(390, 844),
+        insets: const EdgeInsets.only(bottom: 48),
+      );
+      final page = tester
+          .state<ScrollableState>(find.byType(Scrollable).first)
+          .position;
+      page.jumpTo(page.maxScrollExtent);
+      await tester.pump();
+      expect(
+        _rect(tester, _crossingsPanel()).bottom,
+        lessThanOrEqualTo(844 - 48),
+      );
+    });
+
+    testWidgets('the panels clear a side cut-out', (tester) async {
+      await pumpWheelScreen(
+        tester,
+        size: const Size(844, 390),
+        insets: const EdgeInsets.only(left: 40, right: 30),
+      );
+      final wheel = _rect(tester, _wheelPanel());
+      final crossings = _rect(tester, _crossingsPanel());
+      expect(wheel.left, 24 + 40);
+      expect(crossings.right, 844 - 24 - 30);
+    });
+  });
 }
