@@ -17,7 +17,14 @@ void main() {
       port: FakePort(longitudes: {Body.sun: 200.25}),
       pinPointer: false,
     );
-    expect(pointerLongitude(tester), 200.25);
+    // What the first built frame holds, so a change after the frame would fail.
+    expect(
+      tester
+          .widget<WheelCanvas>(find.byType(WheelCanvas))
+          .state
+          .pointerLongitude,
+      200.25,
+    );
     expect(wheelState(tester).moment, testMoment);
   });
 
