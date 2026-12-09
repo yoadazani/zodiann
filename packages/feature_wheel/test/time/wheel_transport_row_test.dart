@@ -418,7 +418,7 @@ void main() {
       matching: find.byType(WheelTimeZoneLabel),
     );
     expect(label, findsOneWidget);
-    expect(find.textContaining('Asia/Jerusalem'), findsOneWidget);
+    expect(find.textContaining('Jerusalem'), findsOneWidget);
     expect(find.textContaining('UTC+2'), findsOneWidget);
     expect(
       tester.getTopLeft(label).dx,

@@ -17,7 +17,7 @@ void main() {
   ) async {
     await pumpTimePanel(tester);
     expect(
-      find.text('Device time, ${_ltr('Asia/Jerusalem')} (${_ltr('UTC+2')})'),
+      find.text('Device time, ${_ltr('Asia/⁠Jerusalem')} (${_ltr('UTC+2')})'),
       findsOneWidget,
     );
   });
@@ -41,7 +41,7 @@ void main() {
       zone: FixedOffsetTimeZone(-300),
       zoneName: 'America/New_York',
     );
-    expect(find.textContaining('America/New_York'), findsOneWidget);
+    expect(find.textContaining('New_York'), findsOneWidget);
     expect(find.textContaining('UTC-5'), findsOneWidget);
     expect(find.textContaining('Jerusalem'), findsNothing);
   });
@@ -56,7 +56,7 @@ void main() {
   ) async {
     await pumpTimePanel(tester, locale: const Locale('he'));
     expect(
-      find.text('שעון המכשיר, ${_ltr('Asia/Jerusalem')} (${_ltr('UTC+2')})'),
+      find.text('שעון המכשיר, ${_ltr('Asia/⁠Jerusalem')} (${_ltr('UTC+2')})'),
       findsOneWidget,
     );
   });
