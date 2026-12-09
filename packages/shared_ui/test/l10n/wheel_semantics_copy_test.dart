@@ -27,6 +27,10 @@ void main() {
       l.wheelActionCw10,
     };
     expect(actions, hasLength(4), reason: 'identity of an action is its label');
-    expect(l.wheelSemanticsLabel, isNot('Zodiac wheel, pointer position'));
+    expect(l.wheelSemanticsLabel, 'גלגל המזלות, מיקום המחוג');
+    expect(l.wheelActionCcw1, 'סיבוב במעלה אחת נגד כיוון השעון');
+    expect(l.wheelActionCcw10, 'סיבוב בעשר מעלות נגד כיוון השעון');
+    expect(l.wheelActionCw1, 'סיבוב במעלה אחת עם כיוון השעון');
+    expect(l.wheelActionCw10, 'סיבוב בעשר מעלות עם כיוון השעון');
   });
 }

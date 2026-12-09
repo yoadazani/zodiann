@@ -125,7 +125,11 @@ void main() {
         });
       }
 
-      visit(tester.binding.pipelineOwner.semanticsOwner!.rootSemanticsNode!);
+      var root = _node(tester);
+      while (root.parent != null) {
+        root = root.parent!;
+      }
+      visit(root);
       expect(matches, hasLength(1), reason: 'no second node from the canvas');
       expect(matches.single.childrenCount, 0, reason: 'nothing under it');
       handle.dispose();
