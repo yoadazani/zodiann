@@ -153,4 +153,24 @@ void main() {
       ),
     );
   });
+
+  group('sunLongitudeAt', () {
+    test('is the Sun\'s longitude from the port, with one call', () {
+      final port = FakePort(longitudes: {Body.sun: 123.5});
+      expect(sunLongitudeAt(port, moment), 123.5);
+      expect(port.calls, 1);
+    });
+
+    test('is null when the Sun has no position', () {
+      expect(sunLongitudeAt(FakePort(failing: {Body.sun}), moment), isNull);
+    });
+
+    test('asks for the given instant', () {
+      final port = FakePort();
+      expect(
+        sunLongitudeAt(port, moment.add(const Duration(days: 2))),
+        isNot(sunLongitudeAt(port, moment)),
+      );
+    });
+  });
 }
