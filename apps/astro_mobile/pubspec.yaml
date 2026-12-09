@@ -61,3 +61,9 @@ dev_dependencies:
     sdk: flutter
   # ZOD-L10-002: the in-memory preferences platform the tests install.
   shared_preferences_platform_interface: ^2.4.2
+
+flutter:
+  # The Material icon font: the date picker's edit, month and year buttons draw
+  # with it (material_ui re-exports Flutter's Material widgets). Without it they
+  # show as CJK fallback glyphs (test/material_icons_bundled_test.dart).
+  uses-material-design: true
