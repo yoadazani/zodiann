@@ -69,6 +69,9 @@ class _WheelScreenState extends ConsumerState<WheelScreen> {
   /// The tablet's readout column (MASTER §7.1).
   static const double _readoutColumnWidth = 250;
 
+  /// The desktop's end column, holding Time and Positions (MASTER §7.1).
+  static const double _endColumnWidth = 470;
+
   @override
   Widget build(BuildContext context) {
     final moment = ref.watch(wheelStateProvider.select((s) => s.moment));
@@ -77,12 +80,12 @@ class _WheelScreenState extends ConsumerState<WheelScreen> {
 
     final media = MediaQuery.of(context);
     final layout = ZodiannLayout.of(context);
-    final phone =
-        ZodiannBreakpoint.forWidth(media.size.width) == ZodiannBreakpoint.phone;
+    final breakpoint = ZodiannBreakpoint.forWidth(media.size.width);
+    final phone = breakpoint == ZodiannBreakpoint.phone;
 
     final gap = SizedBox(height: layout.panelGap);
-    final wheel = _wheelPanel(context, results, phone: phone);
-    final time = _timePanel(context, phone: phone);
+    final wheel = _wheelPanel(context, results, breakpoint: breakpoint);
+    final time = _timePanel(context, breakpoint: breakpoint);
     final positions = _positionsPanel(context, results);
     final crossings = WheelCrossingsPanel(
       key: _crossingsKey,
@@ -90,23 +93,54 @@ class _WheelScreenState extends ConsumerState<WheelScreen> {
     );
     final content = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: phone
-          ? [wheel, gap, time, gap, positions, gap, crossings]
-          : [
-              wheel,
-              gap,
-              time,
-              gap,
-              // Tablet: Positions and the crossings list sit two up.
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(child: positions),
-                  SizedBox(width: layout.panelGap),
-                  Expanded(child: crossings),
-                ],
+      children: switch (breakpoint) {
+        ZodiannBreakpoint.phone => [
+          wheel,
+          gap,
+          time,
+          gap,
+          positions,
+          gap,
+          crossings,
+        ],
+        ZodiannBreakpoint.tablet => [
+          wheel,
+          gap,
+          time,
+          gap,
+          // Positions and the crossings list sit two up.
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(child: positions),
+              SizedBox(width: layout.panelGap),
+              Expanded(child: crossings),
+            ],
+          ),
+        ],
+        ZodiannBreakpoint.desktop => [
+          // The wheel panel at the start side, Time and Positions stacked in
+          // the 470 px end column; both take their own heights (the kit's
+          // grid aligns them at the start).
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(child: wheel),
+              SizedBox(width: layout.panelGap),
+              SizedBox(
+                key: const ValueKey('wheel-end-column'),
+                width: _endColumnWidth,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [time, gap, positions],
+                ),
               ),
             ],
+          ),
+          gap,
+          crossings,
+        ],
+      },
     );
 
     return SingleChildScrollView(
@@ -135,7 +169,7 @@ class _WheelScreenState extends ConsumerState<WheelScreen> {
   Widget _wheelPanel(
     BuildContext context,
     Map<Body, EphemerisResult> results, {
-    required bool phone,
+    required ZodiannBreakpoint breakpoint,
   }) {
     final surfaces = Theme.of(context).extension<ZodiannSurfaces>()!;
     final drawing = Center(
@@ -146,15 +180,25 @@ class _WheelScreenState extends ConsumerState<WheelScreen> {
     );
     final readout = WheelReadoutPanel(longitudes: wheelLongitudes(results));
     final Widget body;
-    if (phone) {
+    if (breakpoint != ZodiannBreakpoint.tablet) {
+      // Phone and desktop: the drawing, then the readout under a rule. The
+      // kit's paddings differ: the phone's stage has none at its sides.
+      final phone = breakpoint == ZodiannBreakpoint.phone;
       body = Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.only(
-              top: ZodiannSpace.s3,
-              bottom: ZodiannSpace.s2,
-            ),
+            padding: phone
+                ? const EdgeInsets.only(
+                    top: ZodiannSpace.s3,
+                    bottom: ZodiannSpace.s2,
+                  )
+                : const EdgeInsets.fromLTRB(
+                    ZodiannSpace.s6,
+                    ZodiannSpace.s5,
+                    ZodiannSpace.s6,
+                    ZodiannSpace.s3,
+                  ),
             child: drawing,
           ),
           DecoratedBox(
@@ -162,7 +206,14 @@ class _WheelScreenState extends ConsumerState<WheelScreen> {
               border: Border(top: BorderSide(color: surfaces.lineSoft)),
             ),
             child: Padding(
-              padding: const EdgeInsets.all(ZodiannSpace.s4),
+              padding: phone
+                  ? const EdgeInsets.all(ZodiannSpace.s4)
+                  : const EdgeInsets.fromLTRB(
+                      ZodiannSpace.s6,
+                      ZodiannSpace.s5,
+                      ZodiannSpace.s6,
+                      ZodiannSpace.s6,
+                    ),
               child: readout,
             ),
           ),
@@ -215,7 +266,12 @@ class _WheelScreenState extends ConsumerState<WheelScreen> {
 
   /// The Time panel: the date field with Now, the step control and the
   /// transport row.
-  Widget _timePanel(BuildContext context, {required bool phone}) {
+  Widget _timePanel(
+    BuildContext context, {
+    required ZodiannBreakpoint breakpoint,
+  }) {
+    // Only the tablet puts the step control beside the field.
+    final stacked = breakpoint != ZodiannBreakpoint.tablet;
     final l = ZodiannLocalizations.of(context);
     const gap = ZodiannSpace.s4;
     final field = WheelTimeField(key: _fieldKey);
@@ -226,7 +282,7 @@ class _WheelScreenState extends ConsumerState<WheelScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (phone) ...[
+          if (stacked) ...[
             field,
             const SizedBox(height: gap),
             step,

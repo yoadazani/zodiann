@@ -215,4 +215,108 @@ void main() {
       );
     });
   });
+  group('desktop (1100 and up)', () {
+    for (final width in [1100.0, 1101.0, 1180.0, 1440.0, 1920.0]) {
+      testWidgets('arranges the panels at $width', (tester) async {
+        await pumpWheelScreen(tester, size: Size(width, 1000));
+        // The content box is at most 1440 wide with the gutters inside it.
+        final box = width < 1440 ? width : 1440.0;
+        final left = (width - box) / 2 + 24;
+        final content = box - 48;
+        final wheel = _rect(tester, _wheelPanel());
+        final end = _rect(
+          tester,
+          find.byKey(const ValueKey('wheel-end-column')),
+        );
+        final time = _rect(tester, _timePanel());
+        final positions = _rect(tester, _positionsPanel());
+        final crossings = _rect(tester, _crossingsPanel());
+
+        expect(end.width, 470);
+        expect(wheel.left, closeTo(left, 0.01));
+        expect(wheel.width, closeTo(content - 20 - 470, 0.01));
+        expect(end.left, closeTo(wheel.right + 20, 0.01));
+        expect(end.right, closeTo(left + content, 0.01));
+        // Time above Positions in the end column, one gap apart.
+        expect(time.left, end.left);
+        expect(positions.left, end.left);
+        expect(time.width, 470);
+        expect(positions.width, 470);
+        expect(positions.top, closeTo(time.bottom + 20, 0.01));
+        expect(time.top, wheel.top);
+        // Degree crossings take the full width below both columns.
+        expect(crossings.left, closeTo(left, 0.01));
+        expect(crossings.width, closeTo(content, 0.01));
+        final lowest = wheel.bottom > positions.bottom
+            ? wheel.bottom
+            : positions.bottom;
+        expect(crossings.top, closeTo(lowest + 20, 0.01));
+
+        // The legend sits beside the readout.
+        final readout = _rect(tester, find.byType(UnderPointerReadout));
+        final legend = _rect(tester, find.byType(AspectLegend));
+        expect(legend.left, greaterThanOrEqualTo(readout.right));
+
+        expect(horizontalScrollables(), findsNothing);
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    for (final width in [1440.0, 1920.0]) {
+      testWidgets('caps the drawing at 680, centred, at $width', (
+        tester,
+      ) async {
+        await pumpWheelScreen(tester, size: Size(width, 1000));
+        final canvas = _rect(tester, find.byType(WheelCanvas));
+        final wheel = _rect(tester, _wheelPanel());
+        expect(canvas.width, 680);
+        expect(canvas.center.dx, closeTo(wheel.center.dx, 0.5));
+      });
+    }
+
+    testWidgets('the drawing is compact at 1100 and desktop above', (
+      tester,
+    ) async {
+      await pumpWheelScreen(tester, size: const Size(1100, 1000));
+      expect(
+        tester.widget<WheelCanvas>(find.byType(WheelCanvas)).proportions,
+        WheelProportions.compact,
+      );
+      final wheel = _rect(tester, _wheelPanel());
+      expect(
+        _rect(tester, find.byType(WheelCanvas)).width,
+        lessThan(wheel.width),
+      );
+      tester.view.physicalSize = const Size(1101, 1000);
+      await tester.pump();
+      expect(
+        tester.widget<WheelCanvas>(find.byType(WheelCanvas)).proportions,
+        WheelProportions.desktop,
+      );
+    });
+
+    testWidgets('a resize across the desktop layout keeps a typed date', (
+      tester,
+    ) async {
+      await pumpWheelScreen(tester, size: const Size(834, 900));
+      final field = find.descendant(
+        of: find.byType(WheelTimeField),
+        matching: find.byType(EditableText),
+      );
+      await tester.enterText(field, '09/11/2026 1');
+      await tester.pump();
+      tester.view.physicalSize = const Size(1440, 900);
+      await tester.pump();
+      expect(
+        tester.widget<EditableText>(field).controller.text,
+        '09/11/2026 1',
+      );
+      tester.view.physicalSize = const Size(834, 900);
+      await tester.pump();
+      expect(
+        tester.widget<EditableText>(field).controller.text,
+        '09/11/2026 1',
+      );
+    });
+  });
 }
