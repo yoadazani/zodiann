@@ -62,6 +62,13 @@ class _WheelScreenState extends ConsumerState<WheelScreen> {
   /// (ZOD-WHL-015); the Time panel's gap below it leaves them out.
   static const double _stepSlotMargin = 2;
 
+  /// The drawing is at most this wide, centred in its stage (kit
+  /// `.wheel-stage .wheel`).
+  static const double _stageMaxWidth = 680;
+
+  /// The tablet's readout column (MASTER §7.1).
+  static const double _readoutColumnWidth = 250;
+
   @override
   Widget build(BuildContext context) {
     final moment = ref.watch(wheelStateProvider.select((s) => s.moment));
@@ -74,17 +81,32 @@ class _WheelScreenState extends ConsumerState<WheelScreen> {
         ZodiannBreakpoint.forWidth(media.size.width) == ZodiannBreakpoint.phone;
 
     final gap = SizedBox(height: layout.panelGap);
+    final wheel = _wheelPanel(context, results, phone: phone);
+    final time = _timePanel(context, phone: phone);
+    final positions = _positionsPanel(context, results);
+    final crossings = WheelCrossingsPanel(
+      key: _crossingsKey,
+      wheelKey: _wheelKey,
+    );
     final content = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _wheelPanel(context, results),
-        gap,
-        _timePanel(context, layout),
-        gap,
-        _positionsPanel(context, results),
-        gap,
-        WheelCrossingsPanel(key: _crossingsKey, wheelKey: _wheelKey),
-      ],
+      children: phone
+          ? [wheel, gap, time, gap, positions, gap, crossings]
+          : [
+              wheel,
+              gap,
+              time,
+              gap,
+              // Tablet: Positions and the crossings list sit two up.
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(child: positions),
+                  SizedBox(width: layout.panelGap),
+                  Expanded(child: crossings),
+                ],
+              ),
+            ],
     );
 
     return SingleChildScrollView(
@@ -107,61 +129,120 @@ class _WheelScreenState extends ConsumerState<WheelScreen> {
     );
   }
 
-  /// The wheel panel: the drag-mode bar (its own head), the drawing in its
-  /// stage, and the readout under a `line-soft` rule. The bar draws its own
-  /// head and rule, so the panel adds no padding of its own.
-  Widget _wheelPanel(BuildContext context, Map<Body, EphemerisResult> results) {
+  /// The wheel panel: the drag-mode bar (its own head), then the drawing and
+  /// the readout. The bar draws its own head and rule, so the panel adds no
+  /// padding of its own.
+  Widget _wheelPanel(
+    BuildContext context,
+    Map<Body, EphemerisResult> results, {
+    required bool phone,
+  }) {
     final surfaces = Theme.of(context).extension<ZodiannSurfaces>()!;
-    final stage = Padding(
-      padding: const EdgeInsets.only(
-        top: ZodiannSpace.s3,
-        bottom: ZodiannSpace.s2,
-      ),
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: _stageMaxWidth),
-          child: WheelDrawing(key: _drawingKey, results: results),
-        ),
+    final drawing = Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: _stageMaxWidth),
+        child: WheelDrawing(key: _drawingKey, results: results),
       ),
     );
-    final readout = DecoratedBox(
-      decoration: BoxDecoration(
-        border: Border(top: BorderSide(color: surfaces.lineSoft)),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(ZodiannSpace.s4),
-        child: WheelReadoutPanel(longitudes: wheelLongitudes(results)),
-      ),
-    );
+    final readout = WheelReadoutPanel(longitudes: wheelLongitudes(results));
+    final Widget body;
+    if (phone) {
+      body = Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(
+              top: ZodiannSpace.s3,
+              bottom: ZodiannSpace.s2,
+            ),
+            child: drawing,
+          ),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              border: Border(top: BorderSide(color: surfaces.lineSoft)),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(ZodiannSpace.s4),
+              child: readout,
+            ),
+          ),
+        ],
+      );
+    } else {
+      // Tablet: the readout in a 250 px column at the end side, set off by a
+      // rule at its start edge. The rule is a positioned line over the row,
+      // not a stretched child, because the page's height is unbounded.
+      body = Stack(
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.all(ZodiannSpace.s5),
+                  child: drawing,
+                ),
+              ),
+              SizedBox(
+                key: const ValueKey('wheel-readout-column'),
+                width: _readoutColumnWidth,
+                child: Padding(
+                  padding: const EdgeInsets.all(ZodiannSpace.s6),
+                  child: readout,
+                ),
+              ),
+            ],
+          ),
+          PositionedDirectional(
+            top: 0,
+            bottom: 0,
+            end: _readoutColumnWidth - 1,
+            width: 1,
+            child: ColoredBox(color: surfaces.lineSoft),
+          ),
+        ],
+      );
+    }
     return ZodiannPanel(
       key: _wheelKey,
       bodyPadding: EdgeInsets.zero,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [const WheelDragModeBar(), stage, readout],
+        children: [const WheelDragModeBar(), body],
       ),
     );
   }
 
-  /// The drawing is at most this wide, centred in its stage (kit
-  /// `.wheel-stage .wheel`).
-  static const double _stageMaxWidth = 680;
-
   /// The Time panel: the date field with Now, the step control and the
-  /// transport row, one under the other.
-  Widget _timePanel(BuildContext context, ZodiannLayout layout) {
+  /// transport row.
+  Widget _timePanel(BuildContext context, {required bool phone}) {
     final l = ZodiannLocalizations.of(context);
     const gap = ZodiannSpace.s4;
+    final field = WheelTimeField(key: _fieldKey);
+    final step = WheelStepControl(key: _stepKey);
+    final transport = WheelTransportRow(key: _transportKey);
     return ZodiannPanel(
       head: ZodiannPanelHead(title: l.wheelTimeTitle),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          WheelTimeField(key: _fieldKey),
-          SizedBox(height: gap),
-          WheelStepControl(key: _stepKey),
-          SizedBox(height: gap - _stepSlotMargin),
-          WheelTransportRow(key: _transportKey),
+          if (phone) ...[
+            field,
+            const SizedBox(height: gap),
+            step,
+          ] else
+            // Tablet: the field and the step control share a row (kit
+            // `.time-body`, 1.2fr and 1fr, aligned at the bottom).
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Expanded(flex: 12, child: field),
+                const SizedBox(width: gap),
+                Expanded(flex: 10, child: step),
+              ],
+            ),
+          const SizedBox(height: gap - _stepSlotMargin),
+          transport,
         ],
       ),
     );
