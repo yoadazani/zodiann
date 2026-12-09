@@ -161,7 +161,15 @@ class _PositionCell extends StatelessWidget {
       BodyMotion.meanRetrograde => ZodiannLocalizations.of(context).motionMean,
       _ => null,
     };
-    if (word == null) return degree;
+    // A number is never cut: in a narrow column (a tablet panel beside the
+    // wheel, with large system text) it scales down to fit.
+    if (word == null) {
+      return FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: AlignmentDirectional.centerStart,
+        child: degree,
+      );
+    }
     final styles = theme.extension<ZodiannTextStyles>()!;
     // The kit's `.retro` takes the cell's size: the phone is compact, 13.
     final mark = styles.glyph.copyWith(

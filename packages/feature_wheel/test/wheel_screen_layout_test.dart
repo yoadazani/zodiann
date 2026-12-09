@@ -1,9 +1,11 @@
 // ZOD-WHL-025: the assembled wheel screen, per breakpoint.
 import 'package:feature_wheel/feature_wheel.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'support/screen_harness.dart';
+import 'support/load_wheel_fonts.dart';
 
 Rect _rect(WidgetTester tester, Finder f) => tester.getRect(f);
 
@@ -348,5 +350,63 @@ void main() {
       expect(wheel.left, 24 + 40);
       expect(crossings.right, 844 - 24 - 30);
     });
+  });
+  // Found on the phone turned sideways: about 840 dp of page width (the cut-out
+  // takes the rest) leaves the Positions panel about 380 dp wide, and the
+  // four-column table cut its positions to "12°…". A number is never cut.
+  group('the Positions table at tablet panel widths', () {
+    setUpAll(() async {
+      await loadWheelTextFonts();
+      await loadWheelMediumFonts();
+    });
+
+    for (final (width, inset, scale) in [
+      (700.0, 0.0, 1.0),
+      (834.0, 0.0, 1.0),
+      (914.0, 33.0, 1.0),
+      (914.0, 33.0, 1.1),
+    ]) {
+      testWidgets('shows every position whole at $width with a $inset inset', (
+        tester,
+      ) async {
+        await pumpWheelScreen(
+          tester,
+          size: Size(width, 900),
+          textScale: scale,
+          insets: EdgeInsets.symmetric(horizontal: inset),
+        );
+        final positions = find.descendant(
+          of: find.byType(WheelPositionsTable),
+          matching: find.byWidgetPredicate(
+            (w) => w is Text && RegExp(r'^\d+°\d{2}′').hasMatch(w.data ?? ''),
+          ),
+          skipOffstage: false,
+        );
+        expect(positions, findsAtLeastNWidgets(10));
+        for (final element in positions.evaluate()) {
+          final paragraph = element.findRenderObject()! as RenderParagraph;
+          final text = (element.widget as Text).data;
+          expect(
+            paragraph.didExceedMaxLines,
+            isFalse,
+            reason: '$text is cut at $width',
+          );
+          // It may scale down to fit, not to a speck.
+          final box = tester.getSize(
+            find
+                .ancestor(
+                  of: find.byWidget(element.widget),
+                  matching: find.byType(FittedBox),
+                )
+                .first,
+          );
+          expect(
+            box.width / paragraph.size.width,
+            greaterThanOrEqualTo(0.75),
+            reason: '$text shrinks too far at $width',
+          );
+        }
+      });
+    }
   });
 }

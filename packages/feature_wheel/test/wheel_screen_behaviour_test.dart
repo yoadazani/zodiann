@@ -3,6 +3,7 @@
 import 'package:astro_core/astro_core.dart'
     show Body, Crossing, CrossingQuerySuccess;
 import 'package:feature_wheel/feature_wheel.dart';
+import 'package:feature_wheel/src/readout/pointer_chip.dart' show PointerChip;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -34,6 +35,12 @@ final class _CountingSearch {
     );
   }
 }
+
+// The chips drawn, not the invisible one that holds the row's height (it has
+// no key; each real chip is keyed by its body).
+final Finder _shownChips = find.byWidgetPredicate(
+  (widget) => widget is PointerChip && widget.key != null,
+);
 
 ScrollPosition _page(WidgetTester tester) =>
     tester.state<ScrollableState>(find.byType(Scrollable).first).position;
@@ -181,6 +188,46 @@ void main() {
         screenContainer(tester).read(wheelStateProvider).pointerLongitude,
         before,
       );
+    });
+  });
+
+  // On the phone the chip row went empty after a drag and the owner asked
+  // whether that was a fault. It is WH-7: the row lists the bodies within 3
+  // degrees of the fixed pointer, so it is empty where none is, and it keeps
+  // one chip's height so nothing below moves.
+  group('the bodies under the pointer follow a drag (WH-7)', () {
+    testWidgets('the chip goes when no body is near and returns with it', (
+      tester,
+    ) async {
+      await pumpWheelScreen(tester, size: const Size(390, 844));
+      final geometry = drawnGeometry(
+        tester,
+        proportions: WheelProportions.compact,
+      );
+      final state = screenContainer(tester);
+      final start = state.read(wheelStateProvider).pointerLongitude;
+      expect(_shownChips, findsWidgets);
+      final heightWith = tester
+          .getSize(find.byType(UnderPointerReadout))
+          .height;
+      final timeTop = tester.getTopLeft(find.byType(WheelTimeField)).dy;
+
+      // Away from every body (the fake port spaces them 10 degrees apart, so 5 is midway).
+      await dragThrough(tester, geometry, 0, [2, 5]);
+      final away = state.read(wheelStateProvider).pointerLongitude;
+      expect(away, isNot(start));
+      expect(_shownChips, findsNothing);
+      expect(
+        tester.getSize(find.byType(UnderPointerReadout)).height,
+        heightWith,
+        reason: 'the empty row keeps a chip height',
+      );
+      expect(tester.getTopLeft(find.byType(WheelTimeField)).dy, timeTop);
+
+      // Back to where it began: the chip returns.
+      await dragThrough(tester, geometry, 5, [2, 0]);
+      expect(state.read(wheelStateProvider).pointerLongitude, start);
+      expect(_shownChips, findsWidgets);
     });
   });
 
