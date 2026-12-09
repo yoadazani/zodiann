@@ -106,7 +106,7 @@ return WheelState(
 
 Import `wheel_positions.dart` into `wheel_state.dart`; there is no import cycle (`wheel_positions.dart` imports only `aspect_chord`, `body_marker` and `body_spread`, none of which imports the state). `feature_wheel.dart` exports the file without a `show` list, so `sunLongitudeAt` becomes public API; that is accepted.
 
-- [ ] **Step 4: Run** the two test files, expect exit 0. **Step 5: Commit** `feat(ZOD-WHL-023): open the wheel with the Sun under the pointer` (tests and code together once green; the red run is recorded in the PROGRESS evidence).
+- [ ] **Step 4: Run** the three test files (`wheel_positions_test.dart`, `wheel_initial_state_test.dart`, `wheel_initial_screen_test.dart`), expect exit 0. **Step 5: Commit** `feat(ZOD-WHL-023): open the wheel with the Sun under the pointer` (tests and code together once green; the red run is recorded in the PROGRESS evidence).
 
 ### Task 2: Keep the existing tests' start state
 
@@ -116,7 +116,7 @@ Task 1 changes two things every existing test that builds the controller sees: (
 
 - [ ] **Step 1:** Run `flutter test` in `packages/feature_wheel`, then in `apps/astro_mobile` (one at a time). Expect two failure classes: (a) `No EphemerisPort is bound for the wheel`; (b) assertions that assume the pointer starts at 0. List both by file.
 - [ ] **Step 2 (class a):** bind a port. In `packages/feature_wheel` use `FakePort`. `FakePort` lives in feature_wheel's `test/` and cannot be imported by the app, so `screen_switch_test.dart`'s `_pump` and the other app tests get a small local fake `EphemerisPort` (every body at a fixed longitude) bound through `wheelEphemerisProvider.overrideWithValue`. Its `_pump` today overrides the clock, the zone and the router only, so every test that calls `play()` would otherwise throw.
-- [ ] **Step 3 (class b):** pin the start pointer at the harness, so the tests keep their meaning: the shared harnesses and containers use a port whose Sun is at 0° (`FakePort(longitudes: {Body.sun: 0})`) by default, so the pointer starts at 0 as before. Check the tests that read the default day-dependent Sun marker or readout (`wheel_screen_test.dart`, the readout and markers tests): if one depends on the Sun's old default position, give that test its own port instead. The initial-state tests of Task 1 keep their own explicit Sun longitude. No assertion is weakened or edited; any that must change is listed in the commit message with the reason.
+- [ ] **Step 3 (class b):** pin the start pointer at 0 in the shared pump helpers (`pumpDragWheel`, `pumpWheelScreen`, `step_harness`, `table_harness`, `time_harness`, `transport_harness`, `readout_harness`, `crossings_harness`, and the app `_pump`): after `pumpWidget`, call `container.read(wheelStateProvider.notifier).setPointerLongitude(0)` and pump one frame. This works whatever port a test supplies (many pass their own `FakePort(...)` with their own Sun) and does not alter port data (markers, chords, table values); `FakePort`'s Sun is not changed. The first frame then briefly shows the Sun's pointer, which is acceptable for those tests. Tests that assert the initial pointer (Task 1) or the default Sun marker (`wheel_screen_test.dart:182`, about 312.4°) use their own explicit setup and must not use the helpers' reset; the Task 1 first-frame widget test mounts without it. Tests on a raw `ProviderContainer` (`test/state/*`) set the pointer explicitly where they assume 0. No assertion is weakened or edited; any that must change is listed in the commit message with the reason.
 - [ ] **Step 4:** Run, one package at a time: `flutter test` in `packages/feature_wheel`, `packages/shared_ui` and `apps/astro_mobile`; `dart test test/architecture` at the root. Expected exit 0.
 - [ ] **Step 5:** Commit `test(ZOD-WHL-023): keep the existing tests' start state`. Task 1's commit is knowingly red for the existing suite until this one: do not push between them.
 
@@ -146,7 +146,7 @@ The app does not mount `WheelScreen` yet: the router's `screenBuilder` is a stub
 
 ## Risks
 
-- **Test churn (D5).** Many tests build the controller without a port, and many assume the pointer starts at 0. Mitigation: Task 2 pins the start state at the harnesses (a port whose Sun is at 0°), lists the affected files from the run, and weakens no assertion. If the count is larger than expected, a shared `wheelTestOverrides()` helper in `test/support/` is allowed.
+- **Test churn (D5).** Many tests build the controller without a port, and many assume the pointer starts at 0. Mitigation: Task 2 pins the start pointer in the pump helpers (not through a default port, which tests that pass their own port would bypass), lists the affected files from the run, and weakens no assertion. If the count is larger than expected, a shared `wheelTestOverrides()` helper in `test/support/` is allowed.
 - **WH-14 not met when the Sun fails (D4).** A known limit for an unsupported clock, documented, not a defect.
 - **Early read of the state (D7).** Anything that reads the provider before the wheel is shown fixes "now" early. Only the wheel reads it today.
 - **Sun failure on open (D4).** The pointer stays at 0° with positions unavailable; matches how the screen already treats a failed body. Not retried when the source recovers.
@@ -163,4 +163,11 @@ The app does not mount `WheelScreen` yet: the router's `screenBuilder` is a stub
 | I3 | Important | the app does not mount `WheelScreen`; the app test and its mutation check were misdescribed | applied: Task 3 reworded as a state-lifetime test, mutation = `autoDispose` |
 | M1 to M6 | Minor | garbled row; test name and file; weak ticker check; import-cycle note and public API; Sun-failure limit; red intermediate commit | all applied |
 
-Round 2: pending.
+**Round 2 (focused, `c9acfd8..2892db4`): approve after corrections.** Round 1 findings I2, I3 and M1 to M6 resolved; I1 resolved in part.
+
+| ID | Severity | Finding | Done |
+|---|---|---|---|
+| I4 | Important | pinning the Sun at 0 through the default port misses tests and harnesses that supply their own port | applied: the pin is a `setPointerLongitude(0)` in the pump helpers, whatever the port; the Risks bullet follows |
+| M7 | Minor | step 4 named two test files, there are three | applied |
+
+Open items: none.
