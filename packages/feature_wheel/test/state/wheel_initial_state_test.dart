@@ -49,13 +49,15 @@ void main() {
     expect(tester.binding.transientCallbackCount, 0);
   });
 
-  test('a Sun with no position leaves the pointer at 0 and the moment at now',
-      () {
-    final c = containerWith(FakePort(failing: {Body.sun}));
-    final state = c.read(wheelStateProvider);
-    expect(state.pointerLongitude, 0);
-    expect(state.moment, testMoment);
-  });
+  test(
+    'a Sun with no position leaves the pointer at 0 and the moment at now',
+    () {
+      final c = containerWith(FakePort(failing: {Body.sun}));
+      final state = c.read(wheelStateProvider);
+      expect(state.pointerLongitude, 0);
+      expect(state.moment, testMoment);
+    },
+  );
 
   test('a later clock does not change an existing state', () {
     final c = containerWith(FakePort(longitudes: {Body.sun: 200.25}));

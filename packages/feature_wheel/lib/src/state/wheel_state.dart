@@ -71,12 +71,13 @@ final class WheelState {
     this.playing = false,
     CrossingFilter? crossingFilter,
     this.momentResets = 0,
-  })  
-  // Debug asserts: release relies on the controller normalising.
-  : assert(pointerLongitude >= 0 && pointerLongitude < 360),
-        assert(moment.isUtc, 'the moment must be UTC'),
-        crossingFilter = crossingFilter ??
-            defaultCrossingFilter(moment, FixedOffsetTimeZone(0));
+  })
+    // Debug asserts: release relies on the controller normalising.
+    : assert(pointerLongitude >= 0 && pointerLongitude < 360),
+       assert(moment.isUtc, 'the moment must be UTC'),
+       crossingFilter =
+           crossingFilter ??
+           defaultCrossingFilter(moment, FixedOffsetTimeZone(0));
 
   /// The ecliptic longitude under the fixed pointer, in `[0, 360)`. A drag
   /// sets it, and so does a snap (ZOD-WHL-019), frame by frame.
@@ -117,16 +118,15 @@ final class WheelState {
     bool? playing,
     CrossingFilter? crossingFilter,
     int? momentResets,
-  }) =>
-      WheelState(
-        pointerLongitude: pointerLongitude ?? this.pointerLongitude,
-        dragMode: dragMode ?? this.dragMode,
-        moment: moment ?? this.moment,
-        step: step ?? this.step,
-        playing: playing ?? this.playing,
-        crossingFilter: crossingFilter ?? this.crossingFilter,
-        momentResets: momentResets ?? this.momentResets,
-      );
+  }) => WheelState(
+    pointerLongitude: pointerLongitude ?? this.pointerLongitude,
+    dragMode: dragMode ?? this.dragMode,
+    moment: moment ?? this.moment,
+    step: step ?? this.step,
+    playing: playing ?? this.playing,
+    crossingFilter: crossingFilter ?? this.crossingFilter,
+    momentResets: momentResets ?? this.momentResets,
+  );
 
   @override
   bool operator ==(Object other) =>
@@ -141,14 +141,14 @@ final class WheelState {
 
   @override
   int get hashCode => Object.hash(
-        pointerLongitude,
-        dragMode,
-        moment,
-        step,
-        playing,
-        crossingFilter,
-        momentResets,
-      );
+    pointerLongitude,
+    dragMode,
+    moment,
+    step,
+    playing,
+    crossingFilter,
+    momentResets,
+  );
 }
 
 /// Holds the [WheelState] and changes it.
@@ -249,8 +249,7 @@ class WheelController extends Notifier<WheelState> {
                 ),
         ),
       );
-    })
-      ..start();
+    })..start();
   }
 
   /// Stops a running snap; the wheel stays where it is.

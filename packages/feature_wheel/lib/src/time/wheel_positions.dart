@@ -31,22 +31,20 @@ final Provider<EphemerisPort> wheelEphemerisProvider = Provider<EphemerisPort>(
 Map<Body, EphemerisResult> computeWheelPositions(
   EphemerisPort port,
   DateTime utc,
-) =>
-    {for (final body in Body.values) body: port.position(body, utc)};
+) => {for (final body in Body.values) body: port.position(body, utc)};
 
 /// The longitude of each body whose position succeeded; the input of the
 /// readout and the markers.
 Map<Body, double> wheelLongitudes(Map<Body, EphemerisResult> results) => {
-      for (final MapEntry(:key, :value) in results.entries)
-        if (value case EphemerisSuccess(:final position))
-          key: position.longitude,
-    };
+  for (final MapEntry(:key, :value) in results.entries)
+    if (value case EphemerisSuccess(:final position)) key: position.longitude,
+};
 
 /// The bodies whose position failed, in [Body] order.
 List<Body> wheelFailedBodies(Map<Body, EphemerisResult> results) => [
-      for (final body in Body.values)
-        if (results[body] != null && results[body] is! EphemerisSuccess) body,
-    ];
+  for (final body in Body.values)
+    if (results[body] != null && results[body] is! EphemerisSuccess) body,
+];
 
 /// A marker per body whose position in [results] succeeded, in [Body] order:
 /// at its true longitude, with its disc pushed apart from close bodies by
