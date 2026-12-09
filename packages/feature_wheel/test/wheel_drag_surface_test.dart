@@ -131,7 +131,7 @@ void main() {
     await gesture.up();
   });
 
-  testWidgets('change-date mode ignores the drag', (tester) async {
+  testWidgets('change-date mode does not turn the wheel', (tester) async {
     await pumpDragWheel(tester);
     containerOf(tester)
         .read(wheelStateProvider.notifier)
