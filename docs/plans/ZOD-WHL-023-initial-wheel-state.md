@@ -64,9 +64,9 @@ In `wheel_initial_state_test.dart`, with a container that overrides `wheelClockP
 | --- | --- |
 | `a fresh state shows now with the Sun under the pointer` | `moment == testMoment`, `pointerLongitude == 200.25`, `playing` false, `dragMode` rotate-wheel |
 | `the Sun is read at the clock's moment, not before` | the default `FakePort` (position depends on the day): `pointerLongitude == normalizeDegrees(Body.sun.index * 10 + day)` for `testMoment` |
-| `opening starts no animation and no timer` | after the first read, `tester.binding.transientCallbackCount == 0` (a `testWidgets`) and no `Timer` pending (the test ends without the pending-timer failure) |
+| `opening starts no animation and no timer` | after the first read, `tester.binding.transientCallbackCount == 0` (this row alone is a `testWidgets`; it is a weak check, as an instant `snapTo` also leaves the count at 0, so the first-frame widget test is the stronger evidence) and no `Timer` pending (the test ends without the pending-timer failure) |
 | `a Sun with no position leaves the pointer at 0 and the moment at now` | `FakePort(failing: {Body.sun})`: `pointerLongitude == 0`, `moment == testMoment` |
-| `a later clock does not change an existing state` | read the state, then override-free: change what the clock returns (a mutable variable in the closure), read again: same state object |
+| `a later clock does not change an existing state` | the clock override returns a mutable variable; read the state; change the variable; read again: the state is identical |
 | `an unbound source still throws` | a container with no `wheelEphemerisProvider` override: reading the state throws `StateError` |
 
 Widget tests in `wheel_screen_test.dart` (or a new `wheel_initial_screen_test.dart` using `pumpDragWheel` with `port: FakePort(longitudes: {Body.sun: 200.25})`):
@@ -77,7 +77,7 @@ Widget tests in `wheel_screen_test.dart` (or a new `wheel_initial_screen_test.da
 - [ ] **Step 2: Run and confirm the failure.**
 
 Run: `cd packages/feature_wheel && "$HOME/fvm/versions/3.50.0/bin/flutter" test test/time/wheel_positions_test.dart test/state/wheel_initial_state_test.dart`
-Expected: non-zero exit; a compile error naming `sunLongitudeAt` first, then (after a stub) the pointer assertions failing with 0 instead of 200.25. Confirm the "returns after remount" test passes already on the unchanged controller once the helper stub exists (it pins existing behaviour; it must fail only if `build()` re-ran).
+Expected: non-zero exit; a compile error naming `sunLongitudeAt` first, then (after a stub) the pointer assertions failing with 0 instead of 200.25. `coming back keeps what was last viewed` (in `test/wheel_initial_screen_test.dart`, a new file: add it to the command) pins existing behaviour in part: it must fail only if `build()` re-ran, and its first-frame sibling fails until Task 1 step 3.
 
 - [ ] **Step 3: Implement.**
 
@@ -104,25 +104,30 @@ return WheelState(
 );
 ```
 
-Import `wheel_positions.dart` into `wheel_state.dart`; check there is no import cycle (`wheel_positions.dart` imports canvas files, not the state). If there is one, put `sunLongitudeAt` in its own file `lib/src/time/wheel_sun.dart` and export that.
+Import `wheel_positions.dart` into `wheel_state.dart`; there is no import cycle (`wheel_positions.dart` imports only `aspect_chord`, `body_marker` and `body_spread`, none of which imports the state). `feature_wheel.dart` exports the file without a `show` list, so `sunLongitudeAt` becomes public API; that is accepted.
 
 - [ ] **Step 4: Run** the two test files, expect exit 0. **Step 5: Commit** `feat(ZOD-WHL-023): open the wheel with the Sun under the pointer` (tests and code together once green; the red run is recorded in the PROGRESS evidence).
 
-### Task 2: Bind a port where the controller is built
+### Task 2: Keep the existing tests' start state
 
-**Files:** every test file that builds `wheelStateProvider` without `wheelEphemerisProvider` (found by running the package suite; expected: `test/state/wheel_state_test.dart`, `wheel_playback_test.dart`, `wheel_snap_test.dart`, `wheel_crossing_filter_test.dart`, harnesses in `test/support/`, and the app tests that read the state).
+Task 1 changes two things every existing test that builds the controller sees: (a) an unbound `wheelEphemerisProvider` now throws, and (b) the pointer no longer starts at 0 but at the Sun's longitude (with the default `FakePort` and `testMoment`, about 312.4°, since its Sun is `normalizeDegrees(days since 2026-01-01)`). Class (b) is the larger one. The fix is made at the shared harnesses and containers, never by editing an assertion.
 
-- [ ] **Step 1:** Run `flutter test` in `packages/feature_wheel`. Expected: failures with `No EphemerisPort is bound for the wheel`. List them.
-- [ ] **Step 2:** Add `wheelEphemerisProvider.overrideWithValue(FakePort())` to each failing container or harness (the app's tests use the real wiring or their existing fake; check `apps/astro_mobile/test/navigation/screen_switch_test.dart` and `test/di/wheel_wiring_test.dart`). Do not change any assertion. Tests that assert `pointerLongitude == 0` after construction (for example `wheel_state_test.dart`) must be changed to set the pointer explicitly or to read the new documented initial value; say which in the commit.
-- [ ] **Step 3:** Run, one package at a time: `flutter test` in `packages/feature_wheel`, `packages/shared_ui` and `apps/astro_mobile`; `dart test test/architecture` at the root. Expected exit 0.
-- [ ] **Step 4:** Commit `test(ZOD-WHL-023): bind a port wherever the wheel state is built`.
+**Files:** the harnesses in `packages/feature_wheel/test/support/` (`drag_harness.dart` already binds `FakePort()`; `step_harness.dart`, `table_harness.dart`, `time_harness.dart`, `transport_harness.dart`, `readout_harness.dart`, `crossings_harness.dart`); the containers in `test/state/*_test.dart`; and in the app, `apps/astro_mobile/test/navigation/screen_switch_test.dart` (`_pump`), `test/di/wheel_wiring_test.dart` and `test/app_shell_test.dart` as the run shows. Expected affected tests include `wheel_drag_surface_test.dart` (pointer 0 and the drag deltas), `wheel_step_control_test.dart`, `wheel_transport_row_test.dart`, `wheel_state_test.dart`.
 
-### Task 3: The app-level return
+- [ ] **Step 1:** Run `flutter test` in `packages/feature_wheel`, then in `apps/astro_mobile` (one at a time). Expect two failure classes: (a) `No EphemerisPort is bound for the wheel`; (b) assertions that assume the pointer starts at 0. List both by file.
+- [ ] **Step 2 (class a):** bind a port. In `packages/feature_wheel` use `FakePort`. `FakePort` lives in feature_wheel's `test/` and cannot be imported by the app, so `screen_switch_test.dart`'s `_pump` and the other app tests get a small local fake `EphemerisPort` (every body at a fixed longitude) bound through `wheelEphemerisProvider.overrideWithValue`. Its `_pump` today overrides the clock, the zone and the router only, so every test that calls `play()` would otherwise throw.
+- [ ] **Step 3 (class b):** pin the start pointer at the harness, so the tests keep their meaning: the shared harnesses and containers use a port whose Sun is at 0° (`FakePort(longitudes: {Body.sun: 0})`) by default, so the pointer starts at 0 as before. Check the tests that read the default day-dependent Sun marker or readout (`wheel_screen_test.dart`, the readout and markers tests): if one depends on the Sun's old default position, give that test its own port instead. The initial-state tests of Task 1 keep their own explicit Sun longitude. No assertion is weakened or edited; any that must change is listed in the commit message with the reason.
+- [ ] **Step 4:** Run, one package at a time: `flutter test` in `packages/feature_wheel`, `packages/shared_ui` and `apps/astro_mobile`; `dart test test/architecture` at the root. Expected exit 0.
+- [ ] **Step 5:** Commit `test(ZOD-WHL-023): keep the existing tests' start state`. Task 1's commit is knowingly red for the existing suite until this one: do not push between them.
+
+### Task 3: The wheel state outlives route switches (app level)
+
+The app does not mount `WheelScreen` yet: the router's `screenBuilder` is a stub and only `WheelPlaybackGuard` references the state, so this is a state-lifetime test, not a screen-mount test. A true screen-mount test waits for ZOD-WHL-025; the widget-level remount test of Task 1 is the primary evidence for criterion 2.
 
 **Files:** Test: `apps/astro_mobile/test/navigation/screen_switch_test.dart` (or a sibling file reusing its `_pump`).
 
-- [ ] **Step 1:** Add `returning to the wheel keeps the last-viewed time`: open the wheel (the state is created), `setMoment(now + 3 days)` and `setPointerLongitude(77)`, go to another screen (`_viaGo`) and back; the state is unchanged. Also assert `wheelStateProvider.exists` is false before the first visit (already covered at line 270: leave as is).
-- [ ] **Step 2:** Run it (expected pass: pins existing behaviour; mutate `build()` locally to read the clock on every access to see it fail, then revert). Commit `test(ZOD-WHL-023): pin the preserved time on return`.
+- [ ] **Step 1:** Add `the wheel's state is kept while another route is shown`: read the state (`c.read(wheelStateProvider)`, which creates it), `setMoment(now + 3 days)` and `setPointerLongitude(77)`, switch routes with `_viaGo` to another screen and back to the wheel, read again: the moment is `now + 3 days` and the pointer is 77. Leave the existing `.exists` test at line 270 as is.
+- [ ] **Step 2:** Run it (expected pass: it pins existing behaviour). Check it can fail: locally make `wheelStateProvider` `NotifierProvider.autoDispose`, confirm the test fails, revert. Commit `test(ZOD-WHL-023): pin the wheel state across route switches`.
 
 ### Task 4: Review, verification and records
 
@@ -141,11 +146,21 @@ Import `wheel_positions.dart` into `wheel_state.dart`; check there is no import 
 
 ## Risks
 
-- **Test churn (D5).** Many containers build the controller without a port. Mitigation: the run in Task 2 step 1 lists them all; a shared override is one line each, and no assertion is weakened. If the count is larger than expected, a shared `wheelTestOverrides()` helper in `test/support/` is allowed.
+- **Test churn (D5).** Many tests build the controller without a port, and many assume the pointer starts at 0. Mitigation: Task 2 pins the start state at the harnesses (a port whose Sun is at 0°), lists the affected files from the run, and weakens no assertion. If the count is larger than expected, a shared `wheelTestOverrides()` helper in `test/support/` is allowed.
+- **WH-14 not met when the Sun fails (D4).** A known limit for an unsupported clock, documented, not a defect.
 - **Early read of the state (D7).** Anything that reads the provider before the wheel is shown fixes "now" early. Only the wheel reads it today.
 - **Sun failure on open (D4).** The pointer stays at 0° with positions unavailable; matches how the screen already treats a failed body. Not retried when the source recovers.
 - **Spec reading.** WH-14 says "rotated so the Sun is under the pointer": the pointer longitude equals the Sun's longitude, as for `snapTo`; the wheel's rotation is derived from it.
 
 ## Plan review
 
-_To be filled by the plan-reviewer cycle._
+**Round 1 (plan-reviewer, on `c9acfd8`): approve after corrections.**
+
+| ID | Severity | Finding | Done |
+|---|---|---|---|
+| I1 | Important | the churn is mostly the pointer no longer starting at 0 (default Sun about 312°), not only the unbound port | applied: Task 2 rewritten, start state pinned at the harnesses, affected files named |
+| I2 | Important | the app `_pump` binds no port; `FakePort` is not importable from the app | applied: a local fake port in Task 2 |
+| I3 | Important | the app does not mount `WheelScreen`; the app test and its mutation check were misdescribed | applied: Task 3 reworded as a state-lifetime test, mutation = `autoDispose` |
+| M1 to M6 | Minor | garbled row; test name and file; weak ticker check; import-cycle note and public API; Sun-failure limit; red intermediate commit | all applied |
+
+Round 2: pending.
