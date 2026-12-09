@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'canvas/wheel_focus_ring.dart';
 import 'geometry/wheel_drag.dart';
 import 'geometry/wheel_geometry.dart';
 import 'geometry/wheel_proportions.dart';
@@ -47,11 +48,32 @@ class _WheelDragSurfaceState extends ConsumerState<WheelDragSurface> {
   WheelDragAnchor? _anchor;
   WheelDateDrag? _dateDrag;
   final FocusNode _focus = FocusNode(debugLabel: 'wheel');
+  bool _showRing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _focus.addListener(_syncRing);
+    FocusManager.instance.addHighlightModeListener(_onHighlightMode);
+  }
 
   @override
   void dispose() {
+    FocusManager.instance.removeHighlightModeListener(_onHighlightMode);
+    _focus.removeListener(_syncRing);
     _focus.dispose();
     super.dispose();
+  }
+
+  void _onHighlightMode(FocusHighlightMode _) => _syncRing();
+
+  // The ring shows for keyboard focus only (D7): a touch or a mouse click in
+  // touch mode leaves it hidden.
+  void _syncRing() {
+    final show =
+        _focus.hasFocus &&
+        FocusManager.instance.highlightMode == FocusHighlightMode.traditional;
+    if (show != _showRing) setState(() => _showRing = show);
   }
 
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
@@ -162,7 +184,7 @@ class _WheelDragSurfaceState extends ConsumerState<WheelDragSurface> {
   }
 
   Widget _gestures() {
-    return RawGestureDetector(
+    final detector = RawGestureDetector(
       behavior: HitTestBehavior.translucent,
       gestures: {
         _WheelPanRecognizer:
@@ -179,6 +201,17 @@ class _WheelDragSurfaceState extends ConsumerState<WheelDragSurface> {
             ),
       },
       child: widget.child,
+    );
+    // The canvas alone sizes the stack; the ring fills that box.
+    return Stack(
+      fit: StackFit.passthrough,
+      children: [
+        detector,
+        if (_showRing)
+          Positioned.fill(
+            child: WheelFocusRing(proportions: widget.proportions),
+          ),
+      ],
     );
   }
 }
