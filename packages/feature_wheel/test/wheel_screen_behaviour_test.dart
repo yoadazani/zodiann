@@ -3,10 +3,8 @@
 import 'package:astro_core/astro_core.dart'
     show Body, Crossing, CrossingQuerySuccess;
 import 'package:feature_wheel/feature_wheel.dart';
-import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:shared_ui/shared_ui.dart' show ZodiannPanel;
 
 import 'support/drag_harness.dart' show dragThrough, drawnGeometry;
 import 'support/screen_harness.dart';
