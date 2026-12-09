@@ -295,6 +295,33 @@ class WheelController extends Notifier<WheelState> {
     setMoment(state.moment.add(state.step.length * units));
   }
 
+  /// Turns the wheel [degrees] whole degrees counter-clockwise, clockwise when
+  /// negative (ZOD-WHL-012, WH-10), as the selected drag mode says.
+  ///
+  /// Rotate mode lowers the pointer longitude by [degrees] (it wraps, and a
+  /// running snap is cancelled). Change-date mode moves the moment [degrees]
+  /// days forward (WH-9: counter-clockwise advances), clamped to the supported
+  /// range rather than ignored at the edge, and pauses playback so the next
+  /// tick cannot overwrite it; the date field is told to drop typed text, as
+  /// at the start of a drag. Zero does nothing, not even pause.
+  void turnBy(int degrees) {
+    if (degrees == 0) return;
+    if (state.dragMode == WheelDragMode.rotateWheel) {
+      setPointerLongitude(state.pointerLongitude - degrees);
+      return;
+    }
+    cancelSnap();
+    pause();
+    final target = state.moment.add(Duration(days: degrees));
+    goToMoment(
+      target.isBefore(SupportedDateRange.start)
+          ? SupportedDateRange.start
+          : target.isAfter(SupportedDateRange.end)
+          ? SupportedDateRange.end
+          : target,
+    );
+  }
+
   /// Sets the degree-crossings filter; everything else stays.
   ///
   /// Throws [ArgumentError] (the state stays unchanged) when new dates are not
