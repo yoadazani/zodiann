@@ -34,7 +34,7 @@ Product decisions D1 to D3 were made by the product owner on 2026-12-09.
 - **D4:** the behavior lives in `WheelController.turnBy(int degrees)`, not in the widget, so it is unit-testable without a widget tree and ZOD-WHL-013 calls the same method. `degrees > 0` is counter-clockwise. `turnBy(0)` does nothing, not even pause. Rotate mode: `setPointerLongitude(pointerLongitude − degrees)` (it normalises and cancels a running snap, per the ZOD-WHL-019 note). Change-date mode: `cancelSnap()`, `pause()`, then `goToMoment(clamp(moment + degrees days))`. `goToMoment` (not `setMoment`) counts a reset so the date field drops typed or rejected text, as the drag's grab does (ZOD-WHL-011 D7).
 - **D5:** keys act only while the wheel's own `Focus` node has primary focus. A focused date field, button or crossings field keeps its arrows (text caret, segmented control), because the key event goes to the focused node first and the wheel never sees it. The wheel is a focus stop in the tab order at its place in the screen's widget order; this task does not reorder the screen (ZOD-WHL-025 composes it).
 - **D6:** key handling uses `Focus.onKeyEvent`, reacting to `KeyDownEvent` and `KeyRepeatEvent` (holding the key repeats at the platform's rate; each repeat is one more step) for `arrowLeft` / `arrowRight` only. Shift is read from `HardwareKeyboard.instance.isShiftPressed`. If Control, Alt or Meta is held the event is `ignored` so no shortcut is swallowed. Up and Down are ignored (WH-10 names only left and right). A handled event returns `KeyEventResult.handled`, so it does not scroll the page.
-- **D7:** the ring shows when the node has focus **and** `FocusManager.instance.highlightMode` is `traditional` (keyboard), the way Flutter's own controls show focus: Tab shows it (the acceptance criterion), a mouse click or a touch does not. A pointer-down inside the drag start radius also requests focus, so a mouse user can click the wheel and then use the arrows; the ring stays hidden in that case because the highlight mode is touch. Where the platform keeps `traditional` mode after a mouse press (desktop), the ring shows, which is the same as every other control.
+- **D7:** the ring shows when the node has focus **and** `FocusManager.instance.highlightMode` is `traditional` (keyboard), the way Flutter's own controls show focus: Tab shows it (the acceptance criterion), a mouse click or a touch does not. A **mouse** pointer-down inside the drag start radius also requests focus (`details.kind == PointerDeviceKind.mouse`, in `_start` after the `leaveTextField()` branch), so a mouse user can click the wheel and then use the arrows. A **touch** does not request focus: it would move focus off a focused date field, dismiss the soft keyboard mid-drag and commit half-typed text, a regression the criterion does not need (the ring is hidden for touch anyway). Where the platform keeps `traditional` mode after a mouse press (desktop), the ring shows, as for every other control.
 - **D8:** the ring is a separate widget, `WheelFocusRing`, a `CustomPaint` in an `IgnorePointer` stacked above the canvas inside `WheelDragSurface`. It is not a `WheelLayer`, because a layer is a pure function of `WheelState` and focus is not in it. It builds `WheelGeometry.fit(size, proportions)` from its own box, exactly like the drag surface, so ring and canvas cannot disagree. The ring is a circle of radius `ringRadius(signBandOuter) + focusRingGap + focusRingWidth/2`, stroke `focusRingWidth` in `ZodiannSurfaces.focus`, dashed. The dash pattern is a design gap: MASTER names only "dashed" (no reference file shows it). Use 6 px dash, 4 px gap, drawn as `drawArc` segments, round to an integer count so the pattern closes evenly. Say so in the PROGRESS note, as other gaps are.
 - **D9:** the ring must stay inside the canvas's box on both proportion tables. The compact and desktop tables leave room below the rim (`extentBottom` is larger than `signBandOuter`); a test asserts the ring's outer radius stays inside the fitted box on both.
 - **D10:** a key press during a touch drag in progress is not specially handled. The drag's next update sets the wheel from its own anchor, so the finger wins; a hardware keyboard and a finger at once is not a case the task defines.
@@ -59,16 +59,16 @@ All commands use the pinned SDK by path (`$HOME/fvm/versions/3.50.0/bin/flutter`
 **Files:** modify `packages/feature_wheel/lib/src/state/wheel_state.dart`; test `packages/feature_wheel/test/state/wheel_turn_by_test.dart` (new; reuse the existing state-test container setup).
 
 - [ ] **Step 1 (red):** write tests, each failing for the right reason (`turnBy` is undefined):
-  - rotate: `turnBy(1)` lowers the longitude by exactly 1; `turnBy(-1)` raises it by 1; `turnBy(10)` / `turnBy(-10)` by 10; from 0.5, `turnBy(1)` gives 359.5 (wraps); from 359.5, `turnBy(-1)` gives 0.5.
+  - rotate (starts that are multiples of 0.5, so equality is exact; any other start uses `closeTo(..., 1e-9)`): `turnBy(1)` lowers the longitude by exactly 1; `turnBy(-1)` raises it by 1; `turnBy(10)` / `turnBy(-10)` by 10; from 0.5, `turnBy(1)` gives 359.5 (wraps); from 359.5, `turnBy(-1)` gives 0.5.
   - rotate: cancels a running snap (the pointer stops where `turnBy` put it); does not pause playback; leaves the moment and `momentResets` alone.
   - change-date: `turnBy(1)` moves the moment exactly `+1 day`, `turnBy(-1)` `−1 day`, `turnBy(10)` `+10 days`; the pointer longitude is unchanged; `momentResets` increases by 1.
   - change-date: pauses a playing wheel; stays paused.
   - change-date edge: from 1900-01-03, `turnBy(-10)` gives exactly `SupportedDateRange.start`; from 2100-12-30, `turnBy(10)` gives exactly `SupportedDateRange.end`; at the limit already, the moment is unchanged and playback is still paused (D3).
   - `turnBy(0)` changes nothing and does not pause, in both modes.
   - DST: in a zone with a spring-forward day, `+1 day` is 24 h of absolute time (the shown local hour may jump, accepted as for the drag).
-- [ ] **Step 2:** run the new file; confirm the failures are the undefined method.
+- [ ] **Step 2:** `cd packages/feature_wheel && $HOME/fvm/versions/3.50.0/bin/flutter test test/state/wheel_turn_by_test.dart`. Expected RED: a compile error, `The method 'turnBy' isn't defined for the type 'WheelController'`; the whole file fails to load, not individual tests.
 - [ ] **Step 3 (green):** add `turnBy` to `WheelController` per D4, with a doc comment naming WH-10, the sign convention and the edge. Compute the clamp as `moment + Duration(days: degrees)`, then `SupportedDateRange.classify` / compare to `start` and `end`.
-- [ ] **Step 4:** run the file green, then the whole `test/state` directory and the architecture test.
+- [ ] **Step 4:** the same command, expected `All tests passed!`; then `$HOME/fvm/versions/3.50.0/bin/flutter test test/state` in the package; then from the repo root `$HOME/fvm/versions/3.50.0/bin/dart test test/architecture`. Record exit codes and counts (no number pre-claimed).
 - [ ] **Step 5:** commit `feat(ZOD-WHL-012): add the wheel's one-degree turn`.
 
 ### Task 2: Keyboard `Focus` on `WheelDragSurface`
@@ -78,15 +78,15 @@ All commands use the pinned SDK by path (`$HOME/fvm/versions/3.50.0/bin/flutter`
 - [ ] **Step 1 (red):** widget tests, failing because nothing handles keys:
   - Tab from the start of the screen puts primary focus on the wheel's node (find it by a `Key('wheel-focus')`).
   - rotate mode: Left lowers the longitude by exactly 1, Right raises it by 1; Shift+Left by exactly 10; key repeat (`sendKeyRepeatEvent`) steps again.
-  - change-date mode: Left advances the shown moment 1 day, Shift+Right goes back 10; pauses a playing wheel; the pointer longitude does not change; the same after switching mode with the bar (D7 of ZOD-WHL-011: a mode change takes effect on the next key).
+  - change-date mode: Left advances the shown moment 1 day, Shift+Right goes back 10; pauses a playing wheel; the pointer longitude does not change; the same after switching mode with the bar: switch mode, re-focus the wheel (Tab or `focusNode.requestFocus()`), then send the key. One more test: arrows sent while the mode bar's segmented control holds focus change its selection and do not move the wheel (D5).
   - Up, Down, Control+Left, Alt+Left, Meta+Left change nothing and are not consumed (a parent `Focus` with `onKeyEvent` still sees Ctrl+Left; a handled Left is not seen by it).
   - with the date field focused (a `WheelTimeField` in the harness `wrap`), Left moves the caret and does not move the wheel (D5).
   - Hebrew locale: Left still lowers the longitude (L-6).
   - the same keys sent with `platform: 'android'`, `'windows'` and `'linux'` give identical results (D12).
-  - a pointer-down inside the start radius gives the wheel focus (D7); outside it does not.
-- [ ] **Step 2:** run; confirm the failures are "focus never reaches the wheel" and "state unchanged".
-- [ ] **Step 3 (green):** wrap the surface's child in `Focus(key: Key('wheel-focus'), focusNode:, onKeyEvent:, onFocusChange:)`; own and dispose the `FocusNode` (`debugLabel: 'wheel'`); map keys per D6 to `ref.read(wheelStateProvider.notifier).turnBy(...)` (Left = `+n`, Right = `−n`). Request focus in `_start`'s pointer-down path (in the pan recognizer's accepted pointer, D7) only for a start inside the radius.
-- [ ] **Step 4:** run the new file and the existing `wheel_drag_surface_test.dart` and `wheel_date_drag_surface_test.dart` green (the drag must be unchanged).
+  - a mouse pointer-down inside the start radius gives the wheel focus; a touch does not, and leaves a focused date field focused; outside the radius nothing changes (D7).
+- [ ] **Step 2:** `cd packages/feature_wheel && $HOME/fvm/versions/3.50.0/bin/flutter test test/wheel_keyboard_surface_test.dart`. Expected RED, in two shapes: tests that only send keys fail on their expectation (longitude or moment unchanged); tests that look up `Key('wheel-focus')` or Tab to the wheel fail with "no widget found" or focus not on the wheel.
+- [ ] **Step 3 (green):** wrap the surface's child in `Focus(key: Key('wheel-focus'), focusNode:, onKeyEvent:, onFocusChange:)`; own and dispose the `FocusNode` (`debugLabel: 'wheel'`); map keys per D6 to `ref.read(wheelStateProvider.notifier).turnBy(...)` (Left = `+n`, Right = `−n`). In `_start`, after the change-date `leaveTextField()` branch, call `_focus.requestFocus()` only when the gesture was allowed (inside the start radius) and `details.kind` is `PointerDeviceKind.mouse` (D7).
+- [ ] **Step 4:** `cd packages/feature_wheel && $HOME/fvm/versions/3.50.0/bin/flutter test test/wheel_keyboard_surface_test.dart test/wheel_drag_surface_test.dart test/wheel_date_drag_surface_test.dart`, expected `All tests passed!` (the drag is unchanged).
 - [ ] **Step 5:** commit `feat(ZOD-WHL-012): move the wheel with the arrow keys`.
 
 ### Task 3: The dashed `focus` ring
@@ -94,21 +94,22 @@ All commands use the pinned SDK by path (`$HOME/fvm/versions/3.50.0/bin/flutter`
 **Files:** create `packages/feature_wheel/lib/src/canvas/wheel_focus_ring.dart`; modify `wheel_drag_surface.dart`; test `packages/feature_wheel/test/canvas/wheel_focus_ring_test.dart` (new).
 
 - [ ] **Step 1 (red):** tests, failing because the widget does not exist:
+  - Mechanism: the `paints` matcher on the render object (`arc(rect:, strokeWidth:, color:)`), or a recording canvas if the matcher cannot count. The arc count is `round(circumference / (dash + gap))`, asserted above 1 and equal to that formula, so one full circle cannot pass. The dash (6) and gap (4) are private named constants in the painter file.
   - the painter draws arcs in `ZodiannSurfaces.focus` (both themes, so the colour is read from the theme, not a literal) with stroke `ZodiannStates.focusRingWidth`, count > 1 (dashed), the same centre as the geometry, radius `ringRadius(signBandOuter) + focusRingGap + focusRingWidth/2`, on desktop and compact tables.
-  - the outermost point of the ring lies inside the fitted box on both tables (D9).
+  - the outermost point of the ring lies inside the fitted box on both tables (D9), at the 700x720 harness box and at a small one (120 px wide), so a failure at tiny sizes is visible.
   - on the wheel screen: the ring is absent before focus; present after Tab; absent after focus moves away; absent when focus was taken by a click in touch highlight mode (`FocusManager.instance.highlightStrategy` forced to touch); the ring does not change the canvas's size nor intercept a drag (`IgnorePointer`).
   - `shouldRepaint` is false for equal inputs.
-- [ ] **Step 2:** run; confirm the missing-widget failures.
+- [ ] **Step 2:** `cd packages/feature_wheel && $HOME/fvm/versions/3.50.0/bin/flutter test test/canvas/wheel_focus_ring_test.dart`. Expected RED: a compile error, the `wheel_focus_ring.dart` import and `WheelFocusRing` do not exist.
 - [ ] **Step 3 (green):** implement `WheelFocusRing` per D8 and stack it above the canvas in the surface, visible when `hasFocus && highlightMode == traditional` (listen with `FocusManager.instance.addHighlightModeListener`, removed in `dispose`).
-- [ ] **Step 4:** run the file green, the surface tests, the fidelity tests (unchanged, so no ring in them), and `test/architecture`.
+- [ ] **Step 4:** the same command, expected `All tests passed!`; then the whole package (`$HOME/fvm/versions/3.50.0/bin/flutter test`, which covers the surface and fidelity tests, unchanged so no ring in them) and `$HOME/fvm/versions/3.50.0/bin/dart test test/architecture` from the repo root (the dash and gap are private named constants, which the ARCH-7 dimension scanner accepts).
 - [ ] **Step 5:** commit `feat(ZOD-WHL-012): show a dashed focus ring on the wheel`.
 
 ### Task 4: Whole-app check, review, verification, records
 
-- [ ] **Step 1:** run the app's screen test that mounts the wheel (`apps/astro_mobile`), and confirm the tab order is sensible with the wheel in it (record it; reordering is ZOD-WHL-025).
+- [ ] **Step 1:** run `apps/astro_mobile/test/navigation/screen_switch_test.dart` and `app_shell_test.dart` (the files that mount the wheel), and confirm the tab order is sensible with the wheel in it (record it; reordering is ZOD-WHL-025).
 - [ ] **Step 2:** one independent review of the whole branch by a fresh reviewer (`requesting-code-review`); fix Important findings test-first.
 - [ ] **Step 3:** verify one package at a time, recording exit codes, counts and the head commit: `flutter test` in `packages/feature_wheel`, `packages/shared_ui` and `apps/astro_mobile`; `dart test test/architecture` at the root; `dart run melos run lint` (pinned SDK `bin` on `PATH`); a format check on the changed files.
-- [ ] **Step 4:** update the task file status and notes, `docs/development/TASKS.md`, and `docs/PROGRESS.md` (plan path, decisions D1 to D12, verification with commands and head commit, the dash-pattern design gap, the real-device checks left to ZOD-WHL-025, the open ZOD-WHL-017 play-button repeat note). Keep approval history out of the docs.
+- [ ] **Step 4:** update the task file status and notes, `docs/development/TASKS.md`, and `docs/PROGRESS.md` (plan path, decisions D1 to D12, verification with commands and head commit, the dash-pattern design gap, the real-device checks left to ZOD-WHL-025, the open ZOD-WHL-017 play-button repeat note). Add a note to ZOD-WHL-013 that its actions must call `WheelController.turnBy`, and mark the ZOD-WHL-016 and ZOD-WHL-017 wheel-key notes as settled here (D2, D3) in their task files. Keep approval history out of the docs.
 - [ ] **Step 5:** push, open the PR, record the PR link in a small follow-up commit.
 
 ## Acceptance criteria to tests
@@ -128,4 +129,19 @@ All commands use the pinned SDK by path (`$HOME/fvm/versions/3.50.0/bin/flutter`
 
 ## Plan review
 
-_Pending: the plan-reviewer cycle runs next._
+### Round 1 (comprehensive; plan at `9e04493`)
+
+**Verdict:** approve after corrections. No Critical finding; nothing needed a product-owner decision.
+
+| ID | Severity | Finding | Done |
+|---|---|---|---|
+| I1 | Important | Steps named no runnable command or expected RED/GREEN output | Applied: pinned-SDK commands and expected failures in every task |
+| I2 | Important | A pointer-down requested focus for touch too, taking focus off the date field mid-drag | Applied: mouse only, after `leaveTextField()` (D7, Task 2) |
+| I3 | Important | The mode-switch test would send arrows to the segmented control | Applied: re-focus the wheel first, plus a test that the bar keeps its arrows |
+| M1 | Minor | Exact float equality at non-representable starts | Applied: multiples of 0.5, else `closeTo` |
+| M2 | Minor | Ring test mechanism and dash constants unstated | Applied |
+| M3 | Minor | Ring margin test at one size only | Applied: also a 120 px box |
+| M4 | Minor | Hand-off notes for ZOD-WHL-013, 016, 017 not placed | Applied: Task 4 Step 4 |
+| M5 | Minor | App screen test not named | Applied |
+
+Open items: none.
