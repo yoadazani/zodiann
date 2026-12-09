@@ -90,3 +90,22 @@ Implement:
 - `Focus` may add its own semantics node that does not merge with the wrapper's: covered by the one-node test and D3.
 - `CustomSemanticsAction` identity: two actions with the same label collide; the four labels differ in both languages (a test asserts four distinct actions).
 - TalkBack behavior cannot be proved off-device (D9).
+
+## Plan review
+
+### Round 1 (comprehensive; plan at `b25d43e`)
+
+**Verdict:** needs one user decision; otherwise approve after corrections. No Critical finding.
+
+| ID | Severity | Finding | Done |
+|---|---|---|---|
+| I1 | Important | D6 (top-level final action objects) contradicted the implement step; tests could not reach the actions | Applied: actions built in `build`; tests resolve actions by id and label |
+| I2 | Important | No runnable RED/GREEN commands, no semantics handle | Applied: commands, expected failures, `ensureSemantics` |
+| M1 | Minor | Criterion 2 says "label"; plan uses label plus value | Applied: noted in the task-file step |
+| M2 | Minor | Label equals `screenWheelTitle` | Applied: "Zodiac wheel, pointer position" (D4) |
+| M3 | Minor | Lint and test commands unspecific | Applied (Task 3) |
+| M4 | Minor | Hint spoken twice with the mode bar | Applied: hand-off to ZOD-NFR-006 |
+| M5 | Minor | Hebrew action labels and distinctness untested | Applied |
+| N1 | Needs user decision | No spoken feedback after an action | Product owner chose: keep the plan, check speech on the device (D9) |
+
+**Open items:** none; TalkBack speech is a device check (D9).
