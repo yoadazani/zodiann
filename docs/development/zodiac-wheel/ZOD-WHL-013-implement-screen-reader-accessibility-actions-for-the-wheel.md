@@ -44,6 +44,7 @@ No direct design reference applies — this is a non-visual accessibility behavi
 
 - **From ZOD-WHL-006 (2026-12-07):** the ℞ on the wheel is canvas text and is not spoken. The wheel's semantics need a retrograde wording for each body marked.
 - **From ZOD-WHL-019 (2026-12-07):** turn the wheel through `setPointerLongitude`, which cancels a running snap.
+- **From ZOD-WHL-012 (2026-12-09):** call `WheelController.turnBy(degrees)` (positive is counter-clockwise) for the one-degree actions, so they follow the drag mode, clamp at 1900 to 2100 and pause playback in change-date mode like the arrow keys. The wheel's `Focus` node (key `wheel-focus`) has no semantic label yet.
 
 ---
 

@@ -161,7 +161,7 @@ Every drawing task in this section renders onto a single `CustomPainter` (ARCH-5
 | ZOD-WHL-009 | [Implement the fixed pointer and "under the pointer" readout](zodiac-wheel/ZOD-WHL-009-implement-the-fixed-pointer-and-under-the-pointer-readout.md) | Critical | Done (see task notes) |
 | ZOD-WHL-010 | [Implement wheel rotation via drag (rotate-wheel mode)](zodiac-wheel/ZOD-WHL-010-implement-wheel-rotation-via-drag-rotate-wheel-mode.md) | Critical | Done |
 | ZOD-WHL-011 | [Implement change-date drag mode](zodiac-wheel/ZOD-WHL-011-implement-change-date-drag-mode.md) | High | Done (see task notes) |
-| ZOD-WHL-012 | [Implement external-keyboard controls for the wheel](zodiac-wheel/ZOD-WHL-012-implement-external-keyboard-controls-for-the-wheel.md) | Medium | Not Started |
+| ZOD-WHL-012 | [Implement external-keyboard controls for the wheel](zodiac-wheel/ZOD-WHL-012-implement-external-keyboard-controls-for-the-wheel.md) | Medium | Done (see task notes) |
 | ZOD-WHL-013 | [Implement screen-reader accessibility actions for the wheel](zodiac-wheel/ZOD-WHL-013-implement-screen-reader-accessibility-actions-for-the-wheel.md) | Medium | Not Started |
 | ZOD-WHL-014 | [Build the Time panel: date/time field and Now button](zodiac-wheel/ZOD-WHL-014-build-the-time-panel-date-time-field-and-now-button.md) | Critical | Not Started |
 | ZOD-WHL-015 | [Build the Time panel: step-size segmented control](zodiac-wheel/ZOD-WHL-015-build-the-time-panel-step-size-segmented-control.md) | High | Done (see task notes) |
