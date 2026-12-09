@@ -16,6 +16,44 @@ const _formatEn =
     'Enter the date and time like 09/11/2026 12:00, in 24-hour time.';
 
 void main() {
+  group('layout at large text', () {
+    Future<void> pumpScaled(WidgetTester tester, double scale, double width) =>
+        pumpTimePanel(
+          tester,
+          size: Size(width + 48, 800),
+          width: width,
+          wrap: (panel) => Builder(
+            builder: (context) => MediaQuery(
+              data: MediaQuery.of(context)
+                  .copyWith(textScaler: TextScaler.linear(scale)),
+              child: panel,
+            ),
+          ),
+        );
+
+    testWidgets(
+      '320 dp at text scale 2: Now goes under the field, whole width',
+      (tester) async {
+        // Side by side the field kept about 120 dp and showed "10.12." (a phone).
+        await pumpScaled(tester, 2, 260);
+        final field = tester.getRect(find.byType(ZodiannTextField));
+        final now = tester.getRect(find.byType(ZodiannButton));
+        expect(now.top, greaterThanOrEqualTo(field.bottom));
+        expect(field.width, 260);
+      },
+    );
+
+    testWidgets('390 dp at text scale 1.1: Now stays beside the field', (
+      tester,
+    ) async {
+      await pumpScaled(tester, 1.1, 326);
+      final field = tester.getRect(find.byType(ZodiannTextField));
+      final now = tester.getRect(find.byType(ZodiannButton));
+      expect(now.bottom, greaterThan(field.top));
+      expect(now.top, lessThan(field.bottom));
+    });
+  });
+
   group('what the field shows', () {
     testWidgets('the state moment in the zone, in English', (tester) async {
       await pumpTimePanel(tester);

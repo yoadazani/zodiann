@@ -211,15 +211,28 @@ class _WheelCrossingFiltersState extends ConsumerState<WheelCrossingFilters> {
         ),
         // The kit's compact range is `max-width: 1100px`, inclusive.
         child: width <= ZodiannBreakpoints.desktop
-            ? Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                mainAxisSize: MainAxisSize.min,
-                spacing: ZodiannSpace.s3,
-                children: [
-                  keyed[0],
-                  _row([keyed[1], keyed[2]], const [1, 1]),
-                  _row([keyed[3], keyed[4]], const [1, 1]),
-                ],
+            ? LayoutBuilder(
+                builder: (context, constraints) {
+                  // Two fields across need room for a whole date: the digits
+                  // grow with the system's text, the rest of the field does
+                  // not. Too narrow, and every field gets the full width.
+                  final scale = MediaQuery.textScalerOf(context).scale(1);
+                  final across =
+                      (constraints.maxWidth - ZodiannSpace.s3) / 2 >=
+                      _dateFieldChrome + _dateDigits * scale;
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: ZodiannSpace.s3,
+                    children: across
+                        ? [
+                            keyed[0],
+                            _row([keyed[1], keyed[2]], const [1, 1]),
+                            _row([keyed[3], keyed[4]], const [1, 1]),
+                          ]
+                        : keyed,
+                  );
+                },
               )
             : _row(keyed, const [
                 ZodiannSize.crossingFiltersBodyFlex,
@@ -231,6 +244,11 @@ class _WheelCrossingFiltersState extends ConsumerState<WheelCrossingFilters> {
       ),
     );
   }
+
+  /// What a date field needs besides its digits (padding, icon, border), and
+  /// the width of the digits at text scale 1, in dp.
+  static const double _dateFieldChrome = 40;
+  static const double _dateDigits = 80;
 
   /// Fields side by side, top-aligned so a message under one moves no other.
   Widget _row(List<Widget> fields, List<int> flex) => Row(

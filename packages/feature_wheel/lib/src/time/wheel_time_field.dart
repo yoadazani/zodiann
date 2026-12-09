@@ -208,6 +208,13 @@ class _WheelTimeFieldState extends ConsumerState<WheelTimeField> {
     };
   }
 
+  // Widths in dp: what the field and Now need besides their text, and the text
+  // at scale 1 ("09/11/2026 12:00"; the label).
+  static const double _fieldChrome = 40;
+  static const double _fieldDigits = 125;
+  static const double _nowChrome = 32;
+  static const double _nowLabel = 32;
+
   @override
   Widget build(BuildContext context) {
     final l10n = ZodiannLocalizations.of(context);
@@ -216,30 +223,56 @@ class _WheelTimeFieldState extends ConsumerState<WheelTimeField> {
     // iOS), which applies the typed value. A tap on Now is inside the region.
     return TapRegion(
       onTapOutside: (_) => _focus.unfocus(),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          Expanded(
-            child: ZodiannTextField(
-              label: l10n.wheelTimeDateTime,
-              controller: _controller,
-              focusNode: _focus,
-              leadingIcon: ZodiannIcons.calendar,
-              onLeadingIconTap: _pick,
-              leadingIconSemanticLabel: l10n.wheelTimeOpenPicker,
-              ltr: true,
-              errorText: _failure == null ? null : _errorText(l10n),
-              keyboardType: TextInputType.datetime,
-              onSubmitted: (_) => _commit(),
-            ),
-          ),
-          const SizedBox(width: ZodiannSpace.s3),
-          ZodiannButton(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final field = ZodiannTextField(
+            label: l10n.wheelTimeDateTime,
+            controller: _controller,
+            focusNode: _focus,
+            leadingIcon: ZodiannIcons.calendar,
+            onLeadingIconTap: _pick,
+            leadingIconSemanticLabel: l10n.wheelTimeOpenPicker,
+            ltr: true,
+            errorText: _failure == null ? null : _errorText(l10n),
+            keyboardType: TextInputType.datetime,
+            onSubmitted: (_) => _commit(),
+          );
+          final now = ZodiannButton(
             label: l10n.wheelTimeNow,
             variant: ZodiannButtonVariant.accentOutline,
             onPressed: _now,
-          ),
-        ],
+          );
+          // The digits and the label grow with the system's text; the rest
+          // does not. Too narrow for a whole date beside Now, and Now goes
+          // under the field, which then has the whole width.
+          final scale = MediaQuery.textScalerOf(context).scale(1);
+          final beside =
+              constraints.maxWidth >=
+              _fieldChrome +
+                  _fieldDigits * scale +
+                  ZodiannSpace.s3 +
+                  _nowChrome +
+                  _nowLabel * scale;
+          if (!beside) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              spacing: ZodiannSpace.s3,
+              children: [
+                field,
+                Align(alignment: AlignmentDirectional.centerStart, child: now),
+              ],
+            );
+          }
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Expanded(child: field),
+              const SizedBox(width: ZodiannSpace.s3),
+              now,
+            ],
+          );
+        },
       ),
     );
   }
