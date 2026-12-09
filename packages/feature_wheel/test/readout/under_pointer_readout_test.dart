@@ -450,10 +450,13 @@ void main() {
     await pumpReadout(tester, longitudes: _bodies, observers: [observer]);
     expect(
       observer.added.where(
-        (p) => p != wheelClockProvider && p != wheelTimeZoneProvider,
+        (p) =>
+            p != wheelClockProvider &&
+            p != wheelTimeZoneProvider &&
+            p != wheelEphemerisProvider,
       ),
       [wheelStateProvider],
-      reason: 'one state provider, plus the injected clock',
+      reason: 'one state provider, plus the injected clock, zone and ephemeris source',
     );
   });
 

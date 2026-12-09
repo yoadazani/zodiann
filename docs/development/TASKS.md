@@ -172,7 +172,7 @@ Every drawing task in this section renders onto a single `CustomPainter` (ARCH-5
 | ZOD-WHL-020 | [Build the degree-crossings filter row](zodiac-wheel/ZOD-WHL-020-build-the-degree-crossings-filter-row.md) | High | Done (see task notes) |
 | ZOD-WHL-021 | [Build the degree-crossings results table/list and Moon-exclusion rule](zodiac-wheel/ZOD-WHL-021-build-the-degree-crossings-results-table-list-and-moon-exclusion-rule.md) | Critical | Done (see task notes) |
 | ZOD-WHL-022 | [Implement tap-crossing-row-to-navigate interaction](zodiac-wheel/ZOD-WHL-022-implement-tap-crossing-row-to-navigate-interaction.md) | Medium | Done (see task notes) |
-| ZOD-WHL-023 | [Implement initial wheel state on screen open](zodiac-wheel/ZOD-WHL-023-implement-initial-wheel-state-on-screen-open.md) | Medium | Not Started |
+| ZOD-WHL-023 | [Implement initial wheel state on screen open](zodiac-wheel/ZOD-WHL-023-implement-initial-wheel-state-on-screen-open.md) | Medium | Done (see task notes) |
 | ZOD-WHL-024 | [Build the compact (phone/tablet) wheel drawing variant](zodiac-wheel/ZOD-WHL-024-build-the-compact-phone-tablet-wheel-drawing-variant.md) | High | Done (see task notes) |
 | ZOD-WHL-025 | [Implement responsive wheel-screen layout (desktop/tablet/phone)](zodiac-wheel/ZOD-WHL-025-implement-responsive-wheel-screen-layout-desktop-tablet-phone.md) | High | Not Started |
 

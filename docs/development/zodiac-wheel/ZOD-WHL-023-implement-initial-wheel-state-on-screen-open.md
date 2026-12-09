@@ -6,7 +6,7 @@
 - **Category:** [Zodiac Wheel](../README.md#zodiac-wheel) (`zodiac-wheel/`)
 - **Phase:** Phase 2
 - **Priority:** Medium
-- **Status:** Not Started
+- **Status:** Done
 - **Scope:** MVP
 
 ## Description
@@ -23,8 +23,8 @@ No direct design reference applies — behavioral initial-state rule.
 
 ## Acceptance Criteria
 
-- [ ] On fresh app open, the wheel shows the current moment with the Sun under the pointer, with no animation flourish on load.
-- [ ] Returning to the wheel screen after navigating away preserves the last-viewed time rather than resetting (distinct from the cold-open case).
+- [x] On fresh app open, the wheel shows the current moment with the Sun under the pointer, with no animation flourish on load.
+- [x] Returning to the wheel screen after navigating away preserves the last-viewed time rather than resetting (distinct from the cold-open case).
 
 ## Dependencies
 
@@ -39,6 +39,7 @@ No direct design reference applies — behavioral initial-state rule.
 
 _No additional notes._
 - **From ZOD-WHL-019 (2026-12-07):** use `snapTo(sunLongitude, animate: false)` for the first position.
+- **From ZOD-WHL-023 (2026-12-09):** the state opens on the Sun in `WheelController.build()` (no `snapTo`); host-verified only, the device check waits for the screen to be mounted. ZOD-WHL-025 must not read `wheelStateProvider` before the wheel is first shown, or "now" is fixed early; the app must bind `wheelEphemerisProvider` (it does in `bootstrapOverrides`). A Sun with no position (clock outside 1900 to 2100) leaves the pointer at 0°.
 
 ---
 

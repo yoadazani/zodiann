@@ -45,3 +45,8 @@ final class FakePort implements EphemerisPort {
   EclipticPosition meanAscendingNode(DateTime utc) =>
       throw UnimplementedError();
 }
+
+/// A port with the Sun at 0°, for tests that build the wheel's state without a
+/// position of their own: the state opens on the Sun (ZOD-WHL-023), so the
+/// pointer starts at 0 as it did before.
+FakePort sunAtZeroPort() => FakePort(longitudes: {Body.sun: 0});

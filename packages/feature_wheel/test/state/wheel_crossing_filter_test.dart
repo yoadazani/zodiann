@@ -4,6 +4,9 @@ import 'package:astro_core/astro_core.dart'
 import 'package:feature_wheel/feature_wheel.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../support/fake_port.dart';
+
 import 'package:gann_core/gann_core.dart'
     show FixedOffsetTimeZone, LocalTimeZone;
 
@@ -23,6 +26,7 @@ ProviderContainer _container({DateTime? now, LocalTimeZone? zone}) {
       wheelClockProvider.overrideWithValue(
         () => now ?? DateTime.utc(2026, 11, 9, 23),
       ),
+      wheelEphemerisProvider.overrideWithValue(sunAtZeroPort()),
       wheelTimeZoneProvider.overrideWithValue(zone ?? FixedOffsetTimeZone(120)),
     ],
   );

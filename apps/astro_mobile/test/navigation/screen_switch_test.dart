@@ -2,6 +2,14 @@
 // top, and every switch is announced through `activeRouteProvider`.
 // ZOD-WHL-017: the app pauses the wheel's playback when the user leaves the
 // wheel or the app is hidden.
+import 'package:astro_core/astro_core.dart'
+    show
+        Body,
+        EclipticPosition,
+        EphemerisPort,
+        EphemerisResult,
+        EphemerisSuccess,
+        UtcRange;
 import 'package:astro_mobile/src/app.dart';
 import 'package:astro_mobile/src/navigation/app_route.dart';
 import 'package:astro_mobile/src/navigation/app_router.dart';
@@ -17,6 +25,22 @@ import 'package:gann_core/gann_core.dart' show FixedOffsetTimeZone;
 final _en = lookupZodiannLocalizations(const Locale('en'));
 
 final _now = DateTime.utc(2026, 11, 9, 10);
+
+/// Every body at one longitude: the wheel's state opens on the Sun, so it needs
+/// a source (ZOD-WHL-023). Not `FakePort`, which is feature_wheel's own test
+/// code.
+final class _FixedPort implements EphemerisPort {
+  @override
+  UtcRange get coveredRange => UtcRange(DateTime.utc(1800), DateTime.utc(2400));
+
+  @override
+  EphemerisResult position(Body body, DateTime utc) =>
+      EphemerisSuccess(EclipticPosition(longitude: 40, speed: 1));
+
+  @override
+  EclipticPosition meanAscendingNode(DateTime utc) =>
+      throw UnimplementedError();
+}
 
 /// Every screen is the same widget type with no per-route key, so scroll state
 /// could only survive a switch through a shared page.
@@ -37,6 +61,7 @@ Future<ProviderContainer> _pump(
     overrides: [
       wheelClockProvider.overrideWithValue(() => _now),
       wheelTimeZoneProvider.overrideWithValue(FixedOffsetTimeZone(0)),
+      wheelEphemerisProvider.overrideWithValue(_FixedPort()),
       appRouterProvider.overrideWith((ref) {
         final router = buildAppRouter(screenBuilder: _longScreen);
         ref.onDispose(router.dispose);
@@ -268,6 +293,23 @@ void main() {
       await _viaGo(tester, c, AppRoute.settings);
       await _viaGo(tester, c, AppRoute.about);
       expect(c.read(wheelStateProvider.exists), isFalse);
+    });
+
+    testWidgets('the wheel state is kept while another route is shown', (
+      tester,
+    ) async {
+      final c = await _pump(tester);
+      final opened = c.read(wheelStateProvider);
+      expect(opened.pointerLongitude, 40, reason: 'opens on the Sun');
+      expect(opened.moment, _now);
+      final later = _now.add(const Duration(days: 3));
+      controller(c)
+        ..setMoment(later)
+        ..setPointerLongitude(77);
+      await _viaGo(tester, c, AppRoute.settings);
+      await _viaGo(tester, c, AppRoute.wheel);
+      expect(wheel(c).moment, later);
+      expect(wheel(c).pointerLongitude, 77);
     });
   });
 }

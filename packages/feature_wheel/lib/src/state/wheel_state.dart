@@ -14,6 +14,8 @@ import 'package:gann_core/gann_core.dart' show FixedOffsetTimeZone;
 
 import '../crossings/crossing_filter.dart';
 import '../time/wheel_clock.dart';
+import '../time/wheel_positions.dart'
+    show sunLongitudeAt, wheelEphemerisProvider;
 
 /// What a drag on the wheel does (WH-9, ZOD-WHL-010).
 enum WheelDragMode {
@@ -170,8 +172,12 @@ class WheelController extends Notifier<WheelState> {
       cancelSnap();
     });
     final now = ref.read(wheelClockProvider)().toUtc();
+    // The wheel opens with the Sun under the pointer (WH-14, ZOD-WHL-023), in
+    // place on the first frame: no snap. A Sun without a position leaves 0.
+    final sun = sunLongitudeAt(ref.read(wheelEphemerisProvider), now);
     return WheelState(
       moment: now,
+      pointerLongitude: sun == null ? 0 : normalizeDegrees(sun),
       crossingFilter: defaultCrossingFilter(
         now,
         ref.read(wheelTimeZoneProvider),

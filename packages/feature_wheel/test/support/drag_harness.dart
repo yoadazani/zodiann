@@ -24,6 +24,7 @@ Future<void> pumpDragWheel(
   Map<Body, double> longitudes = const {},
   Widget screen = const WheelScreen(),
   FakePort? port,
+  bool pinPointer = true,
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = size;
@@ -71,6 +72,14 @@ Future<void> pumpDragWheel(
       ),
     ),
   );
+  if (pinPointer) {
+    // Tests built before ZOD-WHL-023 assume the pointer starts at 0, not at the
+    // Sun the state now opens on.
+    ProviderScope.containerOf(tester.element(find.byType(MaterialApp).first))
+        .read(wheelStateProvider.notifier)
+        .setPointerLongitude(0);
+    await tester.pump();
+  }
 }
 
 ProviderContainer containerOf(WidgetTester tester) =>

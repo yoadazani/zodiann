@@ -109,3 +109,11 @@ List<AspectChord> wheelAspectChords(Map<Body, EphemerisResult> results) {
       ),
   ]);
 }
+
+/// The Sun's longitude at [utc] from [port], or null when its position failed
+/// (ZOD-WHL-023, WH-14). One port call.
+double? sunLongitudeAt(EphemerisPort port, DateTime utc) =>
+    switch (port.position(Body.sun, utc)) {
+      EphemerisSuccess(:final position) => position.longitude,
+      _ => null,
+    };
