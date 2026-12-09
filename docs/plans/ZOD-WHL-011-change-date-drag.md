@@ -33,17 +33,18 @@
 - **D4:** the sweep is clamped to the range from the grab's moment: it cannot take the moment before 1900-01-01T00:00:00Z or after the range's last microsecond. The clamp is on the sum, so reversing the finger leaves the limit at once; the finger does not have to unwind an overshoot. At a limit the moment is exactly `SupportedDateRange.start` or `.end`.
 - **D5:** a drag that takes hold **pauses playback** (`pause()`), as a finger holding the wheel stops a snap. It stays paused after the finger lifts. A drag that does not take hold (outside the start radius, a second finger, rotate-mode rules) pauses nothing. Back, Forward, Now and a typed date still do not pause (ZOD-WHL-017).
 - **D6:** a finger landing in change-date mode also calls `cancelSnap()` (ZOD-WHL-019 note); a snap is a pointer animation and the drag never moves the pointer, but the order matters if a snap was running when the mode was switched.
-- **D7:** a finger landing calls `leaveTextField()` first, as the step buttons do, so a typed but uncommitted date is applied or dropped before the drag moves the moment, and the field follows the dragged moment.
+- **D7:** a finger landing calls `leaveTextField()` first, as the step buttons do (a valid typed date is applied), and then `goToMoment(state.moment)` once, which counts a reset so the field drops any typed or **rejected** text and its error row (`WheelTimeField._syncText` refuses to overwrite text that differs from the canonical one, so without the reset an invalid entry would stand against the dragged moment). Every move after that uses `setMoment`.
 - **D8:** start rules are the rotate drag's: the same start radius (`wheelDragStartsAt`), the same dead zone (`inDeadZone`; the anchor is taken at the first point outside it), one finger (`_WheelPanRecognizer`), and a mode change ends the gesture. The recognizer takes the gesture in both modes.
 - **D9:** the existing edge from the ZOD-WHL-019 review (a snap started while a finger already holds the wheel in **rotate** mode turns the wheel under the finger, and its next move jumps back) belongs to rotate mode only. This task does not change rotate mode; it is recorded as open and handed to ZOD-WHL-012 (the keyboard Enter is one way to reach it) and ZOD-WHL-025.
-- **D10:** screen-reader and keyboard date actions are ZOD-WHL-013 and ZOD-WHL-012; this task adds none. The 1900 to 2100 edge for them is theirs to decide with `stepBy`'s existing rule.
+- **D10:** the under-pointer readout needs no change: its input is the pointer longitude, which D1 keeps fixed. Wiring the readout, table and time field into one screen is ZOD-WHL-025, so criterion 3 is proven here at the state-plus-widget level (the table and field mounted beside the drag surface over the same provider).
+- **D11:** screen-reader and keyboard date actions are ZOD-WHL-013 and ZOD-WHL-012; this task adds none. The 1900 to 2100 edge for them is theirs to decide with `stepBy`'s existing rule.
 
 ## Review Focus
 
 1. A finger that passes the 180° line between two move events (a fast flick) must not flip the sign: the sweep takes the shortest arc per event (Task 1).
 2. Dragging past 2100-12-31 and then back: the moment sits at the limit while pushed, and leaves it on the first reverse move (Task 1).
 3. A drag across a DST change: the moment moves by absolute time, not by calendar day (Task 2).
-4. A typed, uncommitted date in the field when the finger lands: the field ends up showing the dragged moment, not the typed text (Task 2).
+4. A typed date, valid or invalid, in the field when the finger lands: the field ends up showing the dragged moment, with no error row (Task 2).
 5. Switching the mode back and forth mid-drag, and a second finger: no jump of the moment (Task 2).
 
 ## Execution
@@ -72,21 +73,21 @@ final class WheelDateDrag {
   DateTime momentFor(double angle);
 }
 ```
-`momentFor` is stateful: it adds the signed shortest arc from the previous angle to the sweep, then clamps the sweep.
+`momentFor` is stateful: it adds the signed shortest arc from the previous angle to the sweep, then clamps the sweep. An ambiguous half turn in one event takes the negative way (`signedDegreesBetween` returns [−180, 180)); a dead-zone exit on the far side of the centre can produce it. Document this on the class.
 
 - [ ] **Step 1: Write the failing tests** in `wheel_date_drag_test.dart` (anchor moment `DateTime.utc(2000, 1, 1, 12)` unless stated):
   - `momentFor(angle0)` right after the grab equals the anchor.
   - `touchAngle: 90`; `momentFor(105)` is `anchor + 15 days`; then `momentFor(90)` is the anchor again (clockwise goes back).
   - `momentFor(90.5)` from `touchAngle: 90` is `anchor + 12 hours` (continuous, not whole days).
   - A full counter-clockwise turn in steps of 30° (`touchAngle: 10`, `momentFor(40)`, `momentFor(70)`, … 12 calls ending at 10) is `anchor + 360 days`.
-  - Across 0°: `touchAngle: 350`, `momentFor(10)` is `anchor + 20 days`.
-  - A flick past the 180° line takes the shortest arc: `touchAngle: 170`, `momentFor(190)` is `anchor + 20 days`; `touchAngle: 190`, `momentFor(170)` is `anchor − 20 days`.
+  - The shortest arc per event: `touchAngle: 350`, `momentFor(10)` is `anchor + 20 days`; `touchAngle: 10`, `momentFor(350)` is `anchor − 20 days`; and a crossing of the 180° line mid-drag, `touchAngle: 175`, `momentFor(185)`, `momentFor(195)`, is `anchor + 20 days`.
+  - A jump of exactly 180° in one event counts as −180 (`signedDegreesBetween` returns [−180, 180)): `touchAngle: 0`, `momentFor(180)` is `anchor − 180 days`.
   - Clamp, upper: `moment: DateTime.utc(2100, 12, 30)`, `touchAngle: 0`; `momentFor(90)` equals `SupportedDateRange.end`; then `momentFor(80)` is `SupportedDateRange.end − 10 days` to within 1 µs (the first reverse move leaves the limit).
   - Clamp, lower: `moment: DateTime.utc(1900, 1, 2)`; `touchAngle: 90`; `momentFor(30)` equals `SupportedDateRange.start`.
   - The result is UTC (`isUtc`), and the constructor throws `ArgumentError` for a non-UTC moment.
-- [ ] **Step 2:** Run `flutter test test/geometry/wheel_date_drag_test.dart` in `packages/feature_wheel`. Expected: FAIL, `WheelDateDrag` undefined.
-- [ ] **Step 3:** Implement `WheelDateDrag` in `wheel_drag.dart`. Sweep limits are computed once in the constructor in degrees: `(SupportedDateRange.start − moment) / 1 day` and `(SupportedDateRange.end − moment) / 1 day` (from `Duration.inMicroseconds / 86400000000`). `momentFor`: `sweep = clamp(sweep + signedDegreesBetween(previous, angle), lower, upper)`; return `start` / `end` exactly when the sweep sits on a limit, else `moment + Duration(microseconds: (sweep * 86400000000).round())`. Import `signedDegreesBetween` from `astro_core` (already imported file) and `SupportedDateRange`.
-- [ ] **Step 4:** Re-run the file. Expected: PASS.
+- [ ] **Step 2:** Run `"$HOME/fvm/versions/3.50.0/bin/flutter" test test/geometry/wheel_date_drag_test.dart` in `packages/feature_wheel` (the FVM launcher swallows exit codes). Expected: FAIL, `WheelDateDrag` undefined.
+- [ ] **Step 3:** Implement `WheelDateDrag` in `wheel_drag.dart`. Sweep limits are computed once in the constructor in degrees: `(SupportedDateRange.start − moment) / 1 day` and `(SupportedDateRange.end − moment) / 1 day` (from `Duration.inMicroseconds / 86400000000`). `momentFor`: `sweep = clamp(sweep + signedDegreesBetween(previous, angle), lower, upper)`; return `start` / `end` exactly when the sweep sits on a limit, else `moment + Duration(microseconds: (sweep * 86400000000).round())` (at 200 years the value is about 6.3e15 µs, below 2^53, so the rounding is exact enough for whole-degree equality tests). Import `signedDegreesBetween` from `astro_core` (already imported file) and `SupportedDateRange`.
+- [ ] **Step 4:** Re-run the file (same command). Expected: PASS.
 - [ ] **Step 5:** Commit: `feat(ZOD-WHL-011): add the change-date drag arithmetic`.
 
 ### Task 2: The change-date branch of `WheelDragSurface`
@@ -94,9 +95,10 @@ final class WheelDateDrag {
 **Files:**
 - Modify: `packages/feature_wheel/lib/src/wheel_drag_surface.dart`
 - Modify: `packages/feature_wheel/test/wheel_drag_surface_test.dart` (replace the test `change-date mode ignores the drag`, which pins the old behavior; no other assertion changes)
+- Modify: `packages/feature_wheel/test/support/drag_harness.dart` (`pumpDragWheel` gets an optional `LocalTimeZone? zone`, default `FixedOffsetTimeZone(0)`, today hard-coded)
 - Create: `packages/feature_wheel/test/wheel_date_drag_surface_test.dart`
 
-**Interfaces (consumes):** `WheelDateDrag(touchAngle:, moment:)` and `.momentFor(angle)` (Task 1); `WheelController.setMoment(DateTime utc)`, `pause()`, `cancelSnap()`; `leaveTextField()` from `time/leave_text_field.dart`; `wheelDragStartsAt`, `inDeadZone`, `touchAngle`; test support `pumpDragWheel`, `drawnGeometry`, `pointAt`, `dragThrough`, `containerOf`, `wheelState`, `pointerLongitude`, `setPointer` (`test/support/drag_harness.dart`).
+**Interfaces (consumes):** `WheelDateDrag(touchAngle:, moment:)` and `.momentFor(angle)` (Task 1); `WheelController.setMoment(DateTime utc)`, `pause()`, `cancelSnap()`; `leaveTextField()` from `time/leave_text_field.dart`; `wheelDragStartsAt`, `inDeadZone`, `touchAngle`; test support `pumpDragWheel`, `drawnGeometry`, `pointAt`, `dragThrough`, `containerOf`, `wheelState`, `pointerLongitude`, `setPointer` (`test/support/drag_harness.dart`); `RuleZone.israel2026()` (`test/support/fake_zone.dart`, DST starts 2026-03-27T00:00Z); `FakePort` (`test/support/fake_port.dart`, its positions depend on the moment).
 **Interfaces (produces):** none; behavior only.
 
 - [ ] **Step 1: Write the failing tests** in `wheel_date_drag_surface_test.dart`, each after `setDragMode(WheelDragMode.changeDate)` and a pump; the moment is pinned with `setMoment` (a fixed UTC value, so tests do not depend on the clock):
@@ -104,22 +106,23 @@ final class WheelDateDrag {
   - `clockwise goes back` (−45° is −45 days).
   - `the pointer longitude does not change` (`pointerLongitude(tester)` equals its start value after a drag), and the drawn wheel did not turn.
   - `the moment changes once per move, not on release` (a `ProviderObserver` counts one update per move, as the rotate test does).
-  - `the readout, the positions table and the date field follow during the drag`: mount the table and the time field with the harness the existing tests use for them (`test/support/table_harness.dart`, `time_harness.dart`; if one harness cannot hold all three, mount each in its own test with the same drag); assert the text changed before the finger lifts.
+  - `the date field and the positions table follow during the drag`: `pumpDragWheel(wrap: …)` placing the screen in a `Column` with `WheelTimeField()` and a `Consumer` that builds `WheelPositionsTable(results: computeWheelPositions(port, ref.watch(wheelStateProvider).moment))` over the shared `FakePort`; assert the field text and the Sun's degree text changed mid-drag, before `up()`.
   - `a full turn is 360 days`.
   - `a drag pauses playback, and it stays paused after release`: `play()` first; after the finger lands `wheelState.playing` is false; after `up()` still false.
   - `a touch outside the start radius, and a second finger, change nothing and do not pause`.
   - `the dead zone: nothing changes inside it; the anchor is taken at the first point outside`.
   - `switching the mode mid-drag ends the gesture: the moment stops moving`.
   - `a finger landing cancels a running snap`.
-  - `a typed, uncommitted date is applied or dropped when the finger lands, and the field shows the dragged moment` (type a different valid date into the field without leaving it, drag, expect the field text to equal the formatted dragged moment).
+  - `a valid typed date is applied when the finger lands, and the field then follows the drag`.
+  - `an invalid typed date is dropped when the finger lands and the field follows the drag` (type `99/99/9999`, expect the error row, drag, expect the field text to equal the formatted dragged moment and no error row).
   - `the 2100 limit`: start at `DateTime.utc(2100, 12, 30)`, drag 90° counter-clockwise: the moment equals `SupportedDateRange.end` and the state is still valid; a reverse move leaves the limit at once. `the 1900 limit` likewise.
-  - `DST`: with the fake zone from `test/support/fake_zone.dart` set to a zone with a spring-forward on a known date, a 24° drag across it moves the moment by exactly 24 × 24 h of absolute time.
+  - `DST`: under `RuleZone.israel2026()` (via the new `zone:` parameter) with the time field mounted, start at 2026-03-26T12:00Z and drag +24°: the moment equals the start + 576 h exactly, and the field's local hour has jumped by one across the boundary (14:00 to 15:00), the documented ZOD-GAN-003 behavior.
   - `Hebrew turns the date the same way`.
   - In `wheel_drag_surface_test.dart`, replace `change-date mode ignores the drag` with `change-date mode does not turn the wheel` (pointer unchanged after a drag; the moment assertions live in the new file).
-- [ ] **Step 2:** Run both files. Expected: the new tests FAIL (moment unchanged: the surface still refuses the gesture), the replaced one passes.
-- [ ] **Step 3:** Implement in `wheel_drag_surface.dart`. `_startsInside` drops its mode condition (the geometry test only); `_start` branches on `dragMode`: both branches call `cancelSnap()`; the change-date branch also calls `leaveTextField()` and `pause()`, **in that order, before the anchor is read**. Keep one gesture state: add `WheelDateDrag? _dateDrag` beside `_anchor`, cleared in `_end`. In `_update`, rotate mode is unchanged; change-date mode skips the dead zone, creates `_dateDrag ??= WheelDateDrag(touchAngle: touchAngle(point, center), moment: wheelState.moment)` at the first point outside it, then calls `setMoment(_dateDrag.momentFor(angle))`. Update the class doc comment (it still says change-date is ZOD-WHL-011). The mode listener's `_end()` stays.
+- [ ] **Step 2:** Run both files with `"$HOME/fvm/versions/3.50.0/bin/flutter" test <files>` in `packages/feature_wheel`. Expected: FAIL for the tests that move the moment, pause playback or follow it (quarter turn, clockwise, full turn, pause, follow, limits, DST, Hebrew, typed text); the no-op tests (outside radius, second finger, mode switch, pointer unchanged) and the replaced one pass already.
+- [ ] **Step 3:** Implement in `wheel_drag_surface.dart`. `_startsInside` drops its mode condition (the geometry test only); `_start` branches on `dragMode`. Change-date branch: `cancelSnap()`, `leaveTextField()`, `goToMoment(state.moment)`, `pause()`, **in that order**, then, if the down point is not in the dead zone, `_dateDrag = WheelDateDrag(touchAngle: touchAngle(point, center), moment: wheelState.moment)` (the grab is the down point, as in rotate mode, because the recognizer uses `DragStartBehavior.down`). Rotate branch unchanged (`cancelSnap()` then the anchor). Keep one gesture state: add `WheelDateDrag? _dateDrag` beside `_anchor`, cleared in `_end`. `_update`, change-date branch: return while in the dead zone; `_dateDrag ??=` the same construction at the first point outside it; then `setMoment(_dateDrag.momentFor(touchAngle(point, center)))`. Update the class doc comment (it still says change-date is ZOD-WHL-011). The mode listener's `_end()` stays.
 - [ ] **Step 4:** Re-run both files. Expected: PASS.
-- [ ] **Step 5:** Run the whole `packages/feature_wheel` suite once. Expected: exit 0, no existing assertion changed except the one replaced above.
+- [ ] **Step 5:** Run the whole `packages/feature_wheel` suite once, with the pinned SDK path. Expected: exit 0, no existing assertion changed except the one replaced above.
 - [ ] **Step 6:** Commit: `feat(ZOD-WHL-011): drag the date in change-date mode`.
 
 ### Task 3: App-level check, whole-branch review, verification, records
@@ -130,7 +133,7 @@ final class WheelDateDrag {
 
 - [ ] **Step 1:** One independent review of the whole branch (`main..HEAD`) by a fresh reviewer; resolve Important findings test-first.
 - [ ] **Step 2:** Verify, one package at a time, recording exit codes, counts and the head commit: `flutter test` in `packages/feature_wheel`, `packages/shared_ui` and `apps/astro_mobile`; `dart test test/architecture` at the root; `dart run melos run lint`; a format check on the changed files. Call the pinned SDK by path (`$HOME/fvm/versions/3.50.0/bin/flutter`), with its `bin` on `PATH` for Melos, because the FVM launcher swallows exit codes.
-- [ ] **Step 3:** Records, only after Step 2: tick the three acceptance criteria in the task file with the evidence (criterion 2, the hint text, is covered by the existing `wheel_drag_mode_bar_test.dart`); **replace the task file's "explicit design gap" note and the matching line in `TASKS.md` (§ design reference coverage) with the finding that the kit covers the mode (`_source/wheel.html:109`) and that no further visual treatment is specified**; set the task Done (host) and update `TASKS.md`; update `docs/PROGRESS.md` (Current Task, Completed, Verification, Git State, Technical Decisions D1 to D10 in brief, Next Recommended Task). Task notes: ZOD-WHL-012 inherits D4 to D6 and the open rotate-mode snap edge (D9); ZOD-WHL-013 and ZOD-WHL-012 read `stepBy`'s range rule for the 1900 to 2100 edge; ZOD-WHL-025 mounts the screen for the device check.
+- [ ] **Step 3:** Records, only after Step 2: tick the three acceptance criteria in the task file with the evidence (criterion 2, the hint text, is covered by the existing `wheel_drag_mode_bar_test.dart`); **replace the task file's "explicit design gap" Notes bullet and its Design Reference wording, and the `TASKS.md` design-reference-coverage paragraph (line 576, "change-date-mode hint styling"), with the finding that the kit covers the mode (`_source/wheel.html:109`) and that no further visual treatment is specified**; set the task Done (host) and update `TASKS.md`; update `docs/PROGRESS.md` (Current Task, Completed, Verification, Git State, Technical Decisions D1 to D11 in brief, Next Recommended Task). Task notes: ZOD-WHL-012 inherits D4 to D6 and the open rotate-mode snap edge (D9); ZOD-WHL-013 and ZOD-WHL-012 read `stepBy`'s range rule for the 1900 to 2100 edge; ZOD-WHL-025 mounts the screen for the device check.
 - [ ] **Step 4:** Push the branch and open the PR (Section 8 of the skill); add the PR link in a follow-up commit.
 
 ## Acceptance criteria to tests
@@ -139,7 +142,7 @@ final class WheelDateDrag {
 |---|---|
 | T-UI-2 (change-date portion): dragging moves the date at 1° per day | `wheel_date_drag_test.dart` (arithmetic), `wheel_date_drag_surface_test.dart` quarter turn, clockwise, full turn |
 | Switching to this mode changes the hint | existing `wheel_drag_mode_bar_test.dart` (`tapping Change date switches the mode and the hint`) |
-| Date changes are reflected immediately in the date field and the positions table | `wheel_date_drag_surface_test.dart` follow-during-drag test, one update per move |
+| Date changes are reflected immediately in the date field and the positions table | `wheel_date_drag_surface_test.dart` follow-during-drag test (state plus the two widgets over one provider), one update per move. Wiring them into the screen is ZOD-WHL-025 (D10) |
 
 ## Risks
 
@@ -149,4 +152,25 @@ final class WheelDateDrag {
 
 ## Plan review
 
-*(to be filled after the plan-reviewer cycle)*
+### Round 1 (comprehensive; plan at `f12aeae`)
+
+**Verdict:** approve after corrections. No Critical finding; nothing needed a product-owner decision.
+
+| ID | Severity | Finding | Done |
+|---|---|---|---|
+| I1 | Important | The date drag was anchored at the first move, not the finger-down point (the recognizer uses `DragStartBehavior.down`), so a quarter turn would give +75 days, not +90 | Applied: `_start` creates the drag at the down point; `_update` creates it at the first point outside the dead zone otherwise (Task 2 Step 3) |
+| I2 | Important | The screen mounts neither the readout nor the table, and `pumpDragWheel` cannot show them following | Applied: the readout is dropped from the test (D10); the table and field are wired in the test through `wrap:` over one provider; screen wiring is ZOD-WHL-025 (criterion 3 row) |
+| I3 | Important | A rejected typed date would stand against the dragged moment (`_syncText` keeps text that differs from the canonical one) | Applied: `goToMoment(state.moment)` at the grab after `leaveTextField()` (D7); a valid and an invalid typed-date test |
+| I4 | Important | The DST test passed whatever the implementation did, and the harness cannot set a zone | Applied: `zone:` parameter on `pumpDragWheel`; the test asserts the shown local hour jumps under `RuleZone.israel2026()` |
+| M1 | Minor | Step 2's expected failures were wrong | Applied |
+| M2 | Minor | Bare `flutter test` in steps | Applied: pinned SDK path |
+| M3 | Minor | The 170 to 190 flick test could not tell shortest-arc from a naive difference | Applied: 350 to 10, 10 to 350 and a mid-drag crossing |
+| M4 | Minor | A jump of exactly 180° counts as −180 | Applied: test and class doc note |
+| M5 | Minor | Precision of the microsecond rounding | Applied: one sentence in Task 1 Step 3 |
+| M6 | Minor | Name both places in `TASKS.md`/the task file that call the gap | Applied: Task 3 Step 3 |
+
+### Round 2
+
+*(to be filled)*
+
+**Open items:** the rotate-mode snap-under-finger edge (D9) stays open by design.
