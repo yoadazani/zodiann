@@ -27,11 +27,7 @@ void main() {
   tearDown(() => container.dispose());
 
   /// Starts a test in [mode] with the pointer at [longitude] and [moment].
-  void arrange(
-    WheelDragMode mode, {
-    double longitude = 100,
-    DateTime? moment,
-  }) {
+  void arrange(WheelDragMode mode, {double longitude = 100, DateTime? moment}) {
     controller()
       ..setDragMode(mode)
       ..setPointerLongitude(longitude);

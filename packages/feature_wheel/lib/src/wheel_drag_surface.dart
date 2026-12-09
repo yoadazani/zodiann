@@ -1,4 +1,5 @@
 import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -17,6 +18,11 @@ import 'time/leave_text_field.dart';
 /// It wraps the `WheelCanvas` directly, so the detector has the canvas's own
 /// box, and builds the geometry from that box at event time (D5b). A finger
 /// landing on the wheel also stops a running snap (ZOD-WHL-019).
+///
+/// With keyboard focus, Left and Right turn the wheel one degree and Shift ten
+/// (ZOD-WHL-012, WH-10), as the selected mode says ([WheelController.turnBy]);
+/// Left is counter-clockwise, in either language. A mouse press on the wheel
+/// gives it focus, a touch does not.
 class WheelDragSurface extends ConsumerStatefulWidget {
   /// A drag surface over [child], the canvas drawn with [proportions].
   const WheelDragSurface({
@@ -40,6 +46,40 @@ class _WheelDragSurfaceState extends ConsumerState<WheelDragSurface> {
   bool _allowed = false;
   WheelDragAnchor? _anchor;
   WheelDateDrag? _dateDrag;
+  final FocusNode _focus = FocusNode(debugLabel: 'wheel');
+
+  @override
+  void dispose() {
+    _focus.dispose();
+    super.dispose();
+  }
+
+  KeyEventResult _onKey(FocusNode node, KeyEvent event) {
+    if (event is KeyUpEvent) return KeyEventResult.ignored;
+    final key = event.logicalKey;
+    if (key != LogicalKeyboardKey.arrowLeft &&
+        key != LogicalKeyboardKey.arrowRight) {
+      return KeyEventResult.ignored;
+    }
+    final keyboard = HardwareKeyboard.instance;
+    if (keyboard.isControlPressed ||
+        keyboard.isAltPressed ||
+        keyboard.isMetaPressed) {
+      return KeyEventResult.ignored;
+    }
+    final degrees = keyboard.isShiftPressed ? 10 : 1;
+    ref
+        .read(wheelStateProvider.notifier)
+        .turnBy(key == LogicalKeyboardKey.arrowLeft ? degrees : -degrees);
+    return KeyEventResult.handled;
+  }
+
+  // A mouse press on the wheel gives it the keyboard; a touch leaves focus
+  // (and an open date field) alone. After leaveTextField, so a typed date is
+  // applied before the field loses focus.
+  void _takeFocusForMouse(DragStartDetails details) {
+    if (details.kind == PointerDeviceKind.mouse) _focus.requestFocus();
+  }
 
   WheelGeometry _geometry() =>
       WheelGeometry.fit(context.size ?? Size.zero, widget.proportions);
@@ -74,12 +114,14 @@ class _WheelDragSurfaceState extends ConsumerState<WheelDragSurface> {
       // dropped (a reset), so the field follows the dragged moment (D7); the
       // drag stops playback (D5).
       leaveTextField();
+      _takeFocusForMouse(details);
       controller
         ..goToMoment(ref.read(wheelStateProvider).moment)
         ..pause();
       if (!inDeadZone(point, g)) _dateDrag = _dateDragAt(point, g);
       return;
     }
+    _takeFocusForMouse(details);
     if (!inDeadZone(point, g)) _anchor = _anchorAt(point, g);
   }
 
@@ -111,6 +153,15 @@ class _WheelDragSurfaceState extends ConsumerState<WheelDragSurface> {
   Widget build(BuildContext context) {
     // A mode change takes the wheel out of the finger's hands (D7).
     ref.listen(wheelStateProvider.select((s) => s.dragMode), (_, _) => _end());
+    return Focus(
+      key: const Key('wheel-focus'),
+      focusNode: _focus,
+      onKeyEvent: _onKey,
+      child: _gestures(),
+    );
+  }
+
+  Widget _gestures() {
     return RawGestureDetector(
       behavior: HitTestBehavior.translucent,
       gestures: {
