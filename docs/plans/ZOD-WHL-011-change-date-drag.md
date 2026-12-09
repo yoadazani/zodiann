@@ -27,7 +27,7 @@
 
 ## Decisions
 
-- **D1:** in change-date mode the pointer longitude does not change. The wheel keeps its orientation; the planetary positions, aspect chords, readout, positions table and date field update continuously during the drag, on every move event, through `setMoment`.
+- **D1:** in change-date mode the pointer longitude does not change. The wheel keeps its orientation; the planetary positions, aspect chords, positions table and date field update (the under-pointer readout does not change: its input is the fixed pointer, D10) continuously during the drag, on every move event, through `setMoment`.
 - **D2:** the drag is continuous, not whole days: 15° of drag is 15 days, 0.5° is 12 h. It is anchored at the grab like the rotate drag (the moment at the grab is the origin), so no drift builds up: the moment is always `anchor + sweep`, never the previous moment plus a rounded step.
 - **D3:** the sweep is the **unwrapped** sum of the signed angle between consecutive move events (each in (−180, 180]), so a full turn of the finger is 360 days. The rotate drag's modulo-360 anchor cannot do that.
 - **D4:** the sweep is clamped to the range from the grab's moment: it cannot take the moment before 1900-01-01T00:00:00Z or after the range's last microsecond. The clamp is on the sum, so reversing the finger leaves the limit at once; the finger does not have to unwind an overshoot. At a limit the moment is exactly `SupportedDateRange.start` or `.end`.
@@ -105,8 +105,8 @@ final class WheelDateDrag {
   - `a quarter turn counter-clockwise advances the moment by 90 days`: `dragThrough(…, 90, [105, 120, …, 180])`; `wheelState(tester).moment == start + 90 days`.
   - `clockwise goes back` (−45° is −45 days).
   - `the pointer longitude does not change` (`pointerLongitude(tester)` equals its start value after a drag), and the drawn wheel did not turn.
-  - `the moment changes once per move, not on release` (a `ProviderObserver` counts one update per move, as the rotate test does).
-  - `the date field and the positions table follow during the drag`: `pumpDragWheel(wrap: …)` placing the screen in a `Column` with `WheelTimeField()` and a `Consumer` that builds `WheelPositionsTable(results: computeWheelPositions(port, ref.watch(wheelStateProvider).moment))` over the shared `FakePort`; assert the field text and the Sun's degree text changed mid-drag, before `up()`.
+  - `the moment changes once per move, not on release` (a `ProviderObserver` counts updates: read the count after `startGesture`, because the grab itself counts one, from `goToMoment`, then assert `updates - afterGrab == i` after each of 4 moves; a move inside the dead zone adds none).
+  - `the date field and the positions table follow during the drag`: `pumpDragWheel(wrap: …)` with `Column(children: [SizedBox(width: 700, height: 720, child: screen), WheelTimeField(), SizedBox(width: 700, child: Consumer(…))])`, the `Consumer` building `WheelPositionsTable(results: computeWheelPositions(port, ref.watch(wheelStateProvider).moment))` over the shared `FakePort` (its positions vary with the moment); assert the field text and the Sun's degree text changed mid-drag, before `up()`.
   - `a full turn is 360 days`.
   - `a drag pauses playback, and it stays paused after release`: `play()` first; after the finger lands `wheelState.playing` is false; after `up()` still false.
   - `a touch outside the start radius, and a second finger, change nothing and do not pause`.
@@ -114,7 +114,7 @@ final class WheelDateDrag {
   - `switching the mode mid-drag ends the gesture: the moment stops moving`.
   - `a finger landing cancels a running snap`.
   - `a valid typed date is applied when the finger lands, and the field then follows the drag`.
-  - `an invalid typed date is dropped when the finger lands and the field follows the drag` (type `99/99/9999`, expect the error row, drag, expect the field text to equal the formatted dragged moment and no error row).
+  - `an invalid typed date is dropped when the finger lands and the field follows the drag`, two cases: (a) typed while still focused: land the finger (`leaveTextField` commits and fails, `goToMoment` clears it), drag, expect the field text to equal the formatted dragged moment and no error row; (b) type `99/99/9999`, blur with `tester.testTextInput.receiveAction(TextInputAction.done)` so the error row shows, assert it, then drag and expect the same end state. Case (b) is the one that needs `goToMoment`.
   - `the 2100 limit`: start at `DateTime.utc(2100, 12, 30)`, drag 90° counter-clockwise: the moment equals `SupportedDateRange.end` and the state is still valid; a reverse move leaves the limit at once. `the 1900 limit` likewise.
   - `DST`: under `RuleZone.israel2026()` (via the new `zone:` parameter) with the time field mounted, start at 2026-03-26T12:00Z and drag +24°: the moment equals the start + 576 h exactly, and the field's local hour has jumped by one across the boundary (14:00 to 15:00), the documented ZOD-GAN-003 behavior.
   - `Hebrew turns the date the same way`.
@@ -169,8 +169,16 @@ final class WheelDateDrag {
 | M5 | Minor | Precision of the microsecond rounding | Applied: one sentence in Task 1 Step 3 |
 | M6 | Minor | Name both places in `TASKS.md`/the task file that call the gap | Applied: Task 3 Step 3 |
 
-### Round 2
+### Round 2 (focused; revision `f12aeae..6969fb8`)
 
-*(to be filled)*
+**Verdict:** approve after corrections. Round-1 findings I1 to I4 and M1 to M6 confirmed resolved; the grab-time `goToMoment` is sound (the field resets, no tick can intervene, only `WheelTimeField` consumes `momentResets`). No product-owner decision.
+
+| ID | Severity | Finding | Done |
+|---|---|---|---|
+| I5 | Important | The one-update-per-move test would be off by one: the grab's `goToMoment` counts an update | Applied: count after `startGesture`; a dead-zone move adds none |
+| I6 | Important | The invalid-typed-date test asserted an error row that exists only after a blur | Applied: two cases, typed while focused and blurred first with an error row |
+| M7 | Minor | The `wrap:` content needed bounded sizes | Applied: 700 × 720 screen box, 700-wide table |
+| M8 | Minor | D1 still said the readout updates | Applied |
+| M9 | Minor | Record the new findings | This table |
 
 **Open items:** the rotate-mode snap-under-finger edge (D9) stays open by design.
