@@ -40,3 +40,4 @@ export 'src/time/wheel_transport_row.dart';
 export 'src/wheel_drag_surface.dart';
 export 'src/wheel_drag_mode_bar.dart';
 export 'src/wheel_drawing.dart';
+export 'src/wheel_screen.dart';
