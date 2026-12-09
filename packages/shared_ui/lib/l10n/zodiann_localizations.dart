@@ -516,6 +516,42 @@ abstract class ZodiannLocalizations {
   /// **'Drag counterclockwise to move time forward, one degree per day.'**
   String get wheelDragChangeDateHint;
 
+  /// The spoken name of the wheel, read before its value. Worded apart from the screen title so the two do not share a label. Not in the kit (ZOD-WHL-013).
+  ///
+  /// In en, this message translates to:
+  /// **'Zodiac wheel, pointer position'**
+  String get wheelSemanticsLabel;
+
+  /// The spoken position under the wheel's pointer: the sign name, then the whole degree and the minute. Words, not the degree and minute marks, which a screen reader speaks badly. Not in the kit (ZOD-WHL-013).
+  ///
+  /// In en, this message translates to:
+  /// **'{sign}, degree {degree}, minute {minute}'**
+  String wheelSemanticsValue(String sign, int degree, int minute);
+
+  /// Screen-reader action on the wheel: one degree counterclockwise, as the Left arrow key does (WH-10). Not in the kit (ZOD-WHL-013).
+  ///
+  /// In en, this message translates to:
+  /// **'Turn 1 degree counterclockwise'**
+  String get wheelActionCcw1;
+
+  /// Screen-reader action on the wheel: ten degrees counterclockwise, as Shift and the Left arrow key do (WH-10). Not in the kit (ZOD-WHL-013).
+  ///
+  /// In en, this message translates to:
+  /// **'Turn 10 degrees counterclockwise'**
+  String get wheelActionCcw10;
+
+  /// Screen-reader action on the wheel: one degree clockwise, as the Right arrow key does (WH-10). Not in the kit (ZOD-WHL-013).
+  ///
+  /// In en, this message translates to:
+  /// **'Turn 1 degree clockwise'**
+  String get wheelActionCw1;
+
+  /// Screen-reader action on the wheel: ten degrees clockwise, as Shift and the Right arrow key do (WH-10). Not in the kit (ZOD-WHL-013).
+  ///
+  /// In en, this message translates to:
+  /// **'Turn 10 degrees clockwise'**
+  String get wheelActionCw10;
+
   /// A line under the wheel when the position of one or more bodies could not be computed for the shown moment; {bodies} is their names, comma separated. Not in the kit: a design gap, no reference shows it (ZOD-WHL-014, D10).
   ///
   /// In en, this message translates to:

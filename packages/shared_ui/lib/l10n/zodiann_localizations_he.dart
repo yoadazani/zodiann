@@ -227,6 +227,26 @@ class ZodiannLocalizationsHe extends ZodiannLocalizations {
       'גרירה נגד כיוון השעון מקדמת את הזמן, מעלה ליום.';
 
   @override
+  String get wheelSemanticsLabel => 'גלגל המזלות, מיקום המחוג';
+
+  @override
+  String wheelSemanticsValue(String sign, int degree, int minute) {
+    return '$sign, מעלה $degree, דקה $minute';
+  }
+
+  @override
+  String get wheelActionCcw1 => 'סיבוב במעלה אחת נגד כיוון השעון';
+
+  @override
+  String get wheelActionCcw10 => 'סיבוב בעשר מעלות נגד כיוון השעון';
+
+  @override
+  String get wheelActionCw1 => 'סיבוב במעלה אחת עם כיוון השעון';
+
+  @override
+  String get wheelActionCw10 => 'סיבוב בעשר מעלות עם כיוון השעון';
+
+  @override
   String wheelPositionsUnavailable(String bodies) {
     return 'אין מיקום עבור $bodies';
   }

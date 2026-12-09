@@ -228,6 +228,26 @@ class ZodiannLocalizationsEn extends ZodiannLocalizations {
       'Drag counterclockwise to move time forward, one degree per day.';
 
   @override
+  String get wheelSemanticsLabel => 'Zodiac wheel, pointer position';
+
+  @override
+  String wheelSemanticsValue(String sign, int degree, int minute) {
+    return '$sign, degree $degree, minute $minute';
+  }
+
+  @override
+  String get wheelActionCcw1 => 'Turn 1 degree counterclockwise';
+
+  @override
+  String get wheelActionCcw10 => 'Turn 10 degrees counterclockwise';
+
+  @override
+  String get wheelActionCw1 => 'Turn 1 degree clockwise';
+
+  @override
+  String get wheelActionCw10 => 'Turn 10 degrees clockwise';
+
+  @override
   String wheelPositionsUnavailable(String bodies) {
     return 'No position for $bodies';
   }
