@@ -14,6 +14,8 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
 
+import '../support/stub_router.dart';
+
 const _en = {
   AppRoute.wheel: ('Zodiac wheel', 'Tropical geocentric positions'),
   AppRoute.square: ('Gann Square of Nine', 'Spiral, angles and highlights'),
@@ -54,7 +56,9 @@ Future<void> _pumpApp(
             final r = buildAppRouter(initialLocation: initialLocation);
             ref.onDispose(r.dispose);
             return r;
-          }),
+          })
+        else
+          stubRouter,
       ],
       child: const ZodiannApp(),
     ),

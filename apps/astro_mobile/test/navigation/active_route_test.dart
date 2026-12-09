@@ -12,6 +12,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'deep_link_cases.dart';
+import '../support/stub_router.dart';
 
 /// Watches the provider above `MaterialApp.router`, as the WHL-017 wiring
 /// will.
@@ -36,7 +37,9 @@ Future<ProviderContainer> _pumpApp(
           final router = buildAppRouter(initialLocation: initialLocation);
           ref.onDispose(router.dispose);
           return router;
-        }),
+        })
+      else
+        stubRouter,
     ],
   );
   addTearDown(container.dispose);
@@ -141,7 +144,7 @@ void main() {
       testWidgets('"$link" → ${expected.name}', (tester) async {
         addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
         tester.platformDispatcher.defaultRouteNameTestValue = link;
-        final container = ProviderContainer();
+        final container = ProviderContainer(overrides: [stubRouter]);
         addTearDown(container.dispose);
 
         final seed = container.read(activeRouteProvider);

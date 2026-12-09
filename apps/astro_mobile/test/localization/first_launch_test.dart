@@ -19,6 +19,7 @@ import 'package:shared_ui/shared_ui.dart';
 
 import '../di/support/fake_ephemeris_dependencies.dart';
 import 'support/memory_settings_store.dart';
+import '../support/stub_router.dart';
 
 /// One launch: a new store over the same in-memory platform, as a restart
 /// reopens the same preferences.
@@ -37,7 +38,10 @@ Future<BuildContext> _launch(
     ),
   );
   await tester.pumpWidget(
-    ProviderScope(overrides: overrides!, child: const ZodiannApp()),
+    ProviderScope(
+      overrides: [...overrides!, stubRouter],
+      child: const ZodiannApp(),
+    ),
   );
   await tester.pumpAndSettle();
   return tester.element(find.byType(ScreenStub));
@@ -107,7 +111,9 @@ void main() {
   ) async {
     tester.platformDispatcher.localesTestValue = const [Locale('he', 'IL')];
     addTearDown(tester.platformDispatcher.clearAllTestValues);
-    await tester.pumpWidget(const ProviderScope(child: ZodiannApp()));
+    await tester.pumpWidget(
+      ProviderScope(overrides: [stubRouter], child: const ZodiannApp()),
+    );
     await tester.pumpAndSettle();
     _expectLanguage(
       tester.element(find.byType(ScreenStub)),

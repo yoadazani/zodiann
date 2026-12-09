@@ -5,7 +5,8 @@ import 'package:astro_mobile/src/di/app_overrides.dart';
 import 'package:astro_mobile/src/di/ephemeris_providers.dart';
 import 'package:astro_mobile/src/navigation/app_route.dart';
 import 'package:astro_mobile/src/navigation/screen_stub.dart';
-import 'package:feature_wheel/feature_wheel.dart' show wheelEphemerisProvider;
+import 'package:feature_wheel/feature_wheel.dart'
+    show WheelScreen, wheelEphemerisProvider;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -14,6 +15,7 @@ import 'package:shared_preferences_platform_interface/shared_preferences_async_p
 import 'package:shared_ui/shared_ui.dart';
 
 import 'di/support/fake_ephemeris_dependencies.dart';
+import 'support/stub_router.dart';
 
 /// Identity is all these tests check; every member is unused.
 class _FakePort implements EphemerisPort {
@@ -41,7 +43,9 @@ Future<BuildContext> _pumpShell(
     tester.platformDispatcher.localesTestValue = locales;
   }
   addTearDown(tester.platformDispatcher.clearAllTestValues);
-  await tester.pumpWidget(const ProviderScope(child: ZodiannApp()));
+  await tester.pumpWidget(
+    ProviderScope(overrides: [stubRouter], child: const ZodiannApp()),
+  );
   await tester.pumpAndSettle();
   return tester.element(find.byType(ScreenStub));
 }
@@ -139,7 +143,7 @@ void main() {
     final fake = _FakePort();
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [ephemerisPortProvider.overrideWithValue(fake)],
+        overrides: [stubRouter, ephemerisPortProvider.overrideWithValue(fake)],
         child: const ZodiannApp(),
       ),
     );
@@ -176,12 +180,14 @@ void main() {
     expect(overrides.length, appOverrides.length + 6);
     expect(find.byType(ZodiannApp), findsOneWidget);
     await tester.pumpAndSettle();
+    // The real wheel screen mounts under the real wiring (ZOD-WHL-025).
+    expect(find.byType(WheelScreen), findsOneWidget);
     expect(
-      Localizations.localeOf(tester.element(find.byType(ScreenStub))),
+      Localizations.localeOf(tester.element(find.byType(WheelScreen))),
       const Locale('he'),
     );
     final container = ProviderScope.containerOf(
-      tester.element(find.byType(ScreenStub)),
+      tester.element(find.byType(WheelScreen)),
       listen: false,
     );
     expect(

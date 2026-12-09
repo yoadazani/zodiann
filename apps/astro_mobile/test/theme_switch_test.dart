@@ -6,10 +6,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
 
+import 'support/stub_router.dart';
+
 Future<void> _pump(WidgetTester tester, Brightness device) async {
   tester.platformDispatcher.platformBrightnessTestValue = device;
   addTearDown(tester.platformDispatcher.clearAllTestValues);
-  await tester.pumpWidget(const ProviderScope(child: ZodiannApp()));
+  await tester.pumpWidget(
+    ProviderScope(overrides: [stubRouter], child: const ZodiannApp()),
+  );
   await tester.pumpAndSettle();
 }
 

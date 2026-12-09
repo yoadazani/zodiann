@@ -8,6 +8,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
 
+import 'support/stub_router.dart';
+
 Future<BuildContext> _pumpShell(
   WidgetTester tester, {
   List<Locale>? locales,
@@ -16,7 +18,9 @@ Future<BuildContext> _pumpShell(
     tester.platformDispatcher.localesTestValue = locales;
   }
   addTearDown(tester.platformDispatcher.clearAllTestValues);
-  await tester.pumpWidget(const ProviderScope(child: ZodiannApp()));
+  await tester.pumpWidget(
+    ProviderScope(overrides: [stubRouter], child: const ZodiannApp()),
+  );
   await tester.pumpAndSettle();
   return tester.element(find.byType(ScreenStub));
 }
