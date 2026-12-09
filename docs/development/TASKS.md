@@ -174,7 +174,7 @@ Every drawing task in this section renders onto a single `CustomPainter` (ARCH-5
 | ZOD-WHL-022 | [Implement tap-crossing-row-to-navigate interaction](zodiac-wheel/ZOD-WHL-022-implement-tap-crossing-row-to-navigate-interaction.md) | Medium | Done (see task notes) |
 | ZOD-WHL-023 | [Implement initial wheel state on screen open](zodiac-wheel/ZOD-WHL-023-implement-initial-wheel-state-on-screen-open.md) | Medium | Done (see task notes) |
 | ZOD-WHL-024 | [Build the compact (phone/tablet) wheel drawing variant](zodiac-wheel/ZOD-WHL-024-build-the-compact-phone-tablet-wheel-drawing-variant.md) | High | Done (see task notes) |
-| ZOD-WHL-025 | [Implement responsive wheel-screen layout (desktop/tablet/phone)](zodiac-wheel/ZOD-WHL-025-implement-responsive-wheel-screen-layout-desktop-tablet-phone.md) | High | Not Started |
+| ZOD-WHL-025 | [Implement responsive wheel-screen layout (desktop/tablet/phone)](zodiac-wheel/ZOD-WHL-025-implement-responsive-wheel-screen-layout-desktop-tablet-phone.md) | High | Done (host) |
 
 ### Gann Square of Nine (`gann-square/`)
 
