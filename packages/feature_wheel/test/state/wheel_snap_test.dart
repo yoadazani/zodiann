@@ -4,6 +4,9 @@ import 'package:feature_wheel/feature_wheel.dart';
 import 'package:flutter/animation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../support/fake_port.dart';
+
 import 'package:gann_core/gann_core.dart' show FixedOffsetTimeZone;
 
 import '../support/test_moment.dart';
@@ -16,6 +19,7 @@ const _full = Duration(milliseconds: 450);
 ProviderContainer _newContainer() => ProviderContainer(
   overrides: [
     wheelClockProvider.overrideWithValue(() => testMoment),
+    wheelEphemerisProvider.overrideWithValue(sunAtZeroPort()),
     wheelTimeZoneProvider.overrideWithValue(FixedOffsetTimeZone(0)),
   ],
 );

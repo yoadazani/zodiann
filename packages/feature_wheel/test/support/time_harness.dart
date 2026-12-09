@@ -1,6 +1,9 @@
 import 'package:feature_wheel/feature_wheel.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'fake_port.dart';
+
 import 'package:gann_core/gann_core.dart'
     show FixedOffsetTimeZone, LocalTimeZone;
 import 'package:material_ui/material_ui.dart';
@@ -44,6 +47,7 @@ Future<MutableClock> pumpTimePanel(
     ProviderScope(
       overrides: [
         wheelClockProvider.overrideWithValue(() => clock.now),
+        wheelEphemerisProvider.overrideWithValue(sunAtZeroPort()),
         wheelTimeZoneProvider.overrideWithValue(
           zone ?? FixedOffsetTimeZone(120),
         ),

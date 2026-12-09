@@ -4,6 +4,9 @@ import 'package:astro_core/astro_core.dart' show SupportedDateRange;
 import 'package:feature_wheel/feature_wheel.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../support/fake_port.dart';
+
 import 'package:gann_core/gann_core.dart' show FixedOffsetTimeZone;
 
 import '../support/test_moment.dart';
@@ -21,6 +24,7 @@ void main() {
     container = ProviderContainer(
       overrides: [
         wheelClockProvider.overrideWithValue(() => testMoment),
+        wheelEphemerisProvider.overrideWithValue(sunAtZeroPort()),
         wheelTimeZoneProvider.overrideWithValue(FixedOffsetTimeZone(0)),
       ],
     );
@@ -174,6 +178,7 @@ void main() {
     final own = ProviderContainer(
       overrides: [
         wheelClockProvider.overrideWithValue(() => testMoment),
+        wheelEphemerisProvider.overrideWithValue(sunAtZeroPort()),
         wheelTimeZoneProvider.overrideWithValue(FixedOffsetTimeZone(0)),
       ],
     );

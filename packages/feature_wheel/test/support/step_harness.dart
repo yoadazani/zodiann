@@ -29,7 +29,7 @@ Future<void> pumpStepControl(
       overrides: [
         wheelClockProvider.overrideWithValue(() => testMoment),
         wheelTimeZoneProvider.overrideWithValue(FixedOffsetTimeZone(0)),
-        if (port != null) wheelEphemerisProvider.overrideWithValue(port),
+        wheelEphemerisProvider.overrideWithValue(port ?? sunAtZeroPort()),
       ],
       child: MaterialApp(
         theme: ZodiannTheme.porcelain,

@@ -71,6 +71,10 @@ Future<void> _pumpScreen(
     ),
   );
   await tester.pumpAndSettle();
+  // These tests assume the pointer starts at 0, not at the Sun the state opens
+  // on (ZOD-WHL-023).
+  _controller(tester).setPointerLongitude(0);
+  await tester.pump();
 }
 
 WheelController _controller(WidgetTester tester) =>

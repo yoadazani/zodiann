@@ -75,7 +75,7 @@ Future<void> pumpDragWheel(
   if (pinPointer) {
     // Tests built before ZOD-WHL-023 assume the pointer starts at 0, not at the
     // Sun the state now opens on.
-    ProviderScope.containerOf(tester.element(find.byType(ProviderScope).first))
+    ProviderScope.containerOf(tester.element(find.byType(MaterialApp).first))
         .read(wheelStateProvider.notifier)
         .setPointerLongitude(0);
     await tester.pump();

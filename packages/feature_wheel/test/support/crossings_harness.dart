@@ -2,6 +2,9 @@ import 'package:astro_core/astro_core.dart' show Crossing;
 import 'package:feature_wheel/feature_wheel.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'fake_port.dart';
+
 import 'package:gann_core/gann_core.dart'
     show FixedOffsetTimeZone, LocalTimeZone;
 import 'package:material_ui/material_ui.dart';
@@ -31,6 +34,7 @@ Future<ValueNotifier<Locale>> pumpFilters(
     ProviderScope(
       overrides: [
         wheelClockProvider.overrideWithValue(() => testMoment),
+        wheelEphemerisProvider.overrideWithValue(sunAtZeroPort()),
         wheelTimeZoneProvider.overrideWithValue(
           zone ?? FixedOffsetTimeZone(120),
         ),
@@ -152,6 +156,7 @@ Future<void> pumpCrossingResults(
     ProviderScope(
       overrides: [
         wheelClockProvider.overrideWithValue(() => testMoment),
+        wheelEphemerisProvider.overrideWithValue(sunAtZeroPort()),
         wheelTimeZoneProvider.overrideWithValue(
           zone ?? FixedOffsetTimeZone(120),
         ),
@@ -196,6 +201,7 @@ Future<void> pumpCrossingsPanel(
     ProviderScope(
       overrides: [
         wheelClockProvider.overrideWithValue(() => testMoment),
+        wheelEphemerisProvider.overrideWithValue(sunAtZeroPort()),
         wheelTimeZoneProvider.overrideWithValue(
           zone ?? FixedOffsetTimeZone(120),
         ),
@@ -235,6 +241,7 @@ Future<GlobalKey> pumpCrossingsPage(
     ProviderScope(
       overrides: [
         wheelClockProvider.overrideWithValue(() => testMoment),
+        wheelEphemerisProvider.overrideWithValue(sunAtZeroPort()),
         wheelTimeZoneProvider.overrideWithValue(FixedOffsetTimeZone(120)),
         wheelCrossingSearchProvider.overrideWithValue(search),
       ],
