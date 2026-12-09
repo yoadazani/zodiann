@@ -4,7 +4,7 @@
 
 **Goal:** A TalkBack user can turn the wheel 1° and 10° in either direction through accessibility actions, and the wheel's semantics announce the position under the pointer (sign, degree, minute) (WH-10, NFR-X2).
 
-**Architecture:** One `Semantics` node around the wheel's existing `Focus` in `WheelDragSurface`, built by a small private `ConsumerWidget` so only it rebuilds as the pointer moves. It carries a label ("Zodiac wheel"), a value (the reading under the pointer), a hint (the drag mode's existing hint string) and four `customSemanticsActions` that call `WheelController.turnBy` (ZOD-WHL-012), so they follow the drag mode, clamp at 1900 to 2100 and pause playback in change-date mode exactly like the arrow keys. No painter, state or controller change.
+**Architecture:** One `Semantics` node around the wheel's existing `Focus` in `WheelDragSurface`, built by a small private `ConsumerWidget` so only it rebuilds as the pointer moves. It carries a label ("Zodiac wheel, pointer position"), a value (the reading under the pointer), a hint (the drag mode's existing hint string) and four `customSemanticsActions` that call `WheelController.turnBy` (ZOD-WHL-012), so they follow the drag mode, clamp at 1900 to 2100 and pause playback in change-date mode exactly like the arrow keys. No painter, state or controller change.
 
 **Tech Stack:** Flutter 3.50.0 (FVM pin), `Semantics.customSemanticsActions` / `CustomSemanticsAction`, Riverpod, `shared_ui` ARB strings (EN and HE).
 
@@ -25,15 +25,15 @@
 
 ## Decisions
 
-- **D1 (product owner, 2026-12-09):** **four custom actions**, not adjustable increase/decrease: "Turn 1 degree counter-clockwise", "Turn 10 degrees counter-clockwise", "Turn 1 degree clockwise", "Turn 10 degrees clockwise". Direction is explicit, equals the arrow keys and the drag, and avoids "increase" being ambiguous on a circular control and in change-date mode. No swipe up/down shortcut.
-- **D2 (product owner, 2026-12-09):** the spoken value is the **position only**: sign, degree and minute under the pointer. Nearby bodies and retrograde wording stay with the readout chips and the positions table, which already speak them. This **defers** the ZOD-WHL-006 hand-off (the ℞ on the canvas is not spoken; "the wheel's semantics need a retrograde wording per body") and the ZOD-WHL-018 one (announce the body under the pointer). Both stay open in the task notes for a later task or ZOD-NFR-006.
+- **D1:** **four custom actions**, not adjustable increase/decrease: "Turn 1 degree counter-clockwise", "Turn 10 degrees counter-clockwise", "Turn 1 degree clockwise", "Turn 10 degrees clockwise". Direction is explicit, equals the arrow keys and the drag, and avoids "increase" being ambiguous on a circular control and in change-date mode. No swipe up/down shortcut.
+- **D2:** the spoken value is the **position only**: sign, degree and minute under the pointer. Nearby bodies and retrograde wording stay with the readout chips and the positions table, which already speak them. This **defers** the ZOD-WHL-006 hand-off (the ℞ on the canvas is not spoken; "the wheel's semantics need a retrograde wording per body") and the ZOD-WHL-018 one (announce the body under the pointer). Both stay open in the task notes for a later task or ZOD-NFR-006.
 - **D3:** semantics sit on a `Semantics` wrapped **around** the existing `Focus` (key `wheel-focus` unchanged), so the one node is focusable, labelled and carries the actions; the `Focus` closes the "unlabelled focus stop" minor from WHL-012. Task 2 proves with `tester.getSemantics` that the label, value, hint, focusable flag and four actions land on one merged node and that the canvas adds no second node. If `Focus` produces its own node that does not merge, set `container: true` / `explicitChildNodes` accordingly; do not change the focus behavior.
 - **D4:** label = new string `wheelSemanticsLabel` ("Zodiac wheel, pointer position"; worded apart from the existing `screenWheelTitle` "Zodiac wheel", so ZOD-WHL-025's screen does not hold two nodes with one label). Value = new string `wheelSemanticsValue(sign, degree, minute)`: EN "{sign}, degree {degree}, minute {minute}"; HE "{sign}, מעלה {degree}, דקה {minute}". Words and integers rather than "14°32′", which readers speak badly, and no plural forms (the words are labels, not counted nouns). Sign name from `ZodiannLocalizations.signName`; degree and minute from `ZodiacPosition.fromLongitude(pointerLongitude)`, the same source as `UnderPointerReadout`, so the two cannot disagree.
 - **D5:** hint = the existing `wheelDragRotateHint` / `wheelDragChangeDateHint` chosen by `dragMode`, so a user learns what the actions do in the current mode (rotate, or move time one day per degree). No new string.
 - **D6:** the four action labels are new strings `wheelActionCcw1`, `wheelActionCcw10`, `wheelActionCw1`, `wheelActionCw10`. Each `CustomSemanticsAction` is created in `_WheelSemantics.build` from the current locale's label (a localized label needs a `BuildContext`, so no top-level final); identity is by label, there are four distinct labels per locale, and nothing is cached across locales.
 - **D7:** an action does what `turnBy` does and nothing else: in change-date mode it pauses playback and clamps. Actions are always offered (also when the wheel is not focused: a screen reader acts on the node it has accessibility focus on, which is independent of keyboard focus). They do not call `requestFocus`.
 - **D8:** the value rebuilds the semantics on each pointer change (a drag frame). Cost is one small node update; a drag is not a screen-reader gesture. Not announced as a live region (constraint above).
-- **D9 (device check):** whether TalkBack actually lists the four actions in its menu, speaks the value, and **produces speech after each action** is confirmed on the physical phone when ZOD-WHL-025 mounts the screen; `flutter_test` proves the semantics tree only. If an action is silent (in change-date mode the pointer reading does not change, only the date), a follow-up adds a one-off announcement. The product owner chose this over announcing now (2026-12-09). Same hand-off as WHL-012. The VoiceOver clause belongs to ZOD-IOS-011.
+- **D9 (device check):** whether TalkBack actually lists the four actions in its menu, speaks the value, and **produces speech after each action** is confirmed on the physical phone when ZOD-WHL-025 mounts the screen; `flutter_test` proves the semantics tree only. If an action is silent (in change-date mode the pointer reading does not change, only the date), a follow-up adds a one-off announcement. Same hand-off as WHL-012. The VoiceOver clause belongs to ZOD-IOS-011.
 
 ## Review Focus
 
@@ -74,7 +74,7 @@ Tests (write first; each calls `final h = tester.ensureSemantics();` and dispose
 
 Implement:
 
-- [ ] `_WheelSemantics extends ConsumerWidget`: watches `pointerLongitude` and `dragMode` through `select`; builds `Semantics(label:, value:, hint:, customSemanticsActions: {...}, child: focus)`. Actions map `CustomSemanticsAction(label: l10n.wheelActionCcw1)` and so on to `() => controller.turnBy(±1 / ±10)`. The `CustomSemanticsAction` objects are created once per locale's label (they are `==` by label, so building them in `build` is acceptable; do not cache across locales).
+- [ ] `_WheelSemantics extends ConsumerWidget`: watches `pointerLongitude` and `dragMode` through `select`; builds `Semantics(label:, value:, hint:, customSemanticsActions: {...}, child: focus)`. Actions map `CustomSemanticsAction(label: l10n.wheelActionCcw1)` and so on to `() => controller.turnBy(±1 / ±10)`. The `CustomSemanticsAction` objects are created in `build` from the current locale's labels (they are `==` by label, so a rebuild is harmless); no top-level final and no cache across locales.
 - [ ] Update the class doc comment (screen-reader actions, ZOD-WHL-013).
 - [ ] GREEN: `flutter test` in `packages/feature_wheel`, exit 0; the existing keyboard, drag and screen tests unchanged and passing.
 - [ ] Commit `feat(ZOD-WHL-013): add the wheel's label, value and turn actions for screen readers`.
@@ -95,7 +95,7 @@ Implement:
 
 ### Round 1 (comprehensive; plan at `b25d43e`)
 
-**Verdict:** needs one user decision; otherwise approve after corrections. No Critical finding.
+No Critical finding.
 
 | ID | Severity | Finding | Done |
 |---|---|---|---|
@@ -106,6 +106,10 @@ Implement:
 | M3 | Minor | Lint and test commands unspecific | Applied (Task 3) |
 | M4 | Minor | Hint spoken twice with the mode bar | Applied: hand-off to ZOD-NFR-006 |
 | M5 | Minor | Hebrew action labels and distinctness untested | Applied |
-| N1 | Needs user decision | No spoken feedback after an action | Product owner chose: keep the plan, check speech on the device (D9) |
+| N1 | Needs user decision | No spoken feedback after an action | Resolved: no announcement now; speech is a device check (D9) |
 
 **Open items:** none; TalkBack speech is a device check (D9).
+
+### Round 2 (focused; revision `b25d43e..e4a6d5e`)
+
+No Critical or Important finding. M6 (stale label in the architecture summary), M7 (contradictory wording on when the action objects are created) and M8 (approval wording in the plan) applied.
