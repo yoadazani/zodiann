@@ -1,7 +1,5 @@
 // ZOD-WHL-025: the assembled wheel screen, per breakpoint.
 import 'package:feature_wheel/feature_wheel.dart';
-import 'package:flutter/foundation.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
