@@ -6,7 +6,7 @@
 - **Category:** [Zodiac Wheel](../README.md#zodiac-wheel) (`zodiac-wheel/`)
 - **Phase:** Phase 2
 - **Priority:** Critical
-- **Status:** In Progress
+- **Status:** Done (see task notes)
 - **Scope:** MVP
 
 ## Description
@@ -25,9 +25,9 @@ Build the date-and-time input and Now shortcut that drive the wheel's displayed 
 
 ## Acceptance Criteria
 
-- [ ] Field and Now button match the reference screenshot. (Host: layout tests against the kit's CSS and the screenshot's geometry, `wheel_time_field_fidelity_test.dart`, no pixel diff. One deliberate difference: the calendar icon is tappable, so the value starts 8 px further along than the kit draws it. Open until the device check.)
+- [x] Field and Now button match the reference screenshot. (Host: layout tests against the kit's CSS and the screenshot's geometry, `wheel_time_field_fidelity_test.dart`, no pixel diff. One deliberate difference: the calendar icon is tappable, so the value starts 8 px further along than the kit draws it. Device, 2026-12-10: the Time panel on the phone (Hebrew and English) was compared by eye with the designer's full-page mobile screenshot: the field with its calendar icon and value, the accent-outline Now button, the step control and the transport row agree; no pixel diff.)
 - [x] Changing the field updates the wheel, readout, and positions table immediately. (Scope, owner decision 2026-12-06: verified here are the wheel's body markers and the computed positions, and a readout fed by the same functions, `wheel_time_readout_test.dart`. Nothing from this task is in the running app until ZOD-WHL-025 places it: the readout is mounted by ZOD-WHL-025, and the positions table is ZOD-WHL-018, whose own test closes the table half.)
-- [ ] Time zone label reflects the actual device zone, not a hard-coded value. (Open until the device check. Host: the label reads the injected zone, the injected name and the offset at the shown moment, in several zones. The real `flutter_timezone` lookup is unverified until the device check.)
+- [x] Time zone label reflects the actual device zone, not a hard-coded value. (Host: the label reads the injected zone, the injected name and the offset at the shown moment, in several zones. Device, 2026-12-10: on the phone the label read "Device time, Asia/Jerusalem (UTC+2)" through the real `flutter_timezone` lookup, in English and (with the name kept whole by a word joiner) in Hebrew. Only the phone's own zone was observed; other zones are covered by the host tests.)
 
 ## Dependencies
 
@@ -42,7 +42,7 @@ Build the date-and-time input and Now shortcut that drive the wheel's displayed 
 
 ## Notes
 
-- **State (2026-12-06):** implemented and verified on the host; the independent whole-branch review and the device check are outstanding. Plan: `docs/plans/ZOD-WHL-014-time-panel-field-and-now.md`. Criterion 2 is ticked with its scope; criteria 1 and 3 stay open for the device check.
+- **State (2026-12-06):** implemented and verified on the host; the independent whole-branch review and the device check are outstanding. **Closed 2026-12-10:** the device check ran on the phone as part of ZOD-WHL-025 (PR #111, merged `cdc66ed`) and ticked criteria 1 and 3 (the independent whole-branch review of 2026-12-06 is recorded in PROGRESS.md). Plan: `docs/plans/ZOD-WHL-014-time-panel-field-and-now.md`. Criterion 2 is ticked with its scope; criteria 1 and 3 stay open for the device check.
 - **What exists:** `WheelState.moment` (UTC), `setMoment` and `setNow`; `wheelClockProvider`, `wheelTimeZoneProvider` and `deviceZoneNameProvider` (injection points); `wheelEphemerisProvider` (the wheel's own port provider, bound in the app behind the supported-range guard); `computeWheelPositions`, `wheelLongitudes`, `wheelMarkers`, `wheelFailedBodies` and `WheelPositionsCache`; `WheelScreen` drawing `BodyMarkersLayer` (pointer last) and a line naming bodies with no position; `WheelTimeField` (typed or picked, Now) and `WheelTimeZoneLabel`; `ZodiannTextField.onLeadingIconTap`.
 - **Hand-offs:** ZOD-WHL-025 places `WheelTimeField`, `WheelTimeZoneLabel` (at the end of the transport row) and the readout, passes the screen's positions down, and decides the failure line's place. ZOD-WHL-018 reads the same positions; its test closes criterion 2's table half. ZOD-WHL-015, 016 and 017 change the time through `setMoment`. ZOD-L10-010 replaces `wheel_time_format.dart` (English day-first and one space between date and time until then). ZOD-WHL-023 builds the screen-open state over `setNow`.
 - **Design gaps (recorded, not invented):** the picker dialogs are the stock Material pickers in the app theme (24-hour time); the failure line reuses the field error row's look; the value starts 8 px further along in the field because the icon is tappable.

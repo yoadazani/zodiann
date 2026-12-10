@@ -163,18 +163,18 @@ Every drawing task in this section renders onto a single `CustomPainter` (ARCH-5
 | ZOD-WHL-011 | [Implement change-date drag mode](zodiac-wheel/ZOD-WHL-011-implement-change-date-drag-mode.md) | High | Done (see task notes) |
 | ZOD-WHL-012 | [Implement external-keyboard controls for the wheel](zodiac-wheel/ZOD-WHL-012-implement-external-keyboard-controls-for-the-wheel.md) | Medium | Done (see task notes) |
 | ZOD-WHL-013 | [Implement screen-reader accessibility actions for the wheel](zodiac-wheel/ZOD-WHL-013-implement-screen-reader-accessibility-actions-for-the-wheel.md) | Medium | Done (see task notes) |
-| ZOD-WHL-014 | [Build the Time panel: date/time field and Now button](zodiac-wheel/ZOD-WHL-014-build-the-time-panel-date-time-field-and-now-button.md) | Critical | In Progress |
+| ZOD-WHL-014 | [Build the Time panel: date/time field and Now button](zodiac-wheel/ZOD-WHL-014-build-the-time-panel-date-time-field-and-now-button.md) | Critical | Done (see task notes) |
 | ZOD-WHL-015 | [Build the Time panel: step-size segmented control](zodiac-wheel/ZOD-WHL-015-build-the-time-panel-step-size-segmented-control.md) | High | Done (see task notes) |
 | ZOD-WHL-016 | [Build the Time panel: back/forward step buttons](zodiac-wheel/ZOD-WHL-016-build-the-time-panel-back-forward-step-buttons.md) | High | Done (see task notes) |
 | ZOD-WHL-017 | [Build automatic playback (play/pause)](zodiac-wheel/ZOD-WHL-017-build-automatic-playback-play-pause.md) | High | Done (see task notes) |
-| ZOD-WHL-018 | [Build the positions table](zodiac-wheel/ZOD-WHL-018-build-the-positions-table.md) | Critical | In Progress |
+| ZOD-WHL-018 | [Build the positions table](zodiac-wheel/ZOD-WHL-018-build-the-positions-table.md) | Critical | Done (see task notes) |
 | ZOD-WHL-019 | [Implement tap-row-to-snap wheel animation](zodiac-wheel/ZOD-WHL-019-implement-tap-row-to-snap-wheel-animation.md) | Medium | Done (see task notes) |
 | ZOD-WHL-020 | [Build the degree-crossings filter row](zodiac-wheel/ZOD-WHL-020-build-the-degree-crossings-filter-row.md) | High | Done (see task notes) |
 | ZOD-WHL-021 | [Build the degree-crossings results table/list and Moon-exclusion rule](zodiac-wheel/ZOD-WHL-021-build-the-degree-crossings-results-table-list-and-moon-exclusion-rule.md) | Critical | Done (see task notes) |
 | ZOD-WHL-022 | [Implement tap-crossing-row-to-navigate interaction](zodiac-wheel/ZOD-WHL-022-implement-tap-crossing-row-to-navigate-interaction.md) | Medium | Done (see task notes) |
 | ZOD-WHL-023 | [Implement initial wheel state on screen open](zodiac-wheel/ZOD-WHL-023-implement-initial-wheel-state-on-screen-open.md) | Medium | Done (see task notes) |
 | ZOD-WHL-024 | [Build the compact (phone/tablet) wheel drawing variant](zodiac-wheel/ZOD-WHL-024-build-the-compact-phone-tablet-wheel-drawing-variant.md) | High | Done (see task notes) |
-| ZOD-WHL-025 | [Implement responsive wheel-screen layout (desktop/tablet/phone)](zodiac-wheel/ZOD-WHL-025-implement-responsive-wheel-screen-layout-desktop-tablet-phone.md) | High | Done (host) |
+| ZOD-WHL-025 | [Implement responsive wheel-screen layout (desktop/tablet/phone)](zodiac-wheel/ZOD-WHL-025-implement-responsive-wheel-screen-layout-desktop-tablet-phone.md) | High | Done (see task notes) |
 
 ### Gann Square of Nine (`gann-square/`)
 
