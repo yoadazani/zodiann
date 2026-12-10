@@ -6,7 +6,7 @@
 - **Category:** [Gann Square of Nine](../README.md#gann-square) (`gann-square/`)
 - **Phase:** Phase 3
 - **Priority:** Critical
-- **Status:** Not Started
+- **Status:** Done (host; see task notes)
 - **Scope:** MVP
 
 ## Description
@@ -25,9 +25,9 @@ Build the size control: four presets plus a custom cell-count entry, with the ac
 
 ## Acceptance Criteria
 
-- [ ] Selecting a preset sets the exact size; Custom unlocks the Cells field.
-- [ ] Entering 290 in Custom rounds up to the next odd-sided square (19×19 = 361) and displays "361 cells, 19 × 19".
-- [ ] Entering a value above 3,721 is clamped/rejected with a clear message (NFR-R2), capping at 61×61.
+- [x] Selecting a preset sets the exact size; Custom unlocks the Cells field.
+- [x] Entering 290 in Custom rounds up to the next odd-sided square (19×19 = 361) and displays "361 cells, 19 × 19".
+- [x] Entering a value above 3,721 is clamped/rejected with a clear message (NFR-R2), capping at 61×61.
 
 ## Dependencies
 
@@ -42,7 +42,9 @@ Build the size control: four presets plus a custom cell-count entry, with the ac
 
 ## Notes
 
-_No additional notes._
+- Built (host-verified; nothing mounts the control until ZOD-SQR-020): in `feature_square`, `SquareState.customSize` (the user chose Custom; the control also shows Custom for any non-preset side, so a loaded square needs no flag and only the side is saved), `SquareController.selectPresetSize`, `selectCustomSize` and `setCustomCells`, the pure `squareSideForCells`, `parseSquareCells` and `squareSizeIsCustom` (`square_derived.dart`), `SquareSizeField` (Size control + Cells field) and `SquareCellsSummary` (the "289 cells, 17 × 17" line).
+- Rules: a typed count is applied on Enter or when the field is left, never per keystroke; a valid count is rounded up to the next odd side and the field then shows the rounded count; a value above 3,721 (or below 9, empty, signed, decimal, grouped, non-numeric) is rejected with a message under the field, the last valid size is kept, so the square never exceeds 61 × 61. The Cells field shows plain digits (`3721`), where the kit prints `3,721`; the summary line keeps the grouping.
+- The rule above the summary line, the Today tag and the selected cell's number, and how the Size and Cells fields wrap on a phone, belong to ZOD-SQR-019 and ZOD-SQR-020. The error message is not in the kit (EN and HE written here).
 
 ---
 

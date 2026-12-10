@@ -653,5 +653,47 @@
   "squareAnchorErrorSkipped": "That time does not exist in your time zone, because the clock changes then. Choose another time.",
   "@squareAnchorErrorSkipped": {
     "description": "Under the anchor field in date and time mode when the time falls in the hour a clock change skips (NFR-A3; ZOD-SQR-002). Same wording as wheelTimeErrorSkipped. Not in the kit."
+  },
+  "squareSizeLabel": "Size",
+  "@squareSizeLabel": {
+    "description": "Label above the Square screen's size control (kit.js size; ZOD-SQR-003, SQ-10)."
+  },
+  "squareSizeCustom": "Custom",
+  "@squareSizeCustom": {
+    "description": "The size control's last segment: a custom cell count (kit.js custom; ZOD-SQR-003, SQ-10)."
+  },
+  "squareCellsLabel": "Cells",
+  "@squareCellsLabel": {
+    "description": "Label of the Cells field beside the size control, editable only in Custom (kit.js cells; ZOD-SQR-003, SQ-10)."
+  },
+  "squareCellsSummary": "{count} cells, {side} × {side}",
+  "@squareCellsSummary": {
+    "description": "The line under the Square controls: the actual cell count and the dimensions (kit.js cellsLine, '289 cells, 17 × 17'; ZOD-SQR-003, SQ-10). No singular: a square has at least nine cells.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "side": {
+        "type": "int"
+      }
+    }
+  },
+  "squareCellsError": "Enter a whole number of cells from {min} to {max} (the largest square is {side} × {side}).",
+  "@squareCellsError": {
+    "description": "Under the Cells field when the typed count is not a whole number from {min} to {max} (SQ-10, NFR-R2). {side} is the largest square's side. Not in the kit.",
+    "placeholders": {
+      "min": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "max": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "side": {
+        "type": "int"
+      }
+    }
   }
 }

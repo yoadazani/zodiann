@@ -49,3 +49,4 @@ _No additional notes._
 *Part of the [Zodiann development task breakdown](../TASKS.md). Source category: "Gann Square of Nine" — see [`../TASKS.md`](../TASKS.md) for the full index, execution order, and open decisions.*
 
 - **From ZOD-UI-009 (2026-11-17):** the controls-summary Today tag is `ZodiannTag(variant: ZodiannTagVariant.today, label: <localized>)`. UI-009 is not a listed dependency of this task; it is merged before it.
+- **From ZOD-SQR-003 (2026-12-10):** the summary line "289 cells, 17 × 17" is `SquareCellsSummary` and the Size control with its Cells field is `SquareSizeField`, both in `feature_square` and exported from `feature_square.dart`. This task places them, draws the rule above the summary, and adds the Today tag and the selected cell beside it. `SquareSizeField` lays out as a `Wrap` and, while it shows an error, the Cells field takes the full row; it does not wrap itself for a phone.

@@ -464,4 +464,36 @@ class ZodiannLocalizationsHe extends ZodiannLocalizations {
   @override
   String get squareAnchorErrorSkipped =>
       'השעה הזאת לא קיימת באזור הזמן שלכם, כי השעון משתנה אז. בחרו שעה אחרת.';
+
+  @override
+  String get squareSizeLabel => 'גודל';
+
+  @override
+  String get squareSizeCustom => 'מותאם';
+
+  @override
+  String get squareCellsLabel => 'תאים';
+
+  @override
+  String squareCellsSummary(int count, int side) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString תאים, $side × $side';
+  }
+
+  @override
+  String squareCellsError(int min, int max, int side) {
+    final intl.NumberFormat minNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String minString = minNumberFormat.format(min);
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return 'הזינו מספר תאים שלם מ-$minString עד $maxString (הריבוע הגדול ביותר הוא $side × $side).';
+  }
 }

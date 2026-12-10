@@ -465,4 +465,36 @@ class ZodiannLocalizationsEn extends ZodiannLocalizations {
   @override
   String get squareAnchorErrorSkipped =>
       'That time does not exist in your time zone, because the clock changes then. Choose another time.';
+
+  @override
+  String get squareSizeLabel => 'Size';
+
+  @override
+  String get squareSizeCustom => 'Custom';
+
+  @override
+  String get squareCellsLabel => 'Cells';
+
+  @override
+  String squareCellsSummary(int count, int side) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString cells, $side × $side';
+  }
+
+  @override
+  String squareCellsError(int min, int max, int side) {
+    final intl.NumberFormat minNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String minString = minNumberFormat.format(min);
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return 'Enter a whole number of cells from $minString to $maxString (the largest square is $side × $side).';
+  }
 }
