@@ -61,21 +61,29 @@ class AspectLegend extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         if (!constraints.hasBoundedWidth) return _stacked(rows, style);
-        final available =
-            constraints.maxWidth - 2 * ZodiannSize.aspectLegendGap;
-        final scaler = _fittingScaler(context, rows, style, available);
-        if (scaler == null) return _stacked(rows, style);
+        final fit = _fit(context, rows, style, constraints.maxWidth);
+        if (fit == null) return _stacked(rows, style);
         final mins = [
-          for (final row in rows) _minWidth(context, row.text, style, scaler),
+          for (final row in rows)
+            _minWidth(context, row.text, style, fit.scaler, fit.labelGap),
         ];
-        final widths = _frWidths(mins, available);
+        final widths = _frWidths(
+          mins,
+          constraints.maxWidth - 2 * fit.columnGap,
+        );
         return Row(
-          spacing: ZodiannSize.aspectLegendGap,
+          spacing: fit.columnGap,
           children: [
             for (var i = 0; i < rows.length; i++)
               SizedBox(
                 width: widths[i],
-                child: _LegendRow(rows[i], style, wrap: false, scaler: scaler),
+                child: _LegendRow(
+                  rows[i],
+                  style,
+                  wrap: false,
+                  scaler: fit.scaler,
+                  labelGap: fit.labelGap,
+                ),
               ),
           ],
         );
@@ -96,43 +104,81 @@ class AspectLegend extends StatelessWidget {
 /// is respected and stacks instead.
 const double _maxShrinkableScale = 1.2;
 
-/// The text scaler the one-line phone row is drawn with, or null when the three
-/// labels cannot share a line. The user's scale is used when it fits. When it
-/// does not, the labels shrink toward the design's own size (scale 1) until
-/// they fit, so a font scale of 1.1 keeps the one row the kit and the Hebrew
-/// layout show; they never go below the design size, and past that the rows
-/// stack.
-TextScaler? _fittingScaler(
+/// The tightest spacing the one-line row may use: the gap between a swatch and
+/// its label (the kit's is 8) and between columns (the kit's is 6). Spacing is
+/// tightened only as far as the row needs, and never below these.
+const double _tightLabelGap = 4;
+const double _tightColumnGap = 4;
+
+/// How the one-line phone row is drawn: the text scaler and the two gaps.
+class _Fit {
+  const _Fit(this.scaler, this.labelGap, this.columnGap);
+
+  final TextScaler scaler;
+  final double labelGap;
+  final double columnGap;
+}
+
+/// The one-line layout for a row of [width], or null when the three labels
+/// cannot share a line (the rows then stack). In order:
+///
+/// 1. the user's text scale and the kit's spacing, when they fit;
+/// 2. the labels shrunk toward the design size (never below it), when the
+///    user's scale is a modest one (up to 1.2), with the kit's spacing;
+/// 3. the labels at that size with the spacing tightened, only as far as it
+///    takes, down to the floor above. The text is never reduced further.
+_Fit? _fit(
   BuildContext context,
   List<_RowData> rows,
   TextStyle style,
-  double available,
+  double width,
 ) {
   final user = MediaQuery.textScalerOf(context);
-  bool fits(TextScaler scaler) =>
+  const labelGap = ZodiannSpace.s2;
+  const columnGap = ZodiannSize.aspectLegendGap;
+  bool fits(TextScaler scaler, double label, double column) =>
       rows.fold<double>(
         0,
-        (sum, row) => sum + _minWidth(context, row.text, style, scaler),
+        (sum, row) => sum + _minWidth(context, row.text, style, scaler, label),
       ) <=
-      available;
-  if (fits(user)) return user;
+      width - 2 * column;
+
+  if (fits(user, labelGap, columnGap)) return _Fit(user, labelGap, columnGap);
   final userFactor = user.scale(12) / 12;
-  if (userFactor <= 1 ||
-      userFactor > _maxShrinkableScale ||
-      !fits(TextScaler.noScaling)) {
-    return null;
-  }
-  var low = 1.0;
-  var high = userFactor;
-  for (var i = 0; i < 12; i++) {
-    final mid = (low + high) / 2;
-    if (fits(TextScaler.linear(mid))) {
-      low = mid;
-    } else {
-      high = mid;
+  if (userFactor > _maxShrinkableScale) return null;
+  // The size the text may not go below: the design size, or the user's own
+  // when it is smaller.
+  var base = user;
+  if (userFactor > 1) {
+    base = TextScaler.noScaling;
+    if (fits(base, labelGap, columnGap)) {
+      var low = 1.0;
+      var high = userFactor;
+      for (var i = 0; i < 12; i++) {
+        final mid = (low + high) / 2;
+        if (fits(TextScaler.linear(mid), labelGap, columnGap)) {
+          low = mid;
+        } else {
+          high = mid;
+        }
+      }
+      return _Fit(TextScaler.linear(low), labelGap, columnGap);
     }
   }
-  return TextScaler.linear(low);
+  double label(double t) => labelGap + (_tightLabelGap - labelGap) * t;
+  double column(double t) => columnGap + (_tightColumnGap - columnGap) * t;
+  if (!fits(base, label(1), column(1))) return null;
+  var low = 0.0;
+  var high = 1.0;
+  for (var i = 0; i < 12; i++) {
+    final mid = (low + high) / 2;
+    if (fits(base, label(mid), column(mid))) {
+      high = mid;
+    } else {
+      low = mid;
+    }
+  }
+  return _Fit(base, label(high), column(high));
 }
 
 /// The least width a row needs on one line: swatch, gap and label, measured
@@ -143,6 +189,7 @@ double _minWidth(
   String text,
   TextStyle style,
   TextScaler scaler,
+  double labelGap,
 ) {
   var effective = DefaultTextStyle.of(context).style.merge(style);
   if (MediaQuery.boldTextOf(context)) {
@@ -156,7 +203,7 @@ double _minWidth(
   )..layout();
   final width = painter.width;
   painter.dispose();
-  return ZodiannSize.aspectLegendSwatchWidth + ZodiannSpace.s2 + width;
+  return ZodiannSize.aspectLegendSwatchWidth + labelGap + width;
 }
 
 /// Column widths as the kit's grid gives them (`1fr` columns whose least width
@@ -193,7 +240,13 @@ class _RowData {
 }
 
 class _LegendRow extends StatelessWidget {
-  const _LegendRow(this.data, this.style, {required this.wrap, this.scaler});
+  const _LegendRow(
+    this.data,
+    this.style, {
+    required this.wrap,
+    this.scaler,
+    this.labelGap = ZodiannSpace.s2,
+  });
 
   final _RowData data;
   final TextStyle style;
@@ -206,6 +259,9 @@ class _LegendRow extends StatelessWidget {
   /// The scaler the label is drawn with; null is the ambient one.
   final TextScaler? scaler;
 
+  /// The gap between the swatch and the label.
+  final double labelGap;
+
   @override
   Widget build(BuildContext context) {
     return Semantics(
@@ -214,7 +270,7 @@ class _LegendRow extends StatelessWidget {
       excludeSemantics: true,
       child: Row(
         mainAxisSize: MainAxisSize.min,
-        spacing: ZodiannSpace.s2,
+        spacing: labelGap,
         children: [
           SizedBox(
             key: ValueKey('aspect-legend-${data.id}-swatch'),
