@@ -75,7 +75,10 @@ class _SquareCanvasState extends State<SquareCanvas> {
     SquareLabelKey key,
   ) {
     final current = _cache;
-    if (current != null && current.key == key) return current;
+    if (current != null && current.key == key) {
+      if (current.style != key.style) current.recolor(key.style);
+      return current;
+    }
     if (current != null) {
       SchedulerBinding.instance.addPostFrameCallback((_) => current.dispose());
     }
@@ -124,7 +127,6 @@ class _SquareCanvasState extends State<SquareCanvas> {
         child: CustomPaint(
           size: Size.square(geometry.gridSize),
           painter: SquarePainter(
-            geometry: geometry,
             colors: colors,
             surfaces: surfaces,
             labels: cache,

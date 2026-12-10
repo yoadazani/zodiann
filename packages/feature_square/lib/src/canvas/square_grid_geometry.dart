@@ -33,6 +33,15 @@ final class SquareGridGeometry {
   /// The side of one cell's own area.
   final double cellSize;
 
+  @override
+  bool operator ==(Object other) =>
+      other is SquareGridGeometry &&
+      other.side == side &&
+      other.cellSize == cellSize;
+
+  @override
+  int get hashCode => Object.hash(side, cellSize);
+
   /// The width and the height of the whole grid, border included.
   double get gridSize =>
       side * cellSize + (side - 1) * squareLineWidth + 2 * squareLineWidth;

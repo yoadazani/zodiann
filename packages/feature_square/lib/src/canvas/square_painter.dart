@@ -12,17 +12,17 @@ import 'square_layer.dart';
 /// order over the grid. It reads no provider; everything it draws is a
 /// function of its fields.
 class SquarePainter extends CustomPainter {
-  /// A painter for [geometry]'s square.
+  /// A painter for the square [labels] was built for.
   const SquarePainter({
-    required this.geometry,
     required this.colors,
     required this.surfaces,
     required this.labels,
     required this.layers,
   });
 
-  /// Where each cell is.
-  final SquareGridGeometry geometry;
+  /// Where each cell is: the geometry the labels were built for, so the two
+  /// cannot disagree.
+  SquareGridGeometry get geometry => labels.geometry;
 
   /// The cell colours.
   final SquareColors colors;

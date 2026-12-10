@@ -30,12 +30,15 @@ SquareLabelCache _cache(
   int side = 3,
   double cellSize = 52,
   TextStyle style = _style,
+  OffsetDateTime? anchor,
+  int stepHours = 4,
+  LocalTimeZone? zone,
 }) => SquareLabelCache(
   geometry: SquareGridGeometry(side: side, cellSize: cellSize),
   mode: mode,
-  anchor: _anchor,
-  stepHours: 4,
-  zone: _zone,
+  anchor: anchor ?? _anchor,
+  stepHours: stepHours,
+  zone: zone ?? _zone,
   style: style,
   painterFactory: counting.call,
 );
@@ -79,13 +82,78 @@ void main() {
     expect(_cache(_Counting(), side: 5).key, isNot(base));
     expect(_cache(_Counting(), cellSize: 44).key, isNot(base));
     expect(
+      _cache(_Counting(), style: _style.copyWith(fontSize: 14)).key,
+      isNot(base),
+    );
+    expect(_cache(_Counting(), stepHours: 6).key, isNot(base));
+    expect(
       _cache(
         _Counting(),
-        style: _style.copyWith(color: const Color(0xFF000000)),
+        anchor: OffsetDateTime(DateTime.utc(2022, 1, 5), 0),
       ).key,
       isNot(base),
     );
+    expect(
+      _cache(
+        _Counting(),
+        anchor: OffsetDateTime(DateTime.utc(2022, 1, 4), 120),
+      ).key,
+      isNot(base),
+    );
+    expect(_cache(_Counting(), zone: FixedOffsetTimeZone(60)).key, isNot(base));
+    expect(
+      _cache(_Counting(), zone: FixedOffsetTimeZone(0)).key,
+      base,
+      reason: 'a zone of the same offset is the same key',
+    );
   });
+
+  test(
+    'the text colour is not part of the key (a theme change is not a relayout)',
+    () {
+      final base = _cache(_Counting()).key;
+      expect(
+        _cache(
+          _Counting(),
+          style: _style.copyWith(color: const Color(0xFF000000)),
+        ).key,
+        base,
+      );
+    },
+  );
+
+  test('recolor paints the same laid-out painters in the new colour', () {
+    final counting = _Counting();
+    final cache = _cache(counting, mode: SquareMode.datetime);
+    final first = cache.entries.first;
+    final made = counting.made;
+    cache.recolor(_style.copyWith(color: const Color(0xFF102030)));
+    expect(counting.made, made, reason: 'no new layout');
+    expect(identical(cache.entries.first, first), isTrue);
+    expect(first.primary.text!.style!.color, const Color(0xFF102030));
+    expect(
+      first.secondary!.text!.style!.color!.a,
+      closeTo(squareTimeLineOpacity, 1e-3),
+    );
+    expect(
+      first.secondary!.text!.style!.color!.toARGB32() & 0xFFFFFF,
+      0x102030,
+    );
+    cache.dispose();
+  });
+
+  test(
+    'recolor before the first read is applied when the labels are built',
+    () {
+      final cache = _cache(_Counting());
+      cache.recolor(_style.copyWith(color: const Color(0xFF102030)));
+      expect(
+        cache.entries.first.primary.text!.style!.color,
+        const Color(0xFF102030),
+      );
+      cache.dispose();
+    },
+  );
 
   test(
     'dispose disposes every painter, and the cache cannot be read after',
@@ -95,7 +163,7 @@ void main() {
       cache.entries;
       cache.dispose();
       for (final p in counting.painters) {
-        expect(() => p.layout(), throwsA(anything), reason: 'p is disposed');
+        expect(p.debugDisposed, isTrue);
       }
       expect(() => cache.entries, throwsStateError);
     },

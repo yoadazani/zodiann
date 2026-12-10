@@ -48,7 +48,6 @@ SquarePainter _painter(
   List<SquareLayer> layers = const [SquareGridLayer(), SquareLabelsLayer()],
   SquareColors? colors,
 }) => SquarePainter(
-  geometry: cache.geometry,
   colors: colors ?? _colors,
   surfaces: _surfaces,
   labels: cache,

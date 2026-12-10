@@ -4,6 +4,7 @@ import 'package:feature_square/src/canvas/square_grid_geometry.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  geometryEqualityTests();
   test('the grid size is the cells, the 1 px gaps and the 1 px border', () {
     expect(SquareGridGeometry(side: 3, cellSize: 52).gridSize, 160);
     expect(SquareGridGeometry(side: 17, cellSize: 52).gridSize, 902);
@@ -70,5 +71,26 @@ void main() {
     final g = SquareGridGeometry(side: 3, cellSize: 52);
     expect(() => g.cellRectFor(0), throwsArgumentError);
     expect(() => g.cellRectFor(10), throwsArgumentError);
+  });
+}
+
+void geometryEqualityTests() {
+  test('geometries of the same side and cell size are equal', () {
+    expect(
+      SquareGridGeometry(side: 9, cellSize: 52),
+      SquareGridGeometry(side: 9, cellSize: 52),
+    );
+    expect(
+      SquareGridGeometry(side: 9, cellSize: 52).hashCode,
+      SquareGridGeometry(side: 9, cellSize: 52).hashCode,
+    );
+    expect(
+      SquareGridGeometry(side: 9, cellSize: 52),
+      isNot(SquareGridGeometry(side: 9, cellSize: 44)),
+    );
+    expect(
+      SquareGridGeometry(side: 9, cellSize: 52),
+      isNot(SquareGridGeometry(side: 11, cellSize: 52)),
+    );
   });
 }

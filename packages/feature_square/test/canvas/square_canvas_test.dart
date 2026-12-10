@@ -149,22 +149,58 @@ void main() {
     expect(before.entries, isNotEmpty, reason: 'still alive');
   });
 
-  testWidgets('a theme change swaps the cache, paints, and disposes the old', (
+  testWidgets('a theme change recolours the same laid-out labels', (
     tester,
   ) async {
     await tester.pumpWidget(
       _app(_canvas(side: 9), theme: ZodiannTheme.graphite),
     );
     final before = _painter(tester).labels;
+    final first = before.entries.first;
+    final graphiteInk = first.primary.text!.style!.color;
     await tester.pumpWidget(
       _app(_canvas(side: 9), theme: ZodiannTheme.porcelain),
     );
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     final after = _painter(tester).labels;
-    expect(after, isNot(same(before)));
-    expect(() => before.entries, throwsStateError);
-    expect(after.entries, hasLength(81));
+    expect(after, same(before), reason: 'no relayout of the labels');
+    expect(identical(after.entries.first, first), isTrue);
+    expect(first.primary.text!.style!.color, isNot(graphiteInk));
+    expect(
+      first.primary.text!.style!.color!.toARGB32(),
+      ZodiannTheme.porcelain.extension<SquareColors>()!.cellInk.toARGB32(),
+    );
+  });
+
+  testWidgets('a rebuild with an equal but new zone keeps the cache', (
+    tester,
+  ) async {
+    Widget build(LocalTimeZone zone) => _app(
+      SquareCanvas(
+        mode: SquareMode.datetime,
+        side: 9,
+        anchor: _anchor,
+        stepHours: 4,
+        zone: zone,
+        cellSize: 52,
+      ),
+    );
+    await tester.pumpWidget(build(FixedOffsetTimeZone(60)));
+    final before = _painter(tester).labels;
+    await tester.pumpWidget(build(FixedOffsetTimeZone(60)));
+    expect(_painter(tester).labels, same(before));
+  });
+
+  testWidgets('a rebuild with equal inputs does not ask for a repaint', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_app(_canvas(side: 9)));
+    final before = _painter(tester);
+    await tester.pumpWidget(_app(_canvas(side: 9)));
+    final after = _painter(tester);
+    expect(identical(before, after), isFalse, reason: 'a new painter object');
+    expect(after.shouldRepaint(before), isFalse);
   });
 
   testWidgets('removing the canvas disposes the cache', (tester) async {

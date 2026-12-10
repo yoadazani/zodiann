@@ -1,9 +1,8 @@
-import 'package:flutter/foundation.dart' show immutable;
+import 'package:flutter/foundation.dart' show immutable, visibleForTesting;
 import 'package:flutter/painting.dart';
 import 'package:gann_core/gann_core.dart'
     show LocalTimeZone, OffsetDateTime, SquareMode;
 
-import '../state/square_derived.dart' show squareCellCount;
 import 'square_cell_label.dart';
 import 'square_grid_geometry.dart';
 
@@ -59,7 +58,10 @@ final class SquareLabelKey {
   /// The zone date and time cells are shown in.
   final LocalTimeZone zone;
 
-  /// The text style of the date or number line.
+  /// The text style of the date or number line. Only what changes the layout
+  /// counts: a different colour is the same key (a theme change recolours the
+  /// laid-out labels, [SquareLabelCache.recolor], it does not lay them out
+  /// again, which would happen on every frame of the theme animation).
   final TextStyle style;
 
   @override
@@ -72,7 +74,7 @@ final class SquareLabelKey {
       other.anchor.offsetMinutes == anchor.offsetMinutes &&
       other.stepHours == stepHours &&
       other.zone == zone &&
-      other.style == style;
+      other.style.compareTo(style).index < RenderComparison.layout.index;
 
   @override
   int get hashCode => Object.hash(
@@ -83,7 +85,11 @@ final class SquareLabelKey {
     anchor.offsetMinutes,
     stepHours,
     zone,
-    style,
+    style.fontSize,
+    style.fontFamily,
+    style.fontWeight,
+    style.height,
+    style.letterSpacing,
   );
 }
 
@@ -119,8 +125,8 @@ final class SquareLabelCache {
     required this.anchor,
     required this.stepHours,
     required this.zone,
-    required this.style,
-    this._painterFactory = _layOut,
+    required this._style,
+    @visibleForTesting this._painterFactory = _layOut,
   });
 
   /// The grid the labels are for.
@@ -139,7 +145,8 @@ final class SquareLabelCache {
   final LocalTimeZone zone;
 
   /// The text style of the number or date line; it must carry a colour.
-  final TextStyle style;
+  TextStyle get style => _style;
+  TextStyle _style;
 
   final SquareTextPainterFactory _painterFactory;
   List<SquareLabelEntry>? _entries;
@@ -164,15 +171,38 @@ final class SquareLabelCache {
   }
 
   List<SquareLabelEntry> _build() {
-    final color = style.color!;
-    final timeStyle = style.copyWith(
-      fontSize: (style.fontSize ?? 0) * squareTimeLineScale,
-      color: color.withValues(alpha: color.a * squareTimeLineOpacity),
-    );
+    final timeStyle = _timeStyleOf(_style);
     return [
-      for (var n = 1; n <= squareCellCount(geometry.side); n++)
+      for (var n = 1; n <= geometry.side * geometry.side; n++)
         _entry(n, timeStyle),
     ];
+  }
+
+  TextStyle _timeStyleOf(TextStyle base) {
+    final color = base.color!;
+    return base.copyWith(
+      fontSize: (base.fontSize ?? 0) * squareTimeLineScale,
+      color: color.withValues(alpha: color.a * squareTimeLineOpacity),
+    );
+  }
+
+  /// Gives the labels [newStyle]'s colour without laying them out again.
+  /// [newStyle] must differ from the current style in colour only (the same
+  /// [key]). The owner calls it when a theme change moves the ink colour.
+  void recolor(TextStyle newStyle) {
+    if (_disposed) throw StateError('The label cache is disposed');
+    assert(
+      newStyle.compareTo(_style).index < RenderComparison.layout.index,
+      'recolor changes the colour only',
+    );
+    _style = newStyle;
+    final built = _entries;
+    if (built == null) return;
+    final timeStyle = _timeStyleOf(newStyle);
+    for (final e in built) {
+      e.primary.text = TextSpan(text: e.label.primary, style: newStyle);
+      e.secondary?.text = TextSpan(text: e.label.secondary, style: timeStyle);
+    }
   }
 
   SquareLabelEntry _entry(int n, TextStyle timeStyle) {

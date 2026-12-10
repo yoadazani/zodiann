@@ -72,8 +72,8 @@ void main() {
     });
 
     test('a clock change shows as a one-hour jump', () {
-      // Anchor 26 Mar 2026 20:00Z (22:00 local, +120): cell 2 is 00:00Z,
-      // which is 03:00 local after the change at 22:00Z.
+      // Anchor 26 Mar 2026 18:00Z (20:00 local, +120): cell 2 is 22:00Z, the
+      // moment the clock moves to +180, so it reads 01:00 local, not 00:00.
       final anchor = OffsetDateTime(DateTime.utc(2026, 3, 26, 18), 0);
       const zone = DstTestZone();
       expect(
