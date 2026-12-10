@@ -1,0 +1,139 @@
+import 'package:flutter/scheduler.dart' show SchedulerBinding;
+import 'package:flutter/widgets.dart';
+import 'package:gann_core/gann_core.dart'
+    show LocalTimeZone, OffsetDateTime, SquareMode;
+import 'package:material_ui/material_ui.dart' show Theme;
+import 'package:shared_ui/shared_ui.dart'
+    show SquareColors, ZodiannSurfaces, ZodiannTextStyles;
+
+import 'square_grid_geometry.dart';
+import 'square_grid_layer.dart';
+import 'square_label_cache.dart';
+import 'square_labels_layer.dart';
+import 'square_layer.dart';
+import 'square_painter.dart';
+
+/// The square's single canvas (ARCH-5, L-6): one [RepaintBoundary] around one
+/// [CustomPaint], in a fixed left-to-right island so the grid never mirrors.
+/// A 61 × 61 square is 3,721 cells drawn by one painter, not 3,721 widgets.
+///
+/// It is exactly the grid's size ([SquareGridGeometry.gridSize]); the choice
+/// of [cellSize] (SQ-20) and the horizontal scroll are the caller's. It takes
+/// plain values rather than the screen's state, so the screen reads the
+/// provider (ARCH-3).
+///
+/// The text is drawn at fixed pixel sizes: system text scale does not change
+/// the cells (the cell size is what responds to the screen).
+class SquareCanvas extends StatefulWidget {
+  /// A canvas drawing a [side] × [side] square in [mode].
+  const SquareCanvas({
+    super.key,
+    required this.mode,
+    required this.side,
+    required this.anchor,
+    required this.stepHours,
+    required this.zone,
+    required this.cellSize,
+    this.layers = const [SquareGridLayer(), SquareLabelsLayer()],
+  });
+
+  /// Numbers, dates, or date and time.
+  final SquareMode mode;
+
+  /// The side, odd, 3 to 61.
+  final int side;
+
+  /// The moment in the centre cell.
+  final OffsetDateTime anchor;
+
+  /// The hours one cell spans (date and time mode).
+  final int stepHours;
+
+  /// The zone date and time cells are shown in.
+  final LocalTimeZone zone;
+
+  /// The side of one cell's own area, in logical pixels.
+  final double cellSize;
+
+  /// The paint steps, bottom first.
+  final List<SquareLayer> layers;
+
+  @override
+  State<SquareCanvas> createState() => _SquareCanvasState();
+}
+
+class _SquareCanvasState extends State<SquareCanvas> {
+  SquareLabelCache? _cache;
+
+  /// The cache for [key], kept while the key is equal and otherwise replaced.
+  /// The key includes the text style, which comes from the theme, so this runs
+  /// in `build`: a theme or locale change does not call `didUpdateWidget`. The
+  /// replaced cache is disposed after the frame, never while a painter built
+  /// from it can still paint.
+  SquareLabelCache _cacheFor(
+    SquareLabelCache Function() create,
+    SquareLabelKey key,
+  ) {
+    final current = _cache;
+    if (current != null && current.key == key) {
+      if (current.style != key.style) current.recolor(key.style);
+      return current;
+    }
+    if (current != null) {
+      SchedulerBinding.instance.addPostFrameCallback((_) => current.dispose());
+    }
+    return _cache = create();
+  }
+
+  @override
+  void dispose() {
+    _cache?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.extension<SquareColors>()!;
+    final surfaces = theme.extension<ZodiannSurfaces>()!;
+    final style = theme.extension<ZodiannTextStyles>()!.cell.copyWith(
+      color: colors.cellInk,
+    );
+    final w = widget;
+    final geometry = SquareGridGeometry(side: w.side, cellSize: w.cellSize);
+    final key = SquareLabelKey(
+      mode: w.mode,
+      side: w.side,
+      cellSize: w.cellSize,
+      anchor: w.anchor,
+      stepHours: w.stepHours,
+      zone: w.zone,
+      style: style,
+    );
+    final cache = _cacheFor(
+      () => SquareLabelCache(
+        geometry: geometry,
+        mode: w.mode,
+        anchor: w.anchor,
+        stepHours: w.stepHours,
+        zone: w.zone,
+        style: style,
+      ),
+      key,
+    );
+    return RepaintBoundary(
+      child: Directionality(
+        textDirection: TextDirection.ltr,
+        child: CustomPaint(
+          size: Size.square(geometry.gridSize),
+          painter: SquarePainter(
+            colors: colors,
+            surfaces: surfaces,
+            labels: cache,
+            layers: w.layers,
+          ),
+        ),
+      ),
+    );
+  }
+}

@@ -186,7 +186,7 @@ Primary design reference for this whole section: `design-reference/zodiann/scree
 | ZOD-SQR-002 | [Build the anchor field and "Anchor to today/now" shortcut](gann-square/ZOD-SQR-002-build-the-anchor-field-and-anchor-to-today-now-shortcut.md) | Critical | Done (host; see task notes) |
 | ZOD-SQR-003 | [Build the square-size selector (presets + custom)](gann-square/ZOD-SQR-003-build-the-square-size-selector-presets-custom.md) | Critical | Done (host; see task notes) |
 | ZOD-SQR-004 | [Implement "Show up to today" / "Show up to now"](gann-square/ZOD-SQR-004-implement-show-up-to-today-show-up-to-now.md) | High | Done (host; see task notes) |
-| ZOD-SQR-005 | [Build the square canvas (single-canvas cell grid)](gann-square/ZOD-SQR-005-build-the-square-canvas-single-canvas-cell-grid.md) | Critical | Not Started |
+| ZOD-SQR-005 | [Build the square canvas (single-canvas cell grid)](gann-square/ZOD-SQR-005-build-the-square-canvas-single-canvas-cell-grid.md) | Critical | Done (host; see task notes) |
 | ZOD-SQR-006 | [Render highlight fills (blue/yellow/gray) on the square canvas](gann-square/ZOD-SQR-006-render-highlight-fills-blue-yellow-gray-on-the-square-canvas.md) | Critical | Not Started |
 | ZOD-SQR-007 | [Render non-color highlight marks (+ and ×)](gann-square/ZOD-SQR-007-render-non-color-highlight-marks-and.md) | High | Not Started |
 | ZOD-SQR-008 | [Implement cell border stacking (selected, today, center)](gann-square/ZOD-SQR-008-implement-cell-border-stacking-selected-today-center.md) | High | Not Started |

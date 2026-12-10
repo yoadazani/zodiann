@@ -47,6 +47,8 @@ Arrange the controls panel, square, and details panel per breakpoint, including 
 - This task touches an item flagged **needing approval** in `design-reference/zodiann/DESIGN_DECISIONS.md` — confirm the interpretation above with the product owner before implementing.
 - **From ZOD-SQR-004 (2026-12-10):** the screen passes `SquareShowTodayButton` an `onReveal(cell)` that scrolls the square's own scroll container (ZOD-SQR-015) so the cell is centered. The button resizes and selects the cell before calling it, so the grid may not be laid out yet: scroll after the new size is built.
 
+- **From ZOD-SQR-005 (2026-12-10):** mount `SquareCanvas` with plain values read from `squareStateProvider` (mode, size, anchor), `squareStepHours`, `squareTimeZoneProvider` and a `cellSize` from ZOD-SQR-014. A zone that is a new but equal instance does not rebuild the labels. `DeviceTimeZone` is one value, so a device time-zone change at runtime does not change the date-and-time labels until another input does; decide whether the screen needs to react to it. A new state field that changes a label (the step hours, ZOD-SQR-007) must reach the canvas as an input, or the labels will not follow it.
+
 ---
 
 *Part of the [Zodiann development task breakdown](../TASKS.md). Source category: "Gann Square of Nine" — see [`../TASKS.md`](../TASKS.md) for the full index, execution order, and open decisions.*

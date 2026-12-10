@@ -29,3 +29,18 @@ String formatCellTime(DateTime wallClock) {
 void _requireUtc(DateTime value, String name) {
   if (!value.isUtc) throw ArgumentError.value(value, name, 'must be UTC');
 }
+
+/// Formats a cell number with a comma between each group of three digits,
+/// e.g. `1,771` (SQ-2; `kit.js` `fmtInt`). The separator is fixed, not taken
+/// from the locale: Western digits are used in both languages (L-14).
+/// Throws [ArgumentError] for [n] below 1.
+String formatCellNumber(int n) {
+  if (n < 1) throw ArgumentError.value(n, 'n', 'must be at least 1');
+  final digits = n.toString();
+  final out = StringBuffer();
+  for (var i = 0; i < digits.length; i++) {
+    if (i > 0 && (digits.length - i) % 3 == 0) out.write(',');
+    out.write(digits[i]);
+  }
+  return out.toString();
+}

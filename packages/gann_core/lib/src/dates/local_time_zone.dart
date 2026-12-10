@@ -17,6 +17,14 @@ final class DeviceTimeZone implements LocalTimeZone {
   /// Creates the device-zone adapter.
   const DeviceTimeZone();
 
+  // All device zones are the same zone, so a caller that compares zones (a
+  // cache key) is not fooled by a second instance.
+  @override
+  bool operator ==(Object other) => other is DeviceTimeZone;
+
+  @override
+  int get hashCode => (DeviceTimeZone).hashCode;
+
   @override
   int offsetMinutesAt(DateTime utc) {
     _requireUtc(utc, 'utc');
@@ -42,6 +50,13 @@ final class FixedOffsetTimeZone implements LocalTimeZone {
 
   /// The constant offset from UTC, in minutes.
   final int offsetMinutes;
+
+  @override
+  bool operator ==(Object other) =>
+      other is FixedOffsetTimeZone && other.offsetMinutes == offsetMinutes;
+
+  @override
+  int get hashCode => Object.hash(FixedOffsetTimeZone, offsetMinutes);
 
   @override
   int offsetMinutesAt(DateTime utc) {

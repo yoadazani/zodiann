@@ -44,6 +44,8 @@ Implement the exact inset-from-outside-in border stacking for every combination 
 
 - This task touches an item flagged **needing approval** in `design-reference/zodiann/DESIGN_DECISIONS.md` — confirm the interpretation above with the product owner before implementing.
 
+- **From ZOD-SQR-005 (2026-12-10):** the borders are a further `SquareLayer` over the fills; `SquareGridGeometry.cellRectFor(n)` gives each cell's area (the 1 px gaps lie outside it), and the bold centre label is drawn by the labels layer (see the note in ZOD-SQR-006).
+
 ---
 
 *Part of the [Zodiann development task breakdown](../TASKS.md). Source category: "Gann Square of Nine" — see [`../TASKS.md`](../TASKS.md) for the full index, execution order, and open decisions.*
