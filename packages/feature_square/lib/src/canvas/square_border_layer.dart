@@ -60,6 +60,8 @@ final class SquareBorderLayer implements SquareLayer {
         final color = bands[i];
         if (color == null) continue;
         // A filled ring, not a stroke, so each pixel is exactly its colour.
+        // Not anti-aliased: at a fractional pixel ratio two smoothed edges
+        // would let the cell's fill show between the bands.
         drawing.canvas.drawDRRect(
           RRect.fromRectAndRadius(
             rect.deflate(i * squareBorderWidth),
@@ -69,7 +71,9 @@ final class SquareBorderLayer implements SquareLayer {
             rect.deflate((i + 1) * squareBorderWidth),
             Radius.zero,
           ),
-          Paint()..color = color,
+          Paint()
+            ..color = color
+            ..isAntiAlias = false,
         );
       }
     }

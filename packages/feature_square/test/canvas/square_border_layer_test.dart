@@ -236,6 +236,56 @@ void main() {
       });
     }
 
+    // At a phone's fractional pixel ratio a band edge falls inside a device
+    // pixel. Two anti-aliased rings there would let the cell's fill through.
+    testWidgets('no fill shows between two bands at a fractional scale', (
+      tester,
+    ) async {
+      const scale = 2.625;
+      final theme = ZodiannTheme.graphite;
+      final cache = _cache(theme);
+      final recorder = ui.PictureRecorder();
+      SquarePainter(
+        colors: theme.extension<SquareColors>()!,
+        surfaces: theme.extension<ZodiannSurfaces>()!,
+        labels: cache,
+        layers: const [
+          SquareGridLayer(),
+          SquareHighlightLayer(),
+          SquareBorderLayer(),
+        ],
+        selectedCell: _axisCell,
+        todayCell: _axisCell,
+      ).paint(
+        ui.Canvas(recorder)..scale(scale),
+        ui.Size.square(cache.geometry.gridSize),
+      );
+      final picture = recorder.endRecording();
+      addTearDown(picture.dispose);
+      final width = (cache.geometry.gridSize * scale).ceil();
+      final data = (await tester.runAsync(() async {
+        final image = await picture.toImage(width, width);
+        final bytes = await image.toByteData();
+        image.dispose();
+        return bytes;
+      }))!;
+      final rect = cache.geometry.cellRectFor(_axisCell);
+      final y = (rect.center.dy * scale).floor();
+      // The device pixels wholly inside the two bands, left and right.
+      for (final (from, to) in [
+        (rect.left, rect.left + 4),
+        (rect.right - 4, rect.right),
+      ]) {
+        for (var x = (from * scale).ceil(); x < (to * scale).floor(); x++) {
+          expect(
+            _hex(_pixel(data, width, x, y)),
+            anyOf(_hex(_dark.selOuter), _hex(_dark.today)),
+            reason: 'device pixel $x',
+          );
+        }
+      }
+    });
+
     test('the cells the rows use are what the rows say', () {
       expect(classifyHighlight(spiralCell(_axisCell)), isNotNull);
       expect(classifyHighlight(spiralCell(_plainCell)), isNull);
