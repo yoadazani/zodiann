@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui' show Color;
 
+import 'package:feature_square/src/canvas/square_label_cache.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_ui/shared_ui.dart';
 
@@ -32,6 +33,22 @@ void main() {
     ]) {
       test('$name: $pair-ink on $pair-fill is at least 4.5:1', () {
         expect(_contrast(ink, fill), greaterThanOrEqualTo(4.5));
+      });
+    }
+
+    // The time line of a highlighted cell is highlighted-cell text too: the
+    // ink at the time line's opacity over the fill.
+    for (final (pair, ink, fill) in [
+      ('axis', c.axisInk, c.axisFill),
+      ('diag', c.diagInk, c.diagFill),
+      ('eighth', c.eighthInk, c.eighthFill),
+    ]) {
+      test('$name: the $pair time line is at least 4.5:1', () {
+        final shown = Color.alphaBlend(
+          ink.withValues(alpha: ink.a * squareTimeLineOpacity),
+          fill,
+        );
+        expect(_contrast(shown, fill), greaterThanOrEqualTo(4.5));
       });
     }
   }
