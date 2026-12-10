@@ -4,7 +4,7 @@
 
 **Goal:** `shared_ui` gets the banner (neutral and danger variants, ZOD-UI-012). `feature_square` gets the "Show up to today" (dates) / "Show up to now" (date and time) button (ZOD-SQR-004): it finds today's cell, sets the smallest square that holds it as a custom size, selects the cell and asks the host to scroll to it; if the anchor is after today it shows a banner and changes nothing; if the cell is beyond 3,721 it sets 61 × 61 and shows a banner. The button is absent in numbers mode.
 
-**Why grouped:** ZOD-SQR-004 depends on ZOD-UI-012 (Not Started, no banner in the code). The owner chose, on 2026-12-10, one branch and one plan for both (`task/ZOD-UI-012-ZOD-SQR-004-banner-and-show-up-to-today`). The two stay separate tasks with separate criteria and commits.
+**Why grouped:** ZOD-SQR-004 depends on ZOD-UI-012 (Not Started, no banner in the code). The two are built on one branch under one plan (`task/ZOD-UI-012-ZOD-SQR-004-banner-and-show-up-to-today`). The two stay separate tasks with separate criteria and commits.
 
 **Architecture:** the decision "what does today do to the square" is a pure function (`square_show_today.dart`, no riverpod, no widgets) returning a plan; `SquareController.showUpToToday()` applies it through the existing setters and returns what happened; `SquareShowTodayButton` calls it, shows the outcome in a `ZodiannBanner` under the button, and reports the cell to an `onReveal` callback. No new provider (ARCH-3).
 
@@ -31,13 +31,13 @@
   - `SquareShowTodayAnchorAfter`: the cell is null.
   - `SquareShowTodayFits(side, cell)`: `cell <= maxCustomCells`; `side = squareSideForCells(max(cell, minCustomCells))` (so cells 1 to 9 give 3, as the rounding rule of SQ-10 would).
   - `SquareShowTodayTooFar(cell)`: `cell > maxCustomCells` (3,721). The 3,721th cell is the last one a 61 × 61 square holds, so it fits; 3,722 is too far.
-- **D3. "Smallest valid size" can shrink the square.** SQ-6 and the task say "sets a custom size that contains it", and the task says "smallest valid square size". The plan sets the smallest, even when the square is larger now (today is cell 5 on a 21 × 21 square: 3 × 3 results). Listed as open item 1.
+- **D3. "Smallest valid size" can shrink the square.** SQ-6 and the task say "sets a custom size that contains it", and the task says "smallest valid square size". The plan sets the smallest, even when the square is larger now (today is cell 5 on a 21 × 21 square: 3 × 3 results). Decided: the button always sets the smallest valid size.
 - **D4. What the controller does** (`SquareController.showUpToToday()` returns a `SquareShowTodayResult(plan)`):
   - Fits: `size = side`, `customSize = true` and `selectedCell = cell` in a single `copyWith` (one state write); the selection is always valid because the square was just sized to hold the cell.
   - TooFar: size 61, `customSize = true`, the selection and anchor untouched (the cell is not in any square). A previous selection stays only if it still fits, which it does (61 is the largest).
   - AnchorAfter and NotApplicable: no state change at all (not even `customSize`).
   - The method never throws for an in-range anchor. A far-future anchor that makes the day arithmetic throw cannot happen for `todayCellInDatesMode` (it only subtracts dates), and a far-past anchor gives a huge cell, which is TooFar.
-- **D5. Scrolling.** No square canvas or scroll container exists yet (ZOD-SQR-005, 015, 020). The button takes `ValueChanged<int>? onReveal`, called with the cell after a Fits result, after the state is written. The screen task that owns the scroll container wires it (notes added to ZOD-SQR-015 and ZOD-SQR-020). The state is not extended with a scroll request: a callback keeps the one-provider rule and invents no state. The "scrolls to today's cell" half of criterion 1 is therefore verified only as "the callback receives the right cell" on the host. This is open item 2.
+- **D5. Scrolling.** No square canvas or scroll container exists yet (ZOD-SQR-005, 015, 020). The button takes `ValueChanged<int>? onReveal`, called with the cell after a Fits result, after the state is written. The screen task that owns the scroll container wires it (notes added to ZOD-SQR-015 and ZOD-SQR-020). The state is not extended with a scroll request: a callback keeps the one-provider rule and invents no state. The "scrolls to today's cell" half of criterion 1 is therefore verified only as "the callback receives the right cell" on the host. Decided: ZOD-SQR-004 is Done (host) once that hand-off is verified; the scrolling itself stays in scope for ZOD-SQR-015 and ZOD-SQR-020, and both task files carry a note.
 - **D6. Messages are widget-local, tied to the state they describe.** `SquareShowTodayButton` keeps the last non-Fits outcome with a key of `(mode, anchor, size)` captured right after the press; the banner shows only while the current state still has that key. Any change of mode, anchor or size therefore hides it without listeners; a second press replaces it; a Fits press clears it. No timer, no dismiss button (the sheet draws none). Accepted: an anchor-after banner stays visible if the clock passes the anchor with no state change, and a Custom choice that leaves mode, anchor and size unchanged keeps it; the next press recomputes it.
 - **D7. The banner (ZOD-UI-012).** `ZodiannBanner({required ZodiannBannerVariant variant, required ZodiannIconData icon, required String message})` with `enum ZodiannBannerVariant { neutral, danger }`, in `shared_ui/lib/src/widgets/zodiann_banner.dart`, exported.
   - Geometry (kit.css `.banner`): a row, gap `ZodiannSpace.s3`, items at the top, padding 12 vertical and 16 horizontal (`s3`, `s4`), radius `ZodiannRadius.control` (`--r-md`, the 8 px `md` token), 1 px border, text in `ZodiannTextStyles.small` (13 sp, `fs-sm`; `fs-md` is the 14 sp `body`, which the banner does not use), the icon in a 16 px slot nudged down 1 px. The 1 px border is `ZodiannSize.hairline`; the 1 px nudge is a new documented token or a named constant (read `test/architecture/dimension_literals.dart` first; do not reuse `navIconNudge`, which is named for navigation).
@@ -46,7 +46,14 @@
   - The message wraps to any number of lines and grows with the text scale; the banner takes its parent's width.
   - Semantics: one node, `liveRegion: true` so a screen reader announces a banner that appears, the message as its label; the icon excluded. Colour is never the only signal: the icon and the words carry the meaning (NFR-X4).
   - The first consumers are SQR-004's two messages; the ΔT warning (R-2) and storage message (NFR-R1) belong to later tasks and need nothing more from the component.
-- **D8. Strings (new ARB keys, EN and HE).** `squareShowToday` "Show up to today" / "הצגה עד היום" and `squareShowNow` "Show up to now" / "הצגה עד עכשיו" (kit.js). `squareShowTodayAnchorAfter` "The anchor is after today, so there is no today cell to show. Move the anchor back to see today." and `squareShowNowAnchorAfter` for date-and-time mode ("…after now, so there is no current cell to show. Move the anchor back to see now.", written here because the sheet shows only the dates wording); `squareShowTodayTooFar(count, side)` "Today is more than {count} cells from the anchor. The square stopped at the largest size, {side} × {side}." with `count` an `int` placeholder formatted with `decimalPattern` (the Hebrew copy test pins `3,721` too), and `squareShowNowTooFar` likewise for "now". The English dates wordings are the component sheet's; **all Hebrew message wordings and the two date-and-time wordings are not in the kit and are written here**, listed as open item 3 for the owner.
+- **D8. Strings (new ARB keys, EN and HE).** `squareShowToday` "Show up to today" / "הצגה עד היום" and `squareShowNow` "Show up to now" / "הצגה עד עכשיו" (kit.js). the four banner messages below. `count` is an `int` placeholder formatted with `decimalPattern` and `side` an `int` (the copy test pins `3,721` and `61` in both languages). The two English "today" wordings are the component sheet's; the two "now" wordings and all Hebrew wordings are not in the design reference and are fixed here. The Hebrew uses the maqaf (U+05BE) in "מ־{count}".
+
+  | Key | English | Hebrew |
+  |---|---|---|
+  | `squareShowTodayAnchorAfter` | The anchor is after today, so there is no today cell to show. Move the anchor back to see today. | העוגן מאוחר מהיום, ולכן אין תא שמייצג את היום. הקדימו את העוגן כדי להציג את היום. |
+  | `squareShowNowAnchorAfter` | The anchor is after now, so there is no current cell to show. Move the anchor back to see now. | העוגן מוגדר למועד מאוחר יותר מהרגע הנוכחי, ולכן אין תא שמייצג את הרגע הנוכחי. הקדימו את העוגן כדי להציג את הרגע הנוכחי. |
+  | `squareShowTodayTooFar` | Today is more than {count} cells from the anchor. The square stopped at the largest size, {side} × {side}. | היום נמצא במרחק של יותר מ־{count} תאים מהעוגן. הריבוע נעצר בגודל הגדול ביותר, {side} × {side}. |
+  | `squareShowNowTooFar` | Now is more than {count} cells from the anchor. The square stopped at the largest size, {side} × {side}. | הרגע הנוכחי נמצא במרחק של יותר מ־{count} תאים מהעוגן. הריבוע נעצר בגודל הגדול ביותר, {side} × {side}. |
 - **D9. Layout and states** (kit `square.html` line 113, `square.css` line 51). `SquareShowTodayButton` is a `Column(crossAxisAlignment: stretch)`: a `ZodiannButton(variant: ZodiannButtonVariant.accentOutline, icon: ZodiannIcon(ZodiannIcons.target), …)` wrapped in `Align(alignment: AlignmentDirectional.centerStart)` so it keeps its content width (only the banner stretches), and the banner under it with a `ZodiannSpace` gap while one shows. Whether the button fills the width on a phone (`.today-btn { width: 100% }`) and where it sits in the row is ZOD-SQR-019 (note added there). Nothing is shown in numbers mode (the widget returns `SizedBox.shrink()`; D15 of the task set).
 - **D10. Hebrew and RTL.** The button label and messages follow the locale; the "61 × 61" numerals stay in order inside Hebrew text (the SQR-003 summary's approach, `ltr` isolate around the numbers if the ICU message needs it; verify in the HE render).
 - **D11. Verification scope.** Host only: nothing mounts the button until ZOD-SQR-020. Fidelity is structure plus a by-eye render (EN and HE, graphite and porcelain for the banner) against the component sheet and the screenshot.
@@ -155,14 +162,12 @@
 
 - [ ] **Step 1: Run every gate:** root `D test test/architecture`; `D run melos run lint`; `F test` in `packages/shared_ui`, `packages/feature_square` and `apps/astro_mobile` (one at a time). Record counts and exit codes.
 - [ ] **Step 2: Independent whole-branch review** by a fresh reviewer (`requesting-code-review`); fix Important findings test-first.
-- [ ] **Step 3: Update docs after verification only:** tick the criteria that the host evidence covers in both task files; SQR-004 criterion 1 says "scrolls", so it is ticked, and the task set Done (host), only if the owner chooses that in open item 2, otherwise the task stays In Progress and the criterion unticked, statuses in `TASKS.md`, `PROGRESS.md` (Current Task, Next Recommended, Verification with commands and the head commit, Git State), Notes in SQR-015 and SQR-020 (wire `onReveal` to the scroll container), SQR-019 (the button's placement and phone width).
+- [ ] **Step 3: Update docs after verification only:** tick the criteria that the host evidence covers in both task files. SQR-004 criterion 1 says "scrolls": it is ticked on the host evidence that `onReveal` receives today's cell after the resize and selection (D5), and SQR-004 is set Done (host) with that stated in its status line and Notes. Then the statuses in `TASKS.md`, `PROGRESS.md` (Current Task, Next Recommended, Verification with commands and the head commit, Git State), and the Notes already added to SQR-015, SQR-019 and SQR-020 stay accurate.
 - [ ] **Step 4: Commit, push, open the PR** per the workflow (never to `main`, never force); record the PR link in a follow-up commit.
 
-## Open items for the owner
+## Open items
 
-1. **Shrinking:** the button sets the smallest square that holds today, even if the current square is larger (D3). Alternative: never shrink. The task text says "smallest valid square size", so the plan follows it.
-2. **Scroll:** there is no canvas or scroll container yet, so "scrolls to today's cell" is delivered as an `onReveal(cell)` callback verified on the host (D5). Should ZOD-SQR-004 be Done (host) with that note, or stay In Progress until ZOD-SQR-015 wires the scroll? Recommended: Done (host), with the hand-off recorded in ZOD-SQR-015 and 020, as earlier tasks did for the device checks.
-3. **Copy:** the Hebrew wording of both messages and the date-and-time ("now") wording of both are written in this plan, not taken from the design sheet (D8). Please review them.
+None. The shrinking rule (D3), the scroll hand-off and the Done (host) status (D5, Task 6) and the copy (D8) are decided.
 
 ## Plan review
 
@@ -176,9 +181,9 @@
 | I3 | Important | Border and 1 px icon nudge must come from tokens, not `navIconNudge` | applied |
 | I4 | Important | Notification-count test could pass for the wrong reason | applied (two cases) |
 | I5 | Important | A stale anchor-after banner can stay while the clock passes the anchor | applied (accepted in D6, tested) |
-| I6 | Important | Open item 2 weakened criterion 1 silently | applied (ticked only if the owner chooses Done (host)) |
+| I6 | Important | The scroll hand-off weakened criterion 1 silently | applied (D5 and Task 6 state it) |
 | M1 to M5 | Minor | never-throws loop to 3,722; placeholder type and HE copy; single `copyWith`; token-based assertions; D1 wording | applied |
 
 ### Round 2 (focused): approve after corrections
 
-All round 1 findings resolved. One Minor (a stale "14 sp" phrase in Task 1 Step 1): applied. Needs user decision: none beyond the three open items above. Open items: those three.
+All round 1 findings resolved. One Minor (a stale "14 sp" phrase in Task 1 Step 1): applied. Needs user decision: none; the three points it raised (shrinking, scroll status, copy) are decided in D3, D5 and D8.

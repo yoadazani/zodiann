@@ -45,6 +45,7 @@ Arrange the controls panel, square, and details panel per breakpoint, including 
 ## Notes
 
 - This task touches an item flagged **needing approval** in `design-reference/zodiann/DESIGN_DECISIONS.md` — confirm the interpretation above with the product owner before implementing.
+- **From ZOD-SQR-004 (planned 2026-12-10):** the screen passes `SquareShowTodayButton` an `onReveal(cell)` that scrolls the square's own scroll container (ZOD-SQR-015) so the cell is centered. The button resizes and selects the cell before calling it, so the grid may not be laid out yet: scroll after the new size is built.
 
 ---
 

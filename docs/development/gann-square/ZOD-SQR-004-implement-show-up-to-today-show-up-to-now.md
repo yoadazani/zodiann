@@ -45,6 +45,7 @@ Implement the button that computes today's cell, sizes the square to contain it,
 ## Notes
 
 - Hand-off from ZOD-SQR-002: read the anchor from `SquareState.anchor` and the current instant and zone from `squareClockProvider` and `squareTimeZoneProvider`, not from `DateTime.now()`. The pure helpers `todayAnchor`, `nowAnchor` and `anchorShownWallClock` are in `feature_square` (`square_anchor.dart`). The anchor is not limited to 1900 to 2100 (FND-011).
+- **Plan (2026-12-10):** [`docs/plans/ZOD-UI-012-ZOD-SQR-004-banner-and-show-up-to-today.md`](../../plans/ZOD-UI-012-ZOD-SQR-004-banner-and-show-up-to-today.md), grouped with ZOD-UI-012 (the banner this task's two messages use). The button always sets the smallest valid size that holds today's cell, even if the current square is smaller or larger. The scroll is delivered as `SquareShowTodayButton.onReveal(cell)`: this task is Done (host) once that hand-off is verified; the scrolling itself is ZOD-SQR-015 and ZOD-SQR-020.
 
 ---
 
