@@ -6,7 +6,7 @@
 - **Category:** [Gann Square of Nine](../README.md#gann-square) (`gann-square/`)
 - **Phase:** Phase 3
 - **Priority:** High
-- **Status:** Not Started
+- **Status:** Done (host; see task notes)
 - **Scope:** MVP
 
 ## Description
@@ -24,9 +24,9 @@ Draw the small corner glyph that lets highlights be distinguished without relyin
 
 ## Acceptance Criteria
 
-- [ ] Every blue cell shows a + mark; every yellow cell shows a ×; gray cells show neither.
-- [ ] Marks remain legible (70% opacity, correct contrast) in both themes (NFR-X5).
-- [ ] Since the square never mirrors (SQ-21), the mark's corner position is identical in Hebrew and English builds.
+- [x] Every blue cell shows a + mark; every yellow cell shows a ×; gray cells show neither.
+- [x] Marks remain legible (70% opacity, correct contrast) in both themes (NFR-X5).
+- [x] Since the square never mirrors (SQ-21), the mark's corner position is identical in Hebrew and English builds.
 
 ## Dependencies
 
@@ -41,6 +41,10 @@ Draw the small corner glyph that lets highlights be distinguished without relyin
 ## Notes
 
 - **From ZOD-SQR-006 (2026-12-10):** each cell's category is on `SquareLabelEntry.highlight` and the colours come from `square_highlight_style.dart`. Draw the marks as a further `SquareLayer` above `SquareHighlightLayer` in `SquareCanvas`'s default list (a canvas test asserts that list). The kit's `.cell .mk`: 9 px, weight 500, opacity 0.7, top 1 px, right 3 px (the grid is always left to right).
+- **Done (host) 2026-12-10.** `SquareMarksLayer` is the top layer of `SquareCanvas`; the two mark painters come from `SquareLabelCache.markFor`; the mapping and measurements are in `square_highlight_style.dart`. No device check is possible: nothing mounts the canvas until ZOD-SQR-020.
+- **Contrast:** the marks are non-text indicators held to 3:1 (WCAG 1.4.11) at 70 % opacity: graphite 5.83 (`+`) and 5.60 (`×`), porcelain 4.32 and 3.75.
+- **Evidence:** criterion 1, cell-by-cell tests in `square_marks_layer_test.dart`; criterion 2, the style test, `square_highlight_contrast_test.dart` and a by-eye comparison with the component sheet; criterion 3, the English and Hebrew canvas test.
+- **Deferred minors (code review):** one comment line in `recolor` is over 80 columns; the mark's line height is a literal `1`; the right-to-left wrapper in the Hebrew test has no effect (the canvas fixes left to right), so only the font switch is exercised.
 
 ---
 

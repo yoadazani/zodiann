@@ -173,6 +173,7 @@ final class SquareLabelCache {
 
   final SquareTextPainterFactory _painterFactory;
   List<SquareLabelEntry>? _entries;
+  final Map<HighlightCategory, TextPainter> _marks = {};
   bool _disposed = false;
 
   /// What makes this cache valid.
@@ -219,8 +220,37 @@ final class SquareLabelCache {
     );
   }
 
-  /// Gives the labels [newStyle]'s colour and [newColors]' inks without
-  /// laying them out again. [newStyle] must differ from the current style in
+  /// The style of the mark of a cell of [category]: small, in the cell's ink,
+  /// faint.
+  TextStyle _markStyleOf(
+    HighlightCategory category,
+    TextStyle base,
+    SquareColors colors,
+  ) {
+    final ink = squareHighlightInk(category, colors);
+    return base.copyWith(
+      fontSize: squareMarkFontSize,
+      height: 1,
+      fontWeight: squareMarkWeight,
+      color: ink.withValues(alpha: ink.a * squareMarkOpacity),
+    );
+  }
+
+  /// The laid-out mark of [category], or null if it carries none. Each is laid
+  /// out on the first request and kept until [dispose]. Throws [StateError]
+  /// after it.
+  TextPainter? markFor(HighlightCategory category) {
+    if (_disposed) throw StateError('The label cache is disposed');
+    final mark = squareHighlightMark(category);
+    if (mark == null) return null;
+    return _marks[category] ??= _painterFactory(
+      mark,
+      _markStyleOf(category, _style, _colors),
+    );
+  }
+
+  /// Gives the labels and marks [newStyle]'s colour and [newColors]' inks
+  /// without laying them out again. [newStyle] must differ from the current style in
   /// colour only (the same [key]). The owner calls it when a theme change
   /// moves the ink colours.
   void recolor(TextStyle newStyle, SquareColors newColors) {
@@ -231,6 +261,12 @@ final class SquareLabelCache {
     );
     _style = newStyle;
     _colors = newColors;
+    for (final MapEntry(key: category, value: painter) in _marks.entries) {
+      painter.text = TextSpan(
+        text: squareHighlightMark(category),
+        style: _markStyleOf(category, newStyle, newColors),
+      );
+    }
     final built = _entries;
     if (built == null) return;
     for (final e in built) {
@@ -273,5 +309,9 @@ final class SquareLabelCache {
       e.secondary?.dispose();
     }
     _entries = null;
+    for (final painter in _marks.values) {
+      painter.dispose();
+    }
+    _marks.clear();
   }
 }

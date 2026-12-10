@@ -188,7 +188,7 @@ Primary design reference for this whole section: `design-reference/zodiann/scree
 | ZOD-SQR-004 | [Implement "Show up to today" / "Show up to now"](gann-square/ZOD-SQR-004-implement-show-up-to-today-show-up-to-now.md) | High | Done (host; see task notes) |
 | ZOD-SQR-005 | [Build the square canvas (single-canvas cell grid)](gann-square/ZOD-SQR-005-build-the-square-canvas-single-canvas-cell-grid.md) | Critical | Done (host; see task notes) |
 | ZOD-SQR-006 | [Render highlight fills (blue/yellow/gray) on the square canvas](gann-square/ZOD-SQR-006-render-highlight-fills-blue-yellow-gray-on-the-square-canvas.md) | Critical | Done (host; see task notes) |
-| ZOD-SQR-007 | [Render non-color highlight marks (+ and ×)](gann-square/ZOD-SQR-007-render-non-color-highlight-marks-and.md) | High | Not Started |
+| ZOD-SQR-007 | [Render non-color highlight marks (+ and ×)](gann-square/ZOD-SQR-007-render-non-color-highlight-marks-and.md) | High | Done (host; see task notes) |
 | ZOD-SQR-008 | [Implement cell border stacking (selected, today, center)](gann-square/ZOD-SQR-008-implement-cell-border-stacking-selected-today-center.md) | High | Not Started |
 | ZOD-SQR-009 | [Implement the "today" cell computation and live update](gann-square/ZOD-SQR-009-implement-the-today-cell-computation-and-live-update.md) | High | Not Started |
 | ZOD-SQR-010 | [Implement cell tap-to-select and details-panel wiring](gann-square/ZOD-SQR-010-implement-cell-tap-to-select-and-details-panel-wiring.md) | Critical | Not Started |

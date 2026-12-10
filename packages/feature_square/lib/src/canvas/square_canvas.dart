@@ -12,6 +12,7 @@ import 'square_highlight_layer.dart';
 import 'square_label_cache.dart';
 import 'square_labels_layer.dart';
 import 'square_layer.dart';
+import 'square_marks_layer.dart';
 import 'square_painter.dart';
 
 /// The square's single canvas (ARCH-5, L-6): one [RepaintBoundary] around one
@@ -39,6 +40,7 @@ class SquareCanvas extends StatefulWidget {
       SquareGridLayer(),
       SquareHighlightLayer(),
       SquareLabelsLayer(),
+      SquareMarksLayer(),
     ],
   });
 

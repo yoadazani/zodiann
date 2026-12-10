@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui' show Color;
 
+import 'package:feature_square/src/canvas/square_highlight_style.dart';
 import 'package:feature_square/src/canvas/square_label_cache.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_ui/shared_ui.dart';
@@ -49,6 +50,20 @@ void main() {
           fill,
         );
         expect(_contrast(shown, fill), greaterThanOrEqualTo(4.5));
+      });
+    }
+
+    // The + and × marks are indicators, not text: WCAG 1.4.11 asks 3:1.
+    for (final (pair, ink, fill) in [
+      ('axis', c.axisInk, c.axisFill),
+      ('diag', c.diagInk, c.diagFill),
+    ]) {
+      test('$name: the $pair mark is at least 3:1', () {
+        final shown = Color.alphaBlend(
+          ink.withValues(alpha: ink.a * squareMarkOpacity),
+          fill,
+        );
+        expect(_contrast(shown, fill), greaterThanOrEqualTo(3));
       });
     }
   }
