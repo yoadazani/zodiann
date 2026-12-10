@@ -7,3 +7,4 @@ export 'src/controls/square_mode_field.dart';
 export 'src/state/square_anchor.dart';
 export 'src/state/square_anchor_text.dart';
 export 'src/state/square_clock.dart';
+export 'src/controls/square_anchor_field.dart';
