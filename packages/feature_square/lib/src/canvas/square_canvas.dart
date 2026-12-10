@@ -94,11 +94,14 @@ class _SquareCanvasState extends State<SquareCanvas> {
     SquareLabelCache Function() create,
     SquareLabelKey key,
     SquareColors colors,
+    Color centerInk,
   ) {
     final current = _cache;
     if (current != null && current.key == key) {
-      if (current.style != key.style || !identical(current.colors, colors)) {
-        current.recolor(key.style, colors);
+      if (current.style != key.style ||
+          !identical(current.colors, colors) ||
+          current.centerInk != centerInk) {
+        current.recolor(key.style, colors, centerInk);
       }
       return current;
     }
@@ -142,9 +145,11 @@ class _SquareCanvasState extends State<SquareCanvas> {
         zone: w.zone,
         style: style,
         colors: colors,
+        centerInk: surfaces.text,
       ),
       key,
       colors,
+      surfaces.text,
     );
     return RepaintBoundary(
       child: Directionality(

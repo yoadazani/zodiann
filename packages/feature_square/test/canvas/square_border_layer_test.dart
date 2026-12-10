@@ -68,6 +68,7 @@ SquareLabelCache _cache(ThemeData theme, {int side = 9}) {
       color: colors.cellInk,
     ),
     colors: colors,
+    centerInk: theme.extension<ZodiannSurfaces>()!.text,
   );
   addTearDown(cache.dispose);
   return cache;

@@ -145,6 +145,7 @@ final class SquareLabelCache {
     required this.zone,
     required this._style,
     required this._colors,
+    required this._centerInk,
     @visibleForTesting this._painterFactory = _layOut,
   });
 
@@ -170,6 +171,11 @@ final class SquareLabelCache {
   /// The cell colours: highlighted cells take their `-ink` from here.
   SquareColors get colors => _colors;
   SquareColors _colors;
+
+  /// The ink of the centre cell's text: the theme's `text`, which
+  /// [SquareColors] does not hold.
+  Color get centerInk => _centerInk;
+  Color _centerInk;
 
   final SquareTextPainterFactory _painterFactory;
   List<SquareLabelEntry>? _entries;
@@ -198,21 +204,28 @@ final class SquareLabelCache {
     for (var n = 1; n <= geometry.side * geometry.side; n++) _entry(n),
   ];
 
-  /// The style of a cell's number or date line: the base style, or for a
-  /// highlighted cell its `-ink` at weight 500 (MASTER §8).
+  /// The style of cell [n]'s number or date line: the base style, for a
+  /// highlighted cell its `-ink` at weight 500 (MASTER §8), and for the centre
+  /// [centerInk] at weight 600 (`kit.css` `.cell.center`).
   TextStyle _primaryStyleOf(
+    int n,
     HighlightCategory? category,
     TextStyle base,
     SquareColors colors,
-  ) => category == null
-      ? base
-      : base.copyWith(
-          color: squareHighlightInk(category, colors),
-          fontWeight: squareHighlightWeight,
-        );
+    Color centerInk,
+  ) {
+    if (n == 1) {
+      return base.copyWith(color: centerInk, fontWeight: squareCenterWeight);
+    }
+    if (category == null) return base;
+    return base.copyWith(
+      color: squareHighlightInk(category, colors),
+      fontWeight: squareHighlightWeight,
+    );
+  }
 
   /// The time line in colour [ink]: smaller and fainter, and always in the
-  /// base weight (`.cell .t`: 400), also on a highlighted cell.
+  /// base weight (`.cell .t`: 400), also on a highlighted cell and the centre.
   TextStyle _timeStyleOf(Color ink, TextStyle base) {
     return base.copyWith(
       fontSize: (base.fontSize ?? 0) * squareTimeLineScale,
@@ -249,11 +262,11 @@ final class SquareLabelCache {
     );
   }
 
-  /// Gives the labels and marks [newStyle]'s colour and [newColors]' inks
-  /// without laying them out again. [newStyle] must differ from the current style in
-  /// colour only (the same [key]). The owner calls it when a theme change
-  /// moves the ink colours.
-  void recolor(TextStyle newStyle, SquareColors newColors) {
+  /// Gives the labels and marks [newStyle]'s colour, [newColors]' inks and the
+  /// centre [newCenterInk], without laying them out again. [newStyle] must
+  /// differ from the current style in colour only (the same [key]). The owner
+  /// calls it when a theme change moves the ink colours.
+  void recolor(TextStyle newStyle, SquareColors newColors, Color newCenterInk) {
     if (_disposed) throw StateError('The label cache is disposed');
     assert(
       newStyle.compareTo(_style).index < RenderComparison.layout.index,
@@ -261,6 +274,7 @@ final class SquareLabelCache {
     );
     _style = newStyle;
     _colors = newColors;
+    _centerInk = newCenterInk;
     for (final MapEntry(key: category, value: painter) in _marks.entries) {
       painter.text = TextSpan(
         text: squareHighlightMark(category),
@@ -269,8 +283,14 @@ final class SquareLabelCache {
     }
     final built = _entries;
     if (built == null) return;
-    for (final e in built) {
-      final primaryStyle = _primaryStyleOf(e.highlight, newStyle, newColors);
+    for (final (i, e) in built.indexed) {
+      final primaryStyle = _primaryStyleOf(
+        i + 1,
+        e.highlight,
+        newStyle,
+        newColors,
+        newCenterInk,
+      );
       e.primary.text = TextSpan(text: e.label.primary, style: primaryStyle);
       e.secondary?.text = TextSpan(
         text: e.label.secondary,
@@ -288,7 +308,13 @@ final class SquareLabelCache {
       zone: zone,
     );
     final category = classifyHighlight(spiralCell(n));
-    final primaryStyle = _primaryStyleOf(category, _style, _colors);
+    final primaryStyle = _primaryStyleOf(
+      n,
+      category,
+      _style,
+      _colors,
+      _centerInk,
+    );
     final time = label.secondary;
     return SquareLabelEntry(
       label,

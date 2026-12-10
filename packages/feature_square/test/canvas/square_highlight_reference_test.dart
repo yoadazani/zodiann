@@ -53,6 +53,7 @@ Future<ui.Image> _render(ThemeData theme) async {
       color: colors.cellInk,
     ),
     colors: colors,
+    centerInk: theme.extension<ZodiannSurfaces>()!.text,
   );
   addTearDown(cache.dispose);
   final recorder = ui.PictureRecorder();
@@ -119,7 +120,7 @@ void main() {
         'D': colors.diagFill,
         'E': colors.eighthFill,
         '.': colors.cellFill,
-        // The centre is plain here; its amber border is ZOD-SQR-008's.
+        // This render leaves out the border layer, so the centre is plain.
         'C': colors.cellFill,
       };
       await tester.runAsync(() async {

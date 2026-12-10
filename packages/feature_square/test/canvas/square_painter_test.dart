@@ -43,6 +43,7 @@ SquareLabelCache _cache({
   zone: _zone,
   style: _cellStyle,
   colors: _colors,
+  centerInk: _surfaces.text,
 );
 
 SquarePainter _painter(

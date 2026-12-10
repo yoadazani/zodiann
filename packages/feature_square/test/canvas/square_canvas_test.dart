@@ -242,8 +242,11 @@ void main() {
       _app(_canvas(side: 9), theme: ZodiannTheme.graphite),
     );
     final before = _painter(tester).labels;
-    final first = before.entries.first;
+    // Cell 26 is the first plain cell; cell 1 has the centre's own ink.
+    final first = before.entries[25];
+    final centre = before.entries.first;
     final graphiteInk = first.primary.text!.style!.color;
+    expect(centre.primary.text!.style!.color!.toARGB32(), 0xFFF4F5F7);
     await tester.pumpWidget(
       _app(_canvas(side: 9), theme: ZodiannTheme.porcelain),
     );
@@ -251,12 +254,43 @@ void main() {
     expect(tester.takeException(), isNull);
     final after = _painter(tester).labels;
     expect(after, same(before), reason: 'no relayout of the labels');
-    expect(identical(after.entries.first, first), isTrue);
+    expect(identical(after.entries[25], first), isTrue);
+    expect(centre.primary.text!.style!.color!.toARGB32(), 0xFF0B0C0E);
     expect(first.primary.text!.style!.color, isNot(graphiteInk));
     expect(
       first.primary.text!.style!.color!.toARGB32(),
       ZodiannTheme.porcelain.extension<SquareColors>()!.cellInk.toARGB32(),
     );
+  });
+
+  testWidgets('a theme that moves only the text colour re-inks the centre', (
+    tester,
+  ) async {
+    final base = ZodiannTheme.graphite;
+    const changed = Color(0xFF123456);
+    final other = base.copyWith(
+      extensions: [
+        ...base.extensions.values.where((e) => e is! ZodiannSurfaces),
+        base.extension<ZodiannSurfaces>()!.copyWith(text: changed),
+      ],
+    );
+    // No theme animation: its in-between SquareColors would re-ink anyway and
+    // hide a canvas that never compares the centre's ink.
+    Widget app(ThemeData theme) => MaterialApp(
+      theme: theme,
+      themeAnimationDuration: Duration.zero,
+      home: _canvas(side: 9),
+    );
+
+    await tester.pumpWidget(app(base));
+    final before = _painter(tester);
+    expect(before.labels.entries, isNotEmpty);
+    await tester.pumpWidget(app(other));
+    await tester.pump();
+    final after = _painter(tester);
+    expect(after.colors, same(before.colors));
+    expect(after.labels, same(before.labels));
+    expect(after.labels.entries.first.primary.text!.style!.color, changed);
   });
 
   testWidgets('a theme change re-inks the highlighted cells too', (

@@ -8,6 +8,9 @@ import 'package:shared_ui/shared_ui.dart' show SquareColors, ZodiannGlyphs;
 /// `.cell.axis`).
 const FontWeight squareHighlightWeight = FontWeight.w500;
 
+/// The centre cell's text weight (`kit.css` `.cell.center`).
+const FontWeight squareCenterWeight = FontWeight.w600;
+
 /// The non-colour mark's size, weight and opacity (`kit.css` `.cell .mk`).
 const double squareMarkFontSize = 9;
 

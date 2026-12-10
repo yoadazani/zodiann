@@ -40,6 +40,7 @@ SquareLabelCache _cache(int side) => SquareLabelCache(
     color: _colors.cellInk,
   ),
   colors: _colors,
+  centerInk: _surfaces.text,
 );
 
 SquareDrawing _drawing(Canvas canvas, SquareLabelCache cache) => SquareDrawing(

@@ -61,6 +61,7 @@ SquareLabelCache _cache(int side, {double cellSize = 52, List<_Painted>? log}) {
           zone: zone,
           style: style,
           colors: _colors,
+          centerInk: ZodiannTheme.graphite.extension<ZodiannSurfaces>()!.text,
         )
       : SquareLabelCache(
           geometry: geometry,
@@ -70,6 +71,7 @@ SquareLabelCache _cache(int side, {double cellSize = 52, List<_Painted>? log}) {
           zone: zone,
           style: style,
           colors: _colors,
+          centerInk: ZodiannTheme.graphite.extension<ZodiannSurfaces>()!.text,
           painterFactory: (text, style) => _Spy(text, style, log),
         );
 }
