@@ -597,5 +597,21 @@
   "crossingsDatesNotSearchable": "These dates cannot be searched. Choose other dates.",
   "@crossingsDatesNotSearchable": {
     "description": "In place of the rows when the dates are rejected although supported, for example a day the time zone skipped. Not in the kit: an owner-approved exception, 2026-12-07 (ZOD-WHL-021)."
+  },
+  "squareModeLabel": "Mode",
+  "@squareModeLabel": {
+    "description": "Label of the Square screen's mode field (kit.js mode; ZOD-SQR-001, SQ-1)."
+  },
+  "squareModeNumbers": "Numbers",
+  "@squareModeNumbers": {
+    "description": "Mode segment: cell numbers (kit.js numbers; ZOD-SQR-001, SQ-1)."
+  },
+  "squareModeDates": "Dates",
+  "@squareModeDates": {
+    "description": "Mode segment: one cell per day (kit.js dates; ZOD-SQR-001, SQ-1)."
+  },
+  "squareModeDateTime": "Date and time",
+  "@squareModeDateTime": {
+    "description": "Mode segment: one cell per block of hours (kit.js datetime; ZOD-SQR-001, SQ-1)."
   }
 }

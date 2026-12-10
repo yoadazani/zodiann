@@ -426,4 +426,16 @@ class ZodiannLocalizationsHe extends ZodiannLocalizations {
   @override
   String get crossingsDatesNotSearchable =>
       'אי אפשר לחפש בתאריכים האלה. בחרו תאריכים אחרים.';
+
+  @override
+  String get squareModeLabel => 'מצב';
+
+  @override
+  String get squareModeNumbers => 'מספרים';
+
+  @override
+  String get squareModeDates => 'תאריכים';
+
+  @override
+  String get squareModeDateTime => 'תאריך ושעה';
 }

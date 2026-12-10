@@ -120,5 +120,9 @@
   "crossingsComputing": "מחשבים מעברים…",
   "crossingsNone": "אין מעברים שמתאימים לסינון.",
   "crossingsFailed": "לא ניתן היה לחשב את המעברים.",
-  "crossingsDatesNotSearchable": "אי אפשר לחפש בתאריכים האלה. בחרו תאריכים אחרים."
+  "crossingsDatesNotSearchable": "אי אפשר לחפש בתאריכים האלה. בחרו תאריכים אחרים.",
+  "squareModeLabel": "מצב",
+  "squareModeNumbers": "מספרים",
+  "squareModeDates": "תאריכים",
+  "squareModeDateTime": "תאריך ושעה"
 }
