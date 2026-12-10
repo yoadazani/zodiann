@@ -303,4 +303,110 @@ void main() {
       );
     });
   });
+  group('the size choice (ZOD-SQR-003)', () {
+    SquareState read(ProviderContainer c) => c.read(squareStateProvider);
+
+    test('selectCustomSize keeps the size and turns the flag on', () {
+      final c = _container();
+      c.read(squareStateProvider.notifier).selectCustomSize();
+      expect(read(c).customSize, isTrue);
+      expect(read(c).size, 17);
+    });
+
+    test('selectPresetSize sets the side and turns the flag off', () {
+      final c = _container();
+      final n = c.read(squareStateProvider.notifier);
+      n.selectCustomSize();
+      n.selectPresetSize(13);
+      expect(read(c).size, 13);
+      expect(read(c).customSize, isFalse);
+    });
+
+    test('selectPresetSize at the current size still clears the flag', () {
+      final c = _container();
+      final n = c.read(squareStateProvider.notifier);
+      n.selectCustomSize();
+      n.selectPresetSize(17);
+      expect(read(c).customSize, isFalse);
+    });
+
+    test('selectPresetSize rejects a side that is not a preset', () {
+      final c = _container();
+      final n = c.read(squareStateProvider.notifier);
+      expect(() => n.selectPresetSize(15), throwsArgumentError);
+      expect(read(c).size, 17);
+    });
+
+    test('setCustomCells rounds up and turns the flag on', () {
+      final c = _container();
+      final n = c.read(squareStateProvider.notifier);
+      n.setCustomCells(290);
+      expect(read(c).size, 19);
+      expect(read(c).customSize, isTrue);
+    });
+
+    test('setCustomCells at the current size still sets the flag', () {
+      final c = _container();
+      c.read(squareStateProvider.notifier).setCustomCells(289);
+      expect(read(c).size, 17);
+      expect(read(c).customSize, isTrue);
+    });
+
+    test('setCustomCells with a preset count stays custom', () {
+      final c = _container();
+      c.read(squareStateProvider.notifier).setCustomCells(81);
+      expect(read(c).size, 9);
+      expect(read(c).customSize, isTrue);
+    });
+
+    test('setCustomCells out of range throws and changes nothing', () {
+      final c = _container();
+      final n = c.read(squareStateProvider.notifier);
+      final before = read(c);
+      expect(() => n.setCustomCells(8), throwsArgumentError);
+      expect(() => n.setCustomCells(3722), throwsArgumentError);
+      expect(read(c), before);
+    });
+
+    test('a selected cell survives growing and is cleared by shrinking', () {
+      final c = _container();
+      final n = c.read(squareStateProvider.notifier);
+      n.select(250);
+      n.setCustomCells(290);
+      expect(read(c).selectedCell, 250);
+      n.setCustomCells(81);
+      expect(read(c).selectedCell, isNull);
+    });
+
+    test('selectPresetSize to the same size keeps the selection', () {
+      final c = _container();
+      final n = c.read(squareStateProvider.notifier);
+      n.select(250);
+      n.selectPresetSize(17);
+      expect(read(c).selectedCell, 250);
+      n.selectPresetSize(13);
+      expect(read(c).selectedCell, isNull);
+    });
+
+    test('a mode switch keeps the custom choice', () {
+      final c = _container();
+      final n = c.read(squareStateProvider.notifier);
+      n.setCustomCells(290);
+      n.setMode(SquareMode.numbers);
+      expect(read(c).customSize, isTrue);
+      expect(read(c).size, 19);
+    });
+
+    test('equality and copyWith include the flag', () {
+      final a = SquareState(anchor: _anchor, customSize: true);
+      expect(a == SquareState(anchor: _anchor, customSize: true), isTrue);
+      expect(
+        a.hashCode,
+        SquareState(anchor: _anchor, customSize: true).hashCode,
+      );
+      expect(a == SquareState(anchor: _anchor), isFalse);
+      expect(a.copyWith().customSize, isTrue);
+      expect(a.copyWith(customSize: false).customSize, isFalse);
+    });
+  });
 }

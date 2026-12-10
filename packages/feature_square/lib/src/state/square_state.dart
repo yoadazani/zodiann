@@ -34,6 +34,7 @@ final class SquareState {
     required this.anchor,
     this.mode = defaultSquareMode,
     this.size = defaultSquareSize,
+    this.customSize = false,
     this.selectedCell,
   }) : assert(_validSize(size), 'size must be odd, between 3 and 61'),
        assert(
@@ -46,6 +47,11 @@ final class SquareState {
 
   /// The side length: odd, 3 to 61.
   final int size;
+
+  /// Whether the user chose Custom in the size control (ZOD-SQR-003). The
+  /// control also shows Custom for any side that is not a preset, so a loaded
+  /// square needs no flag (`squareSizeIsCustom`); only the side is saved.
+  final bool customSize;
 
   /// The moment in the centre cell (SQ-5), with its time-zone offset (DATA-4).
   /// Always present, so a mode switch (including through numbers mode) keeps
@@ -62,11 +68,13 @@ final class SquareState {
     int? size,
     int? selectedCell,
     OffsetDateTime? anchor,
+    bool? customSize,
     bool clearSelection = false,
   }) => SquareState(
     anchor: anchor ?? this.anchor,
     mode: mode ?? this.mode,
     size: size ?? this.size,
+    customSize: customSize ?? this.customSize,
     selectedCell: clearSelection ? null : (selectedCell ?? this.selectedCell),
   );
 
@@ -76,14 +84,16 @@ final class SquareState {
       other.mode == mode &&
       other.anchor == anchor &&
       other.size == size &&
+      other.customSize == customSize &&
       other.selectedCell == selectedCell;
 
   @override
-  int get hashCode => Object.hash(mode, size, anchor, selectedCell);
+  int get hashCode => Object.hash(mode, size, customSize, anchor, selectedCell);
 
   @override
   String toString() =>
-      'SquareState(mode: ${mode.name}, size: $size, anchor: $anchor, '
+      'SquareState(mode: ${mode.name}, size: $size, customSize: $customSize, '
+      'anchor: $anchor, '
       'selectedCell: $selectedCell)';
 }
 
@@ -118,6 +128,35 @@ class SquareController extends Notifier<SquareState> {
       selectedCell: state.selectedCell,
     );
     state = state.copyWith(size: size, clearSelection: !keep);
+  }
+
+  /// Chooses one of the preset sides (9, 13, 17, 21) and ends the Custom choice.
+  ///
+  /// Throws [ArgumentError] for any other side.
+  void selectPresetSize(int side) {
+    if (!squareSizePresets.contains(side)) {
+      throw ArgumentError.value(side, 'side', 'must be one of the presets');
+    }
+    // The flag is written first: setSize returns early for an unchanged side.
+    state = state.copyWith(customSize: false);
+    setSize(side);
+  }
+
+  /// Chooses Custom, keeping the current side.
+  void selectCustomSize() {
+    if (state.customSize) return;
+    state = state.copyWith(customSize: true);
+  }
+
+  /// Chooses Custom with [cells] cells, rounded up to the next odd-sided full
+  /// square (SQ-10).
+  ///
+  /// Throws [ArgumentError] unless [cells] is from 9 to 3,721; nothing
+  /// changes then.
+  void setCustomCells(int cells) {
+    final side = squareSideForCells(cells);
+    state = state.copyWith(customSize: true);
+    setSize(side);
   }
 
   /// Sets the anchor (SQ-5). Allowed in every mode: numbers mode keeps it for
