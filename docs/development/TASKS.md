@@ -182,7 +182,7 @@ Primary design reference for this whole section: `design-reference/zodiann/scree
 
 | ID | Task | Priority | Status |
 |---|---|---|---|
-| ZOD-SQR-001 | [Build the mode switcher with state preservation](gann-square/ZOD-SQR-001-build-the-mode-switcher-with-state-preservation.md) | Critical | Not Started |
+| ZOD-SQR-001 | [Build the mode switcher with state preservation](gann-square/ZOD-SQR-001-build-the-mode-switcher-with-state-preservation.md) | Critical | Done (host; see task notes) |
 | ZOD-SQR-002 | [Build the anchor field and "Anchor to today/now" shortcut](gann-square/ZOD-SQR-002-build-the-anchor-field-and-anchor-to-today-now-shortcut.md) | Critical | Not Started |
 | ZOD-SQR-003 | [Build the square-size selector (presets + custom)](gann-square/ZOD-SQR-003-build-the-square-size-selector-presets-custom.md) | Critical | Not Started |
 | ZOD-SQR-004 | [Implement "Show up to today" / "Show up to now"](gann-square/ZOD-SQR-004-implement-show-up-to-today-show-up-to-now.md) | High | Not Started |

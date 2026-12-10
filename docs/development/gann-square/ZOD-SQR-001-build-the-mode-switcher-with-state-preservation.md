@@ -6,7 +6,7 @@
 - **Category:** [Gann Square of Nine](../README.md#gann-square) (`gann-square/`)
 - **Phase:** Phase 3
 - **Priority:** Critical
-- **Status:** Not Started
+- **Status:** Done (host; see task notes)
 - **Scope:** MVP
 
 ## Description
@@ -25,9 +25,9 @@ Build the Numbers/Dates/Date-and-time segmented control, preserving size and the
 
 ## Acceptance Criteria
 
-- [ ] T-UI-3 passes (mode-switch portion): switching mode preserves size and selected cell when still valid.
-- [ ] Switching from a larger to a smaller size and back does not crash if the previous selection is out of range.
-- [ ] ARCH-3 (handed over from ZOD-FND-005): this screen's state is kept in exactly one Riverpod provider, and its derived values are pure functions of that state, verified by a test. The screen adds no nested `ProviderScope`; it uses the app's root scope.
+- [x] T-UI-3 passes (mode-switch portion): switching mode preserves size and selected cell when still valid. *(Host: all six mode pairs on the state, and taps through the field, keep size 21 and cell 300; `feature_square/test/state/square_state_test.dart`, `test/square_mode_field_test.dart`. The behaviour is spec SQ-1; T-UI-3 itself is about the anchor and cell count.)*
+- [x] Switching from a larger to a smaller size and back does not crash if the previous selection is out of range. *(Host: `setSize` 21, 9, 21 with cell 300 clears the selection, does not restore it, and the field keeps working; the 81/82 boundary at size 9.)*
+- [x] ARCH-3 (handed over from ZOD-FND-005): this screen's state is kept in exactly one Riverpod provider, and its derived values are pure functions of that state, verified by a test. The screen adds no nested `ProviderScope`; it uses the app's root scope. *(Host: `test/architecture/square_single_provider_test.dart` scans `feature_square/lib` for one provider, no scope and no riverpod in `square_derived.dart`; `test/square_arch3_test.dart` checks what the field reads.)*
 
 ## Dependencies
 
@@ -41,6 +41,8 @@ Build the Numbers/Dates/Date-and-time segmented control, preserving size and the
 - ARCH-3
 
 ## Notes
+
+Plan: [`docs/plans/ZOD-SQR-001-mode-switcher.md`](../../plans/ZOD-SQR-001-mode-switcher.md). Verified on the host only: nothing mounts the field until ZOD-SQR-020. The first criterion cites T-UI-3; the mode-switch rule is spec SQ-1 (T-UI-3 covers the anchor and cell count). The initial state (Dates, 17 x 17) is not specified anywhere; ZOD-SET-004 later seeds it.
 
 Handed over from ZOD-FND-005 criterion 3. ARCH-3 requires one Provider per screen, not one ProviderScope per screen. This task owns verifying it for its screen.
 

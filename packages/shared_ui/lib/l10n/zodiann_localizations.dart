@@ -827,6 +827,30 @@ abstract class ZodiannLocalizations {
   /// In en, this message translates to:
   /// **'These dates cannot be searched. Choose other dates.'**
   String get crossingsDatesNotSearchable;
+
+  /// Label of the Square screen's mode field (kit.js mode; ZOD-SQR-001, SQ-1).
+  ///
+  /// In en, this message translates to:
+  /// **'Mode'**
+  String get squareModeLabel;
+
+  /// Mode segment: cell numbers (kit.js numbers; ZOD-SQR-001, SQ-1).
+  ///
+  /// In en, this message translates to:
+  /// **'Numbers'**
+  String get squareModeNumbers;
+
+  /// Mode segment: one cell per day (kit.js dates; ZOD-SQR-001, SQ-1).
+  ///
+  /// In en, this message translates to:
+  /// **'Dates'**
+  String get squareModeDates;
+
+  /// Mode segment: one cell per block of hours (kit.js datetime; ZOD-SQR-001, SQ-1).
+  ///
+  /// In en, this message translates to:
+  /// **'Date and time'**
+  String get squareModeDateTime;
 }
 
 class _ZodiannLocalizationsDelegate
