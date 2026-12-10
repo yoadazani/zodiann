@@ -181,57 +181,65 @@ class _SquareSizeFieldState extends ConsumerState<SquareSizeField> {
     // a touch tap outside on Android or iOS).
     return TapRegion(
       onTapOutside: (_) => _focus.unfocus(),
-      child: Wrap(
-        crossAxisAlignment: WrapCrossAlignment.start,
-        spacing: ZodiannSpace.s4,
-        runSpacing: ZodiannSpace.s2,
-        children: [
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: ZodiannSize.fieldGap,
-            children: [
-              Text(l10n.squareSizeLabel, style: labelStyle),
-              ZodiannSegmentedControl<SquareSizeChoice>(
-                segments: [
-                  for (final choice in SquareSizeChoice.values)
-                    ZodiannSegment(
-                      value: choice,
-                      label: choice.side == null
-                          ? l10n.squareSizeCustom
-                          : '${choice.side}×${choice.side}',
-                    ),
-                ],
-                value: selected,
-                onChanged: _choose,
-                semanticLabel: l10n.squareSizeLabel,
-                tightSegments: ZodiannLayout.of(context) == ZodiannLayout.phone,
-              ),
-            ],
-          ),
-          // The field fills its width, so a fixed input needs a fixed box.
-          SizedBox(
-            width: _cellsWidth,
-            child: ZodiannTextField(
-              label: l10n.squareCellsLabel,
-              controller: _controller,
-              focusNode: _focus,
-              enabled: custom,
-              ltr: true,
-              inputWidth: _cellsWidth,
-              keyboardType: TextInputType.number,
-              textInputAction: TextInputAction.done,
-              onSubmitted: (_) => _commit(),
-              errorText: _failed
-                  ? l10n.squareCellsError(
-                      minCustomCells,
-                      maxCustomCells,
-                      squareSideForCells(maxCustomCells),
-                    )
-                  : null,
+      child: LayoutBuilder(
+        builder: (context, constraints) => Wrap(
+          crossAxisAlignment: WrapCrossAlignment.start,
+          spacing: ZodiannSpace.s4,
+          runSpacing: ZodiannSpace.s2,
+          children: [
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: ZodiannSize.fieldGap,
+              children: [
+                Text(l10n.squareSizeLabel, style: labelStyle),
+                ZodiannSegmentedControl<SquareSizeChoice>(
+                  segments: [
+                    for (final choice in SquareSizeChoice.values)
+                      ZodiannSegment(
+                        value: choice,
+                        label: choice.side == null
+                            ? l10n.squareSizeCustom
+                            : '${choice.side}×${choice.side}',
+                      ),
+                  ],
+                  value: selected,
+                  onChanged: _choose,
+                  semanticLabel: l10n.squareSizeLabel,
+                  tightSegments:
+                      ZodiannLayout.of(context) == ZodiannLayout.phone,
+                ),
+              ],
             ),
-          ),
-        ],
+            // The field fills its width, so a fixed input needs a fixed box. The
+            // box is only 92 wide while there is no message; with one it takes
+            // the row (the Wrap puts it on its own line), so the message is not
+            // squeezed into the input's width (the input stays 92).
+            SizedBox(
+              width: _failed && constraints.hasBoundedWidth
+                  ? constraints.maxWidth
+                  : _cellsWidth,
+              child: ZodiannTextField(
+                label: l10n.squareCellsLabel,
+                controller: _controller,
+                focusNode: _focus,
+                enabled: custom,
+                ltr: true,
+                inputWidth: _cellsWidth,
+                keyboardType: TextInputType.number,
+                textInputAction: TextInputAction.done,
+                onSubmitted: (_) => _commit(),
+                errorText: _failed
+                    ? l10n.squareCellsError(
+                        minCustomCells,
+                        maxCustomCells,
+                        squareSideForCells(maxCustomCells),
+                      )
+                    : null,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

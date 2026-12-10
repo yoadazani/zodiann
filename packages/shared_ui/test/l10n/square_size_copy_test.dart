@@ -1,6 +1,6 @@
 // ZOD-SQR-003: the Square size selector's strings. Label wording is kit.js
 // (`size`, `custom`, `cells`, `cellsLine`); the error text is not in the kit
-// and was approved with the ZOD-SQR-003 plan.
+// and is written for ZOD-SQR-003.
 import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';

@@ -227,6 +227,35 @@ void main() {
       }
     });
 
+    testWidgets('the error has room: wide, and at 320 dp with text scale 2.0', (
+      tester,
+    ) async {
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      for (final (size, scale) in [
+        (const Size(1200, 800), 1.0),
+        (const Size(320, 800), 2.0),
+      ]) {
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        await _pump(tester, size: size);
+        await tester.tap(find.text('Custom'));
+        await tester.pump();
+        await _enter(tester, '3722');
+        final box = tester.getRect(_error);
+        expect(
+          box.width > 200 || box.width >= size.width - 64,
+          isTrue,
+          reason: '$size: the error is only ${box.width} dp wide',
+        );
+        expect(
+          box.height <
+              10 * 12 * 1.5 * scale, // ten lines: the test font is wide
+          isTrue,
+          reason: '$size: the error is ${box.height} dp tall',
+        );
+        expect(tester.takeException(), isNull);
+      }
+    });
+
     testWidgets('a rejected entry keeps its error through a blur', (
       tester,
     ) async {

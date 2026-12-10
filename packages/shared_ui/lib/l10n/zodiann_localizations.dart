@@ -918,7 +918,7 @@ abstract class ZodiannLocalizations {
   /// **'{count} cells, {side} × {side}'**
   String squareCellsSummary(int count, int side);
 
-  /// Under the Cells field when the typed count is not a whole number from {min} to {max} (SQ-10, NFR-R2). {side} is the largest square's side. Not in the kit: approved with the ZOD-SQR-003 plan.
+  /// Under the Cells field when the typed count is not a whole number from {min} to {max} (SQ-10, NFR-R2). {side} is the largest square's side. Not in the kit.
   ///
   /// In en, this message translates to:
   /// **'Enter a whole number of cells from {min} to {max} (the largest square is {side} × {side}).'**

@@ -681,7 +681,7 @@
   },
   "squareCellsError": "Enter a whole number of cells from {min} to {max} (the largest square is {side} × {side}).",
   "@squareCellsError": {
-    "description": "Under the Cells field when the typed count is not a whole number from {min} to {max} (SQ-10, NFR-R2). {side} is the largest square's side. Not in the kit: approved with the ZOD-SQR-003 plan.",
+    "description": "Under the Cells field when the typed count is not a whole number from {min} to {max} (SQ-10, NFR-R2). {side} is the largest square's side. Not in the kit.",
     "placeholders": {
       "min": {
         "type": "int",
