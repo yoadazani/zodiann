@@ -293,13 +293,13 @@ Every test that hides ends by showing again (`_lifecycle(tester, _show)`), so it
 - Consumes: `SquareTodayHost.of`.
 - Produces:
   - `class SquareTodaySummary extends StatelessWidget { const SquareTodaySummary({super.key}); }`, usable only under a `SquareTodayHost`.
-  - `ZodiannLocalizations.squareTodayTag` and `squareTodayCellNumber(int cell)`.
+  - `ZodiannLocalizations.tagToday` and `squareTodayCellNumber(int cell)`.
 
 - [ ] **Step 1:** Add the strings and run `F gen-l10n` in `packages/shared_ui`.
 
 | Key | en | he | `@` description |
 |---|---|---|---|
-| `squareTodayTag` | `Today` | `היום` | The tag that marks today's cell, in the Square summary and cell details (kit.js tagToday; ZOD-SQR-009, SQ-7). |
+| `tagToday` | `Today` | `היום` | The tag that marks today's cell, in the Square summary and cell details (kit.js tagToday; ZOD-SQR-009, SQ-7). |
 | `squareTodayCellNumber` | `Cell {cell}` | `תא {cell}` | Beside the Today tag: today's cell number (kit.js cell; ZOD-SQR-009, SQ-7). `cell`: `int`, `decimalPattern`. |
 
 - [ ] **Step 2: Write the failing tests.** The file defines `final zone = FixedOffsetTimeZone(120);`. Each test except the last pumps `SquareTodayHost(child: SquareTodaySummary())` through `pumpSquare` with `squareOverrides(FakeClock(DateTime.utc(2026, 11, 9, 12)), zone: zone)`, then sets the anchor through the container.
@@ -333,7 +333,7 @@ For the last test, read the painter as `square_canvas_test.dart` does (`tester.w
   - this task's file: status, notes (including that the number does not depend on the size, so a size change needs no recalculation), criterion ticks only with evidence;
   - ZOD-SQR-019's file: place `SquareTodaySummary` beside `SquareCellsSummary`. It needs a `SquareTodayHost` above it; this task mounts none in `lib/` (only in its tests), ZOD-SQR-020 does;
   - ZOD-SQR-020's file: add ZOD-SQR-009 to Dependencies; ZOD-SQR-020 mounts exactly one `SquareTodayHost` for the screen, above the controls panel, the square and the details panel; wrap only the canvas in a `ValueListenableBuilder` on `SquareTodayHost.of(context)`, using a context below the host (a `Builder` or a child widget), and pass `todayCell`; do not read the value higher up, or the whole screen rebuilds with it;
-  - ZOD-SQR-012's file: add ZOD-SQR-009 to Dependencies. The Today tag string already exists as `squareTodayTag` (added by ZOD-SQR-009); do not add a second key; the other five vocabulary strings stay there. The head's Today tag shows when the selected cell equals `SquareTodayHost.of(context).value`, read through a `ValueListenableBuilder` around that tag only; do not compute today again and do not mount a second host;
+  - ZOD-SQR-012's file: add ZOD-SQR-009 to Dependencies. The Today tag string already exists as `tagToday` (added by ZOD-SQR-009); do not add a second key; the other five vocabulary strings stay there. The head's Today tag shows when the selected cell equals `SquareTodayHost.of(context).value`, read through a `ValueListenableBuilder` around that tag only; do not compute today again and do not mount a second host;
   - `TASKS.md`; `PROGRESS.md` (including D2 and D5 under Technical Decisions).
 - [ ] Commit, push, open the PR, record its link.
 
@@ -366,4 +366,4 @@ For the last test, read the painter as `square_canvas_test.dart` does (`tester.w
 
 ### Open items
 
-- **U1:** ZOD-SQR-012's file claims the "Today" tag string. Either ZOD-SQR-009 creates it (as `squareTodayTag`, as written, or as `tagToday`, matching the other five) and ZOD-SQR-012 reuses it, or ZOD-SQR-012 is done first.
+- **U1, resolved:** ZOD-SQR-009 creates the string as `tagToday`, matching the other five vocabulary keys, and ZOD-SQR-012 reuses it.
