@@ -61,6 +61,7 @@ SquareLabelCache _cache(
 
 void main() {
   _highlightTests();
+  _markTests();
   test('nothing is laid out until the labels are first read', () {
     final counting = _Counting();
     final cache = _cache(counting);
@@ -312,6 +313,95 @@ void _highlightTests() {
       );
       expect(e.primary.text!.style!.color, _porcelainColors.axisInk);
       cache.dispose();
+    });
+  });
+}
+
+void _markTests() {
+  group('marks', () {
+    void expectMarkStyle(TextPainter painter, Color ink) {
+      final style = painter.text!.style!;
+      expect(style.fontSize, 9);
+      expect(style.height, 1.0);
+      expect(style.fontWeight, FontWeight.w500);
+      expect(style.color!.toARGB32() & 0xFFFFFF, ink.toARGB32() & 0xFFFFFF);
+      expect(style.color!.a, closeTo(ink.a * 0.7, 1e-3));
+    }
+
+    test('+ for an axis, × for a diagonal, none for an eighth', () {
+      final cache = _cache(_Counting());
+      final axis = cache.markFor(HighlightCategory.axis)!;
+      final diagonal = cache.markFor(HighlightCategory.diagonal)!;
+      expect(axis.text!.toPlainText(), '+');
+      expect(diagonal.text!.toPlainText(), '×');
+      expect(cache.markFor(HighlightCategory.eighth), isNull);
+      cache.dispose();
+    });
+
+    test('9 px, weight 500, in the category ink at 0.7 opacity', () {
+      final cache = _cache(_Counting());
+      expectMarkStyle(
+        cache.markFor(HighlightCategory.axis)!,
+        _graphiteColors.axisInk,
+      );
+      expectMarkStyle(
+        cache.markFor(HighlightCategory.diagonal)!,
+        _graphiteColors.diagInk,
+      );
+      cache.dispose();
+    });
+
+    test('each mark is laid out once, and only when asked for', () {
+      final counting = _Counting();
+      final cache = _cache(counting, side: 9);
+      cache.entries;
+      expect(counting.made, 81, reason: 'the labels build no mark');
+      final axis = cache.markFor(HighlightCategory.axis);
+      expect(cache.markFor(HighlightCategory.axis), same(axis));
+      cache.markFor(HighlightCategory.diagonal);
+      cache.markFor(HighlightCategory.diagonal);
+      cache.markFor(HighlightCategory.eighth);
+      expect(counting.made, 83);
+      cache.dispose();
+    });
+
+    test('recolor re-inks a built mark without a new layout', () {
+      final counting = _Counting();
+      final cache = _cache(counting);
+      final axis = cache.markFor(HighlightCategory.axis)!;
+      final width = axis.width;
+      cache.recolor(
+        _style.copyWith(color: _porcelainColors.cellInk),
+        _porcelainColors,
+      );
+      expect(counting.made, 1);
+      expect(cache.markFor(HighlightCategory.axis), same(axis));
+      expectMarkStyle(axis, _porcelainColors.axisInk);
+      expect(axis.width, width);
+      cache.dispose();
+    });
+
+    test('a mark first asked for after recolor has the new colour', () {
+      final cache = _cache(_Counting());
+      cache.recolor(_style, _porcelainColors);
+      expectMarkStyle(
+        cache.markFor(HighlightCategory.diagonal)!,
+        _porcelainColors.diagInk,
+      );
+      cache.dispose();
+    });
+
+    test('dispose disposes the marks, and none can be asked for after', () {
+      final counting = _Counting();
+      final cache = _cache(counting);
+      cache.markFor(HighlightCategory.axis);
+      cache.markFor(HighlightCategory.diagonal);
+      cache.dispose();
+      expect(counting.painters, hasLength(2));
+      for (final p in counting.painters) {
+        expect(p.debugDisposed, isTrue);
+      }
+      expect(() => cache.markFor(HighlightCategory.axis), throwsStateError);
     });
   });
 }
