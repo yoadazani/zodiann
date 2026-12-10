@@ -81,3 +81,8 @@ SquareCellsParse parseSquareCells(String text) {
 /// not a preset (a loaded square).
 bool squareSizeIsCustom({required int size, required bool customSize}) =>
     customSize || !squareSizePresets.contains(size);
+
+/// The hours one cell spans in date-and-time mode (SQ-1, SQ-4). Fixed: no
+/// state holds it yet, and a later task that makes the step a state field
+/// replaces this constant.
+const int squareStepHours = 4;
