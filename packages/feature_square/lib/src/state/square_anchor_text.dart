@@ -1,7 +1,7 @@
-import 'package:flutter/foundation.dart' show immutable;
 import 'package:gann_core/gann_core.dart' show LocalTimeZone, OffsetDateTime;
 
-import 'square_anchor.dart' show anchorAtInstant, anchorAtLocalMidnight;
+import 'square_anchor.dart'
+    show anchorAtInstant, anchorAtLocalMidnight, utcFromLocalWallClock;
 
 // The Square anchor field's text (ZOD-SQR-002, SQ-5, L-7, L-12).
 //
@@ -11,7 +11,6 @@ import 'square_anchor.dart' show anchorAtInstant, anchorAtLocalMidnight;
 // Pure: no riverpod, no widgets (ARCH-3).
 
 /// The result of reading the field's text.
-@immutable
 sealed class ParsedAnchor {
   const ParsedAnchor();
 }
@@ -104,33 +103,4 @@ ParsedAnchor parseAnchorDateTime(
   final utc = utcFromLocalWallClock(year, month, day, hour, minute, zone);
   if (utc == null) return const AnchorTimeSkipped();
   return AnchorParsed(anchorAtInstant(utc, zone));
-}
-
-/// The UTC instant whose wall clock in [zone] reads the given fields, or null
-/// when [zone] skips that time. A repeated time gives the first occurrence.
-///
-/// [LocalTimeZone] only maps an instant to an offset, so the candidates are
-/// built from the offsets a day either side and kept when they round-trip.
-DateTime? utcFromLocalWallClock(
-  int year,
-  int month,
-  int day,
-  int hour,
-  int minute,
-  LocalTimeZone zone,
-) {
-  final wall = DateTime.utc(year, month, day, hour, minute);
-  const day1 = Duration(hours: 24);
-  DateTime? best;
-  for (final probe in [wall.subtract(day1), wall.add(day1)]) {
-    final candidate = wall.subtract(
-      Duration(minutes: zone.offsetMinutesAt(probe)),
-    );
-    final roundTrip = candidate.add(
-      Duration(minutes: zone.offsetMinutesAt(candidate)),
-    );
-    if (roundTrip != wall) continue;
-    if (best == null || candidate.isBefore(best)) best = candidate;
-  }
-  return best;
 }

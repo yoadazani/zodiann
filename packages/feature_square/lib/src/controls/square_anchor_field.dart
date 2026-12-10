@@ -24,7 +24,7 @@ import '../state/square_state.dart';
 /// shown there (DESIGN_DECISIONS D15).
 ///
 /// The field is typed text, checked when the user presses Enter or leaves it,
-/// never per keystroke, or chosen from the calendar icon's pickers. A valid
+/// never per keystroke, or chosen from the icon's date (and time) pickers. A valid
 /// value goes to `SquareController.setAnchor` at once. An invalid one shows how
 /// to fix it under the field (NFR-R2), keeps the typed text, and leaves the
 /// last valid anchor. A change made elsewhere updates the text unless the user
@@ -90,7 +90,7 @@ class _SquareAnchorFieldState extends ConsumerState<SquareAnchorField> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    // The language or the zone may have changed.
+    // The language may have changed (the zone is read when the text is made).
     _syncText();
   }
 
@@ -154,11 +154,17 @@ class _SquareAnchorFieldState extends ConsumerState<SquareAnchorField> {
       state.mode,
       ref.read(squareTimeZoneProvider),
     );
+    // After travel the shown date can fall just outside the pickable years.
+    final first = DateTime(1);
+    final last = DateTime(9999, 12, 31);
+    var initial = DateTime(wall.year, wall.month, wall.day);
+    if (initial.isBefore(first)) initial = first;
+    if (initial.isAfter(last)) initial = last;
     final date = await showDatePicker(
       context: context,
-      initialDate: DateTime(wall.year, wall.month, wall.day),
-      firstDate: DateTime(1),
-      lastDate: DateTime(9999, 12, 31),
+      initialDate: initial,
+      firstDate: first,
+      lastDate: last,
     );
     if (date == null || !mounted) return;
     final fields = DateTime.utc(date.year, date.month, date.day);

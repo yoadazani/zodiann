@@ -17,12 +17,12 @@ const int defaultSquareSize = 17;
 bool _validSize(int size) =>
     size >= SquareConfig.minSize && size <= SquareConfig.maxSize && size.isOdd;
 
-/// The Square of Nine screen's state (ZOD-SQR-001).
+/// The Square of Nine screen's state (ZOD-SQR-001, ZOD-SQR-002).
 ///
-/// The mode, the side length, the anchor and the selected cell's number. It is the
-/// screen's one state provider's value (ARCH-3): later tasks add the step
-/// hours and the rest here. Everything derived from it is a pure function of it
-/// (`square_derived.dart`).
+/// The mode, the side length, the anchor and the selected cell's number. It is
+/// the screen's one state provider's value (ARCH-3): later tasks add the step
+/// hours and the rest here. Everything derived from it is a pure function of
+/// it (`square_derived.dart`).
 ///
 /// The selection is a cell *number*, not a grid position, so it keeps its
 /// meaning when the size changes.

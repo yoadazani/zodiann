@@ -23,6 +23,7 @@ Future<ProviderContainer> _pump(
   Locale locale = const Locale('en'),
   Size size = const Size(1280, 800),
   Widget Function(Widget field)? wrap,
+  List<ProviderObserver> observers = const [],
 }) async {
   _clock = FakeClock(_t0());
   const field = SquareAnchorField();
@@ -30,6 +31,7 @@ Future<ProviderContainer> _pump(
     tester,
     wrap == null ? field : wrap(field),
     overrides: squareOverrides(_clock, zone: zone),
+    observers: observers,
     locale: locale,
     size: size,
   );
@@ -68,6 +70,16 @@ Finder get _fieldIcon => find.descendant(
   of: find.byType(ZodiannTextField),
   matching: find.byType(ZodiannIcon),
 );
+
+final class _Recorder extends ProviderObserver {
+  _Recorder(this.seen);
+  final List<Object> seen;
+
+  @override
+  void didAddProvider(ProviderObserverContext context, Object? value) {
+    seen.add(context.provider);
+  }
+}
 
 void main() {
   group('numbers mode (criterion 1)', () {
@@ -459,6 +471,13 @@ void main() {
         identical(tester.state(find.byType(EditableText)), before),
         isTrue,
       );
+      expect(
+        tester
+            .widget<EditableText>(find.byType(EditableText))
+            .focusNode
+            .hasFocus,
+        isTrue,
+      );
       expect(_text(tester), '15/0');
       expect(tester.takeException(), isNull);
     });
@@ -515,9 +534,58 @@ void main() {
       );
     });
 
-    testWidgets('the field adds no scope of its own', (tester) async {
-      await _pump(tester);
+    testWidgets('one scope, and only the three declared providers', (
+      tester,
+    ) async {
+      final seen = <Object>[];
+      await _pump(tester, observers: [_Recorder(seen)]);
       expect(find.byType(ProviderScope), findsOneWidget);
+      expect(seen.toSet(), {
+        squareStateProvider,
+        squareClockProvider,
+        squareTimeZoneProvider,
+      });
+    });
+
+    testWidgets('a language change re-formats the text', (tester) async {
+      final locale = ValueNotifier<Locale>(const Locale('en'));
+      addTearDown(locale.dispose);
+      await _pump(
+        tester,
+        wrap: (field) => ValueListenableBuilder<Locale>(
+          valueListenable: locale,
+          builder: (context, value, _) => Localizations.override(
+            context: context,
+            locale: value,
+            child: field,
+          ),
+        ),
+      );
+      expect(_text(tester), '01/11/2026');
+      locale.value = const Locale('he');
+      await tester.pump();
+      expect(_text(tester), '1.11.2026');
+    });
+
+    testWidgets('the picker opens with a date clamped to the pickable years', (
+      tester,
+    ) async {
+      final c = await _pump(
+        tester,
+        mode: SquareMode.datetime,
+        zone: FixedOffsetTimeZone(0),
+      );
+      _ctl(c).setAnchor(OffsetDateTime(DateTime.utc(10000, 1, 1, 4, 59), 0));
+      await tester.pump();
+      await tester.tap(_fieldIcon);
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<DatePickerDialog>(find.byType(DatePickerDialog))
+            .initialDate,
+        DateTime(9999, 12, 31),
+      );
+      expect(tester.takeException(), isNull);
     });
   });
 }

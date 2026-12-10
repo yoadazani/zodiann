@@ -16,9 +16,17 @@ void main() {
       expect(a.wallClock, DateTime.utc(2026, 11, 1));
     });
 
-    test('a skipped midnight still reads that date at 00:00', () {
-      final a = anchorAtLocalMidnight(2026, 3, 27, const DstTestZone());
-      expect(a.wallClock, DateTime.utc(2026, 3, 27));
+    test('a skipped midnight gives the instant the clock changes, which '
+        'reads that date in both modes', () {
+      const zone = DstTestZone();
+      final a = anchorAtLocalMidnight(2026, 3, 27, zone);
+      expect(a.instant, DateTime.utc(2026, 3, 26, 22));
+      expect(a.offsetMinutes, zone.offsetMinutesAt(a.instant));
+      expect(a.wallClock, DateTime.utc(2026, 3, 27, 1));
+      expect(
+        anchorShownWallClock(a, SquareMode.datetime, zone),
+        DateTime.utc(2026, 3, 27, 1),
+      );
     });
 
     test('year 1 does not throw', () {

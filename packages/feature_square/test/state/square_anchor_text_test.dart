@@ -54,7 +54,8 @@ void main() {
 
     test('a skipped midnight is not an error in dates mode', () {
       final p = _ok(parseAnchorDate('27/03/2026', dst, hebrew: false));
-      expect(p.anchor.wallClock, DateTime.utc(2026, 3, 27));
+      final w = p.anchor.wallClock;
+      expect((w.year, w.month, w.day), (2026, 3, 27));
     });
 
     test('malformed text is rejected and never throws', () {
