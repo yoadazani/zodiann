@@ -153,7 +153,12 @@
 - I3 (`ZodiannLayout` has no width or tablet class): applied. D10 uses `ZodiannBreakpoint.forWidth`, named width constants with a token fallback, and runs the dimension scanner.
 - I4 (harness lacked `overrides`, a mutable clock and container access): applied. Task 2 Step 1 defines `overrides`, `FakeClock` and `ProviderScope.containerOf`.
 - M1 (digit rules), M2 (hostile paste), M3 (year extremes), M4 (`anchorAtInstant` test), M5 (call-site file), M6 (skipped message only in date-and-time mode): applied.
-- Needs user decision: O1 to O4, as listed below; the reviewer recommends approving each.
+- Needs user decision: O1 to O4, as listed below.
+
+**Round 2 (focused on the revision; verdict: approve; no Critical or Important).** I1 to I4 and M1 to M6 confirmed resolved against the guard, scanner, harness and layout contracts.
+- M1 (this section recorded approval wording): applied, the wording is removed.
+- M2 (Task 3 Step 2 leaves the Hebrew for the non-kit strings to the executor): deferred. The exact Hebrew is written into Task 3 once O3 settles; the executor does not invent it.
+- Two rounds are used; nothing is left unresolved except O1 to O4.
 
 ## Acceptance mapping
 
