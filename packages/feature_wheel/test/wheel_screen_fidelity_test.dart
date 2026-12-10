@@ -17,6 +17,7 @@ import 'package:feature_wheel/feature_wheel.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'support/load_wheel_fonts.dart';
 import 'support/repo_root.dart';
 import 'support/screen_harness.dart';
 
@@ -28,18 +29,6 @@ const _tolerance = 4.0;
 /// them (the wheel panel's head is 4 px taller than the kit's, ZOD-WHL-010).
 const _verticalTolerance = 5.0;
 
-/// The widths where the readout is narrower than its position line: the kit's
-/// line overflows its column there and keeps the kit's height, while ours wraps
-/// the sign name onto a second line, so the wheel panel is taller and what sits
-/// below it moves down (about 36 px at 1180, 59 px at 1101). Their wheel panel
-/// heights and the crossings panel's y are not compared.
-const _wrapped = {'w1180', 'w1101'};
-
-/// At 1101 the drag-mode hint does not fit beside the control in the 563 px
-/// wheel panel and wraps below it (ZOD-WHL-010, as on a phone), so the head is
-/// 7 px taller than the kit's one line and the drawing's y is not compared.
-const _headWraps = {'w1101'};
-
 typedef _Box = Map<String, Object?>;
 
 double _n(_Box box, String key) => (box[key]! as num).toDouble();
@@ -50,6 +39,13 @@ void main() {
     'wheel_screen.json',
   );
   final kit = jsonDecode(file.readAsStringSync()) as Map<String, Object?>;
+
+  // The kit was measured with its real fonts; the app side needs them too, or the
+  // test font (about 1 em a glyph) wraps lines the real face does not.
+  setUpAll(() async {
+    await loadWheelTextFonts();
+    await loadWheelMediumFonts();
+  });
 
   for (final name in ['w1440', 'w1180', 'w1101', 'w1000', 'w834', 'w699']) {
     testWidgets('layout at $name matches the kit', (tester) async {
@@ -100,14 +96,8 @@ void main() {
         'wheel panel',
         rel(panelAround(find.byType(WheelDragModeBar))),
         expected['wheel'],
-        height: !_wrapped.contains(name),
       );
-      check(
-        'drawing',
-        rel(find.byType(WheelCanvas)),
-        expected['drawing'],
-        top: !_headWraps.contains(name),
-      );
+      check('drawing', rel(find.byType(WheelCanvas)), expected['drawing']);
       check(
         'time panel',
         rel(panelAround(find.byType(WheelTimeField))),
@@ -124,7 +114,6 @@ void main() {
         'crossings panel',
         rel(find.byType(WheelCrossingsPanel)),
         expected['crossings'],
-        top: !_wrapped.contains(name),
       );
       final column = find.byKey(const ValueKey('wheel-readout-column'));
       if (column.evaluate().isNotEmpty) {

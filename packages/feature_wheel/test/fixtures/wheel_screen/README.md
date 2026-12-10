@@ -29,11 +29,9 @@ stay authoritative.
 - **Crossings panel height:** it depends on the rows the kit shows.
 - **Wheel panel head:** about 4 px taller than the kit's (ZOD-WHL-010); the
   wheel panel and what sits below it are within the 5 px vertical tolerance.
-- **Readout narrower than its position line (about 1100 to 1250 px):** the kit's
-  `17°03′ Scorpio` line overflows its column and keeps the kit's height; ours
-  wraps the sign name onto a second line, so the wheel panel is 36 px taller at
-  1180 and 59 px at 1101, and the crossings panel starts that much lower. Not
-  compared at those two widths. Wrapping was kept: an overflowing reading would
-  run under the aspect legend.
-- **Drag-mode hint at 1101:** it wraps below the control in the 563 px wheel
-  panel, so the drawing starts 7 px lower than the kit's. Not compared there.
+- **Real fonts:** the comparison loads the app's real text faces (the kit was
+  measured with its own). With the placeholder test font the readout's position
+  line and the drag-mode hint wrap at 1180 and 1101 and the wheel panel looks
+  36 to 59 px taller; that was an artifact of the test font, not app
+  behaviour. With the real faces every case, 1101 included, is within the
+  tolerances above and nothing is exempt.
