@@ -58,27 +58,30 @@ void main() {
         },
       );
 
-      testWidgets('danger: danger-soft fill, danger border at 40 %, danger '
-          'icon: ${entry.key}', (tester) async {
-        await pumpInApp(
-          tester,
-          _wide(ZodiannBannerVariant.danger),
-          theme: entry.value,
-        );
-        final s = entry.value.extension<ZodiannSurfaces>()!;
-        final d = _decoration(tester);
-        expect(d.color, s.dangerSoft);
-        final border = d.border! as Border;
-        expect(
-          border.top.color,
-          s.danger.withValues(alpha: ZodiannStates.bannerDangerBorderOpacity),
-        );
-        expect(ZodiannStates.bannerDangerBorderOpacity, 0.4);
-        final icon = tester.widget<ZodiannIcon>(
-          find.descendant(of: _banner(), matching: find.byType(ZodiannIcon)),
-        );
-        expect(icon.color, s.danger);
-      });
+      testWidgets(
+        'danger: danger-soft fill, danger border at 40 %, accent-strong '
+        'icon: ${entry.key}',
+        (tester) async {
+          await pumpInApp(
+            tester,
+            _wide(ZodiannBannerVariant.danger),
+            theme: entry.value,
+          );
+          final s = entry.value.extension<ZodiannSurfaces>()!;
+          final d = _decoration(tester);
+          expect(d.color, s.dangerSoft);
+          final border = d.border! as Border;
+          expect(
+            border.top.color,
+            s.danger.withValues(alpha: ZodiannStates.bannerDangerBorderOpacity),
+          );
+          expect(ZodiannStates.bannerDangerBorderOpacity, 0.4);
+          final icon = tester.widget<ZodiannIcon>(
+            find.descendant(of: _banner(), matching: find.byType(ZodiannIcon)),
+          );
+          expect(icon.color, s.accentStrong);
+        },
+      );
 
       testWidgets('the message is in text colour, small style: ${entry.key}', (
         tester,

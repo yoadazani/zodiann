@@ -55,7 +55,9 @@ class ZodiannBanner extends StatelessWidget {
     final border = danger
         ? s.danger.withValues(alpha: ZodiannStates.bannerDangerBorderOpacity)
         : s.accentLine;
-    final iconColor = danger ? s.danger : s.accentStrong;
+    // kit.css `.banner svg` is `accent-strong` for both variants: the inline
+    // red on the sheet's danger banner colours its wrapper, not the icon.
+    final iconColor = s.accentStrong;
 
     return Semantics(
       container: true,
