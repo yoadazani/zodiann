@@ -1,10 +1,19 @@
 import 'package:flutter/foundation.dart' show immutable, visibleForTesting;
 import 'package:flutter/painting.dart';
+
+import 'package:shared_ui/shared_ui.dart' show SquareColors;
 import 'package:gann_core/gann_core.dart'
-    show LocalTimeZone, OffsetDateTime, SquareMode;
+    show
+        HighlightCategory,
+        LocalTimeZone,
+        OffsetDateTime,
+        SquareMode,
+        classifyHighlight,
+        spiralCell;
 
 import 'square_cell_label.dart';
 import 'square_grid_geometry.dart';
+import 'square_highlight_style.dart';
 
 /// The time line's size, as a fraction of the date line's (`kit.css`
 /// `.cell .t`: `.86em`).
@@ -96,7 +105,12 @@ final class SquareLabelKey {
 /// One cell's text, laid out.
 final class SquareLabelEntry {
   /// An entry.
-  const SquareLabelEntry(this.label, this.primary, this.secondary);
+  const SquareLabelEntry(
+    this.label,
+    this.primary,
+    this.secondary,
+    this.highlight,
+  );
 
   /// The text.
   final SquareCellLabel label;
@@ -106,6 +120,10 @@ final class SquareLabelEntry {
 
   /// The time line, in date and time mode.
   final TextPainter? secondary;
+
+  /// The cell's highlight category, from its position (SQ-12 to SQ-15), or
+  /// null for a plain cell and the centre.
+  final HighlightCategory? highlight;
 }
 
 /// Every cell's text and its laid-out painters, built once (on the first
@@ -126,6 +144,7 @@ final class SquareLabelCache {
     required this.stepHours,
     required this.zone,
     required this._style,
+    required this._colors,
     @visibleForTesting this._painterFactory = _layOut,
   });
 
@@ -147,6 +166,10 @@ final class SquareLabelCache {
   /// The text style of the number or date line; it must carry a colour.
   TextStyle get style => _style;
   TextStyle _style;
+
+  /// The cell colours: highlighted cells take their `-ink` from here.
+  SquareColors get colors => _colors;
+  SquareColors _colors;
 
   final SquareTextPainterFactory _painterFactory;
   List<SquareLabelEntry>? _entries;
@@ -170,42 +193,57 @@ final class SquareLabelCache {
     return _entries ??= _build();
   }
 
-  List<SquareLabelEntry> _build() {
-    final timeStyle = _timeStyleOf(_style);
-    return [
-      for (var n = 1; n <= geometry.side * geometry.side; n++)
-        _entry(n, timeStyle),
-    ];
-  }
+  List<SquareLabelEntry> _build() => [
+    for (var n = 1; n <= geometry.side * geometry.side; n++) _entry(n),
+  ];
 
-  TextStyle _timeStyleOf(TextStyle base) {
-    final color = base.color!;
+  /// The style of a cell's number or date line: the base style, or for a
+  /// highlighted cell its `-ink` at weight 500 (MASTER §8).
+  TextStyle _primaryStyleOf(
+    HighlightCategory? category,
+    TextStyle base,
+    SquareColors colors,
+  ) => category == null
+      ? base
+      : base.copyWith(
+          color: squareHighlightInk(category, colors),
+          fontWeight: squareHighlightWeight,
+        );
+
+  /// The time line in colour [ink]: smaller and fainter, and always in the
+  /// base weight (`.cell .t`: 400), also on a highlighted cell.
+  TextStyle _timeStyleOf(Color ink, TextStyle base) {
     return base.copyWith(
       fontSize: (base.fontSize ?? 0) * squareTimeLineScale,
-      color: color.withValues(alpha: color.a * squareTimeLineOpacity),
+      color: ink.withValues(alpha: ink.a * squareTimeLineOpacity),
     );
   }
 
-  /// Gives the labels [newStyle]'s colour without laying them out again.
-  /// [newStyle] must differ from the current style in colour only (the same
-  /// [key]). The owner calls it when a theme change moves the ink colour.
-  void recolor(TextStyle newStyle) {
+  /// Gives the labels [newStyle]'s colour and [newColors]' inks without
+  /// laying them out again. [newStyle] must differ from the current style in
+  /// colour only (the same [key]). The owner calls it when a theme change
+  /// moves the ink colours.
+  void recolor(TextStyle newStyle, SquareColors newColors) {
     if (_disposed) throw StateError('The label cache is disposed');
     assert(
       newStyle.compareTo(_style).index < RenderComparison.layout.index,
       'recolor changes the colour only',
     );
     _style = newStyle;
+    _colors = newColors;
     final built = _entries;
     if (built == null) return;
-    final timeStyle = _timeStyleOf(newStyle);
     for (final e in built) {
-      e.primary.text = TextSpan(text: e.label.primary, style: newStyle);
-      e.secondary?.text = TextSpan(text: e.label.secondary, style: timeStyle);
+      final primaryStyle = _primaryStyleOf(e.highlight, newStyle, newColors);
+      e.primary.text = TextSpan(text: e.label.primary, style: primaryStyle);
+      e.secondary?.text = TextSpan(
+        text: e.label.secondary,
+        style: _timeStyleOf(primaryStyle.color!, newStyle),
+      );
     }
   }
 
-  SquareLabelEntry _entry(int n, TextStyle timeStyle) {
+  SquareLabelEntry _entry(int n) {
     final label = squareCellLabel(
       mode: mode,
       anchor: anchor,
@@ -213,11 +251,16 @@ final class SquareLabelCache {
       stepHours: stepHours,
       zone: zone,
     );
+    final category = classifyHighlight(spiralCell(n));
+    final primaryStyle = _primaryStyleOf(category, _style, _colors);
     final time = label.secondary;
     return SquareLabelEntry(
       label,
-      _painterFactory(label.primary, style),
-      time == null ? null : _painterFactory(time, timeStyle),
+      _painterFactory(label.primary, primaryStyle),
+      time == null
+          ? null
+          : _painterFactory(time, _timeStyleOf(primaryStyle.color!, _style)),
+      category,
     );
   }
 

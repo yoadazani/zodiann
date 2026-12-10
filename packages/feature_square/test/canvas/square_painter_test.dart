@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 import 'package:feature_square/src/canvas/square_grid_geometry.dart';
 import 'package:feature_square/src/canvas/square_grid_layer.dart';
 import 'package:feature_square/src/canvas/square_label_cache.dart';
+import 'package:feature_square/src/canvas/square_highlight_style.dart';
 import 'package:feature_square/src/canvas/square_labels_layer.dart';
 import 'package:feature_square/src/canvas/square_layer.dart';
 import 'package:feature_square/src/canvas/square_painter.dart';
@@ -41,6 +42,7 @@ SquareLabelCache _cache({
   stepHours: 4,
   zone: _zone,
   style: _cellStyle,
+  colors: _colors,
 );
 
 SquarePainter _painter(
@@ -207,6 +209,20 @@ void main() {
           'wide in a $size px cell',
         );
         expect(p.width, greaterThan(0));
+        final bold = TextPainter(
+          text: TextSpan(
+            text: widest,
+            style: _cellStyle.copyWith(fontWeight: squareHighlightWeight),
+          ),
+          textDirection: TextDirection.ltr,
+        )..layout();
+        addTearDown(bold.dispose);
+        // ignore: avoid_print
+        print(
+          'SQ-20 fit, highlighted (500): $mode "$widest" is '
+          '${bold.width.toStringAsFixed(1)} px wide in a $size px cell',
+        );
+        expect(bold.width, greaterThanOrEqualTo(p.width));
       });
     }
   });

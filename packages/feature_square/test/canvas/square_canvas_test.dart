@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gann_core/gann_core.dart'
     show
         FixedOffsetTimeZone,
+        HighlightCategory,
         LocalTimeZone,
         OffsetDateTime,
         SquareMode,
@@ -171,6 +172,38 @@ void main() {
       first.primary.text!.style!.color!.toARGB32(),
       ZodiannTheme.porcelain.extension<SquareColors>()!.cellInk.toARGB32(),
     );
+  });
+
+  testWidgets('a theme change re-inks the highlighted cells too', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _app(_canvas(side: 9), theme: ZodiannTheme.graphite),
+    );
+    final before = _painter(tester).labels;
+    final axis = before.entries.firstWhere(
+      (e) => e.highlight == HighlightCategory.axis,
+    );
+    final primary = axis.primary;
+    expect(
+      primary.text!.style!.color,
+      ZodiannTheme.graphite.extension<SquareColors>()!.axisInk,
+    );
+    expect(primary.text!.style!.fontWeight, FontWeight.w500);
+    await tester.pumpWidget(
+      _app(_canvas(side: 9), theme: ZodiannTheme.porcelain),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    final after = _painter(tester).labels;
+    expect(after, same(before), reason: 'no relayout');
+    expect(identical(axis.primary, primary), isTrue);
+    expect(
+      axis.primary.text!.style!.color,
+      ZodiannTheme.porcelain.extension<SquareColors>()!.axisInk,
+    );
+    expect(axis.primary.text!.style!.fontWeight, FontWeight.w500);
+    expect(before.entries, isNotEmpty, reason: 'the cache was not disposed');
   });
 
   testWidgets('a rebuild with an equal but new zone keeps the cache', (
