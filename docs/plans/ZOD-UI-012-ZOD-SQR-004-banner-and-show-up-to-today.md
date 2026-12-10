@@ -85,7 +85,7 @@
 
 **Interfaces:** Produces `enum ZodiannBannerVariant { neutral, danger }` and `class ZodiannBanner extends StatelessWidget` (`const ZodiannBanner({super.key, required variant, required icon, required message})`).
 
-- [ ] **Step 1: Read** `zodiann_tag.dart`, `tag_test.dart`, `tag_sheet_test.dart` and `zodiann_text_styles.dart` for the conventions (theme extensions, sheet-test harness, which text style is 14 sp).
+- [ ] **Step 1: Read** `zodiann_tag.dart`, `tag_test.dart`, `tag_sheet_test.dart` and `zodiann_text_styles.dart` for the conventions (theme extensions, sheet-test harness, that the banner text uses `ZodiannTextStyles.small`, 13 sp).
 - [ ] **Step 2: Write failing tests:** neutral decoration is `accentSoft` fill, `accentLine` 1 px border, radius `ZodiannRadius.control`; danger is `dangerSoft` fill and the `danger` border at 40 %; the icon colours (`accentStrong`, `danger`); the text is the given message in the `small` style (13 sp) and `text` colour; padding, gap and border are asserted against `ZodiannSpace.s3`, `ZodiannSpace.s4` and `ZodiannSize.hairline`, not literals; the icon box is 16 and sits 1 px down; the semantics node has the message as its label and `liveRegion`; a long message wraps at 320 dp and text scale 2.0 with no overflow; in an RTL `Directionality` the icon is at the right; both variants in graphite and porcelain (colours come from the extension, no raw colours in the file).
 - [ ] **Step 3: Run** from `packages/shared_ui`: `../../.fvm/flutter_sdk/bin/flutter test --concurrency=2 test/widgets/banner_test.dart`. Expect a compile failure (undefined names).
 - [ ] **Step 4: Implement** the widget on the tag's pattern (a `DecoratedBox`, a `Row`, `Semantics(container: true, liveRegion: true, label: message, excludeSemantics: true)`), tokens only. Export it.
@@ -165,3 +165,20 @@
 3. **Copy:** the Hebrew wording of both messages and the date-and-time ("now") wording of both are written in this plan, not taken from the design sheet (D8). Please review them.
 
 ## Plan review
+
+### Round 1 (comprehensive): approve after corrections
+
+| ID | Severity | Finding | Action |
+|---|---|---|---|
+| C1 | Critical | Banner text is `fs-sm` = 13 sp (`ZodiannTextStyles.small`), not 14 sp; checked in `kit.css` | applied (D7, Task 1) |
+| I1 | Important | Task 2 did not name the `gen-l10n` command | applied |
+| I2 | Important | A button in a stretching Column fills the width | applied (`Align`, test at 600 dp) |
+| I3 | Important | Border and 1 px icon nudge must come from tokens, not `navIconNudge` | applied |
+| I4 | Important | Notification-count test could pass for the wrong reason | applied (two cases) |
+| I5 | Important | A stale anchor-after banner can stay while the clock passes the anchor | applied (accepted in D6, tested) |
+| I6 | Important | Open item 2 weakened criterion 1 silently | applied (ticked only if the owner chooses Done (host)) |
+| M1 to M5 | Minor | never-throws loop to 3,722; placeholder type and HE copy; single `copyWith`; token-based assertions; D1 wording | applied |
+
+### Round 2 (focused): approve after corrections
+
+All round 1 findings resolved. One Minor (a stale "14 sp" phrase in Task 1 Step 1): applied. Needs user decision: none beyond the three open items above. Open items: those three.
