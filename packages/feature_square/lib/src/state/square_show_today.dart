@@ -1,12 +1,8 @@
 import 'package:gann_core/gann_core.dart'
-    show
-        LocalTimeZone,
-        OffsetDateTime,
-        SquareMode,
-        nowCellInDateTimeMode,
-        todayCellInDatesMode;
+    show LocalTimeZone, OffsetDateTime, SquareMode;
 
 import 'square_derived.dart';
+import 'square_today.dart';
 
 // What "Show up to today / now" does to the square (ZOD-SQR-004, SQ-6). A pure
 // function of the mode, the anchor, the instant and the zone: no riverpod, no
@@ -63,15 +59,13 @@ SquareShowTodayPlan squareShowTodayPlan({
   required DateTime nowUtc,
   required LocalTimeZone zone,
 }) {
-  final int? cell;
-  switch (mode) {
-    case SquareMode.numbers:
-      return const SquareShowTodayNotApplicable();
-    case SquareMode.dates:
-      cell = todayCellInDatesMode(anchor, nowUtc, zone);
-    case SquareMode.datetime:
-      cell = nowCellInDateTimeMode(anchor, nowUtc, stepHours: squareStepHours);
-  }
+  if (mode == SquareMode.numbers) return const SquareShowTodayNotApplicable();
+  final cell = squareTodayCell(
+    mode: mode,
+    anchor: anchor,
+    nowUtc: nowUtc,
+    zone: zone,
+  );
   if (cell == null) return const SquareShowTodayAnchorAfter();
   if (cell > maxCustomCells) return SquareShowTodayTooFar(cell: cell);
   return SquareShowTodayFits(
