@@ -4,3 +4,5 @@ library;
 export 'src/state/square_derived.dart';
 export 'src/state/square_state.dart';
 export 'src/controls/square_mode_field.dart';
+export 'src/state/square_anchor.dart';
+export 'src/state/square_anchor_text.dart';
