@@ -271,7 +271,9 @@ class _WheelTimeFieldState extends ConsumerState<WheelTimeField> {
           return Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Expanded(child: KeyedSubtree(key: _fieldKey, child: field)),
+              Expanded(
+                child: KeyedSubtree(key: _fieldKey, child: field),
+              ),
               const SizedBox(width: ZodiannSpace.s3),
               now,
             ],
