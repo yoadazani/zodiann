@@ -38,6 +38,7 @@ Systematically verify every text/background token combination meets WCAG AA cont
 ## Notes
 
 - **Solid danger button (ZOD-UI-004, product-owner decision D2, 2026-11-13):** `ZodiannButtonVariant.dangerSolid` keeps the design's white label (`ZodiannStates.onDangerSolid`) on `danger`. That is 3.37:1 in the dark theme (fails AA for 14 px text) and 4.53:1 in light. `test/widgets/button_colors_test.dart` pins the shortfall; this audit decides the fix.
+- **Square marks (ZOD-SQR-007, 2026-12-10):** the `+` and `×` marks are non-text indicators held to 3:1 (WCAG 1.4.11), not 4.5:1: porcelain measures 4.32 and 3.75. `square_highlight_contrast_test.dart` checks them.
 
 ---
 
