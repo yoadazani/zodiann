@@ -124,5 +124,12 @@
   "squareModeLabel": "מצב",
   "squareModeNumbers": "מספרים",
   "squareModeDates": "תאריכים",
-  "squareModeDateTime": "תאריך ושעה"
+  "squareModeDateTime": "תאריך ושעה",
+  "squareAnchorLabel": "עוגן",
+  "squareAnchorToday": "עיגון להיום",
+  "squareAnchorNow": "עיגון לעכשיו",
+  "squareAnchorOpenPicker": "פתיחת לוח השנה",
+  "squareAnchorErrorDate": "הזינו תאריך כמו {example}.",
+  "squareAnchorErrorDateTime": "הזינו תאריך ושעה כמו {example}, בשעון 24 שעות.",
+  "squareAnchorErrorSkipped": "השעה הזאת לא קיימת באזור הזמן שלכם, כי השעון משתנה אז. בחרו שעה אחרת."
 }

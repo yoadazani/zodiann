@@ -439,4 +439,30 @@ class ZodiannLocalizationsEn extends ZodiannLocalizations {
 
   @override
   String get squareModeDateTime => 'Date and time';
+
+  @override
+  String get squareAnchorLabel => 'Anchor';
+
+  @override
+  String get squareAnchorToday => 'Anchor to today';
+
+  @override
+  String get squareAnchorNow => 'Anchor to now';
+
+  @override
+  String get squareAnchorOpenPicker => 'Open the calendar';
+
+  @override
+  String squareAnchorErrorDate(String example) {
+    return 'Enter the date like $example.';
+  }
+
+  @override
+  String squareAnchorErrorDateTime(String example) {
+    return 'Enter the date and time like $example, in 24-hour time.';
+  }
+
+  @override
+  String get squareAnchorErrorSkipped =>
+      'That time does not exist in your time zone, because the clock changes then. Choose another time.';
 }
