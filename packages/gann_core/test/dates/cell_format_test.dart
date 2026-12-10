@@ -2,6 +2,7 @@ import 'package:gann_core/gann_core.dart';
 import 'package:test/test.dart';
 
 void main() {
+  formatCellNumberTests();
   group('formatCellDate (d.m.yy)', () {
     final cases = {
       DateTime.utc(2022, 1, 4): '4.1.22',
@@ -50,5 +51,27 @@ void main() {
   test('rejects non-UTC-flagged carriers', () {
     expect(() => formatCellDate(DateTime(2026)), throwsArgumentError);
     expect(() => formatCellTime(DateTime(2026)), throwsArgumentError);
+  });
+}
+
+void formatCellNumberTests() {
+  group('formatCellNumber (thousands separator)', () {
+    final cases = {
+      1: '1',
+      999: '999',
+      1000: '1,000',
+      1771: '1,771',
+      3721: '3,721',
+      1234567: '1,234,567',
+      maxSpiralNumber: '9,007,199,136,250,225',
+    };
+    cases.forEach((n, text) {
+      test('$n -> $text', () => expect(formatCellNumber(n), text));
+    });
+
+    test('rejects numbers below 1', () {
+      expect(() => formatCellNumber(0), throwsArgumentError);
+      expect(() => formatCellNumber(-1), throwsArgumentError);
+    });
   });
 }
