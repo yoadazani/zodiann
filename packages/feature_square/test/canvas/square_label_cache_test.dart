@@ -22,6 +22,10 @@ final ThemeData _graphite = ZodiannTheme.graphite;
 final SquareColors _graphiteColors = _graphite.extension<SquareColors>()!;
 final SquareColors _porcelainColors = ZodiannTheme.porcelain
     .extension<SquareColors>()!;
+const Color _centerInk = Color(0xFFABCDEF);
+
+/// The first cell with no highlight; squares of side 3 and 5 have none.
+const int _plainIndex = 25;
 
 final class _Counting {
   int made = 0;
@@ -56,12 +60,14 @@ SquareLabelCache _cache(
   zone: zone ?? _zone,
   style: style,
   colors: colors ?? _graphiteColors,
+  centerInk: _centerInk,
   painterFactory: counting.call,
 );
 
 void main() {
   _highlightTests();
   _markTests();
+  _centerTests();
   test('nothing is laid out until the labels are first read', () {
     final counting = _Counting();
     final cache = _cache(counting);
@@ -142,15 +148,16 @@ void main() {
 
   test('recolor paints the same laid-out painters in the new colour', () {
     final counting = _Counting();
-    final cache = _cache(counting, mode: SquareMode.datetime);
-    final first = cache.entries.first;
+    final cache = _cache(counting, side: 7, mode: SquareMode.datetime);
+    final first = cache.entries[_plainIndex];
     final made = counting.made;
     cache.recolor(
       _style.copyWith(color: const Color(0xFF102030)),
       _graphiteColors,
+      _centerInk,
     );
     expect(counting.made, made, reason: 'no new layout');
-    expect(identical(cache.entries.first, first), isTrue);
+    expect(identical(cache.entries[_plainIndex], first), isTrue);
     expect(first.primary.text!.style!.color, const Color(0xFF102030));
     expect(
       first.secondary!.text!.style!.color!.a,
@@ -166,13 +173,14 @@ void main() {
   test(
     'recolor before the first read is applied when the labels are built',
     () {
-      final cache = _cache(_Counting());
+      final cache = _cache(_Counting(), side: 7);
       cache.recolor(
         _style.copyWith(color: const Color(0xFF102030)),
         _graphiteColors,
+        _centerInk,
       );
       expect(
-        cache.entries.first.primary.text!.style!.color,
+        cache.entries[_plainIndex].primary.text!.style!.color,
         const Color(0xFF102030),
       );
       cache.dispose();
@@ -256,7 +264,10 @@ void _highlightTests() {
 
     test('highlighted text is in its own ink at weight 500, others plain', () {
       final cache = _cache(_Counting(), side: 9);
-      for (final e in cache.entries) {
+      final centre = cache.entries.first.primary.text!.style!;
+      expect(centre.color, _centerInk);
+      expect(centre.fontWeight, FontWeight.w600);
+      for (final e in cache.entries.skip(1)) {
         final style = e.primary.text!.style!;
         final h = e.highlight;
         if (h == null) {
@@ -287,12 +298,14 @@ void _highlightTests() {
       final first = cache.entries.first;
       final made = counting.made;
       final porcelainStyle = _style.copyWith(color: _porcelainColors.cellInk);
-      cache.recolor(porcelainStyle, _porcelainColors);
+      cache.recolor(porcelainStyle, _porcelainColors, _centerInk);
       expect(counting.made, made);
       expect(identical(cache.entries.first, first), isTrue);
-      for (final e in cache.entries) {
+      for (final (i, e) in cache.entries.indexed) {
         final h = e.highlight;
-        final ink = h == null
+        final ink = i == 0
+            ? _centerInk
+            : h == null
             ? porcelainStyle.color!
             : squareHighlightInk(h, _porcelainColors);
         expect(e.primary.text!.style!.color, ink);
@@ -307,7 +320,7 @@ void _highlightTests() {
     test('recolor with the same style but other colours still re-inks', () {
       final cache = _cache(_Counting(), side: 9);
       cache.entries;
-      cache.recolor(_style, _porcelainColors);
+      cache.recolor(_style, _porcelainColors, _centerInk);
       final e = cache.entries.firstWhere(
         (e) => e.highlight == HighlightCategory.axis,
       );
@@ -373,6 +386,7 @@ void _markTests() {
       cache.recolor(
         _style.copyWith(color: _porcelainColors.cellInk),
         _porcelainColors,
+        _centerInk,
       );
       expect(counting.made, 1);
       expect(cache.markFor(HighlightCategory.axis), same(axis));
@@ -383,7 +397,7 @@ void _markTests() {
 
     test('a mark first asked for after recolor has the new colour', () {
       final cache = _cache(_Counting());
-      cache.recolor(_style, _porcelainColors);
+      cache.recolor(_style, _porcelainColors, _centerInk);
       expectMarkStyle(
         cache.markFor(HighlightCategory.diagonal)!,
         _porcelainColors.diagInk,
@@ -402,6 +416,57 @@ void _markTests() {
         expect(p.debugDisposed, isTrue);
       }
       expect(() => cache.markFor(HighlightCategory.axis), throwsStateError);
+    });
+  });
+}
+
+void _centerTests() {
+  group('the centre cell (kit .cell.center)', () {
+    for (final mode in SquareMode.values) {
+      test('is in its own ink at weight 600 in $mode mode', () {
+        final cache = _cache(_Counting(), mode: mode);
+        final style = cache.entries.first.primary.text!.style!;
+        expect(style.color, _centerInk);
+        expect(style.fontWeight, FontWeight.w600);
+        cache.dispose();
+      });
+    }
+
+    test('its time line keeps the base weight, in its ink at 0.78', () {
+      final cache = _cache(_Counting(), mode: SquareMode.datetime);
+      final style = cache.entries.first.secondary!.text!.style!;
+      expect(style.fontWeight, _style.fontWeight);
+      expect(style.color!.toARGB32() & 0xFFFFFF, 0xABCDEF);
+      expect(style.color!.a, closeTo(0.78, 1e-3));
+      cache.dispose();
+    });
+
+    test('a new centre ink alone re-inks it, with no new layout', () {
+      final counting = _Counting();
+      final cache = _cache(counting, mode: SquareMode.datetime);
+      final other = cache.entries[1].primary.text!.style!.color;
+      final made = counting.made;
+      const next = Color(0xFF123456);
+      cache.recolor(_style, _graphiteColors, next);
+      expect(counting.made, made);
+      expect(cache.centerInk, next);
+      final centre = cache.entries.first;
+      expect(centre.primary.text!.style!.color, next);
+      expect(centre.primary.text!.style!.fontWeight, FontWeight.w600);
+      expect(
+        centre.secondary!.text!.style!.color!.toARGB32() & 0xFFFFFF,
+        0x123456,
+      );
+      expect(cache.entries[1].primary.text!.style!.color, other);
+      cache.dispose();
+    });
+
+    test('a recolor before the first read is applied to it', () {
+      final cache = _cache(_Counting());
+      const next = Color(0xFF123456);
+      cache.recolor(_style, _graphiteColors, next);
+      expect(cache.entries.first.primary.text!.style!.color, next);
+      cache.dispose();
     });
   });
 }

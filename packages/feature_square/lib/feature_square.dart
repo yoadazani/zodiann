@@ -12,6 +12,7 @@ export 'src/controls/square_anchor_field.dart';
 export 'src/controls/square_size_field.dart';
 export 'src/controls/square_cells_summary.dart';
 export 'src/controls/square_show_today_button.dart';
+export 'src/canvas/square_border_layer.dart';
 export 'src/canvas/square_canvas.dart';
 export 'src/canvas/square_cell_label.dart';
 export 'src/canvas/square_grid_geometry.dart';

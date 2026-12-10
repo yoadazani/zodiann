@@ -41,6 +41,7 @@ Build the legend row below the square explaining the highlight colors/marks and 
 ## Notes
 
 - **From ZOD-L10-007 (2026-11-14):** the default `HighlightRule.label`s (`axes`, `diagonals`, `eighths`) are stable keys. Translate them for display, and never write a translated label back to the rule.
+- **From ZOD-SQR-008 (2026-12-10):** the Center, Today and Selected swatches can take their bands from `squareCellBorder` (`feature_square/lib/src/canvas/square_border_layer.dart`).
 
 ---
 

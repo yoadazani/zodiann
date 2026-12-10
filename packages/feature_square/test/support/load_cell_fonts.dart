@@ -4,16 +4,18 @@ import 'package:flutter/services.dart';
 import 'package:shared_ui/shared_ui.dart';
 
 /// The text faces the square's cells draw with: Regular (the `cell` text role,
-/// weight 400) and Medium (highlighted cells, weight 500), relative to
-/// `packages/shared_ui/assets/fonts/`.
+/// weight 400), Medium (highlighted cells, weight 500) and SemiBold (the
+/// centre, weight 600), relative to `packages/shared_ui/assets/fonts/`.
 const _cellFontFiles = {
   ZodiannFonts.plexSans: [
     'ibm-plex-sans/IBMPlexSans-Regular.ttf',
     'ibm-plex-sans/IBMPlexSans-Medium.ttf',
+    'ibm-plex-sans/IBMPlexSans-SemiBold.ttf',
   ],
   ZodiannFonts.plexSansHebrew: [
     'ibm-plex-sans-hebrew/IBMPlexSansHebrew-Regular.ttf',
     'ibm-plex-sans-hebrew/IBMPlexSansHebrew-Medium.ttf',
+    'ibm-plex-sans-hebrew/IBMPlexSansHebrew-SemiBold.ttf',
   ],
 };
 
