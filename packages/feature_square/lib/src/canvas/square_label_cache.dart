@@ -120,8 +120,8 @@ final class SquareLabelCache {
     required this.stepHours,
     required this.zone,
     required this.style,
-    SquareTextPainterFactory painterFactory = _layOut,
-  }) : _painterFactory = painterFactory;
+    this._painterFactory = _layOut,
+  });
 
   /// The grid the labels are for.
   final SquareGridGeometry geometry;
@@ -138,7 +138,7 @@ final class SquareLabelCache {
   /// The zone date and time cells are shown in.
   final LocalTimeZone zone;
 
-  /// The text style of the number or date line, colour included.
+  /// The text style of the number or date line; it must carry a colour.
   final TextStyle style;
 
   final SquareTextPainterFactory _painterFactory;
@@ -164,7 +164,7 @@ final class SquareLabelCache {
   }
 
   List<SquareLabelEntry> _build() {
-    final color = style.color ?? const Color(0xFF000000);
+    final color = style.color!;
     final timeStyle = style.copyWith(
       fontSize: (style.fontSize ?? 0) * squareTimeLineScale,
       color: color.withValues(alpha: color.a * squareTimeLineOpacity),
