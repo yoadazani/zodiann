@@ -129,7 +129,7 @@ Every task in this section implements a component that is **already fully design
 | ZOD-UI-009 | [Implement the tag component (highlight tags, mode tags, Today/Center outline tags)](shared-ui-design-system/ZOD-UI-009-implement-the-tag-component-highlight-tags-mode-tags-today-center.md) | Medium | Done |
 | ZOD-UI-010 | [Implement the table component (header, rows, hover, selected)](shared-ui-design-system/ZOD-UI-010-implement-the-table-component-header-rows-hover-selected.md) | High | Done |
 | ZOD-UI-011 | [Implement the toast/feedback component (export status, progress with Stop)](shared-ui-design-system/ZOD-UI-011-implement-the-toast-feedback-component-export-status-progress-with.md) | High | Not Started |
-| ZOD-UI-012 | [Implement the banner component (neutral + danger)](shared-ui-design-system/ZOD-UI-012-implement-the-banner-component-neutral-danger.md) | Medium | Not Started |
+| ZOD-UI-012 | [Implement the banner component (neutral + danger)](shared-ui-design-system/ZOD-UI-012-implement-the-banner-component-neutral-danger.md) | Medium | Done |
 | ZOD-UI-013 | [Implement the dialog component](shared-ui-design-system/ZOD-UI-013-implement-the-dialog-component.md) | Medium | Done |
 | ZOD-UI-014 | [Implement the hairline panel component](shared-ui-design-system/ZOD-UI-014-implement-the-hairline-panel-component.md) | High | Done |
 | ZOD-UI-015 | [Build the automated light/dark, EN/HE visual regression harness](shared-ui-design-system/ZOD-UI-015-build-the-automated-light-dark-en-he-visual-regression-harness.md) | Medium | Not Started |
@@ -185,7 +185,7 @@ Primary design reference for this whole section: `design-reference/zodiann/scree
 | ZOD-SQR-001 | [Build the mode switcher with state preservation](gann-square/ZOD-SQR-001-build-the-mode-switcher-with-state-preservation.md) | Critical | Done (host; see task notes) |
 | ZOD-SQR-002 | [Build the anchor field and "Anchor to today/now" shortcut](gann-square/ZOD-SQR-002-build-the-anchor-field-and-anchor-to-today-now-shortcut.md) | Critical | Done (host; see task notes) |
 | ZOD-SQR-003 | [Build the square-size selector (presets + custom)](gann-square/ZOD-SQR-003-build-the-square-size-selector-presets-custom.md) | Critical | Done (host; see task notes) |
-| ZOD-SQR-004 | [Implement "Show up to today" / "Show up to now"](gann-square/ZOD-SQR-004-implement-show-up-to-today-show-up-to-now.md) | High | Not Started |
+| ZOD-SQR-004 | [Implement "Show up to today" / "Show up to now"](gann-square/ZOD-SQR-004-implement-show-up-to-today-show-up-to-now.md) | High | Done (host; see task notes) |
 | ZOD-SQR-005 | [Build the square canvas (single-canvas cell grid)](gann-square/ZOD-SQR-005-build-the-square-canvas-single-canvas-cell-grid.md) | Critical | Not Started |
 | ZOD-SQR-006 | [Render highlight fills (blue/yellow/gray) on the square canvas](gann-square/ZOD-SQR-006-render-highlight-fills-blue-yellow-gray-on-the-square-canvas.md) | Critical | Not Started |
 | ZOD-SQR-007 | [Render non-color highlight marks (+ and ×)](gann-square/ZOD-SQR-007-render-non-color-highlight-marks-and.md) | High | Not Started |

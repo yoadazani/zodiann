@@ -6,7 +6,7 @@
 - **Category:** [Gann Square of Nine](../README.md#gann-square) (`gann-square/`)
 - **Phase:** Phase 3
 - **Priority:** High
-- **Status:** Not Started
+- **Status:** Done (host; see task notes)
 - **Scope:** MVP
 
 ## Description
@@ -27,9 +27,9 @@ Implement the button that computes today's cell, sizes the square to contain it,
 
 ## Acceptance Criteria
 
-- [ ] With a past anchor, tapping the button resizes, selects, and scrolls to today's cell.
-- [ ] With a future anchor, a message is shown and no resize happens.
-- [ ] With today more than 3,721 cells away, size caps at 61×61 and a message explains the cap.
+- [x] With a past anchor, tapping the button resizes, selects, and scrolls to today's cell.
+- [x] With a future anchor, a message is shown and no resize happens.
+- [x] With today more than 3,721 cells away, size caps at 61×61 and a message explains the cap.
 
 ## Dependencies
 
@@ -45,7 +45,7 @@ Implement the button that computes today's cell, sizes the square to contain it,
 ## Notes
 
 - Hand-off from ZOD-SQR-002: read the anchor from `SquareState.anchor` and the current instant and zone from `squareClockProvider` and `squareTimeZoneProvider`, not from `DateTime.now()`. The pure helpers `todayAnchor`, `nowAnchor` and `anchorShownWallClock` are in `feature_square` (`square_anchor.dart`). The anchor is not limited to 1900 to 2100 (FND-011).
-- **Plan (2026-12-10):** [`docs/plans/ZOD-UI-012-ZOD-SQR-004-banner-and-show-up-to-today.md`](../../plans/ZOD-UI-012-ZOD-SQR-004-banner-and-show-up-to-today.md), grouped with ZOD-UI-012 (the banner this task's two messages use). The button always sets the smallest valid size that holds today's cell, even if the current square is smaller or larger. The scroll is delivered as `SquareShowTodayButton.onReveal(cell)`: this task is Done (host) once that hand-off is verified; the scrolling itself is ZOD-SQR-015 and ZOD-SQR-020.
+- **Plan (2026-12-10):** [`docs/plans/ZOD-UI-012-ZOD-SQR-004-banner-and-show-up-to-today.md`](../../plans/ZOD-UI-012-ZOD-SQR-004-banner-and-show-up-to-today.md), grouped with ZOD-UI-012 (the banner this task's two messages use). The button always sets the smallest valid size that holds today's cell, even if the current square is smaller or larger. The scroll is delivered as `SquareShowTodayButton.onReveal(cell)`: this task is Done (host): the host tests show `onReveal` gets today's cell after the resize and selection, and not on a message. The scrolling itself is ZOD-SQR-015 and ZOD-SQR-020 (criterion 1 is ticked on that basis). Host only: nothing mounts the button until ZOD-SQR-020.
 
 ---
 
