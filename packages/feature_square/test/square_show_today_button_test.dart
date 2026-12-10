@@ -242,6 +242,51 @@ void main() {
       }
     });
 
+    testWidgets('a hidden message does not come back when the state returns '
+        'to what it described', (tester) async {
+      final c = await _pump(tester, anchor: _daysBefore(-1));
+      final n = c.read(squareStateProvider.notifier);
+      await _tap(tester);
+      expect(_banner(), findsOneWidget);
+
+      n.setSize(21);
+      await tester.pump();
+      expect(_banner(), findsNothing);
+      n.setSize(17);
+      await tester.pump();
+      expect(_banner(), findsNothing, reason: 'size round trip');
+
+      await _tap(tester);
+      expect(_banner(), findsOneWidget);
+      n.setMode(SquareMode.datetime);
+      await tester.pump();
+      n.setMode(SquareMode.dates);
+      await tester.pump();
+      expect(_banner(), findsNothing, reason: 'mode round trip');
+
+      await _tap(tester);
+      expect(_banner(), findsOneWidget);
+      n.setAnchor(_daysBefore(-2));
+      await tester.pump();
+      n.setAnchor(_daysBefore(-1));
+      await tester.pump();
+      expect(_banner(), findsNothing, reason: 'anchor round trip');
+    });
+
+    testWidgets('the cap message does not return when the user picks the '
+        'largest size themselves', (tester) async {
+      final c = await _pump(tester, anchor: _daysBefore(5000));
+      final n = c.read(squareStateProvider.notifier);
+      await _tap(tester);
+      expect(find.text(_tooFarEn), findsOneWidget);
+      n.setSize(17);
+      await tester.pump();
+      n.setCustomCells(3721);
+      await tester.pump();
+      expect(c.read(squareStateProvider).size, 61);
+      expect(find.text(_tooFarEn), findsNothing);
+    });
+
     testWidgets('a second press after fixing the anchor clears it', (
       tester,
     ) async {

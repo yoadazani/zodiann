@@ -30,7 +30,8 @@ import '../state/square_state.dart';
 /// When the anchor is after today, or today is beyond the largest square, a
 /// banner under the button says so. The banner belongs to the state it
 /// describes: it is shown only while the mode, anchor and size are as they
-/// were right after that press, so changing any of them hides it. It does not
+/// were right after that press; changing any of them removes it, and it does
+/// not return if they change back. It does not
 /// watch the clock; the next press recomputes it.
 class SquareShowTodayButton extends ConsumerStatefulWidget {
   /// The button and its message.
@@ -81,6 +82,18 @@ class _SquareShowTodayButtonState extends ConsumerState<SquareShowTodayButton> {
   @override
   Widget build(BuildContext context) {
     final s = ref.watch(squareStateProvider);
+    // The message describes one state. The first time the mode, anchor or size
+    // differs from it, the message is gone for good: a return to those values
+    // must not bring back (or re-announce) a message about an earlier press.
+    ref.listen(squareStateProvider, (_, next) {
+      final notice = _notice;
+      if (notice != null &&
+          (notice.mode != next.mode ||
+              notice.anchor != next.anchor ||
+              notice.size != next.size)) {
+        setState(() => _notice = null);
+      }
+    });
     if (s.mode == SquareMode.numbers) return const SizedBox.shrink();
     final l10n = ZodiannLocalizations.of(context);
     final dateTime = s.mode == SquareMode.datetime;
