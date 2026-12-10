@@ -15,6 +15,8 @@ final class SquareDrawing {
     required this.colors,
     required this.surfaces,
     required this.labels,
+    this.selectedCell,
+    this.todayCell,
   });
 
   /// The canvas to draw on, in the grid's own coordinates (origin at the
@@ -32,6 +34,12 @@ final class SquareDrawing {
 
   /// The cells' text, laid out.
   final SquareLabelCache labels;
+
+  /// The selected cell's number, if any.
+  final int? selectedCell;
+
+  /// Today's cell number, if any; it may lie outside the square.
+  final int? todayCell;
 }
 
 /// One paint step of the square's single canvas (ARCH-5). The painter runs

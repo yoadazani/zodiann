@@ -49,11 +49,15 @@ SquarePainter _painter(
   SquareLabelCache cache, {
   List<SquareLayer> layers = const [SquareGridLayer(), SquareLabelsLayer()],
   SquareColors? colors,
+  int? selectedCell,
+  int? todayCell,
 }) => SquarePainter(
   colors: colors ?? _colors,
   surfaces: _surfaces,
   labels: cache,
   layers: layers,
+  selectedCell: selectedCell,
+  todayCell: todayCell,
 );
 
 _Recording _paint(SquarePainter painter) {
@@ -232,6 +236,24 @@ void main() {
       final cache = _cache();
       addTearDown(cache.dispose);
       expect(_painter(cache).shouldRepaint(_painter(cache)), isFalse);
+    });
+
+    test('follows the selected cell and today', () {
+      final cache = _cache();
+      addTearDown(cache.dispose);
+      final base = _painter(cache, selectedCell: 5, todayCell: 7);
+      expect(
+        _painter(cache, selectedCell: 5, todayCell: 7).shouldRepaint(base),
+        isFalse,
+      );
+      expect(
+        _painter(cache, selectedCell: 6, todayCell: 7).shouldRepaint(base),
+        isTrue,
+      );
+      expect(
+        _painter(cache, selectedCell: 5, todayCell: 8).shouldRepaint(base),
+        isTrue,
+      );
     });
 
     test('is true when the label cache, colours or layers change', () {

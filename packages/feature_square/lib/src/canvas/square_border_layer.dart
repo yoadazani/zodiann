@@ -1,6 +1,8 @@
-import 'dart:ui' show Color;
+import 'dart:ui' show Color, Paint, RRect, Radius;
 
 import 'package:shared_ui/shared_ui.dart' show SquareColors;
+
+import 'square_layer.dart';
 
 /// The width of one band of a cell's border (MASTER §8.2).
 const double squareBorderWidth = 2;
@@ -30,4 +32,46 @@ List<Color?> squareCellBorder({
   ];
   if (!selected) return inner;
   return [colors.selOuter, if (inner.isEmpty) colors.selInner else ...inner];
+}
+
+/// The cells' inset borders: the selected cell, today and the center
+/// (SQ-7, SQ-16). It paints above the fills and below the text and the marks.
+///
+/// A cell number outside the square draws nothing: today is often beyond it.
+final class SquareBorderLayer implements SquareLayer {
+  /// The border layer.
+  const SquareBorderLayer();
+
+  @override
+  void paint(SquareDrawing drawing) {
+    final side = drawing.geometry.side;
+    final selected = drawing.selectedCell;
+    final today = drawing.todayCell;
+    for (final n in {1, ?selected, ?today}) {
+      if (n < 1 || n > side * side) continue;
+      final rect = drawing.geometry.cellRectFor(n);
+      final bands = squareCellBorder(
+        selected: n == selected,
+        today: n == today,
+        center: n == 1,
+        colors: drawing.colors,
+      );
+      for (var i = 0; i < bands.length; i++) {
+        final color = bands[i];
+        if (color == null) continue;
+        // A filled ring, not a stroke, so each pixel is exactly its colour.
+        drawing.canvas.drawDRRect(
+          RRect.fromRectAndRadius(
+            rect.deflate(i * squareBorderWidth),
+            Radius.zero,
+          ),
+          RRect.fromRectAndRadius(
+            rect.deflate((i + 1) * squareBorderWidth),
+            Radius.zero,
+          ),
+          Paint()..color = color,
+        );
+      }
+    }
+  }
 }

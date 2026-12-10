@@ -18,6 +18,8 @@ class SquarePainter extends CustomPainter {
     required this.surfaces,
     required this.labels,
     required this.layers,
+    this.selectedCell,
+    this.todayCell,
   });
 
   /// Where each cell is: the geometry the labels were built for, so the two
@@ -37,6 +39,12 @@ class SquarePainter extends CustomPainter {
   /// The paint steps, bottom first.
   final List<SquareLayer> layers;
 
+  /// The selected cell's number, if any.
+  final int? selectedCell;
+
+  /// Today's cell number, if any; it may lie outside the square.
+  final int? todayCell;
+
   @override
   void paint(Canvas canvas, Size size) {
     final drawing = SquareDrawing(
@@ -45,6 +53,8 @@ class SquarePainter extends CustomPainter {
       colors: colors,
       surfaces: surfaces,
       labels: labels,
+      selectedCell: selectedCell,
+      todayCell: todayCell,
     );
     for (final layer in layers) {
       layer.paint(drawing);
@@ -57,5 +67,7 @@ class SquarePainter extends CustomPainter {
       oldDelegate.geometry != geometry ||
       oldDelegate.colors != colors ||
       oldDelegate.surfaces != surfaces ||
+      oldDelegate.selectedCell != selectedCell ||
+      oldDelegate.todayCell != todayCell ||
       !listEquals(oldDelegate.layers, layers);
 }
