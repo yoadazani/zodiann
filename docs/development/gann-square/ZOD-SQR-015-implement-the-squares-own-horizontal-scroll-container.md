@@ -42,7 +42,7 @@ When the square is wider than the available width, it scrolls horizontally insid
 
 ## Notes
 
-_No additional notes._
+- **From ZOD-SQR-004 (2026-12-10):** the "Show up to today / now" button resizes and selects today's cell, then calls `SquareShowTodayButton.onReveal(cell)` with that cell number. It does not scroll. This task owns the scroll container: wire `onReveal` to scroll the container so the cell is centered (SQ-6). Plan: `docs/plans/ZOD-UI-012-ZOD-SQR-004-banner-and-show-up-to-today.md`.
 
 ---
 

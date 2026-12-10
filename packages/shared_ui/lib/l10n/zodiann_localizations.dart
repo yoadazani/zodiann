@@ -923,6 +923,42 @@ abstract class ZodiannLocalizations {
   /// In en, this message translates to:
   /// **'Enter a whole number of cells from {min} to {max} (the largest square is {side} × {side}).'**
   String squareCellsError(int min, int max, int side);
+
+  /// Button in dates mode: sizes the square to hold today's cell, selects it and scrolls to it (kit.js showToday; ZOD-SQR-004, SQ-6).
+  ///
+  /// In en, this message translates to:
+  /// **'Show up to today'**
+  String get squareShowToday;
+
+  /// Button in date-and-time mode: the same for the current moment's cell (kit.js showNow; ZOD-SQR-004, SQ-6).
+  ///
+  /// In en, this message translates to:
+  /// **'Show up to now'**
+  String get squareShowNow;
+
+  /// Banner in dates mode when the anchor is after today, so nothing changes (components.html Feedback; ZOD-SQR-004, SQ-6).
+  ///
+  /// In en, this message translates to:
+  /// **'The anchor is after today, so there is no today cell to show. Move the anchor back to see today.'**
+  String get squareShowTodayAnchorAfter;
+
+  /// Banner in date-and-time mode when the anchor is after the current moment, so nothing changes (ZOD-SQR-004, SQ-6). Not in the kit.
+  ///
+  /// In en, this message translates to:
+  /// **'The anchor is after now, so there is no current cell to show. Move the anchor back to see now.'**
+  String get squareShowNowAnchorAfter;
+
+  /// Banner in dates mode when today is beyond the largest square ({count} is the largest cell count, {side} its side; components.html Feedback; ZOD-SQR-004, SQ-6).
+  ///
+  /// In en, this message translates to:
+  /// **'Today is more than {count} cells from the anchor. The square stopped at the largest size, {side} × {side}.'**
+  String squareShowTodayTooFar(int count, int side);
+
+  /// Banner in date-and-time mode when the current moment is beyond the largest square (ZOD-SQR-004, SQ-6). Not in the kit.
+  ///
+  /// In en, this message translates to:
+  /// **'Now is more than {count} cells from the anchor. The square stopped at the largest size, {side} × {side}.'**
+  String squareShowNowTooFar(int count, int side);
 }
 
 class _ZodiannLocalizationsDelegate

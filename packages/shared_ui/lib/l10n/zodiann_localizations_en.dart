@@ -497,4 +497,36 @@ class ZodiannLocalizationsEn extends ZodiannLocalizations {
 
     return 'Enter a whole number of cells from $minString to $maxString (the largest square is $side × $side).';
   }
+
+  @override
+  String get squareShowToday => 'Show up to today';
+
+  @override
+  String get squareShowNow => 'Show up to now';
+
+  @override
+  String get squareShowTodayAnchorAfter =>
+      'The anchor is after today, so there is no today cell to show. Move the anchor back to see today.';
+
+  @override
+  String get squareShowNowAnchorAfter =>
+      'The anchor is after now, so there is no current cell to show. Move the anchor back to see now.';
+
+  @override
+  String squareShowTodayTooFar(int count, int side) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Today is more than $countString cells from the anchor. The square stopped at the largest size, $side × $side.';
+  }
+
+  @override
+  String squareShowNowTooFar(int count, int side) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Now is more than $countString cells from the anchor. The square stopped at the largest size, $side × $side.';
+  }
 }

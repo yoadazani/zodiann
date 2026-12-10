@@ -6,7 +6,7 @@
 - **Category:** [Shared UI & Design System](../README.md#shared-ui-design-system) (`shared-ui-design-system/`)
 - **Phase:** Phase 2
 - **Priority:** Medium
-- **Status:** Not Started
+- **Status:** Done
 - **Scope:** MVP
 
 ## Description
@@ -24,8 +24,8 @@ Build the inline banner used for range/ΔT warnings and storage-unavailable mess
 
 ## Acceptance Criteria
 
-- [ ] Both banner variants match the component sheet.
-- [ ] Banner text is sourced from localized strings, never hard-coded (L-8).
+- [x] Both banner variants match the component sheet.
+- [x] Banner text is sourced from localized strings, never hard-coded (L-8).
 
 ## Dependencies
 
@@ -42,7 +42,7 @@ Build the inline banner used for range/ΔT warnings and storage-unavailable mess
 
 ## Notes
 
-_No additional notes._
+- **Grouped with ZOD-SQR-004 (2026-12-10):** built on one branch with ZOD-SQR-004, its first consumer (the two SQ-6 messages). API: `ZodiannBanner(variant: neutral/danger, icon, message)`; the caller picks the icon (`info` or `alert`). Text is `ZodiannTextStyles.small` (13 sp, `fs-sm`); both variants draw the icon in `accent-strong`, as the rendered component sheet does. A measured sheet test (`banner_sheet_test.dart`) covers both themes. Plan: `docs/plans/ZOD-UI-012-ZOD-SQR-004-banner-and-show-up-to-today.md`.
 
 ---
 

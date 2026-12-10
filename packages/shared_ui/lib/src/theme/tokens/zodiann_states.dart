@@ -32,6 +32,10 @@ abstract final class ZodiannStates {
   /// (`color-mix(in srgb, var(--danger) 45%, transparent)`).
   static const double dangerBorderOpacity = 0.45;
 
+  /// The danger banner's border: `danger` at 40 %
+  /// (`color-mix(in srgb, var(--danger) 40%, transparent)`, components.html).
+  static const double bannerDangerBorderOpacity = 0.4;
+
   /// A planned (unavailable) segmented-control option renders at 40 % opacity
   /// (MASTER §10, kit.css `.seg > span.dis`).
   static const double plannedOpacity = 0.4;
