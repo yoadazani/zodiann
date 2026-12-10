@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- **Commands:** call the pinned SDK by path, never `fvm.bat`: `F` = `.fvm/flutter_sdk/bin/flutter`, `D` = `.fvm/flutter_sdk/bin/dart` (from the repo root). In `packages/feature_square` they are `../../.fvm/flutter_sdk/bin/…`; the test paths in T1 to T4 are relative to that directory. One package at a time, foreground, `--concurrency=2`; after an interrupted run, run only what is left.
+- **Commands:** call the pinned SDK by path, never `fvm.bat`: `F` = `.fvm/flutter_sdk/bin/flutter`, `D` = `.fvm/flutter_sdk/bin/dart` (from the repo root). In `packages/feature_square` they are `../../.fvm/flutter_sdk/bin/…`; the test paths in T1 to T4 are relative to that directory. In T1 to T4, one package at a time, foreground, `--concurrency=2`; after an interrupted run, run only what is left.
 - **ARCH-7:** no colour literal in `feature_square/lib`; sizes are named top-level constants, as `squareLineWidth` and `squareTimeLineScale` are. The mark text comes from `ZodiannGlyphs.markAxis` / `markDiagonal`, never a literal.
 - **ARCH-3 / ARCH-2:** no new provider; no riverpod import; `gann_core` and `shared_ui` are not edited.
 - **Pre-commit gates (last step of each code task):** root `D test test/architecture`, `D run melos run lint`, then `F test --concurrency=2` in `packages/feature_square`.
@@ -166,4 +166,10 @@ None: sequential, native. Every step shares the cache and the canvas.
 - **I2** (Important, the draw-order test could not fail): applied; T2 asserts 113 paragraphs and the offsets of the last 32.
 - **I3** (Important, missing run commands and expected results): applied to T1 to T4.
 - **M1** to **M8** (SDK path in the package, ZOD-SQR-014 hand-off, verification commands, settle between pumps, literals in T1, Hebrew screens, border note, wording): all applied.
+- **Open items:** none.
+
+### Round 2
+
+- **Verdict:** approve. No Critical or Important finding; every round 1 finding resolved. The reviewer compiled and ran the interface snippets in a scratch copy.
+- **M1** (Minor, "one package at a time" against T6's workspace test run): applied, the rule is scoped to T1 to T4.
 - **Open items:** none.
