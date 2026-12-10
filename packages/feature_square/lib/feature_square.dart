@@ -21,4 +21,5 @@ export 'src/canvas/square_highlight_style.dart';
 export 'src/canvas/square_label_cache.dart';
 export 'src/canvas/square_labels_layer.dart';
 export 'src/canvas/square_layer.dart';
+export 'src/canvas/square_marks_layer.dart';
 export 'src/canvas/square_painter.dart';
