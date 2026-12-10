@@ -35,6 +35,7 @@ Build the details-panel rows common to all modes.
 - [ZOD-GAN-002](../computation-engine/ZOD-GAN-002-implement-gann-highlight-classification-blue-yellow-gray.md) — Implement Gann highlight classification (blue/yellow/gray)
 - [ZOD-UI-009](../shared-ui-design-system/ZOD-UI-009-implement-the-tag-component-highlight-tags-mode-tags-today-center.md) — Implement the tag component (highlight tags, mode tags, Today/Center outline tags)
 - [ZOD-UI-014](../shared-ui-design-system/ZOD-UI-014-implement-the-hairline-panel-component.md) — Implement the hairline panel component
+- [ZOD-SQR-009](../gann-square/ZOD-SQR-009-implement-the-today-cell-computation-and-live-update.md) — Implement the "today" cell computation and live update
 
 ## Specification References
 
@@ -44,6 +45,7 @@ Build the details-panel rows common to all modes.
 ## Notes
 
 - **From ZOD-L10-007 (2026-11-14):** the "Direction" row uses `CompassDirection.atAngle(cell.angle)` (`gann_core`) plus `ZodiannLocalizations.directionName` for "Axis, west" / "ציר, מערב". The third case, "between the axes and the diagonals", has no direction: `atAngle` returns null, and the screen uses its own key (kit.js `dirBetween`). Build the phrase with an ICU placeholder, not concatenation. The Hebrew highlight-line sentence ("… צפונית למרכז") needs the adjective form, which `directionName` doesn't provide. Add screen keys (an ICU `select` on `direction.name`).
+- **From ZOD-SQR-009 (2026-12-10):** the Today tag string already exists as `tagToday`; do not add a second key; the other five vocabulary strings stay here. The head's Today tag shows when the selected cell equals `SquareTodayHost.of(context).value`, read through a `ValueListenableBuilder` around that tag only; do not compute today again and do not mount a second host.
 
 ---
 

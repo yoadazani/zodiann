@@ -43,6 +43,7 @@ Assemble Mode, Anchor, Size, Cells, and "Show up to today" into the single wrapp
 ## Notes
 
 _No additional notes._
+- **From ZOD-SQR-009 (2026-12-10):** the Today tag and cell number are `SquareTodaySummary`; place it beside `SquareCellsSummary`. It needs a `SquareTodayHost` above it; ZOD-SQR-020 mounts that, so this task mounts none outside its tests. Its screen-reader reading is two stops until a `MergeSemantics` wraps it (ZOD-SQR-009 notes).
 
 ---
 
