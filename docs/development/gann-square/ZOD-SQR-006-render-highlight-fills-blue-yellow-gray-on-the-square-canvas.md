@@ -42,7 +42,7 @@ Apply the angle-based highlight fill to every cell, using `SquareColors` tokens,
 
 ## Notes
 
-_No additional notes._
+- **From ZOD-SQR-005 (2026-12-10):** add the fills as a further `SquareLayer` after `SquareGridLayer` (no painter change). `SquareLabelsLayer` draws every label in `cell-ink` at weight 400 from one `SquareLabelCache`; highlighted cells need their own ink and weight 500, so this task extends the cache (a per-cell style) rather than drawing a second text over the first. Colours reach a layer through `SquareDrawing.colors` (`SquareColors`).
 
 ---
 

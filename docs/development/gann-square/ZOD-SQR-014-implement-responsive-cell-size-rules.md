@@ -39,7 +39,7 @@ Pick the largest cell size that fits the available width within each mode's allo
 
 ## Notes
 
-_No additional notes._
+- **From ZOD-SQR-005 (2026-12-10):** (1) at the SQ-20 minimum cell sizes the widest labels do not fit (measured with the real fonts: `3,721` 30.7 px in 30; `28.12.99` 47.7 px in 40 and in 46), so the canvas scales a wider label down; the kit uses a smaller font on phones instead and `SquareCanvas` has no font-size input; decide between relying on the scaling and adding one. (2) Pass a whole-number `cellSize`: the 1 px gaps and the border fall between pixels and blur at a fractional size. (3) `cellSize` is a cell's own area; the grid is `side * cellSize + (side - 1) + 2` wide (`SquareGridGeometry.gridSize`).
 
 ---
 
