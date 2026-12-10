@@ -41,7 +41,7 @@ Wire [ZOD-GAN-003](../computation-engine/ZOD-GAN-003-implement-gann-date-number-
 
 ## Notes
 
-_No additional notes._
+- **From ZOD-SQR-008 (2026-12-10):** the today border is drawn from `SquareCanvas.todayCell`. Pass null in numbers mode; a number beyond the square is safe and draws nothing.
 
 ---
 

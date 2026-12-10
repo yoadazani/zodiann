@@ -6,7 +6,7 @@
 - **Category:** [Gann Square of Nine](../README.md#gann-square) (`gann-square/`)
 - **Phase:** Phase 3
 - **Priority:** High
-- **Status:** In Progress
+- **Status:** Done (host; see task notes)
 - **Scope:** MVP
 
 ## Description
@@ -25,9 +25,9 @@ Implement the exact inset-from-outside-in border stacking for every combination 
 
 ## Acceptance Criteria
 
-- [ ] All five border combinations render pixel-for-pixel matching MASTER.md §8.2 in the dark theme.
-- [ ] Light-theme selection uses the white+ink double treatment per D11 pending approval.
-- [ ] A center cell that is also today shows the double-turquoise treatment, matching SQ-7 exactly.
+- [x] All five border combinations render pixel-for-pixel matching MASTER.md §8.2 in the dark theme.
+- [x] Light-theme selection uses the white+ink double treatment per D11 pending approval.
+- [x] A center cell that is also today shows the double-turquoise treatment, matching SQ-7 exactly.
 
 ## Dependencies
 
@@ -49,6 +49,10 @@ Implement the exact inset-from-outside-in border stacking for every combination 
 - **From ZOD-SQR-005 (2026-12-10):** the borders are a further `SquareLayer` over the fills; `SquareGridGeometry.cellRectFor(n)` gives each cell's area (the 1 px gaps lie outside it), and the bold centre label is drawn by the labels layer (see the note in ZOD-SQR-006).
 - **From ZOD-SQR-006 (2026-12-10):** the centre cell is still drawn plain. The kit's `.cell.center` also gives its text the `text` colour at weight 600: extend the label cache's per-cell style (`_primaryStyleOf`) rather than drawing a second text. The cache receives only `SquareColors`, which does not hold `text`. Borders are a further `SquareLayer`; a canvas test asserts the default layer list.
 - **From ZOD-SQR-007 (2026-12-10):** the default layers are grid, fills, labels, marks. Put the border layer after the fills and before the labels, so the marks paint over it, and check by eye that a mark stays legible on selected and today cells (it sits inside the inset border).
+- **Done (host) 2026-12-10.** `SquareBorderLayer` sits between the fills and the text; `squareCellBorder` gives the bands of each state; `SquareCanvas` takes `selectedCell` and `todayCell`; the centre's text is `text` at weight 600. No device check is possible: nothing mounts the canvas until ZOD-SQR-020.
+- **No anti-aliasing on the bands:** at a 2.625 pixel ratio, two smoothed edges let the cell fill show between the bands.
+- **Evidence:** criteria 1 to 3, the pixel tests in `square_border_layer_test.dart` (every band of every state, both themes, MASTER colours as literals) and a by-eye comparison with `02-square-of-nine_dates_desktop_en_dark.png` and `_en_light.png`. The `+` and `×` marks stay legible on selected and today cells; only their edge touches the inner band.
+- **Deferred minors (code review):** the bands snap to whole device pixels at a fractional ratio while the fills stay smoothed; the `SquareLayer` doc comment still says later tasks add borders and marks; no test shows the centre label is laid out in the SemiBold face; each band allocates a `Paint`.
 
 ---
 
