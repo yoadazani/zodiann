@@ -42,6 +42,8 @@ Build the mode-dependent anchor input (hidden in numbers mode) and its shortcut 
 
 ## Notes
 
+- Hand-off from ZOD-SQR-001: the anchor joins `SquareState` in `feature_square` (the screen's one provider, ARCH-3), and `SquareController.setMode` must keep it across a mode switch. The field reads `mode` from `squareStateProvider`; ZOD-SQR-001 adds no visibility helper.
+
 - 2026-11-12 (product-owner decision, during ZOD-GAN-003 planning): in **date-and-time mode** the anchor field shows the anchor in the **device's current time zone**, so it always matches the center cell. Follow ZOD-GAN-003's time-zone rule: cells are shown in the device zone, with absolute steps. Example: after travelling to London, a saved `1.11.2026 00:00 (+02:00)` anchor shows as `31.10.2026 22:00`. In **dates mode** the field shows the anchor's own calendar date, which is unaffected by travel.
 
 ---
