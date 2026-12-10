@@ -57,8 +57,14 @@ final class FakeClock {
   /// The UTC instant the clock reads.
   DateTime now;
 
+  /// How many times the clock was read.
+  int reads = 0;
+
   /// The clock as the provider's function.
-  DateTime call() => now;
+  DateTime call() {
+    reads++;
+    return now;
+  }
 }
 
 /// Overrides that fix the Square screen's clock and zone.

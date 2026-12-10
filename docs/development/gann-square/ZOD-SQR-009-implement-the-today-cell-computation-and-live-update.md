@@ -6,7 +6,7 @@
 - **Category:** [Gann Square of Nine](../README.md#gann-square) (`gann-square/`)
 - **Phase:** Phase 3
 - **Priority:** High
-- **Status:** Not Started
+- **Status:** Done (host; see task notes)
 - **Scope:** MVP
 
 ## Description
@@ -25,8 +25,8 @@ Wire [ZOD-GAN-003](../computation-engine/ZOD-GAN-003-implement-gann-date-number-
 
 ## Acceptance Criteria
 
-- [ ] Today's cell number updates correctly after any anchor/mode/size change.
-- [ ] T-GAN-4's today-marking portion passes, including across a DST boundary.
+- [x] Today's cell number updates correctly after any anchor/mode/size change.
+- [x] T-GAN-4's today-marking portion passes, including across a DST boundary.
 
 ## Dependencies
 
@@ -42,6 +42,8 @@ Wire [ZOD-GAN-003](../computation-engine/ZOD-GAN-003-implement-gann-date-number-
 ## Notes
 
 - **From ZOD-SQR-008 (2026-12-10):** the today border is drawn from `SquareCanvas.todayCell`. Pass null in numbers mode; a number beyond the square is safe and draws nothing.
+- **Done (host) 2026-12-10.** Plan: [`docs/plans/ZOD-SQR-009-today-cell-live-update.md`](../../plans/ZOD-SQR-009-today-cell-live-update.md). `squareTodayCell` computes the number (also used by "Show up to today"); `SquareTodayHost` keeps it current with one minute timer and notifies only when it changes; `SquareTodaySummary` is the "Today · Cell N" tag. The number does not depend on the size, so a size change needs no recalculation. No device check is possible: nothing mounts these widgets until ZOD-SQR-019 and 020. A device time-zone change at runtime is not verified.
+- **Deferred minors from the code review:** a screen reader reads the tag and "Cell N" as two stops (wrap them in `MergeSemantics`); a host mounted before any lifecycle event and then sent straight to paused or detached keeps ticking (also wire `onPause` and `onDetach`); the timer keeps running while the screen is offstage under another route; no lifecycle test goes as far as `paused`.
 
 ---
 

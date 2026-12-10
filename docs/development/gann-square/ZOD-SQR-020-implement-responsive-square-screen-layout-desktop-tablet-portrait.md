@@ -35,6 +35,7 @@ Arrange the controls panel, square, and details panel per breakpoint, including 
 - [ZOD-SQR-012](../gann-square/ZOD-SQR-012-build-cell-details-core-fields.md) — Build cell details: core fields
 - [ZOD-SQR-013](../gann-square/ZOD-SQR-013-build-cell-details-date-mode-fields.md) — Build cell details: date-mode fields
 - [ZOD-SQR-015](../gann-square/ZOD-SQR-015-implement-the-squares-own-horizontal-scroll-container.md) — Implement the square's own horizontal-scroll container
+- [ZOD-SQR-009](../gann-square/ZOD-SQR-009-implement-the-today-cell-computation-and-live-update.md) — Implement the "today" cell computation and live update
 
 ## Specification References
 
@@ -49,6 +50,7 @@ Arrange the controls panel, square, and details panel per breakpoint, including 
 
 - **From ZOD-SQR-005 (2026-12-10):** mount `SquareCanvas` with plain values read from `squareStateProvider` (mode, size, anchor), `squareStepHours`, `squareTimeZoneProvider` and a `cellSize` from ZOD-SQR-014. A zone that is a new but equal instance does not rebuild the labels. `DeviceTimeZone` is one value, so a device time-zone change at runtime does not change the date-and-time labels until another input does; decide whether the screen needs to react to it. A new state field that changes a label (the step hours, ZOD-SQR-007) must reach the canvas as an input, or the labels will not follow it.
 - **From ZOD-SQR-008 (2026-12-10):** once the canvas is mounted, check the cell borders on the device: no seams between bands and clean outer edges at the real pixel ratio.
+- **From ZOD-SQR-009 (2026-12-10):** mount exactly one `SquareTodayHost` for the screen, above the controls panel, the square and the details panel. Wrap only the canvas in a `ValueListenableBuilder` on `SquareTodayHost.of(context)`, using a context below the host (a `Builder` or a child widget), and pass `todayCell`. Do not read the value higher up, or the whole screen rebuilds with it. Once mounted, check on the device that the mark moves at midnight and after the app returns from the background.
 
 ---
 

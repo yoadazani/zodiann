@@ -529,4 +529,17 @@ class ZodiannLocalizationsEn extends ZodiannLocalizations {
 
     return 'Now is more than $countString cells from the anchor. The square stopped at the largest size, $side × $side.';
   }
+
+  @override
+  String get tagToday => 'Today';
+
+  @override
+  String squareTodayCellNumber(int cell) {
+    final intl.NumberFormat cellNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String cellString = cellNumberFormat.format(cell);
+
+    return 'Cell $cellString';
+  }
 }

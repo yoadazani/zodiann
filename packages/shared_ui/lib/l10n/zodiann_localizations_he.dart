@@ -528,4 +528,17 @@ class ZodiannLocalizationsHe extends ZodiannLocalizations {
 
     return 'הרגע הנוכחי נמצא במרחק של יותר מ־$countString תאים מהעוגן. הריבוע נעצר בגודל הגדול ביותר, $side × $side.';
   }
+
+  @override
+  String get tagToday => 'היום';
+
+  @override
+  String squareTodayCellNumber(int cell) {
+    final intl.NumberFormat cellNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String cellString = cellNumberFormat.format(cell);
+
+    return 'תא $cellString';
+  }
 }
