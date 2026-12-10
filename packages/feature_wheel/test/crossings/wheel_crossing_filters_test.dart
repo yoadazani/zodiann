@@ -101,6 +101,39 @@ void main() {
     _widths(tester, [16, 16, 184, 16, 184], [324, 156, 156, 156, 156]);
   });
 
+  testWidgets('a phone with large text stacks the fields: no date is cut', (
+    tester,
+  ) async {
+    // 320 dp wide at the largest text scale (found on a phone, where the dates
+    // read "10.1" and no more): two fields across leave about 125 dp each.
+    await pumpFilters(
+      tester,
+      window: const Size(320, 900),
+      width: 288,
+      textScale: 2,
+    );
+    final b = _boxes(tester);
+    for (var i = 1; i < b.length; i++) {
+      expect(b[i].top, greaterThanOrEqualTo(b[i - 1].bottom), reason: '$i');
+      expect(b[i].left, b[0].left, reason: '$i');
+      expect(b[i].width, b[0].width, reason: '$i');
+    }
+  });
+
+  testWidgets('a phone at the usual large text keeps two columns', (
+    tester,
+  ) async {
+    await pumpFilters(
+      tester,
+      window: const Size(390, 900),
+      width: 356,
+      textScale: 1.1,
+    );
+    final b = _boxes(tester);
+    expect(b[2].top, b[1].top);
+    expect(b[4].top, b[3].top);
+  });
+
   testWidgets('1100 is two columns, 1101 is one row', (tester) async {
     await pumpFilters(tester, window: const Size(1100, 900));
     expect(_boxes(tester).map((r) => r.top.round()).toSet(), hasLength(3));

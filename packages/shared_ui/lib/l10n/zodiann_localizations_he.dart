@@ -258,6 +258,21 @@ class ZodiannLocalizationsHe extends ZodiannLocalizations {
   String get wheelTimeNow => 'עכשיו';
 
   @override
+  String get wheelTimeTitle => 'זמן';
+
+  @override
+  String get wheelPositionsTitle => 'מיקומים';
+
+  @override
+  String wheelPositionsCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString גופים';
+  }
+
+  @override
   String get wheelTimeOpenPicker => 'פתיחת לוח השנה';
 
   @override

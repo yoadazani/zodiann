@@ -24,7 +24,7 @@ final class CountingObserver extends ProviderObserver {
   }
 }
 
-Future<void> pumpWheelScreen(
+Future<void> pumpWheelDrawing(
   WidgetTester tester, {
   Size size = const Size(1200, 1000),
   Brightness brightness = Brightness.dark,
@@ -55,7 +55,7 @@ Future<void> pumpWheelScreen(
         themeMode: brightness == Brightness.dark
             ? ThemeMode.dark
             : ThemeMode.light,
-        home: const WheelScreen(),
+        home: const WheelDrawing(),
       ),
     ),
   );
@@ -67,7 +67,7 @@ WheelPainter painterOf(WidgetTester tester) =>
 void main() {
   testWidgets('ARCH-3: one provider, and no scope of its own', (tester) async {
     final observer = CountingObserver();
-    await pumpWheelScreen(tester, observer: observer);
+    await pumpWheelDrawing(tester, observer: observer);
     expect(
       observer.added.where(
         (p) =>
@@ -84,10 +84,10 @@ void main() {
   testWidgets('the state reaches the painter, and only the state', (
     tester,
   ) async {
-    await pumpWheelScreen(tester);
+    await pumpWheelDrawing(tester);
     final proportions = painterOf(tester).proportions;
     final container = ProviderScope.containerOf(
-      tester.element(find.byType(WheelScreen)),
+      tester.element(find.byType(WheelDrawing)),
     );
     container.read(wheelStateProvider.notifier).setPointerLongitude(42);
     await tester.pump();
@@ -99,9 +99,9 @@ void main() {
   testWidgets(
     'above 1100 uses the desktop table, 1100 and narrower the compact',
     (tester) async {
-      await pumpWheelScreen(tester, size: const Size(1101, 1000));
+      await pumpWheelDrawing(tester, size: const Size(1101, 1000));
       expect(painterOf(tester).proportions, WheelProportions.desktop);
-      await pumpWheelScreen(tester, size: const Size(1100, 1000));
+      await pumpWheelDrawing(tester, size: const Size(1100, 1000));
       expect(painterOf(tester).proportions, WheelProportions.compact);
       // The drag surface hit-tests with the table that is drawn.
       expect(
@@ -116,8 +116,8 @@ void main() {
   testWidgets('resizing across 1100 keeps the state and repaints', (
     tester,
   ) async {
-    await pumpWheelScreen(tester, size: const Size(1200, 1000));
-    ProviderScope.containerOf(tester.element(find.byType(WheelScreen)))
+    await pumpWheelDrawing(tester, size: const Size(1200, 1000));
+    ProviderScope.containerOf(tester.element(find.byType(WheelDrawing)))
         .read(wheelStateProvider.notifier)
         .setPointerLongitude(42);
     await tester.pump();
@@ -142,9 +142,9 @@ void main() {
   testWidgets('switching dark to light repaints with the light colours', (
     tester,
   ) async {
-    await pumpWheelScreen(tester);
+    await pumpWheelDrawing(tester);
     final dark = painterOf(tester).surfaces.line;
-    await pumpWheelScreen(tester, brightness: Brightness.light);
+    await pumpWheelDrawing(tester, brightness: Brightness.light);
     await tester.pumpAndSettle();
     expect(painterOf(tester).surfaces.line, isNot(dark));
   });
@@ -159,7 +159,7 @@ void main() {
       'the layers are the three fixed ones, the chords, the markers, then the '
       'pointer last',
       (tester) async {
-        await pumpWheelScreen(tester);
+        await pumpWheelDrawing(tester);
         final layers = layersOf(tester);
         expect(layers.map((l) => l.runtimeType).toList(), [
           SignRingLayer,
@@ -175,7 +175,7 @@ void main() {
     testWidgets('the markers are the port\'s positions at the moment', (
       tester,
     ) async {
-      await pumpWheelScreen(tester);
+      await pumpWheelDrawing(tester);
       final markers = markersOf(tester).markers;
       expect(markers, hasLength(Body.values.length));
       // FakePort: index·10 + days since 2026-01-01 (2026-11-09 is day 312).
@@ -218,7 +218,7 @@ void main() {
       testWidgets('close bodies spread at $separation degrees at $width wide', (
         tester,
       ) async {
-        await pumpWheelScreen(
+        await pumpWheelDrawing(
           tester,
           size: Size(width, 1000),
           port: FakePort(longitudes: closePair),
@@ -235,7 +235,7 @@ void main() {
     testWidgets('resizing across 1100 re-spreads without a new moment', (
       tester,
     ) async {
-      await pumpWheelScreen(tester, port: FakePort(longitudes: closePair));
+      await pumpWheelDrawing(tester, port: FakePort(longitudes: closePair));
       expect(sunMoonGap(tester), lessThan(16));
       tester.view.physicalSize = const Size(800, 1000);
       await tester.pump();
@@ -246,7 +246,7 @@ void main() {
     });
 
     testWidgets('the markers carry the port\'s motion', (tester) async {
-      await pumpWheelScreen(
+      await pumpWheelDrawing(
         tester,
         port: FakePort(speeds: {Body.saturn: -0.1}),
       );
@@ -261,9 +261,9 @@ void main() {
     });
 
     testWidgets('a moment change gives new markers', (tester) async {
-      await pumpWheelScreen(tester);
+      await pumpWheelDrawing(tester);
       final before = markersOf(tester).markers;
-      ProviderScope.containerOf(tester.element(find.byType(WheelScreen)))
+      ProviderScope.containerOf(tester.element(find.byType(WheelDrawing)))
           .read(wheelStateProvider.notifier)
           .setMoment(testMoment.add(const Duration(days: 1)));
       await tester.pump();
@@ -273,10 +273,10 @@ void main() {
     testWidgets('a pointer change keeps equal layers and asks the port '
         'nothing more', (tester) async {
       final port = FakePort();
-      await pumpWheelScreen(tester, port: port);
+      await pumpWheelDrawing(tester, port: port);
       final before = layersOf(tester);
       final calls = port.calls;
-      ProviderScope.containerOf(tester.element(find.byType(WheelScreen)))
+      ProviderScope.containerOf(tester.element(find.byType(WheelDrawing)))
           .read(wheelStateProvider.notifier)
           .setPointerLongitude(42);
       await tester.pump();
@@ -290,7 +290,7 @@ void main() {
 
     testWidgets('a failed body shows a notice naming it, and the rest are '
         'still drawn', (tester) async {
-      await pumpWheelScreen(tester, port: FakePort(failing: {Body.moon}));
+      await pumpWheelDrawing(tester, port: FakePort(failing: {Body.moon}));
       expect(find.text('No position for Moon'), findsOneWidget);
       expect(
         markersOf(tester).markers.map((m) => m.body),
@@ -300,7 +300,7 @@ void main() {
     });
 
     testWidgets('the notice is in Hebrew in a Hebrew locale', (tester) async {
-      await pumpWheelScreen(
+      await pumpWheelDrawing(
         tester,
         port: FakePort(failing: {Body.moon}),
         locale: const Locale('he'),
@@ -309,7 +309,7 @@ void main() {
     });
 
     testWidgets('no notice when every position succeeded', (tester) async {
-      await pumpWheelScreen(tester);
+      await pumpWheelDrawing(tester);
       expect(find.textContaining('No position'), findsNothing);
     });
   });
@@ -337,14 +337,14 @@ void main() {
     for (final (body, edge, kind) in edges) {
       testWidgets('${kind.name}: the chord is there at $edge and gone at '
           '${edge + 0.5}', (tester) async {
-        await pumpWheelScreen(
+        await pumpWheelDrawing(
           tester,
           port: FakePort(longitudes: {Body.sun: 0, body: edge}),
         );
         expect(pairOf(tester, Body.sun, body).map((c) => c.aspect.kind), [
           kind,
         ]);
-        await pumpWheelScreen(
+        await pumpWheelDrawing(
           tester,
           port: FakePort(longitudes: {Body.sun: 0, body: edge + 0.5}),
         );
@@ -355,7 +355,7 @@ void main() {
     testWidgets('a chord is at the true longitudes, not the displayed ones', (
       tester,
     ) async {
-      await pumpWheelScreen(
+      await pumpWheelDrawing(
         tester,
         port: FakePort(longitudes: {Body.sun: 227.05, Body.moon: 228.69}),
       );
@@ -374,13 +374,13 @@ void main() {
     });
 
     testWidgets('no chord ever names the node', (tester) async {
-      await pumpWheelScreen(tester);
+      await pumpWheelDrawing(tester);
       expect(chordsOf(tester).chords, isNotEmpty);
       for (final c in chordsOf(tester).chords) {
         expect(c.aspect.first, isNot(Body.node));
         expect(c.aspect.second, isNot(Body.node));
       }
-      await pumpWheelScreen(
+      await pumpWheelDrawing(
         tester,
         port: FakePort(longitudes: {Body.sun: 0, Body.node: 0}),
       );
@@ -393,7 +393,7 @@ void main() {
     testWidgets('a failed body keeps its notice and has no chord', (
       tester,
     ) async {
-      await pumpWheelScreen(
+      await pumpWheelDrawing(
         tester,
         port: FakePort(
           failing: {Body.mars},
@@ -409,9 +409,9 @@ void main() {
     });
 
     testWidgets('a pointer drag keeps the same chords layer', (tester) async {
-      await pumpWheelScreen(tester);
+      await pumpWheelDrawing(tester);
       final before = chordsOf(tester);
-      ProviderScope.containerOf(tester.element(find.byType(WheelScreen)))
+      ProviderScope.containerOf(tester.element(find.byType(WheelDrawing)))
           .read(wheelStateProvider.notifier)
           .setPointerLongitude(42);
       await tester.pump();
@@ -419,9 +419,9 @@ void main() {
     });
 
     testWidgets('a moment change gives new chords', (tester) async {
-      await pumpWheelScreen(tester);
+      await pumpWheelDrawing(tester);
       final before = chordsOf(tester);
-      ProviderScope.containerOf(tester.element(find.byType(WheelScreen)))
+      ProviderScope.containerOf(tester.element(find.byType(WheelDrawing)))
           .read(wheelStateProvider.notifier)
           .setMoment(testMoment.add(const Duration(days: 30)));
       await tester.pump();
@@ -438,7 +438,7 @@ void main() {
       testWidgets('render check: $name ${brightness.name}', skip: dir == null, (
         tester,
       ) async {
-        await pumpWheelScreen(tester, size: size, brightness: brightness);
+        await pumpWheelDrawing(tester, size: size, brightness: brightness);
         await tester.runAsync(() async {
           final boundary = tester.renderObject<RenderRepaintBoundary>(
             find

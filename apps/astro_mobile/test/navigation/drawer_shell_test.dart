@@ -14,6 +14,8 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
 
+import '../support/stub_router.dart';
+
 const _enNames = [
   'Zodiac wheel',
   'Gann Square of Nine',
@@ -64,7 +66,9 @@ Future<void> _pumpApp(
             final r = buildAppRouter(initialLocation: initialLocation);
             ref.onDispose(r.dispose);
             return r;
-          }),
+          })
+        else
+          stubRouter,
       ],
       child: const ZodiannApp(),
     ),

@@ -6,7 +6,7 @@
 - **Category:** [Zodiac Wheel](../README.md#zodiac-wheel) (`zodiac-wheel/`)
 - **Phase:** Phase 2
 - **Priority:** High
-- **Status:** Not Started
+- **Status:** Done (host)
 - **Scope:** MVP
 
 ## Description
@@ -25,8 +25,8 @@ Arrange the wheel panel, readout, Time panel, Positions table, and Degree crossi
 
 ## Acceptance Criteria
 
-- [ ] Layout matches each breakpoint's screenshot (panel order, grid proportions, column counts).
-- [ ] No horizontal page scroll is introduced at any breakpoint (NFR-C2).
+- [x] Layout matches each breakpoint's screenshot (panel order, grid proportions, column counts). *(Host: the panels' x, y and width, and the wheel, Time and Positions heights, are within 4 px (5 px vertical) of Chrome's measurement of the kit at 1440, 1180, 1101, 1000, 834 and 699, and renders at 1440, 834 and 390 were compared with the screenshots by eye. Known differences are listed in `test/fixtures/wheel_screen/README.md` and PROGRESS. Not compared on a device.)*
+- [x] No horizontal page scroll is introduced at any breakpoint (NFR-C2). *(Host: no sideways scroll view and no overflow at 320, 390, 700, 834, 1099, 1100, 1180, 1440 and 1920, and at 320 with text at 2.0. Not checked on a device.)*
 
 ## Dependencies
 
@@ -56,6 +56,7 @@ Arrange the wheel panel, readout, Time panel, Positions table, and Degree crossi
 - **From ZOD-WHL-021 (2026-12-07):** place `WheelCrossingsPanel`: it is the whole crossings panel (head, counter, filters, results), so this replaces the ZOD-WHL-020 note about a head and `WheelCrossingFilters`. It needs a bounded width. Give it a stable key so its state survives layout changes: "one query at a time" holds per panel, and a remount starts another. Device check: the real background search with the Swiss files, a wheel drag staying smooth during a long query, the list scrolling inside the phone page, a real retrograde triple crossing, and both languages.
 - **From ZOD-WHL-022 (2026-12-08):** give `WheelCrossingsPanel` a `wheelKey` on the wheel panel, created once in the screen's `State`. Use one non-lazy vertical page scroll view (`SingleChildScrollView`, not `ListView`), or the wheel is unmounted far down the page and nothing scrolls; the panel scrolls the scroll view nearest the wheel, so put no sideways one between them. Do not remove the top `MediaQuery` padding between the shell and the panel: it is taken as the top bar's height. Device check: the tap, the scroll under the top bar in both languages, reduced motion, and whether the positions table reads the crossed degree (it may read one arcminute short).
 - **From ZOD-WHL-024 (2026-12-08):** check the compact wheel on a device: glyph size (about 14.9 px at 390, 12 px at 320), the body labels (about 10.5 / 8.4 px) and degree numbers (about 7.7 / 6.2 px), the 16° spread, and the ℞ label overlap. At exactly 1100 the wheel is compact while `ZodiannBreakpoint` (readout, aspect legend) says desktop, so the tablet layout there would put the desktop readout row in the 250 column: handle it.
+- **Done 2026-12-09 (host), device checks 2026-12-10, code head `b1432a2`.** Plan: `docs/plans/ZOD-WHL-025-responsive-wheel-screen.md`. The screen is mounted at `/wheel`. Device checks were run on the phone (details and findings in `docs/PROGRESS.md`, "Device checks (WHL-025)"): the phone, tablet and desktop widths, frame timing, reduced motion, the date picker in Hebrew and English (which led to bundling the Material icon font), 320 dp at text scale 2.0, the English locale, the filter menus and a by-eye comparison of the compact wheel. TalkBack and the hardware keyboard were checked by the user and are recorded as the user's report. Still open: at 320 dp with text scale 2.0 some labels and table columns are ellipsized or cut, and at 360 and 375 dp the English aspect legend stacks (decisions recorded in PROGRESS). Host verification at this head: `packages/feature_wheel` 938 passed, 7 skipped; `packages/shared_ui` 1043 passed; `apps/astro_mobile` 386 passed; `dart test test/architecture` 335 passed; analyze clean. At exactly 1100 px the page is the desktop layout with the compact drawing (MASTER §6; the kit's CSS makes 1100 a tablet), which settles the ZOD-WHL-024 note about the readout in the 250 px column. The Degree crossings head has no Export button yet (ZOD-XLS-013).
 
 ---
 

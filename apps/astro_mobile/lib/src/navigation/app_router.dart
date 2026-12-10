@@ -1,3 +1,4 @@
+import 'package:feature_wheel/feature_wheel.dart' show WheelScreen;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -56,11 +57,23 @@ GoRouter buildAppRouter({
   ],
 );
 
+/// The screens the app has built so far: the wheel (ZOD-WHL-025). The other
+/// routes show the blank [ScreenStub] until their tasks replace it.
+Widget appScreenFor(AppRoute route) => switch (route) {
+  AppRoute.wheel => const WheelScreen(),
+  AppRoute.square ||
+  AppRoute.saved ||
+  AppRoute.settings ||
+  AppRoute.about => ScreenStub(route: route),
+};
+
 /// The one router for the app's lifetime, so rebuilding `ZodiannApp` (on a
 /// theme or locale change) never resets the screen. Override it to start
-/// elsewhere, for example to restore the last screen (ZOD-DAT-007).
+/// elsewhere, for example to restore the last screen (ZOD-DAT-007); the
+/// override must pass `screenBuilder: appScreenFor`, because [buildAppRouter]
+/// alone builds the blank [ScreenStub] on every route.
 final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
-  final router = buildAppRouter();
+  final router = buildAppRouter(screenBuilder: appScreenFor);
   ref.onDispose(router.dispose);
   return router;
 });

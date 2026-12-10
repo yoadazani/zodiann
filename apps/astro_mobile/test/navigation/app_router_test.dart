@@ -12,6 +12,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'deep_link_cases.dart';
+import '../support/stub_router.dart';
 
 Future<void> _pumpApp(WidgetTester tester, {String? initialLocation}) async {
   await tester.pumpWidget(
@@ -22,7 +23,9 @@ Future<void> _pumpApp(WidgetTester tester, {String? initialLocation}) async {
             final router = buildAppRouter(initialLocation: initialLocation);
             ref.onDispose(router.dispose);
             return router;
-          }),
+          })
+        else
+          stubRouter,
       ],
       child: const ZodiannApp(),
     ),

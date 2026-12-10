@@ -1,0 +1,73 @@
+// ZOD-WHL-025: the app's router shows the real wheel screen at /wheel.
+import 'package:astro_core/astro_core.dart';
+import 'package:astro_mobile/src/app.dart';
+import 'package:astro_mobile/src/navigation/app_router.dart';
+import 'package:astro_mobile/src/navigation/screen_stub.dart';
+import 'package:feature_wheel/feature_wheel.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show Size;
+import 'package:shared_ui/shared_ui.dart' show ZodiannTopBar;
+
+/// Every body at a fixed longitude, so the wheel screen can draw.
+class _Port implements EphemerisPort {
+  @override
+  UtcRange get coveredRange => UtcRange(DateTime.utc(1800), DateTime.utc(2400));
+
+  @override
+  EphemerisResult position(Body body, DateTime utc) => EphemerisSuccess(
+    EclipticPosition(longitude: body.index * 30.0, speed: 1),
+  );
+
+  @override
+  EclipticPosition meanAscendingNode(DateTime utc) =>
+      throw UnimplementedError();
+}
+
+Future<ProviderContainer> _pump(WidgetTester tester) async {
+  tester.view.devicePixelRatio = 1;
+  tester.view.physicalSize = const Size(390, 844);
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        wheelEphemerisProvider.overrideWithValue(_Port()),
+        wheelCrossingSearchProvider.overrideWithValue(
+          (query) async => CrossingQuerySuccess(rows: const [], total: 0),
+        ),
+      ],
+      child: const ZodiannApp(),
+    ),
+  );
+  await tester.pumpAndSettle();
+  return ProviderScope.containerOf(
+    tester.element(find.byType(ZodiannApp)),
+    listen: false,
+  );
+}
+
+void main() {
+  testWidgets('the wheel route shows the wheel screen, not the stub', (
+    tester,
+  ) async {
+    await _pump(tester);
+    expect(find.byType(WheelScreen), findsOneWidget);
+    expect(find.byType(ScreenStub), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the other routes still show their stubs', (tester) async {
+    final container = await _pump(tester);
+    container.read(appRouterProvider).go('/square');
+    await tester.pumpAndSettle();
+    expect(find.byType(WheelScreen), findsNothing);
+    expect(find.byType(ScreenStub), findsOneWidget);
+  });
+
+  testWidgets('the first panel starts below the top bar', (tester) async {
+    await _pump(tester);
+    final bar = tester.getBottomLeft(find.byType(ZodiannTopBar)).dy;
+    final panel = tester.getTopLeft(find.byType(WheelDragModeBar)).dy;
+    expect(panel, greaterThan(bar));
+  });
+}

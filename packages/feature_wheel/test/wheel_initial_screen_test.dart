@@ -37,7 +37,7 @@ void main() {
       pinPointer: false,
       screen: ValueListenableBuilder<bool>(
         valueListenable: shown,
-        builder: (_, on, _) => on ? const WheelScreen() : const SizedBox(),
+        builder: (_, on, _) => on ? const WheelDrawing() : const SizedBox(),
       ),
     );
     final container = containerOf(tester);
@@ -47,7 +47,7 @@ void main() {
       ..setMoment(later);
     shown.value = false;
     await tester.pump();
-    expect(find.byType(WheelScreen), findsNothing);
+    expect(find.byType(WheelDrawing), findsNothing);
     shown.value = true;
     await tester.pump();
     final state = container.read(wheelStateProvider);

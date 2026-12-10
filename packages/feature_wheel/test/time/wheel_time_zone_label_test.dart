@@ -10,6 +10,8 @@ import '../support/time_harness.dart';
 final String _lri = String.fromCharCode(0x2066);
 final String _pdi = String.fromCharCode(0x2069);
 String _ltr(String text) => '$_lri$text$_pdi';
+// The word joiner (U+2060) the label puts after each slash in a zone name.
+final String _wj = String.fromCharCode(0x2060);
 
 void main() {
   testWidgets('names the device zone and the offset at the shown moment', (
@@ -17,7 +19,9 @@ void main() {
   ) async {
     await pumpTimePanel(tester);
     expect(
-      find.text('Device time, ${_ltr('Asia/Jerusalem')} (${_ltr('UTC+2')})'),
+      find.text(
+        'Device time, ${_ltr('Asia/${_wj}Jerusalem')} (${_ltr('UTC+2')})',
+      ),
       findsOneWidget,
     );
   });
@@ -41,7 +45,7 @@ void main() {
       zone: FixedOffsetTimeZone(-300),
       zoneName: 'America/New_York',
     );
-    expect(find.textContaining('America/New_York'), findsOneWidget);
+    expect(find.textContaining('America/${_wj}New_York'), findsOneWidget);
     expect(find.textContaining('UTC-5'), findsOneWidget);
     expect(find.textContaining('Jerusalem'), findsNothing);
   });
@@ -56,7 +60,9 @@ void main() {
   ) async {
     await pumpTimePanel(tester, locale: const Locale('he'));
     expect(
-      find.text('שעון המכשיר, ${_ltr('Asia/Jerusalem')} (${_ltr('UTC+2')})'),
+      find.text(
+        'שעון המכשיר, ${_ltr('Asia/${_wj}Jerusalem')} (${_ltr('UTC+2')})',
+      ),
       findsOneWidget,
     );
   });

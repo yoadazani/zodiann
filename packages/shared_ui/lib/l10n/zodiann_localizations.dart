@@ -570,6 +570,24 @@ abstract class ZodiannLocalizations {
   /// **'Now'**
   String get wheelTimeNow;
 
+  /// Title of the wheel screen's Time panel (kit.js time; ZOD-WHL-025).
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get wheelTimeTitle;
+
+  /// Title of the wheel screen's Positions panel (kit.js positions; ZOD-WHL-025).
+  ///
+  /// In en, this message translates to:
+  /// **'Positions'**
+  String get wheelPositionsTitle;
+
+  /// The Positions panel's meta: how many bodies the table lists (kit.js positionsMeta, '11 bodies'; ZOD-WHL-025). No singular: the table always lists the eleven bodies.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} bodies'**
+  String wheelPositionsCount(int count);
+
   /// Screen-reader action on the date-and-time field that opens the date and time pickers. Not in the kit: the kit's calendar icon is decoration (ZOD-WHL-014, owner decision).
   ///
   /// In en, this message translates to:

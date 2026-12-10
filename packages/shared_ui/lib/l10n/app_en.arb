@@ -352,6 +352,24 @@
   "@wheelTimeNow": {
     "description": "The Time panel's button that shows the current moment (kit.js now; ZOD-WHL-014)."
   },
+  "wheelTimeTitle": "Time",
+  "@wheelTimeTitle": {
+    "description": "Title of the wheel screen's Time panel (kit.js time; ZOD-WHL-025)."
+  },
+  "wheelPositionsTitle": "Positions",
+  "@wheelPositionsTitle": {
+    "description": "Title of the wheel screen's Positions panel (kit.js positions; ZOD-WHL-025)."
+  },
+  "wheelPositionsCount": "{count} bodies",
+  "@wheelPositionsCount": {
+    "description": "The Positions panel's meta: how many bodies the table lists (kit.js positionsMeta, '11 bodies'; ZOD-WHL-025). No singular: the table always lists the eleven bodies.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
   "wheelTimeOpenPicker": "Open the calendar",
   "@wheelTimeOpenPicker": {
     "description": "Screen-reader action on the date-and-time field that opens the date and time pickers. Not in the kit: the kit's calendar icon is decoration (ZOD-WHL-014, owner decision)."

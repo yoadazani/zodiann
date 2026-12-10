@@ -63,7 +63,7 @@ Future<void> pumpStepControl(
                 alignment: Alignment.topLeft,
                 child: SizedBox(width: width, child: const WheelStepControl()),
               ),
-              if (port != null) const Expanded(child: WheelScreen()),
+              if (port != null) const Expanded(child: WheelDrawing()),
             ],
           ),
         ),

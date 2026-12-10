@@ -162,13 +162,71 @@ void main() {
       expect(tester.getSize(find.byType(AspectLegend)).width, 390);
     });
 
-    testWidgets('the text scale decides the cut-over at 390', (tester) async {
-      await _pump(tester, size: const Size(390, 800), textScale: 1.25);
+    // The real phone panel is 327 px wide (390 less the page gutters and the
+    // panel padding). The English labels are longer than the Hebrew ones, so
+    // at the phone's usual font scale of 1.1 they only fit one line by
+    // shrinking toward the design size; both locales show the one row.
+    for (final locale in ['en', 'he']) {
+      for (final scale in [1.0, 1.1]) {
+        testWidgets('$locale keeps one row in the 327 px phone panel at '
+            'font scale $scale', (tester) async {
+          await _pump(
+            tester,
+            size: const Size(390, 800),
+            boxWidth: 327,
+            locale: Locale(locale),
+            textScale: scale,
+          );
+          final rects = [for (final id in _ids) tester.getRect(_row(id))];
+          for (final rect in rects) {
+            expect(rect.top, rects.first.top, reason: locale);
+          }
+          for (final id in _ids) {
+            expect(
+              tester.getRect(_label(id)).height,
+              lessThan(20),
+              reason: '$locale $id is one line',
+            );
+          }
+          expect(tester.takeException(), isNull);
+        });
+      }
+    }
+
+    testWidgets('never draws the one row below the design size', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        size: const Size(390, 800),
+        boxWidth: 327,
+        textScale: 1.1,
+      );
+      for (final id in _ids) {
+        final text = tester.widget<Text>(_label(id));
+        final scaled = text.textScaler!.scale(12);
+        expect(scaled, greaterThanOrEqualTo(12), reason: id);
+        expect(scaled, lessThanOrEqualTo(12 * 1.1 + 0.001), reason: id);
+      }
+    });
+
+    testWidgets('stacks when even the design size does not fit', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        size: const Size(390, 800),
+        boxWidth: 300,
+        textScale: 1.1,
+      );
       expect(
         tester.getRect(_row('hard')).top,
-        tester.getRect(_row('conj')).top,
+        greaterThan(tester.getRect(_row('conj')).bottom),
       );
-      await _pump(tester, size: const Size(390, 800), textScale: 1.3);
+    });
+
+    testWidgets('large text still stacks at 390', (tester) async {
+      await _pump(tester, size: const Size(390, 800), textScale: 1.5);
       expect(
         tester.getRect(_row('hard')).top,
         greaterThan(tester.getRect(_row('conj')).bottom),
