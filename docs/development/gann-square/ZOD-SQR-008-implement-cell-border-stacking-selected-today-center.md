@@ -44,6 +44,8 @@ Implement the exact inset-from-outside-in border stacking for every combination 
 
 - This task touches an item flagged **needing approval** in `design-reference/zodiann/DESIGN_DECISIONS.md` — confirm the interpretation above with the product owner before implementing.
 
+- **Product decisions (2026-12-10):** the light theme follows D11 (ink line outside a white line). A cell that is selected, today and the center shows 2px `sel-outer`, then the double turquoise inside it (2px `today`, 2px gap, 2px `today`).
+
 - **From ZOD-SQR-005 (2026-12-10):** the borders are a further `SquareLayer` over the fills; `SquareGridGeometry.cellRectFor(n)` gives each cell's area (the 1 px gaps lie outside it), and the bold centre label is drawn by the labels layer (see the note in ZOD-SQR-006).
 - **From ZOD-SQR-006 (2026-12-10):** the centre cell is still drawn plain. The kit's `.cell.center` also gives its text the `text` colour at weight 600: extend the label cache's per-cell style (`_primaryStyleOf`) rather than drawing a second text. The cache receives only `SquareColors`, which does not hold `text`. Borders are a further `SquareLayer`; a canvas test asserts the default layer list.
 - **From ZOD-SQR-007 (2026-12-10):** the default layers are grid, fills, labels, marks. Put the border layer after the fills and before the labels, so the marks paint over it, and check by eye that a mark stays legible on selected and today cells (it sits inside the inset border).
