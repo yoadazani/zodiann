@@ -2,6 +2,8 @@ import 'package:feature_square/src/canvas/square_canvas.dart';
 import 'package:feature_square/src/canvas/square_grid_layer.dart';
 import 'package:feature_square/src/canvas/square_highlight_layer.dart';
 import 'package:feature_square/src/canvas/square_labels_layer.dart';
+import 'package:feature_square/src/canvas/square_layer.dart';
+import 'package:feature_square/src/canvas/square_marks_layer.dart';
 import 'package:feature_square/src/canvas/square_painter.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -51,8 +53,83 @@ Finder get _paint => find.descendant(
 SquarePainter _painter(WidgetTester tester) =>
     tester.widget<CustomPaint>(_paint).painter! as SquarePainter;
 
+/// Where the canvas's marks end up: each mark's top-right corner, in cell
+/// order.
+List<Offset> _markCorners(SquarePainter painter) {
+  final canvas = TestRecordingCanvas();
+  const SquareMarksLayer().paint(
+    SquareDrawing(
+      canvas: canvas,
+      geometry: painter.geometry,
+      colors: painter.colors,
+      surfaces: painter.surfaces,
+      labels: painter.labels,
+    ),
+  );
+  final offsets = [
+    for (final r in canvas.invocations)
+      if (r.invocation.memberName == #drawParagraph)
+        r.invocation.positionalArguments[1] as Offset,
+  ];
+  var at = 0;
+  return [
+    for (final e in painter.labels.entries)
+      if (e.highlight case final category?)
+        if (painter.labels.markFor(category) case final mark?)
+          offsets[at++] + Offset(mark.width, 0),
+  ];
+}
+
 void main() {
   setUpAll(loadCellFonts);
+
+  testWidgets('the marks are in the same corner in English and Hebrew', (
+    tester,
+  ) async {
+    Future<(List<Offset>, String?)> corners(
+      ZodiannScript script,
+      TextDirection direction,
+    ) async {
+      await tester.pumpWidget(
+        _app(
+          _canvas(side: 9),
+          theme: withZodiannScript(ZodiannTheme.graphite, script),
+          direction: direction,
+        ),
+      );
+      await tester.pumpAndSettle();
+      final painter = _painter(tester);
+      final mark = painter.labels.markFor(HighlightCategory.axis)!;
+      return (_markCorners(painter), mark.text!.style!.fontFamily);
+    }
+
+    final (english, latinFont) = await corners(
+      ZodiannScript.latin,
+      TextDirection.ltr,
+    );
+    final (hebrew, hebrewFont) = await corners(
+      ZodiannScript.hebrew,
+      TextDirection.rtl,
+    );
+    expect(hebrewFont, isNot(latinFont), reason: 'Hebrew was applied');
+    final geometry = _painter(tester).geometry;
+    final expected = <Offset>[];
+    final entries = _painter(tester).labels.entries;
+    for (var n = 1; n <= 81; n++) {
+      final category = entries[n - 1].highlight;
+      if (category == null || category == HighlightCategory.eighth) continue;
+      final rect = geometry.cellRectFor(n);
+      expected.add(Offset(rect.right - 3, rect.top + 1));
+    }
+    expect(english, hasLength(32));
+    for (final (name, got) in [('English', english), ('Hebrew', hebrew)]) {
+      expect(got, hasLength(expected.length), reason: name);
+      for (var i = 0; i < expected.length; i++) {
+        expect(got[i].dx, closeTo(expected[i].dx, 0.01), reason: '$name $i');
+        expect(got[i].dy, closeTo(expected[i].dy, 0.01), reason: '$name $i');
+      }
+    }
+  });
 
   testWidgets('a 61 x 61 square is one painter, not 3,721 widgets', (
     tester,
@@ -188,6 +265,7 @@ void main() {
       (e) => e.highlight == HighlightCategory.axis,
     );
     final primary = axis.primary;
+    final mark = before.markFor(HighlightCategory.axis)!;
     expect(
       primary.text!.style!.color,
       ZodiannTheme.graphite.extension<SquareColors>()!.axisInk,
@@ -206,9 +284,19 @@ void main() {
       ZodiannTheme.porcelain.extension<SquareColors>()!.axisInk,
     );
     expect(axis.primary.text!.style!.fontWeight, FontWeight.w500);
+    expect(after.markFor(HighlightCategory.axis), same(mark));
+    final porcelainInk = ZodiannTheme.porcelain
+        .extension<SquareColors>()!
+        .axisInk;
+    expect(
+      mark.text!.style!.color!.toARGB32() & 0xFFFFFF,
+      porcelainInk.toARGB32() & 0xFFFFFF,
+    );
+    expect(mark.text!.style!.color!.a, closeTo(0.7, 1e-3));
     expect(before.entries, isNotEmpty, reason: 'the cache was not disposed');
   });
-  testWidgets('by default it paints the grid, the fills, then the text', (
+
+  testWidgets('by default it paints the grid, fills, text, then marks', (
     tester,
   ) async {
     await tester.pumpWidget(_app(_canvas(side: 9)));
@@ -216,6 +304,7 @@ void main() {
       SquareGridLayer,
       SquareHighlightLayer,
       SquareLabelsLayer,
+      SquareMarksLayer,
     ]);
   });
 
