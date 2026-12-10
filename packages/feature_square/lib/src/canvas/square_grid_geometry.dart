@@ -1,0 +1,62 @@
+import 'dart:ui' show Rect;
+
+import 'package:gann_core/gann_core.dart' show SquareConfig, spiralCell;
+
+/// The width of the gap between cells and of the outer border: 1 px each
+/// (MASTER §8.2; `kit.css` `.sq`).
+const double squareLineWidth = 1;
+
+/// Where each cell of the square sits on the canvas (pure geometry).
+///
+/// [cellSize] is the side of a cell's own area, as the kit's
+/// `grid-template-columns: repeat(side, cell px)`; the 1 px gaps and the 1 px
+/// border lie outside it, so the grid is a little larger than
+/// `side * cellSize` ([gridSize]).
+final class SquareGridGeometry {
+  /// A grid of [side] cells across, each [cellSize] logical pixels square.
+  /// [side] must be odd, from [SquareConfig.minSize] to
+  /// [SquareConfig.maxSize].
+  SquareGridGeometry({required this.side, required this.cellSize}) {
+    if (side.isEven ||
+        side < SquareConfig.minSize ||
+        side > SquareConfig.maxSize) {
+      throw ArgumentError.value(side, 'side', 'must be odd, from 3 to 61');
+    }
+    if (cellSize <= 0) {
+      throw ArgumentError.value(cellSize, 'cellSize', 'must be positive');
+    }
+  }
+
+  /// The cells across (and down).
+  final int side;
+
+  /// The side of one cell's own area.
+  final double cellSize;
+
+  /// The width and the height of the whole grid, border included.
+  double get gridSize =>
+      side * cellSize + (side - 1) * squareLineWidth + 2 * squareLineWidth;
+
+  /// The area of the cell in column [col], row [row] (both from 0, the top
+  /// left).
+  Rect cellRect(int col, int row) {
+    final step = cellSize + squareLineWidth;
+    return Rect.fromLTWH(
+      squareLineWidth + col * step,
+      squareLineWidth + row * step,
+      cellSize,
+      cellSize,
+    );
+  }
+
+  /// The area of cell number [n] (1 is the centre; 2 is to its west, then the
+  /// spiral goes clockwise: `spiralCell`, as the kit's `cellXY`).
+  Rect cellRectFor(int n) {
+    if (n < 1 || n > side * side) {
+      throw ArgumentError.value(n, 'n', 'is not a cell of this square');
+    }
+    final cell = spiralCell(n);
+    final half = (side - 1) ~/ 2;
+    return cellRect(cell.x + half, cell.y + half);
+  }
+}
