@@ -222,7 +222,7 @@ void main() {
           'SQ-20 fit, highlighted (500): $mode "$widest" is '
           '${bold.width.toStringAsFixed(1)} px wide in a $size px cell',
         );
-        expect(bold.width, greaterThanOrEqualTo(p.width));
+        expect(bold.width, greaterThan(p.width), reason: 'the Medium face');
       });
     }
   });
