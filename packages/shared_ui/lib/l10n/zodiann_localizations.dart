@@ -893,6 +893,36 @@ abstract class ZodiannLocalizations {
   /// In en, this message translates to:
   /// **'That time does not exist in your time zone, because the clock changes then. Choose another time.'**
   String get squareAnchorErrorSkipped;
+
+  /// Label above the Square screen's size control (kit.js size; ZOD-SQR-003, SQ-10).
+  ///
+  /// In en, this message translates to:
+  /// **'Size'**
+  String get squareSizeLabel;
+
+  /// The size control's last segment: a custom cell count (kit.js custom; ZOD-SQR-003, SQ-10).
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get squareSizeCustom;
+
+  /// Label of the Cells field beside the size control, editable only in Custom (kit.js cells; ZOD-SQR-003, SQ-10).
+  ///
+  /// In en, this message translates to:
+  /// **'Cells'**
+  String get squareCellsLabel;
+
+  /// The line under the Square controls: the actual cell count and the dimensions (kit.js cellsLine, '289 cells, 17 × 17'; ZOD-SQR-003, SQ-10). No singular: a square has at least nine cells.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} cells, {side} × {side}'**
+  String squareCellsSummary(int count, int side);
+
+  /// Under the Cells field when the typed count is not a whole number from {min} to {max} (SQ-10, NFR-R2). {side} is the largest square's side. Not in the kit: approved with the ZOD-SQR-003 plan.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a whole number of cells from {min} to {max} (the largest square is {side} × {side}).'**
+  String squareCellsError(int min, int max, int side);
 }
 
 class _ZodiannLocalizationsDelegate

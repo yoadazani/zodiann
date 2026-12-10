@@ -131,5 +131,47 @@
   "squareAnchorOpenPicker": "פתיחת לוח השנה",
   "squareAnchorErrorDate": "הזינו תאריך כמו {example}.",
   "squareAnchorErrorDateTime": "הזינו תאריך ושעה כמו {example}, בשעון 24 שעות.",
-  "squareAnchorErrorSkipped": "השעה הזאת לא קיימת באזור הזמן שלכם, כי השעון משתנה אז. בחרו שעה אחרת."
+  "squareAnchorErrorSkipped": "השעה הזאת לא קיימת באזור הזמן שלכם, כי השעון משתנה אז. בחרו שעה אחרת.",
+  "squareSizeLabel": "גודל",
+  "@squareSizeLabel": {
+    "description": "Label above the Square screen's size control (kit.js size; ZOD-SQR-003, SQ-10)."
+  },
+  "squareSizeCustom": "מותאם",
+  "@squareSizeCustom": {
+    "description": "The size control's last segment: a custom cell count (kit.js custom; ZOD-SQR-003, SQ-10)."
+  },
+  "squareCellsLabel": "תאים",
+  "@squareCellsLabel": {
+    "description": "Label of the Cells field beside the size control, editable only in Custom (kit.js cells; ZOD-SQR-003, SQ-10)."
+  },
+  "squareCellsSummary": "{count} תאים, {side} × {side}",
+  "@squareCellsSummary": {
+    "description": "The line under the Square controls: the actual cell count and the dimensions (kit.js cellsLine, '289 cells, 17 × 17'; ZOD-SQR-003, SQ-10). No singular: a square has at least nine cells.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "side": {
+        "type": "int"
+      }
+    }
+  },
+  "squareCellsError": "הזינו מספר תאים שלם מ-{min} עד {max} (הריבוע הגדול ביותר הוא {side} × {side}).",
+  "@squareCellsError": {
+    "description": "Under the Cells field when the typed count is not a whole number from {min} to {max} (SQ-10, NFR-R2). {side} is the largest square's side. Not in the kit: approved with the ZOD-SQR-003 plan.",
+    "placeholders": {
+      "min": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "max": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "side": {
+        "type": "int"
+      }
+    }
+  }
 }
