@@ -3,12 +3,17 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:shared_ui/shared_ui.dart';
 
-/// The text faces the square's cells draw with (Regular only: the `cell` text
-/// role is weight 400), relative to `packages/shared_ui/assets/fonts/`.
+/// The text faces the square's cells draw with: Regular (the `cell` text role,
+/// weight 400) and Medium (highlighted cells, weight 500), relative to
+/// `packages/shared_ui/assets/fonts/`.
 const _cellFontFiles = {
-  ZodiannFonts.plexSans: ['ibm-plex-sans/IBMPlexSans-Regular.ttf'],
+  ZodiannFonts.plexSans: [
+    'ibm-plex-sans/IBMPlexSans-Regular.ttf',
+    'ibm-plex-sans/IBMPlexSans-Medium.ttf',
+  ],
   ZodiannFonts.plexSansHebrew: [
     'ibm-plex-sans-hebrew/IBMPlexSansHebrew-Regular.ttf',
+    'ibm-plex-sans-hebrew/IBMPlexSansHebrew-Medium.ttf',
   ],
 };
 
@@ -28,7 +33,7 @@ Directory _repoRoot() {
   }
 }
 
-/// Loads the faces the `cell` role draws with, under the names the engine
+/// Loads the faces the cells draw with, under the names the engine
 /// uses for package fonts (`flutter_test` loads no font manifest; without
 /// them text is measured in the test font, every glyph one em wide).
 Future<void> loadCellFonts() async {

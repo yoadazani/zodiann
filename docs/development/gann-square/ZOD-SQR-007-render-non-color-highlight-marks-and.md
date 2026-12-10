@@ -40,7 +40,7 @@ Draw the small corner glyph that lets highlights be distinguished without relyin
 
 ## Notes
 
-_No additional notes._
+- **From ZOD-SQR-006 (2026-12-10):** each cell's category is on `SquareLabelEntry.highlight` and the colours come from `square_highlight_style.dart`. Draw the marks as a further `SquareLayer` above `SquareHighlightLayer` in `SquareCanvas`'s default list (a canvas test asserts that list). The kit's `.cell .mk`: 9 px, weight 500, opacity 0.7, top 1 px, right 3 px (the grid is always left to right).
 
 ---
 

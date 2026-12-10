@@ -2,12 +2,26 @@ import 'package:feature_square/src/canvas/square_grid_geometry.dart';
 import 'package:feature_square/src/canvas/square_label_cache.dart';
 import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:feature_square/src/canvas/square_highlight_style.dart';
 import 'package:gann_core/gann_core.dart'
-    show FixedOffsetTimeZone, LocalTimeZone, OffsetDateTime, SquareMode;
+    show
+        FixedOffsetTimeZone,
+        HighlightCategory,
+        LocalTimeZone,
+        OffsetDateTime,
+        SquareMode,
+        classifyHighlight,
+        spiralCell;
+import 'package:material_ui/material_ui.dart' show ThemeData;
+import 'package:shared_ui/shared_ui.dart' show SquareColors, ZodiannTheme;
 
 final OffsetDateTime _anchor = OffsetDateTime(DateTime.utc(2022, 1, 4), 0);
 final LocalTimeZone _zone = FixedOffsetTimeZone(0);
 const TextStyle _style = TextStyle(fontSize: 11.5, color: Color(0xFF888888));
+final ThemeData _graphite = ZodiannTheme.graphite;
+final SquareColors _graphiteColors = _graphite.extension<SquareColors>()!;
+final SquareColors _porcelainColors = ZodiannTheme.porcelain
+    .extension<SquareColors>()!;
 
 final class _Counting {
   int made = 0;
@@ -30,6 +44,7 @@ SquareLabelCache _cache(
   int side = 3,
   double cellSize = 52,
   TextStyle style = _style,
+  SquareColors? colors,
   OffsetDateTime? anchor,
   int stepHours = 4,
   LocalTimeZone? zone,
@@ -40,10 +55,12 @@ SquareLabelCache _cache(
   stepHours: stepHours,
   zone: zone ?? _zone,
   style: style,
+  colors: colors ?? _graphiteColors,
   painterFactory: counting.call,
 );
 
 void main() {
+  _highlightTests();
   test('nothing is laid out until the labels are first read', () {
     final counting = _Counting();
     final cache = _cache(counting);
@@ -127,7 +144,10 @@ void main() {
     final cache = _cache(counting, mode: SquareMode.datetime);
     final first = cache.entries.first;
     final made = counting.made;
-    cache.recolor(_style.copyWith(color: const Color(0xFF102030)));
+    cache.recolor(
+      _style.copyWith(color: const Color(0xFF102030)),
+      _graphiteColors,
+    );
     expect(counting.made, made, reason: 'no new layout');
     expect(identical(cache.entries.first, first), isTrue);
     expect(first.primary.text!.style!.color, const Color(0xFF102030));
@@ -146,7 +166,10 @@ void main() {
     'recolor before the first read is applied when the labels are built',
     () {
       final cache = _cache(_Counting());
-      cache.recolor(_style.copyWith(color: const Color(0xFF102030)));
+      cache.recolor(
+        _style.copyWith(color: const Color(0xFF102030)),
+        _graphiteColors,
+      );
       expect(
         cache.entries.first.primary.text!.style!.color,
         const Color(0xFF102030),
@@ -173,5 +196,122 @@ void main() {
     final cache = _cache(_Counting());
     cache.dispose();
     expect(() => cache.entries, throwsStateError);
+  });
+}
+
+void _highlightTests() {
+  group('highlights', () {
+    int count(SquareLabelCache c, HighlightCategory? h) =>
+        c.entries.where((e) => e.highlight == h).length;
+
+    test('3 x 3: 4 axis, 4 diagonal, 0 eighth, the centre none', () {
+      final cache = _cache(_Counting());
+      expect(count(cache, HighlightCategory.axis), 4);
+      expect(count(cache, HighlightCategory.diagonal), 4);
+      expect(count(cache, HighlightCategory.eighth), 0);
+      expect(cache.entries.first.highlight, isNull);
+      cache.dispose();
+    });
+
+    test('9 x 9: 16 blue, 16 yellow, 16 gray', () {
+      final cache = _cache(_Counting(), side: 9);
+      expect(count(cache, HighlightCategory.axis), 16);
+      expect(count(cache, HighlightCategory.diagonal), 16);
+      expect(count(cache, HighlightCategory.eighth), 16);
+      expect(count(cache, null), 81 - 48);
+      cache.dispose();
+    });
+
+    for (final side in [5, 61]) {
+      test('$side x $side: every entry is classifyHighlight of its cell', () {
+        final cache = _cache(_Counting(), side: side, cellSize: 30);
+        for (var n = 1; n <= side * side; n++) {
+          expect(
+            cache.entries[n - 1].highlight,
+            classifyHighlight(spiralCell(n)),
+            reason: 'cell $n',
+          );
+        }
+        cache.dispose();
+      });
+    }
+
+    test('the pattern is the same in every mode and for every anchor', () {
+      List<HighlightCategory?> of(SquareMode m, OffsetDateTime a) {
+        final c = _cache(_Counting(), side: 9, mode: m, anchor: a);
+        final r = [for (final e in c.entries) e.highlight];
+        c.dispose();
+        return r;
+      }
+
+      final base = of(SquareMode.numbers, _anchor);
+      expect(of(SquareMode.dates, _anchor), base);
+      expect(of(SquareMode.datetime, _anchor), base);
+      expect(
+        of(SquareMode.dates, OffsetDateTime(DateTime.utc(2030, 5, 6), 0)),
+        base,
+      );
+    });
+
+    test('highlighted text is in its own ink at weight 500, others plain', () {
+      final cache = _cache(_Counting(), side: 9);
+      for (final e in cache.entries) {
+        final style = e.primary.text!.style!;
+        final h = e.highlight;
+        if (h == null) {
+          expect(style.color, _style.color);
+          expect(style.fontWeight, _style.fontWeight);
+        } else {
+          expect(style.color, squareHighlightInk(h, _graphiteColors));
+          expect(style.fontWeight, squareHighlightWeight);
+        }
+      }
+      cache.dispose();
+    });
+
+    test('the time line stays weight 400, in the cell ink at 0.78 opacity', () {
+      final cache = _cache(_Counting(), mode: SquareMode.datetime);
+      final e = cache.entries.firstWhere((e) => e.highlight != null);
+      final style = e.secondary!.text!.style!;
+      expect(style.fontWeight, _style.fontWeight);
+      final ink = squareHighlightInk(e.highlight!, _graphiteColors);
+      expect(style.color!.toARGB32() & 0xFFFFFF, ink.toARGB32() & 0xFFFFFF);
+      expect(style.color!.a, closeTo(ink.a * squareTimeLineOpacity, 1e-3));
+      cache.dispose();
+    });
+
+    test('recolor re-inks every entry from its category, no new layout', () {
+      final counting = _Counting();
+      final cache = _cache(counting, side: 9, mode: SquareMode.datetime);
+      final first = cache.entries.first;
+      final made = counting.made;
+      final porcelainStyle = _style.copyWith(color: _porcelainColors.cellInk);
+      cache.recolor(porcelainStyle, _porcelainColors);
+      expect(counting.made, made);
+      expect(identical(cache.entries.first, first), isTrue);
+      for (final e in cache.entries) {
+        final h = e.highlight;
+        final ink = h == null
+            ? porcelainStyle.color!
+            : squareHighlightInk(h, _porcelainColors);
+        expect(e.primary.text!.style!.color, ink);
+        expect(
+          e.secondary!.text!.style!.color!.toARGB32() & 0xFFFFFF,
+          ink.toARGB32() & 0xFFFFFF,
+        );
+      }
+      cache.dispose();
+    });
+
+    test('recolor with the same style but other colours still re-inks', () {
+      final cache = _cache(_Counting(), side: 9);
+      cache.entries;
+      cache.recolor(_style, _porcelainColors);
+      final e = cache.entries.firstWhere(
+        (e) => e.highlight == HighlightCategory.axis,
+      );
+      expect(e.primary.text!.style!.color, _porcelainColors.axisInk);
+      cache.dispose();
+    });
   });
 }

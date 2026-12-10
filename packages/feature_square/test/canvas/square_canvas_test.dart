@@ -1,10 +1,14 @@
 import 'package:feature_square/src/canvas/square_canvas.dart';
+import 'package:feature_square/src/canvas/square_grid_layer.dart';
+import 'package:feature_square/src/canvas/square_highlight_layer.dart';
+import 'package:feature_square/src/canvas/square_labels_layer.dart';
 import 'package:feature_square/src/canvas/square_painter.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gann_core/gann_core.dart'
     show
         FixedOffsetTimeZone,
+        HighlightCategory,
         LocalTimeZone,
         OffsetDateTime,
         SquareMode,
@@ -171,6 +175,71 @@ void main() {
       first.primary.text!.style!.color!.toARGB32(),
       ZodiannTheme.porcelain.extension<SquareColors>()!.cellInk.toARGB32(),
     );
+  });
+
+  testWidgets('a theme change re-inks the highlighted cells too', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _app(_canvas(side: 9), theme: ZodiannTheme.graphite),
+    );
+    final before = _painter(tester).labels;
+    final axis = before.entries.firstWhere(
+      (e) => e.highlight == HighlightCategory.axis,
+    );
+    final primary = axis.primary;
+    expect(
+      primary.text!.style!.color,
+      ZodiannTheme.graphite.extension<SquareColors>()!.axisInk,
+    );
+    expect(primary.text!.style!.fontWeight, FontWeight.w500);
+    await tester.pumpWidget(
+      _app(_canvas(side: 9), theme: ZodiannTheme.porcelain),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    final after = _painter(tester).labels;
+    expect(after, same(before), reason: 'no relayout');
+    expect(identical(axis.primary, primary), isTrue);
+    expect(
+      axis.primary.text!.style!.color,
+      ZodiannTheme.porcelain.extension<SquareColors>()!.axisInk,
+    );
+    expect(axis.primary.text!.style!.fontWeight, FontWeight.w500);
+    expect(before.entries, isNotEmpty, reason: 'the cache was not disposed');
+  });
+  testWidgets('by default it paints the grid, the fills, then the text', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_app(_canvas(side: 9)));
+    expect(_painter(tester).layers.map((l) => l.runtimeType), [
+      SquareGridLayer,
+      SquareHighlightLayer,
+      SquareLabelsLayer,
+    ]);
+  });
+
+  testWidgets('a theme that moves only a highlight ink re-inks the cells', (
+    tester,
+  ) async {
+    final base = ZodiannTheme.graphite;
+    final colors = base.extension<SquareColors>()!;
+    const changed = Color(0xFF123456);
+    final other = base.copyWith(
+      extensions: [
+        ...base.extensions.values.where((e) => e is! SquareColors),
+        colors.copyWith(axisInk: changed),
+      ],
+    );
+    await tester.pumpWidget(_app(_canvas(side: 9), theme: base));
+    final labels = _painter(tester).labels;
+    final axis = labels.entries.firstWhere(
+      (e) => e.highlight == HighlightCategory.axis,
+    );
+    await tester.pumpWidget(_app(_canvas(side: 9), theme: other));
+    await tester.pumpAndSettle();
+    expect(_painter(tester).labels, same(labels));
+    expect(axis.primary.text!.style!.color!.toARGB32(), changed.toARGB32());
   });
 
   testWidgets('a rebuild with an equal but new zone keeps the cache', (

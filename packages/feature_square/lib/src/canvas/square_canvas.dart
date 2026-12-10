@@ -8,6 +8,7 @@ import 'package:shared_ui/shared_ui.dart'
 
 import 'square_grid_geometry.dart';
 import 'square_grid_layer.dart';
+import 'square_highlight_layer.dart';
 import 'square_label_cache.dart';
 import 'square_labels_layer.dart';
 import 'square_layer.dart';
@@ -34,7 +35,11 @@ class SquareCanvas extends StatefulWidget {
     required this.stepHours,
     required this.zone,
     required this.cellSize,
-    this.layers = const [SquareGridLayer(), SquareLabelsLayer()],
+    this.layers = const [
+      SquareGridLayer(),
+      SquareHighlightLayer(),
+      SquareLabelsLayer(),
+    ],
   });
 
   /// Numbers, dates, or date and time.
@@ -73,10 +78,13 @@ class _SquareCanvasState extends State<SquareCanvas> {
   SquareLabelCache _cacheFor(
     SquareLabelCache Function() create,
     SquareLabelKey key,
+    SquareColors colors,
   ) {
     final current = _cache;
     if (current != null && current.key == key) {
-      if (current.style != key.style) current.recolor(key.style);
+      if (current.style != key.style || !identical(current.colors, colors)) {
+        current.recolor(key.style, colors);
+      }
       return current;
     }
     if (current != null) {
@@ -118,8 +126,10 @@ class _SquareCanvasState extends State<SquareCanvas> {
         stepHours: w.stepHours,
         zone: w.zone,
         style: style,
+        colors: colors,
       ),
       key,
+      colors,
     );
     return RepaintBoundary(
       child: Directionality(

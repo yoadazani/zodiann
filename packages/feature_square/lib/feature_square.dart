@@ -16,6 +16,8 @@ export 'src/canvas/square_canvas.dart';
 export 'src/canvas/square_cell_label.dart';
 export 'src/canvas/square_grid_geometry.dart';
 export 'src/canvas/square_grid_layer.dart';
+export 'src/canvas/square_highlight_layer.dart';
+export 'src/canvas/square_highlight_style.dart';
 export 'src/canvas/square_label_cache.dart';
 export 'src/canvas/square_labels_layer.dart';
 export 'src/canvas/square_layer.dart';
