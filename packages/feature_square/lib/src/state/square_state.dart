@@ -6,6 +6,7 @@ import 'package:gann_core/gann_core.dart'
 import 'square_anchor.dart';
 import 'square_clock.dart';
 import 'square_derived.dart';
+import 'square_show_today.dart';
 
 /// The mode a fresh Square screen opens in (the reference screenshot's).
 /// ZOD-SET-004 later seeds a fresh screen from the saved defaults.
@@ -182,6 +183,35 @@ class SquareController extends Notifier<SquareState> {
     }
   }
 
+  /// "Show up to today" / "Show up to now" (SQ-6): sizes the square to the
+  /// smallest valid side that holds the cell of today (dates) or of the
+  /// current block (date and time), chooses Custom, and selects that cell,
+  /// even when the current square is larger. Returns what it did.
+  ///
+  /// Today beyond the largest square sets 61 x 61 and Custom and leaves the
+  /// selection. An anchor after today, and numbers mode, change nothing. The
+  /// instant and zone come from `squareClockProvider` and
+  /// `squareTimeZoneProvider`.
+  SquareShowTodayResult showUpToToday() {
+    final plan = squareShowTodayPlan(
+      mode: state.mode,
+      anchor: state.anchor,
+      nowUtc: ref.read(squareClockProvider)(),
+      zone: ref.read(squareTimeZoneProvider),
+    );
+    final SquareState next;
+    switch (plan) {
+      case SquareShowTodayFits(:final side, :final cell):
+        next = state.copyWith(size: side, customSize: true, selectedCell: cell);
+      case SquareShowTodayTooFar():
+        next = state.copyWith(size: SquareConfig.maxSize, customSize: true);
+      case SquareShowTodayAnchorAfter() || SquareShowTodayNotApplicable():
+        return SquareShowTodayResult(plan);
+    }
+    if (next != state) state = next;
+    return SquareShowTodayResult(plan);
+  }
+
   /// Selects cell [cell], or clears the selection when null.
   ///
   /// Throws [ArgumentError] for a cell outside the current square.
@@ -196,3 +226,15 @@ class SquareController extends Notifier<SquareState> {
 /// The Square screen's one state provider (ARCH-3).
 final NotifierProvider<SquareController, SquareState> squareStateProvider =
     NotifierProvider<SquareController, SquareState>(SquareController.new);
+
+/// What `SquareController.showUpToToday` did.
+@immutable
+final class SquareShowTodayResult {
+  /// The result of applying [plan].
+  const SquareShowTodayResult(this.plan);
+
+  /// Resized and selected ([SquareShowTodayFits]), capped at the largest
+  /// square ([SquareShowTodayTooFar]), or changed nothing (the anchor is
+  /// after today, or numbers mode).
+  final SquareShowTodayPlan plan;
+}
