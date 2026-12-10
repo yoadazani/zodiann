@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart' show Theme;
 import 'package:shared_ui/shared_ui.dart'
     show SquareColors, ZodiannSurfaces, ZodiannTextStyles;
 
+import 'square_border_layer.dart';
 import 'square_grid_geometry.dart';
 import 'square_grid_layer.dart';
 import 'square_highlight_layer.dart';
@@ -36,9 +37,12 @@ class SquareCanvas extends StatefulWidget {
     required this.stepHours,
     required this.zone,
     required this.cellSize,
+    this.selectedCell,
+    this.todayCell,
     this.layers = const [
       SquareGridLayer(),
       SquareHighlightLayer(),
+      SquareBorderLayer(),
       SquareLabelsLayer(),
       SquareMarksLayer(),
     ],
@@ -61,6 +65,15 @@ class SquareCanvas extends StatefulWidget {
 
   /// The side of one cell's own area, in logical pixels.
   final double cellSize;
+
+  /// The selected cell's number, or null for no selection. A number outside
+  /// the square draws nothing.
+  final int? selectedCell;
+
+  /// Today's cell number, or null. It may be beyond the square, and then
+  /// nothing is drawn for it. The canvas draws it in every mode, so numbers
+  /// mode, which has no today (SQ-7), passes null.
+  final int? todayCell;
 
   /// The paint steps, bottom first.
   final List<SquareLayer> layers;
@@ -143,6 +156,8 @@ class _SquareCanvasState extends State<SquareCanvas> {
             surfaces: surfaces,
             labels: cache,
             layers: w.layers,
+            selectedCell: w.selectedCell,
+            todayCell: w.todayCell,
           ),
         ),
       ),

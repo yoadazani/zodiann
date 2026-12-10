@@ -1,3 +1,4 @@
+import 'package:feature_square/src/canvas/square_border_layer.dart';
 import 'package:feature_square/src/canvas/square_canvas.dart';
 import 'package:feature_square/src/canvas/square_grid_layer.dart';
 import 'package:feature_square/src/canvas/square_highlight_layer.dart';
@@ -36,6 +37,8 @@ SquareCanvas _canvas({
   SquareMode mode = SquareMode.dates,
   int side = 17,
   double cellSize = 52,
+  int? selectedCell,
+  int? todayCell,
 }) => SquareCanvas(
   mode: mode,
   side: side,
@@ -43,6 +46,8 @@ SquareCanvas _canvas({
   stepHours: 4,
   zone: _zone,
   cellSize: cellSize,
+  selectedCell: selectedCell,
+  todayCell: todayCell,
 );
 
 Finder get _paint => find.descendant(
@@ -296,13 +301,31 @@ void main() {
     expect(before.entries, isNotEmpty, reason: 'the cache was not disposed');
   });
 
-  testWidgets('by default it paints the grid, fills, text, then marks', (
+  testWidgets('the selected cell and today reach the painter', (tester) async {
+    await tester.pumpWidget(
+      _app(_canvas(side: 9, selectedCell: 5, todayCell: 7)),
+    );
+    expect(_painter(tester).selectedCell, 5);
+    expect(_painter(tester).todayCell, 7);
+  });
+
+  testWidgets('a moved selection repaints without new labels', (tester) async {
+    await tester.pumpWidget(_app(_canvas(side: 9, selectedCell: 5)));
+    final before = _painter(tester);
+    await tester.pumpWidget(_app(_canvas(side: 9, selectedCell: 6)));
+    final after = _painter(tester);
+    expect(after.labels, same(before.labels));
+    expect(after.shouldRepaint(before), isTrue);
+  });
+
+  testWidgets('by default it paints grid, fills, borders, text, then marks', (
     tester,
   ) async {
     await tester.pumpWidget(_app(_canvas(side: 9)));
     expect(_painter(tester).layers.map((l) => l.runtimeType), [
       SquareGridLayer,
       SquareHighlightLayer,
+      SquareBorderLayer,
       SquareLabelsLayer,
       SquareMarksLayer,
     ]);
