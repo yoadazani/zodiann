@@ -959,6 +959,18 @@ abstract class ZodiannLocalizations {
   /// In en, this message translates to:
   /// **'Now is more than {count} cells from the anchor. The square stopped at the largest size, {side} × {side}.'**
   String squareShowNowTooFar(int count, int side);
+
+  /// The tag that marks today's cell, in the Square summary and cell details (kit.js tagToday; ZOD-SQR-009, SQ-7).
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get tagToday;
+
+  /// Beside the Today tag: today's cell number (kit.js cell; ZOD-SQR-009, SQ-7).
+  ///
+  /// In en, this message translates to:
+  /// **'Cell {cell}'**
+  String squareTodayCellNumber(int cell);
 }
 
 class _ZodiannLocalizationsDelegate

@@ -737,5 +737,19 @@
         "type": "int"
       }
     }
+  },
+  "tagToday": "Today",
+  "@tagToday": {
+    "description": "The tag that marks today's cell, in the Square summary and cell details (kit.js tagToday; ZOD-SQR-009, SQ-7)."
+  },
+  "squareTodayCellNumber": "Cell {cell}",
+  "@squareTodayCellNumber": {
+    "description": "Beside the Today tag: today's cell number (kit.js cell; ZOD-SQR-009, SQ-7).",
+    "placeholders": {
+      "cell": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
   }
 }

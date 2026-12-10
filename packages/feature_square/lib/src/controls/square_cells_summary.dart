@@ -11,8 +11,9 @@ import '../state/square_state.dart';
 /// dimensions, "289 cells, 17 × 17" (SQ-10, ZOD-SQR-003; kit `.cells-line b`:
 /// small, medium weight, `text`).
 ///
-/// It rebuilds only when the size changes. The rule above it, the Today tag
-/// and the selected cell's number beside it are ZOD-SQR-019's.
+/// It rebuilds only when the size changes. The rule above it and the selected
+/// cell's number beside it are ZOD-SQR-019's, which also places
+/// `SquareTodaySummary` (ZOD-SQR-009).
 class SquareCellsSummary extends ConsumerWidget {
   /// The summary line.
   const SquareCellsSummary({super.key});
