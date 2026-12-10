@@ -252,7 +252,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(
         screenContainer(tester).read(wheelStateProvider).moment,
-        isNot(DateTime.utc(2026, 11, 9, 10)),
+        _row(3).timeUtc,
       );
       final wheel = tester.getRect(panelAround(find.byType(WheelDragModeBar)));
       expect(wheel.top, closeTo(shellTopPadding, 1));

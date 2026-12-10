@@ -41,6 +41,10 @@ class _WheelTimeFieldState extends ConsumerState<WheelTimeField> {
   final TextEditingController _controller = TextEditingController();
   final FocusNode _focus = FocusNode();
 
+  /// Keeps the text field mounted, and focused, when the layout switches
+  /// between a row and a column at large text.
+  final GlobalKey _fieldKey = GlobalKey();
+
   /// The text the state's moment gives; the field is mid-edit when it differs.
   String _canonical = '';
 
@@ -259,7 +263,7 @@ class _WheelTimeFieldState extends ConsumerState<WheelTimeField> {
               mainAxisSize: MainAxisSize.min,
               spacing: ZodiannSpace.s3,
               children: [
-                field,
+                KeyedSubtree(key: _fieldKey, child: field),
                 Align(alignment: AlignmentDirectional.centerStart, child: now),
               ],
             );
@@ -267,7 +271,7 @@ class _WheelTimeFieldState extends ConsumerState<WheelTimeField> {
           return Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Expanded(child: field),
+              Expanded(child: KeyedSubtree(key: _fieldKey, child: field)),
               const SizedBox(width: ZodiannSpace.s3),
               now,
             ],

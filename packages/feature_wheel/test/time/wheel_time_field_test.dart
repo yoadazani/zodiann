@@ -43,6 +43,48 @@ void main() {
       },
     );
 
+    testWidgets('the field keeps its focus and text when the layout switches', (
+      tester,
+    ) async {
+      final scale = ValueNotifier<double>(1.1);
+      addTearDown(scale.dispose);
+      await pumpTimePanel(
+        tester,
+        size: const Size(374, 800),
+        width: 326,
+        wrap: (panel) => ValueListenableBuilder<double>(
+          valueListenable: scale,
+          builder: (context, value, _) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: TextScaler.linear(value)),
+            child: panel,
+          ),
+        ),
+      );
+      await tester.tap(find.byType(EditableText));
+      await tester.pump();
+      await tester.enterText(find.byType(EditableText), '10.12.2026 0');
+      await tester.pump();
+      EditableText editable() =>
+          tester.widget<EditableText>(find.byType(EditableText));
+      expect(editable().focusNode.hasFocus, isTrue);
+      final beside = tester.getRect(find.byType(ZodiannButton));
+      final stateBefore = tester.state(find.byType(EditableText));
+
+      scale.value = 2;
+      await tester.pump();
+      // Now moved under the field (the layout did switch), the field is the
+      // same widget: still focused, with what was typed.
+      expect(tester.getRect(find.byType(ZodiannButton)).top, isNot(beside.top));
+      expect(
+        identical(tester.state(find.byType(EditableText)), stateBefore),
+        isTrue,
+        reason: 'the text field was not remounted',
+      );
+      expect(editable().focusNode.hasFocus, isTrue);
+      expect(editable().controller.text, '10.12.2026 0');
+    });
+
     testWidgets('390 dp at text scale 1.1: Now stays beside the field', (
       tester,
     ) async {
