@@ -19,7 +19,7 @@
 - **Strings:** every visible string comes from `ZodiannLocalizations` (en and he). Run `F gen-l10n` inside `packages/shared_ui`. A root `pub get` deletes the generated l10n files: restore with `git checkout -- packages/shared_ui/lib/l10n`.
 - **Pre-commit gates (last step of each code task):** root `D test test/architecture`, `D run melos run lint`, then `F test --concurrency=2` in `packages/feature_square`.
 - **Public repo:** no device ids in any file. Not touched: `design-reference/`, acceptance criteria, `apps/astro_mobile`.
-- **Out of scope:** placing the tag and the canvas on a screen (ZOD-SQR-019, 020), the Today tag in cell details (ZOD-SQR-012, 013), the legend (SQR-018).
+- **Out of scope:** placing the tag and the canvas on a screen (ZOD-SQR-019, 020), the Today tag in cell details (ZOD-SQR-012), the legend (SQR-018).
 
 ## Review Focus
 
@@ -247,6 +247,7 @@ Tests (dates anchor `april15 = anchorAtLocalMidnight(2026, 4, 15, _plus2)`, `now
 | `the repeated autumn hour changes nothing until real midnight` | zone `DstTestZone()`, anchor 20 Oct 2026, `now = DateTime.utc(2026, 10, 24, 20, 59)`; `_advance(_minute)`, then `_advance(Duration(hours: 1))` | 5, 5, then 6; `_seen == [6]` |
 | `hidden: no ticks` | `_lifecycle(tester, _hide)`; reset reads; `_advance(Duration(minutes: 5))` | reads 0 |
 | `shown again: the new day at once` | hide; `_clock.now = DateTime.utc(2026, 11, 10, 12)`; `_lifecycle(tester, _show)`; `pump()` | value 210 with no time advanced; reads 1 |
+| `shown without focus: ticks again` | hide; `_clock.now = DateTime.utc(2026, 11, 10, 12)`; reset reads; send `inactive` only; `pump()`; then `_advance(_minute)`; then send `resumed` | value 210 and reads 1 before the minute; reads 2 after it |
 | `repeated hide and show leave one timer` | three times: hide, show; also two `setAnchor` changes; reset reads; `_advance(_minute)` | reads 1 |
 | `an anchor change while hidden starts no timer` | hide; `setAnchor(...)`; reset reads; `_advance(Duration(minutes: 5))` | reads 0 |
 | `inactive alone keeps ticking` | send `inactive`; reset reads; `_advance(_minute)`; send `resumed` | reads 1 after the minute |
@@ -254,7 +255,7 @@ Tests (dates anchor `april15 = anchorAtLocalMidnight(2026, 4, 15, _plus2)`, `now
 | `resumed from detached ticks again` | send `inactive`, `hidden`, `paused`, `detached`, `resumed`; reset reads; `_advance(_minute)` | reads 1 |
 | `removing the host stops the timer` | `await tester.pumpWidget(const SizedBox())`; reset reads; `_advance(Duration(minutes: 5))` | reads 0, and the test ends with no pending timer |
 
-Every test that hides ends by showing again (`_lifecycle(tester, _show)`), so the binding's lifecycle state does not leak into the next test.
+Every test that hides ends by showing again (`_lifecycle(tester, _show)`), so it finishes with frames enabled and the tree is torn down normally. (The binding resets the lifecycle state between tests.)
 
 - [ ] **Step 3:** `F test --concurrency=2 test/today/square_today_host_test.dart`; expect compile failures (`SquareTodayHost` undefined).
 - [ ] **Step 4: Implement** `square_today_host.dart`. A private `_SquareTodayScope extends InheritedWidget` carries the notifier (`updateShouldNotify` compares identity). `initState` seeds `_hidden` and creates the lifecycle listener per D6, calls `ref.listenManual` per D4, then `_refresh()`. `dispose` cancels the timer and disposes the listener and the notifier. The whole logic is:
@@ -332,8 +333,7 @@ For the last test, read the painter as `square_canvas_test.dart` does (`tester.w
   - this task's file: status, notes (including that the number does not depend on the size, so a size change needs no recalculation), criterion ticks only with evidence;
   - ZOD-SQR-019's file: place `SquareTodaySummary` beside `SquareCellsSummary`. It needs a `SquareTodayHost` above it; this task mounts none in `lib/` (only in its tests), ZOD-SQR-020 does;
   - ZOD-SQR-020's file: add ZOD-SQR-009 to Dependencies; ZOD-SQR-020 mounts exactly one `SquareTodayHost` for the screen, above the controls panel, the square and the details panel; wrap only the canvas in a `ValueListenableBuilder` on `SquareTodayHost.of(context)`, using a context below the host (a `Builder` or a child widget), and pass `todayCell`; do not read the value higher up, or the whole screen rebuilds with it;
-  - ZOD-SQR-012's file: the Today tag string already exists as `squareTodayTag` (added by ZOD-SQR-009); do not add a second key; the other five vocabulary strings stay there;
-  - ZOD-SQR-013's file: the details panel's Today tag reads `SquareTodayHost.of(context)` and uses `squareTodayTag`;
+  - ZOD-SQR-012's file: add ZOD-SQR-009 to Dependencies. The Today tag string already exists as `squareTodayTag` (added by ZOD-SQR-009); do not add a second key; the other five vocabulary strings stay there. The head's Today tag shows when the selected cell equals `SquareTodayHost.of(context).value`, read through a `ValueListenableBuilder` around that tag only; do not compute today again and do not mount a second host;
   - `TASKS.md`; `PROGRESS.md` (including D2 and D5 under Technical Decisions).
 - [ ] Commit, push, open the PR, record its link.
 
@@ -355,6 +355,15 @@ For the last test, read the painter as `square_canvas_test.dart` does (`tester.w
 | M7 | Minor | Stale doc comment; size-change note missing | Applied |
 | U1 | Needs user decision | ZOD-SQR-012's file claims the "Today" tag string | Open. The plan assumes ZOD-SQR-009 creates it. The side note (ARB key renamed to `squareTodayCellNumber`) is applied |
 
+### Round 2: needs user decision (no Critical)
+
+| ID | Severity | Finding | Done |
+|---|---|---|---|
+| I4 | Important | The details-panel Today tag note went to ZOD-SQR-013; ZOD-SQR-012 owns that tag | Applied: one note, in ZOD-SQR-012, with the new dependency |
+| I5 | Important | No test failed without `onShow` | Applied: new test row |
+| M8 | Minor | Wrong reason given for showing again at a test's end | Applied |
+| U1 | Needs user decision | As in round 1; the reviewer recommends naming the key `tagToday`, like its five siblings | Open |
+
 ### Open items
 
-- **U1:** does ZOD-SQR-009 create the "Today" tag string (as planned), with ZOD-SQR-012 keeping the other five? The alternative is to do ZOD-SQR-012 first.
+- **U1:** ZOD-SQR-012's file claims the "Today" tag string. Either ZOD-SQR-009 creates it (as `squareTodayTag`, as written, or as `tagToday`, matching the other five) and ZOD-SQR-012 reuses it, or ZOD-SQR-012 is done first.
