@@ -496,4 +496,36 @@ class ZodiannLocalizationsHe extends ZodiannLocalizations {
 
     return 'הזינו מספר תאים שלם מ-$minString עד $maxString (הריבוע הגדול ביותר הוא $side × $side).';
   }
+
+  @override
+  String get squareShowToday => 'הצגה עד היום';
+
+  @override
+  String get squareShowNow => 'הצגה עד עכשיו';
+
+  @override
+  String get squareShowTodayAnchorAfter =>
+      'העוגן מאוחר מהיום, ולכן אין תא שמייצג את היום. הקדימו את העוגן כדי להציג את היום.';
+
+  @override
+  String get squareShowNowAnchorAfter =>
+      'העוגן מוגדר למועד מאוחר יותר מהרגע הנוכחי, ולכן אין תא שמייצג את הרגע הנוכחי. הקדימו את העוגן כדי להציג את הרגע הנוכחי.';
+
+  @override
+  String squareShowTodayTooFar(int count, int side) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'היום נמצא במרחק של יותר מ־$countString תאים מהעוגן. הריבוע נעצר בגודל הגדול ביותר, $side × $side.';
+  }
+
+  @override
+  String squareShowNowTooFar(int count, int side) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'הרגע הנוכחי נמצא במרחק של יותר מ־$countString תאים מהעוגן. הריבוע נעצר בגודל הגדול ביותר, $side × $side.';
+  }
 }

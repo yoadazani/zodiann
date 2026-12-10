@@ -173,5 +173,35 @@
         "type": "int"
       }
     }
+  },
+  "squareShowToday": "הצגה עד היום",
+  "squareShowNow": "הצגה עד עכשיו",
+  "squareShowTodayAnchorAfter": "העוגן מאוחר מהיום, ולכן אין תא שמייצג את היום. הקדימו את העוגן כדי להציג את היום.",
+  "squareShowNowAnchorAfter": "העוגן מוגדר למועד מאוחר יותר מהרגע הנוכחי, ולכן אין תא שמייצג את הרגע הנוכחי. הקדימו את העוגן כדי להציג את הרגע הנוכחי.",
+  "squareShowTodayTooFar": "היום נמצא במרחק של יותר מ־{count} תאים מהעוגן. הריבוע נעצר בגודל הגדול ביותר, {side} × {side}.",
+  "@squareShowTodayTooFar": {
+    "description": "Banner in dates mode when today is beyond the largest square ({count} is the largest cell count, {side} its side; ZOD-SQR-004, SQ-6).",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "side": {
+        "type": "int"
+      }
+    }
+  },
+  "squareShowNowTooFar": "הרגע הנוכחי נמצא במרחק של יותר מ־{count} תאים מהעוגן. הריבוע נעצר בגודל הגדול ביותר, {side} × {side}.",
+  "@squareShowNowTooFar": {
+    "description": "Banner in date-and-time mode when the current moment is beyond the largest square (ZOD-SQR-004, SQ-6).",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "side": {
+        "type": "int"
+      }
+    }
   }
 }
