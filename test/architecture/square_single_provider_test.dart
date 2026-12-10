@@ -29,6 +29,11 @@ void main() {
         ),
         ['aProvider', 'bProvider'],
       );
+      expect(countProviderDeclarations('@riverpod\nint x(Ref r) => 1;'), 1);
+      expect(
+        countProviderDeclarations('@Riverpod(keepAlive: true)\nint x() => 1;'),
+        1,
+      );
       expect(countScopes('ProviderScope(child: x)'), 1);
       expect(
         countScopes('UncontrolledProviderScope(container: c, child: x)'),
@@ -51,6 +56,13 @@ void main() {
       for (final f in files) ...providerDeclarationNames(f.readAsStringSync()),
     ];
     expect(names, ['squareStateProvider']);
+  });
+
+  test('and no code-generated provider either', () {
+    final count = files
+        .map((f) => countProviderDeclarations(f.readAsStringSync()))
+        .fold<int>(0, (a, b) => a + b);
+    expect(count, 1, reason: 'expected 1 provider declaration, found $count');
   });
 
   test('no ProviderScope or ProviderContainer in feature_square/lib', () {

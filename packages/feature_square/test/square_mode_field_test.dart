@@ -110,16 +110,42 @@ void main() {
     expect(identical(tester.widget(_control), before), isFalse);
   });
 
-  testWidgets('the group is named for screen readers', (tester) async {
+  testWidgets('semantics: a named group of buttons, one selected', (
+    tester,
+  ) async {
     final handle = tester.ensureSemantics();
     await pumpSquare(tester, const SquareModeField());
     expect(find.bySemanticsLabel('Mode'), findsWidgets);
-    expect(
-      tester
-          .widget<ZodiannSegmentedControl<SquareMode>>(_control)
-          .semanticLabel,
-      'Mode',
-    );
+    for (final (label, value) in [
+      ('Numbers', SquareMode.numbers),
+      ('Dates', SquareMode.dates),
+      ('Date and time', SquareMode.datetime),
+    ]) {
+      final node = tester.getSemantics(
+        find.ancestor(
+          of: find.text(label),
+          matching: find.byWidgetPredicate(
+            (w) => w.runtimeType.toString() == 'ZodiannPressable',
+          ),
+        ),
+      );
+      expect(
+        node,
+        isSemantics(
+          label: label,
+          isButton: true,
+          isInMutuallyExclusiveGroup: true,
+          hasEnabledState: true,
+          isEnabled: true,
+        ),
+      );
+      expect(
+        node,
+        value == SquareMode.dates
+            ? isSemantics(isSelected: true)
+            : isNot(isSemantics(hasSelectedState: true)),
+      );
+    }
     handle.dispose();
   });
 
