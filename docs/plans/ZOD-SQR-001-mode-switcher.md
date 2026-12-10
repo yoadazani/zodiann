@@ -12,7 +12,9 @@
 
 ## Global Constraints
 
-- **Test command:** call the pinned SDK by path (`.fvm/flutter_sdk/bin/flutter`), never `fvm.bat` (it swallows exit codes). One package at a time, foreground, `--concurrency=2`: `shared_ui`, then `feature_square`. After a cut-off run, run only what is left.
+- **Commands:** call the pinned SDK by path, never `fvm.bat` (it swallows exit codes). `F` below means `.fvm/flutter_sdk/bin/flutter` and `D` means `.fvm/flutter_sdk/bin/dart`. One package at a time, foreground, `--concurrency=2`. After a cut-off run, run only what is left. Root architecture tests run with plain `D test` (never `flutter test`, which hangs).
+- **No numeric literals in `feature_square/lib` layout code** (`test/architecture/no_magic_dimensions_test.dart` scans every package): use tokens (`ZodiannSize.fieldGap` for the label-to-control gap), never `Column(spacing: 6)`.
+- **Pre-commit gates (each task's last step and the final verification):** `D test test/architecture` (root), `D run melos run lint` (analyze, format, `l10n:check`), then the package tests.
 - **One provider (ARCH-3).** `squareStateProvider` is the screen's only state provider. Derived values are pure top-level functions of `SquareState`. No nested `ProviderScope`; the widget uses the app's root scope.
 - **State holds the cell number `n`, not a row and column.** `n` keeps its meaning when the size changes; a grid index does not. Cell `n` exists at size `s` when `1 <= n <= s * s`.
 - **"Still valid" means only `n <= size²`** (SQ-1: "still in the square"). No date-range logic. A pure mode switch therefore always keeps the selection; the clearing path is reached only by a resize.
@@ -38,11 +40,13 @@
 | File | Change |
 |---|---|
 | `packages/feature_square/pubspec.yaml` | add `flutter_riverpod`, `gann_core`, `material_ui`, `shared_ui` |
-| `packages/feature_square/lib/src/state/square_state.dart` | new: `SquareState`, `SquareController`, `squareStateProvider`, `defaultSquareMode`, `defaultSquareSize`, pure `squareCellCount`, `squareSelectionIsValid` |
+| `packages/feature_square/lib/src/state/square_state.dart` | new: `SquareState`, `SquareController`, `squareStateProvider`, `defaultSquareMode`, `defaultSquareSize` |
+| `packages/feature_square/lib/src/state/square_derived.dart` | new, **no riverpod import**: pure `squareCellCount`, `squareSelectionIsValid` (a separate file so the purity scan can be per file) |
+| `test/architecture/square_single_provider_test.dart` | new root guard (source scan of `feature_square/lib`), reusing the scanner in `test/architecture/wheel_single_provider.dart` |
 | `packages/feature_square/lib/src/controls/square_mode_field.dart` | new: `SquareModeField` |
-| `packages/feature_square/lib/feature_square.dart` | export both |
+| `packages/feature_square/lib/feature_square.dart` | export the state, the derived functions and the field |
 | `packages/shared_ui/lib/l10n/app_en.arb`, `app_he.arb` + generated `zodiann_localizations*.dart` | keys `squareModeLabel`, `squareModeNumbers`, `squareModeDates`, `squareModeDateTime` |
-| `packages/feature_square/test/...` | new tests (below) |
+| `packages/feature_square/test/state/square_state_test.dart`, `test/square_mode_field_test.dart`, `test/square_arch3_test.dart` | new tests (below) |
 | `docs/development/gann-square/ZOD-SQR-002-...md` | Notes: hand-off (the anchor joins `SquareState`; a mode switch must keep it) |
 | `docs/development/gann-square/ZOD-SQR-001-...md`, `docs/development/TASKS.md`, `docs/PROGRESS.md` | status and records, after verification only |
 
@@ -50,52 +54,53 @@
 
 **Files:** `lib/src/state/square_state.dart`, `lib/feature_square.dart`, `pubspec.yaml`; `test/state/square_state_test.dart`.
 
-- [ ] **Step 1: pubspec.** Add the four dependencies; run `pub get` through the pinned SDK; confirm the root `pubspec.lock` diff, if any, is only this package's resolution.
-- [ ] **Step 2: failing tests (RED).** Run them and confirm they fail because `SquareState` does not exist.
+- [ ] **Step 1: pubspec.** Add the four dependencies. From the root: `F pub get`. Expected: exit 0; the root `pubspec.lock` diff, if any, is only this package's resolution.
+- [ ] **Step 2: failing tests (RED).** From `packages/feature_square`: `F test --concurrency=2 test/state/square_state_test.dart`. Expected: a compile error (`SquareState` / `squareStateProvider` undefined), not an assertion failure.
   - Defaults: `SquareState()` is Dates, 17, no selection.
   - `SquareState` rejects an even size, a size below 3 or above 61, and a selected cell below 1 or above `size²` (assert-level in debug, as the wheel does; the controller is the release guard).
   - Value equality and `hashCode`; `copyWith` (with an explicit way to clear `selectedCell`, e.g. a `clearSelection` flag).
   - `setMode`: for each of the six ordered pairs of modes, with size 21 and cell 300, size and `selectedCell` are unchanged; setting the same mode is a no-op (no notification).
   - `setSize`: shrinking 21 to 9 with cell 300 clears the selection and keeps the mode; growing back to 21 leaves it cleared (D3); a selection still inside (cell 50, 21 to 9) is kept; boundary: cell 81 survives size 9, cell 82 does not.
-  - `setSize` with an even size, 1, 63 or 65 throws `ArgumentError` and leaves the state unchanged.
+  - `setSize` accepts 3 and 61; it throws `ArgumentError` and leaves the state unchanged for 0, -1, 1, 2, 4, 62, 63 and 65.
   - `select`: sets and clears (`null`); out-of-range throws and leaves the state unchanged.
   - Pure functions: `squareCellCount(17) == 289`; `squareSelectionIsValid` at the boundaries (null is valid).
-- [ ] **Step 3: implement (GREEN).** `SquareState` is `@immutable` with `copyWith`, `==`, `hashCode`, `toString`. `SquareController extends Notifier<SquareState>`: `build()` returns `SquareState()`; `setMode`, `setSize`, `select`. `squareStateProvider = NotifierProvider<SquareController, SquareState>(SquareController.new)` (not auto-dispose, as the wheel's). Export from `feature_square.dart`.
-- [ ] **Step 4: ARCH-3 test (RED then GREEN where applicable)** in `test/state/square_arch3_test.dart`, patterned on the wheel's (`wheel_drawing_test.dart`): pump `SquareModeField` under a `ProviderScope` with a counting `ProviderObserver`; only `squareStateProvider` is added; `find.byType(ProviderScope)` is one. Plus: the derived functions are pure (same state in, same value out, no provider read: they take a `SquareState`, not a `Ref`). This test is written after Task 2's widget exists; the plan keeps it here so it is not forgotten.
-- [ ] **Step 5: run** `feature_square` tests; analyze and format clean.
+- [ ] **Step 3: implement (GREEN).** `SquareState` is `@immutable` with `copyWith`, `==`, `hashCode`, `toString`. `SquareController extends Notifier<SquareState>`: `build()` returns `SquareState()`; `setMode`, `setSize`, `select`. `squareStateProvider = NotifierProvider<SquareController, SquareState>(SquareController.new)` (not auto-dispose, as the wheel's). The pure functions go in `square_derived.dart`, which imports neither riverpod nor widgets. Export all from `feature_square.dart`. Run the Step 2 command. Expected: `All tests passed`.
+- [ ] **Step 4: ARCH-3 source guard (RED then GREEN).** New root `test/architecture/square_single_provider_test.dart`, patterned on the wheel's `wheel_single_provider_test.dart` and reusing the scanner functions in `wheel_single_provider.dart` (or a shared copy if the wheel's are private). It walks `packages/feature_square/lib` and asserts: the walk found files (`isNotEmpty`); exactly one provider declaration, `squareStateProvider`; zero `ProviderScope`, `ProviderContainer`, `UncontrolledProviderScope`; `square_derived.dart` does not mention riverpod; plus scanner-control cases (a fixture with two providers, and one with a scope, are detected), as the wheel's test has. Write the control cases and the assertions first. From the root: `D test test/architecture/square_single_provider_test.dart`. Expected RED before Step 3's files exist (missing files or wrong counts); GREEN after.
+- [ ] **Step 5: run** the `feature_square` tests, `F analyze` and `D format --set-exit-if-changed` on the package. Expected: exit 0 for each.
 - [ ] **Step 6: commit** `feat(ZOD-SQR-001): add the square screen's state and controller`.
 
 ## Task 2: Strings (EN and HE)
 
 **Files:** `packages/shared_ui/lib/l10n/app_en.arb`, `app_he.arb`, generated files.
 
-- [ ] **Step 1: failing check (RED).** A `feature_square` widget test that reads `l.squareModeLabel` does not compile; the key-parity test is the guard for the two ARBs.
+- [ ] **Step 1: RED.** Add the four keys to `app_en.arb` only; from the root run `D test test/architecture/l10n_key_parity_test.dart`. Expected: it fails, naming the keys missing from `app_he.arb`. (Do this task before Task 3's tests can compile against the strings.)
 - [ ] **Step 2: add keys.** `squareModeLabel` "Mode" / "מצב"; `squareModeNumbers` "Numbers" / "מספרים"; `squareModeDates` "Dates" / "תאריכים"; `squareModeDateTime` "Date and time" / "תאריך ושעה". Each EN entry gets a `description` citing `kit.js` (`mode`, `numbers`, `dates`, `datetime`) and ZOD-SQR-001.
-- [ ] **Step 3: regenerate** (`gen-l10n` in `packages/shared_ui` through the pinned SDK) and run `l10n:check` plus `shared_ui`'s localization and parity tests. (GREEN.)
+- [ ] **Step 3: regenerate and check (GREEN).** From `packages/shared_ui`: `F gen-l10n`. From the root: `D run tool/check_l10n.dart` (the `l10n:check` script) and `D test test/architecture`; from `packages/shared_ui`: `F test --concurrency=2 test/l10n`. Expected: exit 0 each, generated files in sync.
 - [ ] **Step 4: commit** `feat(ZOD-SQR-001): add the mode field strings`.
 
 ## Task 3: `SquareModeField` (TDD)
 
 **Files:** `lib/src/controls/square_mode_field.dart`, `lib/feature_square.dart`; `test/controls/square_mode_field_test.dart`.
 
-- [ ] **Step 1: failing widget tests (RED).** Confirm the failure is "class not found".
+- [ ] **Step 1: failing widget tests (RED).** From `packages/feature_square`: `F test --concurrency=2 test/square_mode_field_test.dart test/square_arch3_test.dart`. Expected: a compile error (`SquareModeField` undefined).
+  - **ARCH-3 widget test** (`test/square_arch3_test.dart`, patterned on `wheel_drawing_test.dart:68-82`): pump the field under a `ProviderScope` with a counting `ProviderObserver`; the only provider added is `squareStateProvider`, and `find.byType(ProviderScope)` finds one. It covers only what the field reads; the source guard (Task 1 Step 4) is the package-wide proof.
   - Shows the label and three segments in the order Numbers, Dates, Date and time, with the state's mode selected (EN), and the HE strings under a Hebrew locale and RTL.
   - Tapping another segment changes `squareStateProvider`'s mode; tapping the selected one does nothing.
   - **Preservation through the UI:** set size 21 and cell 300, tap each of the other segments in turn; size and cell are unchanged on the state.
   - **Out of range:** set size 21 and cell 300, `setSize(9)`, then `setSize(21)`: no exception, selection `null`, field still works.
   - The field rebuilds only for the mode (`select`): changing size or selection does not rebuild it (a build counter, as the wheel's tests do).
-  - Semantics: the group's semantic label is the field's label; the segments are reachable as tabs.
+  - Semantics: the group's semantic label equals `squareModeLabel`, and each segment is a focusable stop (copy the assertions of the existing `zodiann_segmented_control` semantics test).
   - Phone layout (width 390): the control fills the field's width and `tightSegments` is on; at 1280 it is content-wide.
-  - Fidelity by structure: the label sits above the control with a 6 px gap and is 12 px medium `text-2`; the drawn track is 40 high.
-- [ ] **Step 2: implement (GREEN).** `SquareModeField extends ConsumerWidget`: a `Column` (cross-axis start, gap 6) of the label `Text` and `ZodiannSegmentedControl<SquareMode>` with `segments`, `value: ref.watch(squareStateProvider.select((s) => s.mode))`, `onChanged: ref.read(squareStateProvider.notifier).setMode`, `semanticLabel: l.squareModeLabel`, `tightSegments` per D8. No icons (the screenshot shows none).
+  - Fidelity by structure: the label sits above the control with a gap equal to `ZodiannSize.fieldGap` (6 px) and is 12 px medium `text-2`; the drawn track is 40 high.
+- [ ] **Step 2: implement (GREEN).** `SquareModeField extends ConsumerWidget`: a `Column` (cross-axis start, gap `ZodiannSize.fieldGap`, no numeric literal) of the label `Text` (`ZodiannTextStyles.label`, 12 medium, `color: ZodiannSurfaces.text2`, both from `Theme.of(context).extension`, as `WheelDragModeBar` does) and `ZodiannSegmentedControl<SquareMode>` with `segments`, `value: ref.watch(squareStateProvider.select((s) => s.mode))`, `onChanged: ref.read(squareStateProvider.notifier).setMode`, `semanticLabel: l.squareModeLabel`, `tightSegments` per D8. No icons (the screenshot shows none).
 - [ ] **Step 3: by-eye check.** Render the field at the screenshot's scale (dark, EN) beside the crop of `02-square-of-nine_dates_desktop_en_dark.png` and compare; do the same for HE dark (`02-square-of-nine_dates_desktop_he_dark.png`). Record what was compared, not a pixel claim.
-- [ ] **Step 4: run** `feature_square`, then `shared_ui` suites one at a time; `flutter analyze` and `dart format` clean for both packages.
+- [ ] **Step 4: run the gates.** `F test --concurrency=2` in `feature_square`, then in `shared_ui`, one at a time; `F analyze` and `D format --set-exit-if-changed` for both; from the root `D test test/architecture` and `D run melos run lint`. Expected: exit 0 each; record the counts. The full workspace `melos run test` runs package by package at the final verification, or PROGRESS names the packages not run.
 - [ ] **Step 5: commit** `feat(ZOD-SQR-001): add the mode field`.
 
 ## Review Focus
 
 - The clearing rule: `setSize` clears only when the selected cell is beyond `size²`, and never restores.
-- ARCH-3 held by a test that fails if a second provider or a nested scope appears.
+- ARCH-3 held by a source-scan guard that fails if a second provider or a scope appears in `feature_square/lib`, or if the pure file mentions riverpod.
 - Nothing mode-specific leaked in (no anchor, no size control, no canvas, no route change).
 - Strings: EN and HE parity, descriptions present, generated output committed and in sync.
 
@@ -105,15 +110,23 @@
 |---|---|
 | Mode switch preserves size and selected cell when still valid (SQ-1; the task cites T-UI-3, see D7) | Task 1 `setMode` tests (six pairs); Task 3 tap test through the UI |
 | Larger to smaller and back, previous selection out of range, no crash | Task 1 `setSize` tests; Task 3 out-of-range widget test |
-| ARCH-3: one Riverpod provider, derived values pure, no nested `ProviderScope`, verified by a test | Task 1 Step 4 |
+| ARCH-3: one Riverpod provider, derived values pure, no nested `ProviderScope`, verified by a test | Task 1 Step 4 (source guard, the package-wide proof) and Task 3 Step 1 (widget test, covers what the field reads) |
 
 ## Documentation after verification
 
-Task file status; `TASKS.md` row; `PROGRESS.md` (Completed Tasks row, Current Task, Next Recommended Task, Git State, Verification with the commands, counts and head commit). A hand-off line in the ZOD-SQR-002 Notes (D2). No approval history in either document.
+Task file status; `TASKS.md` row; the D7 divergence (the criterion cites T-UI-3, the behaviour is SQ-1) in the PROGRESS record; `PROGRESS.md` (Completed Tasks row, Current Task, Next Recommended Task, Git State, Verification with the commands, counts and head commit). A hand-off line in the ZOD-SQR-002 Notes (D2). No approval history in either document.
 
 ## Plan review
 
-Pending (round 1 not yet run).
+**Round 1 (verdict: approve after corrections; no Critical).**
+- I1 (the ARCH-3 widget test cannot see an unread provider or a nested scope elsewhere): applied. A root source-scan guard (Task 1 Step 4) is now the package-wide proof, the widget observer test a narrower second check; the pure functions moved to `square_derived.dart` so purity can be scanned per file.
+- I2 (the widget-based ARCH-3 test sat in Task 1 before the widget existed; Task 2's RED named a Task 3 test): applied. The widget test is in Task 3; Task 2's RED is the key-parity test.
+- I3 (a literal gap would fail `no_magic_dimensions`): applied. The gap is `ZodiannSize.fieldGap`, and a Global Constraint forbids literals.
+- I4 (steps lacked commands and gates): applied. Every step has its command, directory and expected result; the pre-commit gates are listed.
+- M1 (size boundaries), M2 (semantics wording), M3 (label style and colour), M4 (D7 in PROGRESS), M5 (this record): applied.
+- Needs user decision: none new. O1 stays open.
+
+**Round 2 (focused on the revision):** pending.
 
 ## Risks
 
