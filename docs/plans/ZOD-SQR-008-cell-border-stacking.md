@@ -113,7 +113,7 @@ expect(
 
 **Produces:** `final class SquareBorderLayer implements SquareLayer` (const); `final int? selectedCell` and `final int? todayCell` as optional named parameters on `SquareDrawing` and `SquarePainter`.
 
-- [ ] **Step 1: failing pixel tests** (the AC evidence). Render a 9 × 9 numbers square, cell size 52, through `SquarePainter` with `[SquareGridLayer(), SquareHighlightLayer(), SquareBorderLayer()]` (no text), as `square_highlight_reference_test.dart` renders and reads pixels. For each theme and each of the seven non-empty rows of D1, on all four sides of the cell at its mid-line, assert both pixels of every band (distances `2i` and `2i + 1` from the edge) and both pixels just inside the last band. Expected colours are **literals** from MASTER §2.2, not read from the tokens:
+- [ ] **Step 1: failing pixel tests** (the AC evidence). Render a 9 × 9 numbers square, cell size 52, through `SquarePainter` with `[SquareGridLayer(), SquareHighlightLayer(), SquareBorderLayer()]` (no text), as `square_highlight_reference_test.dart` renders and reads pixels. For each theme and each of the seven non-empty rows of D1, on all four sides of the cell at its mid-line, assert both pixels of every band (distances `2i` and `2i + 1` from the edge; for distance `d`, x = `left + d` or `right - 1 - d` at the mid-row, and y = `top + d` or `bottom - 1 - d` at the mid-column) and both pixels just inside the last band. Expected colours are **literals** from MASTER §2.2, not read from the tokens:
 
   | | `center` | `today` | `sel-outer` | `sel-inner` | `cell-fill` (the gap; inside the border on cell 1 and the plain cell) | `axis-fill` (inside the border on cell 2) |
   |---|---|---|---|---|---|---|
@@ -198,3 +198,7 @@ Verdict: approve after corrections. All applied; no product decision needed.
 | M4 | Minor | Name the D11 entries in `TASKS.md` | Applied |
 | M5 | Minor | By-eye check: marks on bands, seams at a fractional scale | Applied |
 | M6 | Minor | Mid-line samples would pass a rounded ring | Applied |
+
+### Round 2
+
+Verdict: approve. All round 1 findings resolved; no Critical or Important finding. One Minor (pixel coordinates on the right and bottom edges in T2) applied.
