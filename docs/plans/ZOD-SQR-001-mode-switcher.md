@@ -65,8 +65,8 @@
   - `select`: sets and clears (`null`); out-of-range throws and leaves the state unchanged.
   - Pure functions: `squareCellCount(17) == 289`; `squareSelectionIsValid` at the boundaries (null is valid).
 - [ ] **Step 3: implement (GREEN).** `SquareState` is `@immutable` with `copyWith`, `==`, `hashCode`, `toString`. `SquareController extends Notifier<SquareState>`: `build()` returns `SquareState()`; `setMode`, `setSize`, `select`. `squareStateProvider = NotifierProvider<SquareController, SquareState>(SquareController.new)` (not auto-dispose, as the wheel's). The pure functions go in `square_derived.dart`, which imports neither riverpod nor widgets. Export all from `feature_square.dart`. Run the Step 2 command. Expected: `All tests passed`.
-- [ ] **Step 4: ARCH-3 source guard (RED then GREEN).** New root `test/architecture/square_single_provider_test.dart`, patterned on the wheel's `wheel_single_provider_test.dart` and reusing the scanner functions in `wheel_single_provider.dart` (or a shared copy if the wheel's are private). It walks `packages/feature_square/lib` and asserts: the walk found files (`isNotEmpty`); exactly one provider declaration, `squareStateProvider`; zero `ProviderScope`, `ProviderContainer`, `UncontrolledProviderScope`; `square_derived.dart` does not mention riverpod; plus scanner-control cases (a fixture with two providers, and one with a scope, are detected), as the wheel's test has. Write the control cases and the assertions first. From the root: `D test test/architecture/square_single_provider_test.dart`. Expected RED before Step 3's files exist (missing files or wrong counts); GREEN after.
-- [ ] **Step 5: run** the `feature_square` tests, `F analyze` and `D format --set-exit-if-changed` on the package. Expected: exit 0 for each.
+- [ ] **Step 4: ARCH-3 source guard (RED then GREEN).** New root `test/architecture/square_single_provider_test.dart`, patterned on the wheel's `wheel_single_provider_test.dart` and reusing the scanner functions in `wheel_single_provider.dart` (or a shared copy if the wheel's are private). It walks `packages/feature_square/lib` and asserts: the walk found files (`isNotEmpty`); exactly one provider declaration, `squareStateProvider`; zero `ProviderScope`, `ProviderContainer`, `UncontrolledProviderScope`; `square_derived.dart` does not mention riverpod; plus scanner-control cases (a fixture with two providers, and one with a scope, are detected), as the wheel's test has. It also asserts that `providerDeclarationNames` over all lib sources equals exactly `['squareStateProvider']`, not only that the count is 1. **Write this guard before Step 3's implementation** (do Step 4's writing right after Step 2) and run it from the root: `D test test/architecture/square_single_provider_test.dart`. Expected before the lib files exist: the walk's `isNotEmpty` assertion fails and the provider-name assertion fails (none found); the scanner-control cases pass at once, since they test the scanner, not the package. After Step 3 the run must be fully green (re-run it there).
+- [ ] **Step 5: run** the `feature_square` tests, `F analyze` and `D format --set-exit-if-changed` on the package, plus the Global Constraints pre-commit gates (`D test test/architecture`, `D run melos run lint`). Expected: exit 0 for each.
 - [ ] **Step 6: commit** `feat(ZOD-SQR-001): add the square screen's state and controller`.
 
 ## Task 2: Strings (EN and HE)
@@ -75,12 +75,12 @@
 
 - [ ] **Step 1: RED.** Add the four keys to `app_en.arb` only; from the root run `D test test/architecture/l10n_key_parity_test.dart`. Expected: it fails, naming the keys missing from `app_he.arb`. (Do this task before Task 3's tests can compile against the strings.)
 - [ ] **Step 2: add keys.** `squareModeLabel` "Mode" / "מצב"; `squareModeNumbers` "Numbers" / "מספרים"; `squareModeDates` "Dates" / "תאריכים"; `squareModeDateTime` "Date and time" / "תאריך ושעה". Each EN entry gets a `description` citing `kit.js` (`mode`, `numbers`, `dates`, `datetime`) and ZOD-SQR-001.
-- [ ] **Step 3: regenerate and check (GREEN).** From `packages/shared_ui`: `F gen-l10n`. From the root: `D run tool/check_l10n.dart` (the `l10n:check` script) and `D test test/architecture`; from `packages/shared_ui`: `F test --concurrency=2 test/l10n`. Expected: exit 0 each, generated files in sync.
+- [ ] **Step 3: regenerate and check (GREEN).** From `packages/shared_ui`: `F gen-l10n`. From the root: `D run tool/check_l10n.dart` (the `l10n:check` script) and `D test test/architecture` and `D run melos run lint`; from `packages/shared_ui`: `F test --concurrency=2 test/l10n`. Expected: exit 0 each, generated files in sync.
 - [ ] **Step 4: commit** `feat(ZOD-SQR-001): add the mode field strings`.
 
 ## Task 3: `SquareModeField` (TDD)
 
-**Files:** `lib/src/controls/square_mode_field.dart`, `lib/feature_square.dart`; `test/controls/square_mode_field_test.dart`.
+**Files:** `lib/src/controls/square_mode_field.dart`, `lib/feature_square.dart`; `test/square_mode_field_test.dart`, `test/square_arch3_test.dart`.
 
 - [ ] **Step 1: failing widget tests (RED).** From `packages/feature_square`: `F test --concurrency=2 test/square_mode_field_test.dart test/square_arch3_test.dart`. Expected: a compile error (`SquareModeField` undefined).
   - **ARCH-3 widget test** (`test/square_arch3_test.dart`, patterned on `wheel_drawing_test.dart:68-82`): pump the field under a `ProviderScope` with a counting `ProviderObserver`; the only provider added is `squareStateProvider`, and `find.byType(ProviderScope)` finds one. It covers only what the field reads; the source guard (Task 1 Step 4) is the package-wide proof.
@@ -126,7 +126,10 @@ Task file status; `TASKS.md` row; the D7 divergence (the criterion cites T-UI-3,
 - M1 (size boundaries), M2 (semantics wording), M3 (label style and colour), M4 (D7 in PROGRESS), M5 (this record): applied.
 - Needs user decision: none new. O1 stays open.
 
-**Round 2 (focused on the revision):** pending.
+**Round 2 (focused on the revision; verdict: approve after corrections; no Critical).** All round 1 findings confirmed resolved; the scanner functions, commands and paths were checked and are valid.
+- I1 (Task 1 Step 4's RED could not occur after Step 3 had created the files): applied. The guard is written before Step 3's implementation, its expected RED and GREEN are stated, the scanner-control cases are noted as passing at once, and it asserts the provider names equal exactly `['squareStateProvider']`.
+- M1 (stale Task 3 file header): applied. M2 (Task 1 Step 5 and Task 2 Step 3 omitted the declared pre-commit gates): applied. M3 (this record): applied.
+- Needs user decision: none new. O1 stays open. Two rounds are used; nothing is left unresolved.
 
 ## Risks
 
