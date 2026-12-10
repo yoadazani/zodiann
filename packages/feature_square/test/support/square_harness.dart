@@ -1,4 +1,8 @@
+import 'package:feature_square/feature_square.dart';
+import 'package:gann_core/gann_core.dart'
+    show FixedOffsetTimeZone, LocalTimeZone;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
@@ -11,6 +15,7 @@ Future<void> pumpSquare(
   Size size = const Size(1200, 800),
   Locale locale = const Locale('en'),
   List<ProviderObserver> observers = const [],
+  List<Override> overrides = const [],
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = size;
@@ -18,6 +23,7 @@ Future<void> pumpSquare(
   await tester.pumpWidget(
     ProviderScope(
       observers: observers,
+      overrides: overrides,
       child: MaterialApp(
         theme: ZodiannTheme.porcelain,
         darkTheme: ZodiannTheme.graphite,
@@ -42,3 +48,21 @@ Future<void> pumpSquare(
     ),
   );
 }
+
+/// A clock a test can move: bind it with [squareOverrides], then set [now].
+final class FakeClock {
+  /// A clock reading [now].
+  FakeClock(this.now);
+
+  /// The UTC instant the clock reads.
+  DateTime now;
+
+  /// The clock as the provider's function.
+  DateTime call() => now;
+}
+
+/// Overrides that fix the Square screen's clock and zone.
+List<Override> squareOverrides(FakeClock clock, {LocalTimeZone? zone}) => [
+  squareClockProvider.overrideWithValue(clock.call),
+  squareTimeZoneProvider.overrideWithValue(zone ?? FixedOffsetTimeZone(120)),
+];

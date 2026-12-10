@@ -44,7 +44,7 @@ Implement the button that computes today's cell, sizes the square to contain it,
 
 ## Notes
 
-_No additional notes._
+- Hand-off from ZOD-SQR-002: read the anchor from `SquareState.anchor` and the current instant and zone from `squareClockProvider` and `squareTimeZoneProvider`, not from `DateTime.now()`. The pure helpers `todayAnchor`, `nowAnchor` and `anchorShownWallClock` are in `feature_square` (`square_anchor.dart`). The anchor is not limited to 1900 to 2100 (FND-011).
 
 ---
 

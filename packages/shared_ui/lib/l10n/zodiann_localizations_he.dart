@@ -438,4 +438,30 @@ class ZodiannLocalizationsHe extends ZodiannLocalizations {
 
   @override
   String get squareModeDateTime => 'תאריך ושעה';
+
+  @override
+  String get squareAnchorLabel => 'עוגן';
+
+  @override
+  String get squareAnchorToday => 'עיגון להיום';
+
+  @override
+  String get squareAnchorNow => 'עיגון לעכשיו';
+
+  @override
+  String get squareAnchorOpenPicker => 'פתיחת לוח השנה';
+
+  @override
+  String squareAnchorErrorDate(String example) {
+    return 'הזינו תאריך כמו $example.';
+  }
+
+  @override
+  String squareAnchorErrorDateTime(String example) {
+    return 'הזינו תאריך ושעה כמו $example, בשעון 24 שעות.';
+  }
+
+  @override
+  String get squareAnchorErrorSkipped =>
+      'השעה הזאת לא קיימת באזור הזמן שלכם, כי השעון משתנה אז. בחרו שעה אחרת.';
 }

@@ -19,7 +19,11 @@ void main() {
   ) async {
     final observer = _Counting();
     await pumpSquare(tester, const SquareModeField(), observers: [observer]);
-    expect(observer.added, [squareStateProvider]);
+    expect(observer.added.toSet(), {
+      squareStateProvider,
+      squareClockProvider,
+      squareTimeZoneProvider,
+    });
     expect(find.byType(ProviderScope), findsOneWidget);
   });
 }

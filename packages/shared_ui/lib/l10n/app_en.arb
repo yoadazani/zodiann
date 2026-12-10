@@ -613,5 +613,45 @@
   "squareModeDateTime": "Date and time",
   "@squareModeDateTime": {
     "description": "Mode segment: one cell per block of hours (kit.js datetime; ZOD-SQR-001, SQ-1)."
+  },
+  "squareAnchorLabel": "Anchor",
+  "@squareAnchorLabel": {
+    "description": "Label of the Square screen's anchor field (kit.js anchor; ZOD-SQR-002, SQ-5)."
+  },
+  "squareAnchorToday": "Anchor to today",
+  "@squareAnchorToday": {
+    "description": "Button beside the anchor field in dates mode: sets the anchor to today at 00:00 (kit.js anchorToday; ZOD-SQR-002, SQ-5)."
+  },
+  "squareAnchorNow": "Anchor to now",
+  "@squareAnchorNow": {
+    "description": "Button beside the anchor field in date and time mode: sets the anchor to the current minute (kit.js anchorNow; ZOD-SQR-002, SQ-5)."
+  },
+  "squareAnchorOpenPicker": "Open the calendar",
+  "@squareAnchorOpenPicker": {
+    "description": "Screen-reader action on the anchor field that opens the date (and time) pickers. Not in the kit: the kit's icon is decoration (ZOD-SQR-002, owner decision, as the wheel's wheelTimeOpenPicker)."
+  },
+  "squareAnchorErrorDate": "Enter the date like {example}.",
+  "@squareAnchorErrorDate": {
+    "description": "Under the anchor field in dates mode when the text is not a real date (NFR-R2; ZOD-SQR-002). {example} is a valid value in the language's format. Not in the kit.",
+    "placeholders": {
+      "example": {
+        "type": "String",
+        "example": "09/11/2026"
+      }
+    }
+  },
+  "squareAnchorErrorDateTime": "Enter the date and time like {example}, in 24-hour time.",
+  "@squareAnchorErrorDateTime": {
+    "description": "Under the anchor field in date and time mode when the text is not a real date and time (NFR-R2; ZOD-SQR-002). {example} is a valid value in the language's format. Not in the kit.",
+    "placeholders": {
+      "example": {
+        "type": "String",
+        "example": "09/11/2026 12:00"
+      }
+    }
+  },
+  "squareAnchorErrorSkipped": "That time does not exist in your time zone, because the clock changes then. Choose another time.",
+  "@squareAnchorErrorSkipped": {
+    "description": "Under the anchor field in date and time mode when the time falls in the hour a clock change skips (NFR-A3; ZOD-SQR-002). Same wording as wheelTimeErrorSkipped. Not in the kit."
   }
 }

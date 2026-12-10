@@ -851,6 +851,48 @@ abstract class ZodiannLocalizations {
   /// In en, this message translates to:
   /// **'Date and time'**
   String get squareModeDateTime;
+
+  /// Label of the Square screen's anchor field (kit.js anchor; ZOD-SQR-002, SQ-5).
+  ///
+  /// In en, this message translates to:
+  /// **'Anchor'**
+  String get squareAnchorLabel;
+
+  /// Button beside the anchor field in dates mode: sets the anchor to today at 00:00 (kit.js anchorToday; ZOD-SQR-002, SQ-5).
+  ///
+  /// In en, this message translates to:
+  /// **'Anchor to today'**
+  String get squareAnchorToday;
+
+  /// Button beside the anchor field in date and time mode: sets the anchor to the current minute (kit.js anchorNow; ZOD-SQR-002, SQ-5).
+  ///
+  /// In en, this message translates to:
+  /// **'Anchor to now'**
+  String get squareAnchorNow;
+
+  /// Screen-reader action on the anchor field that opens the date (and time) pickers. Not in the kit: the kit's icon is decoration (ZOD-SQR-002, owner decision, as the wheel's wheelTimeOpenPicker).
+  ///
+  /// In en, this message translates to:
+  /// **'Open the calendar'**
+  String get squareAnchorOpenPicker;
+
+  /// Under the anchor field in dates mode when the text is not a real date (NFR-R2; ZOD-SQR-002). {example} is a valid value in the language's format. Not in the kit.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the date like {example}.'**
+  String squareAnchorErrorDate(String example);
+
+  /// Under the anchor field in date and time mode when the text is not a real date and time (NFR-R2; ZOD-SQR-002). {example} is a valid value in the language's format. Not in the kit.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the date and time like {example}, in 24-hour time.'**
+  String squareAnchorErrorDateTime(String example);
+
+  /// Under the anchor field in date and time mode when the time falls in the hour a clock change skips (NFR-A3; ZOD-SQR-002). Same wording as wheelTimeErrorSkipped. Not in the kit.
+  ///
+  /// In en, this message translates to:
+  /// **'That time does not exist in your time zone, because the clock changes then. Choose another time.'**
+  String get squareAnchorErrorSkipped;
 }
 
 class _ZodiannLocalizationsDelegate
