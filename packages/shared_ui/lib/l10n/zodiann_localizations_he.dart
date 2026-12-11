@@ -541,4 +541,137 @@ class ZodiannLocalizationsHe extends ZodiannLocalizations {
 
     return 'תא $cellString';
   }
+
+  @override
+  String get tagAxis => 'ציר';
+
+  @override
+  String get tagDiag => 'אלכסון';
+
+  @override
+  String get tagEighth => 'שמינית';
+
+  @override
+  String get tagNone => 'ללא הדגשה';
+
+  @override
+  String get tagCenter => 'מרכז';
+
+  @override
+  String get squareDetailsCell => 'תא';
+
+  @override
+  String get squareDetailsSquared => 'בריבוע';
+
+  @override
+  String get squareDetailsRoot => 'שורש ריבועי';
+
+  @override
+  String get squareDetailsRing => 'טבעת';
+
+  @override
+  String squareDetailsRingCells(int ring, int cells) {
+    return '$ring ($cells תאים)';
+  }
+
+  @override
+  String get squareDetailsAngle => 'זווית';
+
+  @override
+  String get squareDetailsDirection => 'כיוון';
+
+  @override
+  String get squareDetailsOffset => 'היסט מהמרכז';
+
+  @override
+  String get squareDetailsMultiple45 => 'כפולה של 45°';
+
+  @override
+  String get squareDetailsMultiple22Half => 'כפולה של 22.5°';
+
+  @override
+  String get squareDetailsYes => 'כן';
+
+  @override
+  String get squareDetailsNo => 'לא';
+
+  @override
+  String squareDirectionAxis(String direction) {
+    return 'ציר, $direction';
+  }
+
+  @override
+  String squareDirectionDiagonal(String direction) {
+    return 'אלכסון, $direction';
+  }
+
+  @override
+  String get squareDirectionBetween => 'בין הצירים לאלכסונים';
+
+  @override
+  String squareOffsetLeft(int count) {
+    return '$count שמאלה';
+  }
+
+  @override
+  String squareOffsetRight(int count) {
+    return '$count ימינה';
+  }
+
+  @override
+  String squareOffsetUp(int count) {
+    return '$count למעלה';
+  }
+
+  @override
+  String squareOffsetDown(int count) {
+    return '$count למטה';
+  }
+
+  @override
+  String squareOffsetBoth(String horizontal, String vertical) {
+    return '$horizontal, $vertical';
+  }
+
+  @override
+  String get squareOffsetAtCenter => 'במרכז';
+
+  @override
+  String squareCompassTowards(String direction) {
+    String _temp0 = intl.Intl.selectLogic(direction, {
+      'west': 'מערבית',
+      'northWest': 'צפון-מערבית',
+      'north': 'צפונית',
+      'northEast': 'צפון-מזרחית',
+      'east': 'מזרחית',
+      'southEast': 'דרום-מזרחית',
+      'south': 'דרומית',
+      'southWest': 'דרום-מערבית',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String squareLineAxis(String angle, String direction) {
+    return 'כחול: על ציר $angle°, $direction למרכז';
+  }
+
+  @override
+  String squareLineDiagonal(String angle, String direction) {
+    return 'צהוב: על אלכסון $angle°, $direction למרכז';
+  }
+
+  @override
+  String squareLineEighth(String angle) {
+    return 'אפור: $angle° היא כפולה של 22.5°';
+  }
+
+  @override
+  String squareLineNone(String angle) {
+    return 'לא מודגש: $angle° אינה כפולה של 22.5°';
+  }
+
+  @override
+  String get squareLineCenter => 'למרכז אין זווית';
 }

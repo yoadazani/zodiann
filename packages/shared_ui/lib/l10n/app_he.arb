@@ -217,5 +217,210 @@
         "format": "decimalPattern"
       }
     }
+  },
+  "tagAxis": "ציר",
+  "@tagAxis": {
+    "description": "Tag of a cell on an axis (kit.js tagAxis). ZOD-SQR-012, SQ-17."
+  },
+  "tagDiag": "אלכסון",
+  "@tagDiag": {
+    "description": "Tag of a cell on a diagonal (kit.js tagDiag). ZOD-SQR-012, SQ-17."
+  },
+  "tagEighth": "שמינית",
+  "@tagEighth": {
+    "description": "Tag of a cell on another multiple of 22.5° (kit.js tagEighth). ZOD-SQR-012, SQ-17."
+  },
+  "tagNone": "ללא הדגשה",
+  "@tagNone": {
+    "description": "Tag of a cell with no highlight (kit.js tagNone). ZOD-SQR-012, SQ-17."
+  },
+  "tagCenter": "מרכז",
+  "@tagCenter": {
+    "description": "Tag of the center cell (kit.js tagCenter). ZOD-SQR-012, SQ-17."
+  },
+  "squareDetailsCell": "תא",
+  "@squareDetailsCell": {
+    "description": "Cell details: the label above the cell number (kit.js cell). ZOD-SQR-012, SQ-17."
+  },
+  "squareDetailsSquared": "בריבוע",
+  "@squareDetailsSquared": {
+    "description": "Cell details row: the number squared (kit.js squared). ZOD-SQR-012, SQ-17."
+  },
+  "squareDetailsRoot": "שורש ריבועי",
+  "@squareDetailsRoot": {
+    "description": "Cell details row (kit.js root). ZOD-SQR-012, SQ-17."
+  },
+  "squareDetailsRing": "טבעת",
+  "@squareDetailsRing": {
+    "description": "Cell details row: the ring of the spiral (kit.js ring). ZOD-SQR-012, SQ-17."
+  },
+  "squareDetailsRingCells": "{ring} ({cells} תאים)",
+  "@squareDetailsRingCells": {
+    "description": "Cell details: the ring number and how many cells it has (kit.js ringCells). No singular: a ring has at least eight cells. ZOD-SQR-012, SQ-17.",
+    "placeholders": {
+      "ring": {
+        "type": "int"
+      },
+      "cells": {
+        "type": "int"
+      }
+    }
+  },
+  "squareDetailsAngle": "זווית",
+  "@squareDetailsAngle": {
+    "description": "Cell details row (kit.js angle). ZOD-SQR-012, SQ-17."
+  },
+  "squareDetailsDirection": "כיוון",
+  "@squareDetailsDirection": {
+    "description": "Cell details row (kit.js direction). ZOD-SQR-012, SQ-17."
+  },
+  "squareDetailsOffset": "היסט מהמרכז",
+  "@squareDetailsOffset": {
+    "description": "Cell details row: steps from the center cell (kit.js offset). ZOD-SQR-012, SQ-17."
+  },
+  "squareDetailsMultiple45": "כפולה של 45°",
+  "@squareDetailsMultiple45": {
+    "description": "Cell details row: yes or no (kit.js mult45). ZOD-SQR-012, SQ-17."
+  },
+  "squareDetailsMultiple22Half": "כפולה של 22.5°",
+  "@squareDetailsMultiple22Half": {
+    "description": "Cell details row: yes or no (kit.js mult225). ZOD-SQR-012, SQ-17."
+  },
+  "squareDetailsYes": "כן",
+  "@squareDetailsYes": {
+    "description": "Cell details value (kit.js yes). ZOD-SQR-012, SQ-17."
+  },
+  "squareDetailsNo": "לא",
+  "@squareDetailsNo": {
+    "description": "Cell details value (kit.js no). ZOD-SQR-012, SQ-17."
+  },
+  "squareDirectionAxis": "ציר, {direction}",
+  "@squareDirectionAxis": {
+    "description": "Cell details direction of an axis cell; {direction} is a compass name (kit.js dirAxis). ZOD-SQR-012, SQ-17.",
+    "placeholders": {
+      "direction": {
+        "type": "String"
+      }
+    }
+  },
+  "squareDirectionDiagonal": "אלכסון, {direction}",
+  "@squareDirectionDiagonal": {
+    "description": "Cell details direction of a diagonal cell; {direction} is a compass name (kit.js dirDiag). ZOD-SQR-012, SQ-17.",
+    "placeholders": {
+      "direction": {
+        "type": "String"
+      }
+    }
+  },
+  "squareDirectionBetween": "בין הצירים לאלכסונים",
+  "@squareDirectionBetween": {
+    "description": "Cell details direction of any other cell (kit.js dirBetween). ZOD-SQR-012, SQ-17."
+  },
+  "squareOffsetLeft": "{count} שמאלה",
+  "@squareOffsetLeft": {
+    "description": "Offset: columns left of the center (kit.js left). ZOD-SQR-012, SQ-17.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "squareOffsetRight": "{count} ימינה",
+  "@squareOffsetRight": {
+    "description": "Offset: columns right of the center (kit.js right). ZOD-SQR-012, SQ-17.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "squareOffsetUp": "{count} למעלה",
+  "@squareOffsetUp": {
+    "description": "Offset: rows above the center (kit.js up). ZOD-SQR-012, SQ-17.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "squareOffsetDown": "{count} למטה",
+  "@squareOffsetDown": {
+    "description": "Offset: rows below the center (kit.js down). ZOD-SQR-012, SQ-17.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "squareOffsetBoth": "{horizontal}, {vertical}",
+  "@squareOffsetBoth": {
+    "description": "Offset in both directions: the left or right phrase, then the up or down phrase. ZOD-SQR-012, SQ-17.",
+    "placeholders": {
+      "horizontal": {
+        "type": "String"
+      },
+      "vertical": {
+        "type": "String"
+      }
+    }
+  },
+  "squareOffsetAtCenter": "במרכז",
+  "@squareOffsetAtCenter": {
+    "description": "Offset of the center cell (kit.js atCenter). ZOD-SQR-012, SQ-17."
+  },
+  "squareCompassTowards": "{direction, select, west{מערבית} northWest{צפון-מערבית} north{צפונית} northEast{צפון-מזרחית} east{מזרחית} southEast{דרום-מזרחית} south{דרומית} southWest{דרום-מערבית} other{}}",
+  "@squareCompassTowards": {
+    "description": "A compass direction as used in \"… of the center\" (Hebrew takes the adjective form, kit.js HE_ADJ). {direction} is a CompassDirection name. ZOD-SQR-012, SQ-17.",
+    "placeholders": {
+      "direction": {
+        "type": "String"
+      }
+    }
+  },
+  "squareLineAxis": "כחול: על ציר {angle}°, {direction} למרכז",
+  "@squareLineAxis": {
+    "description": "Highlight sentence of an axis cell; {direction} is squareCompassTowards (kit.js lineAxis). ZOD-SQR-012, SQ-17.",
+    "placeholders": {
+      "angle": {
+        "type": "String"
+      },
+      "direction": {
+        "type": "String"
+      }
+    }
+  },
+  "squareLineDiagonal": "צהוב: על אלכסון {angle}°, {direction} למרכז",
+  "@squareLineDiagonal": {
+    "description": "Highlight sentence of a diagonal cell; {direction} is squareCompassTowards (kit.js lineDiag). ZOD-SQR-012, SQ-17.",
+    "placeholders": {
+      "angle": {
+        "type": "String"
+      },
+      "direction": {
+        "type": "String"
+      }
+    }
+  },
+  "squareLineEighth": "אפור: {angle}° היא כפולה של 22.5°",
+  "@squareLineEighth": {
+    "description": "Highlight sentence of an eighth cell (kit.js lineEighth). ZOD-SQR-012, SQ-17.",
+    "placeholders": {
+      "angle": {
+        "type": "String"
+      }
+    }
+  },
+  "squareLineNone": "לא מודגש: {angle}° אינה כפולה של 22.5°",
+  "@squareLineNone": {
+    "description": "Highlight sentence of a cell with no highlight (kit.js lineNone). ZOD-SQR-012, SQ-17.",
+    "placeholders": {
+      "angle": {
+        "type": "String"
+      }
+    }
+  },
+  "squareLineCenter": "למרכז אין זווית",
+  "@squareLineCenter": {
+    "description": "Highlight sentence of the center cell (kit.js lineCenter). ZOD-SQR-012, SQ-17."
   }
 }
