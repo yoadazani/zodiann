@@ -94,14 +94,20 @@ void main() {
     });
   }
 
-  test('cellAt takes a cell\'s left and top edge, not its right and bottom', () {
-    final g = SquareGridGeometry(side: 3, cellSize: 52); // cells at 1, 54, 107
-    expect(g.cellAt(const Offset(1, 1)), 3);
-    expect(g.cellAt(const Offset(52.9, 52.9)), 3);
-    expect(g.cellAt(const Offset(53, 20)), isNull);
-    expect(g.cellAt(const Offset(20, 53)), isNull);
-    expect(g.cellAt(const Offset(54, 54)), 1);
-  });
+  test(
+    'cellAt takes a cell\'s left and top edge, not its right and bottom',
+    () {
+      final g = SquareGridGeometry(
+        side: 3,
+        cellSize: 52,
+      ); // cells at 1, 54, 107
+      expect(g.cellAt(const Offset(1, 1)), 3);
+      expect(g.cellAt(const Offset(52.9, 52.9)), 3);
+      expect(g.cellAt(const Offset(53, 20)), isNull);
+      expect(g.cellAt(const Offset(20, 53)), isNull);
+      expect(g.cellAt(const Offset(54, 54)), 1);
+    },
+  );
 
   test('cellAt is null on the gaps, the border and outside the grid', () {
     final g = SquareGridGeometry(side: 3, cellSize: 52); // gridSize 160
