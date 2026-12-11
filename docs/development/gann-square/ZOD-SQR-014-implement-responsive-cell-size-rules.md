@@ -43,6 +43,7 @@ Pick the largest cell size that fits the available width within each mode's allo
 - **From ZOD-SQR-006 (2026-12-10):** highlighted labels are weight 500 and a little wider: `3,721` measures 30.9 px in a 30 px cell and `28.12.99` 48.1 px (cells of 40 and 46 px), so at the SQ-20 minimums they are scaled down by the labels layer.
 - **From ZOD-SQR-007 (2026-12-10):** the `+` / `×` mark is a fixed 9 px in the top-right corner. At 30 px with four-digit numbers it sits close above the digits without overlapping (rendered by eye, numbers mode only); recheck if the label size or the cell sizes change.
 - **From ZOD-SQR-008 (2026-12-10):** on a centre cell that is also today (the default screen's cell 1), a date label runs over the inner border bands at 40 to 52 px, more so when the cell is also selected (8 px of border on each side).
+- **From ZOD-SQR-010 (2026-12-11):** `SquareGridGeometry.cellAt` (tap hit-testing) is the inverse of `cellRect`; any change to where cells sit must keep the two in step (the round-trip tests in `square_grid_geometry_test.dart` check it).
 
 ---
 
