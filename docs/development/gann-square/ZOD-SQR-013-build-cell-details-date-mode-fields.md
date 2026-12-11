@@ -42,6 +42,7 @@ Add the date-block fields that appear only in dates and date-and-time modes.
 ## Notes
 
 - **From ZOD-L10-007 (2026-11-14):** the Hebrew adjective forms of the compass directions (מערבית, צפון-מערבית …, kit.js `HE_ADJ`) aren't provided by `directionName`. Add screen keys, for example an ICU `select` on `CompassDirection.name`.
+- **From ZOD-SQR-012 (2026-12-11):** insert the date block between `SquareCellHead` and `SquareCellRows` in `SquareCellDetails`. The Hebrew adjective forms of the compass directions already exist as `squareCompassTowards`; do not add a second set.
 
 ---
 

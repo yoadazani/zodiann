@@ -42,6 +42,7 @@ Tapping a cell selects it ([ZOD-SQR-008](../gann-square/ZOD-SQR-008-implement-ce
 
 - **From ZOD-SQR-005 (2026-12-10):** hit-testing needs the inverse of `SquareGridGeometry.cellRectFor` (an offset to a column and row, then `spiralNumberAt`); add it to `SquareGridGeometry` (`feature_square/lib/src/canvas/square_grid_geometry.dart`). The 1 px gaps lie outside every cell's area.
 - **From ZOD-SQR-008 (2026-12-10):** pass the state's selected cell to `SquareCanvas.selectedCell`; a selection change repaints without laying the labels out again.
+- **From ZOD-SQR-012 (2026-12-11):** `SquareCellDetails` follows `squareStateProvider`'s selected cell, so wiring it is only the tap calling `select`. It needs a `SquareTodayHost` above it (placement is ZOD-SQR-020).
 
 ---
 

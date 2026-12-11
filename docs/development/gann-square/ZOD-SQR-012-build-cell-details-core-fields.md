@@ -6,7 +6,7 @@
 - **Category:** [Gann Square of Nine](../README.md#gann-square) (`gann-square/`)
 - **Phase:** Phase 3
 - **Priority:** Critical
-- **Status:** Not Started
+- **Status:** Done (host; see task notes)
 - **Scope:** MVP
 
 ## Description
@@ -25,9 +25,9 @@ Build the details-panel rows common to all modes.
 
 ## Acceptance Criteria
 
-- [ ] All rows match the reference screenshot's exact values for the same cell/anchor/size.
-- [ ] Square root is shown to exactly 4 decimal digits.
-- [ ] Direction string correctly distinguishes axis / diagonal / "between the axes and the diagonals."
+- [x] All rows match the reference screenshot's exact values for the same cell/anchor/size.
+- [x] Square root is shown to exactly 4 decimal digits.
+- [x] Direction string correctly distinguishes axis / diagonal / "between the axes and the diagonals."
 
 ## Dependencies
 
@@ -46,6 +46,8 @@ Build the details-panel rows common to all modes.
 
 - **From ZOD-L10-007 (2026-11-14):** the "Direction" row uses `CompassDirection.atAngle(cell.angle)` (`gann_core`) plus `ZodiannLocalizations.directionName` for "Axis, west" / "ציר, מערב". The third case, "between the axes and the diagonals", has no direction: `atAngle` returns null, and the screen uses its own key (kit.js `dirBetween`). Build the phrase with an ICU placeholder, not concatenation. The Hebrew highlight-line sentence ("… צפונית למרכז") needs the adjective form, which `directionName` doesn't provide. Add screen keys (an ICU `select` on `direction.name`).
 - **From ZOD-SQR-009 (2026-12-10):** the Today tag string already exists as `tagToday`; do not add a second key; the other five vocabulary strings stay here. The head's Today tag shows when the selected cell equals `SquareTodayHost.of(context).value`, read through a `ValueListenableBuilder` around that tag only; do not compute today again and do not mount a second host.
+- **Done (host) 2026-12-11.** Plan: [`docs/plans/ZOD-SQR-012-cell-details-core-fields.md`](../../plans/ZOD-SQR-012-cell-details-core-fields.md). `SquareCellDetails` (head, rows, highlight line) in `feature_square/lib/src/details/`; it follows `selectedCell` and takes no room with nothing selected. No device check is possible: nothing mounts it until ZOD-SQR-020.
+- **Deferred minors from the branch review:** (a) when the highlight tag fills the line (large text, narrow panel), the empty Today slot wraps and leaves 8 px of blank space under the tags; (b) `SquareCellRows` uses `LayoutBuilder`, so it cannot sit under `IntrinsicHeight` or `IntrinsicWidth`; (c) the "Cell" label and the number are separate screen-reader stops; (d) the narrow, double-text-size test runs in English only.
 
 ---
 
