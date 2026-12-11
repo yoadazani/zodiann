@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../canvas/square_canvas.dart';
 import '../state/square_clock.dart';
 import '../state/square_derived.dart';
-import '../state/square_show_today.dart';
 import '../state/square_state.dart';
 import '../today/square_today_host.dart';
 
