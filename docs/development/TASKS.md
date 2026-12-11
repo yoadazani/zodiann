@@ -191,7 +191,7 @@ Primary design reference for this whole section: `design-reference/zodiann/scree
 | ZOD-SQR-007 | [Render non-color highlight marks (+ and ×)](gann-square/ZOD-SQR-007-render-non-color-highlight-marks-and.md) | High | Done (host; see task notes) |
 | ZOD-SQR-008 | [Implement cell border stacking (selected, today, center)](gann-square/ZOD-SQR-008-implement-cell-border-stacking-selected-today-center.md) | High | Done (host; see task notes) |
 | ZOD-SQR-009 | [Implement the "today" cell computation and live update](gann-square/ZOD-SQR-009-implement-the-today-cell-computation-and-live-update.md) | High | Done (host; see task notes) |
-| ZOD-SQR-010 | [Implement cell tap-to-select and details-panel wiring](gann-square/ZOD-SQR-010-implement-cell-tap-to-select-and-details-panel-wiring.md) | Critical | Not Started |
+| ZOD-SQR-010 | [Implement cell tap-to-select and details-panel wiring](gann-square/ZOD-SQR-010-implement-cell-tap-to-select-and-details-panel-wiring.md) | Critical | Done (host; see task notes) |
 | ZOD-SQR-011 | [Implement keyboard cell-selection navigation](gann-square/ZOD-SQR-011-implement-keyboard-cell-selection-navigation.md) | Medium | Not Started |
 | ZOD-SQR-012 | [Build cell details: core fields](gann-square/ZOD-SQR-012-build-cell-details-core-fields.md) | Critical | Done (host; see task notes) |
 | ZOD-SQR-013 | [Build cell details: date-mode fields](gann-square/ZOD-SQR-013-build-cell-details-date-mode-fields.md) | High | Not Started |
@@ -381,7 +381,7 @@ iOS-specific work, split from the cross-platform tasks named in the Parent colum
 | ZOD-IOS-008 | [Define and document the minimum supported iOS version](ios/tasks/ZOD-IOS-008-define-and-document-the-minimum-supported-ios-version.md) | Medium | ZOD-NFR-011 | Not Started |
 | ZOD-IOS-009 | [Finalize and verify the iOS release build pipeline](ios/tasks/ZOD-IOS-009-finalize-and-verify-the-ios-release-build-pipeline.md) | Critical | ZOD-REL-002 | Not Started (needs macOS) |
 | ZOD-IOS-010 | [Confirm the Apple App Store path and its licensing obligations](ios/tasks/ZOD-IOS-010-confirm-the-apple-app-store-path-and-its-licensing-obligations.md) | Critical | ZOD-REL-003 | Not Started (conditional on the channel) |
-| ZOD-IOS-011 | [Audit VoiceOver and verify iOS device behavior](ios/tasks/ZOD-IOS-011-audit-voiceover-and-verify-ios-device-behavior.md) | High | ZOD-NFR-006, ZOD-NAV-004, ZOD-WHL-013, ZOD-UI-007, ZOD-UI-008, ZOD-UI-013 | Not Started (needs macOS) |
+| ZOD-IOS-011 | [Audit VoiceOver and verify iOS device behavior](ios/tasks/ZOD-IOS-011-audit-voiceover-and-verify-ios-device-behavior.md) | High | ZOD-NFR-006, ZOD-NAV-004, ZOD-WHL-013, ZOD-SQR-011, ZOD-UI-007, ZOD-UI-008, ZOD-UI-013 | Not Started (needs macOS) |
 
 ---
 

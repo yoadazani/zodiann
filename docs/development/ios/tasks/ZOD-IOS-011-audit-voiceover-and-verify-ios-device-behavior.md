@@ -4,7 +4,7 @@
 
 - **ID:** ZOD-IOS-011
 - **Category:** iOS (`ios/tasks/`)
-- **Parent tasks:** [ZOD-NFR-006](../../performance-accessibility-reliability/ZOD-NFR-006-audit-full-screen-reader-navigation-voiceover-talkback.md) (the VoiceOver pass); [ZOD-NAV-004](../../navigation/ZOD-NAV-004-implement-drawer-top-bar-accessibility-behavior.md); [ZOD-WHL-013](../../zodiac-wheel/ZOD-WHL-013-implement-screen-reader-accessibility-actions-for-the-wheel.md); [ZOD-UI-007](../../shared-ui-design-system/ZOD-UI-007-implement-switch-stepper-and-body-chip-components.md), [ZOD-UI-008](../../shared-ui-design-system/ZOD-UI-008-implement-the-radio-list-component-ephemeris-source-selector.md), [ZOD-UI-013](../../shared-ui-design-system/ZOD-UI-013-implement-the-dialog-component.md) (VoiceOver wording)
+- **Parent tasks:** [ZOD-NFR-006](../../performance-accessibility-reliability/ZOD-NFR-006-audit-full-screen-reader-navigation-voiceover-talkback.md) (the VoiceOver pass); [ZOD-NAV-004](../../navigation/ZOD-NAV-004-implement-drawer-top-bar-accessibility-behavior.md); [ZOD-WHL-013](../../zodiac-wheel/ZOD-WHL-013-implement-screen-reader-accessibility-actions-for-the-wheel.md); [ZOD-SQR-011](../../gann-square/ZOD-SQR-011-implement-keyboard-cell-selection-navigation.md); [ZOD-UI-007](../../shared-ui-design-system/ZOD-UI-007-implement-switch-stepper-and-body-chip-components.md), [ZOD-UI-008](../../shared-ui-design-system/ZOD-UI-008-implement-the-radio-list-component-ephemeris-source-selector.md), [ZOD-UI-013](../../shared-ui-design-system/ZOD-UI-013-implement-the-dialog-component.md) (VoiceOver wording)
 - **Phase:** Phase 4
 - **Priority:** High
 - **Status:** Not Started (blocked: needs macOS and an iOS device; see Notes)
@@ -24,6 +24,7 @@ Moved from the component tasks' VoiceOver clauses and "Not covered" device check
 
 - ZOD-NAV-004: VoiceOver announces the hamburger's expanded or collapsed state correctly.
 - ZOD-WHL-013: VoiceOver can move the wheel by 1° and 10° through accessibility actions.
+- ZOD-SQR-011: VoiceOver can move between the square's cells, announces the focused cell and selects it.
 - ZOD-UI-007: VoiceOver wording for the switch (a button with a `toggled` state) and the orb stepper.
 - ZOD-UI-008: VoiceOver wording of a radio row.
 - ZOD-UI-013: VoiceOver wording of the dialog, including whether the title is announced twice (the route-naming node and the header both carry it).
@@ -40,10 +41,11 @@ No direct design reference applies.
 - [ ] VoiceOver announces the hamburger's expanded/collapsed state correctly. *(ZOD-NAV-004 criterion 1, VoiceOver clause.)*
 - [ ] VoiceOver can move the wheel by 1° and 10° via accessibility actions. *(ZOD-WHL-013 criterion 1, VoiceOver clause.)*
 - [ ] The VoiceOver wording of the switch, the orb stepper, a radio row and the dialog is checked on a device and any change is made test-first in the owning component. *(ZOD-UI-007, ZOD-UI-008 and ZOD-UI-013 "Not covered".)*
+- [ ] VoiceOver can move between the square's cells, announces the focused cell and selects it. *(ZOD-SQR-011 screen-reader criterion, VoiceOver half.)*
 
 ## Dependencies
 
-- [ZOD-NFR-006](../../performance-accessibility-reliability/ZOD-NFR-006-audit-full-screen-reader-navigation-voiceover-talkback.md), [ZOD-NAV-004](../../navigation/ZOD-NAV-004-implement-drawer-top-bar-accessibility-behavior.md), [ZOD-WHL-013](../../zodiac-wheel/ZOD-WHL-013-implement-screen-reader-accessibility-actions-for-the-wheel.md) — the Android and shared halves, which must exist to be audited
+- [ZOD-NFR-006](../../performance-accessibility-reliability/ZOD-NFR-006-audit-full-screen-reader-navigation-voiceover-talkback.md), [ZOD-NAV-004](../../navigation/ZOD-NAV-004-implement-drawer-top-bar-accessibility-behavior.md), [ZOD-WHL-013](../../zodiac-wheel/ZOD-WHL-013-implement-screen-reader-accessibility-actions-for-the-wheel.md), [ZOD-SQR-011](../../gann-square/ZOD-SQR-011-implement-keyboard-cell-selection-navigation.md) — the Android and shared halves, which must exist to be audited
 - [ZOD-IOS-002](ZOD-IOS-002-verify-the-app-shell-build-and-runtime-on-ios.md) — needs a working iOS build
 
 ## Specification References

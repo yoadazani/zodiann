@@ -1,6 +1,7 @@
-import 'dart:ui' show Rect;
+import 'dart:ui' show Offset, Rect;
 
-import 'package:gann_core/gann_core.dart' show SquareConfig, spiralCell;
+import 'package:gann_core/gann_core.dart'
+    show SquareConfig, spiralCell, spiralNumberAt;
 
 /// The width of the gap between cells and of the outer border: 1 px each
 /// (MASTER §8.2; `kit.css` `.sq`).
@@ -67,5 +68,22 @@ final class SquareGridGeometry {
     final cell = spiralCell(n);
     final half = (side - 1) ~/ 2;
     return cellRect(cell.x + half, cell.y + half);
+  }
+
+  /// The number of the cell whose area holds [position] (canvas coordinates),
+  /// or null on a gap, on the border or outside the grid. A cell's left and top
+  /// edges are its own, its right and bottom edges are not (as
+  /// [Rect.contains]).
+  int? cellAt(Offset position) {
+    final step = cellSize + squareLineWidth;
+    final x = position.dx - squareLineWidth;
+    final y = position.dy - squareLineWidth;
+    if (x < 0 || y < 0) return null;
+    final col = x ~/ step;
+    final row = y ~/ step;
+    if (col >= side || row >= side) return null;
+    if (x - col * step >= cellSize || y - row * step >= cellSize) return null;
+    final half = (side - 1) ~/ 2;
+    return spiralNumberAt(col - half, row - half);
   }
 }

@@ -1,6 +1,7 @@
 /// The Gann Square of Nine screen.
 library;
 
+export 'src/board/square_board.dart';
 export 'src/details/square_cell_details.dart';
 export 'src/details/square_cell_details_parts.dart';
 export 'src/details/square_cell_details_text.dart';

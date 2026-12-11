@@ -6,7 +6,7 @@
 - **Category:** [Gann Square of Nine](../README.md#gann-square) (`gann-square/`)
 - **Phase:** Phase 3
 - **Priority:** Critical
-- **Status:** Not Started
+- **Status:** Done (host; see task notes)
 - **Scope:** MVP
 
 ## Description
@@ -24,8 +24,8 @@ Tapping a cell selects it ([ZOD-SQR-008](../gann-square/ZOD-SQR-008-implement-ce
 
 ## Acceptance Criteria
 
-- [ ] T-UI-4 passes: tapping a cell in numbers mode opens details including number, angle, direction, and number squared.
-- [ ] Only one cell is ever selected at a time.
+- [x] T-UI-4 passes: tapping a cell in numbers mode opens details including number, angle, direction, and number squared.
+- [x] Only one cell is ever selected at a time.
 
 ## Dependencies
 
@@ -43,6 +43,8 @@ Tapping a cell selects it ([ZOD-SQR-008](../gann-square/ZOD-SQR-008-implement-ce
 - **From ZOD-SQR-005 (2026-12-10):** hit-testing needs the inverse of `SquareGridGeometry.cellRectFor` (an offset to a column and row, then `spiralNumberAt`); add it to `SquareGridGeometry` (`feature_square/lib/src/canvas/square_grid_geometry.dart`). The 1 px gaps lie outside every cell's area.
 - **From ZOD-SQR-008 (2026-12-10):** pass the state's selected cell to `SquareCanvas.selectedCell`; a selection change repaints without laying the labels out again.
 - **From ZOD-SQR-012 (2026-12-11):** `SquareCellDetails` follows `squareStateProvider`'s selected cell, so wiring it is only the tap calling `select`. It needs a `SquareTodayHost` above it (placement is ZOD-SQR-020).
+- **Done (host) 2026-12-11.** Plan: [`docs/plans/ZOD-SQR-010-cell-tap-to-select.md`](../../plans/ZOD-SQR-010-cell-tap-to-select.md). `SquareGridGeometry.cellAt`, `SquareCanvas.onCellTap` and `SquareBoard` (`feature_square/lib/src/board/`). Tapping the selected cell keeps it. No device check is possible: nothing mounts the board until ZOD-SQR-020.
+- **Deferred minors from the branch review:** (a) a tap on a 1 px gap does nothing; (b) the selected cell is the one under the finger when it lifts, so a small slide across an edge picks the neighbour.
 
 ---
 
