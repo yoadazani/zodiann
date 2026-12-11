@@ -39,6 +39,7 @@ class SquareCanvas extends StatefulWidget {
     required this.cellSize,
     this.selectedCell,
     this.todayCell,
+    this.onCellTap,
     this.layers = const [
       SquareGridLayer(),
       SquareHighlightLayer(),
@@ -74,6 +75,13 @@ class SquareCanvas extends StatefulWidget {
   /// nothing is drawn for it. The canvas draws it in every mode, so numbers
   /// mode, which has no today (SQ-7), passes null.
   final int? todayCell;
+
+  /// Called with a cell's number when it is tapped (SQ-16); a tap on a gap or
+  /// the border calls nothing. The report comes when the finger lifts, so a
+  /// drag that scrolls the square selects nothing. The detector adds no
+  /// semantics: one tap action for the whole grid would pick an arbitrary
+  /// cell.
+  final ValueChanged<int>? onCellTap;
 
   /// The paint steps, bottom first.
   final List<SquareLayer> layers;
@@ -151,21 +159,30 @@ class _SquareCanvasState extends State<SquareCanvas> {
       colors,
       surfaces.text,
     );
-    return RepaintBoundary(
-      child: Directionality(
-        textDirection: TextDirection.ltr,
-        child: CustomPaint(
-          size: Size.square(geometry.gridSize),
-          painter: SquarePainter(
-            colors: colors,
-            surfaces: surfaces,
-            labels: cache,
-            layers: w.layers,
-            selectedCell: w.selectedCell,
-            todayCell: w.todayCell,
-          ),
-        ),
+    Widget grid = CustomPaint(
+      size: Size.square(geometry.gridSize),
+      painter: SquarePainter(
+        colors: colors,
+        surfaces: surfaces,
+        labels: cache,
+        layers: w.layers,
+        selectedCell: w.selectedCell,
+        todayCell: w.todayCell,
       ),
+    );
+    final onCellTap = w.onCellTap;
+    if (onCellTap != null) {
+      grid = GestureDetector(
+        excludeFromSemantics: true,
+        onTapUp: (details) {
+          final cell = geometry.cellAt(details.localPosition);
+          if (cell != null) onCellTap(cell);
+        },
+        child: grid,
+      );
+    }
+    return RepaintBoundary(
+      child: Directionality(textDirection: TextDirection.ltr, child: grid),
     );
   }
 }

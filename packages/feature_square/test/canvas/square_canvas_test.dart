@@ -1,5 +1,6 @@
 import 'package:feature_square/src/canvas/square_border_layer.dart';
 import 'package:feature_square/src/canvas/square_canvas.dart';
+import 'package:feature_square/src/canvas/square_grid_geometry.dart';
 import 'package:feature_square/src/canvas/square_grid_layer.dart';
 import 'package:feature_square/src/canvas/square_highlight_layer.dart';
 import 'package:feature_square/src/canvas/square_labels_layer.dart';
@@ -39,6 +40,7 @@ SquareCanvas _canvas({
   double cellSize = 52,
   int? selectedCell,
   int? todayCell,
+  ValueChanged<int>? onCellTap,
 }) => SquareCanvas(
   mode: mode,
   side: side,
@@ -48,6 +50,21 @@ SquareCanvas _canvas({
   cellSize: cellSize,
   selectedCell: selectedCell,
   todayCell: todayCell,
+  onCellTap: onCellTap,
+);
+
+Offset _cellCenter(
+  WidgetTester tester,
+  int n, {
+  int side = 17,
+  double cellSize = 52,
+}) =>
+    tester.getTopLeft(find.byType(SquareCanvas)) +
+    SquareGridGeometry(side: side, cellSize: cellSize).cellRectFor(n).center;
+
+Finder get _tapDetector => find.descendant(
+  of: find.byType(SquareCanvas),
+  matching: find.byType(GestureDetector),
 );
 
 Finder get _paint => find.descendant(
@@ -416,6 +433,82 @@ void main() {
     final after = _painter(tester);
     expect(identical(before, after), isFalse, reason: 'a new painter object');
     expect(after.shouldRepaint(before), isFalse);
+  });
+
+  testWidgets('a tap reports the cell under it', (tester) async {
+    final taps = <int>[];
+    await tester.pumpWidget(
+      _app(
+        Align(
+          alignment: Alignment.topLeft,
+          child: _canvas(side: 5, onCellTap: taps.add),
+        ),
+      ),
+    );
+    for (final n in [1, 2, 25]) {
+      await tester.tapAt(_cellCenter(tester, n, side: 5));
+    }
+    expect(taps, [1, 2, 25]);
+  });
+
+  testWidgets('a tap on a gap reports nothing', (tester) async {
+    final taps = <int>[];
+    await tester.pumpWidget(
+      _app(
+        Align(
+          alignment: Alignment.topLeft,
+          child: _canvas(side: 5, onCellTap: taps.add),
+        ),
+      ),
+    );
+    await tester.tapAt(
+      tester.getTopLeft(find.byType(SquareCanvas)) + const Offset(53.5, 20),
+    );
+    expect(taps, isEmpty);
+  });
+
+  testWidgets('a drag that scrolls the square reports nothing, and a later '
+      'tap reports the cell under it', (tester) async {
+    final taps = <int>[];
+    await tester.pumpWidget(
+      _app(
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: _canvas(onCellTap: taps.add),
+        ),
+      ),
+    );
+    // Held long enough for a tap-down to fire before the finger moves.
+    final gesture = await tester.startGesture(_cellCenter(tester, 1));
+    await tester.pump(const Duration(milliseconds: 200));
+    await gesture.moveBy(const Offset(-40, 0));
+    await gesture.moveBy(const Offset(-40, 0));
+    await gesture.up();
+    await tester.pumpAndSettle();
+    expect(taps, isEmpty);
+
+    await tester.drag(find.byType(SquareCanvas), const Offset(-200, 0));
+    await tester.pumpAndSettle();
+    expect(taps, isEmpty);
+    expect(tester.getTopLeft(find.byType(SquareCanvas)).dx, lessThan(0));
+
+    await tester.tapAt(_cellCenter(tester, 1));
+    expect(taps, [1]);
+  });
+
+  testWidgets('without onCellTap the canvas has no tap detector', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_app(_canvas(side: 5)));
+    expect(_tapDetector, findsNothing);
+  });
+
+  testWidgets('the tap detector adds no semantics action', (tester) async {
+    await tester.pumpWidget(_app(_canvas(side: 5, onCellTap: (_) {})));
+    expect(
+      tester.widget<GestureDetector>(_tapDetector).excludeFromSemantics,
+      isTrue,
+    );
   });
 
   testWidgets('removing the canvas disposes the cache', (tester) async {
