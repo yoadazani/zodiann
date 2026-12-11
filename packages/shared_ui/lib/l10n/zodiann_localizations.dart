@@ -971,6 +971,198 @@ abstract class ZodiannLocalizations {
   /// In en, this message translates to:
   /// **'Cell {cell}'**
   String squareTodayCellNumber(int cell);
+
+  /// Tag of a cell on an axis (kit.js tagAxis). ZOD-SQR-012, SQ-17.
+  ///
+  /// In en, this message translates to:
+  /// **'Axis'**
+  String get tagAxis;
+
+  /// Tag of a cell on a diagonal (kit.js tagDiag). ZOD-SQR-012, SQ-17.
+  ///
+  /// In en, this message translates to:
+  /// **'Diagonal'**
+  String get tagDiag;
+
+  /// Tag of a cell on another multiple of 22.5° (kit.js tagEighth). ZOD-SQR-012, SQ-17.
+  ///
+  /// In en, this message translates to:
+  /// **'Eighth'**
+  String get tagEighth;
+
+  /// Tag of a cell with no highlight (kit.js tagNone). ZOD-SQR-012, SQ-17.
+  ///
+  /// In en, this message translates to:
+  /// **'No highlight'**
+  String get tagNone;
+
+  /// Tag of the center cell (kit.js tagCenter). ZOD-SQR-012, SQ-17.
+  ///
+  /// In en, this message translates to:
+  /// **'Center'**
+  String get tagCenter;
+
+  /// Cell details: the label above the cell number (kit.js cell). ZOD-SQR-012, SQ-17.
+  ///
+  /// In en, this message translates to:
+  /// **'Cell'**
+  String get squareDetailsCell;
+
+  /// Cell details row: the number squared (kit.js squared). ZOD-SQR-012, SQ-17.
+  ///
+  /// In en, this message translates to:
+  /// **'Squared'**
+  String get squareDetailsSquared;
+
+  /// Cell details row (kit.js root). ZOD-SQR-012, SQ-17.
+  ///
+  /// In en, this message translates to:
+  /// **'Square root'**
+  String get squareDetailsRoot;
+
+  /// Cell details row: the ring of the spiral (kit.js ring). ZOD-SQR-012, SQ-17.
+  ///
+  /// In en, this message translates to:
+  /// **'Ring'**
+  String get squareDetailsRing;
+
+  /// Cell details: the ring number and how many cells it has (kit.js ringCells). No singular: a ring has at least eight cells. ZOD-SQR-012, SQ-17.
+  ///
+  /// In en, this message translates to:
+  /// **'{ring} ({cells} cells)'**
+  String squareDetailsRingCells(int ring, int cells);
+
+  /// Cell details row (kit.js angle). ZOD-SQR-012, SQ-17.
+  ///
+  /// In en, this message translates to:
+  /// **'Angle'**
+  String get squareDetailsAngle;
+
+  /// Cell details row (kit.js direction). ZOD-SQR-012, SQ-17.
+  ///
+  /// In en, this message translates to:
+  /// **'Direction'**
+  String get squareDetailsDirection;
+
+  /// Cell details row: steps from the center cell (kit.js offset). ZOD-SQR-012, SQ-17.
+  ///
+  /// In en, this message translates to:
+  /// **'Offset from center'**
+  String get squareDetailsOffset;
+
+  /// Cell details row: yes or no (kit.js mult45). ZOD-SQR-012, SQ-17.
+  ///
+  /// In en, this message translates to:
+  /// **'Multiple of 45°'**
+  String get squareDetailsMultiple45;
+
+  /// Cell details row: yes or no (kit.js mult225). ZOD-SQR-012, SQ-17.
+  ///
+  /// In en, this message translates to:
+  /// **'Multiple of 22.5°'**
+  String get squareDetailsMultiple22Half;
+
+  /// Cell details value (kit.js yes). ZOD-SQR-012, SQ-17.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get squareDetailsYes;
+
+  /// Cell details value (kit.js no). ZOD-SQR-012, SQ-17.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get squareDetailsNo;
+
+  /// Cell details direction of an axis cell; {direction} is a compass name (kit.js dirAxis). ZOD-SQR-012, SQ-17.
+  ///
+  /// In en, this message translates to:
+  /// **'Axis, {direction}'**
+  String squareDirectionAxis(String direction);
+
+  /// Cell details direction of a diagonal cell; {direction} is a compass name (kit.js dirDiag). ZOD-SQR-012, SQ-17.
+  ///
+  /// In en, this message translates to:
+  /// **'Diagonal, {direction}'**
+  String squareDirectionDiagonal(String direction);
+
+  /// Cell details direction of any other cell (kit.js dirBetween). ZOD-SQR-012, SQ-17.
+  ///
+  /// In en, this message translates to:
+  /// **'Between the axes and the diagonals'**
+  String get squareDirectionBetween;
+
+  /// Offset: columns left of the center (kit.js left). ZOD-SQR-012, SQ-17.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} left'**
+  String squareOffsetLeft(int count);
+
+  /// Offset: columns right of the center (kit.js right). ZOD-SQR-012, SQ-17.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} right'**
+  String squareOffsetRight(int count);
+
+  /// Offset: rows above the center (kit.js up). ZOD-SQR-012, SQ-17.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} up'**
+  String squareOffsetUp(int count);
+
+  /// Offset: rows below the center (kit.js down). ZOD-SQR-012, SQ-17.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} down'**
+  String squareOffsetDown(int count);
+
+  /// Offset in both directions: the left or right phrase, then the up or down phrase. ZOD-SQR-012, SQ-17.
+  ///
+  /// In en, this message translates to:
+  /// **'{horizontal}, {vertical}'**
+  String squareOffsetBoth(String horizontal, String vertical);
+
+  /// Offset of the center cell (kit.js atCenter). ZOD-SQR-012, SQ-17.
+  ///
+  /// In en, this message translates to:
+  /// **'At the center'**
+  String get squareOffsetAtCenter;
+
+  /// A compass direction as used in "… of the center" (Hebrew takes the adjective form, kit.js HE_ADJ). {direction} is a CompassDirection name. ZOD-SQR-012, SQ-17.
+  ///
+  /// In en, this message translates to:
+  /// **'{direction, select, west{west} northWest{north-west} north{north} northEast{north-east} east{east} southEast{south-east} south{south} southWest{south-west} other{}}'**
+  String squareCompassTowards(String direction);
+
+  /// Highlight sentence of an axis cell; {direction} is squareCompassTowards (kit.js lineAxis). ZOD-SQR-012, SQ-17.
+  ///
+  /// In en, this message translates to:
+  /// **'Blue: on the {angle}° axis, {direction} of the center'**
+  String squareLineAxis(String angle, String direction);
+
+  /// Highlight sentence of a diagonal cell; {direction} is squareCompassTowards (kit.js lineDiag). ZOD-SQR-012, SQ-17.
+  ///
+  /// In en, this message translates to:
+  /// **'Yellow: on the {angle}° diagonal, {direction} of the center'**
+  String squareLineDiagonal(String angle, String direction);
+
+  /// Highlight sentence of an eighth cell (kit.js lineEighth). ZOD-SQR-012, SQ-17.
+  ///
+  /// In en, this message translates to:
+  /// **'Gray: {angle}° is a multiple of 22.5°'**
+  String squareLineEighth(String angle);
+
+  /// Highlight sentence of a cell with no highlight (kit.js lineNone). ZOD-SQR-012, SQ-17.
+  ///
+  /// In en, this message translates to:
+  /// **'Not highlighted: {angle}° is not a multiple of 22.5°'**
+  String squareLineNone(String angle);
+
+  /// Highlight sentence of the center cell (kit.js lineCenter). ZOD-SQR-012, SQ-17.
+  ///
+  /// In en, this message translates to:
+  /// **'The center has no angle'**
+  String get squareLineCenter;
 }
 
 class _ZodiannLocalizationsDelegate

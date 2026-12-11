@@ -70,6 +70,10 @@ abstract final class ZodiannGlyphs {
   /// The diagonal tag's mark, × (U+00D7). Plain text like [markAxis].
   static const String markDiagonal = '×';
 
+  /// Shown where a value does not exist (the center cell's angle), an em
+  /// dash (U+2014). Plain text, not in [all].
+  static const String noValue = '\u{2014}';
+
   /// All 29 glyphs: signs, bodies, retrograde, aspects.
   static List<String> get all => [
     ...signs,

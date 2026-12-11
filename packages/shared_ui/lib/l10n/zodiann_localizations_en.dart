@@ -542,4 +542,137 @@ class ZodiannLocalizationsEn extends ZodiannLocalizations {
 
     return 'Cell $cellString';
   }
+
+  @override
+  String get tagAxis => 'Axis';
+
+  @override
+  String get tagDiag => 'Diagonal';
+
+  @override
+  String get tagEighth => 'Eighth';
+
+  @override
+  String get tagNone => 'No highlight';
+
+  @override
+  String get tagCenter => 'Center';
+
+  @override
+  String get squareDetailsCell => 'Cell';
+
+  @override
+  String get squareDetailsSquared => 'Squared';
+
+  @override
+  String get squareDetailsRoot => 'Square root';
+
+  @override
+  String get squareDetailsRing => 'Ring';
+
+  @override
+  String squareDetailsRingCells(int ring, int cells) {
+    return '$ring ($cells cells)';
+  }
+
+  @override
+  String get squareDetailsAngle => 'Angle';
+
+  @override
+  String get squareDetailsDirection => 'Direction';
+
+  @override
+  String get squareDetailsOffset => 'Offset from center';
+
+  @override
+  String get squareDetailsMultiple45 => 'Multiple of 45°';
+
+  @override
+  String get squareDetailsMultiple22Half => 'Multiple of 22.5°';
+
+  @override
+  String get squareDetailsYes => 'Yes';
+
+  @override
+  String get squareDetailsNo => 'No';
+
+  @override
+  String squareDirectionAxis(String direction) {
+    return 'Axis, $direction';
+  }
+
+  @override
+  String squareDirectionDiagonal(String direction) {
+    return 'Diagonal, $direction';
+  }
+
+  @override
+  String get squareDirectionBetween => 'Between the axes and the diagonals';
+
+  @override
+  String squareOffsetLeft(int count) {
+    return '$count left';
+  }
+
+  @override
+  String squareOffsetRight(int count) {
+    return '$count right';
+  }
+
+  @override
+  String squareOffsetUp(int count) {
+    return '$count up';
+  }
+
+  @override
+  String squareOffsetDown(int count) {
+    return '$count down';
+  }
+
+  @override
+  String squareOffsetBoth(String horizontal, String vertical) {
+    return '$horizontal, $vertical';
+  }
+
+  @override
+  String get squareOffsetAtCenter => 'At the center';
+
+  @override
+  String squareCompassTowards(String direction) {
+    String _temp0 = intl.Intl.selectLogic(direction, {
+      'west': 'west',
+      'northWest': 'north-west',
+      'north': 'north',
+      'northEast': 'north-east',
+      'east': 'east',
+      'southEast': 'south-east',
+      'south': 'south',
+      'southWest': 'south-west',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String squareLineAxis(String angle, String direction) {
+    return 'Blue: on the $angle° axis, $direction of the center';
+  }
+
+  @override
+  String squareLineDiagonal(String angle, String direction) {
+    return 'Yellow: on the $angle° diagonal, $direction of the center';
+  }
+
+  @override
+  String squareLineEighth(String angle) {
+    return 'Gray: $angle° is a multiple of 22.5°';
+  }
+
+  @override
+  String squareLineNone(String angle) {
+    return 'Not highlighted: $angle° is not a multiple of 22.5°';
+  }
+
+  @override
+  String get squareLineCenter => 'The center has no angle';
 }
