@@ -191,7 +191,7 @@ Primary design reference for this whole section: `design-reference/zodiann/scree
 | ZOD-SQR-007 | [Render non-color highlight marks (+ and ×)](gann-square/ZOD-SQR-007-render-non-color-highlight-marks-and.md) | High | Done (host; see task notes) |
 | ZOD-SQR-008 | [Implement cell border stacking (selected, today, center)](gann-square/ZOD-SQR-008-implement-cell-border-stacking-selected-today-center.md) | High | Done (host; see task notes) |
 | ZOD-SQR-009 | [Implement the "today" cell computation and live update](gann-square/ZOD-SQR-009-implement-the-today-cell-computation-and-live-update.md) | High | Done (host; see task notes) |
-| ZOD-SQR-010 | [Implement cell tap-to-select and details-panel wiring](gann-square/ZOD-SQR-010-implement-cell-tap-to-select-and-details-panel-wiring.md) | Critical | Not Started |
+| ZOD-SQR-010 | [Implement cell tap-to-select and details-panel wiring](gann-square/ZOD-SQR-010-implement-cell-tap-to-select-and-details-panel-wiring.md) | Critical | Done (host; see task notes) |
 | ZOD-SQR-011 | [Implement keyboard cell-selection navigation](gann-square/ZOD-SQR-011-implement-keyboard-cell-selection-navigation.md) | Medium | Not Started |
 | ZOD-SQR-012 | [Build cell details: core fields](gann-square/ZOD-SQR-012-build-cell-details-core-fields.md) | Critical | Done (host; see task notes) |
 | ZOD-SQR-013 | [Build cell details: date-mode fields](gann-square/ZOD-SQR-013-build-cell-details-date-mode-fields.md) | High | Not Started |

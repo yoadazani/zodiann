@@ -41,7 +41,7 @@ No direct design reference applies — behavioral/accessibility interaction on t
 
 ## Notes
 
-_No additional notes._
+- **From ZOD-SQR-010 (2026-12-11):** move the selection with `SquareController.select`; `SquareBoard` is the place for the focus and key handling. The tap detector in `SquareCanvas` is excluded from semantics, so per-cell semantics need their own tap action.
 
 ---
 
