@@ -302,14 +302,14 @@ Copy test, following `square_size_copy_test.dart`: assert the exact en and he te
 
 | Part | Rules |
 | --- | --- |
-| Head | padding `pad`; label "Cell" in `label` at w400, `text2`; 2 below it the number in `displayReadout` with height 1.05, LTR and physically left-aligned in both languages (as the Hebrew reference; the label and tags follow the ambient direction); `s3` below it the tags in a `Wrap`, spacing `s2`; then a 1 px `lineSoft` rule |
+| Head | padding `pad`; label "Cell" in `label` at w400, `text2`; 2 below it the number in `displayReadout` with height 1.05, inside `FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft)` so that it shrinks rather than breaks,, LTR and physically left-aligned in both languages (as the Hebrew reference; the label and tags follow the ambient direction); `s3` below it the tags in a `Wrap`, spacing `s2`; then a 1 px `lineSoft` rule |
 | Rows | padding `s2` top, `pad` sides, `s4` bottom; each row 9 above and below, `small`; label `text2`; `s4` gap; value w500, `text`, end-aligned; 1 px `lineSoft` rule under every row but the last; a row is one semantics node (`MergeSemantics`) |
 | Row order | Squared, Square root, Ring, Angle, Direction, Offset from center, Multiple of 45°, Multiple of 22.5° |
-| Row width | label at most 55 % of the row, value takes the rest; both wrap. The 55 % is this plan's own value, so a long label cannot squeeze the value out (the kit's grid is `auto 1fr`) |
+| Row width | label at most 55 % of the row, value takes the rest; both wrap. The 55 % is this plan's own value, so a long label cannot squeeze the value out (the kit's grid is `auto 1fr`). When the value's longest unbreakable part (`TextPainter.minIntrinsicWidth`) does not fit beside the label, the row stacks the label above the value, which takes the full width (still end-aligned, same left-to-right rules) |
 | Line | margin `pad` sides and bottom; radius `ZodiannRadius.md`, clipped; fill `bgRaised`; 3 wide start bar in `squareCellAccent`; padding `s3` / `s4`; `small`, `text` |
 | LTR values | Squared, Square root, Angle: `Text(textDirection: TextDirection.ltr, textAlign: rtl ? TextAlign.left : TextAlign.right)`, `rtl` from the ambient `Directionality`. Not `TextAlign.end`: it resolves against the forced LTR and puts the Hebrew value beside its label |
 
-- [ ] **Step 1: Write the failing widget tests.** Helper: `pumpSquare` with `SquareTodayHost(child: SizedBox(width: 360, child: SquareCellDetails()))`, `squareOverrides(FakeClock(DateTime.utc(2026, 11, 9, 12)), zone: FixedOffsetTimeZone(120))`, then `setAnchor(anchorAtLocalMidnight(2026, 4, 15, zone))`, as `square_today_summary_test.dart` does.
+- [ ] **Step 1: Write the failing widget tests.** The file calls `setUpAll(loadCellFonts)` (`test/support/load_cell_fonts.dart`): the fit checks need real glyph widths. Helper: `pumpSquare` with `SquareTodayHost(child: SizedBox(width: 360, child: SquareCellDetails()))`, `squareOverrides(FakeClock(DateTime.utc(2026, 11, 9, 12)), zone: FixedOffsetTimeZone(120))`, then `setAnchor(anchorAtLocalMidnight(2026, 4, 15, zone))`, as `square_today_summary_test.dart` does.
 
   | Test | Action | Expect |
   | --- | --- | --- |
@@ -323,16 +323,16 @@ Copy test, following `square_size_copy_test.dart`: assert the exact en and he te
   | centre today | anchor `2026-11-09`, `select(1)` | tags `center` and `today` |
   | nothing selected | no selection | `find.byType(ZodiannPanel)` finds nothing; size height 0 |
   | resize drops it | `select(139)`, `setSize(9)` | panel gone, no exception |
-  | Hebrew order | locale `he`, `select(139)` | for `139² = 19,321` and `√139 = 11.7898` the first character's box is left of the last's (`RenderParagraph.getBoxesForSelection`); the global left of the first glyph box of `139² = 19,321` and of `90°` is within 1 px of `getTopLeft(find.byType(SquareCellRows)).dx + 20`, and of the head number `139` within 1 px of `getTopLeft(find.byType(SquareCellHead)).dx + 20`; the value is left of its label |
+  | Hebrew order | locale `he`, `select(139)` | for `139² = 19,321` and `√139 = 11.7898` the first character's box is left of the last's (`RenderParagraph.getBoxesForSelection`) and each value is on one line (its glyph boxes share one top); the global left of the first glyph box of `139² = 19,321` and of `90°` is within 1 px of `getTopLeft(find.byType(SquareCellRows)).dx + 20`, and of the head number `139` within 1 px of `getTopLeft(find.byType(SquareCellHead)).dx + 20`; the value is left of its label |
   | English alignment | locale `en`, `select(139)` | the global right of the last glyph box of `139² = 19,321` is within 1 px of `getTopRight(find.byType(SquareCellRows)).dx - 20` |
   | Hebrew texts | same | `תא`, `ציר`, `6 למעלה`, `כחול: על ציר 90°, צפונית למרכז` |
-  | narrow, large text | the panel inside a `SingleChildScrollView` (the screen owns scrolling, ZOD-SQR-020), width 240, a `Builder` giving `MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(2))`; `select(10)`; then `setSize(61)`, `select(3721)` | `tester.takeException()` is null after each; `find.text('3,721')` finds the head number |
+  | narrow, large text | the panel inside a `SingleChildScrollView` (the screen owns scrolling, ZOD-SQR-020), width 240, a `Builder` giving `MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(2))`; `select(10)`; then `setSize(61)`, `select(3721)` | `tester.takeException()` is null after each; `find.text('3,721')` finds the head number; after each, the head number's glyph boxes (`RenderParagraph.getBoxesForSelection` over the whole string) share one top, and the Squared and Square root value paragraphs have `getMinIntrinsicWidth(double.infinity) <= size.width + 0.5` |
   | accent bar | `select(139)`, then 49 | the colour of the bar, found by `ValueKey('square-cell-accent')`, is graphite `axis`, then `diag` |
 
 - [ ] **Step 2: Run, expect a compile failure (undefined names).** `cd packages/feature_square && "$HOME/fvm/versions/3.50.0/bin/flutter" test test/details/square_cell_details_test.dart`
 - [ ] **Step 3: Implement the three parts and `SquareCellDetails`** (`ConsumerWidget`; null selection returns `const SizedBox.shrink()`, otherwise `ZodiannPanel` around a stretch `Column` of head, rows, line). Export both files.
 - [ ] **Step 4: Run the new tests, then the whole package** `cd packages/feature_square && "$HOME/fvm/versions/3.50.0/bin/flutter" test`. Expect pass.
-- [ ] **Step 5: Compare by eye.** A throwaway test (not committed) renders cell 139 (en and he) and cell 49 at width 360 in graphite and porcelain with the real fonts (`test/support/load_cell_fonts.dart`) to PNG in the scratchpad; compare with the three reference screenshots and note any difference.
+- [ ] **Step 5: Compare by eye.** A throwaway test (not committed) renders cell 139 (en and he) and cell 49 at width 360 in graphite and porcelain with the real fonts (`test/support/load_cell_fonts.dart`, plus `IBMPlexSans-Light.ttf` loaded in the throwaway test for the w300 head number) to PNG in the scratchpad; compare with the three reference screenshots and note any difference.
 - [ ] **Step 6: Commit** `feat(ZOD-SQR-012): build the cell details panel`
 
 ---
@@ -370,3 +370,13 @@ Sequential, in this session: each task consumes the previous one's interfaces.
 | M6 | Minor | `feature_wheel` already has a dash constant | Applied (noted) |
 | M7 | Minor | The accent bar test has no finder | Applied |
 | M8 | Minor | The ZOD-SQR-010 note claims placement | Applied |
+
+**Round 2 (focused): approve after corrections.** All round-1 findings resolved. No product-owner decision was raised.
+
+| ID | Severity | Finding | Done |
+| --- | --- | --- | --- |
+| R2-I1 | Important | A number too wide for its box breaks mid-digits and the narrow-text test still passes | Applied: the head number scales down, a long value stacks under its label, the test checks both |
+| R2-M1 | Minor | Without real fonts the square-root value wraps, weakening the Hebrew order check | Applied |
+| R2-M2 | Minor | The by-eye render lacks the Light weight | Applied |
+
+No open items.
