@@ -28,7 +28,7 @@ No direct design reference applies — behavioral/accessibility interaction on t
 - [ ] Each arrow key moves selection exactly one cell in the corresponding board direction.
 - [ ] Selection cannot move past the square's edge.
 - [ ] Arrow-key mapping is identical in Hebrew and English builds (square never mirrors).
-- [ ] With a screen reader, the user can move between cells, hear which cell is focused and select it.
+- [ ] With TalkBack, the user can move between cells, hear which cell is focused and select it. *(The VoiceOver half is in [ZOD-IOS-011](../ios/tasks/ZOD-IOS-011-audit-voiceover-and-verify-ios-device-behavior.md).)*
 
 ## Dependencies
 

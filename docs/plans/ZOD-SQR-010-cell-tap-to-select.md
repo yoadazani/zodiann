@@ -199,11 +199,11 @@ void main() {
 }
 ```
 
-- [ ] **Step 2: Write the failing board tests**, `test/board/square_board_test.dart`, with a helper that pumps the same tree and returns the controller, and one that taps cell `n` for a given side:
+- [ ] **Step 2: Write the failing board tests**, `test/board/square_board_test.dart`, with a helper that pumps the same tree (clock `FakeClock(DateTime.utc(2026, 11, 9, 12))`, optional `locale`) and returns the controller and that clock, and one that taps cell `n` for a given side:
   - `'a second tap moves the selection'`: numbers, side 13. Tap 49: `selectedCell` is 49. Tap 10: `selectedCell` is 10, the canvas's `selectedCell` is 10, `find.text('49² = 2,401')` finds nothing and `find.text('10² = 100')` finds one.
   - `'tapping the selected cell keeps it'`: tap 49 twice; `selectedCell` is 49.
   - `'a tap repaints without laying the labels out again'`: the `SquarePainter.labels` before and after a tap are `identical`.
-  - `'the canvas follows the state and today'`: dates mode, `setAnchor(anchorAtLocalMidnight(2026, 4, 15, FixedOffsetTimeZone(120)))`, clock 9 Nov 2026: the `SquareCanvas` has `mode` dates, `side` 17, that anchor, `stepHours` `squareStepHours` and `todayCell` 209. Then, with no state change, set the `FakeClock`'s `now` to `DateTime.utc(2026, 11, 10, 12)` and `await tester.pump(const Duration(minutes: 1))`: `todayCell` is 210 (the helper hands back the clock). After `setMode(SquareMode.numbers)`, `todayCell` is null.
+  - `'the canvas follows the state and today'`: dates mode, `setAnchor(anchorAtLocalMidnight(2026, 4, 15, FixedOffsetTimeZone(120)))`, clock 9 Nov 2026: the `SquareCanvas` has `mode` dates, `side` 17, that anchor, `stepHours` `squareStepHours` and `todayCell` 209. Then, with no state change, set the `FakeClock`'s `now` to `DateTime.utc(2026, 11, 10, 12)` and `await tester.pump(const Duration(minutes: 1))`: `todayCell` is 210. After `setMode(SquareMode.numbers)`, `todayCell` is null.
   - `'in Hebrew the cell left of the centre is still 2'`: `locale: const Locale('he')`, numbers, side 13; `tapAt(tester.getCenter(find.byType(SquareCanvas)) - const Offset(41, 0))` (one cell step left of the centre at cell size 40); `selectedCell` is 2.
   - `'a tap right after the square shrinks is ignored'`: numbers, side 13; compute the position of cell 169; `controller.setSize(9)` and `tapAt` it **without pumping in between**; `tester.takeException()` is null and `selectedCell` is null.
   - `'reads one state provider and adds no scope'` (ARCH-3, as `square_arch3_test.dart`): the observed providers are `{squareStateProvider, squareClockProvider, squareTimeZoneProvider}` and there is one `ProviderScope`.
@@ -222,7 +222,7 @@ void main() {
 - [ ] **Step 3:** Task file: tick the criteria that passed, set the status. Add notes to:
   - ZOD-SQR-020: mount `SquareBoard(cellSize:)` in place of `SquareCanvas`; it reads the state and wraps itself for today's cell, which replaces the SQR-005 and SQR-009 mounting instructions (one `SquareTodayHost` is still the screen's job). Still open from those notes: `cellSize` from ZOD-SQR-014; whether to react to a runtime device time-zone change; the device check that the today mark moves at midnight and after a return from the background. A new state field that changes a label must be added to `SquareBoard`'s `select` record and passed to the canvas. On a phone the first tap makes the details appear above the square (SQ-16) and pushes the square down; check that this is acceptable on a device.
   - ZOD-SQR-015: wrap `SquareBoard` in the scroll container; taps and drags are already told apart.
-  - ZOD-SQR-011: move the selection with `SquareController.select`; `SquareBoard` is the place for the focus and key handling, and its tap detector is excluded from semantics, so per-cell semantics need their own tap action.
+  - ZOD-SQR-011: move the selection with `SquareController.select`; `SquareBoard` is the place for the focus and key handling. The tap detector in `SquareCanvas` is excluded from semantics, so per-cell semantics need their own tap action.
   - ZOD-TST-014: T-UI-4 is `packages/feature_square/test/t_ui_4_test.dart` (group `T-UI-4`).
 - [ ] **Step 4:** Update `docs/development/TASKS.md` and `docs/PROGRESS.md` (verification results with the code head), commit, push, open the PR, record its link.
 
@@ -231,3 +231,26 @@ No device check: nothing mounts the square until ZOD-SQR-020.
 ## Execution
 
 Sequential, in this session: each task consumes the one before it.
+
+## Plan review
+
+**Round 1: needs a decision.** No Critical.
+
+| ID | Severity | Finding | Result |
+| --- | --- | --- | --- |
+| I1 | Important | The drag test passes with `onTapDown` | Applied: a held drag first |
+| I2 | Important | No test that today's mark follows a clock tick | Applied |
+| M1 | Minor | The Hebrew test took its tap point from the geometry under test | Applied |
+| M2 | Minor | The ZOD-SQR-020 note dropped open items | Applied |
+| M3 | Minor | D5 wording | Applied |
+| U1 | Decision | Who owns per-cell screen-reader semantics (NFR-X2) | ZOD-SQR-011 (D5; its task file updated) |
+
+**Round 2 (focused): approve after corrections.** All round-1 findings resolved.
+
+| ID | Severity | Finding | Result |
+| --- | --- | --- | --- |
+| I1 | Important | The new ZOD-SQR-011 criterion included VoiceOver | Applied: TalkBack there, VoiceOver in ZOD-IOS-011 |
+| M1 | Minor | The SQR-011 note put the tap detector on `SquareBoard` | Applied |
+| M2 | Minor | The test helper did not say it returns the clock | Applied |
+
+No open items.
