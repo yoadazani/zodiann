@@ -195,7 +195,7 @@ Primary design reference for this whole section: `design-reference/zodiann/scree
 | ZOD-SQR-011 | [Implement keyboard cell-selection navigation](gann-square/ZOD-SQR-011-implement-keyboard-cell-selection-navigation.md) | Medium | Not Started |
 | ZOD-SQR-012 | [Build cell details: core fields](gann-square/ZOD-SQR-012-build-cell-details-core-fields.md) | Critical | Done (host; see task notes) |
 | ZOD-SQR-013 | [Build cell details: date-mode fields](gann-square/ZOD-SQR-013-build-cell-details-date-mode-fields.md) | High | Not Started |
-| ZOD-SQR-014 | [Implement responsive cell-size rules](gann-square/ZOD-SQR-014-implement-responsive-cell-size-rules.md) | High | Not Started |
+| ZOD-SQR-014 | [Implement responsive cell-size rules](gann-square/ZOD-SQR-014-implement-responsive-cell-size-rules.md) | High | Done (host; see task notes) |
 | ZOD-SQR-015 | [Implement the square's own horizontal-scroll container](gann-square/ZOD-SQR-015-implement-the-squares-own-horizontal-scroll-container.md) | High | Not Started |
 | ZOD-SQR-016 | [Enforce LTR-always rendering of the square](gann-square/ZOD-SQR-016-enforce-ltr-always-rendering-of-the-square.md) | Critical | Not Started |
 | ZOD-SQR-017 | [Build the compass axis labels around the square](gann-square/ZOD-SQR-017-build-the-compass-axis-labels-around-the-square.md) | Medium | Not Started |

@@ -37,6 +37,7 @@ class SquareCanvas extends StatefulWidget {
     required this.stepHours,
     required this.zone,
     required this.cellSize,
+    this.labelFontSize,
     this.selectedCell,
     this.todayCell,
     this.onCellTap,
@@ -66,6 +67,9 @@ class SquareCanvas extends StatefulWidget {
 
   /// The side of one cell's own area, in logical pixels.
   final double cellSize;
+
+  /// The size of the cells' text, or null for the theme's cell style.
+  final double? labelFontSize;
 
   /// The selected cell's number, or null for no selection. A number outside
   /// the square draws nothing.
@@ -130,10 +134,11 @@ class _SquareCanvasState extends State<SquareCanvas> {
     final theme = Theme.of(context);
     final colors = theme.extension<SquareColors>()!;
     final surfaces = theme.extension<ZodiannSurfaces>()!;
+    final w = widget;
     final style = theme.extension<ZodiannTextStyles>()!.cell.copyWith(
       color: colors.cellInk,
+      fontSize: w.labelFontSize,
     );
-    final w = widget;
     final geometry = SquareGridGeometry(side: w.side, cellSize: w.cellSize);
     final key = SquareLabelKey(
       mode: w.mode,

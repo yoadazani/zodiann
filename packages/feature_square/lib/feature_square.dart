@@ -2,6 +2,8 @@
 library;
 
 export 'src/board/square_board.dart';
+export 'src/layout/square_cell_size.dart';
+export 'src/layout/square_cell_sizer.dart';
 export 'src/details/square_cell_details.dart';
 export 'src/details/square_cell_details_parts.dart';
 export 'src/details/square_cell_details_text.dart';

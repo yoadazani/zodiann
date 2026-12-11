@@ -10,14 +10,17 @@ import '../today/square_today_host.dart';
 /// The square on screen: the canvas drawn from the screen's state and today's
 /// cell, where a tap selects the cell (ZOD-SQR-010, SQ-16).
 ///
-/// It needs a `SquareTodayHost` above it. The caller chooses [cellSize]
-/// (SQ-20) and provides the scrolling.
+/// It needs a `SquareTodayHost` above it. The caller gets [cellSize] and
+/// [labelFontSize] from `SquareCellSizer` (SQ-20) and provides the scrolling.
 class SquareBoard extends ConsumerWidget {
   /// A board with cells of [cellSize] logical pixels.
-  const SquareBoard({super.key, required this.cellSize});
+  const SquareBoard({super.key, required this.cellSize, this.labelFontSize});
 
   /// The side of one cell's own area.
   final double cellSize;
+
+  /// The size of the cells' text, or null for the theme's cell style.
+  final double? labelFontSize;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -45,6 +48,7 @@ class SquareBoard extends ConsumerWidget {
         stepHours: squareStepHours,
         zone: zone,
         cellSize: cellSize,
+        labelFontSize: labelFontSize,
         selectedCell: selectedCell,
         todayCell: todayCell,
         onCellTap: select,
