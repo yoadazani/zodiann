@@ -1321,7 +1321,7 @@ ZOD-FND-001, final run on 2026-11-12 (Flutter 3.50.0 / Dart 3.14.0 via FVM):
 - Pure-Dart members inherit `lints` without declaring it (works via the shared resolution).
 
 ## Git State
-- **ZOD-SQR-014:** branch `task/ZOD-SQR-014-responsive-cell-size` (from `main` @ `7fd3a1f`, which holds the merged ZOD-SQR-010, PR #123); code head `7b9d316`.
+- **ZOD-SQR-014:** branch `task/ZOD-SQR-014-responsive-cell-size` (from `main` @ `7fd3a1f`, which holds the merged ZOD-SQR-010, PR #123); code head `7b9d316`; [PR #124](https://github.com/yoadazani/zodiann/pull/124), open.
 - **ZOD-SQR-010:** branch `task/ZOD-SQR-010-cell-tap-to-select` (from `main` @ `7d143f0`, which holds the merged ZOD-SQR-012, PR #122); code head `14c3bf9`; [PR #123](https://github.com/yoadazani/zodiann/pull/123), open.
 - **ZOD-SQR-012:** branch `task/ZOD-SQR-012-cell-details-core-fields` (from `main` @ `84237e9`, which holds the merged ZOD-SQR-009, PR #121): the plan and its two review rounds, the implementation (`3148aea`, `43e28d3`, `7b2ca3e`) and the status records. PR [#122](https://github.com/yoadazani/zodiann/pull/122), open.
 - **ZOD-SQR-009:** branch `task/ZOD-SQR-009-today-cell-live-update` (from `main` @ `1918290`, which holds the merged ZOD-SQR-008, PR #120): the plan and its two review rounds, the implementation (`427a4e1`, `8b64d3d`, `32d6239`) and the status records. PR [#121](https://github.com/yoadazani/zodiann/pull/121), open.
