@@ -34,7 +34,7 @@ Cell sizes in logical pixels (MASTER §8.2):
 - **D1, the rule.** The table value is the *normal* size and cells never grow past it. If the grid does not fit at the normal size, cells shrink to the largest whole size that fits, down to the mode's minimum. If it does not fit even at the minimum, cells go back to the normal size and the square scrolls. Consequence: the range maximums in SQ-20 (56 / 64 / 72) are never reached, and in the shrink band the size differs from the table.
 - **D2, phone label type.** On a phone the labels are 12 px in numbers mode and 11 px in the two date modes, as the kit draws them (over MASTER §8.2's single 11.5 px); otherwise the theme's 11.5 px. The labels layer's scale-down stays as the safety net for the widest labels at small sizes.
 - **D3, two widths.** The breakpoint comes from the view width; the fit comes from the width the grid is given. `SquareCellSizer` must therefore sit **outside** the horizontal scroll view (inside it the width is unbounded, and the sizer asserts).
-- **D4, axis labels.** The sizer takes `reservedWidth`, the part of its width that is not the grid's (default 0). ZOD-SQR-017 passes the two 24 px axis bands (48). The sizer itself stays at the full width, so the scroll view it builds is not narrowed.
+- **D4, axis labels.** The sizer takes `reservedWidth`, the part of its width that is not the grid's (default 0). It is the sum of everything inside the sizer that takes width from the grid: the two 24 px axis bands (48, ZOD-SQR-017) and any horizontal padding inside the scroll view (the kit's phone 12 px each side, 24, ZOD-SQR-015). The sizer itself stays at the full width, so the scroll view it builds is not narrowed.
 - **D5, speed.** This task's criterion 2 covers only "no unnecessary horizontal scroll". The "no slowdown" half of NFR-P4 belongs to ZOD-NFR-005.
 
 ## Out of scope
@@ -331,7 +331,8 @@ class SquareCellSizer extends ConsumerWidget {
     required this.builder,
   });
 
-  /// Width inside the sizer's box that is not the grid's (the axis bands).
+  /// Width inside the sizer's box that is not the grid's: the axis bands and
+  /// any horizontal padding inside the scroll view.
   final double reservedWidth;
   final Widget Function(BuildContext context, SquareCellSizing sizing) builder;
 }
@@ -556,9 +557,35 @@ The full `melos run test` is not run locally: only `feature_square` changes and 
 - This task file: tick criterion 1, noting D1 (in the shrink band the size is below the table value), and criterion 2 (host tests). Status **Done** here and in `TASKS.md` (host only; no device check is possible until ZOD-SQR-020 mounts the square). Record D1 and D2 in its notes. Add to its "Selection algorithm" bullet: "Refined by D1 (see Notes): the table value is the cap." MASTER.md is not edited.
 - `docs/PROGRESS.md`: Current Task, Technical Decisions (D1 to D5), Verification, Git State, Next Recommended Task.
 - Append to the Notes section of each of these task files:
-  - ZOD-SQR-015: `SquareCellSizer(builder: ...)` goes outside the scroll view; `SquareBoard(cellSize:, labelFontSize:)` inside; `sizing.scrolls` says when to show the swipe hint.
-  - ZOD-SQR-017: pass `reservedWidth: 48` to `SquareCellSizer`; do not pad around it.
-  - ZOD-SQR-020: mount through `SquareCellSizer`; on a device, look at the `+` / `×` marks and the centre cell's borders at the small sizes.
+  - ZOD-SQR-015: `SquareCellSizer(builder: ...)` goes outside the scroll view; `SquareBoard(cellSize:, labelFontSize:)` inside; `sizing.scrolls` says when to show the swipe hint. Any horizontal padding inside the sizer (the kit's phone 12 px each side, 24) must be passed in `reservedWidth`, or `sizing.scrolls` is wrong.
+  - ZOD-SQR-017: add 48 (the two axis bands) to `SquareCellSizer`'s `reservedWidth`, on top of any scroll padding ZOD-SQR-015 passes; do not pad around the sizer.
+  - ZOD-SQR-020: mount through `SquareCellSizer` (it needs a bounded width: in the desktop row, wrap it in `Expanded`); on a device, look at the `+` / `×` marks and the centre cell's borders at the small sizes.
   - ZOD-NFR-005: owns the "no slowdown" half of NFR-P4. Resizing a window steps through cell sizes, and each step lays out every label again (up to 3,721 cells); measure it.
 
 - [ ] **Step 4: Commit, push, open the PR** (`docs(ZOD-SQR-014): record the status, verification and hand-off notes`, then the PR link commit).
+
+## Plan review
+
+### Round 1: needs user decision
+
+| ID | Severity | Finding | Outcome |
+|---|---|---|---|
+| I1 | Important | The sizer could not reserve width for the axis bands, forcing a needless scroll | Applied: `reservedWidth`, D4, a widget test |
+| I2 | Important | No test failed if a mode change was ignored | Applied: test added |
+| I3 | Important | Shrinking was tested only on desktop | Applied: test added |
+| M1 | Minor | The task file would still state the unrefined rule | Applied in Task 4 |
+| M2 | Minor | The unbounded-width guard is debug only | Applied: Review Focus 1 |
+| M3 | Minor | The design-layout widths were not derived | Applied: test comment |
+| M4 | Minor | No reason given for skipping `melos run test` | Applied: Task 4 |
+| M5 | Minor | Hand-off notes had no destination | Applied: Task 4 |
+| U1 | Decision | Criterion 2 could close only through a task that depends on this one | Resolved: D5, criterion reworded |
+| U2 | Decision | Phone label size differs between MASTER and the kit | Resolved: D2 |
+
+### Round 2: approve after corrections
+
+| ID | Severity | Finding | Outcome |
+|---|---|---|---|
+| I1 | Important | The `reservedWidth` hand-off left out the phone scroll padding | Applied: D4, doc comment, ZOD-SQR-015 and 017 notes |
+| M1 | Minor | The sizer needs a bounded width in the desktop row | Applied: ZOD-SQR-020 note |
+
+Open items: none.
