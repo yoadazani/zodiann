@@ -72,6 +72,54 @@ void main() {
     expect(() => g.cellRectFor(0), throwsArgumentError);
     expect(() => g.cellRectFor(10), throwsArgumentError);
   });
+
+  for (final (side, cellSize) in [
+    (3, 52.0),
+    (17, 33.5),
+    (61, 30.0),
+    (61, 46.7),
+  ]) {
+    test('cellAt finds every cell of a $side x $side square at $cellSize', () {
+      final g = SquareGridGeometry(side: side, cellSize: cellSize);
+      for (var n = 1; n <= side * side; n++) {
+        final r = g.cellRectFor(n);
+        for (final p in [
+          r.center,
+          r.topLeft + const Offset(0.01, 0.01),
+          r.bottomRight - const Offset(0.01, 0.01),
+        ]) {
+          expect(g.cellAt(p), n, reason: 'cell $n at $p');
+        }
+      }
+    });
+  }
+
+  test('cellAt takes a cell\'s left and top edge, not its right and bottom', () {
+    final g = SquareGridGeometry(side: 3, cellSize: 52); // cells at 1, 54, 107
+    expect(g.cellAt(const Offset(1, 1)), 3);
+    expect(g.cellAt(const Offset(52.9, 52.9)), 3);
+    expect(g.cellAt(const Offset(53, 20)), isNull);
+    expect(g.cellAt(const Offset(20, 53)), isNull);
+    expect(g.cellAt(const Offset(54, 54)), 1);
+  });
+
+  test('cellAt is null on the gaps, the border and outside the grid', () {
+    final g = SquareGridGeometry(side: 3, cellSize: 52); // gridSize 160
+    for (final p in const [
+      Offset(53.5, 80), // a vertical gap
+      Offset(80, 106.5), // a horizontal gap
+      Offset(0.5, 80), // the left border
+      Offset(80, 0.5), // the top border
+      Offset(159.5, 80), // the right border
+      Offset(80, 159.5), // the bottom border
+      Offset(-5, 80),
+      Offset(80, -5),
+      Offset(200, 80),
+      Offset(80, 200),
+    ]) {
+      expect(g.cellAt(p), isNull, reason: '$p');
+    }
+  });
 }
 
 void geometryEqualityTests() {
