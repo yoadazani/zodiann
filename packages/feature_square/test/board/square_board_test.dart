@@ -169,6 +169,27 @@ void main() {
     expect(_selected(tester), isNull);
   });
 
+  testWidgets('a label font size reaches the labels and lays them out again', (
+    tester,
+  ) async {
+    Future<void> pumpWith(double? labelFontSize) => pumpSquare(
+      tester,
+      SquareTodayHost(
+        child: SquareBoard(cellSize: 40, labelFontSize: labelFontSize),
+      ),
+      size: const Size(1200, 1000),
+      overrides: squareOverrides(FakeClock(DateTime.utc(2026, 11, 9, 12))),
+    );
+
+    await pumpWith(null);
+    final themed = _painter(tester).labels;
+    expect(themed.style.fontSize, 11.5);
+
+    await pumpWith(11);
+    expect(_painter(tester).labels.style.fontSize, 11);
+    expect(_painter(tester).labels, isNot(same(themed)));
+  });
+
   testWidgets('reads one state provider and adds no scope', (tester) async {
     final observer = _Counting();
     await _pump(tester, observers: [observer]);
