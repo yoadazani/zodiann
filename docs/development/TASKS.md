@@ -381,7 +381,7 @@ iOS-specific work, split from the cross-platform tasks named in the Parent colum
 | ZOD-IOS-008 | [Define and document the minimum supported iOS version](ios/tasks/ZOD-IOS-008-define-and-document-the-minimum-supported-ios-version.md) | Medium | ZOD-NFR-011 | Not Started |
 | ZOD-IOS-009 | [Finalize and verify the iOS release build pipeline](ios/tasks/ZOD-IOS-009-finalize-and-verify-the-ios-release-build-pipeline.md) | Critical | ZOD-REL-002 | Not Started (needs macOS) |
 | ZOD-IOS-010 | [Confirm the Apple App Store path and its licensing obligations](ios/tasks/ZOD-IOS-010-confirm-the-apple-app-store-path-and-its-licensing-obligations.md) | Critical | ZOD-REL-003 | Not Started (conditional on the channel) |
-| ZOD-IOS-011 | [Audit VoiceOver and verify iOS device behavior](ios/tasks/ZOD-IOS-011-audit-voiceover-and-verify-ios-device-behavior.md) | High | ZOD-NFR-006, ZOD-NAV-004, ZOD-WHL-013, ZOD-UI-007, ZOD-UI-008, ZOD-UI-013 | Not Started (needs macOS) |
+| ZOD-IOS-011 | [Audit VoiceOver and verify iOS device behavior](ios/tasks/ZOD-IOS-011-audit-voiceover-and-verify-ios-device-behavior.md) | High | ZOD-NFR-006, ZOD-NAV-004, ZOD-WHL-013, ZOD-SQR-011, ZOD-UI-007, ZOD-UI-008, ZOD-UI-013 | Not Started (needs macOS) |
 
 ---
 

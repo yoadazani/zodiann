@@ -45,7 +45,7 @@ No direct design reference applies.
 
 ## Dependencies
 
-- [ZOD-NFR-006](../../performance-accessibility-reliability/ZOD-NFR-006-audit-full-screen-reader-navigation-voiceover-talkback.md), [ZOD-NAV-004](../../navigation/ZOD-NAV-004-implement-drawer-top-bar-accessibility-behavior.md), [ZOD-WHL-013](../../zodiac-wheel/ZOD-WHL-013-implement-screen-reader-accessibility-actions-for-the-wheel.md) — the Android and shared halves, which must exist to be audited
+- [ZOD-NFR-006](../../performance-accessibility-reliability/ZOD-NFR-006-audit-full-screen-reader-navigation-voiceover-talkback.md), [ZOD-NAV-004](../../navigation/ZOD-NAV-004-implement-drawer-top-bar-accessibility-behavior.md), [ZOD-WHL-013](../../zodiac-wheel/ZOD-WHL-013-implement-screen-reader-accessibility-actions-for-the-wheel.md), [ZOD-SQR-011](../../gann-square/ZOD-SQR-011-implement-keyboard-cell-selection-navigation.md) — the Android and shared halves, which must exist to be audited
 - [ZOD-IOS-002](ZOD-IOS-002-verify-the-app-shell-build-and-runtime-on-ios.md) — needs a working iOS build
 
 ## Specification References
