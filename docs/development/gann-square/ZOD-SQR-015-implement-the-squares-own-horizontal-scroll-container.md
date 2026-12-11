@@ -44,6 +44,7 @@ When the square is wider than the available width, it scrolls horizontally insid
 
 - **From ZOD-SQR-004 (2026-12-10):** the "Show up to today / now" button resizes and selects today's cell, then calls `SquareShowTodayButton.onReveal(cell)` with that cell number. It does not scroll. This task owns the scroll container: wire `onReveal` to scroll the container so the cell is centered (SQ-6). Plan: `docs/plans/ZOD-UI-012-ZOD-SQR-004-banner-and-show-up-to-today.md`.
 - **From ZOD-SQR-010 (2026-12-11):** wrap `SquareBoard` in the scroll container. Taps and drags are already told apart (a drag selects nothing), and a tap after a scroll hits the cell under the finger.
+- **From ZOD-SQR-014 (2026-12-11):** put `SquareCellSizer(builder: ...)` outside the scroll view and `SquareBoard(cellSize:, labelFontSize:)` inside; `sizing.scrolls` says when to show the swipe hint. Any horizontal padding inside the sizer (the kit's phone 12 px each side, 24) must be passed in `reservedWidth`, or `sizing.scrolls` is wrong.
 
 ---
 

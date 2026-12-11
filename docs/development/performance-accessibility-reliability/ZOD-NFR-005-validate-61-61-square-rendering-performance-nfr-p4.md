@@ -37,7 +37,7 @@ No direct design reference applies.
 
 ## Notes
 
-_No additional notes._
+- **From ZOD-SQR-014 (2026-12-11):** this task owns the "no slowdown" half of NFR-P4. Resizing a window steps through cell sizes, and each step lays out every label again (up to 3,721 cells); measure it.
 
 ---
 
