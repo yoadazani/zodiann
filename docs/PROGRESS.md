@@ -12,6 +12,7 @@ Verified record of actual development state. See `docs/development/TASKS.md` for
 
 | ID | Name | Status | Verification evidence |
 |---|---|---|---|
+| ZOD-SQR-014 | Implement responsive cell-size rules | Done 2026-12-11 (host; no device run) | Criteria ticked; see Verification, code head `7b9d316` |
 | ZOD-SQR-010 | Implement cell tap-to-select and details-panel wiring | Done 2026-12-11 (host; no device run) | Criteria ticked; see Verification, code head `14c3bf9` |
 | ZOD-SQR-012 | Build cell details: core fields | Done 2026-12-11 (host; no device run) | Criteria ticked; see Verification, code head `7b2ca3e` |
 | ZOD-WHL-012 | Implement external-keyboard controls for the wheel | Done 2026-12-09 (host; no device run) | Criteria ticked; see Verification, code head `43c83e2` |
