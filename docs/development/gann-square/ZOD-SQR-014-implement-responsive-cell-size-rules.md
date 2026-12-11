@@ -25,7 +25,7 @@ Pick the largest cell size that fits the available width within each mode's allo
 ## Acceptance Criteria
 
 - [ ] At each tested viewport width, the rendered cell size matches the table's desktop/tablet/phone value for the active mode.
-- [ ] NFR-P4 passes: the 61×61 maximum size renders with no unnecessary horizontal scroll and no slowdown at an appropriately sized viewport.
+- [ ] NFR-P4 (layout): the 61×61 maximum size renders with no unnecessary horizontal scroll at an appropriately sized viewport. The "no slowdown" part of NFR-P4 is verified by [ZOD-NFR-005](../performance-accessibility-reliability/ZOD-NFR-005-validate-61-61-square-rendering-performance-nfr-p4.md).
 
 ## Dependencies
 
