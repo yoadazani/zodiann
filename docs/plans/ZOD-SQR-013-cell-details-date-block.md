@@ -297,7 +297,7 @@ test('a year past 9999 formats', () {
 
 The commented cases are written out in full in the test file, with these exact inputs and expected strings.
 
-- [ ] **Step 2: Write the failing widget tests** (add to `square_cell_details_test.dart`; `_pump` anchors on 15 Apr 2026 in dates mode):
+- [ ] **Step 2: Write the failing widget tests** (add to `square_cell_details_test.dart`, with `import 'dart:math' as math;`; `_pump` anchors on 15 Apr 2026 in dates mode):
 
 ```dart
 testWidgets('shows the date block in dates mode', (tester) async {
@@ -456,7 +456,7 @@ class SquareCellDate extends StatelessWidget {
 }
 ```
 
-- [ ] **Step 6: Place it** in `square_cell_details.dart`, and say "head, date, rows" in the class comment:
+- [ ] **Step 6: Place it** in `square_cell_details.dart`, and make the class comment read "head, date, rows and the highlight in a sentence (ZOD-SQR-012, SQ-17; ZOD-SQR-013, SQ-18)":
 
 ```dart
 final (cell, mode, anchor) = ref.watch(
@@ -495,3 +495,21 @@ SquareCellRows(facts: facts),
 
 - No device check is possible: nothing mounts the panel until ZOD-SQR-020.
 - A change of the device's time zone while the app is open shows in date-and-time mode only at the panel's next rebuild, as with the cell labels today.
+
+## Plan review
+
+**Round 1: approve after corrections.** All findings applied.
+
+| ID | Severity | Finding | Done |
+| --- | --- | --- | --- |
+| C1 | Critical | The year-past-9999 test expected 10010 in both modes; date-and-time gives 10001 | Applied |
+| C2 | Critical | Verification used a bare `melos` | Applied |
+| I1 | Important | The lines tests could not format dates with plain `test()` | Applied differently: a new test file with `testWidgets`, so the existing text test is untouched |
+| I2 | Important | No real double-text-size check for the block | Applied |
+| I3 | Important | The Hebrew "time at the end" assertion was too weak | Applied |
+| I4 | Important | No hand-off to ZOD-SQR-020 | Applied |
+| M1 to M4 | Minor | Zone wiring test; copy wording; "three parts" comment; how to run the render check | Applied |
+
+**Round 2 (focused): approve.** No Critical or Important finding. M1 (punctuation in Task 3), M2 (`dart:math` import) and M3 (class comment wording) applied.
+
+**Open items:** none.
