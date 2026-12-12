@@ -520,6 +520,7 @@ void main() {
       await tester.pumpAndSettle();
       final end = _position(tester, Axis.vertical).pixels;
       expect(early == end, noAnimation || reduceMotion);
+      expect(end, greaterThan(0));
       await tester.pumpWidget(const SizedBox());
     }
   });
@@ -530,7 +531,7 @@ void main() {
     Future<void> pumpWith(SquareScrollerController controller) => pumpSquare(
       tester,
       SquareTodayHost(child: SquareScroller(controller: controller)),
-      size: const Size(390, 700),
+      size: const Size(390, 1000), // no page scroll: keep it tall
       overrides: squareOverrides(FakeClock(DateTime.utc(2026, 11, 1, 10))),
     );
 
@@ -665,7 +666,7 @@ The full `melos run test` is left to CI.
 
 - [ ] **Step 3: Update records**
 
-- This task file: tick criteria 2 and 3 (host tests). Tick criterion 1 noting it covers the container; the assembled screen is checked in ZOD-SQR-020. Status **Done** here and in `TASKS.md` (host only). Record D1 to D4 in Notes.
+- This task file: tick criteria 2 and 3 (host tests). Tick criterion 1 noting it covers the container; the assembled screen is checked in ZOD-SQR-020. Status **Done** here and in `TASKS.md` (host only). Record D1 to D6 in Notes.
 - `docs/PROGRESS.md`: Completed Tasks, Current Task, Technical Decisions (D1 to D6), Verification, Git State, Next Recommended Task.
 - Append to the Notes of:
   - ZOD-SQR-016: `SquareScroller` already starts at the left in Hebrew and is tested; the pixel comparison remains.
@@ -688,3 +689,15 @@ The full `melos run test` is left to CI.
 | M2 | Minor | Swapping controllers was untested | Applied: test added |
 | M3 | Minor | One step left a choice to the executor | Applied: removed |
 | U1 | Decision | Whether criterion 1 can close on the container alone | Resolved by the owner: D6, criterion added to ZOD-SQR-020 |
+
+### Round 2: approve after corrections
+
+The reviewer assembled the planned code in a scratch copy: it analyzes clean, and the first test file passed 12/12.
+
+| ID | Severity | Finding | Outcome |
+|---|---|---|---|
+| C1 | Critical | The controller-swap test overflowed its 700 px view | Applied: 1000 px; the reviewer ran this fix, 5/5 |
+| M1 | Minor | The motion test passed if reduced motion moved nothing | Applied: `end` must be above 0 |
+| M2 | Minor | The records step named D1 to D4 only | Applied: D1 to D6 |
+
+Open items: none.
