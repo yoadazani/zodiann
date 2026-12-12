@@ -675,4 +675,7 @@ class ZodiannLocalizationsEn extends ZodiannLocalizations {
 
   @override
   String get squareLineCenter => 'The center has no angle';
+
+  @override
+  String get squareScrollHint => 'Swipe the square sideways';
 }
