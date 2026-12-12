@@ -28,6 +28,7 @@ Arrange the controls panel, square, and details panel per breakpoint, including 
 
 - [ ] Each breakpoint's layout matches its corresponding screenshot.
 - [ ] Tablet-portrait specifically matches D14's "phone rule in a wider strip" interpretation, flagged in any design review as pending explicit approval.
+- [ ] The assembled screen's page never scrolls horizontally at any breakpoint, with the square at its largest size (NFR-C2; ZOD-SQR-015 proves it only for the square's own scroll container).
 
 ## Dependencies
 

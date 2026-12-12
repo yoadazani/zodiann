@@ -15,7 +15,7 @@
 ## Global Constraints
 
 - Breakpoint: `ZodiannBreakpoint.forWidth(MediaQuery.sizeOf(context).width)`, the same as `SquareCellSizer`.
-- Phone only: `ZodiannSpace.s3` (12) inline padding inside the scroll view, so `reservedWidth` is 24. Wider screens: no padding, 0.
+- Phone only: `ZodiannSpace.s3` (12) inline padding inside the scroll view, so `reservedWidth` is 24. Wider screens: no inline padding, 0. `ZodiannSpace.s2` bottom padding inside the scroll view at every width (`.sq-scroll`).
 - The square is left to right (SQ-21, L-6); the hint mirrors with the language.
 - ARCH-3: no new provider and no new `ProviderScope`.
 - No new dependency. One new string, in `app_en.arb` and `app_he.arb`.
@@ -26,9 +26,11 @@
 
 - **D1, the hint (owner, 2026-12-12).** Shown on a phone only when the square scrolls (`sizing.scrolls`). The kit shows it on every phone layout but never draws a square that fits. A tablet that scrolls shows no hint, as the kit.
 - **D2, reveal (owner, 2026-12-12).** SQ-6 "scrolls to it" means both directions: the cell is centred sideways in the square, and the page scrolls up or down to centre it too. Clamped at the scroll ends.
-- **D3, motion.** The reveal animates (240 ms, ease in-out), and jumps when the system asks for no animation, as the wheel's scroll does.
+- **D3, motion.** The reveal animates (240 ms, ease in-out), and jumps when the system asks for no animation or for reduced motion (`disableAnimations`, or iOS `reduceMotion`), as the wheel's scroll does.
 - **D4, alignment.** A square that fits is centred above phone width and starts at the left on a phone, as the kit.
 - **D5, one widget.** The axis labels (ZOD-SQR-017) will be added inside `SquareScroller`, around the board; no slot is built for them now.
+
+- **D6, criterion 1 (owner, 2026-12-12).** This task proves it for the scroll container, ticks it as "container only" and is Done (host). ZOD-SQR-020 has its own whole-page criterion for it.
 
 ## Out of scope
 
@@ -141,6 +143,10 @@ void main() {
       for (final mode in SquareMode.values) {
         await _show(tester, mode, 61);
         expect(tester.takeException(), isNull);
+        expect(
+          find.text(_hintEn),
+          width < 700 ? findsOneWidget : findsNothing,
+        );
         expect(tester.getSize(find.byType(SquareScroller)).width, width);
         expect(_horizontal, findsOneWidget);
         expect(_controller(tester).position.maxScrollExtent, greaterThan(0));
@@ -304,7 +310,7 @@ class _SquareScrollerState extends State<SquareScroller> {
               child: SingleChildScrollView(
                 controller: _scroll,
                 scrollDirection: Axis.horizontal,
-                padding: EdgeInsets.symmetric(horizontal: padding),
+                padding: EdgeInsets.fromLTRB(padding, 0, padding, ZodiannSpace.s2),
                 child: ConstrainedBox(
                   constraints: BoxConstraints(
                     minWidth: phone ? 0 : constraints.maxWidth,
@@ -374,7 +380,11 @@ import '../support/square_harness.dart';
 final _controller = SquareScrollerController();
 
 /// The button, a tall gap (the phone's details panel) and the scroller.
-Future<void> _pump(WidgetTester tester, {bool noAnimation = false}) async {
+Future<void> _pump(
+  WidgetTester tester, {
+  bool noAnimation = false,
+  bool reduceMotion = false,
+}) async {
   await pumpSquare(
     tester,
     SquareTodayHost(
@@ -382,7 +392,10 @@ Future<void> _pump(WidgetTester tester, {bool noAnimation = false}) async {
         builder: (context) => MediaQuery(
           data: MediaQuery.of(
             context,
-          ).copyWith(disableAnimations: noAnimation),
+          ).copyWith(
+            disableAnimations: noAnimation,
+            reduceMotion: reduceMotion,
+          ),
           child: SingleChildScrollView(
             child: Column(
               children: [
@@ -406,7 +419,9 @@ Future<void> _pump(WidgetTester tester, {bool noAnimation = false}) async {
     tester.element(find.byType(SquareScroller)),
   ).read(squareStateProvider.notifier);
   n.setMode(SquareMode.dates);
-  // 200 days before today: today is cell 201, which needs side 15.
+  n.setSize(5);
+  // 200 days before today: today is cell 201, which needs side 15. The square
+  // starts at 5, so the press grows it.
   n.setAnchor(anchorAtLocalMidnight(2026, 4, 15, FixedOffsetTimeZone(120)));
   await tester.pumpAndSettle();
 }
@@ -470,11 +485,30 @@ void main() {
     expect(tester.binding.hasScheduledFrame, isTrue);
     await tester.pumpAndSettle();
     _expectRevealed(tester, 15, 201);
+
+    _controller.reveal(1); // the middle column: not clamped
+    await tester.pumpAndSettle();
+    // 12 + 1 + 7 * 45 + 22 - 195.
+    expect(
+      _position(tester, Axis.horizontal).pixels,
+      moreOrLessEquals(155, epsilon: 1),
+    );
+    _expectRevealed(tester, 15, 1);
   });
 
-  testWidgets('it animates, and jumps with animations off', (tester) async {
-    for (final noAnimation in [false, true]) {
-      await _pump(tester, noAnimation: noAnimation);
+  testWidgets('it animates, and jumps when motion is off or reduced', (
+    tester,
+  ) async {
+    for (final (noAnimation, reduceMotion) in [
+      (false, false),
+      (true, false),
+      (false, true),
+    ]) {
+      await _pump(
+        tester,
+        noAnimation: noAnimation,
+        reduceMotion: reduceMotion,
+      );
       await tester.tap(find.text('Show up to today'));
       await tester.pumpAndSettle();
       _position(tester, Axis.vertical).jumpTo(0);
@@ -485,9 +519,34 @@ void main() {
       final early = _position(tester, Axis.vertical).pixels;
       await tester.pumpAndSettle();
       final end = _position(tester, Axis.vertical).pixels;
-      expect(early == end, noAnimation);
+      expect(early == end, noAnimation || reduceMotion);
       await tester.pumpWidget(const SizedBox());
     }
+  });
+
+  testWidgets('a new controller takes over from the old one', (tester) async {
+    final first = SquareScrollerController();
+    final second = SquareScrollerController();
+    Future<void> pumpWith(SquareScrollerController controller) => pumpSquare(
+      tester,
+      SquareTodayHost(child: SquareScroller(controller: controller)),
+      size: const Size(390, 700),
+      overrides: squareOverrides(FakeClock(DateTime.utc(2026, 11, 1, 10))),
+    );
+
+    await pumpWith(first);
+    final state = tester.state(find.byType(SquareScroller));
+    await pumpWith(second);
+    expect(tester.state(find.byType(SquareScroller)), same(state));
+    final position = _position(tester, Axis.horizontal);
+
+    // The default square, 17 across, is wider than the phone.
+    first.reveal(1);
+    await tester.pumpAndSettle();
+    expect(position.pixels, 0);
+    second.reveal(1);
+    await tester.pumpAndSettle();
+    expect(position.pixels, greaterThan(0));
   });
 
   testWidgets('a cell outside the square, or no scroller, does nothing', (
@@ -550,7 +609,9 @@ The state sets `widget.controller?._scroller = this` in `initState`, moves it in
       side: side,
       cellSize: _cellSize,
     ).cellRectFor(cell);
-    final animate = !MediaQuery.disableAnimationsOf(context);
+    final animate =
+        !(MediaQuery.disableAnimationsOf(context) ||
+            MediaQuery.reduceMotionOf(context));
     if (_scroll.hasClients) {
       _centre(_scroll.position, board, rect, animate: animate);
     }
@@ -583,8 +644,6 @@ The state sets `widget.controller?._scroller = this` in `initState`, moves it in
   }
 ```
 
-`MediaQuery.disableAnimationsOf` inside a post-frame callback reads without a build; if Flutter asserts on that, read it in `didChangeDependencies` into a field.
-
 - [ ] **Step 4: Run and confirm pass** (both scroller test files)
 
 - [ ] **Step 5: Commit** `feat(ZOD-SQR-015): bring today's cell into view`
@@ -607,10 +666,25 @@ The full `melos run test` is left to CI.
 - [ ] **Step 3: Update records**
 
 - This task file: tick criteria 2 and 3 (host tests). Tick criterion 1 noting it covers the container; the assembled screen is checked in ZOD-SQR-020. Status **Done** here and in `TASKS.md` (host only). Record D1 to D4 in Notes.
-- `docs/PROGRESS.md`: Completed Tasks, Current Task, Technical Decisions (D1 to D5), Verification, Git State, Next Recommended Task.
+- `docs/PROGRESS.md`: Completed Tasks, Current Task, Technical Decisions (D1 to D6), Verification, Git State, Next Recommended Task.
 - Append to the Notes of:
   - ZOD-SQR-016: `SquareScroller` already starts at the left in Hebrew and is tested; the pixel comparison remains.
   - ZOD-SQR-017: put the axis bands inside `SquareScroller`'s scroll view, around `SquareBoard`, and add 48 to its `reservedWidth`. Reveal measures the board itself, so the bands need no change there.
   - ZOD-SQR-020: mount `SquareScroller` under `SquareTodayHost` with a bounded width; wire `SquareShowTodayButton(onReveal: controller.reveal)`; the panel around it has phone padding 12 top, 16 bottom, none at the sides; check criterion NFR-C2 on the whole page and, on a device, the swipe and the reveal under the top bar.
 
 - [ ] **Step 4: Commit, push, open the PR** (`docs(ZOD-SQR-015): record the status, verification and hand-off notes`, then the PR link commit).
+
+## Plan review
+
+### Round 1: needs user decision
+
+| ID | Severity | Finding | Outcome |
+|---|---|---|---|
+| I1 | Important | The reveal ignored iOS Reduce Motion | Applied: D3, code, test |
+| I2 | Important | Cell 201 is clamped, so horizontal centring was never checked | Applied: reveal of cell 1, offset 155 |
+| I3 | Important | The square shrank in the reveal test, so a reveal before the resize passed | Applied: starts at side 5 |
+| I4 | Important | No test failed if the hint showed on a wide screen that scrolls | Applied: check in the NFR-C2 loop |
+| M1 | Minor | The kit's bottom padding on `.sq-scroll` was missing | Applied |
+| M2 | Minor | Swapping controllers was untested | Applied: test added |
+| M3 | Minor | One step left a choice to the executor | Applied: removed |
+| U1 | Decision | Whether criterion 1 can close on the container alone | Resolved by the owner: D6, criterion added to ZOD-SQR-020 |
