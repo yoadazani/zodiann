@@ -6,7 +6,7 @@
 - **Category:** [Gann Square of Nine](../README.md#gann-square) (`gann-square/`)
 - **Phase:** Phase 3
 - **Priority:** Critical
-- **Status:** Not Started
+- **Status:** In Progress
 - **Scope:** MVP
 
 ## Description
@@ -24,7 +24,7 @@ The square is always displayed left to right, even in the Hebrew interface, so t
 
 ## Acceptance Criteria
 
-- [ ] The square grid is pixel-identical between the English and Hebrew screenshots.
+- [x] The square grid is pixel-identical between the English and Hebrew screenshots.
 - [ ] Surrounding controls (labels, buttons, panel order) still mirror correctly per L-4.
 
 ## Dependencies
@@ -41,6 +41,8 @@ The square is always displayed left to right, even in the Hebrew interface, so t
 
 - **From ZOD-SQR-005 (2026-12-10):** `SquareCanvas` already builds the left-to-right `Directionality` island and draws its text with `TextDirection.ltr`; this task verifies it under the Hebrew interface and adds that test.
 - **From ZOD-SQR-015 (2026-12-12):** `SquareScroller` puts its scroll view left to right, and tests show it starts at the left in Hebrew. The pixel comparison of the two languages remains.
+- **Status 2026-12-12:** criterion 1 is verified on the host (`square_ltr_test.dart`: the board's pixels match in English and Hebrew; no device run), and the Hebrew render was compared by eye with the reference. No production code changed. Criterion 2 stays open: the existing controls are verified to mirror (`square_mirroring_test.dart` and the controls' own tests), and the panel order waits for ZOD-SQR-020.
+- **Deferred minors (code review):** the reveal test's on-screen check follows from the offset it already compares and hard-codes the 38 px cell (it does not assert the cell is centred); that test calls `reveal` directly in numbers mode, not through the "Show up to today" press; the phone comparison also compares the board's top, which sits under the translated swipe hint.
 
 ---
 
