@@ -1332,7 +1332,7 @@ ZOD-FND-001, final run on 2026-11-12 (Flutter 3.50.0 / Dart 3.14.0 via FVM):
 - Pure-Dart members inherit `lints` without declaring it (works via the shared resolution).
 
 ## Git State
-- **ZOD-SQR-013:** branch `task/ZOD-SQR-013-cell-details-date-block` (from `main` @ `14c9cca`, which holds the merged ZOD-SQR-015, PR #125); code head `5af437e`.
+- **ZOD-SQR-013:** branch `task/ZOD-SQR-013-cell-details-date-block` (from `main` @ `14c9cca`, which holds the merged ZOD-SQR-015, PR #125); code head `5af437e`; [PR #126](https://github.com/yoadazani/zodiann/pull/126), open.
 - **ZOD-SQR-015:** branch `task/ZOD-SQR-015-square-scroll-container` (from `main` @ `ad74645`, which holds the merged ZOD-SQR-014, PR #124); code head `54e0b18`; [PR #125](https://github.com/yoadazani/zodiann/pull/125), open.
 - **ZOD-SQR-014:** branch `task/ZOD-SQR-014-responsive-cell-size` (from `main` @ `7fd3a1f`, which holds the merged ZOD-SQR-010, PR #123); code head `7b9d316`; [PR #124](https://github.com/yoadazani/zodiann/pull/124), open.
 - **ZOD-SQR-010:** branch `task/ZOD-SQR-010-cell-tap-to-select` (from `main` @ `7d143f0`, which holds the merged ZOD-SQR-012, PR #122); code head `14c3bf9`; [PR #123](https://github.com/yoadazani/zodiann/pull/123), open.
