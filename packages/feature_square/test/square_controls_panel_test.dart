@@ -297,4 +297,102 @@ void main() {
     expect(banner.top, greaterThan(before.bottom));
     expect(banner.left, tester.getRect(_item('mode')).left);
   });
+
+  /// Nothing overflows, no two items overlap, and each is inside the panel.
+  void expectTidy(WidgetTester tester, String reason) {
+    expect(tester.takeException(), isNull, reason: reason);
+    final panel = tester.getRect(find.byType(ZodiannPanel));
+    final rects = [
+      for (final name in _names)
+        if (_item(name).evaluate().isNotEmpty) tester.getRect(_item(name)),
+    ];
+    for (var i = 0; i < rects.length; i++) {
+      expect(panel.expandToInclude(rects[i]), panel, reason: reason);
+      for (var j = i + 1; j < rects.length; j++) {
+        expect(rects[i].overlaps(rects[j]), isFalse, reason: reason);
+      }
+    }
+  }
+
+  testWidgets('wraps without overlap at every width, mode, language and '
+      'text size, with the error and the message showing', (tester) async {
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    for (final scale in [1.0, 2.0]) {
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      // Large text only at the phone widths, where room is short; every width
+      // at both scales costs the suite time it does not have.
+      for (final view in [
+        320.0,
+        390.0,
+        if (scale == 1) ...[700.0, 834.0, 1100.0, 1194.0, 1440.0],
+      ]) {
+        for (final locale in const [Locale('en'), Locale('he')]) {
+          for (final mode in SquareMode.values) {
+            final reason = '$view $scale $locale ${mode.name}';
+            await _pumpPanel(tester, view: view, locale: locale, mode: mode);
+            expectTidy(tester, reason);
+            final controller = _controller(tester);
+            controller.selectCustomSize();
+            await tester.pump();
+            await tester.enterText(find.byType(EditableText).last, '2');
+            await tester.testTextInput.receiveAction(TextInputAction.done);
+            if (mode != SquareMode.numbers) {
+              controller.setAnchor(anchorAtLocalMidnight(2027, 1, 1, _zone));
+              await tester.pump();
+              await tester.tap(
+                find.descendant(
+                  of: _item('show'),
+                  matching: find.byType(ZodiannButton),
+                ),
+              );
+              await tester.pumpAndSettle();
+              expect(_item('banner'), findsOneWidget, reason: reason);
+            }
+            await tester.pumpAndSettle();
+            expectTidy(tester, '$reason, error and message');
+          }
+        }
+      }
+    }
+  });
+
+  testWidgets('L-4: the row runs from the right in Hebrew', (tester) async {
+    for (final (locale, rtl) in [
+      (const Locale('en'), false),
+      (const Locale('he'), true),
+    ]) {
+      await _pumpPanel(tester, view: 1440, locale: locale);
+      final xs = [
+        for (final name in ['mode', 'anchor', 'size', 'cells', 'show'])
+          tester.getCenter(_item(name)).dx,
+      ];
+      final expected = [...xs]..sort();
+      expect(
+        xs,
+        rtl ? expected.reversed.toList() : expected,
+        reason: '$locale',
+      );
+    }
+  });
+
+  testWidgets('a mode round trip keeps the Cells field and its error', (
+    tester,
+  ) async {
+    await _pumpPanel(tester, view: 1440);
+    _controller(tester).selectCustomSize();
+    await tester.pump();
+    await tester.enterText(find.byType(EditableText).last, '2');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pump();
+    final state = tester.state(find.byType(EditableText).last);
+    for (final mode in [SquareMode.numbers, SquareMode.dates]) {
+      _controller(tester).setMode(mode);
+      await tester.pumpAndSettle();
+      expect(tester.state(find.byType(EditableText).last), same(state));
+      expect(
+        find.textContaining('Enter a whole number of cells'),
+        findsOneWidget,
+      );
+    }
+  });
 }
