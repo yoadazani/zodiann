@@ -21,7 +21,7 @@
 
 ## Findings from planning (measured)
 
-A throwaway probe rendered `SquareCanvas` with the Latin theme (LTR) and the Hebrew theme (RTL): **0 differing pixels** in all three modes at 17 × 17 (52 and 58), 9 × 9 (40) and 61 × 61 (30). The plan review repeated it through `Locale('he')` around `SquareScroller` (1440 and 390 wide, dark and light): 0 differing pixels.
+A throwaway probe rendered `SquareCanvas` with the Latin theme (LTR) and the Hebrew theme (RTL): **0 differing pixels** in all three modes at 17 × 17 (52 and 58), 9 × 9 (40) and 61 × 61 (30). The plan review repeated it through `Locale('he')` around `SquareScroller`: 1440 wide dark (all three modes, sides 9 and 17), 390 wide dark (dates 17) and 1440 wide light (dates 17): 0 differing pixels.
 
 The match is not automatic: the cells' font family changes to IBM Plex Sans Hebrew in Hebrew. The pixels agree because both Plex families draw the cells' digits and punctuation alike. A font update could break that; Task 1 is the guard.
 
@@ -60,7 +60,7 @@ Criterion 2 names "labels, buttons, **panel order**". The controls panel (ZOD-SQ
 **Test file helpers:**
 - `_pump(tester, locale, {themeMode, width = 1440})`: `pumpSquare` of `SquareTodayHost(child: RepaintBoundary(key: _raster, child: SquareScroller(controller: _controller)))`, inside a vertical `SingleChildScrollView`, view `Size(width, 1400)`, then `pumpAndSettle`. One `FakeClock(DateTime.utc(2026, 11, 9, 12))` and zone offset 120 for the whole test.
 - `_show(tester, mode, side, {selected = 139})`: sets mode, size, anchor 15.4.2026 local midnight and selects `selected`, then `pumpAndSettle`. 17 × 17 uses the reference screenshot's values (selected 139, today 209). 9 × 9 has 81 cells, so it passes `selected: 40`.
-- `_pixels(tester)`: `toImage` and `toByteData(format: ImageByteFormat.rawRgba)` of `_raster`, inside `tester.runAsync`; disposes the image; returns the `SquareBoard` rectangle and that rectangle's rows cropped from the image.
+- `_pixels(tester)`: `toImage` and `toByteData(format: ImageByteFormat.rawRgba)` of `_raster`, inside `tester.runAsync`; disposes the image; returns the `SquareBoard` rectangle (relative to `_raster`) and the rows of its intersection with the boundary, cropped from the image.
 - `_expectSame(a, b, reason)`: equal board rectangles, equal lengths, and a count of differing pixels equal to 0 (the failure message shows the count, not the bytes).
 - `_expectHebrew(tester, englishFamily)`: `Directionality.of(tester.element(find.byType(SquareScroller)))` is `rtl`, and the first label's `primary.text!.style!.fontFamily` differs from `englishFamily`, which the English run records before its capture.
 
@@ -130,3 +130,7 @@ Criterion 2 names "labels, buttons, **panel order**". The controls panel (ZOD-SQ
 | M6 | Minor | PR #123 also listed as open | Applied |
 | M7 | Minor | Wording of option (a)'s start condition | Applied |
 | U1 | User decision | Criterion 2 "panel order" | Open (see "Open decision") |
+
+### Round 2 (2026-12-12): needs user decision
+
+No Critical or Important finding. Two Minor wording fixes applied (which combinations the review measured; the crop is clipped to the boundary). Open: U1.
