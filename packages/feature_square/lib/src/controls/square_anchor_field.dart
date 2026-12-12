@@ -287,18 +287,26 @@ class _SquareAnchorFieldState extends ConsumerState<SquareAnchorField> {
             padding: const EdgeInsets.only(bottom: ZodiannSize.fieldSlotInset),
             child: KeyedSubtree(key: _fieldKey, child: field),
           );
-          return Row(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.end,
-            spacing: ZodiannSpace.s2,
-            children: [
-              if (inputWidth == null && constraints.hasBoundedWidth)
-                Expanded(child: aligned)
-              else
-                // The field fills its width, so a fixed input needs a fixed box.
-                SizedBox(width: inputWidth, child: aligned),
-              button,
-            ],
+          // With a message the whole takes the row it is in, so in a wrapping
+          // row it gets a line of its own and its height moves no neighbour.
+          return SizedBox(
+            width: _failure != null && constraints.hasBoundedWidth
+                ? constraints.maxWidth
+                : null,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.end,
+              spacing: ZodiannSpace.s2,
+              children: [
+                if (inputWidth == null && constraints.hasBoundedWidth)
+                  Expanded(child: aligned)
+                else
+                  // The field fills its width, so a fixed input needs a fixed
+                  // box.
+                  SizedBox(width: inputWidth, child: aligned),
+                button,
+              ],
+            ),
           );
         },
       ),

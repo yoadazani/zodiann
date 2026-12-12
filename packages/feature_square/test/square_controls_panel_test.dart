@@ -395,4 +395,23 @@ void main() {
       );
     }
   });
+
+  testWidgets('an anchor error takes its own line and drags nothing down', (
+    tester,
+  ) async {
+    for (final view in [1440.0, 834.0]) {
+      await _pumpPanel(tester, view: view);
+      final mode = tester.getRect(_item('mode'));
+      final field = tester.state(find.byType(EditableText).first);
+      await tester.enterText(find.byType(EditableText).first, '15/0');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+      expect(tester.getRect(_item('mode')), mode, reason: '$view');
+      expect(_lines(tester).where((line) => line.contains('anchor')).single, [
+        'anchor',
+      ], reason: '$view');
+      expect(tester.state(find.byType(EditableText).first), same(field));
+      expect(find.text('15/0'), findsOneWidget);
+    }
+  });
 }
