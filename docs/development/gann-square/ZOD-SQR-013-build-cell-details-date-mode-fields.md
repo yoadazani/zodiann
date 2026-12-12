@@ -6,7 +6,7 @@
 - **Category:** [Gann Square of Nine](../README.md#gann-square) (`gann-square/`)
 - **Phase:** Phase 3
 - **Priority:** High
-- **Status:** Not Started
+- **Status:** Done (host; see task notes)
 - **Scope:** MVP
 
 ## Description
@@ -25,8 +25,8 @@ Add the date-block fields that appear only in dates and date-and-time modes.
 
 ## Acceptance Criteria
 
-- [ ] Date block appears only in dates/date-and-time modes, never numbers mode.
-- [ ] "N days/hours after the anchor" value matches ZOD-GAN-003's distance computation exactly.
+- [x] Date block appears only in dates/date-and-time modes, never numbers mode.
+- [x] "N days/hours after the anchor" value matches ZOD-GAN-003's distance computation exactly.
 
 ## Dependencies
 
@@ -43,6 +43,7 @@ Add the date-block fields that appear only in dates and date-and-time modes.
 
 - **From ZOD-L10-007 (2026-11-14):** the Hebrew adjective forms of the compass directions (מערבית, צפון-מערבית …, kit.js `HE_ADJ`) aren't provided by `directionName`. Add screen keys, for example an ICU `select` on `CompassDirection.name`.
 - **From ZOD-SQR-012 (2026-12-11):** insert the date block between `SquareCellHead` and `SquareCellRows` in `SquareCellDetails`. The Hebrew adjective forms of the compass directions already exist as `squareCompassTowards`; do not add a second set.
+- **From ZOD-SQR-013 (2026-12-12):** **Done (host).** Plan `docs/plans/ZOD-SQR-013-cell-details-date-block.md`. `SquareCellDate` and `squareCellDateLines` in `feature_square`, `longDate` in `shared_ui`; the block agrees with the cell labels (same mapping, zone and step). No device check is possible until ZOD-SQR-020 mounts the panel. Deferred review minors: the narrow-panel test has no date-and-time string and does not assert that the date wraps; the class docs of `SquareCellDate` and `SquareCellDetails` do not say they need the date symbols the Material delegates load.
 
 ---
 
