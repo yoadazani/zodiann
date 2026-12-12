@@ -40,6 +40,7 @@ Apply the date-format rule across every date display in the app: Hebrew always `
 
 - **From ZOD-WHL-020 (2026-12-07):** `parseWallDate` in `feature_wheel`'s `wheel_time_format.dart` parses the degree-crossings dates and must follow the date-order setting together with `formatWallDate`.
 - **From ZOD-WHL-021 (2026-12-07):** the degree-crossings rows format through `formatWallDate` and `formatWallTime`.
+- **From ZOD-SQR-013 (2026-12-12):** the cell details' long date ("Monday, 31 August 2026") is `ZodiannLocalizations.longDate`, an interim formatter with its pattern in ARB (`longDatePattern`). Route it through the central utility and decide whether the English month-first order applies to this long form.
 
 ---
 

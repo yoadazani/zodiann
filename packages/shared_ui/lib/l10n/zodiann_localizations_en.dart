@@ -678,4 +678,42 @@ class ZodiannLocalizationsEn extends ZodiannLocalizations {
 
   @override
   String get squareScrollHint => 'Swipe the square sideways';
+
+  @override
+  String get longDatePattern => 'EEEE, d MMMM y';
+
+  @override
+  String squareDetailsDateTime(String date, String time) {
+    return '$date, $time';
+  }
+
+  @override
+  String squareDaysAfter(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString days after the anchor',
+      one: '1 day after the anchor',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String squareHoursAfter(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString hours after the anchor',
+      one: '1 hour after the anchor',
+    );
+    return '$_temp0';
+  }
 }

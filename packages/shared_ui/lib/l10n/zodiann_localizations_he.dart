@@ -677,4 +677,44 @@ class ZodiannLocalizationsHe extends ZodiannLocalizations {
 
   @override
   String get squareScrollHint => 'מחליקים את הריבוע הצידה';
+
+  @override
+  String get longDatePattern => 'EEEE, d בMMMM y';
+
+  @override
+  String squareDetailsDateTime(String date, String time) {
+    return '$date, $time';
+  }
+
+  @override
+  String squareDaysAfter(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString ימים אחרי העוגן',
+      two: 'יומיים אחרי העוגן',
+      one: 'יום אחד אחרי העוגן',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String squareHoursAfter(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString שעות אחרי העוגן',
+      two: 'שעתיים אחרי העוגן',
+      one: 'שעה אחת אחרי העוגן',
+    );
+    return '$_temp0';
+  }
 }

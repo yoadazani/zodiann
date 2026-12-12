@@ -1169,6 +1169,30 @@ abstract class ZodiannLocalizations {
   /// In en, this message translates to:
   /// **'Swipe the square sideways'**
   String get squareScrollHint;
+
+  /// intl date pattern of a full date with the weekday, 'Monday, 31 August 2026' (kit.js fmtLong; ZOD-SQR-013, SQ-18). A pattern, not shown text.
+  ///
+  /// In en, this message translates to:
+  /// **'EEEE, d MMMM y'**
+  String get longDatePattern;
+
+  /// A full date followed by the 24-hour time, in date-and-time mode (kit.js fmtLong; ZOD-SQR-013).
+  ///
+  /// In en, this message translates to:
+  /// **'{date}, {time}'**
+  String squareDetailsDateTime(String date, String time);
+
+  /// Cell details, dates mode: the distance from the anchor (kit.js daysAfter; ZOD-SQR-013, SQ-18). The singular is not in the kit.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day after the anchor} other{{count} days after the anchor}}'**
+  String squareDaysAfter(int count);
+
+  /// Cell details, date-and-time mode: the distance from the anchor (kit.js hoursAfter; ZOD-SQR-013, SQ-18). The singular is not in the kit.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 hour after the anchor} other{{count} hours after the anchor}}'**
+  String squareHoursAfter(int count);
 }
 
 class _ZodiannLocalizationsDelegate

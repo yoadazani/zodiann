@@ -4,16 +4,30 @@ library;
 
 import 'dart:ui' show Color;
 
-import 'package:gann_core/gann_core.dart' show HighlightCategory, cellsInRing;
+import 'package:gann_core/gann_core.dart'
+    show
+        HighlightCategory,
+        LocalTimeZone,
+        OffsetDateTime,
+        SquareMode,
+        cellDate,
+        cellMoment,
+        cellsInRing,
+        daysAfterAnchor,
+        formatCellTime,
+        hoursAfterAnchor,
+        localWallClock;
 import 'package:shared_ui/shared_ui.dart'
     show
         SquareColors,
         ZodiannEntityNames,
+        ZodiannDates,
         ZodiannGlyphs,
         ZodiannLocalizations,
         ZodiannSurfaces,
         ZodiannTagVariant;
 
+import '../state/square_derived.dart' show squareStepHours;
 import 'square_cell_facts.dart';
 
 /// The head's highlight tag. The switch is exhaustive, so a new category does
@@ -121,3 +135,37 @@ Color squareCellAccent(
   HighlightCategory.eighth => square.eighthInk,
   null => surfaces.line,
 };
+
+/// The date block's two lines, the full date and the distance from the anchor,
+/// or null in numbers mode, which has neither (SQ-18).
+///
+/// Dates mode shows the cell's calendar date; date-and-time mode shows the
+/// cell's moment on [zone]'s wall clock, as the cell labels do.
+({String date, String distance})? squareCellDateLines(
+  ZodiannLocalizations l, {
+  required SquareMode mode,
+  required OffsetDateTime anchor,
+  required int n,
+  required LocalTimeZone zone,
+}) {
+  switch (mode) {
+    case SquareMode.numbers:
+      return null;
+    case SquareMode.dates:
+      return (
+        date: l.longDate(cellDate(anchor, n)),
+        distance: l.squareDaysAfter(daysAfterAnchor(n)),
+      );
+    case SquareMode.datetime:
+      final wall = localWallClock(
+        cellMoment(anchor, n, stepHours: squareStepHours),
+        zone,
+      );
+      return (
+        date: l.squareDetailsDateTime(l.longDate(wall), formatCellTime(wall)),
+        distance: l.squareHoursAfter(
+          hoursAfterAnchor(n, stepHours: squareStepHours),
+        ),
+      );
+  }
+}
