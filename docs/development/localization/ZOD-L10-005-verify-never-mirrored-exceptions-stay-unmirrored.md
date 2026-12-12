@@ -41,7 +41,7 @@ Explicitly test the geometric/astronomical elements that must stay identical in 
 
 ## Notes
 
-_No additional notes._
+- **From ZOD-SQR-016:** the square half of criterion 1 is `packages/feature_square/test/layout/square_ltr_test.dart`; reuse it.
 
 ---
 
