@@ -674,4 +674,7 @@ class ZodiannLocalizationsHe extends ZodiannLocalizations {
 
   @override
   String get squareLineCenter => 'למרכז אין זווית';
+
+  @override
+  String get squareScrollHint => 'מחליקים את הריבוע הצידה';
 }

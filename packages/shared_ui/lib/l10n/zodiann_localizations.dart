@@ -1163,6 +1163,12 @@ abstract class ZodiannLocalizations {
   /// In en, this message translates to:
   /// **'The center has no angle'**
   String get squareLineCenter;
+
+  /// Phone only, above a square wider than the screen (kit.js scrollHint; ZOD-SQR-015, MASTER 8.1).
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe the square sideways'**
+  String get squareScrollHint;
 }
 
 class _ZodiannLocalizationsDelegate

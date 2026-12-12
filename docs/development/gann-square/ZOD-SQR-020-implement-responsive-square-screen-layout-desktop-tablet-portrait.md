@@ -28,6 +28,7 @@ Arrange the controls panel, square, and details panel per breakpoint, including 
 
 - [ ] Each breakpoint's layout matches its corresponding screenshot.
 - [ ] Tablet-portrait specifically matches D14's "phone rule in a wider strip" interpretation, flagged in any design review as pending explicit approval.
+- [ ] The assembled screen's page never scrolls horizontally at any breakpoint, with the square at its largest size (NFR-C2; ZOD-SQR-015 proves it only for the square's own scroll container).
 
 ## Dependencies
 
@@ -54,6 +55,7 @@ Arrange the controls panel, square, and details panel per breakpoint, including 
 - **From ZOD-SQR-012 (2026-12-11):** arrange `SquareCellHead`, `SquareCellRows` and `SquareCellLine` for the tablet strip (240 column, 4-column grid) and the phone head (38 px number beside the tags); `SquareCellDetails` is the desktop column. Do not put `SquareCellRows` under `IntrinsicHeight` or `IntrinsicWidth` (it uses `LayoutBuilder`). The screen owns scrolling. Check the panel on a device once mounted.
 - **From ZOD-SQR-010 (2026-12-11):** mount `SquareBoard(cellSize:)` in place of `SquareCanvas`; it reads the state and wraps itself for today's cell, which replaces the mounting instructions in the ZOD-SQR-005 and ZOD-SQR-009 notes above (one `SquareTodayHost` is still the screen's job). Still open from those notes: `cellSize` from ZOD-SQR-014; whether to react to a runtime device time-zone change; the device check that the today mark moves at midnight and after a return from the background. A new state field that changes a label must be added to `SquareBoard`'s `select` record and passed to the canvas. On a phone the first tap makes the details appear above the square (SQ-16) and pushes the square down; check on a device that this is acceptable, and that taps on small cells register reliably (a tap on a 1 px gap does nothing).
 - **From ZOD-SQR-014 (2026-12-11):** mount through `SquareCellSizer` (it needs a bounded width: in the desktop row, wrap it in `Expanded`). On a device, look at the `+` / `×` marks and the centre cell's borders at the small cell sizes.
+- **From ZOD-SQR-015 (2026-12-12):** mount `SquareScroller` under `SquareTodayHost` with a bounded width, and wire `SquareShowTodayButton(onReveal: controller.reveal)`. The panel around it has phone padding 12 top and 16 bottom, none at the sides. The page's scroll view must build the scroller even when it is off screen (not a lazy list), or a reveal does nothing; do not put a horizontal pager between the page and the square. On a device, check the swipe and the reveal under the top bar.
 
 ---
 

@@ -422,5 +422,9 @@
   "squareLineCenter": "למרכז אין זווית",
   "@squareLineCenter": {
     "description": "Highlight sentence of the center cell (kit.js lineCenter). ZOD-SQR-012, SQ-17."
+  },
+  "squareScrollHint": "מחליקים את הריבוע הצידה",
+  "@squareScrollHint": {
+    "description": "Phone only, above a square wider than the screen (kit.js scrollHint; ZOD-SQR-015, MASTER 8.1)."
   }
 }

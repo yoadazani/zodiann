@@ -956,5 +956,9 @@
   "squareLineCenter": "The center has no angle",
   "@squareLineCenter": {
     "description": "Highlight sentence of the center cell (kit.js lineCenter). ZOD-SQR-012, SQ-17."
+  },
+  "squareScrollHint": "Swipe the square sideways",
+  "@squareScrollHint": {
+    "description": "Phone only, above a square wider than the screen (kit.js scrollHint; ZOD-SQR-015, MASTER 8.1)."
   }
 }
