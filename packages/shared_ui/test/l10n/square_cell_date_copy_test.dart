@@ -32,10 +32,7 @@ Future<ZodiannLocalizations> load(WidgetTester tester, String language) async {
 void main() {
   testWidgets('the long date in both languages', (tester) async {
     final day = DateTime.utc(2026, 8, 31);
-    expect(
-      (await load(tester, 'en')).longDate(day),
-      'Monday, 31 August 2026',
-    );
+    expect((await load(tester, 'en')).longDate(day), 'Monday, 31 August 2026');
     expect(
       (await load(tester, 'he')).longDate(day),
       'יום שני, 31 באוגוסט 2026',
@@ -88,11 +85,7 @@ void main() {
       [
         for (final n in [1, 2, 204]) l.squareHoursAfter(n),
       ],
-      [
-        'שעה אחת אחרי העוגן',
-        'שעתיים אחרי העוגן',
-        '204 שעות אחרי העוגן',
-      ],
+      ['שעה אחת אחרי העוגן', 'שעתיים אחרי העוגן', '204 שעות אחרי העוגן'],
     );
   });
 }
