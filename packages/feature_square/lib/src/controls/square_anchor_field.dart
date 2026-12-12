@@ -11,6 +11,7 @@ import 'package:shared_ui/shared_ui.dart'
         ZodiannIcon,
         ZodiannIcons,
         ZodiannLocalizations,
+        ZodiannSize,
         ZodiannSpace,
         ZodiannTextField;
 
@@ -281,21 +282,21 @@ class _SquareAnchorFieldState extends ConsumerState<SquareAnchorField> {
               ],
             );
           }
+          // The button sits in a touch slot; the field has none.
+          final aligned = Padding(
+            padding: const EdgeInsets.only(bottom: ZodiannSize.fieldSlotInset),
+            child: KeyedSubtree(key: _fieldKey, child: field),
+          );
           return Row(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.end,
             spacing: ZodiannSpace.s2,
             children: [
               if (inputWidth == null && constraints.hasBoundedWidth)
-                Expanded(
-                  child: KeyedSubtree(key: _fieldKey, child: field),
-                )
+                Expanded(child: aligned)
               else
                 // The field fills its width, so a fixed input needs a fixed box.
-                SizedBox(
-                  width: inputWidth,
-                  child: KeyedSubtree(key: _fieldKey, child: field),
-                ),
+                SizedBox(width: inputWidth, child: aligned),
               button,
             ],
           );

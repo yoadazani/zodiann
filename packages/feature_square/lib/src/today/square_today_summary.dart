@@ -17,7 +17,7 @@ const double _tagGap = 10;
 ///
 /// It shows whenever there is a today, even one beyond the current square, and
 /// takes no room otherwise. It needs a [SquareTodayHost] above it and rebuilds
-/// only when the number changes. ZOD-SQR-019 places it.
+/// only when the number changes. `SquareControlsPanel` places it.
 class SquareTodaySummary extends StatelessWidget {
   /// The tag and number.
   const SquareTodaySummary({super.key});
@@ -34,10 +34,14 @@ class SquareTodaySummary extends StatelessWidget {
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           ZodiannTag(variant: ZodiannTagVariant.today, label: l10n.tagToday),
-          Text(
-            l10n.squareTodayCellNumber(cell),
-            style: theme.extension<ZodiannTextStyles>()!.small.copyWith(
-              color: theme.extension<ZodiannSurfaces>()!.text2,
+          // Its own node, so a merged reading says the tag first.
+          Semantics(
+            container: true,
+            child: Text(
+              l10n.squareTodayCellNumber(cell),
+              style: theme.extension<ZodiannTextStyles>()!.small.copyWith(
+                color: theme.extension<ZodiannSurfaces>()!.text2,
+              ),
             ),
           ),
         ],

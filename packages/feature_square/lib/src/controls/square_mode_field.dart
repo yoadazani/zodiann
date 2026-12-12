@@ -22,8 +22,8 @@ import 'package:shared_ui/shared_ui.dart'
 /// It reads and sets the mode on `squareStateProvider` and rebuilds only when
 /// the mode changes. Switching keeps the size and the selected cell; the
 /// state owns that rule. On a phone the control fills the field with tight
-/// segments (the kit's `.controls .seg` rule); the row's own wrapping is
-/// ZOD-SQR-019.
+/// segments (the kit's `.controls .seg` rule); `SquareControlsPanel` places
+/// it.
 class SquareModeField extends ConsumerWidget {
   /// The mode label and control.
   const SquareModeField({super.key});
@@ -40,7 +40,7 @@ class SquareModeField extends ConsumerWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: ZodiannSize.fieldGap,
+      spacing: ZodiannSize.stepLabelGap,
       children: [
         Text(l.squareModeLabel, style: labelStyle),
         ZodiannSegmentedControl<SquareMode>(
