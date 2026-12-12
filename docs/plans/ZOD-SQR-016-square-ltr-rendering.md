@@ -38,13 +38,9 @@ The match is not automatic: the cells' font family changes to IBM Plex Sans Hebr
 - **D2.** The 1440 raster test cannot detect removal of the `Directionality(ltr)` wrappers, because the text painters are already left to right. The existing tests cover those: `square_canvas_test.dart` "it is drawn left to right under a right-to-left ancestor", `square_scroller_test.dart` "phone: hint, and the scroll starts at the left", `square_board_test.dart` "in Hebrew the cell left of the centre is still 2". They stay unchanged.
 - **D3.** Mirroring already tested is not duplicated: mode field order, size field order, swipe hint, details rows.
 
-## Open decision (product owner, before the task is closed)
+## Decision (product owner, 2026-12-12): criterion 2 stays open
 
-Criterion 2 names "labels, buttons, **panel order**". The controls panel (ZOD-SQR-019) and the screen layout (ZOD-SQR-020) do not exist, so panel order cannot be verified here.
-
-- **(a), recommended:** leave criterion 2 unticked and the task In Progress until ZOD-SQR-020 verifies panel order. ZOD-SQR-017 may treat this dependency as met once this task's tests and code review pass (019 and 020 do not depend on it). Precedent: ZOD-CRS-001.
-- **(b):** tick criterion 2 for the existing controls only, with the scope written beside it, and set Done (host). It weakens the criterion.
-- **(c):** move the "panel order" clause to ZOD-SQR-020's criteria and close this task on the rest. It edits acceptance criteria in two task files.
+Criterion 2 names "labels, buttons, **panel order**". The controls panel (ZOD-SQR-019) and the screen layout (ZOD-SQR-020) do not exist, so panel order cannot be verified here. Criterion 2 stays unticked and the task In Progress until ZOD-SQR-020 verifies panel order. ZOD-SQR-017 may treat its dependency on this task as met once this task's tests and code review pass.
 
 ---
 
@@ -109,7 +105,7 @@ Criterion 2 names "labels, buttons, **panel order**". The controls panel (ZOD-SQ
   - `"$HOME/fvm/versions/3.50.0/bin/dart" test test/architecture`
   - `cd packages/feature_square && "$HOME/fvm/versions/3.50.0/bin/flutter" test --concurrency=2`
 - [ ] **Step 4: Records.**
-  - Task file: criterion 1 ticked (host renders; no device); criterion 2 and status as the owner chose.
+  - Task file: criterion 1 ticked (host renders; no device); criterion 2 unticked, with a note that the existing controls are verified and panel order waits for ZOD-SQR-020; status In Progress (also in `TASKS.md`).
   - `ZOD-SQR-020` notes: verify panel order mirrors and the square stays left to right once assembled, on a device too. `ZOD-SQR-019` notes: verify the control row's order mirrors in Hebrew. `ZOD-L10-005` notes: the square half of criterion 1 is `packages/feature_square/test/layout/square_ltr_test.dart`; reuse it.
   - `TASKS.md`, `docs/PROGRESS.md` (plan path, verification; correct the Git State lines that still call PRs #123, #124, #125 and #126 open).
 - [ ] **Step 5: Commit, push, PR** (skill Section 8).
@@ -129,8 +125,8 @@ Criterion 2 names "labels, buttons, **panel order**". The controls panel (ZOD-SQ
 | M5 | Minor | Only one mirroring test proven able to fail | Applied: one mutant per test |
 | M6 | Minor | PR #123 also listed as open | Applied |
 | M7 | Minor | Wording of option (a)'s start condition | Applied |
-| U1 | User decision | Criterion 2 "panel order" | Open (see "Open decision") |
+| U1 | User decision | Criterion 2 "panel order" | Decided 2026-12-12: stays open (see "Decision") |
 
 ### Round 2 (2026-12-12): needs user decision
 
-No Critical or Important finding. Two Minor wording fixes applied (which combinations the review measured; the crop is clipped to the boundary). Open: U1.
+No Critical or Important finding. Two Minor wording fixes applied (which combinations the review measured; the crop is clipped to the boundary). Open at the time: U1, decided the same day.
