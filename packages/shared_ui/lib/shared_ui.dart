@@ -6,6 +6,7 @@ export 'src/icons/zodiann_icon.dart' hide ZodiannIconPainter;
 export 'src/icons/zodiann_icon_data.dart' show ZodiannIconData;
 export 'src/icons/zodiann_icons.g.dart';
 export 'src/l10n/entity_names.dart';
+export 'src/l10n/long_date.dart';
 export 'src/theme/aspect_colors.dart';
 export 'src/theme/body_colors.dart';
 export 'src/theme/square_colors.dart';
