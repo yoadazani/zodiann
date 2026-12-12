@@ -7,13 +7,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
 
-/// Mounts [child] under one root `ProviderScope` in the graphite theme, in a
-/// view of [size], in [locale].
+/// Mounts [child] under one root `ProviderScope` in the graphite theme (or
+/// porcelain, with a light [themeMode]), in a view of [size], in [locale].
 Future<void> pumpSquare(
   WidgetTester tester,
   Widget child, {
   Size size = const Size(1200, 800),
   Locale locale = const Locale('en'),
+  ThemeMode themeMode = ThemeMode.dark,
   List<ProviderObserver> observers = const [],
   List<Override> overrides = const [],
 }) async {
@@ -27,7 +28,7 @@ Future<void> pumpSquare(
       child: MaterialApp(
         theme: ZodiannTheme.porcelain,
         darkTheme: ZodiannTheme.graphite,
-        themeMode: ThemeMode.dark,
+        themeMode: themeMode,
         locale: locale,
         localizationsDelegates: const [
           ZodiannLocalizations.delegate,
