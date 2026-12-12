@@ -22,16 +22,16 @@
 ## Decisions
 
 - **D1. Size and Cells are two row items.** The kit has them as separate `.controls` children, and the tablet-landscape screenshot breaks the row between them. `SquareSizeField(arrange: (size, cells) => …)`; both parts share a `TapRegion` `groupId`, so a tap on one does not blur the other.
-- **D2. The "Show up to" button and its banner are two row items.** `SquareShowTodayButton(arrange: (button, banner) => …)`. The button is content-wide (full width on a phone). The banner, when shown, is a full-width line after all the controls, so the button does not move when it is pressed. Neither the kit nor the screenshots draw the banner, so this position is a choice.
+- **D2. The "Show up to" button and its banner are two row items.** `SquareShowTodayButton(arrange: (button, banner) => …)`. The button is content-wide (full width on a phone). The banner, when shown, is a full-width line after all the controls, so the banner does not move the button. Neither the kit nor the screenshots draw the banner, so this position is a choice. (A Cells error, as in SQR-003, gives the Cells item a full line and so can move the button down.)
 - **D3. Numbers mode leaves Anchor and the button out of the row**, rather than adding their empty boxes, which would still take a gap. Every row item has a stable `ValueKey`, so leaving one out does not recreate the others' state.
 - **D4. Visible boxes line up.** The segmented control and the button sit in 44 px touch slots around a 40 px box; the text field has no slot. So the two segmented fields use the 4 px label gap (`ZodiannSize.stepLabelGap`), and the Anchor and Cells text fields get 2 px below (new `ZodiannSize.fieldSlotInset`). Labels then share one line and the boxes share one centre line, as drawn.
 - **D5. New token `ZodiannSize.summaryRowPaddingBlock` = 10** (kit `.cells-line` `padding: 10px`).
-- **D6. Screen reader:** the panel wraps `SquareTodaySummary` in `MergeSemantics`, so "Today, Cell 209" is one stop.
+- **D6. Screen reader:** the panel wraps `SquareTodaySummary` in `MergeSemantics`, so "Today, Cell 209" is one stop. The number text becomes its own semantics node, or the merged reading puts it before the tag.
 - **D7. The panel takes `onReveal`** and passes it to the button. It needs a `SquareTodayHost` above it and mounts none.
 
 ## Review Focus
 
-- A valid anchor or Cells count is typed and the user taps another control: it is applied, as before (Task 1 and the existing SQR-002/003 tests).
+- A valid anchor or Cells count is typed and the user taps another control: it is applied, as before; a tap on the Size control does not apply a Cells count (Task 2).
 - Text scale 2.0 at 320 px, in Hebrew, with the Cells error and the banner showing: no overflow, no overlap (Task 3).
 - A mode round trip with a Cells error showing: the field keeps its state (Task 3).
 - The row's order and edge in Hebrew (Task 3; the check ZOD-SQR-016 left to this task).
@@ -47,6 +47,9 @@
 | `packages/feature_square/lib/src/controls/square_anchor_field.dart` | 2 px below the field when the button is beside it |
 | `packages/feature_square/lib/src/controls/square_cells_summary.dart` | doc comment |
 | `packages/feature_square/lib/src/controls/square_controls_panel.dart` | new |
+| `packages/feature_square/lib/src/today/square_today_summary.dart` | the number is its own semantics node |
+| `packages/feature_square/test/square_mode_field_test.dart`, `square_anchor_field_test.dart` | two geometry expectations change (D4) |
+| `packages/shared_ui/test/theme/dimensions_test.dart` | pin the two tokens |
 | `packages/feature_square/lib/feature_square.dart` | export |
 | `packages/feature_square/test/square_controls_panel_test.dart` | new |
 | task file, `TASKS.md`, `PROGRESS.md`, SQR-003 and SQR-020 task Notes | records, after verification |
@@ -66,6 +69,7 @@
 ```dart
 import 'package:feature_square/feature_square.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gann_core/gann_core.dart' show FixedOffsetTimeZone, SquareMode;
 import 'package:material_ui/material_ui.dart';
@@ -123,8 +127,6 @@ void main() {
   });
 }
 ```
-
-(Import `Override` from `package:flutter_riverpod/misc.dart`, as the harness does.)
 
 - [ ] **Step 2: run, expect a compile failure** (`No named parameter with the name 'arrange'`).
 
@@ -205,7 +207,7 @@ Replace the numbers-mode early return and the final `Column`:
 
 ### Task 2: the panel
 
-**Files:** new `square_controls_panel.dart`; tokens; `square_mode_field.dart`, `square_anchor_field.dart`, `square_cells_summary.dart`, `feature_square.dart`; test file.
+**Files:** new `square_controls_panel.dart`; tokens and `dimensions_test.dart`; `square_mode_field.dart`, `square_anchor_field.dart`, `square_cells_summary.dart`, `square_today_summary.dart`, `feature_square.dart`; test file, `square_mode_field_test.dart`, `square_anchor_field_test.dart`.
 
 **Interfaces produced:** `SquareControlsPanel({Key? key, ValueChanged<int>? onReveal})`; row items keyed `ValueKey('square-controls-<mode|anchor|size|cells|show|banner>')`.
 
@@ -347,10 +349,87 @@ List<List<String>> _lines(WidgetTester tester) {
       tester.getTopLeft(summary).dy,
       greaterThan(tester.getRect(_item('mode')).bottom),
     );
-    final today = tester.getSemantics(find.text('Cell 209')).label;
-    expect(today, contains('Today'));
-    expect(today, contains('Cell 209'));
+    var node = tester.getSemantics(find.text('Cell 209'));
+    while (node.isMergedIntoParent) {
+      node = node.parent!;
+    }
+    expect(node.getSemanticsData().label, 'Today\nCell 209');
     handle.dispose();
+  });
+
+  testWidgets('a typed count is applied by a tap outside, not by one on Size', (
+    tester,
+  ) async {
+    await _pumpPanel(tester, view: 1440);
+    _controller(tester).selectCustomSize();
+    await tester.pump();
+    final cells = find.byType(EditableText).last;
+    await tester.enterText(cells, '290');
+    await tester.tap(find.text('Custom'));
+    await tester.pump();
+    expect(tester.widget<EditableText>(cells).focusNode.hasFocus, isTrue);
+    expect(find.text('289 cells, 17 × 17'), findsOneWidget);
+    await tester.tap(find.text('Mode'));
+    await tester.pump();
+    expect(find.text('361 cells, 19 × 19'), findsOneWidget);
+  });
+
+  testWidgets('the row and the summary have the kit padding and rule', (
+    tester,
+  ) async {
+    for (final (view, side) in [
+      (1194.0, ZodiannSpace.s5),
+      (390.0, ZodiannSpace.s4),
+    ]) {
+      await _pumpPanel(tester, view: view);
+      final panel = tester.getRect(find.byType(ZodiannPanel));
+      final rule = tester.getRect(
+        find.byKey(const ValueKey('square-controls-rule')),
+      );
+      final mode = tester.getRect(_item('mode'));
+      final show = tester.getRect(_item('show'));
+      final count = tester.getRect(find.byType(SquareCellsSummary));
+      final tag = tester.getRect(find.byType(ZodiannTag));
+      expect(mode.top - panel.top, ZodiannSize.hairline + ZodiannSpace.s4);
+      expect(mode.left - panel.left, ZodiannSize.hairline + side);
+      final second = view < ZodiannBreakpoints.tablet ? 'anchor' : 'cells';
+      expect(tester.getRect(_item(second)).top - mode.bottom, ZodiannSpace.s4);
+      expect(rule.top - show.bottom, ZodiannSpace.s4);
+      expect(rule.height, ZodiannSize.hairline);
+      expect(rule.width, panel.width - 2 * ZodiannSize.hairline);
+      expect(count.left - panel.left, ZodiannSize.hairline + side);
+      expect(tag.left - count.right, ZodiannSpace.s5);
+      expect(tag.top - rule.bottom, ZodiannSize.summaryRowPaddingBlock);
+      expect(
+        panel.bottom - ZodiannSize.hairline - tag.bottom,
+        ZodiannSize.summaryRowPaddingBlock,
+      );
+    }
+  });
+
+  testWidgets('phone: full-width button, 92 wide Cells input at the start', (
+    tester,
+  ) async {
+    for (final locale in const [Locale('en'), Locale('he')]) {
+      await _pumpPanel(tester, view: 390, locale: locale);
+      final line = tester.getRect(_item('mode'));
+      final button = tester.getRect(
+        find.descendant(
+          of: _item('show'),
+          matching: find.byType(ZodiannButton),
+        ),
+      );
+      final box = tester.getRect(
+        find.byKey(ZodiannTextField.inputBoxKey).last,
+      );
+      expect(button.width, line.width);
+      expect(box.width, 92);
+      if (locale.languageCode == 'he') {
+        expect(box.right, line.right);
+      } else {
+        expect(box.left, line.left);
+      }
+    }
   });
 
   testWidgets('a press on "Show up to today" reveals today\'s cell', (
@@ -393,7 +472,11 @@ List<List<String>> _lines(WidgetTester tester) {
   static const double summaryRowPaddingBlock = 10.0;
 ```
 
-Add "The Square's segmented fields use it too (ZOD-SQR-019)." to the `stepLabelGap` doc.
+Add "The Square's segmented fields use it too (ZOD-SQR-019)." to the `stepLabelGap` doc. In `packages/shared_ui/test/theme/dimensions_test.dart`, pin `fieldSlotInset` (2) and `summaryRowPaddingBlock` (10) as `stepLabelGap` is pinned.
+
+In `square_today_summary.dart`, wrap the number `Text` in `Semantics(container: true, child: …)`, so the merged reading is the tag first, then the number.
+
+In `square_mode_field_test.dart`, the label gap expectation becomes `ZodiannSize.stepLabelGap`; rename that test to "the label sits above the control's slot, the step label gap away". In `square_anchor_field_test.dart`, `expect(button.bottom, field.bottom);` becomes `expect(button.bottom, field.bottom + ZodiannSize.fieldSlotInset);`; rename "bottoms aligned" to "drawn boxes aligned".
 
 - [ ] **Step 4: the fields.** `square_mode_field.dart`: `spacing: ZodiannSize.stepLabelGap`, and in the class doc replace "the row's own wrapping is ZOD-SQR-019" with "`SquareControlsPanel` places it". `square_anchor_field.dart`: in the beside (`Row`) branch only, wrap the field in the slot padding, both in the `Expanded` and the `SizedBox` case:
 
@@ -509,6 +592,7 @@ class SquareControlsPanel extends ConsumerWidget {
             ),
           ),
           ColoredBox(
+            key: const ValueKey('square-controls-rule'),
             color: surfaces.lineSoft,
             child: const SizedBox(height: ZodiannSize.hairline),
           ),
@@ -535,7 +619,11 @@ class SquareControlsPanel extends ConsumerWidget {
 
 Add `export 'src/controls/square_controls_panel.dart';` to `feature_square.dart`.
 
-- [ ] **Step 6: run the file; expect all pass.** If a row breaks differently from a screenshot, report the measured item widths and the panel width; do not change the expectation or a gap to make it pass. (Planning estimate from the screenshots: at 1194 the four-item first line overflows by only about 16 px, so this is the tightest case.)
+- [ ] **Step 6: run the new file and the controls' tests; expect all pass.**
+
+`"$HOME/fvm/versions/3.50.0/bin/flutter" test test/square_controls_panel_test.dart test/square_mode_field_test.dart test/square_anchor_field_test.dart test/square_size_field_test.dart test/square_show_today_button_test.dart test/square_mirroring_test.dart test/today`
+
+And in `packages/shared_ui`: `flutter test test/theme/dimensions_test.dart` (same pinned SDK). If a row breaks differently from a screenshot, stop and report the measured item and panel widths to the user before going on; do not change the expectation or a gap to make it pass. (At 1194 the four-item first line overflows by about 16 px, so this is the tightest case.)
 
 - [ ] **Step 7: commit** `feat(ZOD-SQR-019): the controls panel and its summary row`
 
@@ -589,7 +677,7 @@ Add `export 'src/controls/square_controls_panel.dart';` to `feature_square.dart`
                   matching: find.byType(ZodiannButton),
                 ),
               );
-              expect(await tester.pumpAndSettle(), greaterThan(0));
+              await tester.pumpAndSettle();
               expect(_item('banner'), findsOneWidget, reason: reason);
             }
             await tester.pumpAndSettle();
@@ -629,12 +717,13 @@ Add `export 'src/controls/square_controls_panel.dart';` to `feature_square.dart`
       _controller(tester).setMode(mode);
       await tester.pumpAndSettle();
       expect(tester.state(find.byType(EditableText).last), same(state));
-      expect(find.textContaining('3721'), findsOneWidget);
+      expect(
+        find.textContaining('Enter a whole number of cells'),
+        findsOneWidget,
+      );
     }
   });
 ```
-
-Adjust the last expectation to the exact `squareCellsError` text in `square_size_field_test.dart`, and drop the `expect(await tester.pumpAndSettle(), …)` wrapper in favour of a plain `pumpAndSettle()` if it reads oddly.
 
 - [ ] **Step 2: run.** Expect pass. A failure is a defect: keep the failing test, fix the production code, run again.
 
@@ -646,11 +735,10 @@ Adjust the last expectation to the exact `squareCellsError` text in `square_size
 
 - [ ] **Step 1:** `superpowers:requesting-code-review`: one independent review of the whole branch. Fix Critical and Important findings test-first.
 - [ ] **Step 2:** `superpowers:verification-before-completion`, from the repository root, recording exit codes and counts:
-  - `"$HOME/fvm/versions/3.50.0/bin/dart" format --output=none --set-exit-if-changed packages`
-  - `"$HOME/fvm/versions/3.50.0/bin/dart" analyze --fatal-warnings --fatal-infos packages/feature_square packages/shared_ui`
+  - `PATH="$HOME/fvm/versions/3.50.0/bin:$PATH" "$HOME/fvm/versions/3.50.0/bin/dart" run melos run lint` (format, analyze and the generated-output checks)
   - `"$HOME/fvm/versions/3.50.0/bin/dart" test test/architecture`
   - `"$HOME/fvm/versions/3.50.0/bin/flutter" test --concurrency=2` in `packages/feature_square`, then in `packages/shared_ui`
-- [ ] **Step 3:** records. Task file: tick the criteria with host evidence, status, notes (no device check: nothing mounts the panel until ZOD-SQR-020). SQR-003 task note: the panel shows today's cell beside the count, not the selected cell. SQR-020 notes: mount `SquareControlsPanel(onReveal: controller.reveal)` under the one `SquareTodayHost` with the screen gutters around it; compare it with the screenshots on a device. `TASKS.md`, `PROGRESS.md`. ZOD-SQR-016 criterion 2 stays open for ZOD-SQR-020 (panel order).
+- [ ] **Step 3:** records. Task file: tick the criteria with host evidence, status, notes (no device check: nothing mounts the panel until ZOD-SQR-020). This task's own "From ZOD-SQR-003" note and the SQR-003 task note: the panel shows today's cell beside the count, not the selected cell (Implementation Details, MASTER §8.1). SQR-020 notes: mount `SquareControlsPanel(onReveal: controller.reveal)` under the one `SquareTodayHost` with the screen gutters around it; compare it with the screenshots on a device. `TASKS.md`, `PROGRESS.md`. ZOD-SQR-016 criterion 2 stays open for ZOD-SQR-020 (panel order).
 - [ ] **Step 4:** commit, push, PR (workflow Section 8).
 
 ## Acceptance criteria
@@ -665,3 +753,20 @@ Adjust the last expectation to the exact `squareCellsError` text in `square_size
 - Row breaks depend on text widths. The tests load the real Plex fonts, and Flutter may measure differently from the browser that drew the screenshots (Task 2 Step 6).
 - `SquareSizeField` and `SquareShowTodayButton` gain an optional parameter. No other code uses either widget today; defaults keep their layout.
 - No device check is possible until ZOD-SQR-020 mounts the panel.
+
+## Plan review
+
+**Round 1: approve after corrections.** The reviewer ran the planned code on a scratch copy.
+
+| ID | Severity | Finding | Done |
+|---|---|---|---|
+| C1 | Critical | The merged Today reading was "Cell 209, Today" and its test failed | Applied: the number is its own node; the test reads the merged node |
+| C2 | Critical | Two existing geometry tests break | Applied: both listed and updated in Task 2 |
+| I1 | Important | Task 2 ran only the new file | Applied |
+| I2 | Important | The round-trip test's text finder matched nothing | Applied |
+| I3 | Important | The tap-outside behaviour had no test | Applied |
+| I4 | Important | Padding, rule, gaps and phone widths had no test | Applied |
+| I5 | Important | `melos run lint` was missing | Applied |
+| M1 to M6 | Minor | Test wording, an import, the Cells-error note, token pins, this task's note, a next action for a row mismatch | Applied |
+
+Needs a user decision: none. Not run by the reviewer: the root architecture guards, the full `shared_ui` and app tests (Task 4 runs the first two).
