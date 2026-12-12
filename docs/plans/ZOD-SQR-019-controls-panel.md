@@ -18,6 +18,7 @@
 - The summary shows the actual count, the dimensions, the Today tag and **today's** cell number. It does not show the selected cell.
 - No numeric layout literals outside `packages/shared_ui/lib/src/theme/tokens/` (`test/architecture/no_magic_dimensions_test.dart`). No new strings. No new provider (ARCH-3).
 - Pinned SDK by path: `"$HOME/fvm/versions/3.50.0/bin/flutter"` and `.../dart`, not `fvm.bat`. One package at a time.
+- Execution: sequential (`executing-plans`). Task 2 uses the `arrange` interfaces of Task 1, Task 3 tests the panel of Task 2 and they share files, so no work is independent.
 
 ## Decisions
 
@@ -727,7 +728,7 @@ And in `packages/shared_ui`: `"$HOME/fvm/versions/3.50.0/bin/flutter" test test/
   });
 ```
 
-- [ ] **Step 2: run.** Expect pass. A failure is a defect: keep the failing test, fix the production code, run again.
+- [ ] **Step 2: run, and record the file's run time.** Expect pass. A failure is a defect: keep the failing test, fix the production code, run again.
 
 - [ ] **Step 3: prove the key guard bites.** Temporarily remove the `key:` in `item`, run the round-trip test, see it fail, restore the key.
 
@@ -755,6 +756,7 @@ And in `packages/shared_ui`: `"$HOME/fvm/versions/3.50.0/bin/flutter" test test/
 - Row breaks depend on text widths. The tests load the real Plex fonts, and Flutter may measure differently from the browser that drew the screenshots (Task 2 Step 6).
 - `SquareSizeField` and `SquareShowTodayButton` gain an optional parameter. No other code uses either widget today; defaults keep their layout.
 - No device check is possible until ZOD-SQR-020 mounts the panel.
+- CI time: the `Full suite` step has run over its 240 s budget before. Task 3 Step 2 records the new test file's run time; if it is more than a few seconds, run text scale 2.0 at 320 and 390 only.
 
 ## Plan review
 
