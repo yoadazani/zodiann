@@ -106,8 +106,8 @@ Criterion 2 names "labels, buttons, **panel order**". The controls panel (ZOD-SQ
   - `cd packages/feature_square && "$HOME/fvm/versions/3.50.0/bin/flutter" test --concurrency=2`
 - [ ] **Step 4: Records.**
   - Task file: criterion 1 ticked (host renders; no device); criterion 2 unticked, with a note that the existing controls are verified and panel order waits for ZOD-SQR-020; status In Progress (also in `TASKS.md`).
-  - `ZOD-SQR-020` notes: verify panel order mirrors and the square stays left to right once assembled, on a device too. `ZOD-SQR-019` notes: verify the control row's order mirrors in Hebrew. `ZOD-L10-005` notes: the square half of criterion 1 is `packages/feature_square/test/layout/square_ltr_test.dart`; reuse it.
-  - `TASKS.md`, `docs/PROGRESS.md` (plan path, verification; correct the Git State lines that still call PRs #123, #124, #125 and #126 open).
+  - `ZOD-SQR-020` notes: verify panel order mirrors and the square stays left to right once assembled, on a device too, then tick ZOD-SQR-016 criterion 2 and set it Done (task file, `TASKS.md`, PROGRESS). `ZOD-SQR-019` notes: verify the control row's order mirrors in Hebrew. `ZOD-L10-005` notes: the square half of criterion 1 is `packages/feature_square/test/layout/square_ltr_test.dart`; reuse it.
+  - `TASKS.md`, `docs/PROGRESS.md` (plan path, verification; correct the Git State lines that still call PRs #123, #124, #125 and #126 open). In PROGRESS Blockers, mark ZOD-SQR-017's start condition "(met)" once the tests and code review have passed.
 - [ ] **Step 5: Commit, push, PR** (skill Section 8).
 
 ## Plan review
