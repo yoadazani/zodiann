@@ -31,7 +31,7 @@
 - **D1. Explicit patterns in ARB.** `intl`'s default `en` long date is month-first ("Monday, August 31, 2026"), so the pattern is a key: `EEEE, d MMMM y` (en), `EEEE, d בMMMM y` (he). Month and weekday names still come from `intl`. ZOD-L10-010 decides whether English month-first order applies to this long form.
 - **D2. Date symbols need no new initialization.** The app and the test harness mount `GlobalMaterialLocalizations.delegates` (material_ui), whose load calls `loadDateIntlDataIfNotLoaded`. Task 1 formats both languages through those delegates, so a change there fails a test.
 - **D3. Time joins the date through a key**, `{date}, {time}`, as the screenshots show ("יום שני, 9 בנובמבר 2026, 12:00").
-- **D4. Plurals:** `=1`, Hebrew `=2`, and `other` for days and hours (owner decision: the singular and dual forms are outside the kit's copy). The centre cell reads "0 days after the anchor", as the kit does.
+- **D4. Plurals:** `=1`, Hebrew `=2`, and `other` for days and hours (the singular and dual forms are not in the kit). The centre cell reads "0 days after the anchor", as the kit does.
 - **D5. The block decides for itself.** `SquareCellDate` renders nothing in numbers mode, so ZOD-SQR-020 can place it without repeating the rule.
 - **D6. Dates mode ignores the zone** (the anchor's own calendar date, ZOD-GAN-003); date-and-time mode shows the instant in `squareTimeZoneProvider`'s zone, as the cell labels do.
 
@@ -159,12 +159,12 @@ testWidgets('the Hebrew distance phrases', (tester) async {
 },
 "squareDaysAfter": "{count, plural, =1{1 day after the anchor} other{{count} days after the anchor}}",
 "@squareDaysAfter": {
-  "description": "Cell details, dates mode: the distance from the anchor (kit.js daysAfter; ZOD-SQR-013, SQ-18). The singular is not in the kit: an owner-approved addition.",
+  "description": "Cell details, dates mode: the distance from the anchor (kit.js daysAfter; ZOD-SQR-013, SQ-18). The singular is not in the kit.",
   "placeholders": {"count": {"type": "int", "format": "decimalPattern", "example": "138"}}
 },
 "squareHoursAfter": "{count, plural, =1{1 hour after the anchor} other{{count} hours after the anchor}}",
 "@squareHoursAfter": {
-  "description": "Cell details, date-and-time mode: the distance from the anchor (kit.js hoursAfter; ZOD-SQR-013, SQ-18). The singular is not in the kit: an owner-approved addition.",
+  "description": "Cell details, date-and-time mode: the distance from the anchor (kit.js hoursAfter; ZOD-SQR-013, SQ-18). The singular is not in the kit.",
   "placeholders": {"count": {"type": "int", "format": "decimalPattern", "example": "204"}}
 }
 ```
@@ -233,10 +233,20 @@ class SquareCellDate extends StatelessWidget {
 }
 ```
 
-- [ ] **Step 1: Write the failing text tests** (add to `square_cell_details_text_test.dart`, following how it obtains `ZodiannLocalizations`; the lines need the date symbols, so obtain it through a widget test with the Material delegates if the file uses `lookupZodiannLocalizations`):
+- [ ] **Step 1: Write the failing lines tests** in a new `test/details/square_cell_date_lines_test.dart`. The existing text test uses `lookupZodiannLocalizations`, which loads no date symbols (and `intl` is not a `feature_square` dependency), so every case here is a `testWidgets` that starts with `final l = await english(tester);`:
 
 ```dart
-// zone: FixedOffsetTimeZone(120); l: English
+Future<ZodiannLocalizations> english(WidgetTester tester) async {
+  await pumpSquare(tester, const SizedBox.shrink(key: Key('probe')));
+  await tester.pumpAndSettle();
+  return ZodiannLocalizations.of(tester.element(find.byKey(const Key('probe'))));
+}
+```
+
+The snippet below shortens `testWidgets('…', (tester) async {` to `test(` and omits the `english` call; the file writes both out.
+
+```dart
+// zone: FixedOffsetTimeZone(120)
 test('dates mode: the reference cell', () {
   final lines = squareCellDateLines(l,
       mode: SquareMode.dates,
@@ -278,7 +288,10 @@ test('every distance is the engine\'s', () {
 });
 
 test('a year past 9999 formats', () {
-  // anchor 9999-12-31, n = 3721, dates and datetime: date contains '10010'.
+  // anchor 9999-12-31 at local midnight, n = 3721.
+  // dates: date == 'Monday, 8 March 10010'.
+  // datetime (3720 × 4 h = 620 days):
+  //   date == 'Tuesday, 11 September 10001, 00:00'.
 });
 ```
 
@@ -316,14 +329,26 @@ testWidgets('the date block is Hebrew, with the time at the end', (tester) async
   expect(find.text(date), findsOneWidget);
   expect(find.text('204 שעות אחרי העוגן'), findsOneWidget);
   _expectOneLine(tester, date);
+  // The time is left of everything else, not merely of the first letter.
+  final time = _glyphs(tester, date, date.length - 5);
+  final rest = _glyphs(tester, date, 0, date.length - 7);
   expect(
-    _glyphs(tester, date, date.length - 5).map((r) => r.left).reduce(math.min),
-    lessThan(_glyphs(tester, date, 0, 1).single.left),
+    time.map((r) => r.right).reduce(math.max),
+    lessThanOrEqualTo(rest.map((r) => r.left).reduce(math.min) + 0.5),
   );
+});
+
+testWidgets('shows the time in the screen\'s zone', (tester) async {
+  // _pump with a new optional `zone` parameter = FixedOffsetTimeZone(330)
+  // (the override only; the anchor is still built in `_zone`). datetime,
+  // anchor anchorAtLocalMidnight(2026, 11, 1, _zone), size 13, select 52:
+  // 'Monday, 9 November 2026, 15:30'.
 });
 ```
 
-Also extend the existing 'shows the numbers reference' test with `expect(find.textContaining('after the anchor'), findsNothing);`, and the double-text-size test with `final values` checks already covering overflow (its `takeException` now includes the date block, mode `dates`).
+Also in the existing tests:
+- 'shows the numbers reference': add `expect(find.textContaining('after the anchor'), findsNothing);`.
+- 'fits a narrow panel at double text size': add to the `values` of `expectFits` for cell 10 `'Friday, 24 April 2026'` and `'9 days after the anchor'`; for cell 3721 `'Saturday, 21 June 2036'` and `'3,720 days after the anchor'`.
 
 - [ ] **Step 3: Run, expect failure** (undefined `squareCellDateLines`, `SquareCellDate`)
 
@@ -362,7 +387,7 @@ Also extend the existing 'shows the numbers reference' test with `expect(find.te
 }
 ```
 
-(imports `../state/square_derived.dart` for `squareStepHours`.)
+(imports `../state/square_derived.dart` for `squareStepHours`.) In `square_cell_details_parts.dart`, change the library comment's "The three parts" to "The four parts".
 
 - [ ] **Step 5: Implement the block** in `square_cell_details_parts.dart`:
 
@@ -447,7 +472,7 @@ SquareCellRows(facts: facts),
 (import `../state/square_clock.dart`.)
 
 - [ ] **Step 7: Run `test/details`, then the whole `feature_square` suite, expect all pass.**
-- [ ] **Step 8: Render check.** With a temporary test in the scratchpad or an uncommitted golden, render the panel for the three screenshot cases (en dates 139, he dates 139, he datetime 52) and compare the block with the screenshots. Delete the temporary files.
+- [ ] **Step 8: Render check.** With a temporary test under `packages/feature_square/test/` that calls `loadCellFonts` (so the glyphs are real) and writes goldens with `--update-goldens`, render the panel for the three screenshot cases (en dates 139, he dates 139, he datetime 52) and compare the block with the screenshots. Delete the temporary test and images; commit neither.
 - [ ] **Step 9: Commit** `feat(ZOD-SQR-013): show the date and distance in the cell details`
 
 ---
@@ -455,8 +480,8 @@ SquareCellRows(facts: facts),
 ### Task 3: Review, verification and records
 
 - [ ] **Step 1:** Independent review of the whole branch by a fresh reviewer (`superpowers:requesting-code-review`); fix important findings test-first.
-- [ ] **Step 2:** Verify: `melos run lint`; `"$HOME/fvm/versions/3.50.0/bin/dart" test test/architecture`; tests one package at a time for `shared_ui`, `feature_square`, `astro_mobile`. Record exit codes and counts.
-- [ ] **Step 3:** Records: tick the task's criteria and set its status; `docs/development/TASKS.md`; `docs/PROGRESS.md`; a Notes line in `ZOD-L10-010` (route `longDate` through the central utility and decide whether English month-first order applies to the long form) and in `ZOD-L10-008` (`squareDaysAfter` and `squareHoursAfter` already use plurals).
+- [ ] **Step 2:** Verify, from the repository root: `"$HOME/fvm/versions/3.50.0/bin/dart" run melos run lint` (never a bare `melos`); `"$HOME/fvm/versions/3.50.0/bin/dart" test test/architecture`; then tests one package at a time for `shared_ui`, `feature_square`, `astro_mobile`. Record exit codes and counts.
+- [ ] **Step 3:** Records: tick the task's criteria and set its status; `docs/development/TASKS.md`; `docs/PROGRESS.md`; a Notes line in `ZOD-L10-010` (route `longDate` through the central utility and decide whether English month-first order applies to the long form) in `ZOD-L10-008` (`squareDaysAfter` and `squareHoursAfter` already use plurals); and in `ZOD-SQR-020` (also arrange `SquareCellDate(facts:, mode:, anchor:, zone:)` between head and rows in the tablet strip and phone layouts, with the state's mode and anchor and `squareTimeZoneProvider`'s zone; it renders nothing in numbers mode; the kit's phone padding is `s3` / `s4`, while the part uses `s4` vertically).
 - [ ] **Step 4:** Commit, push, open the PR, record its link.
 
 ## Acceptance criteria to tests
