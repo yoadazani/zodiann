@@ -54,7 +54,7 @@
 | Modify `packages/feature_square/lib/src/details/square_cell_details_text.dart` | `squareCellDateLines` |
 | Modify `.../details/square_cell_details_parts.dart` | `SquareCellDate` |
 | Modify `.../details/square_cell_details.dart` | Read mode, anchor, zone; place the block |
-| Modify `packages/feature_square/test/details/square_cell_details_text_test.dart`, `square_cell_details_test.dart` | Tests |
+| Create `packages/feature_square/test/details/square_cell_date_lines_test.dart`; modify `square_cell_details_test.dart` | Tests |
 
 ---
 
