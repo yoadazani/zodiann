@@ -25,13 +25,13 @@
 - **D2. The "Show up to" button and its banner are two row items.** `SquareShowTodayButton(arrange: (button, banner) => …)`. The button is content-wide (full width on a phone). The banner, when shown, is a full-width line after all the controls, so the banner does not move the button. Neither the kit nor the screenshots draw the banner, so this position is a choice. (A Cells error, as in SQR-003, gives the Cells item a full line and so can move the button down.)
 - **D3. Numbers mode leaves Anchor and the button out of the row**, rather than adding their empty boxes, which would still take a gap. Every row item has a stable `ValueKey`, so leaving one out does not recreate the others' state.
 - **D4. Visible boxes line up.** The segmented control and the button sit in 44 px touch slots around a 40 px box; the text field has no slot. So the two segmented fields use the 4 px label gap (`ZodiannSize.stepLabelGap`), and the Anchor and Cells text fields get 2 px below (new `ZodiannSize.fieldSlotInset`). Labels then share one line and the boxes share one centre line, as drawn.
-- **D5. New token `ZodiannSize.summaryRowPaddingBlock` = 10** (kit `.cells-line` `padding: 10px`).
+- **D5. New token `ZodiannSize.summaryRowPaddingBlock` = 10** (`square.html` `.cells-line` `padding: 10px`).
 - **D6. Screen reader:** the panel wraps `SquareTodaySummary` in `MergeSemantics`, so "Today, Cell 209" is one stop. The number text becomes its own semantics node, or the merged reading puts it before the tag.
 - **D7. The panel takes `onReveal`** and passes it to the button. It needs a `SquareTodayHost` above it and mounts none.
 
 ## Review Focus
 
-- A valid anchor or Cells count is typed and the user taps another control: it is applied, as before; a tap on the Size control does not apply a Cells count (Task 2).
+- A valid anchor or Cells count is typed and the user taps another control: it is applied, as before; a tap on the Size control does not apply a Cells count (Cells: Task 2; anchor: the existing SQR-002 tests).
 - Text scale 2.0 at 320 px, in Hebrew, with the Cells error and the banner showing: no overflow, no overlap (Task 3).
 - A mode round trip with a Cells error showing: the field keeps its state (Task 3).
 - The row's order and edge in Hebrew (Task 3; the check ZOD-SQR-016 left to this task).
@@ -198,6 +198,8 @@ Replace the numbers-mode early return and the final `Column`:
       ],
     );
 ```
+
+In the button's class doc, replace "a banner under the button says so" with "a banner says so (under the button, unless `arrange` places it elsewhere)".
 
 - [ ] **Step 5: run the new file and the package's existing control tests; expect all pass.**
 
@@ -458,7 +460,7 @@ List<List<String>> _lines(WidgetTester tester) {
   });
 ```
 
-- [ ] **Step 2: run; expect a compile failure** (`SquareControlsPanel` is not defined).
+- [ ] **Step 2: run; expect a compile failure** (`SquareControlsPanel` and `ZodiannSize.summaryRowPaddingBlock` are not defined).
 
 - [ ] **Step 3: tokens.** In `ZodiannSize`:
 
@@ -467,14 +469,14 @@ List<List<String>> _lines(WidgetTester tester) {
   /// text field has no slot and pads by this to line up with one (ZOD-SQR-019).
   static const double fieldSlotInset = (minTouchTarget - control) / 2;
 
-  /// The Square summary row's padding above and below (kit.css `.cells-line`
+  /// The Square summary row's padding above and below (square.html `.cells-line`
   /// `padding: 10px`).
   static const double summaryRowPaddingBlock = 10.0;
 ```
 
-Add "The Square's segmented fields use it too (ZOD-SQR-019)." to the `stepLabelGap` doc. In `packages/shared_ui/test/theme/dimensions_test.dart`, pin `fieldSlotInset` (2) and `summaryRowPaddingBlock` (10) as `stepLabelGap` is pinned.
+Add "The Square's segmented fields use it too (ZOD-SQR-019)." to the `stepLabelGap` doc. In `packages/shared_ui/test/theme/dimensions_test.dart`, add `expect(ZodiannSize.fieldSlotInset, 2);` and `expect(ZodiannSize.summaryRowPaddingBlock, 10);`.
 
-In `square_today_summary.dart`, wrap the number `Text` in `Semantics(container: true, child: …)`, so the merged reading is the tag first, then the number.
+In `square_today_summary.dart`, wrap the number `Text` in `Semantics(container: true, child: …)`, so the merged reading is the tag first, then the number; in its class doc replace "ZOD-SQR-019 places it." with "`SquareControlsPanel` places it.".
 
 In `square_mode_field_test.dart`, the label gap expectation becomes `ZodiannSize.stepLabelGap`; rename that test to "the label sits above the control's slot, the step label gap away". In `square_anchor_field_test.dart`, `expect(button.bottom, field.bottom);` becomes `expect(button.bottom, field.bottom + ZodiannSize.fieldSlotInset);`; rename "bottoms aligned" to "drawn boxes aligned".
 
@@ -623,7 +625,7 @@ Add `export 'src/controls/square_controls_panel.dart';` to `feature_square.dart`
 
 `"$HOME/fvm/versions/3.50.0/bin/flutter" test test/square_controls_panel_test.dart test/square_mode_field_test.dart test/square_anchor_field_test.dart test/square_size_field_test.dart test/square_show_today_button_test.dart test/square_mirroring_test.dart test/today`
 
-And in `packages/shared_ui`: `flutter test test/theme/dimensions_test.dart` (same pinned SDK). If a row breaks differently from a screenshot, stop and report the measured item and panel widths to the user before going on; do not change the expectation or a gap to make it pass. (At 1194 the four-item first line overflows by about 16 px, so this is the tightest case.)
+And in `packages/shared_ui`: `"$HOME/fvm/versions/3.50.0/bin/flutter" test test/theme/dimensions_test.dart`. If a row breaks differently from a screenshot, stop and report the measured item and panel widths to the user before going on; do not change the expectation or a gap to make it pass. (At 1194 the four-item first line overflows by about 16 px, so this is the tightest case.)
 
 - [ ] **Step 7: commit** `feat(ZOD-SQR-019): the controls panel and its summary row`
 
@@ -770,3 +772,5 @@ And in `packages/shared_ui`: `flutter test test/theme/dimensions_test.dart` (sam
 | M1 to M6 | Minor | Test wording, an import, the Cells-error note, token pins, this task's note, a next action for a row mismatch | Applied |
 
 Needs a user decision: none. Not run by the reviewer: the root architecture guards, the full `shared_ui` and app tests (Task 4 runs the first two).
+
+**Round 2 (focused): approve.** No Critical or Important finding; all round 1 findings resolved. On a scratch copy with the plan applied: full `feature_square` 507 passed, `test/architecture` 347 passed, lint passed. Six Minor wording and comment notes (M1 to M6), all applied. Open items: none.
