@@ -40,6 +40,7 @@ The square is always displayed left to right, even in the Hebrew interface, so t
 ## Notes
 
 - **From ZOD-SQR-005 (2026-12-10):** `SquareCanvas` already builds the left-to-right `Directionality` island and draws its text with `TextDirection.ltr`; this task verifies it under the Hebrew interface and adds that test.
+- **From ZOD-SQR-015 (2026-12-12):** `SquareScroller` puts its scroll view left to right, and tests show it starts at the left in Hebrew. The pixel comparison of the two languages remains.
 
 ---
 

@@ -24,13 +24,13 @@
 
 ## Decisions
 
-- **D1, the hint (owner, 2026-12-12).** Shown on a phone only when the square scrolls (`sizing.scrolls`). The kit shows it on every phone layout but never draws a square that fits. A tablet that scrolls shows no hint, as the kit.
-- **D2, reveal (owner, 2026-12-12).** SQ-6 "scrolls to it" means both directions: the cell is centred sideways in the square, and the page scrolls up or down to centre it too. Clamped at the scroll ends.
+- **D1, the hint.** Shown on a phone only when the square scrolls (`sizing.scrolls`). The kit shows it on every phone layout but never draws a square that fits. A tablet that scrolls shows no hint, as the kit.
+- **D2, reveal.** SQ-6 "scrolls to it" means both directions: the cell is centred sideways in the square, and the page scrolls up or down to centre it too. Clamped at the scroll ends.
 - **D3, motion.** The reveal animates (240 ms, ease in-out), and jumps when the system asks for no animation or for reduced motion (`disableAnimations`, or iOS `reduceMotion`), as the wheel's scroll does.
 - **D4, alignment.** A square that fits is centred above phone width and starts at the left on a phone, as the kit.
 - **D5, one widget.** The axis labels (ZOD-SQR-017) will be added inside `SquareScroller`, around the board; no slot is built for them now.
 
-- **D6, criterion 1 (owner, 2026-12-12).** This task proves it for the scroll container, ticks it as "container only" and is Done (host). ZOD-SQR-020 has its own whole-page criterion for it.
+- **D6, criterion 1.** This task proves it for the scroll container, ticks it as "container only" and is Done (host). ZOD-SQR-020 has its own whole-page criterion for it.
 
 ## Out of scope
 
@@ -688,7 +688,7 @@ The full `melos run test` is left to CI.
 | M1 | Minor | The kit's bottom padding on `.sq-scroll` was missing | Applied |
 | M2 | Minor | Swapping controllers was untested | Applied: test added |
 | M3 | Minor | One step left a choice to the executor | Applied: removed |
-| U1 | Decision | Whether criterion 1 can close on the container alone | Resolved by the owner: D6, criterion added to ZOD-SQR-020 |
+| U1 | Decision | Whether criterion 1 can close on the container alone | Resolved: D6, criterion added to ZOD-SQR-020 |
 
 ### Round 2: approve after corrections
 
