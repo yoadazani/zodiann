@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:feature_square/feature_square.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,13 +19,14 @@ Future<(SquareController, FakeClock)> _pump(
   WidgetTester tester, {
   Locale locale = const Locale('en'),
   Widget child = const SizedBox(width: 360, child: SquareCellDetails()),
+  FixedOffsetTimeZone? zone,
 }) async {
   final clock = FakeClock(DateTime.utc(2026, 11, 9, 12));
   await pumpSquare(
     tester,
     SquareTodayHost(child: child),
     locale: locale,
-    overrides: squareOverrides(clock, zone: _zone),
+    overrides: squareOverrides(clock, zone: zone ?? _zone),
   );
   final controller = ProviderScope.containerOf(
     tester.element(find.byType(SquareTodayHost)),
@@ -142,6 +145,7 @@ void main() {
       expect(find.text(text), findsOneWidget, reason: text);
     }
     expect(find.text('Today'), findsNothing);
+    expect(find.textContaining('after the anchor'), findsNothing);
   });
 
   testWidgets('lists the rows in order', (tester) async {
@@ -314,11 +318,95 @@ void main() {
     }
 
     await _select(tester, controller, 10);
-    expectFits('10', ['10² = 100', '√10 = 3.1623']);
+    expectFits('10', [
+      '10² = 100',
+      '√10 = 3.1623',
+      'Friday, 24 April 2026',
+      '9 days after the anchor',
+    ]);
     controller.setSize(61);
     await _select(tester, controller, 3721);
     expect(find.text('3,721'), findsOneWidget);
-    expectFits('3,721', ['3,721² = 13,845,841', '√3,721 = 61.0000']);
+    expectFits('3,721', [
+      '3,721² = 13,845,841',
+      '√3,721 = 61.0000',
+      'Saturday, 21 June 2036',
+      '3,720 days after the anchor',
+    ]);
+  });
+
+  testWidgets('shows the date block between the head and the rows', (
+    tester,
+  ) async {
+    final (controller, _) = await _pump(tester);
+    await _select(tester, controller, 139);
+    expect(find.text('Monday, 31 August 2026'), findsOneWidget);
+    expect(find.text('138 days after the anchor'), findsOneWidget);
+    final date = tester.getTopLeft(find.byType(SquareCellDate)).dy;
+    expect(
+      date,
+      greaterThan(tester.getTopLeft(find.byType(SquareCellHead)).dy),
+    );
+    expect(date, lessThan(tester.getTopLeft(find.byType(SquareCellRows)).dy));
+  });
+
+  testWidgets('has no date block in numbers mode, and brings it back', (
+    tester,
+  ) async {
+    final (controller, _) = await _pump(tester);
+    await _select(tester, controller, 139);
+    controller.setMode(SquareMode.numbers);
+    await tester.pump();
+    expect(find.text('Monday, 31 August 2026'), findsNothing);
+    expect(find.textContaining('after the anchor'), findsNothing);
+    expect(tester.getSize(find.byType(SquareCellDate)).height, 0);
+    controller.setMode(SquareMode.dates);
+    await tester.pump();
+    expect(find.text('Monday, 31 August 2026'), findsOneWidget);
+    expect(find.text('138 days after the anchor'), findsOneWidget);
+  });
+
+  testWidgets('the date block follows the mode and the anchor', (tester) async {
+    final (controller, _) = await _pump(tester);
+    controller.setMode(SquareMode.datetime);
+    controller.setAnchor(anchorAtLocalMidnight(2026, 11, 1, _zone));
+    controller.setSize(13);
+    await _select(tester, controller, 52);
+    expect(find.text('Monday, 9 November 2026, 12:00'), findsOneWidget);
+    expect(find.text('204 hours after the anchor'), findsOneWidget);
+    controller.setAnchor(anchorAtLocalMidnight(2026, 11, 2, _zone));
+    await tester.pump();
+    expect(find.text('Tuesday, 10 November 2026, 12:00'), findsOneWidget);
+  });
+
+  testWidgets('the date block is Hebrew, with the time at the end', (
+    tester,
+  ) async {
+    final (controller, _) = await _pump(tester, locale: const Locale('he'));
+    controller.setMode(SquareMode.datetime);
+    controller.setAnchor(anchorAtLocalMidnight(2026, 11, 1, _zone));
+    controller.setSize(13);
+    await _select(tester, controller, 52);
+    const date = 'יום שני, 9 בנובמבר 2026, 12:00';
+    expect(find.text(date), findsOneWidget);
+    expect(find.text('204 שעות אחרי העוגן'), findsOneWidget);
+    _expectOneLine(tester, date);
+    // The time is left of everything else, not merely of the first letter.
+    final time = _glyphs(tester, date, date.length - 5);
+    final rest = _glyphs(tester, date, 0, date.length - 7);
+    expect(
+      time.map((r) => r.right).reduce(math.max),
+      lessThanOrEqualTo(rest.map((r) => r.left).reduce(math.min) + 0.5),
+    );
+  });
+
+  testWidgets("shows the time in the screen's zone", (tester) async {
+    final (controller, _) = await _pump(tester, zone: FixedOffsetTimeZone(330));
+    controller.setMode(SquareMode.datetime);
+    controller.setAnchor(anchorAtLocalMidnight(2026, 11, 1, _zone));
+    controller.setSize(13);
+    await _select(tester, controller, 52);
+    expect(find.text('Monday, 9 November 2026, 15:30'), findsOneWidget);
   });
 
   testWidgets('colours the bar by the highlight', (tester) async {

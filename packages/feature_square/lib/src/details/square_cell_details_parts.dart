@@ -1,11 +1,12 @@
-/// The three parts of the cell details (MASTER §8.3; `square.html` `.det-*`),
+/// The four parts of the cell details (MASTER §8.3; `square.html` `.det-*`),
 /// public so that the responsive layout (ZOD-SQR-020) can arrange them.
 library;
 
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
-import 'package:gann_core/gann_core.dart' show formatCellNumber;
+import 'package:gann_core/gann_core.dart'
+    show LocalTimeZone, OffsetDateTime, SquareMode, formatCellNumber;
 import 'package:material_ui/material_ui.dart' show Theme;
 import 'package:shared_ui/shared_ui.dart'
     show
@@ -29,6 +30,9 @@ const double _numberGap = 2;
 
 /// The number's line height (`.det-head .n`).
 const double _numberHeight = 1.05;
+
+/// Between the date and the distance (`.det-date-main` bottom margin).
+const double _dateGap = 2;
 
 /// Above and below a row (`kit.css` `.dl > dt, .dl > dd`).
 const double _rowPadding = 9;
@@ -115,6 +119,85 @@ class SquareCellHead extends StatelessWidget {
                 ],
               ),
             ],
+          ),
+        ),
+        _rule(s),
+      ],
+    );
+  }
+}
+
+/// The cell's full date and its distance from the anchor, on a raised band
+/// above a rule (SQ-18). Takes no room in numbers mode.
+class SquareCellDate extends StatelessWidget {
+  /// The date of [facts]' cell, counted from [anchor] in [mode].
+  const SquareCellDate({
+    super.key,
+    required this.facts,
+    required this.mode,
+    required this.anchor,
+    required this.zone,
+  });
+
+  /// The cell shown.
+  final SquareCellFacts facts;
+
+  /// Numbers, dates, or date and time.
+  final SquareMode mode;
+
+  /// The moment in the centre cell.
+  final OffsetDateTime anchor;
+
+  /// The zone date-and-time mode shows its moment in.
+  final LocalTimeZone zone;
+
+  @override
+  Widget build(BuildContext context) {
+    final lines = squareCellDateLines(
+      ZodiannLocalizations.of(context),
+      mode: mode,
+      anchor: anchor,
+      n: facts.n,
+      zone: zone,
+    );
+    if (lines == null) return const SizedBox.shrink();
+    final theme = Theme.of(context);
+    final s = theme.extension<ZodiannSurfaces>()!;
+    final styles = theme.extension<ZodiannTextStyles>()!;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ColoredBox(
+          color: s.bgRaised,
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: ZodiannLayout.of(context).panelPadding,
+              vertical: ZodiannSpace.s4,
+            ),
+            child: MergeSemantics(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    lines.date,
+                    style: styles.body.copyWith(
+                      fontWeight: FontWeight.w500,
+                      color: s.text,
+                    ),
+                  ),
+                  const SizedBox(height: _dateGap),
+                  Text(
+                    lines.distance,
+                    style: styles.label.copyWith(
+                      fontWeight: FontWeight.w400,
+                      color: s.text2,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
         _rule(s),
