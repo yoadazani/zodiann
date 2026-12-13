@@ -520,4 +520,4 @@ Out of scope: `wheel_time_field.dart` (ZOD-WHL-014, Done) has the same bottom-al
 | M1 to M5 | Minor | Slot with the square off screen, two tests that could pass or not run as written, `trailing` semantics and gap assumption | Applied |
 | M6 | Minor | A review row recorded approval history | Applied |
 
-Open items: none. The Task 9 corrections of round 2 were not reviewed again (two rounds at most).
+Open item: the round-2 corrections to Task 9 (`SizedBox.expand`, and when the page holds and releases its height) have not been reviewed again (two rounds at most).
