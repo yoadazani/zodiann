@@ -1,0 +1,327 @@
+import 'package:feature_square/feature_square.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:gann_core/gann_core.dart' show FixedOffsetTimeZone, SquareMode;
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_ui/shared_ui.dart';
+
+import 'support/load_cell_fonts.dart';
+import 'support/square_harness.dart';
+
+const _en = Locale('en');
+const _he = Locale('he');
+
+const _phone = Size(390, 844);
+const _portrait = Size(834, 1194);
+const _landscape = Size(1194, 834);
+const _desktop = Size(1440, 900);
+const _small = Size(320, 568);
+
+final _zone = FixedOffsetTimeZone(120);
+
+/// The screen in a view of [size] under a 64 high top inset, with the
+/// reference anchor (15.4.2026) and today (9.11.2026, cell 209).
+Future<SquareController> _pump(
+  WidgetTester tester, {
+  required Size size,
+  Locale locale = _en,
+  double textScale = 1,
+}) async {
+  await tester.pumpWidget(const SizedBox());
+  tester.view.padding = const FakeViewPadding(top: 64);
+  tester.platformDispatcher.textScaleFactorTestValue = textScale;
+  addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+  await pumpSquare(
+    tester,
+    const SquareScreen(),
+    size: size,
+    locale: locale,
+    overrides: squareOverrides(
+      FakeClock(DateTime.utc(2026, 11, 9, 12)),
+      zone: _zone,
+    ),
+  );
+  final controller = ProviderScope.containerOf(
+    tester.element(find.byType(SquareScreen)),
+  ).read(squareStateProvider.notifier);
+  controller.setAnchor(anchorAtLocalMidnight(2026, 4, 15, _zone));
+  await tester.pumpAndSettle();
+  return controller;
+}
+
+SquareState _state(WidgetTester tester) =>
+    ProviderScope.containerOf(tester.element(find.byType(SquareScreen)))
+        .read(squareStateProvider);
+
+Future<void> _select(
+  WidgetTester tester,
+  SquareController controller,
+  int cell,
+) async {
+  controller.select(cell);
+  await tester.pumpAndSettle();
+}
+
+Rect _controls(WidgetTester tester) =>
+    tester.getRect(find.byType(SquareControlsPanel));
+
+/// The panel around the square's scroller.
+Rect _square(WidgetTester tester) => tester.getRect(
+  find
+      .ancestor(
+        of: find.byType(SquareScroller),
+        matching: find.byType(ZodiannPanel),
+      )
+      .first,
+);
+
+Rect _details(WidgetTester tester) =>
+    tester.getRect(find.byType(SquareCellDetails));
+
+SquareCellDetailsLayout _layout(WidgetTester tester) =>
+    tester.widget<SquareCellDetails>(find.byType(SquareCellDetails)).layout;
+
+/// Where cell [n] is drawn.
+Rect _cell(WidgetTester tester, int n) {
+  final board = find.byType(SquareBoard);
+  final rect = SquareGridGeometry(
+    side: _state(tester).size,
+    cellSize: tester.widget<SquareBoard>(board).cellSize,
+  ).cellRectFor(n);
+  return rect.shift(tester.getTopLeft(board));
+}
+
+ScrollPosition _page(WidgetTester tester) =>
+    tester.state<ScrollableState>(find.byType(Scrollable).first).position;
+
+ScrollPosition _sideways(WidgetTester tester) => tester
+    .state<ScrollableState>(
+      find
+          .descendant(
+            of: find.byType(SquareScroller),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    )
+    .position;
+
+void main() {
+  setUpAll(loadCellFonts);
+
+  testWidgets('phone: controls, details, square, one under the other', (
+    tester,
+  ) async {
+    final c = await _pump(tester, size: _phone);
+    await _select(tester, c, 139);
+    expect(_layout(tester), SquareCellDetailsLayout.compact);
+    expect(_controls(tester).top, 64 + 12);
+    expect(_details(tester).top, _controls(tester).bottom + 16);
+    expect(_square(tester).top, _details(tester).bottom + 16);
+    for (final r in [_controls(tester), _details(tester), _square(tester)]) {
+      expect(r.left, 16);
+      expect(r.width, 390 - 32);
+    }
+  });
+
+  testWidgets('the arrangement changes at 700 and at 1100', (tester) async {
+    for (final (width, layout) in [
+      (699.0, SquareCellDetailsLayout.compact),
+      (700.0, SquareCellDetailsLayout.strip),
+      (1099.0, SquareCellDetailsLayout.strip),
+      (1100.0, SquareCellDetailsLayout.column),
+    ]) {
+      final c = await _pump(tester, size: Size(width, 900));
+      await _select(tester, c, 139);
+      expect(_layout(tester), layout, reason: '$width');
+      expect(
+        _details(tester).left >= _square(tester).right,
+        layout == SquareCellDetailsLayout.column,
+        reason: '$width',
+      );
+    }
+  });
+
+  testWidgets('tablet portrait: the strip is above the square', (tester) async {
+    final c = await _pump(tester, size: _portrait);
+    await _select(tester, c, 139);
+    expect(_layout(tester), SquareCellDetailsLayout.strip);
+    expect(_square(tester).top, _details(tester).bottom + 20);
+    expect(_details(tester).width, 834 - 48);
+    expect(_square(tester).width, 834 - 48);
+  });
+
+  testWidgets('landscape and desktop: the panel is beside the square', (
+    tester,
+  ) async {
+    for (final size in [_landscape, _desktop]) {
+      final c = await _pump(tester, size: size);
+      await _select(tester, c, 139);
+      expect(_layout(tester), SquareCellDetailsLayout.column);
+      expect(_details(tester).width, 360);
+      expect(_details(tester).left, _square(tester).right + 20);
+      expect(_details(tester).top, _square(tester).top);
+    }
+  });
+
+  testWidgets('desktop: the column is reserved with nothing selected', (
+    tester,
+  ) async {
+    await _pump(tester, size: _landscape);
+    final width = _square(tester).width;
+    final cell = tester.widget<SquareBoard>(find.byType(SquareBoard)).cellSize;
+    expect(width, 1194 - 48 - 360 - 20);
+    await tester.tapAt(_cell(tester, 2).center);
+    await tester.pumpAndSettle();
+    expect(_state(tester).selectedCell, 2);
+    expect(_square(tester).width, width);
+    expect(tester.widget<SquareBoard>(find.byType(SquareBoard)).cellSize, cell);
+  });
+
+  testWidgets('desktop: the details stick 20 below the top bar', (
+    tester,
+  ) async {
+    final c = await _pump(tester, size: _landscape);
+    await _select(tester, c, 139);
+    // Holds while the details are at most 834 - 84 - 24 high.
+    expect(_details(tester).height, lessThanOrEqualTo(726));
+    final page = _page(tester);
+    page.jumpTo(page.maxScrollExtent);
+    await tester.pump();
+    expect(_details(tester).top, 64 + 20);
+  });
+
+  testWidgets('tablet and phone: nothing selected leaves no gap', (
+    tester,
+  ) async {
+    for (final (size, gap) in [(_phone, 16.0), (_portrait, 20.0)]) {
+      await _pump(tester, size: size);
+      expect(find.byType(SquareCellDetails), findsNothing);
+      expect(_square(tester).top, _controls(tester).bottom + gap);
+    }
+  });
+
+  testWidgets('a tap on a cell shows its details', (tester) async {
+    await _pump(tester, size: _portrait);
+    await tester.tapAt(_cell(tester, 2).center);
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(
+        of: find.byType(SquareCellDetails),
+        matching: find.text('2² = 4'),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('Hebrew mirrors the panels and keeps the square left to right', (
+    tester,
+  ) async {
+    for (final locale in [_en, _he]) {
+      final c = await _pump(tester, size: _desktop, locale: locale);
+      await _select(tester, c, 139);
+      expect(
+        _details(tester).right < _square(tester).left,
+        locale == _he,
+        reason: '$locale',
+      );
+      // Cell 2 is west of the centre: on the left in both languages.
+      final centre = _cell(tester, 1).center;
+      await tester.tapAt(centre - Offset(_cell(tester, 1).width + 1, 0));
+      await tester.pumpAndSettle();
+      expect(_state(tester).selectedCell, 2, reason: '$locale');
+    }
+  });
+
+  testWidgets('the page never scrolls sideways at size 61', (tester) async {
+    for (final (size, scale) in [
+      (_small, 1.0),
+      (_small, 2.0),
+      (_phone, 1.0),
+      (_phone, 2.0),
+      (_portrait, 1.0),
+      (_landscape, 1.0),
+      (_desktop, 1.0),
+    ]) {
+      for (final locale in [_en, _he]) {
+        final c = await _pump(
+          tester,
+          size: size,
+          locale: locale,
+          textScale: scale,
+        );
+        c.setSize(61);
+        await _select(tester, c, 3721);
+        final at = '$size x$scale $locale';
+        expect(tester.takeException(), isNull, reason: at);
+        expect(_page(tester).axis, Axis.vertical, reason: at);
+        for (final r in [
+          _controls(tester),
+          _details(tester),
+          _square(tester),
+        ]) {
+          expect(r.left, greaterThanOrEqualTo(0), reason: at);
+          expect(r.right, lessThanOrEqualTo(size.width), reason: at);
+        }
+        for (final element in find.byType(Scrollable).evaluate()) {
+          final widget = element.widget as Scrollable;
+          if (axisDirectionToAxis(widget.axisDirection) == Axis.vertical) {
+            continue;
+          }
+          expect(
+            element.findAncestorWidgetOfExactType<SquareScroller>() != null ||
+                element.findAncestorWidgetOfExactType<EditableText>() != null,
+            isTrue,
+            reason: at,
+          );
+        }
+      }
+    }
+  });
+
+  testWidgets('Show up to today reveals the cell', (tester) async {
+    await _pump(tester, size: _phone);
+    await tester.tap(find.text('Show up to today'));
+    await tester.pumpAndSettle();
+    expect(_state(tester).selectedCell, 209);
+    final cell = _cell(tester, 209);
+    expect(cell.top, greaterThanOrEqualTo(64));
+    expect(cell.bottom, lessThanOrEqualTo(844));
+    expect(cell.left, greaterThanOrEqualTo(0));
+    expect(cell.right, lessThanOrEqualTo(390));
+  });
+
+  testWidgets('crossing a breakpoint keeps the state', (tester) async {
+    final c = await _pump(tester, size: _landscape);
+    c.setSize(33);
+    // An anchor after today, so the button leaves its message.
+    c.setAnchor(anchorAtLocalMidnight(2027, 1, 1, _zone));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Show up to today'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ZodiannBanner), findsOneWidget);
+    await _select(tester, c, 5);
+    final field = find.descendant(
+      of: find.byType(SquareAnchorField),
+      matching: find.byType(EditableText),
+    );
+    await tester.enterText(field, '1/');
+    await tester.pumpAndSettle();
+    _sideways(tester).jumpTo(200);
+    await tester.pumpAndSettle();
+
+    for (final size in [_portrait, _phone]) {
+      tester.view.physicalSize = size;
+      await tester.pumpAndSettle();
+      final at = '$size';
+      expect(
+        tester.widget<EditableText>(field).controller.text,
+        '1/',
+        reason: at,
+      );
+      expect(find.byType(ZodiannBanner), findsOneWidget, reason: at);
+      expect(_state(tester).selectedCell, 5, reason: at);
+      expect(_state(tester).mode, SquareMode.dates);
+      expect(_sideways(tester).pixels, 200, reason: at);
+    }
+  });
+}
