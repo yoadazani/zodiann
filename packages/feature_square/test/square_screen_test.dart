@@ -537,6 +537,43 @@ void main() {
       expect(_square(tester).top - _details(tester).bottom, 20);
     });
 
+    testWidgets("a new mode, size or width takes the panel's own height", (
+      tester,
+    ) async {
+      final c = await _pump(tester, size: const Size(800, 1280));
+      c.setSize(9);
+      await tester.pumpAndSettle();
+      final heights = <int, double>{};
+      for (final n in [1, 7]) {
+        await _select(tester, c, n);
+        heights[n] = _details(tester).height;
+      }
+      final [small, tall] = [1, 7]
+        ..sort((a, b) => heights[a]!.compareTo(heights[b]!));
+      double gap() => _square(tester).top - _details(tester).bottom;
+      for (final change in [
+        () => c.setMode(SquareMode.numbers),
+        () => c.setSize(11),
+        () => tester.view.physicalSize = const Size(820, 1280),
+      ]) {
+        // Held space: a shrink at the top of the page.
+        await _select(tester, c, tall);
+        _page(tester).jumpTo(0);
+        await tester.pump();
+        await _select(tester, c, small);
+        if (gap() == 20) {
+          await _select(tester, c, tall);
+          _page(tester).jumpTo(0);
+          await tester.pump();
+          await _select(tester, c, small);
+        }
+        expect(gap(), greaterThan(20), reason: "held space");
+        change();
+        await tester.pumpAndSettle();
+        expect(gap(), 20);
+      }
+    });
+
     testWidgets('the sideways offset is kept', (tester) async {
       final c = await _pump(tester, size: _phone);
       c.setSize(17);
