@@ -398,6 +398,9 @@ abstract final class ZodiannSize {
   /// `square.html` `.sq-layout`).
   static const double squareDetailsColumn = 360.0;
 
+  /// The square legend's swatches (`kit.css` `.legend .sw`).
+  static const double legendSwatch = 22.0;
+
   /// The head's column in the tablet's details strip (MASTER §8.1,
   /// `square.html` `.details`).
   static const double squareDetailsHeadColumn = 240.0;
