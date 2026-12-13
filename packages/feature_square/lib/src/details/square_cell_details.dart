@@ -70,7 +70,7 @@ class SquareCellDetails extends ConsumerWidget {
           layout: layout,
         ),
       ),
-      SquareCellRows(facts: facts, layout: layout),
+      SquareCellRows(facts: facts, mode: mode, layout: layout),
       SquareCellLine(facts: facts),
     ];
     return ZodiannPanel(

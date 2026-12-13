@@ -27,6 +27,12 @@ final class _Seeded extends SquareController {
       SquareState(anchor: anchorAtLocalMidnight(2026, 4, 15, _zone));
 }
 
+/// The number in the details' head, which says which cell is shown.
+Finder _head(String number) => find.descendant(
+  of: find.byType(SquareCellHead),
+  matching: find.text(number),
+);
+
 /// The screen in a view of [size] under a 64 high top inset, with the
 /// reference anchor (15.4.2026) and today (9.11.2026, cell 209).
 Future<SquareController> _pump(
@@ -215,14 +221,7 @@ void main() {
           squareStateProvider.overrideWith(_Seeded.new),
         ],
       );
-      expect(
-        find.descendant(
-          of: find.byType(SquareCellDetails),
-          matching: find.text('209² = 43,681'),
-        ),
-        findsOneWidget,
-        reason: '$size',
-      );
+      expect(_head('209'), findsOneWidget, reason: '$size');
       expect(_shown(tester), 209, reason: '$size');
     }
   });
@@ -241,7 +240,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(_shown(tester), 1);
       expect(find.byType(SquareCellDetails), findsOneWidget);
-      expect(find.text('1² = 1'), findsOneWidget);
+      expect(_head('1'), findsOneWidget);
     }
   });
 
@@ -261,26 +260,20 @@ void main() {
     clock.now = DateTime.utc(2026, 11, 10, 12);
     await tester.pump(const Duration(minutes: 1));
     expect(_shown(tester), 210);
-    expect(find.text('210² = 44,100'), findsOneWidget);
+    expect(_head('210'), findsOneWidget);
     await tester.tapAt(_cell(tester, 2).center);
     await tester.pump();
     clock.now = DateTime.utc(2026, 11, 11, 12);
     await tester.pump(const Duration(minutes: 1));
     expect(_shown(tester), 2);
-    expect(find.text('2² = 4'), findsOneWidget);
+    expect(_head('2'), findsOneWidget);
   });
 
   testWidgets('a tap on a cell shows its details', (tester) async {
     await _pump(tester, size: _portrait);
     await tester.tapAt(_cell(tester, 2).center);
     await tester.pumpAndSettle();
-    expect(
-      find.descendant(
-        of: find.byType(SquareCellDetails),
-        matching: find.text('2² = 4'),
-      ),
-      findsOneWidget,
-    );
+    expect(_head('2'), findsOneWidget);
   });
 
   testWidgets('Hebrew mirrors the panels and keeps the square left to right', (
@@ -458,7 +451,7 @@ void main() {
     testWidgets('desktop: scrolled to the end, both panels taller than the '
         'square', (tester) async {
       final c = await _pump(tester, size: _landscape);
-      c.setSize(9);
+      c.setSize(7);
       await tester.pumpAndSettle();
       final heights = <int, double>{};
       for (final n in [1, 3]) {

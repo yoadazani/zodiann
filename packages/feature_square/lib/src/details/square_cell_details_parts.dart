@@ -255,17 +255,23 @@ class SquareCellDate extends StatelessWidget {
   }
 }
 
-/// The eight rows of SQ-17, label at the start and value at the end.
+/// The rows of SQ-17, label at the start and value at the end: eight in numbers
+/// mode, six in the date modes, where a cell's number squared and its root say
+/// nothing about its date.
 class SquareCellRows extends StatelessWidget {
   /// The rows for [facts].
   const SquareCellRows({
     super.key,
     required this.facts,
+    required this.mode,
     this.layout = SquareCellDetailsLayout.column,
   });
 
   /// The cell shown.
   final SquareCellFacts facts;
+
+  /// Numbers, dates, or date and time.
+  final SquareMode mode;
 
   /// The strip sets the rows in pairs.
   final SquareCellDetailsLayout layout;
@@ -276,8 +282,10 @@ class SquareCellRows extends StatelessWidget {
     final l = ZodiannLocalizations.of(context);
     final pad = ZodiannLayout.of(context).panelPadding;
     final rows = <_Row>[
-      _Row(l.squareDetailsSquared, squareSquaredText(facts.n), ltr: true),
-      _Row(l.squareDetailsRoot, squareRootText(facts.n), ltr: true),
+      if (mode == SquareMode.numbers) ...[
+        _Row(l.squareDetailsSquared, squareSquaredText(facts.n), ltr: true),
+        _Row(l.squareDetailsRoot, squareRootText(facts.n), ltr: true),
+      ],
       _Row(l.squareDetailsRing, squareCellRingText(l, facts)),
       _Row(l.squareDetailsAngle, squareCellAngleText(facts), ltr: true),
       _Row(l.squareDetailsDirection, squareCellDirectionText(l, facts)),

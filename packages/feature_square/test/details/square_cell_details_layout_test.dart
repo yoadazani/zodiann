@@ -1,7 +1,7 @@
 import 'package:feature_square/feature_square.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gann_core/gann_core.dart' show FixedOffsetTimeZone;
+import 'package:gann_core/gann_core.dart' show FixedOffsetTimeZone, SquareMode;
 import 'package:material_ui/material_ui.dart';
 
 import '../support/load_cell_fonts.dart';
@@ -62,8 +62,6 @@ const _strip = SquareCellDetailsLayout.strip;
 const _compact = SquareCellDetailsLayout.compact;
 
 const _enLabels = [
-  'Squared',
-  'Square root',
   'Ring',
   'Angle',
   'Direction',
@@ -105,20 +103,42 @@ void main() {
   });
 
   testWidgets('strip: rows sit in pairs', (tester) async {
-    await _pump(tester, layout: _strip, view: 834, width: 786);
-    for (final label in _enLabels) {
-      expect(find.text(label), findsOneWidget);
-    }
+    final controller = await _pump(
+      tester,
+      layout: _strip,
+      view: 834,
+      width: 786,
+    );
     Offset at(String label) => tester.getTopLeft(find.text(label));
-    for (var i = 0; i < _enLabels.length; i += 2) {
-      final first = at(_enLabels[i]);
-      final second = at(_enLabels[i + 1]);
-      expect(second.dy, first.dy, reason: _enLabels[i]);
-      expect(second.dx, greaterThan(first.dx), reason: _enLabels[i]);
-      if (i > 0) {
-        expect(first.dy, greaterThan(at(_enLabels[i - 2]).dy));
+    void expectPairs(List<String> labels) {
+      for (final label in labels) {
+        expect(find.text(label), findsOneWidget);
+      }
+      for (var i = 0; i < labels.length; i += 2) {
+        final first = at(labels[i]);
+        final second = at(labels[i + 1]);
+        expect(second.dy, first.dy, reason: labels[i]);
+        expect(second.dx, greaterThan(first.dx), reason: labels[i]);
+        if (i > 0) {
+          expect(first.dy, greaterThan(at(labels[i - 2]).dy));
+        }
       }
     }
+
+    expectPairs(_enLabels);
+    controller.setMode(SquareMode.numbers);
+    await tester.pumpAndSettle();
+    expectPairs(['Squared', 'Square root', ..._enLabels]);
+  });
+
+  testWidgets('strip: in Hebrew the second of a pair is at the left', (
+    tester,
+  ) async {
+    await _pump(tester, layout: _strip, view: 834, width: 786, locale: _he);
+    final first = tester.getTopLeft(find.text('טבעת'));
+    final second = tester.getTopLeft(find.text('זווית'));
+    expect(second.dy, first.dy);
+    expect(second.dx, lessThan(first.dx));
   });
 
   testWidgets('strip: the vertical rule spans the panel', (tester) async {
@@ -194,8 +214,8 @@ void main() {
       width: 360,
     );
     expect(
-      tester.getTopLeft(find.text('Square root')).dy,
-      greaterThan(tester.getBottomLeft(find.text('Squared')).dy),
+      tester.getTopLeft(find.text('Angle')).dy,
+      greaterThan(tester.getBottomLeft(find.text('Ring')).dy),
     );
   });
 }
