@@ -568,13 +568,13 @@ Planned 2026-12-13, on the same branch and [PR #130](https://github.com/yoadazan
 **Files:** `assets/zodiann-specification.md` (SQ-17), `design-reference/zodiann/MASTER.md` §8.3, `DESIGN_DECISIONS.md` (new D23), `_source/kit.js` (`cellDetails` adds the two rows only when `m.mode === 'numbers'`); the fixture manifests that record the `kit.js` hash; the ZOD-SQR-012, ZOD-SQR-020 and ZOD-XLS-005 task files, `docs/PROGRESS.md`, the PR description.
 
 - [ ] Change SQ-17 to say the two values are for numbers mode. MASTER and D23 say the same; D23 also says the `.png` screenshots are not regenerated.
-- [ ] Change `kit.js`. The change stays inside `cellDetails`, whose only caller is `square.html`; no manifest or render tool uses that page or that function (checked again at this step). Render `settings.html` and `wheel.html` with the old and the new `kit.js` with the same Chrome: they must be byte-identical, else stop and report. Then change only the `kit.js` hash in the ten manifests (the hash of the LF-normalised text); no render tool is run, since the manifests record different Chrome versions. Then `flutter test` in `shared_ui` and `feature_wheel`.
-- [ ] Records: under ZOD-SQR-012's criteria and Description, "P11: Squared and Square root show in numbers mode only; criterion 2 holds there"; under ZOD-SQR-020 criterion 1, "the dates and date-and-time screenshots are matched without the two rows (P11)"; P11 and T9 in PROGRESS Technical Decisions, superseding SQ-17's rows in every mode; in ZOD-XLS-005, that EX-2 and EX-14 still name the two values for every mode and the product owner confirms before it is implemented.
+- [ ] Change `kit.js`. The change stays inside `cellDetails`, whose only caller is `square.html`; no manifest or render tool uses that page or that function (checked again at this step). Render `settings.html` and `wheel.html` with the old and the new `kit.js` with the same Chrome: they must be byte-identical, else stop and report. Then change only the `kit.js` hash in the ten manifests (the hash of the LF-normalised text); no render tool is run, since the manifests record different Chrome versions. Then `flutter test` in `shared_ui` and `feature_wheel`, and `dart test test/tool/icons_generated_fresh_test.dart` at the root (pinned binary).
+- [ ] Records: under ZOD-SQR-012's criteria and Description, "P11: Squared and Square root show in numbers mode only; criterion 1's dates reference is matched without the two rows, and criterion 2 holds in numbers mode"; under ZOD-SQR-020 criterion 1, "the dates and date-and-time screenshots are matched without the two rows (P11)"; P11 and T9 in PROGRESS Technical Decisions, superseding SQ-17's rows in every mode; in ZOD-XLS-005, that EX-2 still names the square and the root for every mode (and EX-14 the number squared) and the product owner confirms before it is implemented.
 - [ ] One independent review of the Follow-up 2 range.
 - [ ] Phone, the `.devicetest` build only: the two rows absent in dates and date-and-time, present in numbers.
 - [ ] Record, commit and push. Not merged.
 
-Out of scope: the cell list and details sheets of the Excel export (EX-2, EX-14) name the square and the root for every mode. They are not built and are not changed; whether the export follows the same rule is the product owner's decision.
+Out of scope: the Excel export's cell list (EX-2) names the square and the root for every mode, and EX-14 names the number squared for the cell list and the details. The export is not built and is not changed; whether it follows the same rule is the product owner's decision.
 
 ## Plan review (Follow-up 2)
 
@@ -587,4 +587,8 @@ Out of scope: the cell list and details sheets of the Excel export (EX-2, EX-14)
 | I3 | Important | Ticked criteria left contradicted | Applied (records step) |
 | I4 | Important | The manifest step could not be followed for generated pages, and the hash must be of LF text | Applied differently: hash only, not the ten render tools, because the manifests record different Chrome versions |
 | M1 to M7 | Minor | Weakened tests, finder, Hebrew pairing, doc comment, wording, export note, lint command | Applied |
+
+### Round 2 (focused on the revision; verdict: approve)
+
+No Critical or Important finding. Three Minor items applied: the EX-14 wording, the ZOD-SQR-012 note's first criterion, and the icon freshness test after the `kit.js` change. Open items: none.
 
