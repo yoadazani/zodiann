@@ -1345,7 +1345,7 @@ ZOD-FND-001, final run on 2026-11-12 (Flutter 3.50.0 / Dart 3.14.0 via FVM):
 - Pure-Dart members inherit `lints` without declaring it (works via the shared resolution).
 
 ## Git State
-- **ZOD-SQR-017:** branch `task/ZOD-SQR-017-compass-axis-labels` (from `main` @ `42839d1`, which holds the merged ZOD-SQR-019, PR #128); code head `7ab8909`.
+- **ZOD-SQR-017:** branch `task/ZOD-SQR-017-compass-axis-labels` (from `main` @ `42839d1`, which holds the merged ZOD-SQR-019, PR #128); code head `7ab8909`; [PR #129](https://github.com/yoadazani/zodiann/pull/129), open.
 - **ZOD-SQR-019:** branch `task/ZOD-SQR-019-controls-panel` (from `main` @ `c7d6490`, which holds the merged ZOD-SQR-016, PR #127); code head `4468973`; [PR #128](https://github.com/yoadazani/zodiann/pull/128), merged.
 - **ZOD-SQR-016:** branch `task/ZOD-SQR-016-square-ltr-rendering` (from `main` @ `5595cd2`); code head `af27ffc`; [PR #127](https://github.com/yoadazani/zodiann/pull/127), merged.
 - **ZOD-SQR-013:** branch `task/ZOD-SQR-013-cell-details-date-block` (from `main` @ `14c9cca`, which holds the merged ZOD-SQR-015, PR #125); code head `5af437e`; [PR #126](https://github.com/yoadazani/zodiann/pull/126), merged.
