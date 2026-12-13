@@ -113,6 +113,10 @@ void main() {
       'logoAbout': (ZodiannSize.logoAbout, 132),
       // ZOD-SQR-017: MASTER §8.2, kit.css .sq-frame.
       'squareAxisBand': (ZodiannSize.squareAxisBand, 24),
+      // ZOD-SQR-020: MASTER §8.1, square.html.
+      'squareDetailsColumn': (ZodiannSize.squareDetailsColumn, 360),
+      'squareDetailsHeadColumn': (ZodiannSize.squareDetailsHeadColumn, 240),
+      'squareDetailsNumberPhone': (ZodiannSize.squareDetailsNumberPhone, 38),
       // ZOD-UI-009: MASTER §10 "Tags", kit.css `.tag` (height 24, gap 6)
       // and its 1.5 px inset outline (today, center).
       'tag': (ZodiannSize.tag, 24),
