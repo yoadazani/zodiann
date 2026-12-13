@@ -1354,7 +1354,7 @@ ZOD-FND-001, final run on 2026-11-12 (Flutter 3.50.0 / Dart 3.14.0 via FVM):
 
 ## Git State
 
-- **ZOD-SQR-020:** branch `task/ZOD-SQR-020-square-screen-layout` (from `main` @ `fcd9477`, which holds the merged ZOD-SQR-017, PR #129); code head `a3720e8`.
+- **ZOD-SQR-020:** branch `task/ZOD-SQR-020-square-screen-layout` (from `main` @ `fcd9477`, which holds the merged ZOD-SQR-017, PR #129); code head `a3720e8`; [PR #130](https://github.com/yoadazani/zodiann/pull/130), open.
 - **ZOD-SQR-017:** branch `task/ZOD-SQR-017-compass-axis-labels` (from `main` @ `42839d1`, which holds the merged ZOD-SQR-019, PR #128); code head `7ab8909`; [PR #129](https://github.com/yoadazani/zodiann/pull/129), merged.
 - **ZOD-SQR-019:** branch `task/ZOD-SQR-019-controls-panel` (from `main` @ `c7d6490`, which holds the merged ZOD-SQR-016, PR #127); code head `4468973`; [PR #128](https://github.com/yoadazani/zodiann/pull/128), merged.
 - **ZOD-SQR-016:** branch `task/ZOD-SQR-016-square-ltr-rendering` (from `main` @ `5595cd2`); code head `af27ffc`; [PR #127](https://github.com/yoadazani/zodiann/pull/127), merged.
