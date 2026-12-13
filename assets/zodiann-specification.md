@@ -177,7 +177,7 @@ The number of highlighted cells in each ring is fixed by the parity of k. In a 9
 ### Cell details
 
 - **SQ-16.** Tapping a cell selects it, marks it with a white border and shows details in a panel. A cell is always selected: until one is tapped it is today's, or the centre cell when today has no cell in the square. A tap does not move the square on screen. On a wide screen the panel floats next to the square, and on a phone it appears above the square.
-- **SQ-17.** The details: the cell number and the highlight tag; the number squared (for example 49² = 2,401); the square root to four digits after the point; the ring and the number of cells in it; the angle; the direction (axis, diagonal, or "between the axes and the diagonals"); the offset from the center (for example "3 left, 2 up"); whether the cell is a multiple of 45° and of 22.5°; and the highlight line in words.
+- **SQ-17.** The details: the cell number and the highlight tag; in numbers mode only, the number squared (for example 49² = 2,401) and the square root to four digits after the point; the ring and the number of cells in it; the angle; the direction (axis, diagonal, or "between the axes and the diagonals"); the offset from the center (for example "3 left, 2 up"); whether the cell is a multiple of 45° and of 22.5°; and the highlight line in words.
 - **SQ-18.** In the date modes the details also show the full date (weekday, day, month name, year, and in hour mode also the time) and the distance from the anchor, in days or hours.
 - **SQ-19.** Selection with an external keyboard: arrows move the selection one cell in each direction on the board, up to the edge.
 

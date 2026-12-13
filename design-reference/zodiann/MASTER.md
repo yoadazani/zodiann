@@ -258,8 +258,8 @@ Reference: `screens/02-square-of-nine_*`, `responsive/*/square-of-nine_*`.
   - Tags: the highlight tag with its mark (Axis +, Diagonal ×, Eighth, No highlight, Center), and **Today** in turquoise outline when it applies.
 - **Date block** (date modes): the full weekday date (with the time in hour mode) on `bg-raised`, and below it "138 days after the anchor" or "204 hours after the anchor".
 - **Rows** (13 px, label in `text-2`, value in 500 at the end):
-  - Squared `139² = 19,321`
-  - Square root `√139 = 11.7898`
+  - Squared `139² = 19,321` (numbers mode only, D23)
+  - Square root `√139 = 11.7898` (numbers mode only, D23)
   - Ring `6 (48 cells)`
   - Angle `90°`
   - Direction `Axis, north`

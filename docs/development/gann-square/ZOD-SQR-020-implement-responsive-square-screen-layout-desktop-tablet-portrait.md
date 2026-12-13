@@ -27,6 +27,7 @@ Arrange the controls panel, square, and details panel per breakpoint, including 
 ## Acceptance Criteria
 
 - [x] Each breakpoint's layout matches its corresponding screenshot.
+  - Note: the dates and date-and-time screenshots are matched without the Squared and Square root rows (P11).
 - [x] Tablet-portrait specifically matches D14's "phone rule in a wider strip" interpretation, flagged in any design review as pending explicit approval.
   - Note (2026-12-13): the approval this waits for was given; D14 applies.
 - [x] The assembled screen's page never scrolls horizontally at any breakpoint, with the square at its largest size (NFR-C2; ZOD-SQR-015 proves it only for the square's own scroll container).

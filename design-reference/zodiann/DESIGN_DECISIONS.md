@@ -56,6 +56,8 @@ Each entry records what was decided, why, and whether it needs your approval. En
 
 **D22. No invented specifics.** Where the spec leaves a value open (the supported date range, Delta T precision), the copy says what the spec says ("the coverage of the packaged data files") instead of inventing a number.
 
+**D23. The square and the square root are for numbers only.** The cell details show "Squared" and "Square root" in numbers mode. In the date modes a cell stands for a date, and neither row is shown (SQ-17). The `.png` screenshots are not regenerated, so the date-mode ones still show the two rows.
+
 ## Process
 
 The mockups were rendered from a disposable HTML kit (`_source/`) using headless Chrome. The kit encodes the spec's spiral, angle and aspect rules so the pictures are truthful, but it is **not** application code and must not be ported. Implement the look from the PNGs and MASTER.md in Flutter (CustomPainter for the wheel and the square, ARCH-5).

@@ -13,6 +13,8 @@
 
 Build the details-panel rows common to all modes.
 
+> P11 (ZOD-SQR-020 Follow-up 2): Squared and Square root show in numbers mode only; in the date modes neither row is shown.
+
 ## Implementation Details
 
 - Head: "Cell" label + number in display type (44/300); highlight tag with its mark (Axis +, Diagonal ×, Eighth, No highlight, Center); Today outline tag when applicable.
@@ -28,6 +30,7 @@ Build the details-panel rows common to all modes.
 - [x] All rows match the reference screenshot's exact values for the same cell/anchor/size.
 - [x] Square root is shown to exactly 4 decimal digits.
 - [x] Direction string correctly distinguishes axis / diagonal / "between the axes and the diagonals."
+  - Note: P11 (ZOD-SQR-020 Follow-up 2): Squared and Square root show in numbers mode only; criterion 1's dates reference is matched without the two rows, and criterion 2 holds in numbers mode.
 
 ## Dependencies
 
