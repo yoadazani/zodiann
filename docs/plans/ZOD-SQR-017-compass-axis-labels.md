@@ -20,6 +20,7 @@
 - Letters are this task's own ARB keys, not `directionName`: en `W N E S`; he `מע׳ צפ׳ מז׳ דר׳`, where the last character is the geresh U+05F3, not an apostrophe.
 - No numeric layout literal outside `shared_ui`'s tokens; no string literal in `Text`/`TextSpan(text:)`; every `app_*.arb` has the same keys and the template keys are described.
 - Work on branch `task/ZOD-SQR-017-compass-axis-labels`.
+- Judge every run by its printed result, or call the pinned SDK in `$HOME/fvm/versions/3.50.0/bin` by path; do not rely on the exit code of `fvm`.
 
 ## Decisions
 
@@ -86,7 +87,7 @@ Structure: a `Directionality(ltr)` around a `Stack` of the padded child and four
 
 **Files:**
 - Modify: `packages/feature_square/lib/src/layout/square_scroller.dart` (`build`, `_layout`)
-- Test: `packages/feature_square/test/layout/square_scroller_test.dart`, `square_scroller_reveal_test.dart`
+- Test: `packages/feature_square/test/layout/square_scroller_test.dart`, `packages/feature_square/test/layout/square_scroller_reveal_test.dart`
 
 **Interfaces:**
 - Consumes: `SquareAxisFrame`, `ZodiannSize.squareAxisBand`.
@@ -109,7 +110,7 @@ Structure: a `Directionality(ltr)` around a `Stack` of the padded child and four
 - [ ] **Step 1: Visual check.** With a temporary, uncommitted test, render `SquareScroller` (dates, 17×17, anchor 15.4.2026, fonts loaded) to PNG for `en` and `he` at 1440 wide and `he` at 390, into the session scratchpad. Compare label text, edge, rotation, colour and spacing with the three mockups. Delete the temporary test and confirm with `git status --short`.
 - [ ] **Step 2: Independent review** of the whole branch (`superpowers:requesting-code-review`); resolve important findings test-first.
 - [ ] **Step 3: Verify** (`superpowers:verification-before-completion`), from the root, with `$HOME/fvm/versions/3.50.0/bin` first on `PATH` and the pinned Dart called by path (the global `dart` is too old, and the FVM launcher can swallow exit codes): `"$HOME/fvm/versions/3.50.0/bin/dart" run melos run lint`, `… run melos run test`, `… test test/architecture`. Do not call `fvm.bat` with that folder on `PATH`.
-- [ ] **Step 4: Records.** Tick the two acceptance criteria only if their evidence holds, set the status in the task file and `docs/development/TASKS.md`, update `docs/PROGRESS.md` (plan path, D1 to D5, commands and results with the code head, deferred minors, the note for ZOD-SQR-020: the labels are contrast-checked on `surface`, so the square sits in a panel) and as a "From ZOD-SQR-017" line under Notes in `docs/development/gann-square/ZOD-SQR-020-implement-responsive-square-screen-layout-desktop-tablet-portrait.md`. No device check is possible until ZOD-SQR-020 mounts the square.
+- [ ] **Step 4: Records.** Tick the two acceptance criteria only if their evidence holds, set the status in the task file and `docs/development/TASKS.md`, update `docs/PROGRESS.md` (plan path, D1 to D5, commands and results with the code head, deferred minors, the note for ZOD-SQR-020: the labels are contrast-checked on `surface`, so the square sits in a panel); add the same note as a "From ZOD-SQR-017" line under Notes in `docs/development/gann-square/ZOD-SQR-020-implement-responsive-square-screen-layout-desktop-tablet-portrait.md`. No device check is possible until ZOD-SQR-020 mounts the square.
 - [ ] **Step 5: Commit, push, open the PR** (skill Section 8).
 
 ## Acceptance criteria to evidence
@@ -142,3 +143,7 @@ None: the three code tasks are sequential. Execution is sequential in one sessio
 | M2 | Minor | The ZOD-SQR-020 hand-off was only in PROGRESS | Applied (Task 4 Step 4) |
 
 No finding needs a product-owner decision.
+
+### Round 2 (2026-12-13, focused on the round 1 revision): approve
+
+All round 1 findings are resolved; no Critical or Important finding. Three Minors, all applied: M1 (grammar of the ZOD-SQR-020 hand-off step), M2 (full path of the reveal test), M3 (do not rely on the exit code of `fvm`, in Global Constraints). No open items.
