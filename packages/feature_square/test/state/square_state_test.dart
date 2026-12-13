@@ -27,7 +27,7 @@ void main() {
       final s = SquareState(anchor: _anchor);
       expect(s.mode, SquareMode.dates);
       expect(s.size, 17);
-      expect(s.selectedCell, isNull);
+      expect(s.pickedCell, isNull);
     });
 
     test('rejects an even or out-of-range size, and a cell outside it', () {
@@ -44,31 +44,31 @@ void main() {
         throwsA(isA<AssertionError>()),
       );
       expect(
-        () => SquareState(anchor: _anchor, size: 9, selectedCell: 82),
+        () => SquareState(anchor: _anchor, size: 9, pickedCell: 82),
         throwsA(isA<AssertionError>()),
       );
       expect(
-        () => SquareState(anchor: _anchor, size: 9, selectedCell: 0),
+        () => SquareState(anchor: _anchor, size: 9, pickedCell: 0),
         throwsA(isA<AssertionError>()),
       );
       expect(SquareState(anchor: _anchor, size: 3), isA<SquareState>());
       expect(
-        SquareState(anchor: _anchor, size: 61, selectedCell: 3721),
+        SquareState(anchor: _anchor, size: 61, pickedCell: 3721),
         isA<SquareState>(),
       );
     });
 
     test('has value equality and copyWith', () {
-      final a = SquareState(anchor: _anchor, size: 9, selectedCell: 5);
-      expect(a, SquareState(anchor: _anchor, size: 9, selectedCell: 5));
+      final a = SquareState(anchor: _anchor, size: 9, pickedCell: 5);
+      expect(a, SquareState(anchor: _anchor, size: 9, pickedCell: 5));
       expect(
         a.hashCode,
-        SquareState(anchor: _anchor, size: 9, selectedCell: 5).hashCode,
+        SquareState(anchor: _anchor, size: 9, pickedCell: 5).hashCode,
       );
-      expect(a == a.copyWith(selectedCell: 6), isFalse);
+      expect(a == a.copyWith(pickedCell: 6), isFalse);
       expect(a.copyWith(mode: SquareMode.numbers).mode, SquareMode.numbers);
-      expect(a.copyWith(clearSelection: true).selectedCell, isNull);
-      expect(a.copyWith().selectedCell, 5);
+      expect(a.copyWith(clearPick: true).pickedCell, isNull);
+      expect(a.copyWith().pickedCell, 5);
     });
   });
 
@@ -83,7 +83,7 @@ void main() {
           n.select(300);
           n.setMode(to);
           final s = c.read(squareStateProvider);
-          expect((s.mode, s.size, s.selectedCell), (to, 21, 300));
+          expect((s.mode, s.size, s.pickedCell), (to, 21, 300));
         });
       }
     }
@@ -106,10 +106,10 @@ void main() {
       n.select(300);
       n.setMode(SquareMode.datetime);
       n.setSize(9);
-      expect(c.read(squareStateProvider).selectedCell, isNull);
+      expect(c.read(squareStateProvider).pickedCell, isNull);
       expect(c.read(squareStateProvider).mode, SquareMode.datetime);
       n.setSize(21);
-      expect(c.read(squareStateProvider).selectedCell, isNull);
+      expect(c.read(squareStateProvider).pickedCell, isNull);
       expect(c.read(squareStateProvider).size, 21);
     });
 
@@ -119,7 +119,7 @@ void main() {
       n.setSize(21);
       n.select(50);
       n.setSize(9);
-      expect(c.read(squareStateProvider).selectedCell, 50);
+      expect(c.read(squareStateProvider).pickedCell, 50);
     });
 
     test('the boundary: 81 survives size 9, 82 does not', () {
@@ -128,11 +128,11 @@ void main() {
       n.setSize(11);
       n.select(81);
       n.setSize(9);
-      expect(c.read(squareStateProvider).selectedCell, 81);
+      expect(c.read(squareStateProvider).pickedCell, 81);
       n.setSize(11);
       n.select(82);
       n.setSize(9);
-      expect(c.read(squareStateProvider).selectedCell, isNull);
+      expect(c.read(squareStateProvider).pickedCell, isNull);
     });
 
     test('accepts 3 and 61', () {
@@ -157,13 +157,12 @@ void main() {
   });
 
   group('SquareController.select', () {
-    test('sets and clears', () {
+    test('picks a cell; a fresh state follows today', () {
       final c = _container();
       final n = c.read(squareStateProvider.notifier);
+      expect(c.read(squareStateProvider).pickedCell, isNull);
       n.select(289);
-      expect(c.read(squareStateProvider).selectedCell, 289);
-      n.select(null);
-      expect(c.read(squareStateProvider).selectedCell, isNull);
+      expect(c.read(squareStateProvider).pickedCell, 289);
     });
 
     test('rejects a cell outside the square and leaves the state alone', () {
@@ -200,7 +199,7 @@ void main() {
       final c = _container();
       final s = c.read(squareStateProvider);
       expect(s.anchor, todayMidnight);
-      expect((s.mode, s.size, s.selectedCell), (SquareMode.dates, 17, null));
+      expect((s.mode, s.size, s.pickedCell), (SquareMode.dates, 17, null));
     });
 
     for (final from in SquareMode.values) {
@@ -233,7 +232,7 @@ void main() {
       n.select(300);
       n.setAnchor(_anchor);
       final s = c.read(squareStateProvider);
-      expect((s.mode, s.size, s.selectedCell), (SquareMode.numbers, 21, 300));
+      expect((s.mode, s.size, s.pickedCell), (SquareMode.numbers, 21, 300));
       expect(s.anchor, _anchor);
     });
 
@@ -373,9 +372,9 @@ void main() {
       final n = c.read(squareStateProvider.notifier);
       n.select(250);
       n.setCustomCells(290);
-      expect(read(c).selectedCell, 250);
+      expect(read(c).pickedCell, 250);
       n.setCustomCells(81);
-      expect(read(c).selectedCell, isNull);
+      expect(read(c).pickedCell, isNull);
     });
 
     test('selectPresetSize to the same size keeps the selection', () {
@@ -383,9 +382,9 @@ void main() {
       final n = c.read(squareStateProvider.notifier);
       n.select(250);
       n.selectPresetSize(17);
-      expect(read(c).selectedCell, 250);
+      expect(read(c).pickedCell, 250);
       n.selectPresetSize(13);
-      expect(read(c).selectedCell, isNull);
+      expect(read(c).pickedCell, isNull);
     });
 
     test('a mode switch keeps the custom choice', () {

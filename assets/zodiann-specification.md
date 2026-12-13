@@ -145,13 +145,13 @@ The square arranges numbers in a spiral around the center, and every cell gets a
 
 ### Modes and anchor
 
-- **SQ-1.** Three modes: numbers, dates, and date and time in 4-hour steps. Switching mode preserves the size and the selected cell, if it is still in the square.
+- **SQ-1.** Three modes: numbers, dates, and date and time in 4-hour steps. Switching mode preserves the size and the selected cell, if it is still in the square. A selection that was not chosen by a tap follows today in the new mode.
 - **SQ-2.** Numbers mode: cell n shows n, and the center holds the number 1.
 - **SQ-3.** Dates mode: cell n is the anchor date plus n−1 days, and the center is the anchor itself. The format in the cell is day.month.year with two digits and no leading zero, for example `4.1.22`.
 - **SQ-4.** Date and time mode: cell n is the anchor moment plus 4×(n−1) hours. The cell shows the date, and below it the time in HH:MM format.
 - **SQ-5.** An anchor field according to the mode: a date, or a date and time to the minute. An "Anchor to today" or "Anchor to now" button sets the current moment. The default is today at 00:00.
 - **SQ-6.** A "Show up to today" button (in hour mode: "up to now") computes the cell number of today, sets a custom size that contains it, selects the cell and scrolls to it. If the anchor is after today, a message is shown instead. If today is further than 3,721 cells away, the size stops at the maximum and a message is shown.
-- **SQ-7.** In the date modes, the cell of today (or of the current moment) is marked with a turquoise border and a "Today" tag in the cell details. When the center is also today, the border is double.
+- **SQ-7.** In the date modes, the cell of today (or of the current moment) is marked with a turquoise border and a "Today" tag in the cell details. When the center is also today, it has one turquoise ring.
 
 ### Layout and size
 
@@ -176,8 +176,8 @@ The number of highlighted cells in each ring is fixed by the parity of k. In a 9
 
 ### Cell details
 
-- **SQ-16.** Tapping a cell selects it, marks it with a white border and shows details in a panel. On a wide screen the panel floats next to the square, and on a phone it appears above the square.
-- **SQ-17.** The details: the cell number and the highlight tag; the number squared (for example 49² = 2,401); the square root to four digits after the point; the ring and the number of cells in it; the angle; the direction (axis, diagonal, or "between the axes and the diagonals"); the offset from the center (for example "3 left, 2 up"); whether the cell is a multiple of 45° and of 22.5°; and the highlight line in words.
+- **SQ-16.** Tapping a cell selects it, marks it with a white border and shows details in a panel. A cell is always selected: until one is tapped it is today's, or the centre cell when today has no cell in the square. A tap does not move the square on screen. On a wide screen the panel floats next to the square, and on a phone it appears above the square.
+- **SQ-17.** The details: the cell number and the highlight tag; in numbers mode only, the number squared (for example 49² = 2,401) and the square root to four digits after the point; the ring and the number of cells in it; the angle; the direction (axis, diagonal, or "between the axes and the diagonals"); the offset from the center (for example "3 left, 2 up"); whether the cell is a multiple of 45° and of 22.5°; and the highlight line in words.
 - **SQ-18.** In the date modes the details also show the full date (weekday, day, month name, year, and in hour mode also the time) and the distance from the anchor, in days or hours.
 - **SQ-19.** Selection with an external keyboard: arrows move the selection one cell in each direction on the board, up to the edge.
 

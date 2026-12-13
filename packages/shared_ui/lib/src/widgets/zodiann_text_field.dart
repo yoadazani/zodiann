@@ -49,6 +49,7 @@ class ZodiannTextField extends StatefulWidget {
     this.enabled = true,
     this.ltr = false,
     this.inputWidth,
+    this.trailing,
     this.keyboardType,
     this.textInputAction,
     this.inputFormatters,
@@ -112,6 +113,16 @@ class ZodiannTextField extends StatefulWidget {
   /// the error message keep the field's full width (the component sheet's
   /// 120 px Cells field, kit.css `width: 120px` on `.input`). Null fills.
   final double? inputWidth;
+
+  /// A control at the end of the input box, such as a button, with its centre
+  /// level with the box's at any text scale; the error message goes under
+  /// both. The row is as tall as the taller of the two, and the gap under the
+  /// label assumes a [ZodiannSize.minTouchTarget] high control, so the box
+  /// stays in line with its neighbours'.
+  ///
+  /// The box takes [inputWidth], or the width the control leaves. With
+  /// [inputWidth] and no error the field is only as wide as what it holds.
+  final Widget? trailing;
 
   /// The soft keyboard to show.
   final TextInputType? keyboardType;
@@ -381,7 +392,8 @@ class _ZodiannTextFieldState extends State<ZodiannTextField>
         child: input,
       );
     }
-    if (widget.inputWidth != null) {
+    final trailing = widget.trailing;
+    if (widget.inputWidth != null && trailing == null) {
       input = Align(
         alignment: AlignmentDirectional.centerStart,
         child: SizedBox(width: widget.inputWidth, child: input),
@@ -391,47 +403,76 @@ class _ZodiannTextFieldState extends State<ZodiannTextField>
     final hintParts = [?widget.hintText, ?error];
     final labelStyle = t.label.copyWith(color: s.text2);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        MergeSemantics(
-          child: Semantics(
-            container: true,
-            label: widget.label,
-            hint: hintParts.isEmpty ? null : hintParts.join('. '),
-            enabled: enabled,
-            customSemanticsActions: widget.onLeadingIconTap != null && enabled
-                ? {
-                    CustomSemanticsAction(
-                      label: widget.leadingIconSemanticLabel!,
-                    ): widget.onLeadingIconTap!,
-                  }
-                : null,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: _focusField,
-                  child: Padding(
-                    padding: const EdgeInsets.only(
-                      bottom: ZodiannSize.fieldGap,
-                    ),
-                    child: ExcludeSemantics(
-                      child: Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: Text(widget.label, style: labelStyle),
-                      ),
-                    ),
-                  ),
-                ),
-                input,
-              ],
-            ),
+    // One node for the box: its label, hint, value and the icon's action.
+    Widget fieldNode(Widget child) => MergeSemantics(
+      child: Semantics(
+        container: true,
+        label: widget.label,
+        hint: hintParts.isEmpty ? null : hintParts.join('. '),
+        enabled: enabled,
+        customSemanticsActions: widget.onLeadingIconTap != null && enabled
+            ? {
+                CustomSemanticsAction(label: widget.leadingIconSemanticLabel!):
+                    widget.onLeadingIconTap!,
+              }
+            : null,
+        child: child,
+      ),
+    );
+
+    // Only as wide as the box and the control, when both have a width.
+    final fitted =
+        trailing != null && widget.inputWidth != null && error == null;
+    final label = GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      // Outside the field's node, this would be a tappable node of its own.
+      excludeFromSemantics: trailing != null,
+      onTap: _focusField,
+      child: Padding(
+        padding: EdgeInsets.only(
+          // Beside a control the row is that much taller above the box.
+          bottom: trailing == null
+              ? ZodiannSize.fieldGap
+              : ZodiannSize.fieldGap - ZodiannSize.fieldSlotInset,
+        ),
+        child: ExcludeSemantics(
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            widthFactor: fitted ? 1 : null,
+            child: Text(widget.label, style: labelStyle),
           ),
         ),
+      ),
+    );
+
+    return Column(
+      crossAxisAlignment: fitted
+          ? CrossAxisAlignment.start
+          : CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (trailing == null)
+          fieldNode(
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [label, input],
+            ),
+          )
+        else ...[
+          label,
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: ZodiannSpace.s2,
+            children: [
+              if (widget.inputWidth == null)
+                Expanded(child: fieldNode(input))
+              else
+                SizedBox(width: widget.inputWidth, child: fieldNode(input)),
+              trailing,
+            ],
+          ),
+        ],
         if (error != null)
           Padding(
             padding: const EdgeInsets.only(top: ZodiannSize.fieldGap),

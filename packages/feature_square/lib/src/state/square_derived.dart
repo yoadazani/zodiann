@@ -6,6 +6,14 @@ library;
 /// How many cells a square of side [size] holds.
 int squareCellCount(int size) => size * size;
 
+/// The cell the screen shows as selected: the tapped one ([picked]), else
+/// today's when the square holds it, else the centre. There is always one.
+int squareShownCell({
+  required int? picked,
+  required int? today,
+  required int size,
+}) => picked ?? (today != null && today <= squareCellCount(size) ? today : 1);
+
 /// Whether [selectedCell] (a cell number, 1-based) is nothing or a cell that
 /// exists in a square of side [size] (SQ-1: "still in the square").
 bool squareSelectionIsValid({required int size, required int? selectedCell}) =>

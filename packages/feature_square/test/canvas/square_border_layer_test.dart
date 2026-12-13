@@ -154,17 +154,11 @@ void main() {
         ('center', 1, false, false, [c.center]),
         ('today', _axisCell, false, true, [c.today]),
         ('today on a plain cell', _plainCell, false, true, [c.today]),
-        ('today center', 1, false, true, [c.today, null, c.today]),
+        ('today center', 1, false, true, [c.today]),
         ('selected', _axisCell, true, false, [c.selOuter, c.selInner]),
         ('selected today', _axisCell, true, true, [c.selOuter, c.today]),
         ('selected center', 1, true, false, [c.selOuter, c.center]),
-        (
-          'selected today center',
-          1,
-          true,
-          true,
-          [c.selOuter, c.today, null, c.today],
-        ),
+        ('selected today center', 1, true, true, [c.selOuter, c.today]),
       ];
       for (final (state, n, selected, today, bands) in rows) {
         testWidgets('$name: $state, every band on all four sides', (
@@ -208,32 +202,33 @@ void main() {
         });
       }
 
-      testWidgets('$name: the three-state border has square corners', (
-        tester,
-      ) async {
-        final image = await _render(
-          tester,
-          theme,
-          selectedCell: 1,
-          todayCell: 1,
-        );
-        final rect = image.geometry.cellRectFor(1);
-        final bands = [c.selOuter, c.today, c.cellFill, c.today];
-        for (var i = 0; i < bands.length; i++) {
-          expect(
-            _hex(
-              _pixel(
-                image.data,
-                image.width,
-                rect.left.toInt() + 2 * i,
-                rect.top.toInt() + 2 * i,
-              ),
-            ),
-            _hex(bands[i]),
-            reason: 'corner of band $i',
+      testWidgets(
+        '$name: the selected centre-today border has square corners',
+        (tester) async {
+          final image = await _render(
+            tester,
+            theme,
+            selectedCell: 1,
+            todayCell: 1,
           );
-        }
-      });
+          final rect = image.geometry.cellRectFor(1);
+          final bands = [c.selOuter, c.today];
+          for (var i = 0; i < bands.length; i++) {
+            expect(
+              _hex(
+                _pixel(
+                  image.data,
+                  image.width,
+                  rect.left.toInt() + 2 * i,
+                  rect.top.toInt() + 2 * i,
+                ),
+              ),
+              _hex(bands[i]),
+              reason: 'corner of band $i',
+            );
+          }
+        },
+      );
     }
 
     // At a phone's fractional pixel ratio a band edge falls inside a device
@@ -331,17 +326,11 @@ void main() {
         ('plain', false, false, false, <Object?>[]),
         ('center', false, false, true, [c.center]),
         ('today', false, true, false, [c.today]),
-        ('today center', false, true, true, [c.today, null, c.today]),
+        ('today center', false, true, true, [c.today]),
         ('selected', true, false, false, [c.selOuter, c.selInner]),
         ('selected today', true, true, false, [c.selOuter, c.today]),
         ('selected center', true, false, true, [c.selOuter, c.center]),
-        (
-          'selected today center',
-          true,
-          true,
-          true,
-          [c.selOuter, c.today, null, c.today],
-        ),
+        ('selected today center', true, true, true, [c.selOuter, c.today]),
       ]) {
         test('$name: $state', () {
           expect(

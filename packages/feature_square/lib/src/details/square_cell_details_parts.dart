@@ -44,6 +44,22 @@ const double _labelShare = 0.55;
 /// The accent bar beside the highlight sentence (`.det-line` start border).
 const double _accentWidth = 3;
 
+/// The most of the phone's head its number takes, so the tags keep the rest.
+const double _numberShare = 0.55;
+
+/// How the details' parts are arranged (MASTER §8.1; `square.html`'s three
+/// widths).
+enum SquareCellDetailsLayout {
+  /// The desktop's side column: everything stacked.
+  column,
+
+  /// The tablet's strip: the head in its own column, the rows in pairs.
+  strip,
+
+  /// The phone: stacked, with the number beside the tags.
+  compact,
+}
+
 Widget _rule(ZodiannSurfaces s) => ColoredBox(
   color: s.lineSoft,
   child: const SizedBox(height: ZodiannSize.hairline),
@@ -53,10 +69,18 @@ Widget _rule(ZodiannSurfaces s) => ColoredBox(
 /// above a rule. It needs a [SquareTodayHost] above it.
 class SquareCellHead extends StatelessWidget {
   /// The head for [facts].
-  const SquareCellHead({super.key, required this.facts});
+  const SquareCellHead({
+    super.key,
+    required this.facts,
+    this.layout = SquareCellDetailsLayout.column,
+  });
 
   /// The cell shown.
   final SquareCellFacts facts;
+
+  /// The strip has no rule below: its rule is beside it. On a phone the
+  /// number and the tags share a line.
+  final SquareCellDetailsLayout layout;
 
   @override
   Widget build(BuildContext context) {
@@ -64,65 +88,83 @@ class SquareCellHead extends StatelessWidget {
     final s = theme.extension<ZodiannSurfaces>()!;
     final styles = theme.extension<ZodiannTextStyles>()!;
     final l = ZodiannLocalizations.of(context);
+    final compact = layout == SquareCellDetailsLayout.compact;
+    final label = Text(
+      l.squareDetailsCell,
+      style: styles.label.copyWith(fontWeight: FontWeight.w400, color: s.text2),
+    );
+    // A number too wide for a narrow panel shrinks, never breaks. In its own
+    // column it sits at the left in both languages.
+    final number = FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: Alignment.centerLeft,
+      child: Text(
+        formatCellNumber(facts.n),
+        textDirection: TextDirection.ltr,
+        maxLines: 1,
+        softWrap: false,
+        style: styles.displayReadout.copyWith(
+          height: _numberHeight,
+          color: s.text,
+          fontSize: compact ? ZodiannSize.squareDetailsNumberPhone : null,
+        ),
+      ),
+    );
+    final tags = Wrap(
+      spacing: ZodiannSpace.s2,
+      runSpacing: ZodiannSpace.s2,
+      children: [
+        ZodiannTag(
+          variant: squareCellTagVariant(facts),
+          label: squareCellTagLabel(l, facts),
+        ),
+        ValueListenableBuilder<int?>(
+          valueListenable: SquareTodayHost.of(context),
+          builder: (context, today, _) => today == facts.n
+              ? ZodiannTag(variant: ZodiannTagVariant.today, label: l.tagToday)
+              : const SizedBox.shrink(),
+        ),
+      ],
+    );
+    final body = Padding(
+      padding: EdgeInsets.all(
+        compact ? ZodiannSpace.s4 : ZodiannLayout.of(context).panelPadding,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: compact
+            ? [
+                label,
+                LayoutBuilder(
+                  builder: (context, constraints) => Row(
+                    children: [
+                      ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxWidth: constraints.maxWidth * _numberShare,
+                        ),
+                        child: number,
+                      ),
+                      const SizedBox(width: ZodiannSpace.s4),
+                      Expanded(child: tags),
+                    ],
+                  ),
+                ),
+              ]
+            : [
+                label,
+                const SizedBox(height: _numberGap),
+                number,
+                const SizedBox(height: ZodiannSpace.s3),
+                tags,
+              ],
+      ),
+    );
+    if (layout == SquareCellDetailsLayout.strip) return body;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: EdgeInsets.all(ZodiannLayout.of(context).panelPadding),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                l.squareDetailsCell,
-                style: styles.label.copyWith(
-                  fontWeight: FontWeight.w400,
-                  color: s.text2,
-                ),
-              ),
-              const SizedBox(height: _numberGap),
-              // A number too wide for a narrow panel shrinks, never breaks.
-              // It sits at the left in both languages.
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  formatCellNumber(facts.n),
-                  textDirection: TextDirection.ltr,
-                  maxLines: 1,
-                  softWrap: false,
-                  style: styles.displayReadout.copyWith(
-                    height: _numberHeight,
-                    color: s.text,
-                  ),
-                ),
-              ),
-              const SizedBox(height: ZodiannSpace.s3),
-              Wrap(
-                spacing: ZodiannSpace.s2,
-                runSpacing: ZodiannSpace.s2,
-                children: [
-                  ZodiannTag(
-                    variant: squareCellTagVariant(facts),
-                    label: squareCellTagLabel(l, facts),
-                  ),
-                  ValueListenableBuilder<int?>(
-                    valueListenable: SquareTodayHost.of(context),
-                    builder: (context, today, _) => today == facts.n
-                        ? ZodiannTag(
-                            variant: ZodiannTagVariant.today,
-                            label: l.tagToday,
-                          )
-                        : const SizedBox.shrink(),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-        _rule(s),
-      ],
+      children: [body, _rule(s)],
     );
   }
 }
@@ -137,7 +179,11 @@ class SquareCellDate extends StatelessWidget {
     required this.mode,
     required this.anchor,
     required this.zone,
+    this.layout = SquareCellDetailsLayout.column,
   });
+
+  /// The phone's band is tighter.
+  final SquareCellDetailsLayout layout;
 
   /// The cell shown.
   final SquareCellFacts facts;
@@ -164,6 +210,7 @@ class SquareCellDate extends StatelessWidget {
     final theme = Theme.of(context);
     final s = theme.extension<ZodiannSurfaces>()!;
     final styles = theme.extension<ZodiannTextStyles>()!;
+    final compact = layout == SquareCellDetailsLayout.compact;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -172,8 +219,10 @@ class SquareCellDate extends StatelessWidget {
           color: s.bgRaised,
           child: Padding(
             padding: EdgeInsets.symmetric(
-              horizontal: ZodiannLayout.of(context).panelPadding,
-              vertical: ZodiannSpace.s4,
+              horizontal: compact
+                  ? ZodiannSpace.s4
+                  : ZodiannLayout.of(context).panelPadding,
+              vertical: compact ? ZodiannSpace.s3 : ZodiannSpace.s4,
             ),
             child: MergeSemantics(
               child: Column(
@@ -206,13 +255,26 @@ class SquareCellDate extends StatelessWidget {
   }
 }
 
-/// The eight rows of SQ-17, label at the start and value at the end.
+/// The rows of SQ-17, label at the start and value at the end: eight in numbers
+/// mode, six in the date modes, where a cell's number squared and its root say
+/// nothing about its date.
 class SquareCellRows extends StatelessWidget {
   /// The rows for [facts].
-  const SquareCellRows({super.key, required this.facts});
+  const SquareCellRows({
+    super.key,
+    required this.facts,
+    required this.mode,
+    this.layout = SquareCellDetailsLayout.column,
+  });
 
   /// The cell shown.
   final SquareCellFacts facts;
+
+  /// Numbers, dates, or date and time.
+  final SquareMode mode;
+
+  /// The strip sets the rows in pairs.
+  final SquareCellDetailsLayout layout;
 
   @override
   Widget build(BuildContext context) {
@@ -220,8 +282,10 @@ class SquareCellRows extends StatelessWidget {
     final l = ZodiannLocalizations.of(context);
     final pad = ZodiannLayout.of(context).panelPadding;
     final rows = <_Row>[
-      _Row(l.squareDetailsSquared, squareSquaredText(facts.n), ltr: true),
-      _Row(l.squareDetailsRoot, squareRootText(facts.n), ltr: true),
+      if (mode == SquareMode.numbers) ...[
+        _Row(l.squareDetailsSquared, squareSquaredText(facts.n), ltr: true),
+        _Row(l.squareDetailsRoot, squareRootText(facts.n), ltr: true),
+      ],
       _Row(l.squareDetailsRing, squareCellRingText(l, facts)),
       _Row(l.squareDetailsAngle, squareCellAngleText(facts), ltr: true),
       _Row(l.squareDetailsDirection, squareCellDirectionText(l, facts)),
@@ -232,13 +296,38 @@ class SquareCellRows extends StatelessWidget {
         squareCellYesNo(l, facts.isMultipleOf22Half),
       ),
     ];
+    // Two to a line, each half with its own end padding. Equal halves keep
+    // the labels aligned without intrinsic measurement (a row uses
+    // `LayoutBuilder`).
+    Widget half(Widget row) => Expanded(
+      child: Padding(
+        padding: const EdgeInsetsDirectional.only(end: ZodiannSpace.s6),
+        child: row,
+      ),
+    );
+    final lines = layout == SquareCellDetailsLayout.strip
+        ? <Widget>[
+            for (var i = 0; i < rows.length; i += 2)
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [half(rows[i]), half(rows[i + 1])],
+              ),
+          ]
+        : <Widget>[...rows];
     return Padding(
-      padding: EdgeInsets.fromLTRB(pad, ZodiannSpace.s2, pad, ZodiannSpace.s4),
+      padding: layout == SquareCellDetailsLayout.compact
+          ? const EdgeInsets.fromLTRB(
+              ZodiannSpace.s4,
+              ZodiannSpace.s1,
+              ZodiannSpace.s4,
+              ZodiannSpace.s3,
+            )
+          : EdgeInsets.fromLTRB(pad, ZodiannSpace.s2, pad, ZodiannSpace.s4),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          for (final (i, row) in rows.indexed) ...[if (i > 0) _rule(s), row],
+          for (final (i, line) in lines.indexed) ...[if (i > 0) _rule(s), line],
         ],
       ),
     );

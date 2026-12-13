@@ -67,7 +67,7 @@ Future<void> _submit(WidgetTester tester) async {
 }
 
 Finder get _fieldIcon => find.descendant(
-  of: find.byType(ZodiannTextField),
+  of: find.byKey(ZodiannTextField.inputBoxKey),
   matching: find.byType(ZodiannIcon),
 );
 
@@ -412,10 +412,10 @@ void main() {
             .inputWidth,
         210,
       );
-      final field = tester.getRect(find.byType(ZodiannTextField));
+      final box = tester.getRect(find.byKey(ZodiannTextField.inputBoxKey));
       final button = tester.getRect(find.byType(ZodiannButton));
-      expect(button.left, greaterThanOrEqualTo(field.right));
-      expect(button.bottom, field.bottom + ZodiannSize.fieldSlotInset);
+      expect(button.left, greaterThanOrEqualTo(box.right));
+      expect(button.center.dy, box.center.dy);
     });
 
     testWidgets('tablet: 190 wide', (tester) async {
@@ -436,9 +436,9 @@ void main() {
             .inputWidth,
         isNull,
       );
-      final field = tester.getRect(find.byType(ZodiannTextField));
+      final box = tester.getRect(find.byKey(ZodiannTextField.inputBoxKey));
       final button = tester.getRect(find.byType(ZodiannButton));
-      expect(button.left, greaterThanOrEqualTo(field.right));
+      expect(button.left, greaterThanOrEqualTo(box.right));
       expect(tester.takeException(), isNull);
     });
 

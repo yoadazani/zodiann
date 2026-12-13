@@ -1,3 +1,4 @@
+import 'package:feature_square/feature_square.dart' show SquareScreen;
 import 'package:feature_wheel/feature_wheel.dart' show WheelScreen;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -57,11 +58,12 @@ GoRouter buildAppRouter({
   ],
 );
 
-/// The screens the app has built so far: the wheel (ZOD-WHL-025). The other
-/// routes show the blank [ScreenStub] until their tasks replace it.
+/// The screens the app has built so far: the wheel (ZOD-WHL-025) and the
+/// square (ZOD-SQR-020). The other routes show the blank [ScreenStub] until
+/// their tasks replace it.
 Widget appScreenFor(AppRoute route) => switch (route) {
   AppRoute.wheel => const WheelScreen(),
-  AppRoute.square ||
+  AppRoute.square => const SquareScreen(),
   AppRoute.saved ||
   AppRoute.settings ||
   AppRoute.about => ScreenStub(route: route),

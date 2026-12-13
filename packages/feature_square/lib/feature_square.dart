@@ -37,3 +37,4 @@ export 'src/canvas/square_labels_layer.dart';
 export 'src/canvas/square_layer.dart';
 export 'src/canvas/square_marks_layer.dart';
 export 'src/canvas/square_painter.dart';
+export 'src/square_screen.dart';

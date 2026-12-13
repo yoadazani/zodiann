@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gann_core/gann_core.dart' show SquareMode;
 
 import '../canvas/square_canvas.dart';
 import '../state/square_clock.dart';
@@ -25,9 +26,9 @@ class SquareBoard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     // A state field that changes a label must be listed here too.
-    final (mode, size, anchor, selectedCell) = ref.watch(
+    final (mode, size, anchor, pickedCell) = ref.watch(
       squareStateProvider.select(
-        (s) => (s.mode, s.size, s.anchor, s.selectedCell),
+        (s) => (s.mode, s.size, s.anchor, s.pickedCell),
       ),
     );
     final zone = ref.watch(squareTimeZoneProvider);
@@ -39,19 +40,29 @@ class SquareBoard extends ConsumerWidget {
       ref.read(squareStateProvider.notifier).select(cell);
     }
 
+    final resumes = SquareTodayHost.resumesOf(context);
     return ValueListenableBuilder<int?>(
       valueListenable: SquareTodayHost.of(context),
-      builder: (context, todayCell, _) => SquareCanvas(
-        mode: mode,
-        side: size,
-        anchor: anchor,
-        stepHours: squareStepHours,
-        zone: zone,
-        cellSize: cellSize,
-        labelFontSize: labelFontSize,
-        selectedCell: selectedCell,
-        todayCell: todayCell,
-        onCellTap: select,
+      builder: (context, todayCell, _) => ValueListenableBuilder<int>(
+        valueListenable: resumes,
+        builder: (context, returns, _) => SquareCanvas(
+          mode: mode,
+          side: size,
+          anchor: anchor,
+          stepHours: squareStepHours,
+          zone: zone,
+          // Only date-and-time labels read the zone.
+          zoneRevision: mode == SquareMode.datetime ? returns : 0,
+          cellSize: cellSize,
+          labelFontSize: labelFontSize,
+          selectedCell: squareShownCell(
+            picked: pickedCell,
+            today: todayCell,
+            size: size,
+          ),
+          todayCell: todayCell,
+          onCellTap: select,
+        ),
       ),
     );
   }

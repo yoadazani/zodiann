@@ -432,9 +432,13 @@ function cellDetails(m, n) {
     dateBlock = `<div class="det-date"><div class="det-date-main">${fmtLong(v, m.mode === 'datetime')}</div><div class="hint">${dist}</div></div>`;
   }
   const yes = b => b ? T('yes') : T('no');
-  return { c, tags, dateBlock, line, rows: [
+  // The square and the root are for a number only (SQ-17).
+  const numberRows = m.mode !== 'numbers' ? [] : [
     [T('squared'), `<span class="num">${fmtInt(n)}² = ${fmtInt(n * n)}</span>`],
     [T('root'), `<span class="num">√${fmtInt(n)} = ${Math.sqrt(n).toFixed(4)}</span>`],
+  ];
+  return { c, tags, dateBlock, line, rows: [
+    ...numberRows,
     [T('ring'), c.k ? S[LANG].ringCells(c.k, 8 * c.k) : '—'],
     [T('angle'), c.angle === null ? '—' : `<span class="num">${fmtAngle(c.angle)}</span>`],
     [T('direction'), direction],

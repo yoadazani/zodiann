@@ -11,7 +11,6 @@ import 'package:shared_ui/shared_ui.dart'
         ZodiannIcon,
         ZodiannIcons,
         ZodiannLocalizations,
-        ZodiannSize,
         ZodiannSpace,
         ZodiannTextField;
 
@@ -73,9 +72,13 @@ class _SquareAnchorFieldState extends ConsumerState<SquareAnchorField> {
         : formatAnchorDate(wall, hebrew: _hebrew);
   }
 
+  /// The device's time zone may have changed while the app was away.
+  late final AppLifecycleListener _lifecycle;
+
   @override
   void initState() {
     super.initState();
+    _lifecycle = AppLifecycleListener(onShow: _syncText, onResume: _syncText);
     _focus.addListener(_onFocus);
     ref.listenManual(
       squareStateProvider.select((s) => s.anchor),
@@ -97,6 +100,7 @@ class _SquareAnchorFieldState extends ConsumerState<SquareAnchorField> {
 
   @override
   void dispose() {
+    _lifecycle.dispose();
     _focus
       ..removeListener(_onFocus)
       ..dispose();
@@ -109,7 +113,8 @@ class _SquareAnchorFieldState extends ConsumerState<SquareAnchorField> {
     final next = _format();
     final editing = _controller.text != _canonical;
     _canonical = next;
-    if (!editing) _controller.text = next;
+    // Writing the same text would still drop the cursor and selection.
+    if (!editing && _controller.text != next) _controller.text = next;
   }
 
   /// Shows the state's anchor over anything typed, and drops the error.
@@ -237,7 +242,7 @@ class _SquareAnchorFieldState extends ConsumerState<SquareAnchorField> {
       onTapOutside: (_) => _focus.unfocus(),
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final field = ZodiannTextField(
+          ZodiannTextField field({Widget? trailing}) => ZodiannTextField(
             label: l10n.squareAnchorLabel,
             controller: _controller,
             focusNode: _focus,
@@ -249,6 +254,7 @@ class _SquareAnchorFieldState extends ConsumerState<SquareAnchorField> {
             errorText: _failure == null ? null : _errorText(l10n),
             keyboardType: TextInputType.datetime,
             onSubmitted: (_) => _commit(),
+            trailing: trailing,
           );
           final button = ZodiannButton(
             label: dateTime ? l10n.squareAnchorNow : l10n.squareAnchorToday,
@@ -274,7 +280,7 @@ class _SquareAnchorFieldState extends ConsumerState<SquareAnchorField> {
               mainAxisSize: MainAxisSize.min,
               spacing: ZodiannSpace.s2,
               children: [
-                KeyedSubtree(key: _fieldKey, child: field),
+                KeyedSubtree(key: _fieldKey, child: field()),
                 Align(
                   alignment: AlignmentDirectional.centerStart,
                   child: button,
@@ -282,30 +288,17 @@ class _SquareAnchorFieldState extends ConsumerState<SquareAnchorField> {
               ],
             );
           }
-          // The button sits in a touch slot; the field has none.
-          final aligned = Padding(
-            padding: const EdgeInsets.only(bottom: ZodiannSize.fieldSlotInset),
-            child: KeyedSubtree(key: _fieldKey, child: field),
-          );
           // With a message the whole takes the row it is in, so in a wrapping
           // row it gets a line of its own and its height moves no neighbour.
+          // The button sits in a touch slot; the field has none, so the space
+          // under its box keeps it in line with its neighbours'.
           return SizedBox(
             width: _failure != null && constraints.hasBoundedWidth
                 ? constraints.maxWidth
                 : null,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.end,
-              spacing: ZodiannSpace.s2,
-              children: [
-                if (inputWidth == null && constraints.hasBoundedWidth)
-                  Expanded(child: aligned)
-                else
-                  // The field fills its width, so a fixed input needs a fixed
-                  // box.
-                  SizedBox(width: inputWidth, child: aligned),
-                button,
-              ],
+            child: KeyedSubtree(
+              key: _fieldKey,
+              child: field(trailing: button),
             ),
           );
         },

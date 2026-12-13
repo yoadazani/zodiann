@@ -6,7 +6,7 @@
 - **Category:** [Gann Square of Nine](../README.md#gann-square) (`gann-square/`)
 - **Phase:** Phase 3
 - **Priority:** High
-- **Status:** Not Started
+- **Status:** Done
 - **Scope:** MVP
 
 ## Description
@@ -26,9 +26,11 @@ Arrange the controls panel, square, and details panel per breakpoint, including 
 
 ## Acceptance Criteria
 
-- [ ] Each breakpoint's layout matches its corresponding screenshot.
-- [ ] Tablet-portrait specifically matches D14's "phone rule in a wider strip" interpretation, flagged in any design review as pending explicit approval.
-- [ ] The assembled screen's page never scrolls horizontally at any breakpoint, with the square at its largest size (NFR-C2; ZOD-SQR-015 proves it only for the square's own scroll container).
+- [x] Each breakpoint's layout matches its corresponding screenshot.
+  - Note: the dates and date-and-time screenshots are matched without the Squared and Square root rows (P11).
+- [x] Tablet-portrait specifically matches D14's "phone rule in a wider strip" interpretation, flagged in any design review as pending explicit approval.
+  - Note (2026-12-13): the approval this waits for was given; D14 applies.
+- [x] The assembled screen's page never scrolls horizontally at any breakpoint, with the square at its largest size (NFR-C2; ZOD-SQR-015 proves it only for the square's own scroll container).
 
 ## Dependencies
 
@@ -60,6 +62,23 @@ Arrange the controls panel, square, and details panel per breakpoint, including 
 - **From ZOD-SQR-016:** verify that the panel order mirrors in Hebrew and the square stays left to right once assembled, on a device too; then tick ZOD-SQR-016 criterion 2 and set it Done (task file, `TASKS.md`, PROGRESS).
 - **From ZOD-SQR-017 (2026-12-13):** `SquareScroller` now draws the compass labels, 24 px on every side of the board. Their colours are contrast-checked on `surface`, so the square sits in a panel. Check the labels on the device with the square.
 - **From ZOD-SQR-019 (2026-12-12):** mount `SquareControlsPanel(onReveal: controller.reveal)` under the one `SquareTodayHost`, with the screen gutters around it (16 on a phone, 24 above). It needs ZOD-SQR-019 merged (PR #128), though the Dependencies list does not name it. It replaces mounting the five controls and the summary one by one. Compare its row breaks with the screenshots on a device, with the anchor error and the Show-up-to message showing too.
+- **ZOD-SQR-020 (2026-12-13) decisions:** D14 applies; on a desktop the 360 px column is always reserved and blank while nothing is selected; on a return to the app, date-and-time labels, the details date and the anchor field are rebuilt, so a device time-zone change shows; the screenshots are matched without the legend (ZOD-SQR-018).
+- **Deferred from the code review:** every return in date-and-time mode lays all labels out again; `SquareStickyRow` has no dry layout or intrinsics; no screen-level test resizes back to desktop or checks a 3 × 3 or short desktop view; the app's route test imports the font loader from `feature_square`'s tests.
+- **Device check (2026-12-13, Android 13 phone, `-d <device id>`, debug build under `com.zodiann.app.devicetest`, Hebrew, dark):** phone portrait, tablet width in both orientations and desktop width (the last two at a lower density, restored afterwards). Seen: panel order mirrored with the square left to right; compass labels; cell borders, outer edges, `+` / `×` marks and the centre cell's rings, also at the small tablet cells; sideways swipe; a tap on a small cell selects it; a tap selects and the details appear above the square; "Show up to today" scrolls the today cell clear of the top bar; the anchor error sits under the field, and the anchor button drops to centre against field and message (the ZOD-SQR-019 deferred minor); the "anchor is after today" message takes its own line after the controls; 61 × 61 takes a tap and survives a return from the background; after a time-zone change and a return, the anchor field, details date and cell labels showed the new zone, and again after restoring it; tablet strip above the square; desktop column beside it, pinned below the top bar while scrolling, and scrolling with the page when it is taller than the view.
+- **Not checked on a device:** the today mark moving at midnight (host tests only); any speed measurement (debug build), including the relayout on return at 61 × 61; the "too far" Show-up-to message; English and the light theme.
+- **For the product owner to judge:** on a phone the first tap puts the details above the square and pushes it down (SQ-16).
+- **Seen, not changed:** a date label as wide as `13.12.26` touches the centre cell's today ring (canvas behaviour from before this task).
+
+- **Follow-up 1 (2026-12-13, Tasks 7 to 12 of the plan):** a cell is always selected, today's by default; a tap does not move the square; a centre cell that is today has one ring with its date inside it; the anchor button is level with the field (`ZodiannTextField.trailing`). The details now take room on every width at all times.
+  - **Verification (code head `c1caf5c`):** `melos run lint` exit 0; architecture 347; `flutter test` `shared_ui` 1090, `feature_square` 571, `feature_wheel` 938 (7 skipped), `apps/astro_mobile` 389. Independent review of the follow-up range: one Important finding (the page scrolled when today changed while the square was below the view), fixed test-first.
+  - **Android phone, `.devicetest` build, Hebrew, dark:** today selected on load; an invalid anchor leaves the field and button level; two taps left the square where it was, with the page at its end and again with the square's top edge part way down the screen; the centre cell shows one readable ring unselected and selected at 17 × 17, and selected at 21 × 21. Not checked on the phone: a change of today, blank space after a shrinking tap, date-and-time mode, English, the light theme, tablet and desktop widths.
+  - **Where the button is not level:** in the narrow stacked layout (a phone at large text scale) it stays under the field and its message.
+  - **Deferred:** a held page keeps extra blank below the content, until the first scroll, if the view shrinks (the keyboard opening); the blank under the details after a shrinking tap stays until the mode, size, anchor, width, text scale or language changes.
+  - **Kit:** the dialog, drawer and wheel reference manifests record the new `kit.css` hash; their pages have no cells and render byte-identical, so no image was regenerated. The square's `.png` screenshots still show the double ring.
+
+- **Follow-up 2 (2026-12-13, Tasks 13 and 14 of the plan):** the Squared and Square root rows show in numbers mode only (P11; changes SQ-17).
+  - **Verification (code head `5a0f05e`):** `melos run lint` exit 0; architecture 347; `flutter test` `feature_square` 573, `apps/astro_mobile` 389, `shared_ui` 1090, `feature_wheel` 938 (7 skipped); `test/tool/icons_generated_fresh_test.dart` 19. Independent review: one Important finding (the double-text-size layout test had stopped covering the two values), fixed.
+  - **Android phone, `.devicetest` build, Hebrew, dark, phone portrait: the square and root rows absent in dates and date-and-time modes and present in numbers mode. Not checked on the phone: the tablet strip, desktop width, English, the light theme.**
 
 ---
 

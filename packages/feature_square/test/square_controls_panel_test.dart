@@ -414,4 +414,38 @@ void main() {
       expect(find.text('15/0'), findsOneWidget);
     }
   });
+
+  testWidgets('the anchor button stays level with its box, error or not', (
+    tester,
+  ) async {
+    for (final view in [390.0, 834.0, 1440.0]) {
+      for (final mode in [SquareMode.dates, SquareMode.datetime]) {
+        await _pumpPanel(tester, view: view, mode: mode);
+        for (final invalid in [false, true]) {
+          if (invalid) {
+            await tester.enterText(find.byType(EditableText).first, '15/0');
+            await tester.testTextInput.receiveAction(TextInputAction.done);
+            await tester.pumpAndSettle();
+          }
+          final box = tester.getRect(
+            find.descendant(
+              of: find.byType(SquareAnchorField),
+              matching: find.byKey(ZodiannTextField.inputBoxKey),
+            ),
+          );
+          final button = tester.getRect(
+            find.descendant(
+              of: find.byType(SquareAnchorField),
+              matching: find.byType(ZodiannButton),
+            ),
+          );
+          expect(
+            button.center.dy,
+            box.center.dy,
+            reason: '$view ${mode.name} invalid $invalid',
+          );
+        }
+      }
+    }
+  });
 }

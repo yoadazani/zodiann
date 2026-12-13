@@ -197,11 +197,11 @@ Primary design reference for this whole section: `design-reference/zodiann/scree
 | ZOD-SQR-013 | [Build cell details: date-mode fields](gann-square/ZOD-SQR-013-build-cell-details-date-mode-fields.md) | High | Done (host; see task notes) |
 | ZOD-SQR-014 | [Implement responsive cell-size rules](gann-square/ZOD-SQR-014-implement-responsive-cell-size-rules.md) | High | Done (host; see task notes) |
 | ZOD-SQR-015 | [Implement the square's own horizontal-scroll container](gann-square/ZOD-SQR-015-implement-the-squares-own-horizontal-scroll-container.md) | High | Done (host; see task notes) |
-| ZOD-SQR-016 | [Enforce LTR-always rendering of the square](gann-square/ZOD-SQR-016-enforce-ltr-always-rendering-of-the-square.md) | Critical | In Progress |
+| ZOD-SQR-016 | [Enforce LTR-always rendering of the square](gann-square/ZOD-SQR-016-enforce-ltr-always-rendering-of-the-square.md) | Critical | Done |
 | ZOD-SQR-017 | [Build the compass axis labels around the square](gann-square/ZOD-SQR-017-build-the-compass-axis-labels-around-the-square.md) | Medium | Done (host; see task notes) |
 | ZOD-SQR-018 | [Build the square's legend](gann-square/ZOD-SQR-018-build-the-squares-legend.md) | Low | Not Started |
 | ZOD-SQR-019 | [Build the controls-panel layout and summary row](gann-square/ZOD-SQR-019-build-the-controls-panel-layout-and-summary-row.md) | High | Done (host; see task notes) |
-| ZOD-SQR-020 | [Implement responsive square-screen layout (desktop/tablet-portrait/tablet-landscape/phone)](gann-square/ZOD-SQR-020-implement-responsive-square-screen-layout-desktop-tablet-portrait.md) | High | Not Started |
+| ZOD-SQR-020 | [Implement responsive square-screen layout (desktop/tablet-portrait/tablet-landscape/phone)](gann-square/ZOD-SQR-020-implement-responsive-square-screen-layout-desktop-tablet-portrait.md) | High | Done |
 
 ### Excel Export (`excel-export/`)
 
@@ -435,7 +435,7 @@ Settings and persistence (`settings-persistence/`) depend on nearly everything u
 |---|---|---|
 | ZOD-ASP-002 | D-1 (orb editability) | §6.1 |
 | ZOD-SQR-008 (resolved) | D11 (light-theme selection border): ink line outside a white line | §6.2 |
-| ZOD-SQR-020 (partially) | D14 (tablet-portrait "wide screen" interpretation) | §6.2 |
+| ZOD-SQR-020 (resolved) | D14 (tablet-portrait "wide screen" interpretation): the strip above the square | §6.2 |
 | ZOD-XLS-003 | The EX open decision (numeric-anchor interpretation) | §6.2 |
 | ~~ZOD-WHL-011, ZOD-GAN-003~~ | ~~The DST-hour-jump planning constraint~~ — **resolved 2026-11-12** (see the ZOD-GAN-003 Notes) | §6.2 |
 | ZOD-SET-006 (Sidereal row) | D19 (whether to show disabled planned options at all) | §6.2 |
@@ -468,7 +468,7 @@ These are places the design reference made a judgment call that stretches or int
 |---|---|---|
 | D6 | Compact-wheel display-spread threshold is 16°, not WH-4's literal 11° (decided: 16°, ZOD-WHL-024) | ZOD-WHL-005, ZOD-WHL-024 |
 | D11 (resolved) | Light-theme selected-cell border adds an ink outline outside the spec's literal "white border" | ZOD-SQR-008 |
-| D14 | Tablet-portrait square details use the phone ("above") rule, as an interpretation of SQ-16's undefined "wide screen" | ZOD-SQR-020 |
+| D14 (resolved: applies as written) | Tablet-portrait square details use the phone ("above") rule, as an interpretation of SQ-16's undefined "wide screen" | ZOD-SQR-020 |
 | D15 | Numbers mode hides the anchor field entirely (doesn't resolve the separate open numeric-anchor Excel question) | ZOD-SQR-002 |
 | D18 | Settings mocks aspect orbs as editable, which may conflict with D-1's "no editing" default | ZOD-SET-006, ZOD-ASP-002 |
 | D19 | Sidereal/Topocentric shown as visible (disabled/planned) options rather than hidden entirely | ZOD-SET-006, ZOD-EXT-004 |

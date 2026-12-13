@@ -44,6 +44,7 @@ No visual design reference in `design-reference/` (this is a data sheet, not a s
 ## Notes
 
 - **From ZOD-L10-007 (2026-11-14):** the Cell list direction column is a live formula pointing back to the cell (EX-14). `CompassDirection` and `ZodiannLocalizations.directionName` supply the localized labels the formula selects from, not stored values. Localized at export time (XLS-016).
+- **From ZOD-SQR-020 Follow-up 2 (2026-12-13):** on screen, the square and the square root now show in numbers mode only (P11). EX-2 still names both for every mode (and EX-14 the number squared). Confirm with the product owner whether the export follows the same rule before implementing.
 
 ---
 

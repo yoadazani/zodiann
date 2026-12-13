@@ -32,11 +32,11 @@ Each entry records what was decided, why, and whether it needs your approval. En
 
 **D11. Selection border in the light theme. Needs approval.** SQ-16 says the selected cell gets a **white** border. On the light theme's white cells, a white border is invisible. The design keeps the white line and adds a 2 px ink outline outside it, so the dark theme is exactly white and the light theme is white plus ink. If you want the selection to stay strictly white in light theme, it will need a different background behind the square.
 
-**D12. Border stacking order.** From the outside in: selected, today, center. This keeps every combination readable, and the center-is-today case is a double turquoise border as SQ-7 requires.
+**D12. Border stacking order.** From the outside in: selected, today, center. This keeps every combination readable, and the center-is-today case is one turquoise ring (SQ-7), so the date stays readable. The `.png` screenshots still show the earlier double ring and were not regenerated.
 
 **D13. Compass labels around the square.** "90° N", "180° E", "270° S" and "0° W" sit outside the four edges. They put Appendix C's directions and the legend's "how the angle is measured" right on the square, and they also show that the square doesn't mirror in Hebrew.
 
-**D14. Details above the square on tablet portrait.** SQ-16 defines only "wide screen: beside" and "phone: above". An 834 px tablet can't fit a 13×13 square plus a 360 px panel side by side, so portrait tablets use the phone rule in a wider strip, and landscape tablets use the desktop rule. **Needs approval** as an interpretation of "wide screen".
+**D14. Details above the square on tablet portrait.** SQ-16 defines only "wide screen: beside" and "phone: above". An 834 px tablet can't fit a 13×13 square plus a 360 px panel side by side, so portrait tablets use the phone rule in a wider strip, and landscape tablets use the desktop rule. **Approved** (ZOD-SQR-020) as an interpretation of "wide screen".
 
 **D15. The anchor field and "Show up to today" are hidden in numbers mode.** SQ-5 ties the anchor to "a date, or a date and time", and numbers mode always has 1 in the center (SQ-2). This doesn't decide the open Excel question about a numeric anchor (EX section), which stays open.
 
@@ -55,6 +55,8 @@ Each entry records what was decided, why, and whether it needs your approval. En
 **D21. Sample data.** The wheel uses one plausible sample moment, 9 Nov 2026 12:00 local, with retrograde Mercury and Venus, a new Moon beside the Sun, and Mars conjunct Jupiter. Aspects, sign and degree splits and the display spread are computed from those positions with the spec's real rules. The positions and crossing rows are **illustrative**, not ephemeris output. Every square value, angle, ring, offset and highlight is computed exactly from the spec's spiral formulas: the 9×9 square shows 16 blue, 16 yellow and 16 gray cells, 49 sits 3 left and 3 down on the 315° diagonal, and 139 sits on the 90° axis.
 
 **D22. No invented specifics.** Where the spec leaves a value open (the supported date range, Delta T precision), the copy says what the spec says ("the coverage of the packaged data files") instead of inventing a number.
+
+**D23. The square and the square root are for numbers only.** The cell details show "Squared" and "Square root" in numbers mode. In the date modes a cell stands for a date, and neither row is shown (SQ-17). The `.png` screenshots are not regenerated, so the date-mode ones still show the two rows.
 
 ## Process
 

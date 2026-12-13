@@ -20,27 +20,28 @@ bool _validSize(int size) =>
 
 /// The Square of Nine screen's state (ZOD-SQR-001, ZOD-SQR-002).
 ///
-/// The mode, the side length, the anchor and the selected cell's number. It is
+/// The mode, the side length, the anchor and the tapped cell's number. It is
 /// the screen's one state provider's value (ARCH-3): later tasks add the step
 /// hours and the rest here. Everything derived from it is a pure function of
 /// it (`square_derived.dart`).
 ///
 /// The selection is a cell *number*, not a grid position, so it keeps its
-/// meaning when the size changes.
+/// meaning when the size changes. Until a cell is tapped it follows today
+/// (`squareShownCell`), so the screen always has a selected cell.
 @immutable
 final class SquareState {
   /// A state at [anchor]; the mode and size default to [defaultSquareMode] and
-  /// [defaultSquareSize] with nothing selected.
+  /// [defaultSquareSize] with no cell tapped.
   SquareState({
     required this.anchor,
     this.mode = defaultSquareMode,
     this.size = defaultSquareSize,
     this.customSize = false,
-    this.selectedCell,
+    this.pickedCell,
   }) : assert(_validSize(size), 'size must be odd, between 3 and 61'),
        assert(
-         squareSelectionIsValid(size: size, selectedCell: selectedCell),
-         'the selected cell must be in the square',
+         squareSelectionIsValid(size: size, selectedCell: pickedCell),
+         'the picked cell must be in the square',
        );
 
   /// Numbers, dates, or date and time (SQ-1).
@@ -59,24 +60,25 @@ final class SquareState {
   /// it.
   final OffsetDateTime anchor;
 
-  /// The selected cell's number, or null. At most `size * size`.
-  final int? selectedCell;
+  /// The tapped cell's number, or null while the selection follows today. At
+  /// most `size * size`.
+  final int? pickedCell;
 
-  /// This state with the given fields replaced; [clearSelection] drops the
-  /// selection (a null [selectedCell] means "keep").
+  /// This state with the given fields replaced; [clearPick] makes the
+  /// selection follow today again (a null [pickedCell] means "keep").
   SquareState copyWith({
     SquareMode? mode,
     int? size,
-    int? selectedCell,
+    int? pickedCell,
     OffsetDateTime? anchor,
     bool? customSize,
-    bool clearSelection = false,
+    bool clearPick = false,
   }) => SquareState(
     anchor: anchor ?? this.anchor,
     mode: mode ?? this.mode,
     size: size ?? this.size,
     customSize: customSize ?? this.customSize,
-    selectedCell: clearSelection ? null : (selectedCell ?? this.selectedCell),
+    pickedCell: clearPick ? null : (pickedCell ?? this.pickedCell),
   );
 
   @override
@@ -86,16 +88,16 @@ final class SquareState {
       other.anchor == anchor &&
       other.size == size &&
       other.customSize == customSize &&
-      other.selectedCell == selectedCell;
+      other.pickedCell == pickedCell;
 
   @override
-  int get hashCode => Object.hash(mode, size, customSize, anchor, selectedCell);
+  int get hashCode => Object.hash(mode, size, customSize, anchor, pickedCell);
 
   @override
   String toString() =>
       'SquareState(mode: ${mode.name}, size: $size, customSize: $customSize, '
       'anchor: $anchor, '
-      'selectedCell: $selectedCell)';
+      'pickedCell: $pickedCell)';
 }
 
 /// Changes the Square screen's state (ZOD-SQR-001).
@@ -108,15 +110,16 @@ class SquareController extends Notifier<SquareState> {
     ),
   );
 
-  /// Switches the mode. The size and the selected cell are kept (SQ-1): the
-  /// selection is only ever dropped by a resize.
+  /// Switches the mode. The size and a tapped cell are kept (SQ-1); an
+  /// untapped selection follows today in the new mode.
   void setMode(SquareMode mode) {
     if (mode == state.mode) return;
     state = state.copyWith(mode: mode);
   }
 
-  /// Sets the side length. A selected cell beyond the new square is cleared,
-  /// and growing the square again does not bring it back.
+  /// Sets the side length. A tapped cell beyond the new square is dropped, so
+  /// the selection follows today, and growing the square does not bring it
+  /// back.
   ///
   /// Throws [ArgumentError] unless [size] is odd and from 3 to 61.
   void setSize(int size) {
@@ -126,9 +129,9 @@ class SquareController extends Notifier<SquareState> {
     if (size == state.size) return;
     final keep = squareSelectionIsValid(
       size: size,
-      selectedCell: state.selectedCell,
+      selectedCell: state.pickedCell,
     );
-    state = state.copyWith(size: size, clearSelection: !keep);
+    state = state.copyWith(size: size, clearPick: !keep);
   }
 
   /// Chooses one of the preset sides (9, 13, 17, 21) and ends the Custom choice.
@@ -185,8 +188,9 @@ class SquareController extends Notifier<SquareState> {
 
   /// "Show up to today" / "Show up to now" (SQ-6): sizes the square to the
   /// smallest valid side that holds the cell of today (dates) or of the
-  /// current block (date and time), chooses Custom, and selects that cell,
-  /// even when the current square is larger. Returns what it did.
+  /// current block (date and time), chooses Custom, and lets the selection
+  /// follow today, which is that cell, even when the current square is larger.
+  /// Returns what it did.
   ///
   /// Today beyond the largest square sets 61 x 61 and Custom and leaves the
   /// selection. An anchor after today, and numbers mode, change nothing. The
@@ -201,8 +205,8 @@ class SquareController extends Notifier<SquareState> {
     );
     final SquareState next;
     switch (plan) {
-      case SquareShowTodayFits(:final side, :final cell):
-        next = state.copyWith(size: side, customSize: true, selectedCell: cell);
+      case SquareShowTodayFits(:final side):
+        next = state.copyWith(size: side, customSize: true, clearPick: true);
       case SquareShowTodayTooFar():
         next = state.copyWith(size: SquareConfig.maxSize, customSize: true);
       case SquareShowTodayAnchorAfter() || SquareShowTodayNotApplicable():
@@ -212,14 +216,14 @@ class SquareController extends Notifier<SquareState> {
     return SquareShowTodayResult(plan);
   }
 
-  /// Selects cell [cell], or clears the selection when null.
+  /// Selects cell [cell], which stays selected while the square holds it.
   ///
   /// Throws [ArgumentError] for a cell outside the current square.
-  void select(int? cell) {
+  void select(int cell) {
     if (!squareSelectionIsValid(size: state.size, selectedCell: cell)) {
       throw ArgumentError.value(cell, 'cell', 'is not in the square');
     }
-    state = state.copyWith(selectedCell: cell, clearSelection: cell == null);
+    state = state.copyWith(pickedCell: cell);
   }
 }
 

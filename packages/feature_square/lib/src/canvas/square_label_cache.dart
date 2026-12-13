@@ -46,6 +46,7 @@ final class SquareLabelKey {
     required this.anchor,
     required this.stepHours,
     required this.zone,
+    this.zoneRevision = 0,
     required this.style,
   });
 
@@ -67,6 +68,9 @@ final class SquareLabelKey {
   /// The zone date and time cells are shown in.
   final LocalTimeZone zone;
 
+  /// Raised when the same [zone] may answer differently.
+  final int zoneRevision;
+
   /// The text style of the date or number line. Only what changes the layout
   /// counts: a different colour is the same key (a theme change recolours the
   /// laid-out labels, [SquareLabelCache.recolor], it does not lay them out
@@ -83,6 +87,7 @@ final class SquareLabelKey {
       other.anchor.offsetMinutes == anchor.offsetMinutes &&
       other.stepHours == stepHours &&
       other.zone == zone &&
+      other.zoneRevision == zoneRevision &&
       other.style.compareTo(style).index < RenderComparison.layout.index;
 
   @override
@@ -94,6 +99,7 @@ final class SquareLabelKey {
     anchor.offsetMinutes,
     stepHours,
     zone,
+    zoneRevision,
     style.fontSize,
     style.fontFamily,
     style.fontWeight,
@@ -143,6 +149,7 @@ final class SquareLabelCache {
     required this.anchor,
     required this.stepHours,
     required this.zone,
+    this.zoneRevision = 0,
     required this._style,
     required this._colors,
     required this._centerInk,
@@ -163,6 +170,9 @@ final class SquareLabelCache {
 
   /// The zone date and time cells are shown in.
   final LocalTimeZone zone;
+
+  /// The revision of [zone] the labels were laid out with.
+  final int zoneRevision;
 
   /// The text style of the number or date line; it must carry a colour.
   TextStyle get style => _style;
@@ -190,6 +200,7 @@ final class SquareLabelCache {
     anchor: anchor,
     stepHours: stepHours,
     zone: zone,
+    zoneRevision: zoneRevision,
     style: style,
   );
 

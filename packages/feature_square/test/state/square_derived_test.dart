@@ -3,6 +3,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gann_core/gann_core.dart' show SquareConfig;
 
 void main() {
+  group('squareShownCell', () {
+    test('the picked cell wins, then today inside the square, else 1', () {
+      expect(squareShownCell(picked: 7, today: 5, size: 3), 7);
+      expect(squareShownCell(picked: null, today: 5, size: 3), 5);
+      expect(squareShownCell(picked: null, today: 9, size: 3), 9);
+      expect(squareShownCell(picked: null, today: null, size: 3), 1);
+      expect(squareShownCell(picked: null, today: 10, size: 3), 1);
+    });
+  });
+
   group('squareSideForCells', () {
     test('rounds up to the next odd side', () {
       const cases = {

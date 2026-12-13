@@ -111,15 +111,15 @@ void main() {
         anchor: _daysBefore(10),
         onReveal: (cell) {
           final s = c.read(squareStateProvider);
-          reveals.add((cell: cell, selected: s.selectedCell, size: s.size));
+          reveals.add((cell: cell, selected: s.pickedCell, size: s.size));
         },
       );
       await _tap(tester);
       final s = c.read(squareStateProvider);
       expect(s.size, 5);
       expect(s.customSize, isTrue);
-      expect(s.selectedCell, 11);
-      expect(reveals, [(cell: 11, selected: 11, size: 5)]);
+      expect(s.pickedCell, isNull);
+      expect(reveals, [(cell: 11, selected: null, size: 5)]);
       expect(_banner(), findsNothing);
     });
 
@@ -129,7 +129,7 @@ void main() {
       final c = await _pump(tester, anchor: _daysBefore(3720));
       await _tap(tester);
       expect(c.read(squareStateProvider).size, 61);
-      expect(c.read(squareStateProvider).selectedCell, 3721);
+      expect(c.read(squareStateProvider).pickedCell, isNull);
       expect(_banner(), findsNothing);
     });
 
@@ -142,7 +142,7 @@ void main() {
         onReveal: (cell) => revealed = cell,
       );
       await _tap(tester);
-      expect(c.read(squareStateProvider).selectedCell, 3);
+      expect(c.read(squareStateProvider).pickedCell, isNull);
       expect(revealed, 3);
     });
   });
@@ -297,7 +297,7 @@ void main() {
       await tester.pump();
       await _tap(tester);
       expect(_banner(), findsNothing);
-      expect(c.read(squareStateProvider).selectedCell, 4);
+      expect(c.read(squareStateProvider).pickedCell, isNull);
     });
 
     testWidgets('accepted: the clock passing the anchor leaves the banner '
@@ -309,7 +309,7 @@ void main() {
       expect(_banner(), findsOneWidget);
       await _tap(tester);
       expect(_banner(), findsNothing);
-      expect(c.read(squareStateProvider).selectedCell, 1);
+      expect(c.read(squareStateProvider).pickedCell, isNull);
     });
   });
 

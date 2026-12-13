@@ -93,6 +93,12 @@ void _expectPair(String label, String value) {
   );
 }
 
+/// The number in the head, which says which cell is shown.
+Finder _head(String number) => find.descendant(
+  of: find.byType(SquareCellHead),
+  matching: find.text(number),
+);
+
 const _labels = [
   'Squared',
   'Square root',
@@ -111,6 +117,7 @@ void main() {
     tester,
   ) async {
     final (controller, _) = await _pump(tester);
+    controller.setMode(SquareMode.numbers);
     await _select(tester, controller, 139);
     for (final text in [
       'Cell',
@@ -150,6 +157,7 @@ void main() {
 
   testWidgets('lists the rows in order', (tester) async {
     final (controller, _) = await _pump(tester);
+    controller.setMode(SquareMode.numbers);
     await _select(tester, controller, 139);
     final tops = [
       for (final label in _labels) tester.getTopLeft(find.text(label)).dy,
@@ -161,6 +169,7 @@ void main() {
 
   testWidgets('puts each value in its own row', (tester) async {
     final (controller, _) = await _pump(tester);
+    controller.setMode(SquareMode.numbers);
     await _select(tester, controller, 139);
     _expectPair('Squared', '139² = 19,321');
     _expectPair('Square root', '√139 = 11.7898');
@@ -177,6 +186,40 @@ void main() {
     _expectPair('Offset from center', '2 left, 1 down');
     _expectPair('Multiple of 45°', 'No');
     _expectPair('Multiple of 22.5°', 'Yes');
+  });
+
+  testWidgets('shows the square and root for a number only', (tester) async {
+    final (controller, _) = await _pump(tester);
+    await _select(tester, controller, 139);
+    for (final mode in [
+      SquareMode.numbers,
+      SquareMode.dates,
+      SquareMode.datetime,
+      SquareMode.numbers,
+    ]) {
+      controller.setMode(mode);
+      await tester.pumpAndSettle();
+      final number = mode == SquareMode.numbers;
+      for (final text in [
+        'Squared',
+        'Square root',
+        '139² = 19,321',
+        '√139 = 11.7898',
+      ]) {
+        expect(
+          find.text(text),
+          number ? findsOneWidget : findsNothing,
+          reason: '$text in $mode',
+        );
+      }
+      expect(_head('139'), findsOneWidget, reason: '$mode');
+      _expectPair('Ring', '6 (48 cells)');
+      _expectPair('Angle', '90°');
+      _expectPair('Direction', 'Axis, north');
+      _expectPair('Offset from center', '6 up');
+      _expectPair('Multiple of 45°', 'Yes');
+      _expectPair('Multiple of 22.5°', 'Yes');
+    }
   });
 
   testWidgets('tags the highlight of the selected cell', (tester) async {
@@ -213,24 +256,39 @@ void main() {
     expect(_tags(tester), [ZodiannTagVariant.center, ZodiannTagVariant.today]);
   });
 
-  testWidgets('takes no room with nothing selected', (tester) async {
-    await _pump(tester);
-    expect(find.byType(ZodiannPanel), findsNothing);
-    expect(tester.getSize(find.byType(SquareCellDetails)).height, 0);
+  testWidgets('with nothing picked it shows today, never nothing', (
+    tester,
+  ) async {
+    final (controller, _) = await _pump(tester);
+    // 15.4.2026 to 9.11.2026 is cell 209.
+    expect(_head('209'), findsOneWidget);
+    controller.setMode(SquareMode.numbers);
+    await tester.pumpAndSettle();
+    expect(_head('1'), findsOneWidget);
   });
 
-  testWidgets('empties when a resize drops the selection', (tester) async {
+  testWidgets('returns to today when a resize drops the picked cell', (
+    tester,
+  ) async {
     final (controller, _) = await _pump(tester);
-    await _select(tester, controller, 139);
-    expect(find.byType(ZodiannPanel), findsOneWidget);
+    controller.setSize(21);
+    await _select(tester, controller, 300);
+    expect(_head('300'), findsOneWidget);
+    controller.setSize(17);
+    await tester.pump();
+    expect(_head('209'), findsOneWidget);
+    // Too small for today: the centre, and the old pick does not come back.
     controller.setSize(9);
     await tester.pump();
-    expect(find.byType(ZodiannPanel), findsNothing);
-    expect(tester.takeException(), isNull);
+    expect(_head('1'), findsOneWidget);
+    controller.setSize(21);
+    await tester.pump();
+    expect(_head('209'), findsOneWidget);
   });
 
   testWidgets('keeps the math left to right in Hebrew', (tester) async {
     final (controller, _) = await _pump(tester, locale: const Locale('he'));
+    controller.setMode(SquareMode.numbers);
     await _select(tester, controller, 139);
     for (final text in ['139² = 19,321', '√139 = 11.7898']) {
       _expectOneLine(tester, text);
@@ -263,6 +321,7 @@ void main() {
 
   testWidgets('puts values at the right in English', (tester) async {
     final (controller, _) = await _pump(tester);
+    controller.setMode(SquareMode.numbers);
     await _select(tester, controller, 139);
     const text = '139² = 19,321';
     expect(
@@ -318,21 +377,20 @@ void main() {
     }
 
     await _select(tester, controller, 10);
-    expectFits('10', [
-      '10² = 100',
-      '√10 = 3.1623',
-      'Friday, 24 April 2026',
-      '9 days after the anchor',
-    ]);
+    expectFits('10', ['Friday, 24 April 2026', '9 days after the anchor']);
     controller.setSize(61);
     await _select(tester, controller, 3721);
     expect(find.text('3,721'), findsOneWidget);
     expectFits('3,721', [
-      '3,721² = 13,845,841',
-      '√3,721 = 61.0000',
       'Saturday, 21 June 2036',
       '3,720 days after the anchor',
     ]);
+
+    controller.setMode(SquareMode.numbers);
+    await tester.pumpAndSettle();
+    expectFits('3,721', ['3,721² = 13,845,841', '√3,721 = 61.0000']);
+    await _select(tester, controller, 10);
+    expectFits('10', ['10² = 100', '√10 = 3.1623']);
   });
 
   testWidgets('shows the date block between the head and the rows', (

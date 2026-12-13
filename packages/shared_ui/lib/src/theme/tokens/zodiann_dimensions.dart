@@ -394,6 +394,18 @@ abstract final class ZodiannSize {
   /// label (MASTER §8.2 "Axis labels", kit.css `.sq-frame`).
   static const double squareAxisBand = 24.0;
 
+  /// The details column beside the square on a desktop (MASTER §8.1,
+  /// `square.html` `.sq-layout`).
+  static const double squareDetailsColumn = 360.0;
+
+  /// The head's column in the tablet's details strip (MASTER §8.1,
+  /// `square.html` `.details`).
+  static const double squareDetailsHeadColumn = 240.0;
+
+  /// The cell number's size in the phone's details (`square.html`
+  /// `.det-head .n` below 700).
+  static const double squareDetailsNumberPhone = 38.0;
+
   /// Tags: height (MASTER §10 "Tags", kit.css `.tag`).
   static const double tag = 24.0;
 

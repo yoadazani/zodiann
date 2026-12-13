@@ -1,14 +1,15 @@
 import 'dart:math' as math;
-import 'dart:ui' show Offset;
+import 'dart:ui' show Offset, Rect;
 
+import 'square_border_layer.dart';
 import 'square_layer.dart';
 
 /// Each cell's text, centred in the cell: the number or the date, and in date
 /// and time mode the time under the date as one centred block.
 ///
-/// A block wider or taller than its cell is scaled down to fit, never
-/// clipped. That is a safety net (the SQ-20 cell sizes are meant to hold the
-/// text) and is not in the design kit, whose CSS has no fit logic.
+/// A block wider or taller than the space inside its cell's border bands is
+/// scaled down to fit, never clipped, so a ring never crosses the text. The
+/// design kit's CSS has no such fit logic.
 final class SquareLabelsLayer implements SquareLayer {
   /// The labels layer.
   const SquareLabelsLayer();
@@ -19,7 +20,7 @@ final class SquareLabelsLayer implements SquareLayer {
     final entries = drawing.labels.entries;
     for (var i = 0; i < entries.length; i++) {
       final entry = entries[i];
-      final rect = drawing.geometry.cellRectFor(i + 1);
+      final rect = _textRect(drawing, i + 1);
       final first = entry.primary;
       final second = entry.secondary;
       final width = math.max(first.width, second?.width ?? 0);
@@ -49,5 +50,21 @@ final class SquareLabelsLayer implements SquareLayer {
       }
       if (!fits) canvas.restore();
     }
+  }
+
+  /// Cell [n] less the bands its border takes.
+  Rect _textRect(SquareDrawing drawing, int n) {
+    final rect = drawing.geometry.cellRectFor(n);
+    final selected = n == drawing.selectedCell;
+    final today = n == drawing.todayCell;
+    // Only these cells have a border, so the rest skip the list.
+    if (n != 1 && !selected && !today) return rect;
+    final bands = squareCellBorder(
+      selected: selected,
+      today: today,
+      center: n == 1,
+      colors: drawing.colors,
+    ).length;
+    return rect.deflate(bands * squareBorderWidth);
   }
 }

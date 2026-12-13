@@ -293,12 +293,12 @@ void main() {
         await tester.enterText(_cells, prefix);
         await tester.pump();
         expect(_state(tester).size, 17, reason: prefix);
-        expect(_state(tester).selectedCell, 280, reason: prefix);
+        expect(_state(tester).pickedCell, 280, reason: prefix);
       }
       await tester.testTextInput.receiveAction(TextInputAction.done);
       await tester.pump();
       expect(_state(tester).size, 19);
-      expect(_state(tester).selectedCell, 280);
+      expect(_state(tester).pickedCell, 280);
     });
 
     testWidgets('leaving the field applies a valid value', (tester) async {
