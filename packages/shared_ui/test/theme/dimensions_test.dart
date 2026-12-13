@@ -111,6 +111,8 @@ void main() {
       'logoMin': (ZodiannSize.logoMin, 40),
       'logoDrawer': (ZodiannSize.logoDrawer, 40),
       'logoAbout': (ZodiannSize.logoAbout, 132),
+      // ZOD-SQR-017: MASTER §8.2, kit.css .sq-frame.
+      'squareAxisBand': (ZodiannSize.squareAxisBand, 24),
       // ZOD-UI-009: MASTER §10 "Tags", kit.css `.tag` (height 24, gap 6)
       // and its 1.5 px inset outline (today, center).
       'tag': (ZodiannSize.tag, 24),

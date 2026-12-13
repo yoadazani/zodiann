@@ -423,6 +423,22 @@
   "@squareLineCenter": {
     "description": "Highlight sentence of the center cell (kit.js lineCenter). ZOD-SQR-012, SQ-17."
   },
+  "squareAxisWest": "מע׳",
+  "@squareAxisWest": {
+    "description": "The letter of the compass label on the square's start (left) edge, after the degree (kit.js axW; ZOD-SQR-017)."
+  },
+  "squareAxisNorth": "צפ׳",
+  "@squareAxisNorth": {
+    "description": "The letter of the compass label on the square's top edge, after the degree (kit.js axN; ZOD-SQR-017)."
+  },
+  "squareAxisEast": "מז׳",
+  "@squareAxisEast": {
+    "description": "The letter of the compass label on the square's end (right) edge, after the degree (kit.js axE; ZOD-SQR-017)."
+  },
+  "squareAxisSouth": "דר׳",
+  "@squareAxisSouth": {
+    "description": "The letter of the compass label on the square's bottom edge, after the degree (kit.js axS; ZOD-SQR-017)."
+  },
   "squareScrollHint": "מחליקים את הריבוע הצידה",
   "@squareScrollHint": {
     "description": "Phone only, above a square wider than the screen (kit.js scrollHint; ZOD-SQR-015, MASTER 8.1)."

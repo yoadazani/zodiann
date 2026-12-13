@@ -957,6 +957,22 @@
   "@squareLineCenter": {
     "description": "Highlight sentence of the center cell (kit.js lineCenter). ZOD-SQR-012, SQ-17."
   },
+  "squareAxisWest": "W",
+  "@squareAxisWest": {
+    "description": "The letter of the compass label on the square's start (left) edge, after the degree (kit.js axW; ZOD-SQR-017)."
+  },
+  "squareAxisNorth": "N",
+  "@squareAxisNorth": {
+    "description": "The letter of the compass label on the square's top edge, after the degree (kit.js axN; ZOD-SQR-017)."
+  },
+  "squareAxisEast": "E",
+  "@squareAxisEast": {
+    "description": "The letter of the compass label on the square's end (right) edge, after the degree (kit.js axE; ZOD-SQR-017)."
+  },
+  "squareAxisSouth": "S",
+  "@squareAxisSouth": {
+    "description": "The letter of the compass label on the square's bottom edge, after the degree (kit.js axS; ZOD-SQR-017)."
+  },
   "squareScrollHint": "Swipe the square sideways",
   "@squareScrollHint": {
     "description": "Phone only, above a square wider than the screen (kit.js scrollHint; ZOD-SQR-015, MASTER 8.1)."

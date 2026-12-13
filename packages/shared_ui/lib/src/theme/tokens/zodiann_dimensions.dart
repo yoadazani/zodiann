@@ -390,6 +390,10 @@ abstract final class ZodiannSize {
   /// The logo in the About hero (MASTER §9).
   static const double logoAbout = 132.0;
 
+  /// The band outside each edge of the Square of Nine that holds its compass
+  /// label (MASTER §8.2 "Axis labels", kit.css `.sq-frame`).
+  static const double squareAxisBand = 24.0;
+
   /// Tags: height (MASTER §10 "Tags", kit.css `.tag`).
   static const double tag = 24.0;
 

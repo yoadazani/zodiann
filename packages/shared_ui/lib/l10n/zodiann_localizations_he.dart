@@ -676,6 +676,18 @@ class ZodiannLocalizationsHe extends ZodiannLocalizations {
   String get squareLineCenter => 'למרכז אין זווית';
 
   @override
+  String get squareAxisWest => 'מע׳';
+
+  @override
+  String get squareAxisNorth => 'צפ׳';
+
+  @override
+  String get squareAxisEast => 'מז׳';
+
+  @override
+  String get squareAxisSouth => 'דר׳';
+
+  @override
   String get squareScrollHint => 'מחליקים את הריבוע הצידה';
 
   @override

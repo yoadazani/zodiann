@@ -1164,6 +1164,30 @@ abstract class ZodiannLocalizations {
   /// **'The center has no angle'**
   String get squareLineCenter;
 
+  /// The letter of the compass label on the square's start (left) edge, after the degree (kit.js axW; ZOD-SQR-017).
+  ///
+  /// In en, this message translates to:
+  /// **'W'**
+  String get squareAxisWest;
+
+  /// The letter of the compass label on the square's top edge, after the degree (kit.js axN; ZOD-SQR-017).
+  ///
+  /// In en, this message translates to:
+  /// **'N'**
+  String get squareAxisNorth;
+
+  /// The letter of the compass label on the square's end (right) edge, after the degree (kit.js axE; ZOD-SQR-017).
+  ///
+  /// In en, this message translates to:
+  /// **'E'**
+  String get squareAxisEast;
+
+  /// The letter of the compass label on the square's bottom edge, after the degree (kit.js axS; ZOD-SQR-017).
+  ///
+  /// In en, this message translates to:
+  /// **'S'**
+  String get squareAxisSouth;
+
   /// Phone only, above a square wider than the screen (kit.js scrollHint; ZOD-SQR-015, MASTER 8.1).
   ///
   /// In en, this message translates to:
