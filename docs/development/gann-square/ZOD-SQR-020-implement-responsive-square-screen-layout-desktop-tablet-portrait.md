@@ -6,7 +6,7 @@
 - **Category:** [Gann Square of Nine](../README.md#gann-square) (`gann-square/`)
 - **Phase:** Phase 3
 - **Priority:** High
-- **Status:** In Progress
+- **Status:** Done
 - **Scope:** MVP
 
 ## Description
@@ -26,10 +26,10 @@ Arrange the controls panel, square, and details panel per breakpoint, including 
 
 ## Acceptance Criteria
 
-- [ ] Each breakpoint's layout matches its corresponding screenshot.
-- [ ] Tablet-portrait specifically matches D14's "phone rule in a wider strip" interpretation, flagged in any design review as pending explicit approval.
+- [x] Each breakpoint's layout matches its corresponding screenshot.
+- [x] Tablet-portrait specifically matches D14's "phone rule in a wider strip" interpretation, flagged in any design review as pending explicit approval.
   - Note (2026-12-13): the approval this waits for was given; D14 applies.
-- [ ] The assembled screen's page never scrolls horizontally at any breakpoint, with the square at its largest size (NFR-C2; ZOD-SQR-015 proves it only for the square's own scroll container).
+- [x] The assembled screen's page never scrolls horizontally at any breakpoint, with the square at its largest size (NFR-C2; ZOD-SQR-015 proves it only for the square's own scroll container).
 
 ## Dependencies
 
@@ -63,6 +63,10 @@ Arrange the controls panel, square, and details panel per breakpoint, including 
 - **From ZOD-SQR-019 (2026-12-12):** mount `SquareControlsPanel(onReveal: controller.reveal)` under the one `SquareTodayHost`, with the screen gutters around it (16 on a phone, 24 above). It needs ZOD-SQR-019 merged (PR #128), though the Dependencies list does not name it. It replaces mounting the five controls and the summary one by one. Compare its row breaks with the screenshots on a device, with the anchor error and the Show-up-to message showing too.
 - **ZOD-SQR-020 (2026-12-13) decisions:** D14 applies; on a desktop the 360 px column is always reserved and blank while nothing is selected; on a return to the app, date-and-time labels, the details date and the anchor field are rebuilt, so a device time-zone change shows; the screenshots are matched without the legend (ZOD-SQR-018).
 - **Deferred from the code review:** every return in date-and-time mode lays all labels out again; `SquareStickyRow` has no dry layout or intrinsics; no screen-level test resizes back to desktop or checks a 3 × 3 or short desktop view; the app's route test imports the font loader from `feature_square`'s tests.
+- **Device check (2026-12-13, Android 13 phone, `-d <device id>`, debug build under `com.zodiann.app.devicetest`, Hebrew, dark):** phone portrait, tablet width in both orientations and desktop width (the last two at a lower density, restored afterwards). Seen: panel order mirrored with the square left to right; compass labels; cell borders, outer edges, `+` / `×` marks and the centre cell's rings, also at the small tablet cells; sideways swipe; a tap on a small cell selects it; a tap selects and the details appear above the square; "Show up to today" scrolls the today cell clear of the top bar; the anchor error sits under the field, and the anchor button drops to centre against field and message (the ZOD-SQR-019 deferred minor); the "anchor is after today" message takes its own line after the controls; 61 × 61 takes a tap and survives a return from the background; after a time-zone change and a return, the anchor field, details date and cell labels showed the new zone, and again after restoring it; tablet strip above the square; desktop column beside it, pinned below the top bar while scrolling, and scrolling with the page when it is taller than the view.
+- **Not checked on a device:** the today mark moving at midnight (host tests only); any speed measurement (debug build), including the relayout on return at 61 × 61; the "too far" Show-up-to message; English and the light theme.
+- **For the product owner to judge:** on a phone the first tap puts the details above the square and pushes it down (SQ-16).
+- **Seen, not changed:** a date label as wide as `13.12.26` touches the centre cell's today ring (canvas behaviour from before this task).
 
 ---
 

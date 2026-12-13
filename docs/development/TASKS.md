@@ -197,11 +197,11 @@ Primary design reference for this whole section: `design-reference/zodiann/scree
 | ZOD-SQR-013 | [Build cell details: date-mode fields](gann-square/ZOD-SQR-013-build-cell-details-date-mode-fields.md) | High | Done (host; see task notes) |
 | ZOD-SQR-014 | [Implement responsive cell-size rules](gann-square/ZOD-SQR-014-implement-responsive-cell-size-rules.md) | High | Done (host; see task notes) |
 | ZOD-SQR-015 | [Implement the square's own horizontal-scroll container](gann-square/ZOD-SQR-015-implement-the-squares-own-horizontal-scroll-container.md) | High | Done (host; see task notes) |
-| ZOD-SQR-016 | [Enforce LTR-always rendering of the square](gann-square/ZOD-SQR-016-enforce-ltr-always-rendering-of-the-square.md) | Critical | In Progress |
+| ZOD-SQR-016 | [Enforce LTR-always rendering of the square](gann-square/ZOD-SQR-016-enforce-ltr-always-rendering-of-the-square.md) | Critical | Done |
 | ZOD-SQR-017 | [Build the compass axis labels around the square](gann-square/ZOD-SQR-017-build-the-compass-axis-labels-around-the-square.md) | Medium | Done (host; see task notes) |
 | ZOD-SQR-018 | [Build the square's legend](gann-square/ZOD-SQR-018-build-the-squares-legend.md) | Low | Not Started |
 | ZOD-SQR-019 | [Build the controls-panel layout and summary row](gann-square/ZOD-SQR-019-build-the-controls-panel-layout-and-summary-row.md) | High | Done (host; see task notes) |
-| ZOD-SQR-020 | [Implement responsive square-screen layout (desktop/tablet-portrait/tablet-landscape/phone)](gann-square/ZOD-SQR-020-implement-responsive-square-screen-layout-desktop-tablet-portrait.md) | High | In Progress |
+| ZOD-SQR-020 | [Implement responsive square-screen layout (desktop/tablet-portrait/tablet-landscape/phone)](gann-square/ZOD-SQR-020-implement-responsive-square-screen-layout-desktop-tablet-portrait.md) | High | Done |
 
 ### Excel Export (`excel-export/`)
 
