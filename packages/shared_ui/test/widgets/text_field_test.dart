@@ -901,4 +901,178 @@ void main() {
       );
     });
   });
+
+  group('20. a control beside the box (ZOD-SQR-020)', () {
+    const button = ValueKey('trailing');
+
+    Widget beside({
+      String? errorText,
+      double? inputWidth,
+      bool trailing = true,
+      FocusNode? focusNode,
+      TextEditingController? controller,
+      VoidCallback? onPressed,
+      double width = 400,
+    }) => SizedBox(
+      width: width,
+      child: ZodiannTextField(
+        label: 'Anchor',
+        hintText: 'cells',
+        errorText: errorText,
+        inputWidth: inputWidth,
+        focusNode: focusNode,
+        controller: controller,
+        trailing: trailing
+            ? ZodiannButton(
+                key: button,
+                label: 'Today',
+                onPressed: onPressed ?? () {},
+              )
+            : null,
+      ),
+    );
+
+    testWidgets('its centre is the box centre, with and without a message, '
+        'which is under both', (tester) async {
+      for (final hebrew in [false, true]) {
+        for (final scale in [1.0, 2.0]) {
+          tester.platformDispatcher.textScaleFactorTestValue = scale;
+          addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+          for (final error in [null, _message]) {
+            await pumpInApp(
+              tester,
+              beside(errorText: error, inputWidth: 180),
+              hebrew: hebrew,
+            );
+            final at = 'hebrew $hebrew, scale $scale, error ${error != null}';
+            final box = tester.getRect(_box);
+            final other = tester.getRect(find.byKey(button));
+            expect(other.center.dy, box.center.dy, reason: at);
+            expect(box.width, 180, reason: at);
+            expect(
+              hebrew ? box.left - other.right : other.left - box.right,
+              ZodiannSpace.s2,
+              reason: at,
+            );
+            if (error != null) {
+              final message = tester.getRect(find.text(_message));
+              expect(message.top, greaterThan(box.bottom), reason: at);
+              expect(message.top, greaterThan(other.bottom), reason: at);
+            }
+            expect(tester.takeException(), isNull, reason: at);
+          }
+        }
+      }
+    });
+
+    testWidgets('the box stays where a field without it has it', (
+      tester,
+    ) async {
+      await pumpInApp(tester, beside(trailing: false, inputWidth: 180));
+      final alone =
+          tester.getRect(_box).top - tester.getRect(find.text('Anchor')).top;
+      await pumpInApp(tester, beside(inputWidth: 180));
+      final with_ =
+          tester.getRect(_box).top - tester.getRect(find.text('Anchor')).top;
+      expect(with_, alone);
+    });
+
+    testWidgets('a fixed input makes the field no wider than it needs, unless '
+        'it has a message', (tester) async {
+      Widget loose(Widget child) => Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 400),
+            child: child,
+          ),
+        ],
+      );
+      ZodiannTextField field(String? error) => ZodiannTextField(
+        label: 'Anchor',
+        inputWidth: 180,
+        errorText: error,
+        trailing: const SizedBox(key: button, width: 100, height: 44),
+      );
+      await pumpInApp(tester, loose(field(null)));
+      expect(
+        tester.getSize(find.byType(ZodiannTextField)).width,
+        180 + ZodiannSpace.s2 + 100,
+      );
+      await pumpInApp(tester, loose(field(_message)));
+      expect(tester.getSize(find.byType(ZodiannTextField)).width, 400);
+      await pumpInApp(tester, beside());
+      expect(tester.getSize(find.byType(ZodiannTextField)).width, 400);
+    });
+
+    testWidgets('the control keeps its own semantics node, and the field is '
+        'still one', (tester) async {
+      final handle = tester.ensureSemantics();
+      final c = TextEditingController(text: '4,000');
+      addTearDown(c.dispose);
+      await pumpInApp(tester, beside(controller: c, errorText: _message));
+      final data = _textFieldNodes(tester).single.getSemanticsData();
+      expect(data.label, 'Anchor');
+      expect(data.hint, contains('cells'));
+      expect(data.value, '4,000');
+      final other = tester.getSemantics(find.byKey(button)).getSemanticsData();
+      expect(other.label, 'Today');
+      expect(other.hasAction(SemanticsAction.tap), isTrue);
+      expect(find.bySemanticsLabel('Anchor'), findsOneWidget);
+      final tappable = <String>[];
+      void walk(SemanticsNode n) {
+        final d = n.getSemanticsData();
+        if (!n.isMergedIntoParent &&
+            d.hasAction(SemanticsAction.tap) &&
+            !d.flagsCollection.isTextField) {
+          tappable.add(d.label);
+        }
+        n.visitChildren((c) {
+          walk(c);
+          return true;
+        });
+      }
+
+      // ignore: deprecated_member_use
+      walk(tester.binding.pipelineOwner.semanticsOwner!.rootSemanticsNode!);
+      expect(tappable, ['Today']);
+      handle.dispose();
+    });
+
+    testWidgets('the label still focuses the field, the control still works', (
+      tester,
+    ) async {
+      final node = FocusNode();
+      addTearDown(node.dispose);
+      var presses = 0;
+      await pumpInApp(
+        tester,
+        beside(focusNode: node, onPressed: () => presses++),
+      );
+      await tester.tap(find.text('Anchor'));
+      await tester.pump();
+      expect(node.hasFocus, isTrue);
+      await tester.tap(find.byKey(button));
+      expect(presses, 1);
+    });
+
+    testWidgets('adding and removing it keeps the text input', (tester) async {
+      final node = FocusNode();
+      addTearDown(node.dispose);
+      await pumpInApp(tester, beside(trailing: false, focusNode: node));
+      await tester.enterText(_editable, '12');
+      final state = tester.state<EditableTextState>(_editable);
+      for (final trailing in [true, false]) {
+        await pumpInApp(tester, beside(trailing: trailing, focusNode: node));
+        await tester.pump();
+        expect(
+          tester.state<EditableTextState>(_editable),
+          same(state),
+          reason: '$trailing',
+        );
+        expect(node.hasFocus, isTrue, reason: '$trailing');
+        expect(state.textEditingValue.text, '12');
+      }
+    });
+  });
 }
