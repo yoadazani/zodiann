@@ -212,9 +212,13 @@ void main() {
           reason: '$text in $mode',
         );
       }
-      for (final label in _labels.skip(2)) {
-        expect(find.text(label), findsOneWidget, reason: '$label in $mode');
-      }
+      expect(_head('139'), findsOneWidget, reason: '$mode');
+      _expectPair('Ring', '6 (48 cells)');
+      _expectPair('Angle', '90°');
+      _expectPair('Direction', 'Axis, north');
+      _expectPair('Offset from center', '6 up');
+      _expectPair('Multiple of 45°', 'Yes');
+      _expectPair('Multiple of 22.5°', 'Yes');
     }
   });
 

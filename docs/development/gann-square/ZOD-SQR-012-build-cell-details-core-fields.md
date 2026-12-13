@@ -18,7 +18,7 @@ Build the details-panel rows common to all modes.
 ## Implementation Details
 
 - Head: "Cell" label + number in display type (44/300); highlight tag with its mark (Axis +, Diagonal ×, Eighth, No highlight, Center); Today outline tag when applicable.
-- Rows (13px, label `text-2`, value 500 at the end): Squared (`139² = 19,321`), Square root to 4 decimal places (`√139 = 11.7898`), Ring + cell count (`6 (48 cells)`), Angle (`90°`), Direction (axis/diagonal/"between the axes and the diagonals," with compass qualifier e.g. "Axis, north"), Offset from center (e.g., "6 up" / "3 left, 2 up"), Multiple of 45°/22.5° (Yes/No each).
+- Rows (13px, label `text-2`, value 500 at the end): Squared (`139² = 19,321`), Square root to 4 decimal places (`√139 = 11.7898`) (both in numbers mode only, P11), Ring + cell count (`6 (48 cells)`), Angle (`90°`), Direction (axis/diagonal/"between the axes and the diagonals," with compass qualifier e.g. "Axis, north"), Offset from center (e.g., "6 up" / "3 left, 2 up"), Multiple of 45°/22.5° (Yes/No each).
 - Highlight-line sentence in a `bg-raised` box with a 3px accent bar in the highlight's color, e.g., "Blue: on the 90° axis, north of the center."
 
 ## Design Reference

@@ -22,6 +22,7 @@ Future<SquareController> _pump(
   Locale locale = _en,
   int cell = 139,
   int? side,
+  SquareMode? mode,
   double textScale = 1,
 }) async {
   await tester.pumpWidget(const SizedBox());
@@ -52,6 +53,7 @@ Future<SquareController> _pump(
     tester.element(find.byType(SquareTodayHost)),
   ).read(squareStateProvider.notifier);
   controller.setAnchor(anchorAtLocalMidnight(2026, 4, 15, _zone));
+  if (mode != null) controller.setMode(mode);
   if (side != null) controller.setSize(side);
   controller.select(cell);
   await tester.pumpAndSettle();
@@ -125,7 +127,20 @@ void main() {
       }
     }
 
-    expectPairs(_enLabels);
+    void expectRingFirst(String ring, List<String> others) {
+      for (final label in others) {
+        expect(at(ring).dy, lessThanOrEqualTo(at(label).dy), reason: label);
+      }
+    }
+
+    for (final mode in [SquareMode.datetime, SquareMode.dates]) {
+      controller.setMode(mode);
+      await tester.pumpAndSettle();
+      expect(find.text('Squared'), findsNothing, reason: '$mode');
+      expect(find.text('Square root'), findsNothing, reason: '$mode');
+      expectPairs(_enLabels);
+      expectRingFirst('Ring', _enLabels);
+    }
     controller.setMode(SquareMode.numbers);
     await tester.pumpAndSettle();
     expectPairs(['Squared', 'Square root', ..._enLabels]);
@@ -139,6 +154,8 @@ void main() {
     final second = tester.getTopLeft(find.text('זווית'));
     expect(second.dy, first.dy);
     expect(second.dx, lessThan(first.dx));
+    expect(find.text('בריבוע'), findsNothing);
+    expect(first.dy, lessThan(tester.getTopLeft(find.text('היסט מהמרכז')).dy));
   });
 
   testWidgets('strip: the vertical rule spans the panel', (tester) async {
@@ -190,18 +207,29 @@ void main() {
       (_compact, 320.0, 288.0),
     ]) {
       for (final locale in [_en, _he]) {
-        await _pump(
-          tester,
-          layout: layout,
-          view: view,
-          width: width,
-          locale: locale,
-          side: 61,
-          cell: 3721,
-          textScale: 2,
-        );
-        expect(tester.takeException(), isNull, reason: '$view $locale');
-        expect(find.text('3,721'), findsOneWidget);
+        for (final mode in [SquareMode.dates, SquareMode.numbers]) {
+          await _pump(
+            tester,
+            layout: layout,
+            view: view,
+            width: width,
+            locale: locale,
+            side: 61,
+            cell: 3721,
+            mode: mode,
+            textScale: 2,
+          );
+          final reason = '$view $locale $mode';
+          expect(tester.takeException(), isNull, reason: reason);
+          expect(find.text('3,721'), findsOneWidget);
+          for (final value in ['3,721² = 13,845,841', '√3,721 = 61.0000']) {
+            expect(
+              find.text(value),
+              mode == SquareMode.numbers ? findsOneWidget : findsNothing,
+              reason: reason,
+            );
+          }
+        }
       }
     }
   });
