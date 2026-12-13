@@ -1014,5 +1014,45 @@
         "example": "204"
       }
     }
+  },
+  "squareLegendAxis": "Axes",
+  "@squareLegendAxis": {
+    "description": "Square legend: the axis swatch name (kit.js legendAxis; ZOD-SQR-018, SQ-22)."
+  },
+  "squareLegendAxisAngles": "0°, 90°, 180°, 270°",
+  "@squareLegendAxisAngles": {
+    "description": "Square legend: the angles of the axes (kit.js legendAxisV; ZOD-SQR-018, SQ-22)."
+  },
+  "squareLegendDiagonal": "Diagonals",
+  "@squareLegendDiagonal": {
+    "description": "Square legend: the diagonal swatch name (kit.js legendDiag; ZOD-SQR-018, SQ-22)."
+  },
+  "squareLegendDiagonalAngles": "45°, 135°, 225°, 315°",
+  "@squareLegendDiagonalAngles": {
+    "description": "Square legend: the angles of the diagonals (kit.js legendDiagV; ZOD-SQR-018, SQ-22)."
+  },
+  "squareLegendEighth": "Eighths",
+  "@squareLegendEighth": {
+    "description": "Square legend: the eighths swatch name (kit.js legendEighth; ZOD-SQR-018, SQ-22)."
+  },
+  "squareLegendEighthAngles": "other multiples of 22.5°",
+  "@squareLegendEighthAngles": {
+    "description": "Square legend: which angles are eighths (kit.js legendEighthV; ZOD-SQR-018, SQ-22)."
+  },
+  "squareLegendCenter": "Center",
+  "@squareLegendCenter": {
+    "description": "Square legend: the center swatch name (kit.js legendCenter; ZOD-SQR-018, SQ-22)."
+  },
+  "squareLegendToday": "Today",
+  "@squareLegendToday": {
+    "description": "Square legend: the today swatch name (kit.js legendToday; ZOD-SQR-018, SQ-22)."
+  },
+  "squareLegendSelected": "Selected",
+  "@squareLegendSelected": {
+    "description": "Square legend: the selected swatch name (kit.js legendSel; ZOD-SQR-018, SQ-22)."
+  },
+  "squareLegendAngleRule": "Angle = 45° × i ÷ k, where k is the ring and i counts steps clockwise from the axis of cell 2, west of the center.",
+  "@squareLegendAngleRule": {
+    "description": "Square legend: how the angle is measured (kit.js legendHow; ZOD-SQR-018, SQ-22)."
   }
 }

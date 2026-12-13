@@ -50,7 +50,7 @@ Build the visible Square sheet: the center cell as a validated, named `Anchor` i
 
 ## Notes
 
-_No additional notes._
+- **From ZOD-SQR-018 (2026-12-14):** the sheet's legend can reuse the `squareLegend*` ARB keys and, for the Center, Today and Selected borders, `squareCellBorder` (`feature_square`).
 
 ---
 

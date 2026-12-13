@@ -6,6 +6,7 @@ export 'src/layout/square_axis_frame.dart';
 export 'src/layout/square_cell_size.dart';
 export 'src/layout/square_cell_sizer.dart';
 export 'src/layout/square_scroller.dart';
+export 'src/legend/square_legend.dart';
 export 'src/details/square_cell_details.dart';
 export 'src/details/square_cell_details_parts.dart';
 export 'src/details/square_cell_details_text.dart';

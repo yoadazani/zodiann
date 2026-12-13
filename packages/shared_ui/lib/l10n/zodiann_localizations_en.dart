@@ -728,4 +728,35 @@ class ZodiannLocalizationsEn extends ZodiannLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get squareLegendAxis => 'Axes';
+
+  @override
+  String get squareLegendAxisAngles => '0°, 90°, 180°, 270°';
+
+  @override
+  String get squareLegendDiagonal => 'Diagonals';
+
+  @override
+  String get squareLegendDiagonalAngles => '45°, 135°, 225°, 315°';
+
+  @override
+  String get squareLegendEighth => 'Eighths';
+
+  @override
+  String get squareLegendEighthAngles => 'other multiples of 22.5°';
+
+  @override
+  String get squareLegendCenter => 'Center';
+
+  @override
+  String get squareLegendToday => 'Today';
+
+  @override
+  String get squareLegendSelected => 'Selected';
+
+  @override
+  String get squareLegendAngleRule =>
+      'Angle = 45° × i ÷ k, where k is the ring and i counts steps clockwise from the axis of cell 2, west of the center.';
 }
