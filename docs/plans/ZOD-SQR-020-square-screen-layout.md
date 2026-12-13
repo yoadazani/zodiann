@@ -365,3 +365,117 @@ Open items: none.
 | M1 to M6 | Minor | Test coordinates and setup, stale wording | All applied |
 
 Open items: none. These two corrections were not reviewed again (two rounds per cycle).
+
+---
+
+# Follow-up 1: a cell is always selected, anchor alignment, centre-today border
+
+Planned 2026-12-13, after the screen was built (code head `a3720e8`, [PR #130](https://github.com/yoadazani/zodiann/pull/130) open). Tasks 7 to 11 go on the same branch and pull request.
+
+## Product-owner decisions
+
+- **P5:** today's cell is selected when the screen loads, and its details show. There is never a state with no selected cell or empty details.
+- **P6:** when today has no cell in the square (numbers mode, an anchor after today, today beyond the square), the centre cell is selected.
+- **P7:** the selection follows today until the user taps a cell. It then stays on that cell; if a smaller square drops it, it follows today again.
+- **P8:** a tap updates the selection and details without moving the square on screen.
+- **P9:** a centre cell that is also today has one turquoise ring, not two (changes SQ-7 and D12). The selected ring still sits outside it. The amber ring is not drawn on that cell.
+- **P10:** the anchor field's input box and the "Anchor to today / now" button stay level, with or without an error message.
+
+P5 to P7 replace P2's "with no cell selected it is blank"; the 360 px column stays.
+
+## Causes found
+
+- **Anchor:** the field (label, box, message) and the button share a bottom-aligned `Row`, so a message under the box pushes the button below it.
+- **Two turquoise rings:** not a painting fault. `squareCellBorder` draws `today, gap, today` for a centre cell that is today (SQ-7). The default anchor is today, so that is the centre cell on a fresh screen. With the selection ring it takes 8 px from each side of a cell of 38 to 58 px.
+- **Date under the rings:** `SquareLabelsLayer` fits a label to the whole cell, not to the space inside the rings, so a long date (`13.12.26`) runs under even one ring.
+- **Square moving:** below 1100 the details are above the square, and their height differs between cells (dash-only centre rows, one or two lines in the sentence, the date and the tags).
+
+## Technical decisions
+
+- **T6 Selection model:** the state keeps only the tapped cell, `int? pickedCell` (renamed from `selectedCell`); null means "follow today". What is shown is always a number: `int squareShownCell({required int? picked, required int? today, required int size})`, in `state/square_derived.dart`. Today stays in `SquareTodayHost` (not moved into the state, ZOD-SQR-009). The host computes it in `initState`, so the first frame is already right.
+- **T7 Holding the square still:** `SquareSteadySlot` (`layout/square_steady_slot.dart`) corrects the page offset during layout, so no frame shows the square moved. Fixed or reserved panel heights are rejected: the tallest panel depends on cell, language, width and text scale.
+- **T8 Alignment:** `ZodiannTextField` gets an optional `trailing` widget beside its input box, so the two are level by construction at any text scale. Padding the button by a measured label height is rejected.
+
+## Review Focus
+
+- A tap near the top of the page, where the offset is smaller than the height the panel loses: blank space under the panel, never a jumping square (Task 9).
+- Today changes at midnight or a 4-hour block while the user is looking at the square: the highlight moves, the square does not (Task 9).
+- The last cell dropped by a smaller size, then the size grown again: the selection follows today and the old cell does not return (Task 7).
+- Text scale 2.0 and Hebrew: button level with the box, error under both (Task 11).
+- Known limit, not covered: a tap on the square while the anchor field holds invalid text applies the field first, and its message can push the square down once. It is the field's validation, not the selection.
+
+---
+
+### Task 7: A cell is always selected (P5 to P7)
+
+**Files:** modify `state/square_state.dart`, `state/square_derived.dart`, `board/square_board.dart`, `details/square_cell_details.dart`, `square_screen.dart`; tests `test/state/square_state_test.dart`, `test/state/square_derived_test.dart`, `test/board/`, `test/details/square_cell_details_test.dart`, `test/square_screen_test.dart`.
+
+**Interfaces (produces):**
+- `SquareState.pickedCell` (`int?`); `copyWith(..., bool clearPick = false)`.
+- `squareShownCell(...)` as in T6: `picked`, else `today` when `today <= size * size`, else `1`.
+- `SquareController.select(int cell)` (no null). `setSize` and `selectPresetSize` drop a pick that leaves the square. `showUpToToday` clears the pick when today fits (the selection then follows today) and leaves it when today is too far.
+
+- [ ] Write the failing tests:
+  - `squareShownCell`: picked wins; today 5 in size 3 gives 5; today null gives 1; today 10 in size 3 gives 1.
+  - state: a fresh state has no pick; a resize that drops the pick clears it, and growing back does not restore it; `showUpToToday` that fits clears the pick; too far keeps it.
+  - screen, first pump only, at phone, tablet and desktop widths: the details show today's cell; the board's `selectedCell` is the same number.
+  - screen: numbers mode, an anchor after today, and today beyond the square each show cell 1.
+  - screen: with no tap, passing midnight moves selection and details to the new cell; after a tap they stay.
+- [ ] Run them; expect failures on the missing names and on blank details.
+- [ ] Implement. `SquareBoard` and `SquareCellDetails` both read today through `SquareTodayHost.of` and call `squareShownCell`; `SquareScreen` no longer watches whether anything is selected and always places the details. Replace the P2 tests ("reserved with nothing selected", "nothing selected leaves no gap") and `takes no room with nothing selected`.
+- [ ] `flutter test` in `feature_square` passes. Commit `feat(ZOD-SQR-020): keep a cell selected, today's by default`.
+
+### Task 8: One ring on a centre cell that is today, with a readable date (P9)
+
+**Files:** modify `canvas/square_border_layer.dart`, `canvas/square_labels_layer.dart`; `assets/zodiann-specification.md` (SQ-7), `design-reference/zodiann/DESIGN_DECISIONS.md` (D12), `MASTER.md` §8.2, `_source/kit.css` (`.cell.today.center`), `_source/components.html` (that demo's caption); tests `test/canvas/square_border_layer_test.dart`, `test/canvas/square_labels_layer_test.dart`.
+
+**Interfaces:** `squareCellBorder` keeps its signature. `today && center` gives `[colors.today]`; with `selected`, `[colors.selOuter, colors.today]`. The labels layer fits each label into `cellRect.deflate(bands * squareBorderWidth)`, where `bands` is that cell's `squareCellBorder(...).length`.
+
+- [ ] Write the failing tests: the two band lists above; painted pixels of a centre-today cell hold one turquoise ring; a selected today cell with an 8-character date paints no text pixel on either band; a plain cell's label is placed as before.
+- [ ] Run; expect the double-ring and overlap failures.
+- [ ] Implement, and update the four documents. The `.png` screenshots are not regenerated; D12 says so.
+- [ ] `flutter test` in `feature_square` passes. Commit `fix(ZOD-SQR-020): one today ring on the centre cell, date inside the rings`.
+
+### Task 9: The square stays still (P8)
+
+**Files:** create `layout/square_steady_slot.dart`; modify `square_screen.dart`; tests `test/layout/square_steady_slot_test.dart`, `test/square_screen_test.dart`.
+
+**Interfaces:** `SquareSteadySlot({required Object token, required Object resetKey, required bool above, required Widget child})`, inside the page's scroll view. A new `resetKey` (width, mode, size, text scale, locale): the slot takes the child's height. Otherwise a new height under a new `token` (the shown cell):
+- `above: true` (tablet and phone, wraps the details): the page offset moves by the height change. A shrink moves it by at most the current offset; the rest stays as blank space in the slot.
+- `above: false` (desktop, wraps the sticky row): the offset is not moved. The slot shrinks by at most the room left below (`maxScrollExtent - pixels`).
+
+- [ ] Write the failing tests, each asserting the square's global top after one `pump`:
+  - phone and tablet, offsets 0, mid-page and end; tap between two cells whose panels differ in height (the test asserts they differ first): unchanged.
+  - desktop, 9 × 9 scrolled to the end, taller panel to shorter: unchanged.
+  - midnight with no pick: unchanged.
+  - the square's sideways offset is unchanged by a tap.
+  - "Show up to today" still brings the cell clear of the top bar; a mode, size or width change takes the child's own height.
+- [ ] Run; expect the square to move.
+- [ ] Implement with a render proxy box that reads `Scrollable.of(context).position` and calls `correctBy` during layout.
+- [ ] `flutter test` in `feature_square` and `apps/astro_mobile` passes. Commit `fix(ZOD-SQR-020): a tap no longer moves the square`.
+
+### Task 10: `ZodiannTextField.trailing`
+
+**Files:** modify `packages/shared_ui/lib/src/widgets/zodiann_text_field.dart`; test `packages/shared_ui/test/widgets/text_field_test.dart`.
+
+**Interfaces:** `final Widget? trailing;` laid beside the input box (gap `ZodiannSpace.s2`, centred on the box), after it in reading order. The label stays above, the message below both at the full width. It is outside the field's merged semantics node, so a button keeps its own. Null leaves today's layout unchanged.
+
+- [ ] Write the failing tests: trailing centre equals box centre with and without `errorText`, in LTR and RTL, at text scale 1 and 2; the message's top is below both; the button has its own semantics node; `inputWidth` still sizes the box alone.
+- [ ] Run, implement, `flutter test` in `shared_ui` passes. Commit `feat(ZOD-SQR-020): place a control beside a text field's box`.
+
+### Task 11: Level anchor field and button (P10)
+
+**Files:** modify `controls/square_anchor_field.dart`; test `test/square_controls_panel_test.dart`.
+
+- [ ] Write the failing test: at 390, 834 and 1440, in dates and date-and-time mode, with an invalid value, the button's centre equals the input box's centre.
+- [ ] Run; expect the button to sit lower.
+- [ ] In the beside case pass the button as `trailing`, in place of the bottom-aligned `Row`; keep the full-row width with a message and the narrow stacked case. The existing own-line test stays.
+- [ ] `flutter test` in `feature_square` passes. Commit `fix(ZOD-SQR-020): keep the anchor button level with its field`.
+
+### Task 12: Verify, review, device check, record
+
+- [ ] `melos run lint`, `dart test test/architecture`, `flutter test` in `shared_ui`, `feature_square`, `apps/astro_mobile`; one independent review of the Follow-up 1 range.
+- [ ] Phone, the separate `.devicetest` build only, settings restored: today selected on load; taps leave the square still, scrolled and near the top; an invalid anchor leaves field and button level; the centre cell shows one ring and a readable date at 17 × 17 and 21 × 21.
+- [ ] Update SQ-16 in the specification (a cell is always selected; today's by default, else the centre; a tap does not move the square) and note under SQ-1 that an untapped selection follows today in the new mode. Update the task file, PROGRESS and the PR description. Commit and push.
+
+Out of scope: the wheel's time field has the same bottom-aligned "Now" button and probably the same misalignment; it is not changed here.
