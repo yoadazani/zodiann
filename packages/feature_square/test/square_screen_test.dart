@@ -500,6 +500,36 @@ void main() {
       expect(_square(tester).top, closeTo(top, 0.001));
     });
 
+    testWidgets('a new today does not scroll the page while the square is '
+        'below the view', (tester) async {
+      final clock = FakeClock(DateTime.utc(2026, 11, 9, 12));
+      tester.view.padding = const FakeViewPadding(top: 64);
+      await pumpSquare(
+        tester,
+        const SquareScreen(),
+        size: _phone,
+        overrides: squareOverrides(clock, zone: _zone),
+      );
+      final c = ProviderScope.containerOf(
+        tester.element(find.byType(SquareScreen)),
+      ).read(squareStateProvider.notifier);
+      c
+        ..setSize(9)
+        ..setAnchor(anchorAtLocalMidnight(2026, 11, 4, _zone));
+      await tester.pumpAndSettle();
+      expect(_square(tester).top, greaterThan(844));
+      final controls = _controls(tester).top;
+      final heights = <double>{_details(tester).height};
+      for (var day = 10; day <= 14; day++) {
+        clock.now = DateTime.utc(2026, 11, day, 12);
+        await tester.pump(const Duration(minutes: 1));
+        heights.add(_details(tester).height);
+        expect(_controls(tester).top, controls, reason: '$day');
+        expect(_page(tester).pixels, 0, reason: '$day');
+      }
+      expect(heights.length, greaterThan(1));
+    });
+
     testWidgets('"Anchor to today" stays put when it starts from held space', (
       tester,
     ) async {

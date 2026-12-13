@@ -204,8 +204,11 @@ class _RenderSteadySlot extends RenderProxyBox {
       node = node.parent;
     }
     if (node is! _RenderSteadyPage) return wanted;
-    // Below the view, nothing under it is on screen.
-    if (top >= position.pixels + position.viewportDimension) return wanted;
+    // What must stay still: the content under the slot, or the slot's row.
+    // Below the view it is not on screen, so moving the page would only move
+    // what is.
+    final still = _above ? top + held : top;
+    if (still >= position.pixels + position.viewportDimension) return wanted;
 
     if (!_above) {
       final room = math.max(0.0, position.maxScrollExtent - position.pixels);
