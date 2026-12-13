@@ -78,7 +78,7 @@ SquarePainter _painter(WidgetTester tester) =>
 int? _selected(WidgetTester tester) =>
     ProviderScope.containerOf(tester.element(find.byType(SquareBoard)))
         .read(squareStateProvider)
-        .selectedCell;
+        .pickedCell;
 
 final class _Counting extends ProviderObserver {
   final added = <Object>[];

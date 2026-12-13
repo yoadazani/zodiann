@@ -85,6 +85,6 @@ void main() {
 
     container.read(appRouterProvider).go('/square');
     await tester.pumpAndSettle();
-    expect(container.read(squareStateProvider).selectedCell, 5);
+    expect(container.read(squareStateProvider).pickedCell, 5);
   });
 }

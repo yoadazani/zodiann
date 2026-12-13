@@ -73,7 +73,7 @@ void main() {
     for (final label in ['Numbers', 'Date and time', 'Dates', 'Numbers']) {
       await tester.tap(find.text(label));
       await tester.pump();
-      expect((_state(tester).size, _state(tester).selectedCell), (21, 300));
+      expect((_state(tester).size, _state(tester).pickedCell), (21, 300));
     }
   });
 
@@ -85,11 +85,11 @@ void main() {
       ..select(300)
       ..setSize(9);
     await tester.pump();
-    expect(_state(tester).selectedCell, isNull);
+    expect(_state(tester).pickedCell, isNull);
     _notifier(tester).setSize(21);
     await tester.pump();
     expect(tester.takeException(), isNull);
-    expect(_state(tester).selectedCell, isNull);
+    expect(_state(tester).pickedCell, isNull);
     await tester.tap(find.text('Numbers'));
     await tester.pump();
     expect(_state(tester).mode, SquareMode.numbers);

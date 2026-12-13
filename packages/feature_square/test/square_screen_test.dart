@@ -19,6 +19,14 @@ const _small = Size(320, 568);
 
 final _zone = FixedOffsetTimeZone(120);
 
+/// A screen whose anchor is the reference one from its first frame, so today
+/// (cell 209) is not the centre.
+final class _Seeded extends SquareController {
+  @override
+  SquareState build() =>
+      SquareState(anchor: anchorAtLocalMidnight(2026, 4, 15, _zone));
+}
+
 /// The screen in a view of [size] under a 64 high top inset, with the
 /// reference anchor (15.4.2026) and today (9.11.2026, cell 209).
 Future<SquareController> _pump(
@@ -90,6 +98,10 @@ Rect _cell(WidgetTester tester, int n) {
   ).cellRectFor(n);
   return rect.shift(tester.getTopLeft(board));
 }
+
+/// The cell the board marks as selected.
+int? _shown(WidgetTester tester) =>
+    tester.widget<SquareCanvas>(find.byType(SquareCanvas)).selectedCell;
 
 ScrollPosition _page(WidgetTester tester) =>
     tester.state<ScrollableState>(find.byType(Scrollable).first).position;
@@ -163,16 +175,14 @@ void main() {
     }
   });
 
-  testWidgets('desktop: the column is reserved with nothing selected', (
-    tester,
-  ) async {
+  testWidgets('desktop: a tap does not resize the square', (tester) async {
     await _pump(tester, size: _landscape);
     final width = _square(tester).width;
     final cell = tester.widget<SquareBoard>(find.byType(SquareBoard)).cellSize;
     expect(width, 1194 - 48 - 360 - 20);
     await tester.tapAt(_cell(tester, 2).center);
     await tester.pumpAndSettle();
-    expect(_state(tester).selectedCell, 2);
+    expect(_state(tester).pickedCell, 2);
     expect(_square(tester).width, width);
     expect(tester.widget<SquareBoard>(find.byType(SquareBoard)).cellSize, cell);
   });
@@ -190,14 +200,76 @@ void main() {
     expect(_details(tester).top, 64 + 20);
   });
 
-  testWidgets('tablet and phone: nothing selected leaves no gap', (
+  testWidgets('the first frame already shows today, at every width', (
     tester,
   ) async {
-    for (final (size, gap) in [(_phone, 16.0), (_portrait, 20.0)]) {
-      await _pump(tester, size: size);
-      expect(find.byType(SquareCellDetails), findsNothing);
-      expect(_square(tester).top, _controls(tester).bottom + gap);
+    for (final size in [_phone, _portrait, _desktop]) {
+      await tester.pumpWidget(const SizedBox());
+      await pumpSquare(
+        tester,
+        const SquareScreen(),
+        size: size,
+        overrides: [
+          ...squareOverrides(
+            FakeClock(DateTime.utc(2026, 11, 9, 12)),
+            zone: _zone,
+          ),
+          squareStateProvider.overrideWith(_Seeded.new),
+        ],
+      );
+      expect(
+        find.descendant(
+          of: find.byType(SquareCellDetails),
+          matching: find.text('209² = 43,681'),
+        ),
+        findsOneWidget,
+        reason: '$size',
+      );
+      expect(_shown(tester), 209, reason: '$size');
     }
+  });
+
+  testWidgets('no today cell in the square shows the centre', (tester) async {
+    final c = await _pump(tester, size: _portrait);
+    for (final change in [
+      () => c.setMode(SquareMode.numbers),
+      () {
+        c.setMode(SquareMode.dates);
+        c.setAnchor(anchorAtLocalMidnight(2027, 1, 1, _zone));
+      },
+      () => c.setAnchor(anchorAtLocalMidnight(2020, 1, 1, _zone)),
+    ]) {
+      change();
+      await tester.pumpAndSettle();
+      expect(_shown(tester), 1);
+      expect(find.byType(SquareCellDetails), findsOneWidget);
+      expect(find.text('1² = 1'), findsOneWidget);
+    }
+  });
+
+  testWidgets('the selection follows today until a cell is tapped', (
+    tester,
+  ) async {
+    final clock = FakeClock(DateTime.utc(2026, 11, 9, 12));
+    await pumpSquare(
+      tester,
+      const SquareScreen(),
+      size: _desktop,
+      overrides: [
+        ...squareOverrides(clock, zone: _zone),
+        squareStateProvider.overrideWith(_Seeded.new),
+      ],
+    );
+    clock.now = DateTime.utc(2026, 11, 10, 12);
+    await tester.pump(const Duration(minutes: 1));
+    expect(_shown(tester), 210);
+    expect(find.text('210² = 44,100'), findsOneWidget);
+    await tester.tapAt(_cell(tester, 2).center);
+    await tester.pump();
+    clock.now = DateTime.utc(2026, 11, 11, 12);
+    await tester.pump(const Duration(minutes: 1));
+    expect(_shown(tester), 2);
+    expect(find.text('2² = 4'), findsOneWidget);
   });
 
   testWidgets('a tap on a cell shows its details', (tester) async {
@@ -228,7 +300,7 @@ void main() {
       final centre = _cell(tester, 1).center;
       await tester.tapAt(centre - Offset(_cell(tester, 1).width + 1, 0));
       await tester.pumpAndSettle();
-      expect(_state(tester).selectedCell, 2, reason: '$locale');
+      expect(_state(tester).pickedCell, 2, reason: '$locale');
     }
   });
 
@@ -282,7 +354,8 @@ void main() {
     await _pump(tester, size: _phone);
     await tester.tap(find.text('Show up to today'));
     await tester.pumpAndSettle();
-    expect(_state(tester).selectedCell, 209);
+    expect(_state(tester).pickedCell, isNull);
+    expect(_shown(tester), 209);
     final cell = _cell(tester, 209);
     expect(cell.top, greaterThanOrEqualTo(64));
     expect(cell.bottom, lessThanOrEqualTo(844));
@@ -319,7 +392,7 @@ void main() {
         reason: at,
       );
       expect(find.byType(ZodiannBanner), findsOneWidget, reason: at);
-      expect(_state(tester).selectedCell, 5, reason: at);
+      expect(_state(tester).pickedCell, 5, reason: at);
       expect(_state(tester).mode, SquareMode.dates);
       expect(_sideways(tester).pixels, 200, reason: at);
     }

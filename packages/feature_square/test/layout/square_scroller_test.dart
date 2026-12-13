@@ -51,7 +51,7 @@ double _inset(WidgetTester tester) =>
     tester.getTopLeft(_horizontal).dx;
 
 int? _selected(WidgetTester tester) =>
-    _container(tester).read(squareStateProvider).selectedCell;
+    _container(tester).read(squareStateProvider).pickedCell;
 
 void main() {
   setUpAll(loadCellFonts);

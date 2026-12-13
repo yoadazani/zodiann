@@ -26,9 +26,9 @@ class SquareBoard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     // A state field that changes a label must be listed here too.
-    final (mode, size, anchor, selectedCell) = ref.watch(
+    final (mode, size, anchor, pickedCell) = ref.watch(
       squareStateProvider.select(
-        (s) => (s.mode, s.size, s.anchor, s.selectedCell),
+        (s) => (s.mode, s.size, s.anchor, s.pickedCell),
       ),
     );
     final zone = ref.watch(squareTimeZoneProvider);
@@ -55,7 +55,11 @@ class SquareBoard extends ConsumerWidget {
           zoneRevision: mode == SquareMode.datetime ? returns : 0,
           cellSize: cellSize,
           labelFontSize: labelFontSize,
-          selectedCell: selectedCell,
+          selectedCell: squareShownCell(
+            picked: pickedCell,
+            today: todayCell,
+            size: size,
+          ),
           todayCell: todayCell,
           onCellTap: select,
         ),

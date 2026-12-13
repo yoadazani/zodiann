@@ -35,7 +35,7 @@ void main() {
       expect(result.plan, isA<SquareShowTodayFits>());
       expect(s.size, 5);
       expect(s.customSize, isTrue);
-      expect(s.selectedCell, 11);
+      expect(s.pickedCell, isNull);
     });
 
     test('shrinks a larger square to the smallest that holds today', () {
@@ -46,7 +46,7 @@ void main() {
       n.showUpToToday();
       final s = c.read(squareStateProvider);
       expect(s.size, 3, reason: 'cell 5 needs only a 3 x 3 square');
-      expect(s.selectedCell, 5);
+      expect(s.pickedCell, isNull);
     });
 
     test('an anchor of today gives 3 x 3 with cell 1 selected', () {
@@ -55,7 +55,7 @@ void main() {
       n.showUpToToday();
       final s = c.read(squareStateProvider);
       expect(s.size, 3);
-      expect(s.selectedCell, 1);
+      expect(s.pickedCell, isNull);
     });
 
     test('too far: 61 x 61 and Custom, the selection and anchor kept', () {
@@ -69,7 +69,7 @@ void main() {
       expect(result.plan, isA<SquareShowTodayTooFar>());
       expect(s.size, 61);
       expect(s.customSize, isTrue);
-      expect(s.selectedCell, 5);
+      expect(s.pickedCell, 5);
       expect(s.anchor, before.anchor);
       expect(s.mode, before.mode);
     });
@@ -112,7 +112,7 @@ void main() {
       n.showUpToToday();
       final s = c.read(squareStateProvider);
       expect(s.size, 3);
-      expect(s.selectedCell, 3);
+      expect(s.pickedCell, isNull);
     });
 
     test('keeps the mode and the anchor on every outcome', () {
@@ -137,7 +137,7 @@ void main() {
       expect(calls, 1);
       n.showUpToToday(); // the result equals the state now
       expect(calls, 1);
-      expect(c.read(squareStateProvider).selectedCell, 11);
+      expect(c.read(squareStateProvider).pickedCell, isNull);
     });
   });
 }

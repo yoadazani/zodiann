@@ -34,7 +34,9 @@ void main() {
       controller.setMode(SquareMode.numbers);
       controller.setSize(13);
       await tester.pumpAndSettle();
-      expect(find.text('Squared'), findsNothing);
+      // Cell 1's details show before any tap (numbers mode has no today).
+      expect(find.text('1² = 1'), findsOneWidget);
+      expect(find.text('49² = 2,401'), findsNothing);
 
       await tester.tapAt(
         tester.getTopLeft(find.byType(SquareCanvas)) +

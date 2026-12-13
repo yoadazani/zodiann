@@ -1,10 +1,13 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gann_core/gann_core.dart'
+    show LocalTimeZone, OffsetDateTime, SquareMode;
 import 'package:material_ui/material_ui.dart' show Theme;
 import 'package:shared_ui/shared_ui.dart'
     show ZodiannPanel, ZodiannSize, ZodiannSurfaces;
 
 import '../state/square_clock.dart';
+import '../state/square_derived.dart';
 import '../state/square_state.dart';
 import '../today/square_today_host.dart';
 import 'square_cell_details_parts.dart';
@@ -13,8 +16,9 @@ import 'square_cell_facts.dart';
 /// The details of the selected cell: head, date, rows and the highlight in a
 /// sentence (ZOD-SQR-012, SQ-17; ZOD-SQR-013, SQ-18).
 ///
-/// It follows the screen state's selected cell and takes no room while none is
-/// selected. It needs a `SquareTodayHost` above it. ZOD-SQR-020 places it.
+/// It shows the tapped cell, or today's until one is tapped
+/// (`squareShownCell`), so it is never empty. It needs a `SquareTodayHost`
+/// above it. ZOD-SQR-020 places it.
 class SquareCellDetails extends ConsumerWidget {
   /// The panel.
   const SquareCellDetails({
@@ -27,11 +31,31 @@ class SquareCellDetails extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final (cell, mode, anchor) = ref.watch(
-      squareStateProvider.select((s) => (s.selectedCell, s.mode, s.anchor)),
+    final (picked, mode, anchor, size) = ref.watch(
+      squareStateProvider.select(
+        (s) => (s.pickedCell, s.mode, s.anchor, s.size),
+      ),
     );
     final zone = ref.watch(squareTimeZoneProvider);
-    if (cell == null) return const SizedBox.shrink();
+    return ValueListenableBuilder<int?>(
+      valueListenable: SquareTodayHost.of(context),
+      builder: (context, today, _) => _panel(
+        context,
+        cell: squareShownCell(picked: picked, today: today, size: size),
+        mode: mode,
+        anchor: anchor,
+        zone: zone,
+      ),
+    );
+  }
+
+  Widget _panel(
+    BuildContext context, {
+    required int cell,
+    required SquareMode mode,
+    required OffsetDateTime anchor,
+    required LocalTimeZone zone,
+  }) {
     final facts = SquareCellFacts.of(cell);
     final head = SquareCellHead(facts: facts, layout: layout);
     final rest = <Widget>[

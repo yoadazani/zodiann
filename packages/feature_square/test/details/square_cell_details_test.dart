@@ -213,20 +213,34 @@ void main() {
     expect(_tags(tester), [ZodiannTagVariant.center, ZodiannTagVariant.today]);
   });
 
-  testWidgets('takes no room with nothing selected', (tester) async {
-    await _pump(tester);
-    expect(find.byType(ZodiannPanel), findsNothing);
-    expect(tester.getSize(find.byType(SquareCellDetails)).height, 0);
+  testWidgets('with nothing picked it shows today, never nothing', (
+    tester,
+  ) async {
+    final (controller, _) = await _pump(tester);
+    // 15.4.2026 to 9.11.2026 is cell 209.
+    expect(find.text('209² = 43,681'), findsOneWidget);
+    controller.setMode(SquareMode.numbers);
+    await tester.pumpAndSettle();
+    expect(find.text('1² = 1'), findsOneWidget);
   });
 
-  testWidgets('empties when a resize drops the selection', (tester) async {
+  testWidgets('returns to today when a resize drops the picked cell', (
+    tester,
+  ) async {
     final (controller, _) = await _pump(tester);
-    await _select(tester, controller, 139);
-    expect(find.byType(ZodiannPanel), findsOneWidget);
+    controller.setSize(21);
+    await _select(tester, controller, 300);
+    expect(find.text('300² = 90,000'), findsOneWidget);
+    controller.setSize(17);
+    await tester.pump();
+    expect(find.text('209² = 43,681'), findsOneWidget);
+    // Too small for today: the centre, and the old pick does not come back.
     controller.setSize(9);
     await tester.pump();
-    expect(find.byType(ZodiannPanel), findsNothing);
-    expect(tester.takeException(), isNull);
+    expect(find.text('1² = 1'), findsOneWidget);
+    controller.setSize(21);
+    await tester.pump();
+    expect(find.text('209² = 43,681'), findsOneWidget);
   });
 
   testWidgets('keeps the math left to right in Hebrew', (tester) async {

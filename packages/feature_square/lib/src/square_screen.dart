@@ -14,14 +14,13 @@ import 'details/square_cell_details.dart';
 import 'details/square_cell_details_parts.dart';
 import 'layout/square_scroller.dart';
 import 'layout/square_sticky_row.dart';
-import 'state/square_state.dart';
 import 'today/square_today_host.dart';
 
 /// The Gann Square of Nine screen (ZOD-SQR-020, MASTER §8.1): the controls,
 /// the square and the selected cell's details, arranged for the view's width.
 ///
-/// From 1100 the details are a column at the square's end that stays in view
-/// (blank while nothing is selected, so the square never resizes on a tap).
+/// A cell is always selected, today's by default, so the details are never
+/// empty. From 1100 they are a column at the square's end that stays in view.
 /// Below that they sit above the square, as a strip on a tablet (D14) and in
 /// one column on a phone.
 ///
@@ -46,15 +45,10 @@ class _SquareScreenState extends ConsumerState<SquareScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final selected = ref.watch(
-      squareStateProvider.select((s) => s.selectedCell != null),
-    );
-    return SquareTodayHost(
-      child: Builder(builder: (context) => _page(context, selected: selected)),
-    );
+    return SquareTodayHost(child: Builder(builder: _page));
   }
 
-  Widget _page(BuildContext context, {required bool selected}) {
+  Widget _page(BuildContext context) {
     // Only the size and the padding, so nothing else in `MediaQuery` rebuilds
     // the page.
     final width = MediaQuery.sizeOf(context).width;
@@ -99,14 +93,10 @@ class _SquareScreenState extends ConsumerState<SquareScreen> {
       body = Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Always a child, so the square keeps its place in the list.
-          if (selected)
-            Padding(
-              padding: EdgeInsets.only(bottom: layout.panelGap),
-              child: details,
-            )
-          else
-            const SizedBox.shrink(),
+          Padding(
+            padding: EdgeInsets.only(bottom: layout.panelGap),
+            child: details,
+          ),
           square,
         ],
       );
