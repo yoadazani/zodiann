@@ -36,6 +36,7 @@ class SquareCanvas extends StatefulWidget {
     required this.anchor,
     required this.stepHours,
     required this.zone,
+    this.zoneRevision = 0,
     required this.cellSize,
     this.labelFontSize,
     this.selectedCell,
@@ -64,6 +65,10 @@ class SquareCanvas extends StatefulWidget {
 
   /// The zone date and time cells are shown in.
   final LocalTimeZone zone;
+
+  /// Raised to lay the labels out again when [zone] may now answer
+  /// differently (the device's time zone changed).
+  final int zoneRevision;
 
   /// The side of one cell's own area, in logical pixels.
   final double cellSize;
@@ -147,6 +152,7 @@ class _SquareCanvasState extends State<SquareCanvas> {
       anchor: w.anchor,
       stepHours: w.stepHours,
       zone: w.zone,
+      zoneRevision: w.zoneRevision,
       style: style,
     );
     final cache = _cacheFor(
@@ -156,6 +162,7 @@ class _SquareCanvasState extends State<SquareCanvas> {
         anchor: w.anchor,
         stepHours: w.stepHours,
         zone: w.zone,
+        zoneRevision: w.zoneRevision,
         style: style,
         colors: colors,
         centerInk: surfaces.text,

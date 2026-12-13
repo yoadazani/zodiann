@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gann_core/gann_core.dart' show SquareMode;
 
 import '../canvas/square_canvas.dart';
 import '../state/square_clock.dart';
@@ -39,19 +40,25 @@ class SquareBoard extends ConsumerWidget {
       ref.read(squareStateProvider.notifier).select(cell);
     }
 
+    final resumes = SquareTodayHost.resumesOf(context);
     return ValueListenableBuilder<int?>(
       valueListenable: SquareTodayHost.of(context),
-      builder: (context, todayCell, _) => SquareCanvas(
-        mode: mode,
-        side: size,
-        anchor: anchor,
-        stepHours: squareStepHours,
-        zone: zone,
-        cellSize: cellSize,
-        labelFontSize: labelFontSize,
-        selectedCell: selectedCell,
-        todayCell: todayCell,
-        onCellTap: select,
+      builder: (context, todayCell, _) => ValueListenableBuilder<int>(
+        valueListenable: resumes,
+        builder: (context, returns, _) => SquareCanvas(
+          mode: mode,
+          side: size,
+          anchor: anchor,
+          stepHours: squareStepHours,
+          zone: zone,
+          // Only date-and-time labels read the zone.
+          zoneRevision: mode == SquareMode.datetime ? returns : 0,
+          cellSize: cellSize,
+          labelFontSize: labelFontSize,
+          selectedCell: selectedCell,
+          todayCell: todayCell,
+          onCellTap: select,
+        ),
       ),
     );
   }

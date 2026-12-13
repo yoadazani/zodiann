@@ -73,9 +73,13 @@ class _SquareAnchorFieldState extends ConsumerState<SquareAnchorField> {
         : formatAnchorDate(wall, hebrew: _hebrew);
   }
 
+  /// The device's time zone may have changed while the app was away.
+  late final AppLifecycleListener _lifecycle;
+
   @override
   void initState() {
     super.initState();
+    _lifecycle = AppLifecycleListener(onShow: _syncText, onResume: _syncText);
     _focus.addListener(_onFocus);
     ref.listenManual(
       squareStateProvider.select((s) => s.anchor),
@@ -97,6 +101,7 @@ class _SquareAnchorFieldState extends ConsumerState<SquareAnchorField> {
 
   @override
   void dispose() {
+    _lifecycle.dispose();
     _focus
       ..removeListener(_onFocus)
       ..dispose();

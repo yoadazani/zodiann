@@ -6,6 +6,7 @@ import 'package:shared_ui/shared_ui.dart'
 
 import '../state/square_clock.dart';
 import '../state/square_state.dart';
+import '../today/square_today_host.dart';
 import 'square_cell_details_parts.dart';
 import 'square_cell_facts.dart';
 
@@ -34,12 +35,16 @@ class SquareCellDetails extends ConsumerWidget {
     final facts = SquareCellFacts.of(cell);
     final head = SquareCellHead(facts: facts, layout: layout);
     final rest = <Widget>[
-      SquareCellDate(
-        facts: facts,
-        mode: mode,
-        anchor: anchor,
-        zone: zone,
-        layout: layout,
+      // Built again on each return, so a changed time zone shows.
+      ValueListenableBuilder<int>(
+        valueListenable: SquareTodayHost.resumesOf(context),
+        builder: (context, _, _) => SquareCellDate(
+          facts: facts,
+          mode: mode,
+          anchor: anchor,
+          zone: zone,
+          layout: layout,
+        ),
       ),
       SquareCellRows(facts: facts, layout: layout),
       SquareCellLine(facts: facts),

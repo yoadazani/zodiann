@@ -36,12 +36,24 @@ class SquareTodayHost extends ConsumerStatefulWidget {
     return scope!.today;
   }
 
+  /// How many times the app has come back from hidden while this host was
+  /// mounted. A widget whose text depends on the device time zone rebuilds on
+  /// it (ZOD-SQR-020): `DeviceTimeZone` instances are all equal, so nothing
+  /// else tells it that the zone changed.
+  static ValueListenable<int> resumesOf(BuildContext context) {
+    final scope = context
+        .dependOnInheritedWidgetOfExactType<_SquareTodayScope>();
+    assert(scope != null, 'no SquareTodayHost above this context');
+    return scope!.resumes;
+  }
+
   @override
   ConsumerState<SquareTodayHost> createState() => _SquareTodayHostState();
 }
 
 class _SquareTodayHostState extends ConsumerState<SquareTodayHost> {
   final ValueNotifier<int?> _today = ValueNotifier<int?>(null);
+  final ValueNotifier<int> _resumes = ValueNotifier<int>(0);
   late final AppLifecycleListener _lifecycle;
   Timer? _timer;
   bool _hidden = false;
@@ -73,6 +85,7 @@ class _SquareTodayHostState extends ConsumerState<SquareTodayHost> {
     _timer?.cancel();
     _lifecycle.dispose();
     _today.dispose();
+    _resumes.dispose();
     super.dispose();
   }
 
@@ -85,6 +98,7 @@ class _SquareTodayHostState extends ConsumerState<SquareTodayHost> {
   void _show() {
     if (!_hidden) return;
     _hidden = false;
+    _resumes.value++;
     _refresh();
   }
 
@@ -110,15 +124,21 @@ class _SquareTodayHostState extends ConsumerState<SquareTodayHost> {
 
   @override
   Widget build(BuildContext context) =>
-      _SquareTodayScope(today: _today, child: widget.child);
+      _SquareTodayScope(today: _today, resumes: _resumes, child: widget.child);
 }
 
 class _SquareTodayScope extends InheritedWidget {
-  const _SquareTodayScope({required this.today, required super.child});
+  const _SquareTodayScope({
+    required this.today,
+    required this.resumes,
+    required super.child,
+  });
 
   final ValueListenable<int?> today;
+  final ValueListenable<int> resumes;
 
   @override
   bool updateShouldNotify(_SquareTodayScope oldWidget) =>
-      !identical(oldWidget.today, today);
+      !identical(oldWidget.today, today) ||
+      !identical(oldWidget.resumes, resumes);
 }
