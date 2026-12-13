@@ -123,8 +123,7 @@ void main() {
   testWidgets('phone: controls, details, square, one under the other', (
     tester,
   ) async {
-    final c = await _pump(tester, size: _phone);
-    await _select(tester, c, 139);
+    await _pump(tester, size: _phone);
     expect(_layout(tester), SquareCellDetailsLayout.compact);
     expect(_controls(tester).top, 64 + 12);
     expect(_details(tester).top, _controls(tester).bottom + 16);
@@ -154,8 +153,7 @@ void main() {
   });
 
   testWidgets('tablet portrait: the strip is above the square', (tester) async {
-    final c = await _pump(tester, size: _portrait);
-    await _select(tester, c, 139);
+    await _pump(tester, size: _portrait);
     expect(_layout(tester), SquareCellDetailsLayout.strip);
     expect(_square(tester).top, _details(tester).bottom + 20);
     expect(_details(tester).width, 834 - 48);
@@ -396,5 +394,160 @@ void main() {
       expect(_state(tester).mode, SquareMode.dates);
       expect(_sideways(tester).pixels, 200, reason: at);
     }
+  });
+
+  group('a tap does not move the square', () {
+    /// Picks [to] by tapping its cell, from [from], and checks that the square
+    /// stayed where it was. Both must be on screen.
+    Future<void> tapStill(
+      WidgetTester tester,
+      int from,
+      int to, {
+      required double viewHeight,
+    }) async {
+      await tester.tapAt(_cell(tester, from).center);
+      await tester.pumpAndSettle();
+      final before = _details(tester).height;
+      final target = _cell(tester, to);
+      expect(target.center.dy, inInclusiveRange(0, viewHeight), reason: '$to');
+      final top = _square(tester).top;
+      await tester.tapAt(target.center);
+      await tester.pump();
+      expect(_shown(tester), to);
+      expect(_details(tester).height, isNot(before), reason: '$from-$to');
+      expect(_square(tester).top, closeTo(top, 0.001), reason: '$from-$to');
+    }
+
+    /// Scrolls the page so the square's panel starts [y] under the view's top.
+    Future<void> squareAt(WidgetTester tester, double y) async {
+      _page(tester).jumpTo(
+        (_page(tester).pixels + _square(tester).top - y).clamp(
+          0,
+          _page(tester).maxScrollExtent,
+        ),
+      );
+      await tester.pump();
+    }
+
+    testWidgets('phone: just in view, mid-page and at the end', (tester) async {
+      for (final y in [560.0, 300.0, -1000.0]) {
+        final c = await _pump(tester, size: _phone);
+        c.setSize(5);
+        await tester.pumpAndSettle();
+        if (y < 0) {
+          _page(tester).jumpTo(_page(tester).maxScrollExtent);
+          await tester.pump();
+        } else {
+          await squareAt(tester, y);
+        }
+        await tapStill(tester, 2, 25, viewHeight: 844);
+        await tapStill(tester, 25, 2, viewHeight: 844);
+      }
+    });
+
+    testWidgets('tablet: a page that does not scroll', (tester) async {
+      final c = await _pump(tester, size: const Size(800, 1280));
+      expect(_page(tester).viewportDimension, 1280);
+      c.setSize(9);
+      await tester.pumpAndSettle();
+      expect(_page(tester).maxScrollExtent, 0);
+      await tapStill(tester, 1, 7, viewHeight: 1280);
+      await tapStill(tester, 7, 1, viewHeight: 1280);
+    });
+
+    testWidgets('desktop: scrolled to the end, both panels taller than the '
+        'square', (tester) async {
+      final c = await _pump(tester, size: _landscape);
+      c.setSize(9);
+      await tester.pumpAndSettle();
+      final heights = <int, double>{};
+      for (final n in [1, 3]) {
+        await _select(tester, c, n);
+        heights[n] = _details(tester).height;
+        expect(heights[n], greaterThan(_square(tester).height), reason: '$n');
+      }
+      final [short, tall] = [1, 3]
+        ..sort((a, b) => heights[a]!.compareTo(heights[b]!));
+      // From the taller panel, so the shrink would clamp the offset.
+      await _select(tester, c, tall);
+      _page(tester).jumpTo(_page(tester).maxScrollExtent);
+      await tester.pump();
+      await tapStill(tester, tall, short, viewHeight: 834);
+    });
+
+    testWidgets('midnight with no tap', (tester) async {
+      final clock = FakeClock(DateTime.utc(2026, 11, 9, 12));
+      await pumpSquare(
+        tester,
+        const SquareScreen(),
+        size: const Size(800, 1280),
+        overrides: squareOverrides(clock, zone: _zone),
+      );
+      final c = ProviderScope.containerOf(
+        tester.element(find.byType(SquareScreen)),
+      ).read(squareStateProvider.notifier);
+      c
+        ..setSize(9)
+        ..setAnchor(anchorAtLocalMidnight(2026, 11, 4, _zone));
+      await tester.pumpAndSettle();
+      expect(_shown(tester), 6);
+      final before = _details(tester).height;
+      final top = _square(tester).top;
+      clock.now = DateTime.utc(2026, 11, 10, 12);
+      await tester.pump(const Duration(minutes: 1));
+      expect(_shown(tester), 7);
+      expect(_details(tester).height, isNot(before));
+      expect(_square(tester).top, closeTo(top, 0.001));
+    });
+
+    testWidgets('"Anchor to today" stays put when it starts from held space', (
+      tester,
+    ) async {
+      final c = await _pump(tester, size: const Size(800, 1280));
+      c.setSize(9);
+      await tester.pumpAndSettle();
+      final heights = <int, double>{};
+      for (final n in [1, 7]) {
+        await _select(tester, c, n);
+        heights[n] = _details(tester).height;
+      }
+      final [small, tall] = [1, 7]
+        ..sort((a, b) => heights[a]!.compareTo(heights[b]!));
+      // Back to the top, on the taller panel, as a new square.
+      await _select(tester, c, tall);
+      for (final side in [11, 9]) {
+        c.setSize(side);
+        await tester.pumpAndSettle();
+      }
+      _page(tester).jumpTo(0);
+      await tester.pump();
+      await _select(tester, c, small);
+      expect(
+        _square(tester).top - _details(tester).bottom,
+        greaterThan(20),
+        reason: 'held space',
+      );
+      final button = find.text('Anchor to today');
+      final at = tester.getTopLeft(button);
+      await tester.tap(button);
+      await tester.pump();
+      expect(tester.getTopLeft(button), at);
+
+      // A new square takes the panel's own height.
+      expect(_square(tester).top - _details(tester).bottom, 20);
+    });
+
+    testWidgets('the sideways offset is kept', (tester) async {
+      final c = await _pump(tester, size: _phone);
+      c.setSize(17);
+      await tester.pumpAndSettle();
+      await squareAt(tester, 200);
+      _sideways(tester).jumpTo(100);
+      await tester.pump();
+      final at = _sideways(tester).pixels;
+      await tester.tapAt(Offset(195, _cell(tester, 1).center.dy));
+      await tester.pump();
+      expect(_sideways(tester).pixels, at);
+    });
   });
 }

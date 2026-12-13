@@ -202,32 +202,33 @@ void main() {
         });
       }
 
-      testWidgets('$name: the selected centre-today border has square corners', (
-        tester,
-      ) async {
-        final image = await _render(
-          tester,
-          theme,
-          selectedCell: 1,
-          todayCell: 1,
-        );
-        final rect = image.geometry.cellRectFor(1);
-        final bands = [c.selOuter, c.today];
-        for (var i = 0; i < bands.length; i++) {
-          expect(
-            _hex(
-              _pixel(
-                image.data,
-                image.width,
-                rect.left.toInt() + 2 * i,
-                rect.top.toInt() + 2 * i,
-              ),
-            ),
-            _hex(bands[i]),
-            reason: 'corner of band $i',
+      testWidgets(
+        '$name: the selected centre-today border has square corners',
+        (tester) async {
+          final image = await _render(
+            tester,
+            theme,
+            selectedCell: 1,
+            todayCell: 1,
           );
-        }
-      });
+          final rect = image.geometry.cellRectFor(1);
+          final bands = [c.selOuter, c.today];
+          for (var i = 0; i < bands.length; i++) {
+            expect(
+              _hex(
+                _pixel(
+                  image.data,
+                  image.width,
+                  rect.left.toInt() + 2 * i,
+                  rect.top.toInt() + 2 * i,
+                ),
+              ),
+              _hex(bands[i]),
+              reason: 'corner of band $i',
+            );
+          }
+        },
+      );
     }
 
     // At a phone's fractional pixel ratio a band edge falls inside a device
