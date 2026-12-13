@@ -15,21 +15,21 @@
 - Breakpoints come from `ZodiannBreakpoint.forWidth(view width)`: phone `< 700`, tablet `700–1099`, desktop `≥ 1100`. Width decides, not orientation. The kit's `max-width` queries include 1100 and 700; follow the app's convention (1100 is desktop, 700 is tablet).
 - Gutter and panel gap: 16 / 16 on a phone, 24 / 20 otherwise (`ZodiannLayout`). Content at most 1440 wide.
 - Desktop: grid `1fr | 360`, square on the start side, details sticky at 20 px below the top bar (kit `top: 84px`).
-- Tablet portrait (D14, **approved by the product owner 2026-12-13**): details strip above the square, number column 240, rows in two pairs.
+- Tablet portrait (D14): details strip above the square, number column 240, rows in two pairs.
 - Phone: details above the square in one column.
 - The page never scrolls horizontally (NFR-C2). The square is always left to right (SQ-21).
 - No layout number outside `shared_ui`'s token files; no text literal; no new l10n string; `feature_square` declares no new provider.
 
 ## Product-owner decisions (2026-12-13)
 
-- **P1:** D14 is approved.
+- **P1:** D14 applies as written.
 - **P2:** on desktop the 360 px column is always reserved; with no cell selected it is blank. The square does not resize on the first tap.
-- **P3:** after a return to the app, date-and-time cell labels and the details date are rebuilt, so a device time-zone change shows in both (NFR-A3).
+- **P3:** after a return to the app, date-and-time cell labels, the details date and the anchor field are rebuilt, so a device time-zone change shows in both (NFR-A3).
 - **P4:** "matches the screenshot" is judged without the legend, which ZOD-SQR-018 adds later.
 
 ## Technical decisions
 
-- **T1 Sticky column:** a custom two-child render object, `SquareStickyRow`. A `Stack` or a `Row` cannot do it: a 3×3 square is shorter than the details, so the row's height must be the taller child's. It offsets the side child at paint time from the page's `ScrollPosition`, so it does not lag a frame. When the side child is taller than the viewport below the inset, it does not stick (otherwise its bottom could never be reached).
+- **T1 Sticky column:** a custom two-child render object, `SquareStickyRow`. A `Stack` or a `Row` cannot do it: a 3×3 square is shorter than the details, so the row's height must be the taller child's. It offsets the side child at paint time from the page's `ScrollPosition`, so it does not lag a frame. When the side child is taller than the viewport less the top and bottom insets, it does not stick (otherwise its bottom could never be reached).
 - **T2 Details layouts:** one `SquareCellDetailsLayout { column, strip, compact }` parameter on the existing widgets, not three copies.
 - **T3 Strip pairs** are two equal halves with 24 after each value. The kit's `auto` label columns are content-sized; equal halves keep labels aligned without intrinsic measurement (`SquareCellRows` uses `LayoutBuilder`).
 - **T4 Resume signal (P3):** `SquareTodayHost` already owns the screen's lifecycle listener, so it also counts returns: `SquareTodayHost.resumesOf`. A revision number in the label cache key forces the relayout, because `DeviceTimeZone` instances compare equal.
@@ -42,6 +42,7 @@
 3. Size 61 at every width, double text size, Hebrew: no overflow and no horizontal page scroll (Task 3).
 4. A short desktop-width view (a large phone or small tablet on its side, ≥ 1100 wide): the details are not stuck with their bottom out of reach (Task 2).
 5. Leaving `/square` and coming back: the screen state is kept and no timer is left running (Task 5).
+6. The device time zone changes while the app is in the background: field, cells and details agree (Task 4).
 
 ## File structure
 
@@ -49,13 +50,13 @@
 |---|---|
 | `packages/shared_ui/lib/src/theme/tokens/zodiann_dimensions.dart` (modify) | Three tokens |
 | `packages/feature_square/lib/src/details/square_cell_details_parts.dart`, `square_cell_details.dart` (modify) | The three details layouts |
-| `packages/feature_square/lib/src/today/square_today_host.dart`, `board/square_board.dart`, `canvas/square_canvas.dart`, `canvas/square_label_cache.dart` (modify) | The resume signal and the relayout it causes |
+| `packages/feature_square/lib/src/today/square_today_host.dart`, `board/square_board.dart`, `canvas/square_canvas.dart`, `canvas/square_label_cache.dart`, `controls/square_anchor_field.dart` (modify) | The resume signal and the relayout it causes |
 | `packages/feature_square/lib/src/layout/square_sticky_row.dart` (create) | Main column plus sticky end column |
 | `packages/feature_square/lib/src/square_screen.dart` (create) | The screen: scroll view and breakpoint arrangement |
 | `packages/feature_square/lib/feature_square.dart` (modify) | Export `SquareScreen` |
 | `apps/astro_mobile/pubspec.yaml`, `lib/src/navigation/app_router.dart` (modify) | Mount the screen at `/square` |
 
-Call the pinned SDK by path (on this machine `fvm.bat` has returned exit 0 for a failed command): `"$HOME/fvm/versions/3.50.0/bin/flutter"` and `.../bin/dart`, with that folder on `PATH` for nested Melos calls. Below, `flutter` means that binary. Run tests one package at a time, from the package directory.
+Call the pinned SDK by path (on this machine `fvm.bat` has returned exit 0 for a failed command): `"$HOME/fvm/versions/3.50.0/bin/flutter"` and `.../bin/dart`, with that folder on `PATH` for nested Melos calls. Below, `flutter` and `dart` mean those binaries. Run tests one package at a time, from the package directory.
 
 ---
 
@@ -102,7 +103,7 @@ testWidgets('compact: the number and tags share a line under the label', ...)
   // label bottom <= number top; number font size == 38; in he the number is
   // right of the tag.
 testWidgets('every layout fits at double text size', ...)
-  // views 700 (strip, width 652), 390 (compact, 356) and 320 (compact, 288),
+  // views 700 (strip, width 652), 390 (compact, 358) and 320 (compact, 288),
   // cell 3721 at size 61, both locales:
   // tester.takeException() isNull.
 testWidgets('column stays one row per line', ...)
@@ -161,7 +162,8 @@ where `rowTop` is `RenderAbstractViewport.of(this).getOffsetToReveal(this, 0).of
   // spacer 200, main 2000, side 500, trailing spacer 400; jumpTo(1800, the max)
   // -> side bottom == main bottom == 400, side top == -100
 'paints the side where it reports it'
-  // side is a ColoredBox; after jumpTo(600) a paints matcher finds its rect at top 84
+  // side is a ColoredBox; same setup, after jumpTo(600), in row-local coordinates:
+  // paints..rect(rect: Rect.fromLTWH(840, 484, 360, 500), color: <side colour>)
 'does not move before the row reaches the inset'
   // jumpTo(50) -> side top == 150
 'a side taller than the main sets the height and does not move'   // Review Focus 1
@@ -169,7 +171,7 @@ where `rowTop` is `RenderAbstractViewport.of(this).getOffsetToReveal(this, 0).of
 'a side taller than the view does not stick'                      // Review Focus 4
   // view 1200×400, side 500, main 2000: jumpTo(600) -> side top == 200 - 600
 'a side exactly the free height still sticks'
-  // view 800, side 716: jumpTo(600) -> side top == 84; with bottomInset 1 -> top == -400
+  // spacer 200, main 2000, view 800, side 716: jumpTo(600) -> side top == 84; with bottomInset 1 -> top == -400
 'a tap lands on the side where it is drawn'
   // side holds a GestureDetector at its top; after jumpTo(600), tapAt that spot fires once
 ```
@@ -210,6 +212,7 @@ where `rowTop` is `RenderAbstractViewport.of(this).getOffsetToReveal(this, 0).of
   // 699 compact, 700 strip, 1099 strip, 1100 column beside the square
 'desktop: the details stick 20 below the top bar'
   // 1194×834, top padding 64, select 139, jump the page to max: details.top == 84
+  // (holds while the details are at most 834 - 84 - 24 = 726 high)
 'tablet portrait: the strip is above the square'          // D14
   // details.bottom + 20 == square.top; widths 834 - 48; layout == strip.
 'tablet landscape and desktop: the panel is beside the square'
@@ -247,27 +250,32 @@ where `rowTop` is `RenderAbstractViewport.of(this).getOffsetToReveal(this, 0).of
 ### Task 4: Rebuild zone-dependent text on return (P3)
 
 **Files:**
-- Modify: `packages/feature_square/lib/src/today/square_today_host.dart`, `board/square_board.dart`, `canvas/square_canvas.dart`, `canvas/square_label_cache.dart`, `details/square_cell_details.dart`
+- Modify: `packages/feature_square/lib/src/today/square_today_host.dart`, `board/square_board.dart`, `canvas/square_canvas.dart`, `canvas/square_label_cache.dart`, `details/square_cell_details.dart`, `controls/square_anchor_field.dart`
 - Test: `packages/feature_square/test/square_resume_zone_test.dart` (create)
 
 **Interfaces:**
 - Produces: `static ValueListenable<int> SquareTodayHost.resumesOf(BuildContext context)`, incremented in the host's `_show` after its `_hidden` guard (in every mode).
 - Produces: `SquareCanvas({... int zoneRevision = 0})`, passed into `SquareLabelKey({... int zoneRevision = 0})` and `SquareLabelCache`, part of `==` and `hashCode`.
 - `SquareBoard` passes the count only in date-and-time mode (0 otherwise), so the other modes do not relayout. `SquareCellDetails` builds its date block under a `ValueListenableBuilder` on the same listenable, in all three layouts.
+- `SquareAnchorField` owns an `AppLifecycleListener` (`onShow` and `onResume` call its `_syncText`, which keeps half-typed text; disposed with the field). It needs no host (`square_anchor_field_test.dart` mounts it without one).
 
 - [ ] **Step 1: Write the failing tests.** A test `LocalTimeZone` with a mutable `offsetMinutes` (one instance, so it stays equal to itself); date-and-time mode; read the board's labels through its `SquarePainter` as `square_board_test.dart` does; drive the lifecycle as `square_today_host_test.dart` does (hidden, then resumed).
 
 ```dart
 'a zone change shows in the cells and the details after a return'
   // select 2; set offset 120 -> 180; hide and resume;
-  // cell 1's time line and the details date line both moved by one hour
+  // cell 1's time line and the details date line both moved by one hour;
+  // resumesOf rose by exactly 1 (onShow and onResume both call _show)
+'the anchor field follows the zone after a return, and keeps half-typed text'
+  // field text moves by one hour; with '1/' typed, the text stays '1/'
 'inactive without hidden rebuilds nothing'
+  // date-and-time mode (the other modes would pass without the _hidden guard);
   // the painter's label cache is identical before and after
 'numbers and dates modes keep their labels on return'
   // identical cache before and after
 ```
 
-- [ ] **Step 2: Run** the file. Expected: FAIL (the old time is still shown).
+- [ ] **Step 2: Run** the file. Expected: the two zone-change tests FAIL (the old time is still shown); the others pass.
 - [ ] **Step 3: Implement** the interfaces above.
 - [ ] **Step 4: Run** the whole `feature_square` suite. Expected: PASS.
 - [ ] **Step 5: Commit** `fix(ZOD-SQR-020): refresh zone-dependent square text on return`
@@ -316,7 +324,7 @@ In `wheel_route_test.dart`, change 'the other routes still show their stubs' to 
   - today's mark after midnight or a clock change, and after a return from the background (SQR-009);
   - compass labels (SQR-017); controls row breaks, with the anchor error and message showing (SQR-019);
   - Hebrew: panels mirrored, square left to right (SQR-016); the details rows (SQR-012/013);
-  - change the time zone in Settings and return: cells and details agree (P3);
+  - change the time zone in Settings and return: the anchor field, the centre cell and the details all show the new zone's time (P3). If they do not change, record it as a platform limit, tell the owner, and do not claim NFR-A3 met for a runtime change;
   - tablet width (phone sideways): the details strip is above the square;
   - desktop width (display density lowered, sideways): the column is beside the square; a details panel taller than the view does not stick and its last row is reachable.
 - [ ] **Step 4:** Compare renders at 390, 834, 1194 and 1440 with the screenshots (legend excluded, P4), from a throwaway, uncommitted test with real fonts loaded, using the screenshots' states (834: numbers 13×13, cell 49; the others: dates 17×17, cell 139). Expected differences: the strip's equal halves (T3), and the tablet-landscape screenshot shows the square scrolled to its centre while the app starts at the left. Record any other. Tablet and desktop widths are checked on the phone by rotation and density, not on real tablet hardware.
@@ -326,7 +334,7 @@ In `wheel_route_test.dart`, change 'the other routes still show their stubs' to 
 
 | Criterion | Proven by |
 |---|---|
-| Each breakpoint matches its screenshot | Task 3 geometry tests; Task 5 steps 3 and 4 |
+| Each breakpoint matches its screenshot | Task 3 geometry tests; Task 6 steps 3 and 4 (legend excluded, P4) |
 | Tablet portrait matches D14 | Task 3 'tablet portrait'; P1 |
 | The page never scrolls sideways at the largest size | Task 3 'size 61' |
 
@@ -347,3 +355,13 @@ In `wheel_route_test.dart`, change 'the other routes still show their stubs' to 
 | M1 to M8 | Minor | Boundary tests, bottom inset, view sizes, reveal assertion, render method, owners, class signature | All applied |
 
 Open items: none.
+
+### Round 2 (focused on the revision; verdict: approve after corrections)
+
+| ID | Severity | Finding | Action |
+|---|---|---|---|
+| I1 | Important | Task 4 left the anchor field showing the old zone | Applied (part of P3) |
+| I2 | Important | No stated outcome if the device does not pick up a zone change | Applied |
+| M1 to M6 | Minor | Test coordinates and setup, stale wording | All applied |
+
+Open items: none. These two corrections were not reviewed again (two rounds per cycle).
