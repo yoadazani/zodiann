@@ -19,7 +19,7 @@
 - One canvas, not one widget per cell (ARCH-5). State is read by the board, not by the canvas (ARCH-3). No colour or size literals; tokens only (ARCH-7).
 - Tests run one package at a time with the pinned SDK by path: `/c/Users/user/fvm/versions/3.50.0/bin/flutter`. Below, `flutter test <file>` means that binary, run in `packages/feature_square`.
 
-## Decisions (D1 to D6 for approval)
+## Decisions
 
 - **D1 — Focus indicator (design gap).** The design has no focused-square style. While the board has keyboard focus (`FocusHighlightMode.traditional`), the app's focus ring (colour `ZodiannSurfaces.focus`, `ZodiannStates.focusRingWidth`, `focusRingGap`) is drawn around the selected cell. It overlaps the neighbouring cells by a few pixels. (A mouse press also shows it, as on the wheel.)
 - **D2 — Edges.** An arrow at an edge does nothing and is consumed, so the default arrow focus traversal cannot leave the square. Tab leaves it.
