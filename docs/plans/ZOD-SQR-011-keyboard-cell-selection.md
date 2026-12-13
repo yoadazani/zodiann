@@ -6,7 +6,7 @@
 
 **Architecture:** `SquareBoard` gets the focus node and the key handling, moves from the shown cell with a pure grid step, and scrolls the new cell into view. The canvas stays one `CustomPaint` (ARCH-5): per-cell semantics come from `CustomPainter.semanticsBuilder`, so the nodes exist only while the system has semantics on.
 
-**Tech Stack:** Flutter 3.50.0 (pinned), Riverpod, `feature_square`. No new dependency and no new ARB string.
+**Tech Stack:** Flutter 3.50.0 (pinned), Riverpod, `feature_square`. No new dependency; one new ARB string (D6).
 
 **Spec:** `docs/development/gann-square/ZOD-SQR-011-implement-keyboard-cell-selection-navigation.md`; `assets/zodiann-specification.md` SQ-19, SQ-21, NFR-X2, NFR-X4.
 
@@ -26,7 +26,7 @@
 - **D3 — Modifiers.** Ctrl, Alt and Meta arrows are ignored; Shift has no special step; a held key repeats.
 - **D4 — Who gets focus.** Tab reaches the board; a mouse press gives it focus; a touch does not (as the wheel, ZOD-WHL-012).
 - **D5 — Scrolling.** A move scrolls only as far as needed to show the cell (not centred). A key move animates (instant under reduce motion). A cell that gains TalkBack focus, and the shown cell when the board gains focus other than by a mouse press, **jump** with no animation (TalkBack: product owner, 2026-12-14).
-- **D6 — Cell label (product owner, 2026-12-14).** `Cell {n}` (the existing `squareTodayCellNumber`), then in date modes the long date (and time), then the highlight or Center tag, then Today, joined with `, `. A plain cell says no "No highlight". No new strings. Every cell has a selected state, so both "selected" and "not selected" are announced.
+- **D6 — Cell label (product owner, 2026-12-14).** `Cell {n}` (the existing `squareTodayCellNumber`), then in date modes the long date (and time), then the highlight or Center tag, then Today, joined with `, `. A plain cell says no "No highlight". Every cell that is not selected ends with `, not selected` (product owner, 2026-12-14), from the one new ARB key `squareCellNotSelected`: `not selected` / `לא נבחר`. `selected` is true or false on every cell; TalkBack on Android says "selected" for the selected cell, and the flag alone gives it nothing to say for the others.
 - **D7 — Screen-reader cost (product owner, 2026-12-14).** One node for every cell, with the node list cached. Scrolling and selection are measured on the phone, and criterion 4 is ticked only when the product owner judges it usable.
 
 ## Review Focus
@@ -53,6 +53,7 @@ VoiceOver on iOS (ZOD-IOS-011); the app-wide keyboard sweep (ZOD-NFR-013) and sc
 | Modify `lib/src/canvas/square_layer.dart`, `square_painter.dart`, `square_canvas.dart` | Carry `focusedCell` and the semantics |
 | Modify `lib/src/board/square_board.dart` | Focus, keys, scrolling, labels |
 | Modify `lib/feature_square.dart` | Export the four new files |
+| Modify `../shared_ui/lib/l10n/app_en.arb`, `app_he.arb` and the generated `zodiann_localizations*.dart` | The `squareCellNotSelected` string |
 
 ---
 
@@ -96,7 +97,7 @@ test('walking right from the west edge visits side cells then stops', () {
 - `int? focusedCell` on `SquareDrawing`, `SquarePainter` (part of `shouldRepaint`) and `SquareCanvas`, all optional.
 - `final class SquareFocusLayer implements SquareLayer`: the filled band between `cellRectFor(focusedCell)` and that rect inflated by `focusRingWidth`, in `surfaces.focus`, not anti-aliased (as `SquareBorderLayer`); nothing for null or a cell outside the square. In the default layers it comes after `SquareHighlightLayer` and before `SquareBorderLayer`.
 
-- [ ] **Step 1: Write the failing tests:** `draws the ring around the focused cell` (rects, colour, both themes); `the ring stays outside the focused cell and at most 1 px inside a neighbour` (cell sizes 30, 40, 46 and 58); `borders, text and marks paint after the ring` (default layer order); `draws nothing for no focused cell or one outside the square`; `a change of focused cell repaints`; in `square_canvas_test.dart`, the default-layer test now expects grid, fills, focus ring, borders, text, marks (rename it to say so).
+- [ ] **Step 1: Write the failing tests:** `draws the ring around the focused cell` (rects, colour, both themes); `the ring stays outside the focused cell and at most 1 px inside a neighbour` (cell sizes 30, 40, 46 and 58); `borders, text and marks paint after the ring` (default layer order); the geometry test includes an edge cell and a corner cell, where the band covers the outer border and 1 px outside the grid; `the focus colour is the selected border colour in both themes`; `draws nothing for no focused cell or one outside the square`; `a change of focused cell repaints`; in `square_canvas_test.dart`, the default-layer test now expects grid, fills, focus ring, borders, text, marks (rename it to say so).
 - [ ] **Step 2:** `flutter test test/canvas/square_focus_layer_test.dart test/canvas/square_canvas_test.dart` fails (`SquareFocusLayer` and `focusedCell` undefined).
 - [ ] **Step 3:** Implement.
 - [ ] **Step 4:** `flutter test test/canvas` passes (the existing layer and painter tests included).
@@ -142,6 +143,7 @@ In `square_board_keyboard_test.dart`, also pump `SquareScreen` at a phone size w
     walk in all four directions, including up from a scrolled-down page; after each press the
     selected cell's global rect is inside the view minus the top padding
 'Tab to a large square leaves the shown cell in view'
+    one pump after Tab the cell is in view and further pumps move nothing
 'a cell already in view does not scroll'
 'a mouse press selects the pressed cell in a scrolled square'   press with kind: PointerDeviceKind.mouse
 ```
@@ -153,16 +155,16 @@ In `square_board_keyboard_test.dart`, also pump `SquareScreen` at a phone size w
 
 ### Task 4: Cell labels and painter semantics
 
-**Files:** Create `lib/src/board/square_cell_labels.dart`, `lib/src/canvas/square_cell_semantics.dart`, `test/board/square_cell_labels_test.dart`, `test/canvas/square_cell_semantics_test.dart`; modify `square_painter.dart`, `square_canvas.dart`, `feature_square.dart`.
+**Files:** Create `lib/src/board/square_cell_labels.dart`, `lib/src/canvas/square_cell_semantics.dart`, `test/board/square_cell_labels_test.dart`, `test/canvas/square_cell_semantics_test.dart`, `../shared_ui/test/l10n/square_cell_not_selected_copy_test.dart`; modify `square_painter.dart`, `square_canvas.dart`, `feature_square.dart`, `../shared_ui/lib/l10n/app_en.arb`, `app_he.arb` and the generated localizations (`flutter gen-l10n` in `packages/shared_ui`).
 
-**Consumes:** `squareCellDateLines(l, mode:, anchor:, n:, zone:)?.date`, `squareCellTagLabel(l, SquareCellFacts.of(n))`, `l.squareTodayCellNumber(n)`, `l.tagToday`.
+**Consumes:** `squareCellDateLines(l, mode:, anchor:, n:, zone:)?.date`, `squareCellTagLabel(l, SquareCellFacts.of(n))`, `l.squareTodayCellNumber(n)`, `l.tagToday`, `l.squareCellNotSelected` (new here).
 
 **Produces:**
 - `final class SquareCellLabels`: constructor `(ZodiannLocalizations l, {required SquareMode mode, required int side, required OffsetDateTime anchor, required LocalTimeZone zone, required int zoneRevision})`; `String operator [](int n)` (D6 without Today, built on first read and kept); `bool isFor({...the same fields, required String localeName})`.
-- `final class SquareCellSemantics`: `{required SquareCellLabels labels, required String todayLabel, required TextDirection textDirection, required ValueChanged<int> onSelect, required ValueChanged<int> onFocused}`.
-- `SquareCanvas.semantics` and `SquarePainter.semantics` (`SquareCellSemantics?`, default null: no nodes). The painter's `semanticsBuilder` yields, row by row and left to right, one `CustomPainterSemantics(key: ValueKey(n), rect: geometry.cellRectFor(n))` per cell with `label` (plus Today when `n == todayCell`), `textDirection`, `sortKey: OrdinalSortKey(row * side + col)`, `button: true`, `selected: n == selectedCell` (true or false on every cell, D6), `onTap`, `onDidGainAccessibilityFocus`.
-- `shouldRebuildSemantics`: true only when the labels object (identity), the geometry, `selectedCell`, `todayCell`, `todayLabel` or `textDirection` changed.
-- `SquareCellLabels` also keeps the last built `List<CustomPainterSemantics>`, keyed on the geometry, `selectedCell`, `todayCell`, `todayLabel` and `textDirection`; `semanticsBuilder` returns it unchanged while the key is equal, because Flutter calls the builder on every scroll frame.
+- `final class SquareCellSemantics`: `{required SquareCellLabels labels, required String todayLabel, required String notSelectedLabel, required TextDirection textDirection, required ValueChanged<int> onSelect, required ValueChanged<int> onFocused}`.
+- `SquareCanvas.semantics` and `SquarePainter.semantics` (`SquareCellSemantics?`, default null: no nodes). The painter's `semanticsBuilder` yields, row by row and left to right, one `CustomPainterSemantics(key: ValueKey(n), rect: geometry.cellRectFor(n))` per cell with `label` (plus Today when `n == todayCell`, then `notSelectedLabel` when `n != selectedCell`), `textDirection`, `sortKey: OrdinalSortKey(row * side + col)`, `button: true`, `selected: n == selectedCell` (true or false on every cell, D6), `onTap`, `onDidGainAccessibilityFocus`.
+- `shouldRebuildSemantics`: true only when the labels object (identity), the geometry, `selectedCell`, `todayCell`, `todayLabel`, `notSelectedLabel` or `textDirection` changed.
+- `SquareCellLabels` also keeps the last built `List<CustomPainterSemantics>`, keyed on the geometry, `selectedCell`, `todayCell`, `todayLabel`, `notSelectedLabel` and `textDirection`; `semanticsBuilder` returns it unchanged while the key is equal, because Flutter calls the builder on every scroll frame.
 - The cached nodes keep their callbacks, so `onSelect` and `onFocused` read the size and state when called and capture nothing from a build.
 
 - [ ] **Step 1: Write the failing tests**
@@ -175,16 +177,19 @@ labels: 'numbers mode: the number and the highlight'   en: [1] 'Cell 1, Center',
         'a label is built once'
 painter: 'no semantics, no nodes'
          'one node per cell'                           3 × 3 and 13 × 13: side² nodes
-         'one cell is selected, every other not selected'  one node Tristate.isTrue, every other Tristate.isFalse
+         'one cell is selected, every other not selected'  one node Tristate.isTrue and its label has no 'not selected';
+                                                       every other Tristate.isFalse and its label ends with it
+         'not selected follows the selection, in English and Hebrew'
+copy:    'squareCellNotSelected'                         en 'not selected', he 'לא נבחר'
          'today's cell says Today'                     and none when today is outside the square
          'tap and accessibility focus report the cell' performAction on the node
          'rebuild only when what is said changes'      shouldRebuildSemantics cases
          'the same inputs return the same list'
 ```
 
-- [ ] **Step 2:** `flutter test test/board/square_cell_labels_test.dart test/canvas/square_cell_semantics_test.dart` fails (`SquareCellLabels` and `SquareCellSemantics` undefined).
+- [ ] **Step 2:** `flutter test test/board/square_cell_labels_test.dart test/canvas/square_cell_semantics_test.dart` fails (`SquareCellLabels` and `SquareCellSemantics` undefined); in `packages/shared_ui`, the copy test fails (`squareCellNotSelected` undefined).
 - [ ] **Step 3:** Implement. The canvas's tap detector keeps `excludeFromSemantics: true`.
-- [ ] **Step 4:** Those files and `test/canvas` pass.
+- [ ] **Step 4:** Those files, `test/canvas` and `packages/shared_ui`'s `test/l10n` pass.
 - [ ] **Step 5:** Commit `feat(ZOD-SQR-011): give each square cell its own semantics`.
 
 ### Task 5: Wire the semantics into the board, and measure the cost
@@ -204,7 +209,8 @@ The board keeps one `SquareCellLabels` in its state and replaces it when `isFor`
 'traversal is left to right in Hebrew and English'      debugListChildrenInOrder(traversalOrder): same cell order, row by row
 'accessibility focus jumps to an off-screen cell'   on SquareScreen, phone size, 61 × 61,
                                                         with the 64 top padding; one pump after the action
-                                                        the offsets are final and further pumps do not move them
+                                                        the offsets are final, the cell is inside the view,
+                                                        and further pumps move nothing
 'a zone change on resume updates the date-and-time labels'   as square_resume_zone_test.dart
 'cost at 61 × 61, date and time'                        on SquareScreen, phone size; semanticsEnabled: false; 3,721 nodes;
                                                         print the milliseconds of the first pump after
@@ -221,12 +227,12 @@ The board keeps one `SquareCellLabels` in its state and replaces it when `isFor`
 ### Task 6: Review, verify, device check, records
 
 - [ ] **Step 1:** One independent review of the whole branch (`requesting-code-review`); fix important findings test-first.
-- [ ] **Step 2:** From the repository root, run and record: `/c/Users/user/fvm/versions/3.50.0/bin/dart run melos run lint` (exit 0); `/c/Users/user/fvm/versions/3.50.0/bin/dart test test/architecture` (all pass); then `flutter test` in `packages/feature_square` and in `apps/astro_mobile`, one at a time (all pass).
-- [ ] **Step 3: Android phone, TalkBack on** (criterion 4). Build as PROGRESS, Verification, "ZOD-SQR-020 device check" records: in `apps/astro_mobile`, `/c/Users/user/fvm/versions/3.50.0/bin/flutter build apk --debug -PzodiannDeviceTest=true`, then `adb -s <device id> install -r build/app/outputs/flutter-apk/app-debug.apk` (package `com.zodiann.app.devicetest`); ask before installing over anything. In Hebrew and English: swipe through cells and hear each; reach a cell off screen sideways and below (it must jump into view); double-tap selects and the details change; a selected cell is announced "selected" and another "not selected" (if TalkBack says nothing for an unselected cell, report it: saying it would need words in the label); at 61 × 61 note any lag when entering the square, while scrolling and after selecting; the product owner judges whether it is usable (D7). Judge lag on a profile build (`flutter build apk --profile`, by the pinned path). It installs as `com.zodiann.app`, so install it only if that package is absent from the phone and the owner agrees, and ask again before removing it. Otherwise judge on the debug build and record that: usable there is enough; lag there is inconclusive and criterion 4 stays unticked until a profile check. Whoever cannot be observed by the session is recorded as the user's report.
+- [ ] **Step 2:** From the repository root, run and record: `/c/Users/user/fvm/versions/3.50.0/bin/dart run melos run lint` (exit 0); `/c/Users/user/fvm/versions/3.50.0/bin/dart test test/architecture` (all pass); then `flutter test` in `packages/shared_ui`, `packages/feature_square` and `apps/astro_mobile`, one at a time (all pass).
+- [ ] **Step 3: Android phone, TalkBack on** (criterion 4). Build as PROGRESS, Verification, "ZOD-SQR-020 device check" records: in `apps/astro_mobile`, `/c/Users/user/fvm/versions/3.50.0/bin/flutter build apk --debug -PzodiannDeviceTest=true`, then `adb -s <device id> install -r build/app/outputs/flutter-apk/app-debug.apk` (package `com.zodiann.app.devicetest`); ask before installing over anything. In Hebrew and English: swipe through cells and hear each; reach a cell off screen sideways and below (it must jump into view); double-tap selects and the details change; a selected cell is announced "selected" and another "not selected"; explore by touch at the edges of a scrolled square: it must not run away under the finger; at 61 × 61 note any lag when entering the square, while scrolling and after selecting; the product owner judges whether it is usable (D7). Judge lag on a profile build (`flutter build apk --profile`, by the pinned path). It installs as `com.zodiann.app`, so install it only if that package is absent from the phone and the owner agrees, and ask again before removing it. Otherwise judge on the debug build and record that: usable there is enough; lag there is inconclusive and criterion 4 stays unticked until a profile check. Whoever cannot be observed by the session is recorded as the user's report.
 - [ ] **Step 4:** If TalkBack does not reach off-screen cells or is unusably slow, leave criterion 4 unticked, keep the task In Progress and bring the finding to the user.
 - [ ] **Step 5:** A hardware keyboard check if the user has one; otherwise record that keys were verified on the host only.
 - [ ] **Step 5a:** On the phone or a host render with the cell fonts, in all three modes and both themes, look at the ring beside today's cell, the centre and a marked cell: no date, mark or border is covered, and the focused cell is distinguishable from a selected one without focus (D1).
-- [ ] **Step 6:** Update the task file (criteria, notes), `TASKS.md`, `PROGRESS.md`, and add to ZOD-IOS-011 that the per-cell semantics exist for VoiceOver to check. Commit, push, open the PR.
+- [ ] **Step 6:** Update the task file (criteria, notes), `TASKS.md`, `PROGRESS.md`, add to ZOD-IOS-011 that the per-cell semantics exist for VoiceOver to check, and note under PROGRESS's Pressable entry that on Android a `selected` of `false` alone is not announced. Commit, push, open the PR.
 
 ## Risks
 
@@ -265,3 +271,10 @@ Sequential, in this session: every task builds on the one before, and Tasks 2 to
 | M1–M3 | Minor | Cached callbacks, focus-gain reveal, decisions heading | Applied |
 
 **Revision (2026-12-14):** product-owner decisions on D1, D6 (selected states; replaces round 1 I1) and D5 (instant TalkBack jump), and `main` with ZOD-SQR-018 merged in.
+
+**Revision review, round 1 (2026-12-14): needs user decision.** All applied.
+
+| ID | Severity | Finding | Done |
+|---|---|---|---|
+| I1 | Important | Android does not announce "not selected" from the flag alone | Product owner: add it to the end of the label (D6) |
+| M1–M6 | Minor | Colour-match and edge-cell tests, Tab and jump assertions, touch exploration, records | Applied |
