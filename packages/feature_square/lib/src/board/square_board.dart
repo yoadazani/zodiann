@@ -3,14 +3,16 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gann_core/gann_core.dart' show SquareMode;
-import 'package:shared_ui/shared_ui.dart' show ZodiannStates;
+import 'package:shared_ui/shared_ui.dart' show ZodiannLocalizations, ZodiannStates;
 
 import '../canvas/square_canvas.dart';
+import '../canvas/square_cell_semantics.dart';
 import '../canvas/square_grid_geometry.dart';
 import '../state/square_clock.dart';
 import '../state/square_derived.dart';
 import '../state/square_state.dart';
 import '../today/square_today_host.dart';
+import 'square_cell_labels.dart';
 import 'square_cell_step.dart';
 
 /// How long the scroll to a cell takes after an arrow key.
@@ -27,7 +29,8 @@ final Map<LogicalKeyboardKey, (int, int)> _steps = {
 
 /// The square on screen: the canvas drawn from the screen's state and today's
 /// cell, where a tap selects the cell (ZOD-SQR-010, SQ-16) and the arrow keys
-/// move the selection (ZOD-SQR-011, SQ-19).
+/// move the selection (ZOD-SQR-011, SQ-19). A screen reader gets a node per
+/// cell, which it can read and select (NFR-X2).
 ///
 /// It takes the keyboard focus from Tab or a mouse press, not from a touch.
 /// Its render box is the grid's own, so a cell's rectangle can be measured
@@ -57,6 +60,9 @@ class _SquareBoardState extends ConsumerState<SquareBoard> {
   /// Set while a mouse press is giving the board the focus: the cell under the
   /// pointer is already in view, so nothing scrolls.
   bool _focusingByMouse = false;
+
+  /// Kept while they fit, so a label is built once.
+  SquareCellLabels? _labels;
 
   @override
   void initState() {
@@ -137,6 +143,10 @@ class _SquareBoardState extends ConsumerState<SquareBoard> {
     return KeyEventResult.handled;
   }
 
+  // A screen reader's focus jumps: an animation would update every node on
+  // every frame of it.
+  void _onScreenReaderFocus(int cell) => _showCell(cell, animate: false);
+
   /// Scrolls, after the next frame, only as far as needed to show [cell].
   void _showCell(int cell, {required bool animate}) {
     if (!mounted) return;
@@ -196,6 +206,8 @@ class _SquareBoardState extends ConsumerState<SquareBoard> {
     final zone = ref.watch(squareTimeZoneProvider);
 
     final resumes = SquareTodayHost.resumesOf(context);
+    final l10n = ZodiannLocalizations.of(context);
+    final direction = Directionality.of(context);
     return Focus(
       key: const Key('square-focus'),
       focusNode: _focus,
@@ -213,20 +225,48 @@ class _SquareBoardState extends ConsumerState<SquareBoard> {
                 today: todayCell,
                 size: size,
               );
+              // Only date-and-time labels read the zone.
+              final zoneRevision = mode == SquareMode.datetime ? returns : 0;
+              var labels = _labels;
+              if (labels == null ||
+                  !labels.isFor(
+                    mode: mode,
+                    side: size,
+                    anchor: anchor,
+                    zone: zone,
+                    zoneRevision: zoneRevision,
+                    localeName: l10n.localeName,
+                  )) {
+                labels = _labels = SquareCellLabels(
+                  l10n,
+                  mode: mode,
+                  side: size,
+                  anchor: anchor,
+                  zone: zone,
+                  zoneRevision: zoneRevision,
+                );
+              }
               return SquareCanvas(
                 mode: mode,
                 side: size,
                 anchor: anchor,
                 stepHours: squareStepHours,
                 zone: zone,
-                // Only date-and-time labels read the zone.
-                zoneRevision: mode == SquareMode.datetime ? returns : 0,
+                zoneRevision: zoneRevision,
                 cellSize: widget.cellSize,
                 labelFontSize: widget.labelFontSize,
                 selectedCell: shown,
                 todayCell: todayCell,
                 focusedCell: _showRing ? shown : null,
                 onCellTap: _select,
+                semantics: SquareCellSemantics(
+                  labels: labels,
+                  todayLabel: l10n.tagToday,
+                  notSelectedLabel: l10n.squareCellNotSelected,
+                  textDirection: direction,
+                  onSelect: _select,
+                  onFocused: _onScreenReaderFocus,
+                ),
               );
             },
           ),
