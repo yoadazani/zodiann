@@ -15,11 +15,14 @@ import 'details/square_cell_details_parts.dart';
 import 'layout/square_scroller.dart';
 import 'layout/square_steady_slot.dart';
 import 'layout/square_sticky_row.dart';
+import 'legend/square_legend.dart';
 import 'state/square_state.dart';
 import 'today/square_today_host.dart';
 
 /// The Gann Square of Nine screen (ZOD-SQR-020, MASTER §8.1): the controls,
 /// the square and the selected cell's details, arranged for the view's width.
+///
+/// The square's panel holds the square and, below it, its legend.
 ///
 /// A cell is always selected, today's by default, so the details are never
 /// empty. From 1100 they are a column at the square's end that stays in view.
@@ -83,7 +86,14 @@ class _SquareScreenState extends ConsumerState<SquareScreen> {
       bodyPadding: phone
           ? const EdgeInsets.only(top: ZodiannSpace.s3, bottom: ZodiannSpace.s4)
           : EdgeInsets.all(layout.panelPadding),
-      child: SquareScroller(controller: _scroller),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SquareScroller(controller: _scroller),
+          const SquareLegend(),
+        ],
+      ),
     );
     final details = SquareCellDetails(
       key: _detailsKey,

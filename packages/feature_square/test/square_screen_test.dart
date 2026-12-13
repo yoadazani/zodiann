@@ -441,7 +441,7 @@ void main() {
     testWidgets('tablet: a page that does not scroll', (tester) async {
       final c = await _pump(tester, size: const Size(800, 1280));
       expect(_page(tester).viewportDimension, 1280);
-      c.setSize(9);
+      c.setSize(7);
       await tester.pumpAndSettle();
       expect(_page(tester).maxScrollExtent, 0);
       await tapStill(tester, 1, 7, viewHeight: 1280);
@@ -451,7 +451,7 @@ void main() {
     testWidgets('desktop: scrolled to the end, both panels taller than the '
         'square', (tester) async {
       final c = await _pump(tester, size: _landscape);
-      c.setSize(7);
+      c.setSize(5);
       await tester.pumpAndSettle();
       final heights = <int, double>{};
       for (final n in [1, 3]) {
@@ -608,6 +608,45 @@ void main() {
       await tester.tapAt(Offset(195, _cell(tester, 1).center.dy));
       await tester.pump();
       expect(_sideways(tester).pixels, at);
+    });
+  });
+
+  group('the legend', () {
+    const ids = ['axis', 'diagonal', 'eighth', 'center', 'today', 'selected'];
+    Finder part(String id) => find.byKey(ValueKey('square-legend-$id'));
+
+    testWidgets('is inside the square panel, below the square', (tester) async {
+      for (final size in [_desktop, _portrait, _phone]) {
+        await _pump(tester, size: size);
+        final panel = _square(tester);
+        final square = tester.getRect(find.byType(SquareScroller));
+        for (final id in [...ids, 'rule']) {
+          final rect = tester.getRect(part(id));
+          expect(rect.top, greaterThanOrEqualTo(square.bottom), reason: id);
+          expect(rect.bottom, lessThanOrEqualTo(panel.bottom), reason: id);
+          expect(rect.left, greaterThanOrEqualTo(panel.left), reason: id);
+          expect(rect.right, lessThanOrEqualTo(panel.right), reason: id);
+        }
+      }
+    });
+
+    testWidgets('shows all six in every mode', (tester) async {
+      final c = await _pump(tester, size: _desktop);
+      for (final mode in SquareMode.values) {
+        c.setMode(mode);
+        await tester.pumpAndSettle();
+        for (final id in ids) {
+          expect(part(id), findsOneWidget, reason: '$mode $id');
+        }
+      }
+    });
+
+    testWidgets('is right to left in Hebrew', (tester) async {
+      await _pump(tester, size: _desktop, locale: _he);
+      expect(
+        tester.getRect(part('axis')).left,
+        greaterThan(tester.getRect(part('diagonal')).left),
+      );
     });
   });
 }
