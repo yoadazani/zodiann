@@ -76,6 +76,10 @@ Arrange the controls panel, square, and details panel per breakpoint, including 
   - **Deferred:** a held page keeps extra blank below the content, until the first scroll, if the view shrinks (the keyboard opening); the blank under the details after a shrinking tap stays until the mode, size, anchor, width, text scale or language changes.
   - **Kit:** the dialog, drawer and wheel reference manifests record the new `kit.css` hash; their pages have no cells and render byte-identical, so no image was regenerated. The square's `.png` screenshots still show the double ring.
 
+- **Follow-up 2 (2026-12-13, Tasks 13 and 14 of the plan):** the Squared and Square root rows show in numbers mode only (P11; changes SQ-17).
+  - **Verification (code head `5a0f05e`):** `melos run lint` exit 0; architecture 347; `flutter test` `feature_square` 573, `apps/astro_mobile` 389, `shared_ui` 1090, `feature_wheel` 938 (7 skipped); `test/tool/icons_generated_fresh_test.dart` 19. Independent review: one Important finding (the double-text-size layout test had stopped covering the two values), fixed.
+  - **Android phone, `.devicetest` build, Hebrew, dark, phone portrait: the square and root rows absent in dates and date-and-time modes and present in numbers mode. Not checked on the phone: the tablet strip, desktop width, English, the light theme.**
+
 ---
 
 *Part of the [Zodiann development task breakdown](../TASKS.md). Source category: "Gann Square of Nine" — see [`../TASKS.md`](../TASKS.md) for the full index, execution order, and open decisions.*
