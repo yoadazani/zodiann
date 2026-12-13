@@ -36,7 +36,7 @@ Each entry records what was decided, why, and whether it needs your approval. En
 
 **D13. Compass labels around the square.** "90° N", "180° E", "270° S" and "0° W" sit outside the four edges. They put Appendix C's directions and the legend's "how the angle is measured" right on the square, and they also show that the square doesn't mirror in Hebrew.
 
-**D14. Details above the square on tablet portrait.** SQ-16 defines only "wide screen: beside" and "phone: above". An 834 px tablet can't fit a 13×13 square plus a 360 px panel side by side, so portrait tablets use the phone rule in a wider strip, and landscape tablets use the desktop rule. **Needs approval** as an interpretation of "wide screen".
+**D14. Details above the square on tablet portrait.** SQ-16 defines only "wide screen: beside" and "phone: above". An 834 px tablet can't fit a 13×13 square plus a 360 px panel side by side, so portrait tablets use the phone rule in a wider strip, and landscape tablets use the desktop rule. **Approved** (ZOD-SQR-020) as an interpretation of "wide screen".
 
 **D15. The anchor field and "Show up to today" are hidden in numbers mode.** SQ-5 ties the anchor to "a date, or a date and time", and numbers mode always has 1 in the center (SQ-2). This doesn't decide the open Excel question about a numeric anchor (EX section), which stays open.
 

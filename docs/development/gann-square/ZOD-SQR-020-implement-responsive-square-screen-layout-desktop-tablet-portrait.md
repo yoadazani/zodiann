@@ -6,7 +6,7 @@
 - **Category:** [Gann Square of Nine](../README.md#gann-square) (`gann-square/`)
 - **Phase:** Phase 3
 - **Priority:** High
-- **Status:** Not Started
+- **Status:** In Progress
 - **Scope:** MVP
 
 ## Description
@@ -28,6 +28,7 @@ Arrange the controls panel, square, and details panel per breakpoint, including 
 
 - [ ] Each breakpoint's layout matches its corresponding screenshot.
 - [ ] Tablet-portrait specifically matches D14's "phone rule in a wider strip" interpretation, flagged in any design review as pending explicit approval.
+  - Note (2026-12-13): the approval this waits for was given; D14 applies.
 - [ ] The assembled screen's page never scrolls horizontally at any breakpoint, with the square at its largest size (NFR-C2; ZOD-SQR-015 proves it only for the square's own scroll container).
 
 ## Dependencies
@@ -60,6 +61,8 @@ Arrange the controls panel, square, and details panel per breakpoint, including 
 - **From ZOD-SQR-016:** verify that the panel order mirrors in Hebrew and the square stays left to right once assembled, on a device too; then tick ZOD-SQR-016 criterion 2 and set it Done (task file, `TASKS.md`, PROGRESS).
 - **From ZOD-SQR-017 (2026-12-13):** `SquareScroller` now draws the compass labels, 24 px on every side of the board. Their colours are contrast-checked on `surface`, so the square sits in a panel. Check the labels on the device with the square.
 - **From ZOD-SQR-019 (2026-12-12):** mount `SquareControlsPanel(onReveal: controller.reveal)` under the one `SquareTodayHost`, with the screen gutters around it (16 on a phone, 24 above). It needs ZOD-SQR-019 merged (PR #128), though the Dependencies list does not name it. It replaces mounting the five controls and the summary one by one. Compare its row breaks with the screenshots on a device, with the anchor error and the Show-up-to message showing too.
+- **ZOD-SQR-020 (2026-12-13) decisions:** D14 applies; on a desktop the 360 px column is always reserved and blank while nothing is selected; on a return to the app, date-and-time labels, the details date and the anchor field are rebuilt, so a device time-zone change shows; the screenshots are matched without the legend (ZOD-SQR-018).
+- **Deferred from the code review:** every return in date-and-time mode lays all labels out again; `SquareStickyRow` has no dry layout or intrinsics; no screen-level test resizes back to desktop or checks a 3 × 3 or short desktop view; the app's route test imports the font loader from `feature_square`'s tests.
 
 ---
 

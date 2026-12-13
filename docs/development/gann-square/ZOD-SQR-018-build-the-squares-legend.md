@@ -42,6 +42,7 @@ Build the legend row below the square explaining the highlight colors/marks and 
 
 - **From ZOD-L10-007 (2026-11-14):** the default `HighlightRule.label`s (`axes`, `diagonals`, `eighths`) are stable keys. Translate them for display, and never write a translated label back to the rule.
 - **From ZOD-SQR-008 (2026-12-10):** the Center, Today and Selected swatches can take their bands from `squareCellBorder` (`feature_square/lib/src/canvas/square_border_layer.dart`).
+- **From ZOD-SQR-020 (2026-12-13):** the legend goes inside the square panel in `square_screen.dart`, below `SquareScroller`, under a rule (`square.html` `.legend-wrap`). On a phone the panel has no side padding, so the legend adds `s4` at the sides.
 
 ---
 
