@@ -114,7 +114,8 @@ class _SquareAnchorFieldState extends ConsumerState<SquareAnchorField> {
     final next = _format();
     final editing = _controller.text != _canonical;
     _canonical = next;
-    if (!editing) _controller.text = next;
+    // Writing the same text would still drop the cursor and selection.
+    if (!editing && _controller.text != next) _controller.text = next;
   }
 
   /// Shows the state's anchor over anything typed, and drops the error.

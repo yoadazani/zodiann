@@ -130,6 +130,23 @@ void main() {
     expect(_fieldText(tester), '1/');
   });
 
+  testWidgets('an interruption keeps the cursor in the anchor field', (
+    tester,
+  ) async {
+    await _pump(tester, SquareMode.datetime);
+    await tester.tap(_field);
+    await tester.pump();
+    final controller = tester.widget<EditableText>(_field).controller;
+    controller.selection = const TextSelection(baseOffset: 0, extentOffset: 2);
+    await tester.pump();
+    // The notification shade: inactive, then back, never hidden.
+    await _lifecycle(tester, _show);
+    expect(
+      controller.selection,
+      const TextSelection(baseOffset: 0, extentOffset: 2),
+    );
+  });
+
   testWidgets('inactive without hidden rebuilds nothing', (tester) async {
     final zone = await _pump(tester, SquareMode.datetime);
     final labels = _painter(tester).labels;
