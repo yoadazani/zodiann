@@ -7,6 +7,7 @@ import 'package:shared_ui/shared_ui.dart';
 import '../board/square_board.dart';
 import '../canvas/square_grid_geometry.dart';
 import '../state/square_state.dart';
+import 'square_axis_frame.dart';
 import 'square_cell_size.dart';
 import 'square_cell_sizer.dart';
 
@@ -144,7 +145,8 @@ class _SquareScrollerState extends State<SquareScroller> {
     // figure, so its `scrolls` matches the scroll view.
     final padding = phone ? ZodiannSpace.s3 : 0.0;
     return SquareCellSizer(
-      reservedWidth: 2 * padding,
+      // The padding and the two side bands of the compass labels.
+      reservedWidth: 2 * padding + 2 * ZodiannSize.squareAxisBand,
       builder: (context, sizing) {
         _cellSize = sizing.cellSize;
         return _layout(sizing, phone: phone, padding: padding);
@@ -180,10 +182,13 @@ class _SquareScrollerState extends State<SquareScroller> {
               child: Align(
                 alignment: Alignment.topCenter,
                 heightFactor: 1,
-                child: SquareBoard(
-                  key: _board,
-                  cellSize: sizing.cellSize,
-                  labelFontSize: sizing.labelFontSize,
+                child: SquareAxisFrame(
+                  // The key stays on the board: a reveal measures its cells.
+                  child: SquareBoard(
+                    key: _board,
+                    cellSize: sizing.cellSize,
+                    labelFontSize: sizing.labelFontSize,
+                  ),
                 ),
               ),
             ),
