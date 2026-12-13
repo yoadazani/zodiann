@@ -491,8 +491,10 @@ void _readoutRulesMatchTokens() {
     final css = read('kit.css');
     final html = read('square.html');
     String rule(String selector) {
-      final match = RegExp('^${RegExp.escape(selector)} \\{([^}]*)\\}', multiLine: true)
-          .firstMatch(css);
+      final match = RegExp(
+        '^${RegExp.escape(selector)} \\{([^}]*)\\}',
+        multiLine: true,
+      ).firstMatch(css);
       expect(match, isNotNull, reason: 'kit.css rule $selector');
       return match!.group(1)!;
     }
@@ -510,10 +512,7 @@ void _readoutRulesMatchTokens() {
       rule('.legend .sw'),
       contains('width: 22px; height: 22px; border-radius: 3px'),
     );
-    expect(
-      rule('.legend .sw'),
-      contains('font-size: 11px; font-weight: 600'),
-    );
+    expect(rule('.legend .sw'), contains('font-size: 11px; font-weight: 600'));
     for (final line in [
       '.legend { gap: var(--s2) var(--s4); }',
       '.sq-panel .legend-wrap { border-top: 1px solid var(--line-soft); '
