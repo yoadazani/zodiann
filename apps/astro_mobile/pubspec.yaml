@@ -46,6 +46,8 @@ dependencies:
     path: ../../packages/shared_storage
   shared_ui:
     path: ../../packages/shared_ui
+  feature_square:
+    path: ../../packages/feature_square
   feature_wheel:
     path: ../../packages/feature_wheel
   flutter_timezone: ^5.1.1
