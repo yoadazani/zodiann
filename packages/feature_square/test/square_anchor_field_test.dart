@@ -403,8 +403,8 @@ void main() {
   });
 
   group('layout', () {
-    testWidgets('desktop: 210 wide, the button beside the field, bottoms '
-        'aligned', (tester) async {
+    testWidgets('desktop: 210 wide, the button beside the field, drawn '
+        'boxes aligned', (tester) async {
       await _pump(tester);
       expect(
         tester
@@ -415,7 +415,7 @@ void main() {
       final field = tester.getRect(find.byType(ZodiannTextField));
       final button = tester.getRect(find.byType(ZodiannButton));
       expect(button.left, greaterThanOrEqualTo(field.right));
-      expect(button.bottom, field.bottom);
+      expect(button.bottom, field.bottom + ZodiannSize.fieldSlotInset);
     });
 
     testWidgets('tablet: 190 wide', (tester) async {

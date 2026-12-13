@@ -342,7 +342,16 @@ abstract final class ZodiannSize {
 
   /// Step control: from the label to the segmented control's 44 px slot, which
   /// adds the other 2 of [fieldGap] above its 40 px track (ZOD-WHL-015).
+  /// The Square's segmented fields use it too (ZOD-SQR-019).
   static const double stepLabelGap = 4.0;
+
+  /// The space a 40 px control's 44 px touch slot leaves below its box; a
+  /// text field has no slot and pads by this to line up with one (ZOD-SQR-019).
+  static const double fieldSlotInset = (minTouchTarget - control) / 2;
+
+  /// The Square summary row's padding above and below (square.html
+  /// `.cells-line` `padding: 10px`).
+  static const double summaryRowPaddingBlock = 10.0;
 
   /// Field: the width of the focus and error halo painted outside the
   /// border (kit.css `0 0 0 3px`; MASTER §10).

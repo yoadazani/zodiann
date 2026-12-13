@@ -44,7 +44,7 @@ Build the size control: four presets plus a custom cell-count entry, with the ac
 
 - Built (host-verified; nothing mounts the control until ZOD-SQR-020): in `feature_square`, `SquareState.customSize` (the user chose Custom; the control also shows Custom for any non-preset side, so a loaded square needs no flag and only the side is saved), `SquareController.selectPresetSize`, `selectCustomSize` and `setCustomCells`, the pure `squareSideForCells`, `parseSquareCells` and `squareSizeIsCustom` (`square_derived.dart`), `SquareSizeField` (Size control + Cells field) and `SquareCellsSummary` (the "289 cells, 17 × 17" line).
 - Rules: a typed count is applied on Enter or when the field is left, never per keystroke; a valid count is rounded up to the next odd side and the field then shows the rounded count; a value above 3,721 (or below 9, empty, signed, decimal, grouped, non-numeric) is rejected with a message under the field, the last valid size is kept, so the square never exceeds 61 × 61. The Cells field shows plain digits (`3721`), where the kit prints `3,721`; the summary line keeps the grouping.
-- The rule above the summary line, the Today tag and the selected cell's number, and how the Size and Cells fields wrap on a phone, belong to ZOD-SQR-019 and ZOD-SQR-020. The error message is not in the kit (EN and HE written here).
+- The rule above the summary line, the Today tag and today's cell number (not the selected cell; MASTER §8.1), and how the Size and Cells fields wrap on a phone, belong to ZOD-SQR-019 and ZOD-SQR-020. The error message is not in the kit (EN and HE written here).
 
 ---
 

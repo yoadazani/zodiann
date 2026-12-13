@@ -28,14 +28,20 @@ import '../state/square_state.dart';
 /// view. This widget never scrolls.
 ///
 /// When the anchor is after today, or today is beyond the largest square, a
-/// banner under the button says so. The banner belongs to the state it
+/// banner says so (under the button, unless [arrange] places it elsewhere).
+/// The banner belongs to the state it
 /// describes: it is shown only while the mode, anchor and size are as they
 /// were right after that press; changing any of them removes it, and it does
 /// not return if they change back. It does not
 /// watch the clock; the next press recomputes it.
 class SquareShowTodayButton extends ConsumerStatefulWidget {
   /// The button and its message.
-  const SquareShowTodayButton({super.key, this.onReveal});
+  const SquareShowTodayButton({super.key, this.onReveal, this.arrange});
+
+  /// Places the button and its message in the parent's layout (both null in
+  /// numbers mode; the message is null while there is none). The default is
+  /// a column of the two.
+  final Widget Function(Widget? button, Widget? banner)? arrange;
 
   /// Called with today's cell number after a press that resized the square
   /// and selected that cell. Not called when a message is shown instead.
@@ -94,7 +100,9 @@ class _SquareShowTodayButtonState extends ConsumerState<SquareShowTodayButton> {
         setState(() => _notice = null);
       }
     });
-    if (s.mode == SquareMode.numbers) return const SizedBox.shrink();
+    if (s.mode == SquareMode.numbers) {
+      return widget.arrange?.call(null, null) ?? const SizedBox.shrink();
+    }
     final l10n = ZodiannLocalizations.of(context);
     final dateTime = s.mode == SquareMode.datetime;
 
@@ -131,19 +139,19 @@ class _SquareShowTodayButtonState extends ConsumerState<SquareShowTodayButton> {
       }
     }
 
+    final button = ZodiannButton(
+      label: dateTime ? l10n.squareShowNow : l10n.squareShowToday,
+      variant: ZodiannButtonVariant.accentOutline,
+      icon: const ZodiannIcon(ZodiannIcons.target),
+      onPressed: _press,
+    );
+    final arrange = widget.arrange;
+    if (arrange != null) return arrange(button, banner);
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: ZodiannButton(
-            label: dateTime ? l10n.squareShowNow : l10n.squareShowToday,
-            variant: ZodiannButtonVariant.accentOutline,
-            icon: const ZodiannIcon(ZodiannIcons.target),
-            onPressed: _press,
-          ),
-        ),
+        Align(alignment: AlignmentDirectional.centerStart, child: button),
         if (banner != null) ...[
           const SizedBox(height: ZodiannSpace.s3),
           banner,

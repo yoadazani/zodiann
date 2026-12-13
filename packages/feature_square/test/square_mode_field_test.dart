@@ -178,20 +178,22 @@ void main() {
     expect(tester.getSize(_control).width, lessThan(600));
   });
 
-  testWidgets('the label sits above the control, one field gap away, in the '
-      'kit label style', (tester) async {
-    await pumpSquare(tester, const SquareModeField());
-    final label = find.text('Mode');
-    expect(
-      tester.getTopLeft(_control).dy - tester.getBottomLeft(label).dy,
-      ZodiannSize.fieldGap,
-    );
-    final theme = Theme.of(tester.element(label));
-    final style = tester.widget<Text>(label).style!;
-    final base = theme.extension<ZodiannTextStyles>()!.label;
-    expect(style.fontSize, base.fontSize);
-    expect(style.fontWeight, base.fontWeight);
-    expect(style.color, theme.extension<ZodiannSurfaces>()!.text2);
-    expect(tester.getSize(_control).height, 44);
-  });
+  testWidgets(
+    "the label sits above the control's slot, the step label gap away",
+    (tester) async {
+      await pumpSquare(tester, const SquareModeField());
+      final label = find.text('Mode');
+      expect(
+        tester.getTopLeft(_control).dy - tester.getBottomLeft(label).dy,
+        ZodiannSize.stepLabelGap,
+      );
+      final theme = Theme.of(tester.element(label));
+      final style = tester.widget<Text>(label).style!;
+      final base = theme.extension<ZodiannTextStyles>()!.label;
+      expect(style.fontSize, base.fontSize);
+      expect(style.fontWeight, base.fontWeight);
+      expect(style.color, theme.extension<ZodiannSurfaces>()!.text2);
+      expect(tester.getSize(_control).height, 44);
+    },
+  );
 }

@@ -473,6 +473,11 @@ void _readoutRulesMatchTokens() {
     expect(ZodiannSize.stepLabelGap, ZodiannSize.fieldGap - 2);
   });
 
+  test('the Square controls panel tokens (ZOD-SQR-019)', () {
+    expect(ZodiannSize.fieldSlotInset, 2);
+    expect(ZodiannSize.summaryRowPaddingBlock, 10);
+  });
+
   test("the aspect legend sizes are wheel.html's (ZOD-WHL-008)", () {
     final html = File('../../design-reference/zodiann/_source/wheel.html')
         .readAsStringSync();
