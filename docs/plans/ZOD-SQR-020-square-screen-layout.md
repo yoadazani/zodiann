@@ -521,3 +521,56 @@ Out of scope: `wheel_time_field.dart` (ZOD-WHL-014, Done) has the same bottom-al
 | M6 | Minor | A review row recorded approval history | Applied |
 
 Open item: the round-2 corrections to Task 9 (`SizedBox.expand`, and when the page holds and releases its height) have not been reviewed again (two rounds at most).
+
+---
+
+# Follow-up 2: the square and square root rows are for numbers only
+
+Planned 2026-12-13, on the same branch and [PR #130](https://github.com/yoadazani/zodiann/pull/130) (head `68104c2`).
+
+## Product-owner decision
+
+- **P11:** the details show "Squared" and "Square root" only when the cell stands for a number (numbers mode). In dates and date-and-time modes both rows are absent. Changes SQ-17, which asked for them in every mode.
+
+## What is there now
+
+`SquareCellRows` (`details/square_cell_details_parts.dart`) always builds eight rows; it takes no mode. `SquareCellDetails` is its only user and already holds the mode. The default mode is dates, so today both rows show on a fresh screen.
+
+## Technical decision
+
+- **T9:** `SquareCellRows` takes `required SquareMode mode` and builds the two rows only for `SquareMode.numbers`. Required, so no caller can get the rows by omission. The other six rows, their order and their texts are unchanged; in the tablet strip they stay three pairs. `squareSquaredText`, `squareRootText` and the two strings stay.
+
+## Review Focus
+
+- Switching mode with a cell selected: the two rows come and go with no other change to the panel, in both directions (Task 13).
+- Date-and-time mode, not only dates (Task 13).
+- Hebrew and the tablet strip in a date mode: the rows pair as Ring and Angle first, none left single (Task 13).
+- A shorter panel in date modes: the Follow-up 1 tests that compare panel heights, or need a panel taller than the square, may stop testing what they say. Each must still assert its precondition; a failing one gets other cells or another view, never a dropped assertion (Task 13).
+
+### Task 13: Rows for numbers only (P11)
+
+**Files:** modify `details/square_cell_details_parts.dart`, `details/square_cell_details.dart`; tests `test/details/square_cell_details_test.dart`, `square_cell_details_layout_test.dart`, `test/square_screen_test.dart`.
+
+**Interfaces:** `SquareCellRows({required SquareCellFacts facts, required SquareMode mode, SquareCellDetailsLayout layout})`.
+
+- [ ] Write the failing test: for cell 139, dates and date-and-time modes show neither label nor either value and show the other six rows; numbers mode shows all eight; switching numbers, dates, numbers with the cell selected removes and restores them.
+- [ ] Run; expect the rows in the date modes.
+- [ ] Implement T9.
+- [ ] Update the tests that assume the rows in a date mode (no assertion dropped without a replacement):
+  - `square_cell_details_test.dart`: cell 139's full list, "lists the rows in order", "puts each value in its own row", the Hebrew and English alignment tests and the double-text-size test check the square texts in numbers mode, or use a value that stays (`90°`, `6 up`) where the test is about a date mode. Tests that only use `n² = …` to say which cell is shown assert the head's number instead.
+  - `square_cell_details_layout_test.dart`: the label list has six entries in date modes; "column stays one row per line" compares Ring and Angle; the strip pairs are checked in dates and numbers.
+  - `square_screen_test.dart`: the tests that find the shown cell by `n² = …` in a date mode use the head's number.
+  - `square_board_test.dart` and `t_ui_4_test.dart` run in numbers mode and stay.
+- [ ] `flutter test` in `feature_square` and `apps/astro_mobile`, `dart test test/architecture`, `melos run lint`. Commit `fix(ZOD-SQR-020): show the square and root rows for numbers only`.
+
+### Task 14: Records, review, device check
+
+**Files:** `assets/zodiann-specification.md` (SQ-17), `design-reference/zodiann/MASTER.md` §8.3, `DESIGN_DECISIONS.md` (new D20), `_source/kit.js` (`cellDetails` adds the two rows only when `m.mode === 'numbers'`); the fixture manifests that record the `kit.js` hash; the ZOD-SQR-012 and ZOD-SQR-020 task files, `docs/PROGRESS.md`, the PR description.
+
+- [ ] Change SQ-17 to say the two values are for numbers mode. MASTER and D20 say the same; D20 also says the `.png` screenshots are not regenerated.
+- [ ] Change `kit.js`. Before updating any manifest, render every page the manifests name with the old and the new `kit.js` with the same Chrome and compare the files; update the recorded hash only when they are byte-identical, else stop and report. Then `flutter test` in `shared_ui` and `feature_wheel`.
+- [ ] One independent review of the Follow-up 2 range.
+- [ ] Phone, the `.devicetest` build only: the two rows absent in dates and date-and-time, present in numbers.
+- [ ] Record, commit and push. Not merged.
+
+Out of scope: the cell list and details sheets of the Excel export (EX-2, EX-14) name the square and the root for every mode. They are not built and are not changed; whether the export follows the same rule is the product owner's decision.
