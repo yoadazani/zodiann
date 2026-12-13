@@ -1,7 +1,7 @@
 import 'package:feature_square/feature_square.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gann_core/gann_core.dart' show SquareMode;
+import 'package:gann_core/gann_core.dart' show CompassDirection, SquareMode;
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
 
@@ -80,7 +80,8 @@ void main() {
         final scrolls = _controller(tester).position.maxScrollExtent > 0;
         final grid = tester.getSize(find.byType(SquareCanvas)).width;
         final padding = width < 700 ? 24 : 0;
-        expect(scrolls, grid + padding > width, reason: '$width $side');
+        // The two 24 px side bands of the compass labels (ZOD-SQR-017).
+        expect(scrolls, grid + padding + 48 > width, reason: '$width $side');
         expect(
           find.text(_hintEn).evaluate().isNotEmpty,
           width < 700 && scrolls,
@@ -102,7 +103,7 @@ void main() {
       expect(find.text(hint), findsOneWidget);
       expect(_controller(tester).position.axisDirection, AxisDirection.right);
       expect(_controller(tester).offset, 0);
-      expect(_inset(tester), 12);
+      expect(_inset(tester), 36);
     });
 
     testWidgets('$locale phone: a square that fits sits at the left', (
@@ -111,7 +112,7 @@ void main() {
       await _pump(tester, 390, locale: locale);
       await _show(tester, SquareMode.numbers, 3);
       expect(find.text(hint), findsNothing);
-      expect(_inset(tester), 12);
+      expect(_inset(tester), 36);
     });
   }
 
@@ -120,6 +121,26 @@ void main() {
     await _show(tester, SquareMode.numbers, 9);
     final grid = tester.getSize(find.byType(SquareCanvas)).width;
     expect(_inset(tester), moreOrLessEquals((834 - grid) / 2));
+  });
+
+  testWidgets('the side bands come out of the cell size', (tester) async {
+    await _pump(tester, 390);
+    await _show(tester, SquareMode.numbers, 9);
+    expect(tester.getSize(find.byType(SquareCanvas)).width, 9 * 34 + 10);
+    expect(_controller(tester).position.maxScrollExtent, 0);
+  });
+
+  testWidgets('the labels scroll with the square', (tester) async {
+    await _pump(tester, 390, locale: const Locale('he'));
+    await _show(tester, SquareMode.numbers, 61);
+    Rect band(CompassDirection edge) =>
+        tester.getRect(find.byKey(ValueKey(edge)));
+    final view = tester.getRect(_horizontal);
+    expect(band(CompassDirection.west).left, view.left + 12);
+    _controller(tester).jumpTo(_controller(tester).position.maxScrollExtent);
+    await tester.pump();
+    expect(band(CompassDirection.east).right, view.right - 12);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('the hint mirrors: the icons are at the start', (tester) async {

@@ -113,10 +113,10 @@ void main() {
 
     _controller.reveal(1); // the middle column: not clamped
     await tester.pumpAndSettle();
-    // 12 + 1 + 7 * 45 + 22 - 195.
+    // 12 + 24 + 1 + 7 * 45 + 22 - 195.
     expect(
       _position(tester, Axis.horizontal).pixels,
-      moreOrLessEquals(155, epsilon: 1),
+      moreOrLessEquals(179, epsilon: 1),
     );
     _expectRevealed(tester, 15, 1);
   });
