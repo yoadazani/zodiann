@@ -46,9 +46,8 @@ Future<void> _pump(
     tester,
     Builder(
       builder: (context) => MediaQuery(
-        data: MediaQuery.of(
-          context,
-        ).copyWith(textScaler: TextScaler.linear(textScale)),
+        data: MediaQuery.of(context)
+            .copyWith(textScaler: TextScaler.linear(textScale)),
         child: SquareAxisFrame(
           child: SizedBox(
             key: _child,
@@ -134,10 +133,8 @@ void main() {
   testWidgets('west reads upwards, east downwards', (tester) async {
     for (final locale in _locales) {
       await _pump(tester, locale);
-      Finder turned(CompassDirection edge) => find.descendant(
-        of: _bandOf(edge),
-        matching: find.byType(RotatedBox),
-      );
+      Finder turned(CompassDirection edge) =>
+          find.descendant(of: _bandOf(edge), matching: find.byType(RotatedBox));
       int turns(CompassDirection edge) =>
           tester.widget<RotatedBox>(turned(edge)).quarterTurns;
       expect(turns(CompassDirection.west), 3, reason: '$locale');
@@ -207,10 +204,7 @@ void main() {
     for (final locale in _locales) {
       await _pump(tester, locale, textScale: 2);
       expect(tester.takeException(), isNull);
-      expect(
-        _frame(tester),
-        tester.getRect(find.byKey(_child)).inflate(_band),
-      );
+      expect(_frame(tester), tester.getRect(find.byKey(_child)).inflate(_band));
       for (final edge in _edges) {
         final text = tester.widget<RichText>(_textOf(edge));
         expect(text.textScaler.scale(11), 16.5);
