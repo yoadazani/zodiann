@@ -7,6 +7,7 @@ import 'package:shared_ui/shared_ui.dart'
     show SquareColors, ZodiannSurfaces, ZodiannTextStyles;
 
 import 'square_border_layer.dart';
+import 'square_cell_semantics.dart';
 import 'square_focus_layer.dart';
 import 'square_grid_geometry.dart';
 import 'square_grid_layer.dart';
@@ -44,6 +45,7 @@ class SquareCanvas extends StatefulWidget {
     this.todayCell,
     this.focusedCell,
     this.onCellTap,
+    this.semantics,
     this.layers = const [
       SquareGridLayer(),
       SquareHighlightLayer(),
@@ -97,6 +99,9 @@ class SquareCanvas extends StatefulWidget {
   /// semantics: one tap action for the whole grid would pick an arbitrary
   /// cell.
   final ValueChanged<int>? onCellTap;
+
+  /// Each cell's screen-reader node, or null for none.
+  final SquareCellSemantics? semantics;
 
   /// The paint steps, bottom first.
   final List<SquareLayer> layers;
@@ -187,6 +192,7 @@ class _SquareCanvasState extends State<SquareCanvas> {
         selectedCell: w.selectedCell,
         todayCell: w.todayCell,
         focusedCell: w.focusedCell,
+        semantics: w.semantics,
       ),
     );
     final onCellTap = w.onCellTap;

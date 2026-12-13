@@ -2,6 +2,7 @@
 library;
 
 export 'src/board/square_board.dart';
+export 'src/board/square_cell_labels.dart';
 export 'src/board/square_cell_step.dart';
 export 'src/layout/square_axis_frame.dart';
 export 'src/layout/square_cell_size.dart';
@@ -29,6 +30,7 @@ export 'src/controls/square_controls_panel.dart';
 export 'src/controls/square_show_today_button.dart';
 export 'src/canvas/square_border_layer.dart';
 export 'src/canvas/square_canvas.dart';
+export 'src/canvas/square_cell_semantics.dart';
 export 'src/canvas/square_focus_layer.dart';
 export 'src/canvas/square_cell_label.dart';
 export 'src/canvas/square_grid_geometry.dart';

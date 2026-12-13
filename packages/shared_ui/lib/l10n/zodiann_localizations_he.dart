@@ -760,4 +760,7 @@ class ZodiannLocalizationsHe extends ZodiannLocalizations {
   @override
   String get squareLegendAngleRule =>
       'זווית = 45° × i ÷ k, כאשר k היא הטבעת ו-i סופר צעדים עם כיוון השעון מהציר של תא 2, ממערב למרכז.';
+
+  @override
+  String get squareCellNotSelected => 'לא נבחר';
 }

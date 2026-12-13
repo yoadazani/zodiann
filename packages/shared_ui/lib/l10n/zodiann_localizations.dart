@@ -1277,6 +1277,12 @@ abstract class ZodiannLocalizations {
   /// In en, this message translates to:
   /// **'Angle = 45° × i ÷ k, where k is the ring and i counts steps clockwise from the axis of cell 2, west of the center.'**
   String get squareLegendAngleRule;
+
+  /// Ends the screen-reader label of a square cell that is not selected; not kit.js copy (ZOD-SQR-011, product owner 2026-12-14).
+  ///
+  /// In en, this message translates to:
+  /// **'not selected'**
+  String get squareCellNotSelected;
 }
 
 class _ZodiannLocalizationsDelegate

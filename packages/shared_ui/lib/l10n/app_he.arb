@@ -520,5 +520,9 @@
   "squareLegendAngleRule": "זווית = 45° × i ÷ k, כאשר k היא הטבעת ו-i סופר צעדים עם כיוון השעון מהציר של תא 2, ממערב למרכז.",
   "@squareLegendAngleRule": {
     "description": "Square legend: how the angle is measured (kit.js legendHow; ZOD-SQR-018, SQ-22)."
+  },
+  "squareCellNotSelected": "לא נבחר",
+  "@squareCellNotSelected": {
+    "description": "Ends the screen-reader label of a square cell that is not selected; not kit.js copy (ZOD-SQR-011, product owner 2026-12-14)."
   }
 }

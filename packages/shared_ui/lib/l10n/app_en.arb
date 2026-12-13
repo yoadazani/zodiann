@@ -1054,5 +1054,9 @@
   "squareLegendAngleRule": "Angle = 45° × i ÷ k, where k is the ring and i counts steps clockwise from the axis of cell 2, west of the center.",
   "@squareLegendAngleRule": {
     "description": "Square legend: how the angle is measured (kit.js legendHow; ZOD-SQR-018, SQ-22)."
+  },
+  "squareCellNotSelected": "not selected",
+  "@squareCellNotSelected": {
+    "description": "Ends the screen-reader label of a square cell that is not selected; not kit.js copy (ZOD-SQR-011, product owner 2026-12-14)."
   }
 }
