@@ -24,7 +24,7 @@
 
 ## Decisions
 
-- **D1, weight:** the degree is 600 (`kit.css` `.sq-frame .ax b`, and the mockups), the letter 400. MASTER §3 lists axis labels as 400 with 500 allowed; the kit's bold degree is followed.
+- **D1, weight (product owner, 2026-12-13):** the degree is 500, the letter 400. `kit.css` `.sq-frame .ax b` and the mockups draw the degree at 600, but MASTER §3 gives axis labels 400 to 500; MASTER is followed, as in ZOD-SQR-006 decision (a).
 - **D2, text scaling:** the band is a fixed 24 px and never depends on the text. The labels' text scale is clamped to 1.5 (11 × 1.45 × 1.5 = 23.9), as the top bar and drawer headers do.
 - **D3, screen readers:** each label is read as the degree and the full direction name (`directionName`: "90° north", "90° צפון"), not as the abbreviation.
 - **D4, placement:** the frame lives inside `SquareScroller` (ZOD-SQR-015 decision (e)). Top and bottom labels centre on the square's width, left and right ones on its height; on a scrolled square they scroll with it.
@@ -73,7 +73,7 @@ Structure: a `Directionality(ltr)` around a `Stack` of the padded child and four
   - `'each label is on its physical edge'` (both locales): with `c` the child's rect and `f` the frame's, `f == c.inflate(24)`; north band `== Rect.fromLTRB(c.left, f.top, c.right, c.top)`, south `(c.left, c.bottom, c.right, f.bottom)`, west `(f.left, c.top, c.left, c.bottom)`, east `(c.right, c.top, f.right, c.bottom)`; the centre of each band's `RichText` equals the band's centre.
   - `'west reads upwards, east downwards'` (both locales): the `RotatedBox` under the west key has `quarterTurns` 3, under east 1; north and south have none.
   - `'degree then letter'` (both locales): the plain text is `0° W`/`90° N`/`180° E`/`270° S`, he `0° מע׳`/`90° צפ׳`/`180° מז׳`/`270° דר׳`; for the north label, the box of the `9` (from `RenderParagraph.getBoxesForSelection`) is left of the box of the first letter.
-  - `'colours, size and weights'` (both themes): root style `fontSize` 11 and colour `text3`; degree span colour `SquareColors.axis`, weight `w600`; letter span inherits `text3`, `w400`.
+  - `'colours, size and weights'` (both themes): root style `fontSize` 11 and colour `text3`; degree span colour `SquareColors.axis`, weight `w500`; letter span inherits `text3`, `w400`.
   - `'screen readers hear the direction'`: `find.bySemanticsLabel('90° north')` in `en` and `'90° צפון'` in `he`, one each for all four directions (with semantics enabled).
   - `'large text keeps the band'`: wrap in `MediaQuery` with `TextScaler.linear(2)`; `takeException()` is null, `f == c.inflate(24)`, `tester.widget<RichText>(label).textScaler.scale(11) == 16.5`, each `RichText` lies inside its band and its text fits its box: on its `RenderParagraph`, `getMaxIntrinsicWidth(double.infinity) <= size.width + 0.01` and `getMaxIntrinsicHeight(double.infinity) <= size.height + 0.01`. (The band's tight constraints keep the rect inside even when the glyphs overflow, so the rect alone proves nothing.)
   - `'the smallest square holds its labels'`: child 118 × 118, `he`, scale 2; each `RichText` rect (use `tester.getRect`, which follows the rotation) lies inside its band and passes the same two intrinsic-size checks.
