@@ -447,15 +447,17 @@ Only the state's field is renamed: `SquareCanvas`, `SquarePainter` and `SquareDr
 - `SquareSteadySlot({required Object resetKey, required bool above, required Widget child})`. `resetKey` is (width, mode, size, anchor, text scale, locale). A new `resetKey` drops held space and the slot takes the child's height. Under the same `resetKey`, any change of the child's height is corrected, measured against the slot's current height including held blank space; an unchanged child height keeps the space. So a tap, midnight's Today tag and a resume are all covered, and a button that changes the anchor does not move.
   - `above: true` (tablet and phone, wraps the details): the page offset moves by the height change. A shrink moves it by at most the current offset; the rest stays as blank space in the slot.
   - `above: false` (desktop, wraps the sticky row): the offset is not moved. The slot shrinks by at most `maxScrollExtent - pixels`.
-- `SquareSteadyPage({required Widget child})`, same file, around the scroll view's content. While a slot's correction is in effect it takes height `max(content height, position.pixels + position.viewportDimension)`, leaving blank space at the bottom; a new `resetKey` drops it.
-- Wiring: `SquareScreen` watches only mode, size and anchor for `resetKey`; it does not read today or the shown cell. The slot reads `Scrollable.maybeOf(context, axis: Axis.vertical)` and corrects only when the position has pixels and content dimensions.
+- `SquareSteadyPage({required Widget child})`, same file, around the scroll view's content. The slot finds the enclosing page render object and sets its hold when it corrects. While holding, the page takes height `max(content height, position.pixels + position.viewportDimension)`, leaving blank space at the bottom. A new `resetKey` drops the slot's held space but not the page's hold. The page stops holding once `position.pixels + position.viewportDimension <= content height` (checked at layout and on scroll), so releasing never clamps.
+- `SquareScreen` wraps its `SingleChildScrollView` in `SizedBox.expand`: under loose constraints the viewport shrink-wraps the content, and `viewportDimension` would give the page no room. `SquareSteadyPage` relies on this.
+- Wiring: `SquareScreen` watches only mode, size and anchor for `resetKey`; it does not read today or the shown cell. The slot reads `Scrollable.maybeOf(context, axis: Axis.vertical)` and corrects only when the position has pixels and content dimensions, and when the slot's top, as of the previous frame, is above the viewport's bottom (otherwise the square is off screen and the slot takes the child's height).
 
 - [ ] Write the failing tests, each asserting the square's global top after one `pump`. Every tap case first asserts that the target cell is on screen, and after the tap that the details show the new cell; each pair of cells is asserted to differ in panel height.
-  - phone: square just in view, mid-page and end, between cells 2 and `side * side`.
+  - phone, side 5: square just in view, mid-page and end, between cells 2 and 25.
+  - on a short page under `pumpSquare`, the page's `viewportDimension` equals the view height.
   - tablet 800 x 1280: cells 1 and 7. At 9 x 9 the page does not scroll: the square's top is still unchanged.
   - desktop 1194 x 834, 9 x 9, scrolled to the end, from cell 3 to cell 1 (both panels taller than the square's).
-  - midnight with no pick: unchanged.
-  - "Anchor to today" does not move the button.
+  - midnight with no pick (800 x 1280, 9 x 9, anchor 5 days before today, so today moves from cell 6 to cell 7; assert the panel height changed): unchanged.
+  - "Anchor to today", starting from held space (800 x 1280, 9 x 9, cell 1 then 7), does not move the button.
   - the square's sideways offset is unchanged by a tap.
   - "Show up to today" still brings the cell clear of the top bar; a new mode, size or width takes the child's own height.
 - [ ] Run; expect the square to move.
@@ -467,11 +469,11 @@ Only the state's field is renamed: `SquareCanvas`, `SquarePainter` and `SquareDr
 **Files:** modify `packages/shared_ui/lib/src/widgets/zodiann_text_field.dart`; test `packages/shared_ui/test/widgets/text_field_test.dart`.
 
 **Interfaces:** `final Widget? trailing;`. Null leaves today's layout unchanged. With it:
-- Structure: the label, then a row of [the merged semantics node around the box, carrying the label] and [`trailing`, outside that node so a button keeps its own], then the message. A tap on the label still focuses the field.
-- Gap `ZodiannSpace.s2`. The row is `max(box, trailing)` high with both centred. The gap under the label is `fieldGap - fieldSlotInset`, so the box stays in line with its neighbours' boxes.
+- Structure: the label, then a row of [the merged semantics node around the box, carrying the label] and [`trailing`, outside that node so a button keeps its own], then the message. A tap on the label still focuses the field; its gesture detector is `excludeFromSemantics: true` when `trailing` is set, so it adds no unlabelled tappable node.
+- Gap `ZodiannSpace.s2`. The row is `max(box, trailing)` high with both centred. The gap under the label is `fieldGap - fieldSlotInset`, so the box stays in line with its neighbours' boxes (this assumes a `trailing` of `minTouchTarget` height, as a button is).
 - Width: with `inputWidth` and no error the field is box + gap + `trailing` wide; with an error, or with `inputWidth` null, it fills.
 
-- [ ] Write the failing tests: trailing centre equals box centre with and without `errorText`, in LTR and RTL, at text scale 1 and 2; the message's top is below both; the button has its own semantics node; `inputWidth` still sizes the box alone and the field's width without an error is as above; the `EditableText` keeps its state and focus when `trailing` switches between null and non-null.
+- [ ] Write the failing tests: trailing centre equals box centre with and without `errorText`, in LTR and RTL, at text scale 1 and 2; the message's top is below both; the button has its own semantics node, and a `trailing` variant of text-field test 13 finds one text-field node with label, hint and value and no other tappable node besides the button; `inputWidth` still sizes the box alone and the field's width without an error is as above; the `EditableText` keeps its state and focus when `trailing` switches between null and non-null.
 - [ ] Run, implement, `flutter test` in `shared_ui` and `feature_wheel` (which also uses the field) passes. Commit `feat(ZOD-SQR-020): place a control beside a text field's box`.
 
 ### Task 11: Level anchor field and button (P10)
@@ -505,6 +507,17 @@ Out of scope: `wheel_time_field.dart` (ZOD-WHL-014, Done) has the same bottom-al
 | I5 | Important | Wiring of the slot unspecified | Applied |
 | I6 | Important | `trailing` width, height and semantics unspecified | Applied (Task 10) |
 | I7 | Important | Anchor field layout tests would fail | Applied (Task 11) |
-| I8 | Important | The shrunk date size was not stated | Applied (Causes found); shown to the owner |
+| I8 | Important | The shrunk date size was not stated | Applied (Causes found) |
 | I9 | Important | No hand-off to ZOD-SQR-011 | Applied (Task 12) |
 | M1 to M7 | Minor | CSS selector, counts, records, lint command, wheel note, Cells field limit | Applied |
+
+### Round 2 (focused on the revision; verdict: approve after corrections)
+
+| ID | Severity | Finding | Done |
+|---|---|---|---|
+| C1 | Critical | `SquareSteadyPage` needs a full-height viewport; under loose constraints the square still moves | Applied (`SizedBox.expand`, test) |
+| I1 | Important | Dropping the page's hold on a new `resetKey` moves the controls | Applied (release rule, test) |
+| M1 to M5 | Minor | Slot with the square off screen, two tests that could pass or not run as written, `trailing` semantics and gap assumption | Applied |
+| M6 | Minor | A review row recorded approval history | Applied |
+
+Open items: none. The Task 9 corrections of round 2 were not reviewed again (two rounds at most).
