@@ -7,6 +7,7 @@ import 'package:shared_ui/shared_ui.dart'
     show SquareColors, ZodiannSurfaces, ZodiannTextStyles;
 
 import 'square_border_layer.dart';
+import 'square_focus_layer.dart';
 import 'square_grid_geometry.dart';
 import 'square_grid_layer.dart';
 import 'square_highlight_layer.dart';
@@ -41,10 +42,12 @@ class SquareCanvas extends StatefulWidget {
     this.labelFontSize,
     this.selectedCell,
     this.todayCell,
+    this.focusedCell,
     this.onCellTap,
     this.layers = const [
       SquareGridLayer(),
       SquareHighlightLayer(),
+      SquareFocusLayer(),
       SquareBorderLayer(),
       SquareLabelsLayer(),
       SquareMarksLayer(),
@@ -84,6 +87,9 @@ class SquareCanvas extends StatefulWidget {
   /// nothing is drawn for it. The canvas draws it in every mode, so numbers
   /// mode, which has no today (SQ-7), passes null.
   final int? todayCell;
+
+  /// The cell with the keyboard focus, or null for none.
+  final int? focusedCell;
 
   /// Called with a cell's number when it is tapped (SQ-16); a tap on a gap or
   /// the border calls nothing. The report comes when the finger lifts, so a
@@ -180,6 +186,7 @@ class _SquareCanvasState extends State<SquareCanvas> {
         layers: w.layers,
         selectedCell: w.selectedCell,
         todayCell: w.todayCell,
+        focusedCell: w.focusedCell,
       ),
     );
     final onCellTap = w.onCellTap;

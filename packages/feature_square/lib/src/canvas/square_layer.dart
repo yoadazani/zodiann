@@ -17,6 +17,7 @@ final class SquareDrawing {
     required this.labels,
     this.selectedCell,
     this.todayCell,
+    this.focusedCell,
   });
 
   /// The canvas to draw on, in the grid's own coordinates (origin at the
@@ -40,6 +41,9 @@ final class SquareDrawing {
 
   /// Today's cell number, if any; it may lie outside the square.
   final int? todayCell;
+
+  /// The cell with the keyboard focus, if any.
+  final int? focusedCell;
 }
 
 /// One paint step of the square's single canvas (ARCH-5). The painter runs

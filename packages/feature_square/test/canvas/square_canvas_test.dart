@@ -1,5 +1,6 @@
 import 'package:feature_square/src/canvas/square_border_layer.dart';
 import 'package:feature_square/src/canvas/square_canvas.dart';
+import 'package:feature_square/src/canvas/square_focus_layer.dart';
 import 'package:feature_square/src/canvas/square_grid_geometry.dart';
 import 'package:feature_square/src/canvas/square_grid_layer.dart';
 import 'package:feature_square/src/canvas/square_highlight_layer.dart';
@@ -369,13 +370,14 @@ void main() {
     expect(after.shouldRepaint(before), isTrue);
   });
 
-  testWidgets('by default it paints grid, fills, borders, text, then marks', (
+  testWidgets('by default it paints grid, fills, focus, borders, text, marks', (
     tester,
   ) async {
     await tester.pumpWidget(_app(_canvas(side: 9)));
     expect(_painter(tester).layers.map((l) => l.runtimeType), [
       SquareGridLayer,
       SquareHighlightLayer,
+      SquareFocusLayer,
       SquareBorderLayer,
       SquareLabelsLayer,
       SquareMarksLayer,

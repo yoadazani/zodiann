@@ -20,6 +20,7 @@ class SquarePainter extends CustomPainter {
     required this.layers,
     this.selectedCell,
     this.todayCell,
+    this.focusedCell,
   });
 
   /// Where each cell is: the geometry the labels were built for, so the two
@@ -45,6 +46,9 @@ class SquarePainter extends CustomPainter {
   /// Today's cell number, if any; it may lie outside the square.
   final int? todayCell;
 
+  /// The cell with the keyboard focus, if any.
+  final int? focusedCell;
+
   @override
   void paint(Canvas canvas, Size size) {
     final drawing = SquareDrawing(
@@ -55,6 +59,7 @@ class SquarePainter extends CustomPainter {
       labels: labels,
       selectedCell: selectedCell,
       todayCell: todayCell,
+      focusedCell: focusedCell,
     );
     for (final layer in layers) {
       layer.paint(drawing);
@@ -69,5 +74,6 @@ class SquarePainter extends CustomPainter {
       oldDelegate.surfaces != surfaces ||
       oldDelegate.selectedCell != selectedCell ||
       oldDelegate.todayCell != todayCell ||
+      oldDelegate.focusedCell != focusedCell ||
       !listEquals(oldDelegate.layers, layers);
 }
