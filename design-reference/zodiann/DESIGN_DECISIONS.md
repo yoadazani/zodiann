@@ -32,7 +32,7 @@ Each entry records what was decided, why, and whether it needs your approval. En
 
 **D11. Selection border in the light theme. Needs approval.** SQ-16 says the selected cell gets a **white** border. On the light theme's white cells, a white border is invisible. The design keeps the white line and adds a 2 px ink outline outside it, so the dark theme is exactly white and the light theme is white plus ink. If you want the selection to stay strictly white in light theme, it will need a different background behind the square.
 
-**D12. Border stacking order.** From the outside in: selected, today, center. This keeps every combination readable, and the center-is-today case is a double turquoise border as SQ-7 requires.
+**D12. Border stacking order.** From the outside in: selected, today, center. This keeps every combination readable, and the center-is-today case is one turquoise ring (SQ-7), so the date stays readable. The `.png` screenshots still show the earlier double ring and were not regenerated.
 
 **D13. Compass labels around the square.** "90° N", "180° E", "270° S" and "0° W" sit outside the four edges. They put Appendix C's directions and the legend's "how the angle is measured" right on the square, and they also show that the square doesn't mirror in Hebrew.
 

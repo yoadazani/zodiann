@@ -340,10 +340,11 @@ svg.i.fill { fill: currentColor; stroke: none; }
 .cell .t { display: block; font-size: .86em; opacity: .78; font-weight: 400; }
 .cell.center { box-shadow: inset 0 0 0 2px var(--center); color: var(--text); font-weight: 600; }
 .cell.today { box-shadow: inset 0 0 0 2px var(--today); }
-.cell.today.center { box-shadow: inset 0 0 0 2px var(--today), inset 0 0 0 4px var(--cell-fill), inset 0 0 0 6px var(--today); }
+.cell.today.center { box-shadow: inset 0 0 0 2px var(--today); }
 .cell.sel { box-shadow: inset 0 0 0 2px var(--sel-outer), inset 0 0 0 4px var(--sel-inner); z-index: 2; }
 .cell.sel.today { box-shadow: inset 0 0 0 2px var(--sel-outer), inset 0 0 0 4px var(--today); }
 .cell.sel.center { box-shadow: inset 0 0 0 2px var(--sel-outer), inset 0 0 0 4px var(--center); }
+.cell.sel.today.center { box-shadow: inset 0 0 0 2px var(--sel-outer), inset 0 0 0 4px var(--today); }
 .cell.dim { opacity: .5; }
 
 .legend { display: flex; flex-wrap: wrap; gap: var(--s3) var(--s5); align-items: center; }

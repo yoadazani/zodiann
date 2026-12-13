@@ -151,7 +151,7 @@ The square arranges numbers in a spiral around the center, and every cell gets a
 - **SQ-4.** Date and time mode: cell n is the anchor moment plus 4×(n−1) hours. The cell shows the date, and below it the time in HH:MM format.
 - **SQ-5.** An anchor field according to the mode: a date, or a date and time to the minute. An "Anchor to today" or "Anchor to now" button sets the current moment. The default is today at 00:00.
 - **SQ-6.** A "Show up to today" button (in hour mode: "up to now") computes the cell number of today, sets a custom size that contains it, selects the cell and scrolls to it. If the anchor is after today, a message is shown instead. If today is further than 3,721 cells away, the size stops at the maximum and a message is shown.
-- **SQ-7.** In the date modes, the cell of today (or of the current moment) is marked with a turquoise border and a "Today" tag in the cell details. When the center is also today, the border is double.
+- **SQ-7.** In the date modes, the cell of today (or of the current moment) is marked with a turquoise border and a "Today" tag in the cell details. When the center is also today, it has one turquoise ring.
 
 ### Layout and size
 

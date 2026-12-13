@@ -12,8 +12,8 @@ const double squareBorderWidth = 2;
 /// Empty for a plain cell.
 ///
 /// The order from the outside in is selected, today, center (D12). A center
-/// cell that is also today is a double today border (SQ-7), and selection
-/// keeps that double border inside its own line.
+/// cell that is also today has the one today band (SQ-7), and selection adds
+/// its line outside it.
 List<Color?> squareCellBorder({
   required bool selected,
   required bool today,
@@ -21,14 +21,7 @@ List<Color?> squareCellBorder({
   required SquareColors colors,
 }) {
   final inner = <Color?>[
-    if (today && center) ...[
-      colors.today,
-      null,
-      colors.today,
-    ] else if (today)
-      colors.today
-    else if (center)
-      colors.center,
+    if (today) colors.today else if (center) colors.center,
   ];
   if (!selected) return inner;
   return [colors.selOuter, if (inner.isEmpty) colors.selInner else ...inner];

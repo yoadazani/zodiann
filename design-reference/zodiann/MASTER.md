@@ -230,7 +230,8 @@ Reference: `screens/02-square-of-nine_*`, `responsive/*/square-of-nine_*`.
   - Selected and today: 2 px `sel-outer` + 2 px `today`.
   - Today: 2 px `today`.
   - Center: 2 px `center`.
-  - Center that is also today: double turquoise, 2 px + 2 px gap + 2 px (SQ-7).
+  - Center that is also today: one turquoise ring, 2 px, with no amber ring (SQ-7).
+  - Text is fitted inside the rings, never under them.
 - **Cell sizes** (SQ-20):
 
   | Mode | Desktop | Tablet | Phone | Allowed range |
