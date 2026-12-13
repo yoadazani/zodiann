@@ -115,6 +115,7 @@ void main() {
       'squareAxisBand': (ZodiannSize.squareAxisBand, 24),
       // ZOD-SQR-020: MASTER §8.1, square.html.
       'squareDetailsColumn': (ZodiannSize.squareDetailsColumn, 360),
+      'legendSwatch': (ZodiannSize.legendSwatch, 22),
       'squareDetailsHeadColumn': (ZodiannSize.squareDetailsHeadColumn, 240),
       'squareDetailsNumberPhone': (ZodiannSize.squareDetailsNumberPhone, 38),
       // ZOD-UI-009: MASTER §10 "Tags", kit.css `.tag` (height 24, gap 6)
@@ -482,6 +483,44 @@ void _readoutRulesMatchTokens() {
   test('the Square controls panel tokens (ZOD-SQR-019)', () {
     expect(ZodiannSize.fieldSlotInset, 2);
     expect(ZodiannSize.summaryRowPaddingBlock, 10);
+  });
+
+  test("the square legend's figures are the kit's (ZOD-SQR-018)", () {
+    String read(String file) =>
+        File('../../design-reference/zodiann/_source/$file').readAsStringSync();
+    final css = read('kit.css');
+    final html = read('square.html');
+    String rule(String selector) {
+      final match = RegExp(
+        '^${RegExp.escape(selector)} \\{([^}]*)\\}',
+        multiLine: true,
+      ).firstMatch(css);
+      expect(match, isNotNull, reason: 'kit.css rule $selector');
+      return match!.group(1)!;
+    }
+
+    expect(
+      css,
+      contains(
+        '.legend { display: flex; flex-wrap: wrap; '
+        'gap: var(--s3) var(--s5); align-items: center; }',
+      ),
+    );
+    expect(rule('.legend .it'), contains('gap: var(--s2)'));
+    expect(rule('.legend .it'), contains('font-size: var(--fs-sm)'));
+    expect(
+      rule('.legend .sw'),
+      contains('width: 22px; height: 22px; border-radius: 3px'),
+    );
+    expect(rule('.legend .sw'), contains('font-size: 11px; font-weight: 600'));
+    for (final line in [
+      '.legend { gap: var(--s2) var(--s4); }',
+      '.sq-panel .legend-wrap { border-top: 1px solid var(--line-soft); '
+          'margin-top: var(--s4); padding-top: var(--s4); }',
+      '.sq-panel .legend-wrap { margin-inline: var(--s4); }',
+    ]) {
+      expect(html, contains(line));
+    }
   });
 
   test("the aspect legend sizes are wheel.html's (ZOD-WHL-008)", () {
