@@ -1217,6 +1217,66 @@ abstract class ZodiannLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 hour after the anchor} other{{count} hours after the anchor}}'**
   String squareHoursAfter(int count);
+
+  /// Square legend: the axis swatch name (kit.js legendAxis; ZOD-SQR-018, SQ-22).
+  ///
+  /// In en, this message translates to:
+  /// **'Axes'**
+  String get squareLegendAxis;
+
+  /// Square legend: the angles of the axes (kit.js legendAxisV; ZOD-SQR-018, SQ-22).
+  ///
+  /// In en, this message translates to:
+  /// **'0°, 90°, 180°, 270°'**
+  String get squareLegendAxisAngles;
+
+  /// Square legend: the diagonal swatch name (kit.js legendDiag; ZOD-SQR-018, SQ-22).
+  ///
+  /// In en, this message translates to:
+  /// **'Diagonals'**
+  String get squareLegendDiagonal;
+
+  /// Square legend: the angles of the diagonals (kit.js legendDiagV; ZOD-SQR-018, SQ-22).
+  ///
+  /// In en, this message translates to:
+  /// **'45°, 135°, 225°, 315°'**
+  String get squareLegendDiagonalAngles;
+
+  /// Square legend: the eighths swatch name (kit.js legendEighth; ZOD-SQR-018, SQ-22).
+  ///
+  /// In en, this message translates to:
+  /// **'Eighths'**
+  String get squareLegendEighth;
+
+  /// Square legend: which angles are eighths (kit.js legendEighthV; ZOD-SQR-018, SQ-22).
+  ///
+  /// In en, this message translates to:
+  /// **'other multiples of 22.5°'**
+  String get squareLegendEighthAngles;
+
+  /// Square legend: the center swatch name (kit.js legendCenter; ZOD-SQR-018, SQ-22).
+  ///
+  /// In en, this message translates to:
+  /// **'Center'**
+  String get squareLegendCenter;
+
+  /// Square legend: the today swatch name (kit.js legendToday; ZOD-SQR-018, SQ-22).
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get squareLegendToday;
+
+  /// Square legend: the selected swatch name (kit.js legendSel; ZOD-SQR-018, SQ-22).
+  ///
+  /// In en, this message translates to:
+  /// **'Selected'**
+  String get squareLegendSelected;
+
+  /// Square legend: how the angle is measured (kit.js legendHow; ZOD-SQR-018, SQ-22).
+  ///
+  /// In en, this message translates to:
+  /// **'Angle = 45° × i ÷ k, where k is the ring and i counts steps clockwise from the axis of cell 2, west of the center.'**
+  String get squareLegendAngleRule;
 }
 
 class _ZodiannLocalizationsDelegate

@@ -729,4 +729,35 @@ class ZodiannLocalizationsHe extends ZodiannLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get squareLegendAxis => 'צירים';
+
+  @override
+  String get squareLegendAxisAngles => '0°, 90°, 180°, 270°';
+
+  @override
+  String get squareLegendDiagonal => 'אלכסונים';
+
+  @override
+  String get squareLegendDiagonalAngles => '45°, 135°, 225°, 315°';
+
+  @override
+  String get squareLegendEighth => 'שמיניות';
+
+  @override
+  String get squareLegendEighthAngles => 'שאר הכפולות של 22.5°';
+
+  @override
+  String get squareLegendCenter => 'מרכז';
+
+  @override
+  String get squareLegendToday => 'היום';
+
+  @override
+  String get squareLegendSelected => 'נבחר';
+
+  @override
+  String get squareLegendAngleRule =>
+      'זווית = 45° × i ÷ k, כאשר k היא הטבעת ו-i סופר צעדים עם כיוון השעון מהציר של תא 2, ממערב למרכז.';
 }

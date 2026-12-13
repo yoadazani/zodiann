@@ -102,7 +102,7 @@ Verified record of actual development state. See `docs/development/TASKS.md` for
 
 ## Current Task
 
-- **ZOD-SQR-018 (the square legend): planning; the plan is waiting for approval, no code written.** Plan: `docs/plans/ZOD-SQR-018-square-legend.md`. Remaining: Tasks 1 to 4 of the plan.
+- **ZOD-SQR-018 (the square legend): In progress.** Plan: `docs/plans/ZOD-SQR-018-square-legend.md`. Remaining: Tasks 1 to 4 of the plan.
 - **ZOD-SQR-020 Follow-up 2 (the square and square root rows for numbers mode only): Done 2026-12-13; implemented, independently reviewed, verified on the host (code head `5a0f05e`) and checked on an Android phone.** Tasks 13 and 14 in `docs/plans/ZOD-SQR-020-square-screen-layout.md`. Same branch and PR #130, not merged.
 - **ZOD-SQR-020 Follow-up 1 (a cell is always selected, level anchor button, one ring on a centre cell that is today): Done 2026-12-13; implemented, independently reviewed, verified on the host (code head `c1caf5c`) and checked on an Android phone.** Tasks 7 to 12 in `docs/plans/ZOD-SQR-020-square-screen-layout.md`; results and what the phone check left out are in the task file. Same branch and PR #130, not merged.
 - **ZOD-SQR-020 (the responsive Square screen): Done 2026-12-13; implemented, independently reviewed, verified on the host (code head `a3720e8`) and checked on an Android phone.** Plan: `docs/plans/ZOD-SQR-020-square-screen-layout.md` (two plan-review rounds; product decisions P1 to P4). `SquareScreen` and `SquareStickyRow` in `feature_square`, shown at `/square`. Independent review of the whole branch: no Critical or Important finding; Minors deferred (task file notes). The task file says what the device check covered and left out. Branch `task/ZOD-SQR-020-square-screen-layout`.
@@ -1360,7 +1360,7 @@ ZOD-FND-001, final run on 2026-11-12 (Flutter 3.50.0 / Dart 3.14.0 via FVM):
 
 ## Git State
 
-- **ZOD-SQR-018:** branch `task/ZOD-SQR-018-square-legend` (from `main` @ `90271aa`, which holds the merged ZOD-SQR-020, PR #130); plan only, not pushed.
+- **ZOD-SQR-018:** branch `task/ZOD-SQR-018-square-legend` (from `main` @ `90271aa`, which holds the merged ZOD-SQR-020, PR #130); not pushed.
 - **ZOD-SQR-020 Follow-up 2:** same branch and PR #130; code head `5a0f05e`; not merged.
 - **ZOD-SQR-020:** branch `task/ZOD-SQR-020-square-screen-layout` (from `main` @ `fcd9477`, which holds the merged ZOD-SQR-017, PR #129); code head `a3720e8`; [PR #130](https://github.com/yoadazani/zodiann/pull/130), open.
 - **ZOD-SQR-017:** branch `task/ZOD-SQR-017-compass-axis-labels` (from `main` @ `42839d1`, which holds the merged ZOD-SQR-019, PR #128); code head `7ab8909`; [PR #129](https://github.com/yoadazani/zodiann/pull/129), merged.
