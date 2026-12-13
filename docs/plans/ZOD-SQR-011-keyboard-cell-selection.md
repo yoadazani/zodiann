@@ -21,12 +21,12 @@
 
 ## Decisions
 
-- **D1 — Focus indicator (design gap).** The design has no focused-square style. While the board has keyboard focus (`FocusHighlightMode.traditional`), the app's focus ring (colour `ZodiannSurfaces.focus`, `ZodiannStates.focusRingWidth`, `focusRingGap`) is drawn around the selected cell. It overlaps the neighbouring cells by a few pixels. (A mouse press also shows it, as on the wheel.)
+- **D1 — Focus indicator (design gap; product owner, 2026-12-14: accepted provided it does not obscure dates or important cell content).** While the board has keyboard focus (`FocusHighlightMode.traditional`; a mouse press also shows it, as on the wheel), a band `ZodiannStates.focusRingWidth` wide in `ZodiannSurfaces.focus` surrounds the selected cell's outer edge, with no gap. It covers the 1 px grid line and 1 px of each neighbour's fill. It is painted **under** every cell's borders, text and marks, so none of them is ever covered. `focus` is the same colour as the selected border in both themes, so it reads as that border growing from 2 px to 4 px.
 - **D2 — Edges.** An arrow at an edge does nothing and is consumed, so the default arrow focus traversal cannot leave the square. Tab leaves it.
 - **D3 — Modifiers.** Ctrl, Alt and Meta arrows are ignored; Shift has no special step; a held key repeats.
 - **D4 — Who gets focus.** Tab reaches the board; a mouse press gives it focus; a touch does not (as the wheel, ZOD-WHL-012).
-- **D5 — Scrolling.** A key move scrolls only as far as needed to show the cell (not centred). A cell that gains TalkBack focus does the same, and so does the shown cell when the board gains focus other than by a mouse press.
-- **D6 — Cell label.** `Cell {n}` (the existing `squareTodayCellNumber`), then in date modes the long date (and time), then the highlight or Center tag, then Today, joined with `, `. A plain cell says no "No highlight". No new strings.
+- **D5 — Scrolling.** A move scrolls only as far as needed to show the cell (not centred). A key move animates (instant under reduce motion). A cell that gains TalkBack focus, and the shown cell when the board gains focus other than by a mouse press, **jump** with no animation (TalkBack: product owner, 2026-12-14).
+- **D6 — Cell label (product owner, 2026-12-14).** `Cell {n}` (the existing `squareTodayCellNumber`), then in date modes the long date (and time), then the highlight or Center tag, then Today, joined with `, `. A plain cell says no "No highlight". No new strings. Every cell has a selected state, so both "selected" and "not selected" are announced.
 - **D7 — Screen-reader cost (product owner, 2026-12-14).** One node for every cell, with the node list cached. Scrolling and selection are measured on the phone, and criterion 4 is ticked only when the product owner judges it usable.
 
 ## Review Focus
@@ -94,9 +94,9 @@ test('walking right from the west edge visits side cells then stops', () {
 
 **Produces:**
 - `int? focusedCell` on `SquareDrawing`, `SquarePainter` (part of `shouldRepaint`) and `SquareCanvas`, all optional.
-- `final class SquareFocusLayer implements SquareLayer`: a stroke of `focusRingWidth` in `surfaces.focus` around `cellRectFor(focusedCell)` inflated by `focusRingGap + focusRingWidth / 2`; nothing for null or a cell outside the square. It is the last default layer.
+- `final class SquareFocusLayer implements SquareLayer`: the filled band between `cellRectFor(focusedCell)` and that rect inflated by `focusRingWidth`, in `surfaces.focus`, not anti-aliased (as `SquareBorderLayer`); nothing for null or a cell outside the square. In the default layers it comes after `SquareHighlightLayer` and before `SquareBorderLayer`.
 
-- [ ] **Step 1: Write the failing tests:** `draws the ring around the focused cell` (rect, colour, width, both themes); `draws nothing for no focused cell or one outside the square`; `a change of focused cell repaints`; in `square_canvas_test.dart`, the default-layer test now ends with `SquareFocusLayer` (rename it to say so).
+- [ ] **Step 1: Write the failing tests:** `draws the ring around the focused cell` (rects, colour, both themes); `the ring stays outside the focused cell and at most 1 px inside a neighbour` (cell sizes 30, 40, 46 and 58); `borders, text and marks paint after the ring` (default layer order); `draws nothing for no focused cell or one outside the square`; `a change of focused cell repaints`; in `square_canvas_test.dart`, the default-layer test now expects grid, fills, focus ring, borders, text, marks (rename it to say so).
 - [ ] **Step 2:** `flutter test test/canvas/square_focus_layer_test.dart test/canvas/square_canvas_test.dart` fails (`SquareFocusLayer` and `focusedCell` undefined).
 - [ ] **Step 3:** Implement.
 - [ ] **Step 4:** `flutter test test/canvas` passes (the existing layer and painter tests included).
@@ -108,11 +108,11 @@ test('walking right from the west edge visits side cells then stops', () {
 
 **Consumes:** `squareCellStep`, `SquareCanvas.focusedCell`, `SquareController.select`, `squareShownCell`, `SquareTodayHost.of(context).value`.
 
-**Produces:** `SquareBoard` becomes a `ConsumerStatefulWidget` with the same constructor. It owns a `FocusNode` under `Focus(key: Key('square-focus'), includeSemantics: false)` and a `Listener` that requests focus on a mouse pointer up. Private `_showCell(int cell)`.
+**Produces:** `SquareBoard` becomes a `ConsumerStatefulWidget` with the same constructor. It owns a `FocusNode` under `Focus(key: Key('square-focus'), includeSemantics: false)` and a `Listener` that requests focus on a mouse pointer up. Private `_showCell(int cell, {required bool animate})`.
 
 - `onKeyEvent`: `KeyDownEvent` and `KeyRepeatEvent` of the four arrows without Ctrl, Alt or Meta return `handled`, even when clamped; everything else is `ignored`. The start is `squareShownCell(picked:, today:, size:)` read at the time of the key, not captured from the last build. When the step returns the start cell, nothing is selected or scrolled (an unpicked selection keeps following today); the key is still `handled`.
 - The ring: `focusedCell` is the shown cell while `hasFocus` and the highlight mode is `traditional`; follow `wheel_drag_surface.dart`'s `_syncRing`.
-- `_showCell`: in a post-frame callback (and `scheduleFrame`), `showOnScreen` on the board's render box with the cell's rect inflated by the ring's outset, extended by `MediaQuery.paddingOf(context)` top and bottom (the top bar covers the page's top). Duration 240 ms, or zero under `disableAnimations` or `reduceMotion`. Called after a key move, and after a focus gain that did not come from the `Listener`. On a mouse pointer up over the board (not down: a focused field's tap-outside unfocus would override the request) while the board has no focus, the `Listener` sets a flag, calls `requestFocus` and clears the flag in a post-frame callback in case focus never arrived; the focus listener acts only on the change from unfocused to focused, and reads and clears the flag. The focus-gain reveal runs only in `traditional` highlight mode, with zero duration, after the traversal's own jump. `_showCell` returns when not mounted.
+- `_showCell`: in a post-frame callback (and `scheduleFrame`), `showOnScreen` on the board's render box with the cell's rect inflated by `focusRingWidth`, extended by `MediaQuery.paddingOf(context)` top and bottom (the top bar covers the page's top). Duration 240 ms when `animate` and neither `disableAnimations` nor `reduceMotion`; otherwise zero. Key moves pass `animate: true`; every other caller passes false. Called after a key move, and after a focus gain that did not come from the `Listener`. On a mouse pointer up over the board (not down: a focused field's tap-outside unfocus would override the request) while the board has no focus, the `Listener` sets a flag, calls `requestFocus` and clears the flag in a post-frame callback in case focus never arrived; the focus listener acts only on the change from unfocused to focused, and reads and clears the flag. The focus-gain reveal runs only in `traditional` highlight mode, with `animate: false`, after the traversal's own jump. `_showCell` returns when not mounted.
 - The board's render box must stay the grid's size and origin: `SquareScroller` measures reveals against it.
 
 - [ ] **Step 1: Write the failing tests** (13 × 13 numbers unless said; harness as `square_board_test.dart`; give focus with the `Focus` node's `requestFocus`)
@@ -160,7 +160,7 @@ In `square_board_keyboard_test.dart`, also pump `SquareScreen` at a phone size w
 **Produces:**
 - `final class SquareCellLabels`: constructor `(ZodiannLocalizations l, {required SquareMode mode, required int side, required OffsetDateTime anchor, required LocalTimeZone zone, required int zoneRevision})`; `String operator [](int n)` (D6 without Today, built on first read and kept); `bool isFor({...the same fields, required String localeName})`.
 - `final class SquareCellSemantics`: `{required SquareCellLabels labels, required String todayLabel, required TextDirection textDirection, required ValueChanged<int> onSelect, required ValueChanged<int> onFocused}`.
-- `SquareCanvas.semantics` and `SquarePainter.semantics` (`SquareCellSemantics?`, default null: no nodes). The painter's `semanticsBuilder` yields, row by row and left to right, one `CustomPainterSemantics(key: ValueKey(n), rect: geometry.cellRectFor(n))` per cell with `label` (plus Today when `n == todayCell`), `textDirection`, `sortKey: OrdinalSortKey(row * side + col)`, `button: true`, `selected: n == selectedCell ? true : null` (a `false` would be announced as "not selected"), `onTap`, `onDidGainAccessibilityFocus`.
+- `SquareCanvas.semantics` and `SquarePainter.semantics` (`SquareCellSemantics?`, default null: no nodes). The painter's `semanticsBuilder` yields, row by row and left to right, one `CustomPainterSemantics(key: ValueKey(n), rect: geometry.cellRectFor(n))` per cell with `label` (plus Today when `n == todayCell`), `textDirection`, `sortKey: OrdinalSortKey(row * side + col)`, `button: true`, `selected: n == selectedCell` (true or false on every cell, D6), `onTap`, `onDidGainAccessibilityFocus`.
 - `shouldRebuildSemantics`: true only when the labels object (identity), the geometry, `selectedCell`, `todayCell`, `todayLabel` or `textDirection` changed.
 - `SquareCellLabels` also keeps the last built `List<CustomPainterSemantics>`, keyed on the geometry, `selectedCell`, `todayCell`, `todayLabel` and `textDirection`; `semanticsBuilder` returns it unchanged while the key is equal, because Flutter calls the builder on every scroll frame.
 - The cached nodes keep their callbacks, so `onSelect` and `onFocused` read the size and state when called and capture nothing from a build.
@@ -175,7 +175,7 @@ labels: 'numbers mode: the number and the highlight'   en: [1] 'Cell 1, Center',
         'a label is built once'
 painter: 'no semantics, no nodes'
          'one node per cell'                           3 × 3 and 13 × 13: side² nodes
-         'only the selected cell has a selected state'  one node Tristate.isTrue, every other Tristate.none
+         'one cell is selected, every other not selected'  one node Tristate.isTrue, every other Tristate.isFalse
          'today's cell says Today'                     and none when today is outside the square
          'tap and accessibility focus report the cell' performAction on the node
          'rebuild only when what is said changes'      shouldRebuildSemantics cases
@@ -193,7 +193,7 @@ painter: 'no semantics, no nodes'
 
 **Consumes:** Task 3's `_showCell` and its guarded `select`; Task 4's types.
 
-The board keeps one `SquareCellLabels` in its state and replaces it when `isFor` is false (the zone revision counts in date-and-time mode only, as now). It passes `SquareCellSemantics` with `Directionality.of(context)`, `select`, and `_showCell` as `onFocused`.
+The board keeps one `SquareCellLabels` in its state and replaces it when `isFor` is false (the zone revision counts in date-and-time mode only, as now). It passes `SquareCellSemantics` with `Directionality.of(context)`, `select`, and as `onFocused` a method that calls `_showCell(n, animate: false)`.
 
 - [ ] **Step 1: Write the failing tests** (with `tester.ensureSemantics()`)
 
@@ -202,8 +202,9 @@ The board keeps one `SquareCellLabels` in its state and replaces it when `isFor`
 'the node count follows the size'                       3, 13, 17
 'a mode, anchor or locale change updates the labels'
 'traversal is left to right in Hebrew and English'      debugListChildrenInOrder(traversalOrder): same cell order, row by row
-'accessibility focus scrolls an off-screen cell into view'   on SquareScreen, phone size, 61 × 61,
-                                                        with the 64 top padding
+'accessibility focus jumps to an off-screen cell'   on SquareScreen, phone size, 61 × 61,
+                                                        with the 64 top padding; one pump after the action
+                                                        the offsets are final and further pumps do not move them
 'a zone change on resume updates the date-and-time labels'   as square_resume_zone_test.dart
 'cost at 61 × 61, date and time'                        on SquareScreen, phone size; semanticsEnabled: false; 3,721 nodes;
                                                         print the milliseconds of the first pump after
@@ -221,16 +222,17 @@ The board keeps one `SquareCellLabels` in its state and replaces it when `isFor`
 
 - [ ] **Step 1:** One independent review of the whole branch (`requesting-code-review`); fix important findings test-first.
 - [ ] **Step 2:** From the repository root, run and record: `/c/Users/user/fvm/versions/3.50.0/bin/dart run melos run lint` (exit 0); `/c/Users/user/fvm/versions/3.50.0/bin/dart test test/architecture` (all pass); then `flutter test` in `packages/feature_square` and in `apps/astro_mobile`, one at a time (all pass).
-- [ ] **Step 3: Android phone, TalkBack on** (criterion 4). Build as PROGRESS, Verification, "ZOD-SQR-020 device check" records: in `apps/astro_mobile`, `/c/Users/user/fvm/versions/3.50.0/bin/flutter build apk --debug -PzodiannDeviceTest=true`, then `adb -s <device id> install -r build/app/outputs/flutter-apk/app-debug.apk` (package `com.zodiann.app.devicetest`); ask before installing over anything. In Hebrew and English: swipe through cells and hear each; reach a cell off screen sideways and below (it must scroll into view); double-tap selects and the details change; at 61 × 61 note any lag when entering the square, while scrolling and after selecting; the product owner judges whether it is usable (D7). Judge lag on a profile build (`flutter build apk --profile`, by the pinned path). It installs as `com.zodiann.app`, so install it only if that package is absent from the phone and the owner agrees, and ask again before removing it. Otherwise judge on the debug build and record that: usable there is enough; lag there is inconclusive and criterion 4 stays unticked until a profile check. Whoever cannot be observed by the session is recorded as the user's report.
+- [ ] **Step 3: Android phone, TalkBack on** (criterion 4). Build as PROGRESS, Verification, "ZOD-SQR-020 device check" records: in `apps/astro_mobile`, `/c/Users/user/fvm/versions/3.50.0/bin/flutter build apk --debug -PzodiannDeviceTest=true`, then `adb -s <device id> install -r build/app/outputs/flutter-apk/app-debug.apk` (package `com.zodiann.app.devicetest`); ask before installing over anything. In Hebrew and English: swipe through cells and hear each; reach a cell off screen sideways and below (it must jump into view); double-tap selects and the details change; a selected cell is announced "selected" and another "not selected" (if TalkBack says nothing for an unselected cell, report it: saying it would need words in the label); at 61 × 61 note any lag when entering the square, while scrolling and after selecting; the product owner judges whether it is usable (D7). Judge lag on a profile build (`flutter build apk --profile`, by the pinned path). It installs as `com.zodiann.app`, so install it only if that package is absent from the phone and the owner agrees, and ask again before removing it. Otherwise judge on the debug build and record that: usable there is enough; lag there is inconclusive and criterion 4 stays unticked until a profile check. Whoever cannot be observed by the session is recorded as the user's report.
 - [ ] **Step 4:** If TalkBack does not reach off-screen cells or is unusably slow, leave criterion 4 unticked, keep the task In Progress and bring the finding to the user.
 - [ ] **Step 5:** A hardware keyboard check if the user has one; otherwise record that keys were verified on the host only.
+- [ ] **Step 5a:** On the phone or a host render with the cell fonts, in all three modes and both themes, look at the ring beside today's cell, the centre and a marked cell: no date, mark or border is covered, and the focused cell is distinguishable from a selected one without focus (D1).
 - [ ] **Step 6:** Update the task file (criteria, notes), `TASKS.md`, `PROGRESS.md`, and add to ZOD-IOS-011 that the per-cell semantics exist for VoiceOver to check. Commit, push, open the PR.
 
 ## Risks
 
 - **TalkBack and off-screen painter nodes.** The nodes have no `showOnScreen` handler of their own; the plan scrolls from `onDidGainAccessibilityFocus`. Whether TalkBack walks to off-screen nodes at all can only be seen on a phone (Task 6).
 - **Cost.** 3,721 nodes exist whenever any Android accessibility service turns semantics on, not only TalkBack. Each selection change and every scroll frame updates all 3,721 nodes while semantics are on. Measured in Tasks 5 and 6.
-- **Open PR #131** (ZOD-SQR-018) also edits `PROGRESS.md`, `TASKS.md`, `square_screen.dart`, its test and `feature_square.dart`. This plan adds no ARB strings. Ask the product owner to merge PR #131 before execution; then merge `main` into this branch.
+- **Ring visibility (D1).** The ring has the selected border's colour, so focus shows as a thicker border. Where a neighbour has its own border, the ring shows only in the grid line on that side.
 
 ## Execution
 
@@ -261,3 +263,5 @@ Sequential, in this session: every task builds on the one before, and Tasks 2 to
 | I2 | Important | Scroll lag would be judged on a debug build | Applied |
 | I3 | Important | The scroll-frame stop rule had no limit | Applied: 50 ms over semantics off |
 | M1–M3 | Minor | Cached callbacks, focus-gain reveal, decisions heading | Applied |
+
+**Revision (2026-12-14):** product-owner decisions on D1, D6 (selected states; replaces round 1 I1) and D5 (instant TalkBack jump), and `main` with ZOD-SQR-018 merged in.
