@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/semantics.dart' show FocusSemanticEvent;
 import 'package:material_ui/material_ui.dart';
 
 import '../icons/zodiann_icon.dart';
@@ -268,19 +269,81 @@ class ZodiannDrawer extends StatelessWidget {
   }
 }
 
-class _DrawerItem extends StatelessWidget {
+/// One item. The one that is active when the drawer opens takes the keyboard
+/// focus, and the screen reader's once the panel has arrived (NAV-6,
+/// ZOD-NAV-004).
+class _DrawerItem extends StatefulWidget {
   const _DrawerItem({required this.item});
 
   final ZodiannDrawerItem item;
 
   @override
+  State<_DrawerItem> createState() => _DrawerItemState();
+}
+
+class _DrawerItemState extends State<_DrawerItem> {
+  /// Fixed when the drawer opens: a later change of the active item moves no
+  /// focus. The selected mark itself follows the item.
+  late final bool _focusOnOpen = widget.item.selected;
+  Animation<double>? _opening;
+  bool _asked = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_focusOnOpen || _asked || _opening != null) return;
+    final animation = ModalRoute.of(context)?.animation;
+    if (animation == null || animation.isCompleted) {
+      _askForScreenReaderFocus();
+    } else {
+      _opening = animation..addStatusListener(_onOpening);
+    }
+  }
+
+  void _onOpening(AnimationStatus status) {
+    if (status != AnimationStatus.completed) return;
+    _stopListening();
+    _askForScreenReaderFocus();
+  }
+
+  void _askForScreenReaderFocus() {
+    _asked = true;
+    WidgetsBinding.instance
+      ..addPostFrameCallback((_) {
+        if (!mounted) return;
+        // Settings and About can be below the fold in landscape.
+        Scrollable.ensureVisible(
+          context,
+          alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+        );
+        context.findRenderObject()?.sendSemanticsEvent(
+          const FocusSemanticEvent(),
+        );
+      })
+      ..ensureVisualUpdate();
+  }
+
+  void _stopListening() {
+    _opening?.removeStatusListener(_onOpening);
+    _opening = null;
+  }
+
+  @override
+  void dispose() {
+    _stopListening();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final item = widget.item;
     final theme = Theme.of(context);
     final s = theme.extension<ZodiannSurfaces>()!;
     final styles = theme.extension<ZodiannTextStyles>()!;
     final selected = item.selected;
     return ZodiannPressable(
       onPressed: item.onTap,
+      autofocus: _focusOnOpen,
       semanticLabel: item.name,
       semanticHint: item.description,
       selected: selected,

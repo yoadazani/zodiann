@@ -525,13 +525,18 @@ void main() {
       tester,
     ) async {
       final taps = <int>[];
-      await _pump(tester, onTap: taps.add);
+      var closed = 0;
+      await _pump(tester, onTap: taps.add, onClose: () => closed++);
       expect(_item(tester, _enNames[2]).height, greaterThanOrEqualTo(44));
-      // Tab order: the close button, then the items.
-      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      // The active item holds the focus (ZOD-NAV-004); the close button is
+      // before it in the Tab order.
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       expect(taps, [0]);
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      expect(closed, 1);
     });
 
     testWidgets('focus rings fit inside the list at both ends', (tester) async {

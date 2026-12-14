@@ -7,10 +7,12 @@ import 'dart:ui' show SemanticsAction;
 
 import 'package:flutter/gestures.dart' show kTouchSlop;
 import 'package:flutter/semantics.dart' show SemanticsNode;
-import 'package:flutter/services.dart' show LogicalKeyboardKey;
+import 'package:flutter/services.dart'
+    show LogicalKeyboardKey, SystemChannels;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
+import 'package:shared_ui/src/widgets/zodiann_pressable.dart';
 
 import '../support/load_bundled_fonts.dart';
 
@@ -19,38 +21,42 @@ class _H {
   int menu = 0;
   int body = 0;
   bool he = false;
+  int items = 2;
+  int selected = 0;
 }
 
 /// Taps the second drawer item receives (reset by the tests that read it).
 int _itemTaps = 0;
 
-List<ZodiannDrawerGroup> _groups() => [
+/// The first [count] of five items, with [selected] marked. The second counts
+/// its taps.
+List<ZodiannDrawerGroup> _groups(int count, int selected) => [
   ZodiannDrawerGroup(
     label: 'Analysis',
     items: [
-      ZodiannDrawerItem(
-        icon: ZodiannIcons.wheel,
-        name: 'Zodiac wheel',
-        description: 'Planet positions',
-        selected: true,
-        onTap: () {},
-      ),
-      ZodiannDrawerItem(
-        icon: ZodiannIcons.grid,
-        name: 'Gann Square of Nine',
-        description: 'Numbers',
-        selected: false,
-        onTap: () => _itemTaps++,
-      ),
+      for (final (i, (name, description)) in const [
+        ('Zodiac wheel', 'Planet positions'),
+        ('Gann Square of Nine', 'Numbers'),
+        ('Saved squares', 'Return to squares'),
+        ('Settings', 'Language and theme'),
+        ('About and sources', 'Method'),
+      ].take(count).indexed)
+        ZodiannDrawerItem(
+          icon: ZodiannIcons.wheel,
+          name: name,
+          description: description,
+          selected: i == selected,
+          onTap: i == 1 ? () => _itemTaps++ : () {},
+        ),
     ],
   ),
 ];
 
-Future<void> _show(BuildContext context) => showZodiannDrawer(
+Future<void> _show(BuildContext context, [_H? h]) => showZodiannDrawer(
   context,
   builder: (ctx) => ZodiannDrawer(
     wordmark: 'Zodiann',
-    groups: _groups(),
+    groups: _groups(h?.items ?? 2, h?.selected ?? 0),
     closeLabel: 'Close menu',
     onClose: () => Navigator.of(ctx).maybePop(),
     versionLabel: 'Version 1.0.0',
@@ -64,8 +70,9 @@ Future<void> _pump(
   bool dark = true,
   bool reduce = false,
   bool nested = false,
+  Size size = const Size(1440, 900),
 }) async {
-  tester.view.physicalSize = const Size(1440, 900);
+  tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final base = dark ? ZodiannTheme.graphite : ZodiannTheme.porcelain;
@@ -79,7 +86,7 @@ Future<void> _pump(
           menuLabel: 'Open menu',
           onMenuPressed: () {
             h.menu++;
-            _show(context);
+            _show(context, h);
           },
         ),
       ),
@@ -164,6 +171,49 @@ void _expectScrimInStep(WidgetTester tester, bool he, {String? reason}) {
     expect(c.b, closeTo(scrim.b, 1e-3), reason: 'b $reason');
   }
 }
+
+/// The semantics node ids the app asked the screen reader to focus.
+List<int> _recordFocusEvents(WidgetTester tester) {
+  final ids = <int>[];
+  final messenger = tester.binding.defaultBinaryMessenger;
+  messenger.setMockDecodedMessageHandler<Object?>(
+    SystemChannels.accessibility,
+    (message) async {
+      final map = message! as Map<Object?, Object?>;
+      if (map['type'] == 'focus') ids.add(map['nodeId']! as int);
+      return null;
+    },
+  );
+  addTearDown(
+    () => messenger.setMockDecodedMessageHandler<Object?>(
+      SystemChannels.accessibility,
+      null,
+    ),
+  );
+  return ids;
+}
+
+/// Whether the primary focus is inside [finder]'s element.
+bool _focusIsIn(WidgetTester tester, Finder finder) {
+  final focused = FocusManager.instance.primaryFocus?.context;
+  if (focused == null) return false;
+  final target = tester.element(finder);
+  var found = identical(focused, target);
+  focused.visitAncestorElements((ancestor) {
+    found = found || identical(ancestor, target);
+    return !found;
+  });
+  return found;
+}
+
+/// The drawer item named [name].
+Finder _itemNamed(String name) => find.ancestor(
+  of: find.descendant(
+    of: find.byType(ZodiannDrawer),
+    matching: find.text(name),
+  ),
+  matching: find.byType(ZodiannPressable),
+);
 
 NavigatorState _root(WidgetTester tester) =>
     tester.state<NavigatorState>(find.byType(Navigator).first);
@@ -733,6 +783,81 @@ void main() {
         expect(tester.takeException(), isNull);
       });
     }
+  });
+
+  group('focus on open (ZOD-NAV-004)', () {
+    for (final reduce in [false, true]) {
+      testWidgets('opening focuses the active item (reduced motion: $reduce)', (
+        tester,
+      ) async {
+        final handle = tester.ensureSemantics();
+        final events = _recordFocusEvents(tester);
+        final h = _H()..selected = 1;
+        await _pump(tester, h, reduce: reduce);
+        await _open(tester);
+        await tester.pumpAndSettle();
+        expect(
+          _focusIsIn(tester, _itemNamed('Gann Square of Nine')),
+          isTrue,
+        );
+        expect(events, [
+          tester
+              .getSemantics(find.bySemanticsLabel('Gann Square of Nine'))
+              .id,
+        ]);
+        handle.dispose();
+      });
+    }
+
+    testWidgets('no focus event before the panel has arrived', (tester) async {
+      final handle = tester.ensureSemantics();
+      final events = _recordFocusEvents(tester);
+      final h = _H();
+      await _pump(tester, h);
+      await _open(tester);
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(events, isEmpty);
+      await tester.pumpAndSettle();
+      handle.dispose();
+    });
+
+    testWidgets('a swipe that settles open sends no second event', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      final events = _recordFocusEvents(tester);
+      final h = _H();
+      await _pump(tester, h);
+      await _open(tester);
+      await tester.pumpAndSettle();
+      final drag = await _Drag.start(tester, false, const Offset(300, 450));
+      await drag.toward(40);
+      await drag.up(ms: 500);
+      await tester.pumpAndSettle();
+      expect(find.byType(ZodiannDrawer), findsOneWidget);
+      expect(events, hasLength(1));
+      handle.dispose();
+    });
+
+    testWidgets('an active item below the fold is scrolled into view', (
+      tester,
+    ) async {
+      final h = _H()
+        ..items = 5
+        ..selected = 3;
+      await _pump(tester, h, size: const Size(800, 360));
+      await _open(tester);
+      await tester.pumpAndSettle();
+      final list = tester.getRect(
+        find.descendant(
+          of: find.byType(ZodiannDrawer),
+          matching: find.byType(SingleChildScrollView),
+        ),
+      );
+      final item = tester.getRect(_itemNamed('Settings'));
+      expect(item.top, greaterThanOrEqualTo(list.top));
+      expect(item.bottom, lessThanOrEqualTo(list.bottom));
+    });
   });
 
   group('review focus', () {
