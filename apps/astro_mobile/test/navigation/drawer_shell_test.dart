@@ -2,12 +2,14 @@
 // (NAV-2, NAV-3, NAV-7): the two groups in AppRoute order with the kit's copy
 // in en and he, the active item following the route, the temporary app-owned
 // version, every close path (item taps navigate and close it since ZOD-NAV-003,
-// see drawer_navigation_test.dart), never docked at any width,
-// and the review-focus cases.
+// see drawer_navigation_test.dart), its width min(320, 86 %) and its overlay
+// behaviour at every breakpoint, in both languages and across resizes while
+// open (ZOD-NAV-005), and the review-focus cases.
 import 'package:astro_mobile/src/app.dart';
 import 'package:astro_mobile/src/navigation/app_route.dart';
 import 'package:astro_mobile/src/navigation/app_router.dart';
 import 'package:astro_mobile/src/navigation/screen_stub.dart';
+import 'package:flutter/gestures.dart' show kTouchSlop;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -291,39 +293,142 @@ void main() {
   });
 
   group('never docked (NAV-7)', () {
-    for (final width in [390.0, 700.0, 1099.0, 1100.0, 1440.0]) {
-      testWidgets('width $width: an overlay route, never in the layout', (
-        tester,
-      ) async {
-        await _pumpApp(tester, width: width);
-        expect(find.byType(ZodiannDrawer), findsNothing);
-        final scaffold = tester.widget<Scaffold>(
-          find
-              .descendant(
-                of: find.byType(MaterialApp),
-                matching: find.byType(Scaffold),
-              )
-              .first,
-        );
-        expect(scaffold.drawer, isNull);
-        expect(scaffold.endDrawer, isNull);
+    // Literal widths, min(320, 86 %): not ZodiannDrawer.widthFor, which would
+    // check the function against itself. Both sides of 700 and 1100.
+    const widths = [
+      (320.0, 275.2),
+      (360.0, 309.6),
+      (390.0, 320.0),
+      (699.0, 320.0),
+      (700.0, 320.0),
+      (1099.0, 320.0),
+      (1100.0, 320.0),
+      (1440.0, 320.0),
+    ];
+    for (final hebrew in [false, true]) {
+      final lang = hebrew ? 'he' : 'en';
+      for (final (width, expected) in widths) {
+        testWidgets('width $width, $lang: an overlay of $expected, '
+            'never docked', (tester) async {
+          await _pumpApp(tester, width: width, hebrew: hebrew);
+          expect(find.byType(ZodiannDrawer), findsNothing);
+          expect(_hamburger().hitTestable(), findsOneWidget);
+          expect(
+            tester.widget<ZodiannIconButton>(_hamburger()).onPressed,
+            isNotNull,
+          );
+          final scaffold = tester.widget<Scaffold>(
+            find
+                .descendant(
+                  of: find.byType(MaterialApp),
+                  matching: find.byType(Scaffold),
+                )
+                .first,
+          );
+          expect(scaffold.drawer, isNull);
+          expect(scaffold.endDrawer, isNull);
 
+          await _open(tester);
+          expect(find.byType(ZodiannDrawer), findsOneWidget);
+          final panel = tester.getRect(find.byType(ZodiannDrawer));
+          expect(panel.width, closeTo(expected, 1e-4));
+          expect(panel.height, 900);
+          expect(
+            hebrew ? panel.right : panel.left,
+            closeTo(hebrew ? width : 0, 1e-4),
+          );
+          final drawerRoute = ModalRoute.of(
+            tester.element(find.byType(ZodiannDrawer)),
+          );
+          final shellRoute = ModalRoute.of(
+            tester.element(find.byType(ScreenStub)),
+          );
+          expect(drawerRoute, isNot(same(shellRoute)));
+          expect(_root(tester).canPop(), isTrue);
+          // The content behind is covered: a tap beside the panel hits the
+          // scrim and closes the drawer instead of reaching the screen.
+          await tester.tapAt(Offset(hebrew ? 5 : width - 5, 450));
+          await tester.pumpAndSettle();
+          expect(find.byType(ZodiannDrawer), findsNothing);
+          expect(find.byType(ScreenStub), findsOneWidget);
+        });
+      }
+    }
+  });
+
+  group('resized while open (NAV-7)', () {
+    const steps = [
+      (Size(1100, 900), 320.0),
+      (Size(1099, 900), 320.0),
+      (Size(700, 900), 320.0),
+      (Size(699, 900), 320.0),
+      (Size(360, 900), 309.6),
+      (Size(320, 900), 275.2),
+      (Size(844, 390), 320.0), // a rotated phone
+      (Size(1440, 900), 320.0),
+    ];
+    for (final hebrew in [false, true]) {
+      final lang = hebrew ? 'he' : 'en';
+
+      testWidgets('the panel takes each new width and stays one overlay '
+          '($lang)', (tester) async {
+        await _pumpApp(tester, hebrew: hebrew);
         await _open(tester);
-        expect(find.byType(ZodiannDrawer), findsOneWidget);
         final drawerRoute = ModalRoute.of(
           tester.element(find.byType(ZodiannDrawer)),
         );
-        final shellRoute = ModalRoute.of(
-          tester.element(find.byType(ScreenStub)),
-        );
-        expect(drawerRoute, isNot(same(shellRoute)));
-        expect(_root(tester).canPop(), isTrue);
-        // The content behind is covered: a tap beside the panel hits the
-        // scrim and closes the drawer instead of reaching the screen.
-        await tester.tapAt(Offset(width - 5, 450));
+        for (final (size, expected) in steps) {
+          tester.view.physicalSize = size;
+          await tester.pumpAndSettle();
+          final at = 'at $size';
+          expect(tester.takeException(), isNull, reason: at);
+          expect(find.byType(ZodiannDrawer), findsOneWidget, reason: at);
+          expect(
+            ModalRoute.of(tester.element(find.byType(ZodiannDrawer))),
+            same(drawerRoute),
+            reason: at,
+          );
+          final panel = tester.getRect(find.byType(ZodiannDrawer));
+          expect(panel.width, closeTo(expected, 1e-4), reason: at);
+          expect(panel.height, size.height, reason: at);
+          expect(
+            hebrew ? panel.right : panel.left,
+            closeTo(hebrew ? size.width : 0, 1e-4),
+            reason: at,
+          );
+          expect(_root(tester).canPop(), isTrue, reason: at);
+        }
+        _root(tester).pop();
         await tester.pumpAndSettle();
         expect(find.byType(ZodiannDrawer), findsNothing);
-        expect(find.byType(ScreenStub), findsOneWidget);
+        expect(_root(tester).canPop(), isFalse);
+      });
+
+      testWidgets('a swipe after a resize still follows the finger 1:1 '
+          '($lang)', (tester) async {
+        await _pumpApp(tester, hebrew: hebrew);
+        await _open(tester);
+        tester.view.physicalSize = const Size(320, 900);
+        await tester.pumpAndSettle();
+
+        final dir = hebrew ? 1.0 : -1.0; // toward the start edge
+        double edge() {
+          final panel = tester.getRect(find.byType(ZodiannDrawer));
+          return hebrew ? panel.right : panel.left;
+        }
+
+        final gesture = await tester.startGesture(
+          tester.getCenter(find.byType(ZodiannDrawer)),
+        );
+        await gesture.moveBy(Offset(dir * (kTouchSlop + 12), 0));
+        await tester.pump();
+        final before = edge();
+        await gesture.moveBy(Offset(dir * 100, 0));
+        await tester.pump();
+        // Dividing by 320 on a 275.2 panel would move it 86, not 100.
+        expect(edge() - before, closeTo(dir * 100, 1e-6));
+        await gesture.cancel();
+        await tester.pumpAndSettle();
       });
     }
   });
