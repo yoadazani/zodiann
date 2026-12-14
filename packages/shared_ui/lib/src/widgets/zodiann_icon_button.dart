@@ -33,6 +33,8 @@ class ZodiannIconButton extends StatelessWidget {
     this.variant = ZodiannIconButtonVariant.plain,
     this.focusNode,
     this.autofocus = false,
+    this.expanded,
+    this.semanticValue,
   });
 
   /// The icon, usually a `ZodiannIcon`.
@@ -40,6 +42,12 @@ class ZodiannIconButton extends StatelessWidget {
 
   /// The accessible name (the button has no visible label).
   final String semanticLabel;
+
+  /// See [ZodiannPressable.expanded].
+  final bool? expanded;
+
+  /// See [ZodiannPressable.semanticValue].
+  final String? semanticValue;
 
   /// Called on activation. Null disables the button.
   final VoidCallback? onPressed;
@@ -62,6 +70,8 @@ class ZodiannIconButton extends StatelessWidget {
       semanticLabel: semanticLabel,
       focusNode: focusNode,
       autofocus: autofocus,
+      expanded: expanded,
+      semanticValue: semanticValue,
       child: SizedBox.square(
         dimension: ZodiannSize.iconButton,
         child: DecoratedBox(

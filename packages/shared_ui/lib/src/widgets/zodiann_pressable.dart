@@ -37,6 +37,8 @@ class ZodiannPressable extends StatefulWidget {
     this.checked,
     this.slotAlignment = Alignment.center,
     this.focusRingRadius = ZodiannRadius.md,
+    this.expanded,
+    this.semanticValue,
   });
 
   /// Called on activation. Null disables the control.
@@ -78,6 +80,14 @@ class ZodiannPressable extends StatefulWidget {
   /// The corner radius of the keyboard focus ring around [child] (8 by
   /// default; a switch or a pill chip passes its own).
   final double focusRingRadius;
+
+  /// Whether what the control opens is open; null (the default) adds no
+  /// expanded state to the node.
+  final bool? expanded;
+
+  /// An optional spoken value: a state in words, for a screen reader that
+  /// does not speak the flag (TalkBack and [expanded]).
+  final String? semanticValue;
 
   /// An optional accessible hint (the drawer item's description).
   final String? semanticHint;
@@ -148,6 +158,8 @@ class _ZodiannPressableState extends State<ZodiannPressable> {
       inMutuallyExclusiveGroup: widget.inMutuallyExclusiveGroup ? true : null,
       toggled: widget.toggled,
       checked: widget.checked,
+      expanded: widget.expanded,
+      value: widget.semanticValue,
       onTap: onPressed,
       child: FocusableActionDetector(
         enabled: enabled,
