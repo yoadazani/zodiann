@@ -49,9 +49,8 @@ Future<SquareController> _pump(
       zone: _zone,
     ),
   );
-  return ProviderScope.containerOf(
-    tester.element(find.byType(SquareBoard)),
-  ).read(squareStateProvider.notifier);
+  return ProviderScope.containerOf(tester.element(find.byType(SquareBoard)))
+      .read(squareStateProvider.notifier);
 }
 
 /// A [side] × [side] square of numbers with the focus on it.
@@ -98,10 +97,7 @@ Rect _cell(WidgetTester tester, int n) {
 }
 
 Future<void> _mouseTap(WidgetTester tester, int cell) async {
-  await tester.tapAt(
-    _cell(tester, cell).center,
-    kind: PointerDeviceKind.mouse,
-  );
+  await tester.tapAt(_cell(tester, cell).center, kind: PointerDeviceKind.mouse);
   await tester.pumpAndSettle();
 }
 
@@ -425,9 +421,9 @@ void main() {
     ) async {
       await _pumpScreen(tester);
       final board = find.byType(SquareBoard);
-      final page = tester.state<ScrollableState>(
-        find.byType(Scrollable).first,
-      ).position;
+      final page = tester
+          .state<ScrollableState>(find.byType(Scrollable).first)
+          .position;
       // The top of the square near the top of the view: cell 1, in its
       // middle, is far off screen.
       page.jumpTo(page.pixels + tester.getTopLeft(board).dy - 200);

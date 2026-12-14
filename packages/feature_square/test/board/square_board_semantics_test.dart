@@ -166,7 +166,10 @@ void main() {
     expect(_node(tester, 2).label, contains('2027'));
 
     await _pumpBoard(tester, locale: _he, mode: SquareMode.dates, fresh: false);
-    expect(_node(tester, 2).label, allOf(startsWith('תא 2, '), contains('ציר')));
+    expect(
+      _node(tester, 2).label,
+      allOf(startsWith('תא 2, '), contains('ציר')),
+    );
   });
 
   testWidgets('traversal is left to right in Hebrew and English', (
@@ -229,12 +232,7 @@ void main() {
     tester,
   ) async {
     final zone = _MovingZone();
-    await _pumpScreen(
-      tester,
-      side: 3,
-      mode: SquareMode.datetime,
-      zone: zone,
-    );
+    await _pumpScreen(tester, side: 3, mode: SquareMode.datetime, zone: zone);
     final before = _node(tester, 2).label;
     Future<void> lifecycle(List<AppLifecycleState> states) async {
       for (final state in states) {

@@ -151,9 +151,7 @@ void main() {
       final l = await _pump(tester, selected: 2, locale: locale);
       String label(int n) => _nodes(tester)
           .map((node) => node.label)
-          .singleWhere(
-            (s) => s.startsWith('${l.squareTodayCellNumber(n)},'),
-          );
+          .singleWhere((s) => s.startsWith('${l.squareTodayCellNumber(n)},'));
       expect(label(2), isNot(contains(words)));
       expect(label(3), endsWith(words));
       final semantics = _painter(tester).semantics!;
@@ -174,18 +172,14 @@ void main() {
       ['Cell 2, Axis, Today, not selected'],
     );
     await _pump(tester, selected: 1, today: 50);
-    expect(
-      _nodes(tester).where((n) => n.label.contains('Today')),
-      isEmpty,
-    );
+    expect(_nodes(tester).where((n) => n.label.contains('Today')), isEmpty);
   });
 
   testWidgets('tap and accessibility focus report the cell', (tester) async {
     await _pump(tester);
     final owner = tester.renderObject(_paint()).owner!.semanticsOwner!;
-    final node = _nodes(tester).firstWhere(
-      (n) => n.label.startsWith('Cell 6,'),
-    );
+    final node = _nodes(tester)
+        .firstWhere((n) => n.label.startsWith('Cell 6,'));
     owner.performAction(node.id, SemanticsAction.tap);
     owner.performAction(node.id, SemanticsAction.didGainAccessibilityFocus);
     expect(_taps, [6]);

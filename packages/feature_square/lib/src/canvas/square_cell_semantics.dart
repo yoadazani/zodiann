@@ -46,17 +46,14 @@ final class SquareCellSemantics {
     SquareGridGeometry geometry, {
     required int? selectedCell,
     required int? todayCell,
-  }) => labels.nodes(
-    (
-      geometry,
-      selectedCell,
-      todayCell,
-      todayLabel,
-      notSelectedLabel,
-      textDirection,
-    ),
-    () => _build(geometry, selectedCell, todayCell),
-  );
+  }) => labels.nodes((
+    geometry,
+    selectedCell,
+    todayCell,
+    todayLabel,
+    notSelectedLabel,
+    textDirection,
+  ), () => _build(geometry, selectedCell, todayCell));
 
   List<CustomPainterSemantics> _build(
     SquareGridGeometry geometry,

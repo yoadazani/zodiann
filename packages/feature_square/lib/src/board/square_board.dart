@@ -3,7 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gann_core/gann_core.dart' show SquareMode;
-import 'package:shared_ui/shared_ui.dart' show ZodiannLocalizations, ZodiannStates;
+import 'package:shared_ui/shared_ui.dart'
+    show ZodiannLocalizations, ZodiannStates;
 
 import '../canvas/square_canvas.dart';
 import '../canvas/square_cell_semantics.dart';

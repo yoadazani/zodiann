@@ -1,7 +1,8 @@
 import 'dart:ui' show Canvas, Size;
 
 import 'package:flutter/foundation.dart' show listEquals;
-import 'package:flutter/rendering.dart' show CustomPainter, SemanticsBuilderCallback;
+import 'package:flutter/rendering.dart'
+    show CustomPainter, SemanticsBuilderCallback;
 import 'package:shared_ui/shared_ui.dart' show SquareColors, ZodiannSurfaces;
 
 import 'square_cell_semantics.dart';
@@ -59,11 +60,8 @@ class SquarePainter extends CustomPainter {
   SemanticsBuilderCallback? get semanticsBuilder {
     final cells = semantics;
     if (cells == null) return null;
-    return (_) => cells.nodes(
-      geometry,
-      selectedCell: selectedCell,
-      todayCell: todayCell,
-    );
+    return (_) =>
+        cells.nodes(geometry, selectedCell: selectedCell, todayCell: todayCell);
   }
 
   @override
