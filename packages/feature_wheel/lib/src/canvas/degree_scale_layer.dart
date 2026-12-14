@@ -1,4 +1,4 @@
-import 'dart:ui' show Offset, Paint, PaintingStyle, StrokeCap;
+import 'dart:ui' show Offset, Paint, PaintingStyle, Path, StrokeCap;
 
 import 'package:flutter/painting.dart' show TextSpan, TextStyle;
 
@@ -52,8 +52,9 @@ List<DegreeTick> degreeTicks() => [
 /// multiples of 30°, running inward from the sign band's inner edge, and a
 /// "10" or "20" label at every multiple of 10° inside each sign.
 ///
-/// The drawing order is the kit's (`kit.js` `wheelSVG`): a tick, then its
-/// label when it has one. It follows the kit's colours and widths (decision
+/// The ticks are drawn first, one path per weight, then the labels; no label
+/// touches a tick, so this looks as the kit's tick-by-tick order does
+/// (`kit.js` `wheelSVG`). It follows the kit's colours and widths (decision
 /// P1): the 1° and 5° ticks in `text-3`, the 10° ticks in `text-2` and
 /// heavier, the labels in `text-3`. The scale never branches on text
 /// direction (L-6): the digits are Western and upright, left to right.
@@ -87,43 +88,57 @@ final class DegreeScaleLayer implements WheelLayer {
     final pointer = context.pointerLongitude;
     final labelStyle = labelStyleOf(context);
 
+    // One path per weight: a draw call for each of the 348 ticks was most of
+    // the raster time of a drag (ZOD-NFR-002).
+    final paths = [for (final _ in TickClass.values) Path()];
+    final labelled = <int>[];
     for (final tick in degreeTicks()) {
-      final (length, width, color) = switch (tick.tickClass) {
-        TickClass.degree => (
-          p.tickLengthDegree,
-          p.tickStrokeDegree,
-          surfaces.text3,
-        ),
-        TickClass.five => (p.tickLengthFive, p.tickStrokeFive, surfaces.text3),
-        TickClass.ten => (p.tickLengthTen, p.tickStrokeTen, surfaces.text2),
+      final length = switch (tick.tickClass) {
+        TickClass.degree => p.tickLengthDegree,
+        TickClass.five => p.tickLengthFive,
+        TickClass.ten => p.tickLengthTen,
       };
       final longitude = tick.degree.toDouble();
-      // One Paint per line: a recording canvas keeps the object it was given.
-      context.canvas.drawLine(
-        g.offsetOf(longitude, p.tickInnerEdge, pointerLongitude: pointer),
-        g.offsetOf(
-          longitude,
-          p.tickInnerEdge - length,
-          pointerLongitude: pointer,
-        ),
+      final outer = g.offsetOf(
+        longitude,
+        p.tickInnerEdge,
+        pointerLongitude: pointer,
+      );
+      final inner = g.offsetOf(
+        longitude,
+        p.tickInnerEdge - length,
+        pointerLongitude: pointer,
+      );
+      paths[tick.tickClass.index]
+        ..moveTo(outer.dx, outer.dy)
+        ..lineTo(inner.dx, inner.dy);
+      if (tick.tickClass == TickClass.ten) labelled.add(tick.degree);
+    }
+
+    for (final tickClass in TickClass.values) {
+      final (width, color) = switch (tickClass) {
+        TickClass.degree => (p.tickStrokeDegree, surfaces.text3),
+        TickClass.five => (p.tickStrokeFive, surfaces.text3),
+        TickClass.ten => (p.tickStrokeTen, surfaces.text2),
+      };
+      context.canvas.drawPath(
+        paths[tickClass.index],
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeCap = StrokeCap.butt
           ..strokeWidth = width * g.radius
           ..color = color,
       );
+    }
 
-      if (tick.tickClass != TickClass.ten) continue;
+    for (final degree in labelled) {
       final label = context.text.painterFor(
-        TextSpan(
-          text: (tick.degree % _signDegrees).toString(),
-          style: labelStyle,
-        ),
+        TextSpan(text: (degree % _signDegrees).toString(), style: labelStyle),
         textDirection: context.textDirection,
       );
       final centre =
           g.offsetOf(
-            longitude,
+            degree.toDouble(),
             p.degreeNumberRadius,
             pointerLongitude: pointer,
           ) +
