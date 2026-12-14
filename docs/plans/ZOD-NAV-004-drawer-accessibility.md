@@ -15,16 +15,16 @@
 - Branch `task/ZOD-NAV-004-drawer-accessibility`. Never commit to `main`.
 - Sequential, in this session. No subagent implementation: the tasks share interfaces.
 - `shared_ui` receives finished strings and never imports `AppRoute`.
-- Visuals do not change. The one permitted exception is the keyboard focus ring on a control this task focuses (D4).
+- Visuals do not change. The one permitted exception is the focus ring on a control this task focuses (D4).
 - Tests run one package at a time with the pinned SDK by path: `/c/Users/user/fvm/versions/3.50.0/bin/flutter`. Below, `flutter` means that binary, run in the package named by the task.
 
 ## Decisions
 
-- **D1, spoken state (needs the product owner's approval with this plan).** Flutter 3.50.0's Android bridge (`AccessibilityBridge.java`) reads the expanded flag only to send a change event on API 36; it sets nothing on the node, so `Semantics(expanded:)` alone is silent in TalkBack. The hamburger therefore also gets a semantics `value`: new strings `menuCollapsed` ("collapsed" / "מכווץ") and `menuExpanded` ("expanded" / "מורחב"). They are not in `kit.js`: a documented exception to the copy rule, as `squareCellNotSelected` is.
-- **D2:** `expanded` is set as well, for platforms that read it.
-- **D3:** while the drawer is open the hamburger is behind the modal scrim and not in the semantics tree, so "expanded" cannot be heard there. The state is still tracked truthfully.
-- **D4:** focus is requested on touch too. Flutter shows the ring only in the traditional highlight mode (keyboard or mouse), so a mouse user sees a ring on the active item on open and on the hamburger on close.
-- **D5:** input focus alone is not relied on for TalkBack. The app also sends `FocusSemanticEvent` once the open or close transition has finished. Only a device can prove TalkBack follows it (Task 6).
+- **D1, spoken state.** Flutter 3.50.0's Android bridge (`AccessibilityBridge.java`) reads the expanded flag only to send a change event on API 36; it sets nothing on the node, so `Semantics(expanded:)` alone is silent in TalkBack. The hamburger therefore also gets a semantics `value`: new strings `menuCollapsed` ("collapsed" / "מכווץ") and `menuExpanded` ("expanded" / "מורחב"). They are not in `kit.js`: a documented exception to the copy rule, as `squareCellNotSelected` is.
+- **D2:** `expanded` is set as well, for semantic correctness. Neither Android nor iOS speaks it in 3.50.0, so D1's value is the spoken state on both.
+- **D3:** while the drawer is open the hamburger is behind the modal scrim and not in the semantics tree, so "expanded" cannot be heard there. The state is still tracked and tested. Criterion 1 counts as met when TalkBack is heard to say "collapsed" on the closed hamburger; the task Notes say why "expanded" cannot be heard.
+- **D4:** focus is requested on touch too. Flutter shows the ring only in the traditional highlight mode (keyboard or mouse), so a mouse user sees a ring on the active item on open and on the hamburger on close. This is accepted as an exception to the keyboard-only ring.
+- **D5:** input focus alone is not relied on for TalkBack. The app also sends `FocusSemanticEvent` once the open or close transition has finished. Only a device can prove TalkBack follows it (Task 6). Android also reports the input-focus change from autofocus at the start of the slide; the timing test covers only the explicit event.
 - **D6:** the drawer route is named by its wordmark (`namesRoute`, no new copy), following the dialog convention.
 
 ## Review Focus
@@ -70,7 +70,7 @@ All default to null: every other control's node is unchanged.
   - `'menuFocusNode focuses the hamburger'`: `node.requestFocus()`, pump, `node.hasPrimaryFocus` is true.
 - [ ] **Step 2:** `flutter test test/widgets/top_bar_test.dart` fails (parameters undefined).
 - [ ] **Step 3:** add the parameters.
-- [ ] **Step 4:** `flutter test test/widgets/top_bar_test.dart test/widgets/top_bar_reference_test.dart` passes.
+- [ ] **Step 4:** `flutter test test/widgets` passes (`ZodiannPressable` underlies every control).
 - [ ] **Step 5:** commit `feat(ZOD-NAV-004): give the hamburger an expanded state and a focus node`.
 
 ### Task 3: Drawer route: name, focus loop, completion
@@ -80,6 +80,7 @@ All default to null: every other control's node is unchanged.
 - Test: `packages/shared_ui/test/widgets/drawer_route_test.dart`
 
 **Interfaces:**
+- A drawer popped by something else while it is being swiped (a warm link) must not pop again: `_dragUpdate` ignores updates and `_dragEnd` only ends the gesture when `!isActive` (the pop's own reverse finishes the close); `dispose` releases the navigator's user gesture.
 - `Future<void> showZodiannDrawer(...)` now completes when the drawer has **finished closing** (`route.completed`), not when the pop starts. A call ignored because a drawer is open returns that drawer's future. Update its doc comment.
 - `_ZodiannDrawerRoute` passes `traversalEdgeBehavior: TraversalEdgeBehavior.closedLoop` to `super`.
 - The wordmark `Text` is wrapped in `Semantics(namesRoute: true, ...)`.
@@ -90,7 +91,8 @@ All default to null: every other control's node is unchanged.
   - `'the drawer names its route'`: the node labelled `'Zodiann'` matches `isSemantics(namesRoute: true)`.
   - `'Tab stays inside the drawer'`: with `nested: true` pumped, open, send Tab 8 times; after each, the primary focus's context has a `ZodiannDrawer` ancestor.
   - `'Escape closes it'`: `sendKeyEvent(LogicalKeyboardKey.escape)`, settle, no `ZodiannDrawer`.
-- [ ] **Step 2:** `flutter test test/widgets/drawer_route_test.dart`; the two future tests and the route-name test fail. Tab and Escape may already pass (they pin current behaviour); record which did.
+  - `'a pop during a swipe does not pop the screen'`: with `nested: false`, open and settle; start a drag on the panel and move 40 px toward the start edge; `_root(tester).pop()`; move 40 px more; release; settle. No `ZodiannDrawer`, `find.text('Body button')` still finds one widget, `_root(tester).userGestureInProgress` is false, and no exception.
+- [ ] **Step 2:** `flutter test test/widgets/drawer_route_test.dart`; the two future tests, the route-name test and the pop-during-swipe test fail. Tab and Escape pass already: they pin current behaviour, and no test distinguishes `closedLoop`, which is kept for consistency with the dialog route. If the pop-during-swipe test passes before the change, the bug is not reproduced: stop and report.
 - [ ] **Step 3:** implement.
 - [ ] **Step 4:** `flutter test test/widgets/drawer_route_test.dart test/widgets/drawer_test.dart test/widgets/drawer_reference_test.dart` passes.
 - [ ] **Step 5:** commit `feat(ZOD-NAV-004): name the drawer route and report when it has closed`.
@@ -98,14 +100,14 @@ All default to null: every other control's node is unchanged.
 ### Task 4: Focus lands on the active item
 
 **Files:**
-- Modify: `packages/shared_ui/lib/src/widgets/zodiann_drawer.dart`
+- Modify: `packages/shared_ui/lib/src/widgets/zodiann_drawer.dart`, `packages/shared_ui/test/widgets/drawer_test.dart`
 - Test: `packages/shared_ui/test/widgets/drawer_route_test.dart`
 
-**Interfaces:** `_DrawerItem` becomes stateful and records `item.selected` once, at `initState` (a later selection change while open moves nothing). That item:
+**Interfaces:** `_DrawerItem` becomes stateful and records `item.selected` once, at `initState` (a later selection change while open moves nothing). The recorded flag chooses only the focus target; the visual and semantic `selected` still follow `item.selected` live (ZOD-NAV-003). That item:
 1. passes `autofocus: true` to its `ZodiannPressable`;
 2. once `ModalRoute.of(context)?.animation` is completed (immediately if it already is, otherwise from a status listener, removed on dispose), in a post-frame callback (call `ensureVisualUpdate()`), runs `Scrollable.ensureVisible(context, alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd)` and `context.findRenderObject()?.sendSemanticsEvent(const FocusSemanticEvent())`, **once** per drawer (a swipe that settles open again sends nothing).
 
-- [ ] **Step 1: Test helpers** in `drawer_route_test.dart`:
+- [ ] **Step 1: Test helpers** in `drawer_route_test.dart` (it also needs `import 'package:shared_ui/src/widgets/zodiann_pressable.dart';`, which the barrel does not export; so does Task 5's test):
 
 ```dart
 /// The semantics node ids the app asked the screen reader to focus.
@@ -143,14 +145,14 @@ bool _focusIsIn(WidgetTester tester, Finder finder) {
 }
 ```
 
-- [ ] **Step 2: Failing tests** (`_show`/`_groups` gain a parameter choosing the selected index; the item finder is `find.ancestor(of: <name text in the drawer>, matching: find.byType(ZodiannPressable))`):
+- [ ] **Step 2: Failing tests** (`_show`/`_groups` gain an item count and a selected index, `_pump` a surface size; the item finder is `find.ancestor(of: <name text in the drawer>, matching: find.byType(ZodiannPressable))`):
   - `'opening focuses the active item'`: after settle, `_focusIsIn(tester, activeItem)`; the recorded ids equal `[tester.getSemantics(find.bySemanticsLabel('Zodiac wheel')).id]`.
   - `'no focus event before the panel has arrived'`: after `_open` and `pump(Duration(milliseconds: 100))`, ids are empty.
   - `'reduced motion focuses it too'`: `reduce: true`, same expectations as the first test.
   - `'a swipe that settles open sends no second event'`: open, drag 40 px toward start, release slowly, settle; ids length 1.
   - `'an active item below the fold is scrolled into view'`: surface 800 × 360, five items with the fourth selected; after settle its rect is inside the list's `SingleChildScrollView` rect.
-- [ ] **Step 3:** `flutter test test/widgets/drawer_route_test.dart` fails on the new tests.
-- [ ] **Step 4:** implement.
+- [ ] **Step 3:** `flutter test test/widgets/drawer_route_test.dart` fails on the new tests, except `'no focus event before the panel has arrived'`, which passes until the event exists.
+- [ ] **Step 4:** implement. Autofocus moves the starting point of the keyboard test in `drawer_test.dart` ("items have a 44 px target and activate from the keyboard"): pump it with `onClose` counting into `closed`; Enter gives `taps == [0]` (the active item holds focus); then Shift+Tab, Enter gives `closed == 1`. Keep the 44 px assertion.
 - [ ] **Step 5:** `flutter test test/widgets` passes. The pixel reference tests must pass unchanged; if a focus ring appears in one, stop and report.
 - [ ] **Step 6:** commit `feat(ZOD-NAV-004): focus the active drawer item on open`.
 
@@ -190,7 +192,7 @@ Future<void> _openDrawer() async {
   - `'focus returns after $name'` for: close button, backdrop tap, `handlePopRoute()` (Android back), a swipe toward the start edge, Escape, tapping the active item.
   - `'focus returns after navigating from an item'`: tap Settings; location is `/settings`; focus returned.
   - `'focus returns after a warm link closes the drawer'`: as `drawer_navigation_test.dart` sends one.
-  - `'a keyboard round trip'`: Tab (at most 10) until the hamburger holds focus, Enter; the active item holds focus; Escape; the hamburger holds focus.
+  - `'a keyboard round trip'`: Tab (at most 10) until the hamburger holds focus, Enter; the active item holds focus; Escape; the hamburger holds focus. Pump with `appRouterProvider` overridden by `buildAppRouter(screenBuilder: (_) => Center(child: ZodiannButton(label: 'Screen control', variant: ZodiannButtonVariant.secondary, onPressed: () {})))`, not `stubRouter`: a blank stub has nothing focusable, so Tab never reaches the top bar.
   - `'reopening during the close keeps focus in the new drawer'`: open; close; `pump(50 ms)`; call the hamburger's `onPressed`; settle; the focus is inside the drawer and the last recorded id is the active item's; close; focus returned.
   - `'two quick activations restore focus once'`: call `onPressed` twice, settle, close; exactly one recorded id equals the hamburger's.
 - [ ] **Step 2:** `flutter test test/navigation/drawer_focus_test.dart` fails.
@@ -206,12 +208,29 @@ Future<void> _openDrawer() async {
   2. Double-tap: TalkBack focus is on the active item and it is read as selected.
   3. Swiping through stays inside the drawer.
   4. Close by the close button, the scrim, system back and an item (same and other screen): focus is on the hamburger each time.
-  5. With a hardware keyboard, if one is available: Tab, Enter, Escape round trip. Otherwise record as not tried.
+  5. With a hardware keyboard, if one is available, from the Wheel or Square screen: Tab, Enter, Escape round trip. Otherwise record as not tried.
+  6. With Android's "Remove animations" on, repeat items 2 and 4 once.
 
   Results the session cannot observe are recorded as the user's report. If TalkBack does not follow the focus event, stop and report; do not tick criteria 2 or 3.
 - [ ] **Step 3:** one independent review of the whole branch (`requesting-code-review`); resolve Critical and Important findings test-first.
-- [ ] **Step 4:** records: the task file (criteria and notes, including D1 and D3), `TASKS.md`, `PROGRESS.md` (new Drawer conventions: `showZodiannDrawer` completes after the close; the shell restores focus). Tick ZOD-NAV-002 criterion 4 only if item 2 above was heard. Then commit, push and open the PR (skill Section 8).
+- [ ] **Step 4:** records: the task file (criteria and notes, including D1 and D3), `TASKS.md`, `PROGRESS.md` (new Drawer conventions: `showZodiannDrawer` completes after the close; the shell restores focus). Tick ZOD-NAV-002 criterion 4, and record it in that task file, only if item 2 above was heard. Record in PROGRESS: on the placeholder screens (Saved, Settings, About) Tab is expected not to reach the top bar (seen with stubs in tests, not tried on a device); re-check when those screens are built (ZOD-NFR-006). Then commit, push and open the PR (skill Section 8).
 
 ## Out of scope
 
-Drawer `_dragEnd` popping without an `isActive` check (ZOD-NAV-003 deferred minor); the VoiceOver checks (ZOD-IOS-011); responsive drawer behaviour (ZOD-NAV-005); the full TalkBack audit (ZOD-NFR-006).
+The VoiceOver checks (ZOD-IOS-011); responsive drawer behaviour (ZOD-NAV-005); the full TalkBack audit (ZOD-NFR-006).
+
+## Plan review
+
+### Round 1: needs user decision
+
+| ID | Severity | Done |
+|---|---|---|
+| C1 keyboard test in `drawer_test.dart` breaks under autofocus | Critical | Applied (Task 4) |
+| C2 keyboard round trip cannot reach the top bar on a stub | Critical | Applied (Task 5); placeholder-screen gap recorded in Task 6 |
+| I1 device check misses reduced motion and where to try the keyboard | Important | Applied (Task 6) |
+| M1 to M8 | Minor | Applied |
+| M9 wording of D1 | Minor | Applied |
+| U1 new copy | Decision | Two strings added (D1) |
+| U2 "expanded" cannot be heard | Decision | "Collapsed" heard meets criterion 1 (D3) |
+| U3 focus ring for mouse users | Decision | Accepted (D4) |
+| U4 pop during a swipe | Decision | Fixed in Task 3 |
