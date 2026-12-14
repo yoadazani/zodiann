@@ -1374,7 +1374,7 @@ ZOD-FND-001, final run on 2026-11-12 (Flutter 3.50.0 / Dart 3.14.0 via FVM):
 
 ## Git State
 
-- **ZOD-NAV-004:** branch `task/ZOD-NAV-004-drawer-accessibility` (from `main` @ `4bdfd2b`); code head `083bccb`; pull request to be opened.
+- **ZOD-NAV-004:** branch `task/ZOD-NAV-004-drawer-accessibility` (from `main` @ `4bdfd2b`); code head `083bccb`; [PR #133](https://github.com/yoadazani/zodiann/pull/133).
 - **ZOD-SQR-011:** branch `task/ZOD-SQR-011-keyboard-cell-selection` (from `main` @ `90271aa`, with `main` @ `d07de13` merged in); code head `360b449`; [PR #132](https://github.com/yoadazani/zodiann/pull/132).
 - **ZOD-SQR-018:** branch `task/ZOD-SQR-018-square-legend` (from `main` @ `90271aa`, which holds the merged ZOD-SQR-020, PR #130); code head `eb126c5`; [PR #131](https://github.com/yoadazani/zodiann/pull/131), merged.
 - **ZOD-SQR-020 Follow-up 2:** same branch and PR #130; code head `5a0f05e`; not merged.
