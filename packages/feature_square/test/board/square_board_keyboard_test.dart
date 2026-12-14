@@ -352,6 +352,26 @@ void main() {
     expect(_state(tester).pickedCell, isNull);
   });
 
+  testWidgets('arrows in the focused size field leave the selection alone', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      size: const Size(1200, 1000),
+      above: const SizedBox(width: 600, child: SquareSizeField()),
+    );
+    await tester.tap(find.text('Custom'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(EditableText));
+    await tester.pumpAndSettle();
+    final field = FocusManager.instance.primaryFocus;
+    for (final key in _arrows) {
+      await _press(tester, key);
+      expect(FocusManager.instance.primaryFocus, field, reason: key.keyLabel);
+    }
+    expect(_state(tester).pickedCell, isNull);
+  });
+
   group('on a phone screen', () {
     testWidgets('walking to an off-screen cell scrolls it into view, below '
         'the top padding', (tester) async {
@@ -389,13 +409,41 @@ void main() {
         await tester.sendKeyEvent(LogicalKeyboardKey.tab);
         if (!_node(tester).hasPrimaryFocus) await tester.pumpAndSettle();
       }
-      await tester.pump();
       expect(_node(tester).hasPrimaryFocus, isTrue);
-      await tester.pump();
+      // Already there before any frame is drawn, so the square's far end
+      // never shows.
       _expectInView(tester, _shown(tester));
+      await tester.pump();
+      expect(_canvas(tester).focusedCell, _shown(tester));
       final at = tester.getTopLeft(find.byType(SquareBoard));
       await tester.pumpAndSettle();
       expect(tester.getTopLeft(find.byType(SquareBoard)), at);
+    });
+
+    testWidgets('a mouse press on a gap does not scroll to the shown cell', (
+      tester,
+    ) async {
+      await _pumpScreen(tester);
+      final board = find.byType(SquareBoard);
+      final page = tester.state<ScrollableState>(
+        find.byType(Scrollable).first,
+      ).position;
+      // The top of the square near the top of the view: cell 1, in its
+      // middle, is far off screen.
+      page.jumpTo(page.pixels + tester.getTopLeft(board).dy - 200);
+      await tester.pumpAndSettle();
+      final before = tester.getTopLeft(board);
+      expect((Offset.zero & _phone).overlaps(_cell(tester, 1)), isFalse);
+
+      final step = tester.widget<SquareBoard>(board).cellSize + squareLineWidth;
+      await tester.tapAt(
+        before + Offset(step * 3 + 0.5, step * 3 + 0.5),
+        kind: PointerDeviceKind.mouse,
+      );
+      await tester.pumpAndSettle();
+      expect(_node(tester).hasPrimaryFocus, isTrue);
+      expect(_state(tester).pickedCell, isNull);
+      expect(tester.getTopLeft(board), before);
     });
 
     testWidgets('a mouse press selects the pressed cell in a scrolled square', (

@@ -88,7 +88,9 @@ class _SquareBoardState extends ConsumerState<SquareBoard> {
     if (gained) {
       final byMouse = _focusingByMouse;
       _focusingByMouse = false;
-      if (!byMouse && _byKeyboard) _showCell(_shownCell(), animate: false);
+      // At once, not after the next frame: the traversal has just jumped to
+      // the square's far end, and nothing has resized.
+      if (!byMouse && _byKeyboard) _scrollTo(_shownCell(), animate: false);
     }
     _syncRing();
   }
@@ -160,7 +162,8 @@ class _SquareBoardState extends ConsumerState<SquareBoard> {
     if (!mounted) return;
     final side = ref.read(squareStateProvider).size;
     final box = context.findRenderObject();
-    if (box is! RenderBox || cell < 1 || cell > side * side) return;
+    if (box is! RenderBox || !box.hasSize) return;
+    if (cell < 1 || cell > side * side) return;
     final rect = SquareGridGeometry(
       side: side,
       cellSize: widget.cellSize,
@@ -207,7 +210,9 @@ class _SquareBoardState extends ConsumerState<SquareBoard> {
 
     final resumes = SquareTodayHost.resumesOf(context);
     final l10n = ZodiannLocalizations.of(context);
-    final direction = Directionality.of(context);
+    // The language's own: the scroller's left-to-right island (SQ-21) hides it
+    // from `Directionality` here.
+    final direction = WidgetsLocalizations.of(context).textDirection;
     return Focus(
       key: const Key('square-focus'),
       focusNode: _focus,

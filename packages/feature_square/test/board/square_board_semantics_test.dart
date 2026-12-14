@@ -1,6 +1,4 @@
 // ZOD-SQR-011: the square on screen with a screen reader (NFR-X2).
-import 'dart:ui' show SemanticsAction;
-
 import 'package:feature_square/feature_square.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -48,8 +46,10 @@ Future<void> _pumpBoard(
   int side = 3,
   Locale locale = _en,
   SquareMode mode = SquareMode.numbers,
+  bool fresh = true,
 }) async {
-  await tester.pumpWidget(const SizedBox());
+  // Without [fresh] the board keeps its State.
+  if (fresh) await tester.pumpWidget(const SizedBox());
   await pumpSquare(
     tester,
     const SquareTodayHost(
@@ -80,6 +80,7 @@ Future<void> _pumpScreen(
   int side = 61,
   SquareMode mode = SquareMode.numbers,
   LocalTimeZone? zone,
+  Locale locale = _en,
 }) async {
   await tester.pumpWidget(const SizedBox());
   tester.view.padding = const FakeViewPadding(top: _topInset);
@@ -87,6 +88,7 @@ Future<void> _pumpScreen(
     tester,
     const SquareScreen(),
     size: _phone,
+    locale: locale,
     overrides: squareOverrides(
       FakeClock(DateTime.utc(2026, 11, 9, 12)),
       zone: zone ?? _zone,
@@ -163,8 +165,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(_node(tester, 2).label, contains('2027'));
 
-    await _pumpBoard(tester, locale: _he);
-    expect(_node(tester, 2).label, startsWith('תא 2, ציר'));
+    await _pumpBoard(tester, locale: _he, mode: SquareMode.dates, fresh: false);
+    expect(_node(tester, 2).label, allOf(startsWith('תא 2, '), contains('ציר')));
   });
 
   testWidgets('traversal is left to right in Hebrew and English', (
@@ -180,6 +182,23 @@ void main() {
           for (var row = -1; row <= 1; row++)
             for (var col = -1; col <= 1; col++) spiralNumberAt(col, row),
         ],
+        reason: locale.languageCode,
+      );
+    }
+  });
+
+  // The scroller wraps the board in a left-to-right island (SQ-21).
+  testWidgets('on the screen, the labels keep the language\'s direction', (
+    tester,
+  ) async {
+    for (final (locale, direction) in [
+      (_en, TextDirection.ltr),
+      (_he, TextDirection.rtl),
+    ]) {
+      await _pumpScreen(tester, side: 3, locale: locale);
+      expect(
+        _node(tester, 2).getSemanticsData().textDirection,
+        direction,
         reason: locale.languageCode,
       );
     }
