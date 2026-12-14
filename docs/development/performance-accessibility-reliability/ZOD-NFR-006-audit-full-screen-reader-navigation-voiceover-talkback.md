@@ -40,6 +40,7 @@ No direct design reference applies.
 ## Notes
 
 - **iOS split (2026-11-24, owner decision):** the VoiceOver pass moved to [ZOD-IOS-011](../ios/tasks/ZOD-IOS-011-audit-voiceover-and-verify-ios-device-behavior.md); this task is verifiable on Android alone and no longer waits on macOS.
+- **Scheduling (2026-12-14, owner decision):** the audit waits until all screens are built; Saved, Settings and About are still placeholders. It also needs ZOD-NAV-004 (see Dependencies).
 
 ---
 
