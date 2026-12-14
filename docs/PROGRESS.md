@@ -106,7 +106,7 @@ Verified record of actual development state. See `docs/development/TASKS.md` for
 
 ## Current Task
 
-- **ZOD-NFR-002 (wheel drag frame rate, NFR-P1): planned 2026-12-14; not implemented, nothing measured.** Plan: `docs/plans/ZOD-NFR-002-wheel-drag-frame-rate.md`. Branch `task/ZOD-NFR-002-wheel-drag-frame-rate`. Plan reviewed (two rounds). Open: the pass rule and the DevTools substitution (plan D4, D6); the phone showed as `offline` to adb.
+- **ZOD-NFR-002 (wheel drag frame rate, NFR-P1): implementation started 2026-12-14; nothing measured yet.** Plan: `docs/plans/ZOD-NFR-002-wheel-drag-frame-rate.md`. Branch `task/ZOD-NFR-002-wheel-drag-frame-rate`. Plan reviewed (two rounds). Open: the phone showed as `offline` to adb.
 
 - **ZOD-NFR-011 (minimum Android version): Done 2026-12-14; implemented, independently reviewed and verified on the host (code head `c857999`).** Plan: `docs/plans/ZOD-NFR-011-minimum-android-version.md` (two plan-review rounds). Branch `task/ZOD-NFR-011-minimum-android-version`. API 24 (Android 7.0); nothing was installed on a device.
 

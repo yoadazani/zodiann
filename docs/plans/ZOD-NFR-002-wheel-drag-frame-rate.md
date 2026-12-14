@@ -48,38 +48,10 @@
 
 - [ ] **Step 1: Write the failing test** (read the Gradle file as text, as `platform_versions_test.dart` does):
 
-```dart
-import 'dart:io';
-
-import 'package:flutter_test/flutter_test.dart';
-
-void main() {
-  // ZOD-NFR-002: performance is measured on a profile build, which must
-  // install beside the app and never over it.
-  final gradle = File('android/app/build.gradle.kts').readAsStringSync();
-  const guarded =
-      r'\{(?:\s*//[^\n]*)*\s*if \(providers\.gradleProperty\("zodiannDeviceTest"\)\.isPresent\)'
-      r' \{\s*applicationIdSuffix = "\.devicetest"';
-
-  test('a debug device test build has its own id', () {
-    expect(RegExp(r'\bdebug ' + guarded).hasMatch(gradle), isTrue);
-  });
-
-  test('a profile device test build has its own id', () {
-    expect(
-      RegExp(r'getByName\("profile"\) ' + guarded).hasMatch(gradle),
-      isTrue,
-    );
-  });
-
-  test('nothing else changes the application id', () {
-    expect('applicationIdSuffix'.allMatches(gradle), hasLength(2));
-  });
-}
-```
+The test is `apps/astro_mobile/test/device_test_build_test.dart`: the debug block sets the suffix under the property; the profile **variant** gets the id through `androidComponents { onVariants(selector().withBuildType("profile")) … applicationId.set("com.zodiann.app.devicetest") }` under the same property; nothing else changes the id (one `applicationIdSuffix`, one `applicationId.set(`).
 
 - [ ] **Step 2: Run it and see it fail.** In `apps/astro_mobile`: `"$F/flutter" test test/device_test_build_test.dart`. Expected: the profile test and the count test fail, the debug test passes.
-- [ ] **Step 3: Add the profile block** after `debug { … }`: `getByName("profile") { … }` with the same property guard and suffix, and a comment saying why. Release stays unchanged.
+- [ ] **Step 3: Add the `androidComponents` block** after `android { … }`, with a comment saying why. A `profile` **build type** block cannot be used: Flutter copies the app's profile build type to every plugin library, and a library refuses an application id suffix. Release stays unchanged.
 - [ ] **Step 4: Run the test again.** Expected: 3 passed.
 - [ ] **Step 5: Check the real package ids.** In `apps/astro_mobile`, with `AAPT="$LOCALAPPDATA/Android/Sdk/build-tools/36.0.0/aapt2"`:
   - `"$F/flutter" build apk --profile --target-platform android-arm64 -PzodiannDeviceTest=true` then `"$AAPT" dump packagename build/app/outputs/flutter-apk/app-profile.apk` prints `com.zodiann.app.devicetest`.
@@ -142,7 +114,7 @@ test('the full load is 11 markers and all 45 chords', () async {
 **Files:**
 - Create: `docs/spikes/ZOD-NFR-002-wheel-drag-frame-rate.md`
 
-- [ ] **Step 1: Preconditions.** `ADB="$LOCALAPPDATA/Android/Sdk/platform-tools/adb.exe"`; `"$ADB" devices` shows `device` (it showed `offline` on 2026-12-14); `"$ADB" -s <device id> shell getprop ro.product.model` prints `SM-A515F`. TalkBack off, battery saver off, screen kept awake. `"$ADB" -s <device id> shell settings get secure enabled_accessibility_services` prints `null` or nothing; record what it prints otherwise, and Step 3 must show `semantics` false or the figures include semantics work. Ask the owner before installing: this replaces the earlier test build in `com.zodiann.app.devicetest`, if one is there.
+- [ ] **Step 1: Preconditions.** `ADB="$LOCALAPPDATA/Android/Sdk/platform-tools/adb.exe"`; `"$ADB" devices` shows `device` (it showed `offline` on 2026-12-14); `"$ADB" -s <device id> shell getprop ro.product.model` prints `SM-A515F`. TalkBack off, battery saver off, screen kept awake. `"$ADB" -s <device id> shell settings get secure enabled_accessibility_services` prints `null` or nothing; record what it prints otherwise. If Step 3 shows `semantics` true, the measured load is heavier than the app without a service: a result that passes D4 stands and is recorded as such; a result that fails is measured again with the service off (the owner switches it). Ask the owner before installing: this replaces the earlier test build in `com.zodiann.app.devicetest`, if one is there.
 - [ ] **Step 2: Install and start the test.** Build the test APK (Task 2 Step 6), check its package id (Task 1 Step 5), then `"$ADB" -s <device id> install -r -t build/app/outputs/flutter-apk/app-profile.apk`, `logcat -c`, `shell am start -n com.zodiann.app.devicetest/com.zodiann.app.MainActivity`.
 - [ ] **Step 3: Read the result** after about 90 s: `logcat -d -s flutter` shows `PERF env`, three `PERF run` lines and `All tests passed!`. If the profile build prints no test output, stop and report; do not switch to a debug build. Also record the rendering backend line logcat prints at start (Impeller, Vulkan or OpenGL ES).
 - [ ] **Step 4: Check the numbers make sense:** `refreshRate` is 60; each `frame_count` is near 600. A much lower count, or intervals over 25 ms, is not assumed to be the test's fault: find out whether the test failed to pump every display frame or the app missed frames before judging, and record which.
