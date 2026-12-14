@@ -6,7 +6,7 @@
 - **Category:** [Performance, Accessibility & Reliability](../README.md#performance-accessibility-reliability) (`performance-accessibility-reliability/`)
 - **Phase:** Phase 1
 - **Priority:** Medium
-- **Status:** Not Started
+- **Status:** Done
 - **Scope:** MVP
 
 ## Description
@@ -24,7 +24,7 @@ No direct design reference applies.
 
 ## Acceptance Criteria
 
-- [ ] A documented minimum Android version exists and is referenced by `pubspec.yaml`/platform manifests. *(Split 2026-11-24: the original read "A documented minimum iOS and Android version exists and is referenced by `pubspec.yaml`/platform manifests." The iOS clause is criterion 1 of [ZOD-IOS-008](../ios/tasks/ZOD-IOS-008-define-and-document-the-minimum-supported-ios-version.md).)*
+- [x] A documented minimum Android version exists and is referenced by `pubspec.yaml`/platform manifests. *(Split 2026-11-24: the original read "A documented minimum iOS and Android version exists and is referenced by `pubspec.yaml`/platform manifests." The iOS clause is criterion 1 of [ZOD-IOS-008](../ios/tasks/ZOD-IOS-008-define-and-document-the-minimum-supported-ios-version.md).)*
 
 ## Dependencies
 
@@ -40,6 +40,8 @@ No direct design reference applies.
 - **From ZOD-FND-003 (2026-11-20; superseded by the 2026-11-24 note at the end of these Notes): blocked.** The owner split ZOD-FND-003: its Android half is verified (findings: [`docs/spikes/ZOD-FND-003-swiss-ephemeris-ffi.md`](../../spikes/ZOD-FND-003-swiss-ephemeris-ffi.md)) and its iOS half is pending (no macOS access; no spending allowed). The specification (R-7, ARCH-6) requires both platforms, so this task stays blocked until a real iOS computation is verified. Its status, scope and acceptance criteria are unchanged.
 
 - **iOS split (2026-11-24, owner decision):** the iOS version clauses moved to [ZOD-IOS-008](../ios/tasks/ZOD-IOS-008-define-and-document-the-minimum-supported-ios-version.md). ZOD-FND-003 is Done for its Android and shared scope, so this task is no longer blocked for Android. Scope is otherwise unchanged.
+
+- **Done 2026-12-14:** minimum API 24 (Android 7.0), recorded in [`docs/decisions/ZOD-NFR-011-supported-android-versions.md`](../../decisions/ZOD-NFR-011-supported-android-versions.md) and guarded by `apps/astro_mobile/test/platform_versions_test.dart`. API 24 to 32 are not runtime-tested.
 
 ---
 

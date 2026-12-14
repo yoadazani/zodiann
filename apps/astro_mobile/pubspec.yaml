@@ -6,6 +6,7 @@ resolution: workspace
 environment:
   sdk: ^3.14.0
   flutter: ">=3.50.0"
+  # ZOD-NFR-011: the minimum Android version (API 24) is set in android/app/build.gradle.kts; see docs/decisions/ZOD-NFR-011-supported-android-versions.md.
 
 dependencies:
   astro_core:
