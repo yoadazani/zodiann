@@ -36,7 +36,7 @@ javac --release 11 -cp "$SDK/platforms/android-36/android.jar" -d "$OUT/cls" too
 "$ADB" -s <device id> shell rm /data/local/tmp/zcircle.dex     # when finished
 ```
 
-`<cx> <cy>` is the centre of the wheel in device pixels, read from a screenshot (`"$ADB" -s <device id> exec-out screencap -p > wheel.png`). On a Galaxy A51, page at the top, it is 540 1077, and a radius of 300 starts on the wheel.
+`<cx> <cy>` is the centre of the wheel in device pixels, read from a screenshot (`"$ADB" -s <device id> exec-out screencap -p > "$OUT/wheel.png"`). On a Galaxy A51, page at the top, it is 540 1077, and a radius of 300 starts on the wheel.
 
 ## One run
 
