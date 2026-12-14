@@ -23,8 +23,9 @@
 - **D1. Device:** Galaxy A51 (SM-A515F, Android 13, arm64-v8a, 60 Hz display). It is the mid-range phone at hand; the Galaxy S22 Ultra is not mid-range.
 - **D2. Load:** synthetic positions, not a real date, because no real moment gives the task's "all possible aspect chords". Sun to Pluto at `10, 71, 130, 191, 250, 311, 12, 69, 132, 189` degrees (every pair within 3° of a multiple of 60°, so all 45 pairs aspect), all with speed −0.1 (all 10 planet labels carry ℞). The node is the real mean node: 11 markers, 45 chords. Positions are cached during a rotate drag, so fake positions do not change the cost of a frame. The crossings panel, below the fold, is empty with this source.
 - **D3. Rotate-wheel mode only.** NFR-P1 names rotating. The change-date drag recomputes positions and is not measured.
-- **D4. Pass rule (needs the product owner's agreement; NFR-P1 gives no number).** In each of 3 runs of 10 s: 99th percentile build time ≤ 16 ms, 99th percentile raster time ≤ 16 ms, no frame over 32 ms in either (two display frames), **and** the product owner sees no jump when dragging by hand. 16 ms is `FrameTimingSummarizer`'s budget.
+- **D4. Pass rule (needs the product owner's agreement; NFR-P1 gives no number).** In each of 3 runs of 10 s: 99th percentile build time ≤ 16 ms, 99th percentile raster time ≤ 16 ms, no frame over 32 ms in either (two display frames), **and** the product owner sees no jump when dragging by hand. 16 ms is `FrameTimingSummarizer`'s budget. The frame-interval figures (`worst_interval_ms`, `intervals_over_25ms`) are recorded and explained (Task 3 Step 4); they do not gate.
 - **D5. Optimization is not planned in advance.** If D4 fails, stop after Task 3, report the numbers and which of build or raster is over, find the cause with DevTools and `superpowers:systematic-debugging`, and add the optimization to this plan as a new task with its own plan review.
+- **D6. `FrameTiming` instead of a DevTools session (needs the product owner's agreement).** The task file's Implementation Details name the DevTools frame profiler. The test reads the engine's `FrameTiming` figures instead, which can be repeated; DevTools is attached only if a jump is seen.
 
 ## Review Focus
 
@@ -159,3 +160,24 @@ Only when D4 passed.
 - [ ] **Step 1: Verify** with `superpowers:verification-before-completion`: `"$F/dart" run melos run lint`, `"$F/dart" test test/architecture`, `"$F/flutter" test` in `apps/astro_mobile`; `git diff --stat main -- 'apps/*/lib' 'packages/*/lib'` is empty.
 - [ ] **Step 2: Independent review** of the whole branch (`superpowers:requesting-code-review`); resolve Critical and Important findings.
 - [ ] **Step 3: Update the documents**, scan `git log -p origin/main..HEAD` for device serials, commit `docs(ZOD-NFR-002): record completion`, push, open the PR, record its link.
+
+## Plan review
+
+**Round 1: needs user decision.**
+
+| ID | Severity | Finding | Done |
+|---|---|---|---|
+| C1 | Critical | The Gradle test pattern could not match past a comment | Applied |
+| C2 | Critical | The result line would be cut off in logcat before `frame_count` | Applied: a key whitelist |
+| I1 | Important | Skipped frames were not measured | Applied: frame-interval figures, and Task 3 Step 4 reworded |
+| M1–M8 | Minor | `print` lint, `l10n` undefined, empty crossings panel, ℞ wording, `flutter attach` flags, pointer overlay, lint before the Task 1 commit, profile APK convention | Applied |
+| U1 | User decision | The pass rule | Open: D4 |
+| U2 | User decision | `FrameTiming` in place of a DevTools session | Open: D6 |
+
+**Round 2 (focused): needs user decision.** No Critical or Important finding.
+
+| ID | Severity | Finding | Done |
+|---|---|---|---|
+| M9 | Minor | U2 was not stated as a choice; D4 did not say whether the interval figures gate | Applied: D4, D6 |
+
+**Open items:** U1 (D4) and U2 (D6).
