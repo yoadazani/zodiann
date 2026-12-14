@@ -106,6 +106,8 @@ Verified record of actual development state. See `docs/development/TASKS.md` for
 
 ## Current Task
 
+- **ZOD-NFR-002 (wheel drag frame rate, NFR-P1): planned 2026-12-14; not implemented, nothing measured.** Plan: `docs/plans/ZOD-NFR-002-wheel-drag-frame-rate.md`. Branch `task/ZOD-NFR-002-wheel-drag-frame-rate`. Open: the pass rule (plan D4) and the Galaxy A51 showing as `offline` to adb.
+
 - **ZOD-NFR-011 (minimum Android version): Done 2026-12-14; implemented, independently reviewed and verified on the host (code head `c857999`).** Plan: `docs/plans/ZOD-NFR-011-minimum-android-version.md` (two plan-review rounds). Branch `task/ZOD-NFR-011-minimum-android-version`. API 24 (Android 7.0); nothing was installed on a device.
 
 - **ZOD-NAV-005 (responsive drawer checks): Done 2026-12-14; implemented, independently reviewed, verified on the host (code head `a10f412`) and checked on an Android phone.** Plan: `docs/plans/ZOD-NAV-005-responsive-drawer.md` (one plan-review round). Branch `task/ZOD-NAV-005-responsive-drawer`. Tests only: the behaviour was built by ZOD-NAV-002. Results on `a10f412`: `apps/astro_mobile` `flutter test` 418 passed; `shared_ui` `drawer_test.dart` + `drawer_route_test.dart` 86 passed; `melos run lint` clean; seven mutants each failed the drawer shell tests. Review: no Critical or Important finding; deferred Minors are in the task file. The phone check and what it left out are in the task file. The phone now holds this branch's build as `com.zodiann.app.devicetest`; the installed `com.zodiann.app` was not changed.
