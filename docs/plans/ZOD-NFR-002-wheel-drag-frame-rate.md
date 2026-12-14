@@ -1,0 +1,161 @@
+# ZOD-NFR-002: Wheel Drag Frame Rate Implementation Plan
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task, in one session (the tasks are sequential). Steps use checkbox (`- [ ]`) syntax for tracking.
+
+**Goal:** Measure the frame times of a full-load wheel drag on a mid-range Android phone, decide NFR-P1 from the numbers and a hand drag, and optimize the painter only if it fails.
+
+**Architecture:** A profile build installed beside the app (`com.zodiann.app.devicetest`). It starts the real app over a fake Swiss calculation source that puts 10 bodies where all 45 pairs aspect, so no provider is overridden and no product code changes. An `integration_test` drags the wheel in a circle with a real gesture and reports `FrameTiming` statistics to logcat. A second entry point starts the same load for a drag by hand.
+
+**Tech Stack:** Flutter 3.50.0 / Dart 3.14.0 (pinned), `integration_test`, `flutter_test`'s `FrameTimingSummarizer`, Gradle Kotlin DSL, `adb`.
+
+**Spec:** `assets/zodiann-specification.md`, NFR-P1: "Rotating the wheel by dragging runs smoothly, with no visible jumps, even when all 11 bodies and the aspects are shown. Verification: measure frame rate on a mid-range device." Task file: `docs/development/performance-accessibility-reliability/ZOD-NFR-002-measure-and-tune-wheel-drag-frame-rate.md`.
+
+## Global Constraints
+
+- Branch `task/ZOD-NFR-002-wheel-drag-frame-rate`. Never commit to `main`.
+- Flutter and Dart by path: `F=/c/Users/user/fvm/versions/3.50.0/bin`. Run test packages one at a time. After a root `pub get`, restore deleted files with `git checkout -- packages/shared_ui/lib/l10n`.
+- Physical phone only, no emulator. Never install over, uninstall, open or clear `com.zodiann.app`. Never use `flutter run`, `flutter test -d`, `flutter drive` or `flutter install`; install with `adb install` after checking the APK's package id.
+- The repository is public: write `-d <device id>`, never a serial.
+- Frame times come from a profile build only.
+
+## Decisions
+
+- **D1. Device:** Galaxy A51 (SM-A515F, Android 13, arm64-v8a, 60 Hz display). It is the mid-range phone at hand; the Galaxy S22 Ultra is not mid-range.
+- **D2. Load:** synthetic positions, not a real date, because no real moment gives the task's "all possible aspect chords". Sun to Pluto at `10, 71, 130, 191, 250, 311, 12, 69, 132, 189` degrees (every pair within 3° of a multiple of 60°, so all 45 pairs aspect), all with speed −0.1 (every label carries ℞). The node is the real mean node: 11 markers, 45 chords. Positions are cached during a rotate drag, so fake positions do not change the cost of a frame.
+- **D3. Rotate-wheel mode only.** NFR-P1 names rotating. The change-date drag recomputes positions and is not measured.
+- **D4. Pass rule (needs the product owner's agreement; NFR-P1 gives no number).** In each of 3 runs of 10 s: 99th percentile build time ≤ 16 ms, 99th percentile raster time ≤ 16 ms, no frame over 32 ms in either (two display frames), **and** the product owner sees no jump when dragging by hand. 16 ms is `FrameTimingSummarizer`'s budget.
+- **D5. Optimization is not planned in advance.** If D4 fails, stop after Task 3, report the numbers and which of build or raster is over, find the cause with DevTools and `superpowers:systematic-debugging`, and add the optimization to this plan as a new task with its own plan review.
+
+## Review Focus
+
+- The drawn load is lighter than claimed (a failed body, a missing chord): the device test asserts 45 chords and 11 markers before measuring (Task 2).
+- A profile build installs over the real app: Gradle test and package id check (Task 1).
+- The gesture is refused or starts in the dead zone, so idle frames are measured: the test asserts the pointer longitude changed during each run (Task 2).
+- Semantics inflate the build time (the wheel's semantics value changes on every move): the test runs with semantics off, and TalkBack is off on the phone (Task 2, Task 3).
+- Warm-up or late-delivered timings mix into a run: a warm-up spin, then 2 s drains before and after each run (Task 2).
+
+---
+
+### Task 1: A profile build that installs beside the app
+
+**Files:**
+- Modify: `apps/astro_mobile/android/app/build.gradle.kts` (the `buildTypes` block)
+- Create: `apps/astro_mobile/test/device_test_build_test.dart`
+
+**Interfaces:**
+- Produces: `flutter build apk --profile -PzodiannDeviceTest=true` yields package `com.zodiann.app.devicetest`.
+
+- [ ] **Step 1: Write the failing test** (read the Gradle file as text, as `platform_versions_test.dart` does):
+
+```dart
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  // ZOD-NFR-002: performance is measured on a profile build, which must
+  // install beside the app and never over it.
+  final gradle = File('android/app/build.gradle.kts').readAsStringSync();
+  const guarded =
+      r'\{\s*if \(providers\.gradleProperty\("zodiannDeviceTest"\)\.isPresent\)'
+      r' \{\s*applicationIdSuffix = "\.devicetest"';
+
+  test('a debug device test build has its own id', () {
+    expect(RegExp(r'\bdebug ' + guarded).hasMatch(gradle), isTrue);
+  });
+
+  test('a profile device test build has its own id', () {
+    expect(
+      RegExp(r'getByName\("profile"\) ' + guarded).hasMatch(gradle),
+      isTrue,
+    );
+  });
+
+  test('nothing else changes the application id', () {
+    expect('applicationIdSuffix'.allMatches(gradle), hasLength(2));
+  });
+}
+```
+
+- [ ] **Step 2: Run it and see it fail.** In `apps/astro_mobile`: `"$F/flutter" test test/device_test_build_test.dart`. Expected: the profile test and the count test fail, the debug test passes.
+- [ ] **Step 3: Add the profile block** after `debug { … }`: `getByName("profile") { … }` with the same property guard and suffix, and a comment saying why. Release stays unchanged.
+- [ ] **Step 4: Run the test again.** Expected: 3 passed.
+- [ ] **Step 5: Check the real package ids.** In `apps/astro_mobile`, with `AAPT="$LOCALAPPDATA/Android/Sdk/build-tools/36.0.0/aapt2"`:
+  - `"$F/flutter" build apk --profile --target-platform android-arm64 -PzodiannDeviceTest=true` then `"$AAPT" dump packagename build/app/outputs/flutter-apk/app-profile.apk` prints `com.zodiann.app.devicetest`.
+  - The same build without `-P` prints `com.zodiann.app`. No device command.
+- [ ] **Step 6: Commit** `build(ZOD-NFR-002): give a profile device test build its own id`.
+
+### Task 2: The full load and the measurement
+
+**Files:**
+- Create: `apps/astro_mobile/integration_test/support/full_load.dart`
+- Create: `apps/astro_mobile/integration_test/support/full_load_app.dart`
+- Create: `apps/astro_mobile/integration_test/wheel_drag_performance_test.dart`
+- Create: `apps/astro_mobile/test/perf/full_load_test.dart`
+
+**Interfaces:**
+- Consumes: `EphemerisDependencies`, `ephemerisOverrides` (`src/di/ephemeris_wiring.dart`); `bootstrapOverrides` (`src/bootstrap.dart`); `startZodiann` (`main.dart`); `SwissCalculationSource`, `SwissCalcResult`, `swissAdapterFlags` (`package:ephemeris_swiss`).
+- Produces: `const List<double> fullLoadLongitudes` (index = Swiss body id 0 to 9) and `EphemerisDependencies fullLoadDependencies()`. The dependencies follow `test/di/support/fake_ephemeris_dependencies.dart`: the primary source "loads", its calculation source answers both `calcUt` and `calcTt` with D2's longitude, speed −0.1, `swissAdapterFlags` and an empty error; there is no backup. The source class is `const` and holds no state, because the crossing search sends it to another isolate.
+
+- [ ] **Step 1: Write the failing host test** `test/perf/full_load_test.dart`:
+
+```dart
+test('the full load is 11 markers and all 45 chords', () async {
+  final container = ProviderContainer.test(
+    overrides: await ephemerisOverrides(fullLoadDependencies()),
+  );
+  final results = computeWheelPositions(
+    container.read(wheelEphemerisProvider),
+    DateTime.utc(2026, 12, 14),
+  );
+  expect(wheelFailedBodies(results), isEmpty);
+  expect(wheelAspectChords(results), hasLength(45));
+  final markers = wheelMarkers(
+    results,
+    separation: BodySpread.compactSeparation,
+  );
+  expect(markers, hasLength(11));
+  expect(
+    markers.where((m) => m.motion == BodyMotion.retrograde),
+    hasLength(10),
+  );
+});
+```
+
+- [ ] **Step 2: Run it and see it fail** (`"$F/flutter" test test/perf/full_load_test.dart`): the imported file does not exist.
+- [ ] **Step 3: Write `full_load.dart`.** Run the test again. Expected: 1 passed.
+- [ ] **Step 4: Write `full_load_app.dart`:** `Future<void> main() => startZodiann(ephemeris: fullLoadDependencies());`, with a comment giving the build command of Task 3 Step 5.
+- [ ] **Step 5: Write `wheel_drag_performance_test.dart`.** Head comment: how to build, install, start and read it (Task 3), and that it measures and judges nothing. Contents:
+  - `IntegrationTestWidgetsFlutterBinding`, `framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive`; one `testWidgets` with `semanticsEnabled: false`.
+  - Start: `bootstrapOverrides(store: PrefsSettingsStore(SharedPreferencesAsync()), deviceLocales: tester.binding.platformDispatcher.locales, ephemeris: fullLoadDependencies())`, then `tester.pumpWidget(ProviderScope(overrides: …, child: const ZodiannApp()))`.
+  - Wait (bounded at 60 s, pumping every 200 ms) until `find.text(l10n.crossingsComputing)` finds nothing.
+  - Load check, from the `WheelPainter` of the one `CustomPaint` under `WheelCanvas`: `layers.whereType<AspectChordsLayer>().single.chords` has length 45, `layers.whereType<BodyMarkersLayer>().single.markers` has length 11.
+  - Drag path: centre = canvas top-left + `WheelGeometry.fit(canvasSize, painter.proportions).center`; radius = that geometry's `ringRadius(proportions.innerDiscRadius)`; expect the whole circle to be on screen. One touch gesture, one revolution per 3 s, angle taken from one `Stopwatch`, one `moveTo` then one `pump()` per frame.
+  - Sequence, finger down throughout: spin 3 s (warm-up); then 3 times: wait 2 s, add a timings callback, spin 10 s, wait 2 s, remove it. Expect the painter's `state.pointerLongitude` to differ between the start of a run and after its first second.
+  - Output, one `print` line each: `PERF env` with `refreshRate`, logical size and device pixel ratio; `PERF run <n> <json>`, the JSON being `FrameTimingSummarizer(timings).summary` without its list values (it holds `frame_count`, average, p90, p99, worst and over-16-ms counts for build and raster).
+- [ ] **Step 6: Lint and build.** Root: `"$F/dart" run melos run lint` exit 0, and `"$F/dart" test test/architecture` passes. In `apps/astro_mobile`: the Task 1 profile build with `-t integration_test/wheel_drag_performance_test.dart`, and again with `-t integration_test/support/full_load_app.dart`, both succeed.
+- [ ] **Step 7: Commit** `test(ZOD-NFR-002): measure frame times of a full-load wheel drag`.
+
+### Task 3: Measure on the phone
+
+**Files:**
+- Create: `docs/spikes/ZOD-NFR-002-wheel-drag-frame-rate.md`
+
+- [ ] **Step 1: Preconditions.** `ADB="$LOCALAPPDATA/Android/Sdk/platform-tools/adb.exe"`; `"$ADB" devices` shows `device` (it showed `offline` on 2026-12-14); `"$ADB" -s <device id> shell getprop ro.product.model` prints `SM-A515F`. TalkBack off, battery saver off, screen kept awake. Ask the owner before installing: this replaces the earlier test build in `com.zodiann.app.devicetest`, if one is there.
+- [ ] **Step 2: Install and start the test.** Build the test APK (Task 2 Step 6), check its package id (Task 1 Step 5), then `"$ADB" -s <device id> install -r -t build/app/outputs/flutter-apk/app-profile.apk`, `logcat -c`, `shell am start -n com.zodiann.app.devicetest/com.zodiann.app.MainActivity`.
+- [ ] **Step 3: Read the result** after about 90 s: `logcat -d -s flutter` shows `PERF env`, three `PERF run` lines and `All tests passed!`. If the profile build prints no test output, stop and report; do not switch to a debug build. Also record the rendering backend line logcat prints at start (Impeller, Vulkan or OpenGL ES).
+- [ ] **Step 4: Check the numbers make sense:** `refreshRate` is 60; each `frame_count` is near 600. A much lower count with frame times inside the budget means the test did not pump once per display frame: fix the test before judging.
+- [ ] **Step 5: Hand drag.** Build with `-t integration_test/support/full_load_app.dart`, check the id, install the same way, start it. The owner drags the wheel in circles, slowly and fast, for about 30 s and says whether it jumps. Record it as the owner's report. DevTools' performance view may be attached (`"$F/flutter" attach`, which installs nothing) if a jump is seen.
+- [ ] **Step 6: Write the record:** device model, Android version, commit, build command, load, the three runs' numbers, rendering backend, the hand-drag report, verdict against D4, and what was not measured (change-date drag, another phone, iOS, a release build, TalkBack on).
+- [ ] **Step 7: Commit** `docs(ZOD-NFR-002): record the wheel drag measurement`. If D4 failed, stop here (D5).
+
+### Task 4: Close the task
+
+Only when D4 passed.
+
+**Files:**
+- Modify: the task file (status, criterion with one line of evidence, link to the record), `docs/development/TASKS.md` (status), `docs/PROGRESS.md` (Current Task, Next Recommended Task, Verification, Git State, and under Architecture Conventions: rerun `wheel_drag_performance_test.dart` on a phone after a change to the wheel's painter, layers, drag surface or screen rebuild scope)
+
+- [ ] **Step 1: Verify** with `superpowers:verification-before-completion`: `"$F/dart" run melos run lint`, `"$F/dart" test test/architecture`, `"$F/flutter" test` in `apps/astro_mobile`; `git diff --stat main -- 'apps/*/lib' 'packages/*/lib'` is empty.
+- [ ] **Step 2: Independent review** of the whole branch (`superpowers:requesting-code-review`); resolve Critical and Important findings.
+- [ ] **Step 3: Update the documents**, scan `git log -p origin/main..HEAD` for device serials, commit `docs(ZOD-NFR-002): record completion`, push, open the PR, record its link.
