@@ -6,7 +6,7 @@
 - **Category:** [Navigation & App Shell](../README.md#navigation) (`navigation/`)
 - **Phase:** Phase 4
 - **Priority:** Medium
-- **Status:** Not Started
+- **Status:** Done (2026-12-14; host and an Android phone)
 - **Scope:** MVP
 
 ## Description
@@ -24,8 +24,8 @@ Verify and implement the drawer's identical-pattern behavior across phone, table
 
 ## Acceptance Criteria
 
-- [ ] Drawer width is `min(320, 86%)` at every tested breakpoint.
-- [ ] No breakpoint shows the drawer as permanently visible/docked.
+- [x] Drawer width is `min(320, 86%)` at every tested breakpoint.
+- [x] No breakpoint shows the drawer as permanently visible/docked.
 
 ## Dependencies
 
@@ -38,7 +38,16 @@ Verify and implement the drawer's identical-pattern behavior across phone, table
 
 ## Notes
 
-_No additional notes._
+- **Evidence (commit `a10f412`):** `apps/astro_mobile/test/navigation/drawer_shell_test.dart`, groups `never docked (NAV-7)` (320 to 1440, en and he) and `resized while open (NAV-7)`. No production code changed; ZOD-NAV-002 built the behaviour.
+- The drawer is deliberately not breakpoint-aware (NAV-7, MASTER §5: the same at every size). "Apply the three breakpoints" above means they are applied as test widths.
+- There is no tablet drawer capture under `design-reference/zodiann/responsive/tablet/`; tablet behaviour is inferred from the desktop and mobile captures.
+- **Phone check (2026-12-14, Galaxy A51, Android 13, debug devicetest build), driven over `adb` with screenshots and the accessibility tree, in English and in Hebrew (per-app language):**
+  - portrait and landscape: the panel is 840 px (320 logical at 420 dpi) on the start side, with the dimmed strip beside it;
+  - landscape with the drawer open: the list scrolls to "About and sources" / "אודות ומקורות"; rotating back keeps the drawer open;
+  - a swipe toward the start edge closes it in both orientations; a short swipe toward the open side does not (portrait); a tap on the strip closes it (portrait).
+  - **Not covered:** the 86 % rule (this phone is 411 logical wide, so the 320 cap applies; host tests cover 320 and 360), tablet hardware and desktop widths (landscape on this phone is in the 700–1099 band, so that band was seen on a phone), TalkBack, and how the motion feels to a finger (swipes were injected).
+- **Found on the way, not fixed (outside this task):** `android/app/build.gradle.kts` applies the `.devicetest` suffix to debug builds only, but its comment's example `flutter build apk -PzodiannDeviceTest=true` is a release build, which keeps `com.zodiann.app`. Use `--debug`.
+- **Deferred review minors (test coverage):** after a resize, neither a scrim tap nor a completed swipe-to-close is asserted; at 844 × 390 the last item is not asserted reachable by scrolling.
 
 ---
 
