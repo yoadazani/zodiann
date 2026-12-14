@@ -7,6 +7,7 @@ import 'dart:ui' show SemanticsAction;
 
 import 'package:flutter/gestures.dart' show kTouchSlop;
 import 'package:flutter/semantics.dart' show SemanticsNode;
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
@@ -45,7 +46,7 @@ List<ZodiannDrawerGroup> _groups() => [
   ),
 ];
 
-void _show(BuildContext context) => showZodiannDrawer(
+Future<void> _show(BuildContext context) => showZodiannDrawer(
   context,
   builder: (ctx) => ZodiannDrawer(
     wordmark: 'Zodiann',
@@ -625,6 +626,113 @@ void main() {
       expect(find.byType(ZodiannDrawer), findsNothing);
       handle.dispose();
     });
+  });
+
+  group('accessibility (ZOD-NAV-004)', () {
+    testWidgets('the future completes only after the close animation', (
+      tester,
+    ) async {
+      final h = _H();
+      await _pump(tester, h);
+      var closed = false;
+      _show(tester.element(find.byType(Scaffold))).then((_) => closed = true);
+      await tester.pumpAndSettle();
+      _root(tester).pop();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 90));
+      expect(closed, isFalse);
+      await tester.pumpAndSettle();
+      expect(closed, isTrue);
+    });
+
+    testWidgets('a call while open completes with the same close', (
+      tester,
+    ) async {
+      final h = _H();
+      await _pump(tester, h);
+      final context = tester.element(find.byType(Scaffold));
+      var first = false;
+      var second = false;
+      _show(context).then((_) => first = true);
+      _show(context).then((_) => second = true);
+      await tester.pumpAndSettle();
+      expect((first, second), (false, false));
+      _root(tester).pop();
+      await tester.pumpAndSettle();
+      expect((first, second), (true, true));
+    });
+
+    testWidgets('the drawer names its route', (tester) async {
+      final handle = tester.ensureSemantics();
+      final h = _H();
+      await _pump(tester, h);
+      await _open(tester);
+      await tester.pumpAndSettle();
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('Zodiann')),
+        isSemantics(label: 'Zodiann', namesRoute: true),
+      );
+      handle.dispose();
+    });
+
+    testWidgets('Tab stays inside the drawer', (tester) async {
+      final h = _H();
+      await _pump(tester, h, nested: true);
+      await _open(tester);
+      await tester.pumpAndSettle();
+      for (var i = 0; i < 8; i++) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pump();
+        expect(
+          FocusManager.instance.primaryFocus?.context
+              ?.findAncestorWidgetOfExactType<ZodiannDrawer>(),
+          isNotNull,
+          reason: 'Tab $i',
+        );
+      }
+    });
+
+    testWidgets('Escape closes it', (tester) async {
+      final h = _H();
+      await _pump(tester, h);
+      await _open(tester);
+      await tester.pumpAndSettle();
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(find.byType(ZodiannDrawer), findsNothing);
+    });
+
+    // A warm link pops the drawer while a finger is still on it. The pop
+    // cancels the pointer, so the drag ends on a route that is leaving.
+    for (final (name, far, reduce) in [
+      ('7/8 open', false, false),
+      ('1/4 open', true, false),
+      ('reduced motion', false, true),
+    ]) {
+      testWidgets('a pop during a swipe closes only the drawer ($name)', (
+        tester,
+      ) async {
+        final h = _H();
+        await _pump(tester, h, reduce: reduce);
+        await _open(tester);
+        await tester.pumpAndSettle();
+        final drag = await _Drag.start(tester, false, const Offset(300, 450));
+        await drag.toward(40);
+        if (far) await drag.toward(200);
+        final shown = _fraction(tester, false);
+        _root(tester).pop();
+        await tester.pump();
+        if (!reduce) {
+          expect(_fraction(tester, false), closeTo(shown, 0.01));
+        }
+        await drag.up();
+        await tester.pumpAndSettle();
+        expect(find.byType(ZodiannDrawer), findsNothing);
+        expect(find.text('Body button'), findsOneWidget);
+        expect(_root(tester).userGestureInProgress, isFalse);
+        expect(tester.takeException(), isNull);
+      });
+    }
   });
 
   group('review focus', () {

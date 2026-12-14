@@ -147,12 +147,17 @@ class ZodiannDrawer extends StatelessWidget {
             const ZodiannLogo(size: ZodiannSize.logoDrawer),
             const SizedBox(width: ZodiannSpace.s3),
             Expanded(
-              child: Text(
-                wordmark,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                softWrap: false,
-                style: styles.drawerWordmark,
+              // Names the drawer's route for a screen reader, as a dialog's
+              // title does (ZOD-NAV-004).
+              child: Semantics(
+                namesRoute: true,
+                child: Text(
+                  wordmark,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  softWrap: false,
+                  style: styles.drawerWordmark,
+                ),
               ),
             ),
             ZodiannIconButton(
