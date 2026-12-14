@@ -2,9 +2,9 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task, in one session (the tasks are sequential). Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Measure the frame times of a full-load wheel drag on a mid-range Android phone, decide NFR-P1 from the numbers and a hand drag, and optimize the painter only if it fails.
+**Goal:** Measure the frame times of a full-load wheel drag on a mid-range Android phone, decide NFR-P1 from the numbers and a drag on the phone (D9), and optimize the painter only if it fails.
 
-**Architecture:** A profile build installed beside the app (`com.zodiann.app.devicetest`). It starts the real app over a fake Swiss calculation source that puts 10 bodies where all 45 pairs aspect, so no provider is overridden and no product code changes. An `integration_test` drags the wheel in a circle with a real gesture and reports `FrameTiming` statistics to logcat. A second entry point starts the same load for a drag by hand.
+**Architecture:** A profile build installed beside the app (`com.zodiann.app.devicetest`). It starts the real app over a fake Swiss calculation source that puts 10 bodies where all 45 pairs aspect, so no provider is overridden and the harness changes no product code. An `integration_test` drags the wheel in a circle with a real gesture and reports `FrameTiming` statistics to logcat. A second entry point starts the same load for a drag by hand.
 
 **Tech Stack:** Flutter 3.50.0 / Dart 3.14.0 (pinned), `integration_test`, `flutter_test`'s `FrameTimingSummarizer`, Gradle Kotlin DSL, `adb`.
 
@@ -23,13 +23,13 @@
 - **D1. Device:** Galaxy A51 (SM-A515F, Android 13, arm64-v8a, 60 Hz display). It is the mid-range phone at hand; the Galaxy S22 Ultra is not mid-range.
 - **D2. Load:** synthetic positions, not a real date, because no real moment gives the task's "all possible aspect chords". Sun to Pluto at `10, 71, 130, 191, 250, 311, 12, 69, 132, 189` degrees (every pair within 3° of a multiple of 60°, so all 45 pairs aspect), all with speed −0.1 (all 10 planet labels carry ℞). The node is the real mean node: 11 markers, 45 chords. Positions are cached during a rotate drag, so fake positions do not change the cost of a frame. The crossings panel, below the fold, is empty with this source.
 - **D3. Rotate-wheel mode only.** NFR-P1 names rotating. The change-date drag recomputes positions and is not measured.
-- **D4. Pass rule (NFR-P1 gives no number).** In each of 3 runs of 10 s: 99th percentile build time ≤ 16 ms, 99th percentile raster time ≤ 16 ms, no frame over 32 ms in either (two display frames), **and** the product owner sees no jump when dragging by hand. 16 ms is `FrameTimingSummarizer`'s budget. The frame-interval figures (`worst_interval_ms`, `intervals_over_25ms`) are recorded and explained (Task 3 Step 4); they do not gate.
+- **D4. Pass rule (NFR-P1 gives no number).** In each of 3 runs of 10 s: 99th percentile build time ≤ 16 ms, 99th percentile raster time ≤ 16 ms, no frame over 32 ms in either (two display frames), **and** the product owner sees no jump when dragging by hand (last condition: see D9). 16 ms is `FrameTimingSummarizer`'s budget. The frame-interval figures (`worst_interval_ms`, `intervals_over_25ms`) are recorded and explained (Task 3 Step 4); they do not gate.
 - **D5. Optimization is not planned in advance.** If D4 fails, stop after Task 3, report the numbers and which of build or raster is over, find the cause with DevTools and `superpowers:systematic-debugging`, and add the optimization to this plan as a new task with its own plan review.
 - **D6. `FrameTiming` instead of a DevTools session.** The task file's Implementation Details name the DevTools frame profiler. The test reads the engine's `FrameTiming` figures instead, which can be repeated; DevTools is attached only if a jump is seen.
 
 - **D7. Findings (Task 3; details in `docs/spikes/ZOD-NFR-002-wheel-drag-frame-rate.md`).** D4 fails. UI thread: every wheel label is laid out again on every frame (62 % of paint time). Raster thread: not isolated; the top bar's blur and one draw call per tick are suspects.
-- **D8. Fix the proven cause first, then measure again (Tasks 5 and 6).** No raster change is made on a suspicion: if raster still fails, Task 7 measures each suspect alone.
-- **D9. Drag by hand replaced by displayed frames (needs the product owner's agreement; replaces D4's last condition).** The owner does not do the manual drag. Instead, in scripted slow (one turn in 6 s) and fast (one turn in 1 s) circular drags through Android's input service, the share of displayed frames coming more than 17 ms after the previous one is at most 3 %, as the median of 3 runs at each speed. The 3 % comes from a baseline: the same injector scrolling the page, with no wheel repaint, gave 0.8 to 2.8 %. This counts skipped frames; it does not judge what a person perceives, and finger-to-screen lag stays unmeasured. D4's build and raster limits are unchanged.
+- **D8. Know both causes before any committed app change.** Order: Task 6 Step 1, Task 7, a reviewed and approved raster task, Task 5, that raster task, Task 6 Steps 2 and 3, Task 4. The label cost is proven; the raster cost is not, and raster fails D4 on its own, so Task 5 alone cannot pass. No raster change is made on a suspicion. (Alternative, the product owner's choice: Task 5 and a measurement first, Task 7 only if something still fails.)
+- **D9. Drag by hand replaced by displayed frames (needs the product owner's agreement; replaces D4's last condition).** The product owner does not do the manual drag; the implementing session performs it and states what can and cannot be verified. In scripted slow (one turn in 6 s) and fast (one turn in 1 s) circular drags through Android's input service: the share of displayed frames coming more than 17 ms after the previous one is at most 3 %, as the median of 3 runs at each speed, **and** no present-to-present interval over 50 ms in any run. Both limits come from a baseline (the same injector scrolling the page, no wheel repaint: 0.8 to 2.8 % late, longest 50 ms). The 3 % limit is only 0.2 points above the worst baseline run. This counts skipped frames; it does not judge what a person perceives, and finger-to-screen lag stays unmeasured, so a close by D9 is recorded as "passed by frame count; not judged by eye". D4's build and raster limits are unchanged.
 
 ## Review Focus
 
@@ -37,6 +37,10 @@
 - A profile build installs over the real app: Gradle test and package id check (Task 1).
 - The gesture is refused or starts in the dead zone, so idle frames are measured: the test asserts the pointer longitude changed during each run (Task 2).
 - Semantics inflate the build time (the wheel's semantics value changes on every move): the test runs with semantics off, and TalkBack is off on the phone (Task 2, Task 3).
+- A layer bypasses the label cache: the identical-paragraph test (Task 5).
+- A stale or disposed label after a theme, size, motion or font change: the key, `fontsChange` and unmount tests (Task 5).
+- The cache grows during a change-date drag: the many-longitudes test (Task 5).
+- The scripted drag misses the wheel and only scrolls the page: the before and after screenshots (Task 6).
 - Warm-up or late-delivered timings mix into a run: a warm-up spin, then 2 s drains before and after each run (Task 2).
 
 ---
@@ -122,51 +126,54 @@ test('the full load is 11 markers and all 45 chords', () async {
 - [ ] **Step 2: Install and start the test.** Build the test APK (Task 2 Step 6), check its package id (Task 1 Step 5), then `"$ADB" -s <device id> install -r -t build/app/outputs/flutter-apk/app-profile.apk`, `logcat -c`, `shell am start -n com.zodiann.app.devicetest/com.zodiann.app.MainActivity`.
 - [ ] **Step 3: Read the result** after about 90 s: `logcat -d -s flutter` shows `PERF env`, three `PERF run` lines and `All tests passed!`. If the profile build prints no test output, stop and report; do not switch to a debug build. Also record the rendering backend line logcat prints at start (Impeller, Vulkan or OpenGL ES).
 - [ ] **Step 4: Check the numbers make sense:** `refreshRate` is 60; each `frame_count` is near 600. A much lower count, or intervals over 25 ms, is not assumed to be the test's fault: find out whether the test failed to pump every display frame or the app missed frames before judging, and record which.
-- [ ] **Step 5: Hand drag.** Build with `-t integration_test/support/full_load_app.dart`, check the id, install the same way, start it. The owner drags the wheel in circles, slowly and fast, for about 30 s and says whether it jumps. Record it as the owner's report. DevTools' performance view may be attached (`"$F/flutter" attach --profile -d <device id> --app-id com.zodiann.app.devicetest`, which installs nothing) if a jump is seen.
+- [ ] **Step 5: Hand drag.** Not run by the product owner; see D9. (The `full_load_app.dart` build made here is what Task 6 drags.)
 - [ ] **Step 6: Write the record:** device model, Android version, commit, build command, load, the three runs' numbers, rendering backend, the hand-drag report, verdict against D4, that the measured frames include the test binding's pointer overlay, and what was not measured (the crossings table with rows, change-date drag, another phone, iOS, a release build, TalkBack on).
 - [ ] **Step 7: Commit** `docs(ZOD-NFR-002): record the wheel drag measurement`. If D4 failed, stop here (D5).
 
 ### Task 4: Close the task
 
-Only when D4 (build and raster) and D9 passed.
+Runs last (order in D8). Only when D4 (build and raster) and D9 passed.
 
 **Files:**
 - Modify: the task file (status, criterion with one line of evidence, link to the record), `docs/development/TASKS.md` (status), `docs/PROGRESS.md` (Current Task, Next Recommended Task, Verification, Git State, and under Architecture Conventions: rerun `wheel_drag_performance_test.dart` on a phone, as a **profile** APK (performance tests only; other device tests stay debug), after a change to the wheel's painter, layers, drag surface or screen rebuild scope)
 
-- [ ] **Step 1: Verify** with `superpowers:verification-before-completion`: `"$F/dart" run melos run lint`, `"$F/dart" test test/architecture`, `"$F/flutter" test` in `apps/astro_mobile`; `git diff --stat main -- 'apps/*/lib' 'packages/*/lib'` is empty.
+- [ ] **Step 1: Verify** with `superpowers:verification-before-completion`: `"$F/dart" run melos run lint`, `"$F/dart" test test/architecture`, then, one at a time, `"$F/flutter" test` in `packages/feature_wheel` and in `apps/astro_mobile`. `git diff --stat main -- 'apps/*/lib' 'packages/*/lib'` lists only files under `packages/feature_wheel/lib` (Task 5's), plus those of the reviewed raster task.
 - [ ] **Step 2: Independent review** of the whole branch (`superpowers:requesting-code-review`); resolve Critical and Important findings.
-- [ ] **Step 3: Update the documents**, scan `git log -p origin/main..HEAD` for device serials, commit `docs(ZOD-NFR-002): record completion`, push, open the PR, record its link.
+- [ ] **Step 3: Update the documents**; record under Architecture Conventions that wheel layers draw text only through `context.text`, and mark the deferred WHL-002 and WHL-003 `TextPainter` minors in PROGRESS as resolved (the `degreeTicks()` list and per-tick `Paint` part of the WHL-003 item stays open unless the raster task closes it). Scan `git log -p origin/main..HEAD` for device serials, commit `docs(ZOD-NFR-002): record completion`, push, open the PR, record its link.
 
 ### Task 5: Lay each wheel label out once
+
+No code change in Tasks 5 to 7 until the product owner approves this revision.
 
 **Files:**
 - Create: `packages/feature_wheel/lib/src/canvas/wheel_text_cache.dart`
 - Modify: `canvas/wheel_layer.dart` (`WheelPaintContext`), `canvas/wheel_painter.dart`, `canvas/wheel_canvas.dart`, `canvas/sign_ring_layer.dart`, `canvas/degree_scale_layer.dart`, `canvas/body_markers_layer.dart`
+- Modify: `packages/feature_wheel/lib/feature_wheel.dart` (export `src/canvas/wheel_text_cache.dart`); the "disposes its paragraphs" comments in `sign_ring_layer_test.dart` and `degree_scale_layer_test.dart`
 - Test: create `packages/feature_wheel/test/canvas/wheel_text_cache_test.dart`; modify the six files that build a `WheelPaintContext` or `WheelPainter`, to pass a `WheelTextCache()`: `aspect_chords_layer_test.dart`, `body_markers_layer_test.dart`, `degree_scale_layer_test.dart`, `pointer_layer_test.dart`, `sign_ring_layer_test.dart`, `wheel_canvas_test.dart`
 
 **Interfaces:**
-- Produces: `final class WheelTextCache` with `TextPainter painterFor(TextSpan span, {required TextDirection textDirection, StrutStyle? strutStyle})` (returns a laid-out painter, the same instance for equal arguments), `void endPaint()` (disposes every painter not requested since the previous call), `void clear()` and `void dispose()` (both dispose everything held), and `int get length`. `WheelPaintContext.text` and `WheelPainter.text` are required and carry it; layers paint the returned painter and never dispose it; `WheelPainter.paint` calls `endPaint()` after the last layer, so the cache holds one frame of labels, however often their text changes (a change-date drag changes the degree labels).
+- Produces: `final class WheelTextCache` with `TextPainter painterFor(TextSpan span, {required TextDirection textDirection, StrutStyle? strutStyle})` (returns a laid-out painter, the same instance for equal arguments), `void endPaint()` (disposes every painter not requested since the previous call), `void clear()` and `void dispose()` (both dispose everything held), and `int get length`; `painterFor` after `dispose` throws `StateError`, as `SquareLabelCache` does. `WheelPaintContext.text` and `WheelPainter.text` are required and carry it; layers paint the returned painter and never dispose it; `WheelPainter.paint` calls `endPaint()` after the last layer, so the cache holds one frame of labels, however often their text changes (a change-date drag changes the degree labels).
 - `WheelCanvas` becomes a `StatefulWidget` that owns the cache, disposes it, and clears it when `PaintingBinding.instance.systemFonts` fires, so the next paint lays out with the new fonts, as today. The cache takes no part in `shouldRepaint`.
 
-- [ ] **Step 1: Failing tests:** equal arguments return the identical painter and `length` stays 1; a different text, colour, size, text direction or strut adds an entry; `endPaint` disposes what was not requested since the last one and keeps the rest; `clear` empties it; painting the full wheel at many pointer longitudes and many sets of body longitudes leaves `length` no larger than one paint of the wheel needs.
-- [ ] **Step 2: Run them and see them fail.**
+- [ ] **Step 1: Failing tests.** Cache: equal arguments return the identical painter and `length` stays 1; a different text, colour, size, text direction or strut adds an entry; `endPaint` disposes what was not requested since the last one and keeps the rest; `clear` empties it; `painterFor` after `dispose` throws `StateError`. Layers: painting the full wheel (all layers, 11 markers) twice with one cache at different pointer longitudes draws 58 paragraphs per frame, every paragraph of the second frame is `identical` to one of the first, and `length` equals 12 sign glyphs + 2 degree numbers ("10", "20") + 11 body glyphs + the number of distinct body degree labels; after many sets of body longitudes `length` still equals that figure for the last set. `WheelCanvas` widget tests: (a) after a pump, send `{'type': 'fontsChange'}` on the `flutter/system` channel (`tester.binding.defaultBinaryMessenger.handlePlatformMessage`, `JSONMessageCodec`) and expect the painter's `text.length` to be 0; (b) take a painter from the cache, replace the canvas with a `SizedBox`, expect `painter.debugDisposed` and `length` 0, then send `fontsChange` again and expect no exception. Tests that create a `WheelTextCache` dispose it with `addTearDown`.
+- [ ] **Step 2: Run them and see them fail.** In `packages/feature_wheel`: `"$F/flutter" test test/canvas/wheel_text_cache_test.dart`. Expected: compile failure, `WheelTextCache` is not defined.
 - [ ] **Step 3: Implement.** Keyed by `(span, textDirection, strutStyle)`; `TextSpan` and `StrutStyle` have value equality. These are all the arguments the three layers pass to `TextPainter`, and each calls `layout()` without constraints.
-- [ ] **Step 4: Verify:** `"$F/flutter" test` in `packages/feature_wheel` and the root `test/design/wheel_*_png_test.dart` pass **with no reference image or expected drawing changed**; lint and `test/architecture` pass.
+- [ ] **Step 4: Verify:** `"$F/flutter" test` in `packages/feature_wheel` (its layer and `*_fidelity_test.dart` files are the drawing guards), then in `apps/astro_mobile`, all passing with no fixture, tolerance or expected draw changed; root `"$F/dart" run melos run lint` exit 0 and `"$F/dart" test test/architecture` passes.
 - [ ] **Step 5: Commit** `perf(ZOD-NFR-002): lay each wheel label out once`.
 
 ### Task 6: Keep the drag driver and measure again
 
 **Files:**
-- Create: `tool/wheel_drag/Circle.java` (the injector: arguments centre x, centre y, radius, seconds, seconds per turn; 120 moves a second), `tool/wheel_drag/README.md` (build with `javac` and `d8`, run with `app_process`, count with `timestats`, the scroll baseline of D9, the check that the test app is in front before any touch, removal from the phone)
+- Create: `tool/wheel_drag/Circle.java` (the injector: arguments centre x, centre y, radius, seconds, seconds per turn; 120 moves a second) and `tool/wheel_drag/README.md`: build with `javac` and `d8` into a temporary directory outside the repository; run with `app_process`; the exact `dumpsys SurfaceFlinger --timestats` enable, clear, dump and disable commands, the layer read, the present-to-present histogram and the first bucket counted as late; a 9 s drag with the 6 s window starting 2 s in; how centre and radius in device pixels are obtained; the scroll baseline of D9; `-d <device id>` in every command; the check that the test app is in front before any touch; removal from the phone
 - Modify: `docs/spikes/ZOD-NFR-002-wheel-drag-frame-rate.md` (an "After the label cache" section)
 
 - [ ] **Step 1:** Add the two files; no change to the app. Commit `test(ZOD-NFR-002): drive circular drags on the phone`.
-- [ ] **Step 2:** Run the Task 3 test build (three runs) and the scripted drags (D9) on the Galaxy A51, under the Task 3 preconditions. Record every figure and commit.
-- [ ] **Step 3: Gate.** If D4's build and raster limits and D9 all pass, go to Task 4. If build still fails, stop and report. If only raster or D9 fails, go to Task 7.
+- [ ] **Step 2:** Build the Task 3 test APK, check its id, install, make three runs. Then build with `-t integration_test/support/full_load_app.dart`, check the id, install, and run the D9 drags and the scroll baseline in the same session, under the Task 3 preconditions. Each drag lasts a non-whole number of turns, and screenshots before and after it (outside the counted window) show that the wheel turned and the page did not scroll; a run without this proof does not count. Record every figure, the commit, and the battery and thermal state; commit `docs(ZOD-NFR-002): measure after the fixes`.
+- [ ] **Step 3: Gate.** If D4's build and raster limits and D9 all pass, go to Task 4. Otherwise stop and report.
 
-### Task 7: Isolate the raster cost (only if Task 6 says so)
+### Task 7: Isolate the raster cost
 
-Throwaway local edits, **never committed**, reverted after each build (`git status --short` clean afterwards).
+Throwaway local edits, **never committed**, reverted after each build (`git status --short` clean afterwards). Each variant and, in the same session, an unedited build are measured with the Task 3 test build (three runs) and the D9 drags. The record (`docs/spikes/…`) holds each edit's diff.
 
 - [ ] **Step 1:** Build and measure with only the top bar's `BackdropFilter` removed.
 - [ ] **Step 2:** Build and measure with only the degree ticks drawn as one path per tick class.
@@ -194,3 +201,18 @@ Throwaway local edits, **never committed**, reverted after each build (`git stat
 **Open items:** none.
 
 **Revision (focused):** Task 2 Step 5 and Task 3 Step 1 check that semantics are really off, because an accessibility service on the phone keeps them on whatever the test asks for.
+
+**Revision: findings, label cache and raster isolation. Round 1: needs user decision.**
+
+| ID | Severity | Finding | Done |
+|---|---|---|---|
+| C1 | Critical | Task 4 required an unchanged `lib/` and never ran the `feature_wheel` tests | Applied |
+| I1–I2 | Important | Task 5 tests passed with layers ignoring the cache; font change and unmount untested | Applied |
+| I3–I4 | Important | Missing barrel export; root PNG tests are not drawing guards; no commands | Applied |
+| I5–I6 | Important | D9 could pass without turning the wheel; Tasks 6 and 7 not repeatable | Applied |
+| I7 | Important | Review Focus not updated | Applied |
+| M1–M7 | Minor | Stale wording, task order, build output, use after dispose, close-out notes | Applied |
+| U1 | User decision | D9 in place of the hand drag | Open; D9 now also caps the longest interval |
+| U2 | User decision | Raster isolation before or after the label fix | Open; D8 takes "before" |
+
+**Open items:** U1, U2.
