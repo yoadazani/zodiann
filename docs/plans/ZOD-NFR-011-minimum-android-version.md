@@ -145,7 +145,7 @@ git commit -m "build(ZOD-NFR-011): pin Android 7.0 (API 24) as the minimum versi
 
 ### Task 2: Prove the build accepts API 24
 
-**Files:** none committed; results go into the record and `docs/PROGRESS.md`.
+**Files:** no code changes; results go into the record, the task file, `docs/development/TASKS.md`, `docs/PROGRESS.md` and this plan (Step 6 commit).
 
 - [ ] **Step 1: Build**
 
@@ -162,16 +162,31 @@ Expected: the minimum SDK line reads `'24'`.
 - [ ] **Step 3: Check every native library**
 
 Run `unzip -q <apk> -d <new scratchpad directory>` (the whole APK), then run `<Android SDK>/ndk/28.2.13676358/toolchains/llvm/prebuilt/windows-x86_64/bin/llvm-readelf -x .note.android.ident` on each `lib/*/*.so`. (`-n` cannot read one of the libraries.)
-Expected: the four bytes after `Android\0` in the dump are the API level, little endian. `18 00 00 00` (24) for `libswisseph.so` and `libastronomy.so` in every ABI; 24 or less (for example `15 00 00 00`, 21) for every other library that has the section. List any library without the section in the record.
+Expected: the four bytes after `Android\0` in the dump are the API level, little endian. `18000000` (24) for `libswisseph.so` and `libastronomy.so` in every ABI; 24 or less (for example `15000000`, 21) for every other library that has the section. List any library without the section in the record.
 
 - [ ] **Step 4: Run the gates again**
 
-From the repository root, one at a time, each exit 0: `melos run lint`, then `melos run test` (as in Task 1 Step 5).
+From the repository root, one at a time, each exit 0: `$HOME/fvm/versions/3.50.0/bin/dart run melos run lint`, then `$HOME/fvm/versions/3.50.0/bin/dart run melos run test`.
 
 - [ ] **Step 5: Independent review**
 
-One review of the whole branch (`superpowers:requesting-code-review`) by a fresh reviewer. Resolve Critical and Important findings test-first, and rerun the gates if anything changed.
+One review of the whole branch (`superpowers:requesting-code-review`) by a fresh reviewer. Resolve Critical and Important findings test-first, and rerun the gates if anything changed. If a fix changes `build.gradle.kts`, a manifest, the pubspec dependencies or a build hook, rerun Steps 1 to 3 too.
 
 - [ ] **Step 6: Record the results**
 
 Fill the record's Verified section with the APK value and the per-library levels, and state "debug APK; the release build was not checked". Then tick the criterion, set the task Done in the task file and `TASKS.md`, and update `PROGRESS.md`, adding D1 and D2 to Technical Decisions. `git add` the record, the task file, `TASKS.md`, `PROGRESS.md` and this plan; commit as `docs(ZOD-NFR-011): record completion`.
+
+## Plan review
+
+**Round 1: approve after corrections.** No Critical findings and no decisions for the owner.
+
+- I1 (Important), wrong expected RED result and undefined names in the test: applied.
+- I2 (Important), a trailing Gradle comment would break the test regex: applied.
+- I3 (Important), `llvm-readelf -n` cannot read one library: applied (`-x .note.android.ident`).
+- I4 (Important), missing `melos run lint` and `melos run test` gates: applied.
+- I5 (Important), no independent review before Done: applied.
+- M1 to M5 (Minor), record facts, test strength, tool paths, debug-only check, Technical Decisions and staged files: all applied.
+
+**Round 2: approve.** All round 1 findings resolved; no Critical or Important findings. M1 to M4 (wording, byte notation, rerunning the APK checks after a build fix): all applied.
+
+**Open items:** none.

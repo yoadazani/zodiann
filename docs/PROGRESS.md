@@ -105,6 +105,8 @@ Verified record of actual development state. See `docs/development/TASKS.md` for
 
 ## Current Task
 
+- **ZOD-NFR-011 (minimum Android version): planned 2026-12-14, not started.** Plan: `docs/plans/ZOD-NFR-011-minimum-android-version.md` (two plan-review rounds). Branch `task/ZOD-NFR-011-minimum-android-version`. It pins API 24 (Android 7.0), the floor of the pinned Flutter.
+
 - **ZOD-NAV-005 (responsive drawer checks): Done 2026-12-14; implemented, independently reviewed, verified on the host (code head `a10f412`) and checked on an Android phone.** Plan: `docs/plans/ZOD-NAV-005-responsive-drawer.md` (one plan-review round). Branch `task/ZOD-NAV-005-responsive-drawer`. Tests only: the behaviour was built by ZOD-NAV-002. Results on `a10f412`: `apps/astro_mobile` `flutter test` 418 passed; `shared_ui` `drawer_test.dart` + `drawer_route_test.dart` 86 passed; `melos run lint` clean; seven mutants each failed the drawer shell tests. Review: no Critical or Important finding; deferred Minors are in the task file. The phone check and what it left out are in the task file. The phone now holds this branch's build as `com.zodiann.app.devicetest`; the installed `com.zodiann.app` was not changed.
 
 - **ZOD-NAV-004 (drawer and top-bar accessibility): Done 2026-12-14; implemented, independently reviewed, verified on the host (code head `083bccb`) and checked on an Android phone.** Plan: `docs/plans/ZOD-NAV-004-drawer-accessibility.md`. The hamburger has a spoken state, focus lands on the active drawer item and returns to the hamburger on every close. ZOD-NFR-006 waits for all screens to be built.
@@ -403,6 +405,7 @@ Verified record of actual development state. See `docs/development/TASKS.md` for
 
 ## Next Recommended Task
 
+- **NFR queue (owner, 2026-12-14):** finish the NFR tasks that can be completed now: ZOD-NFR-011, 002, 003 with 005, 017, 007, 014 and 009 (needs a design decision on the dark danger button), then ZOD-UI-011, which unlocks ZOD-NFR-001 and 004. NFR-002, 003 and 005 need a physical mid-range phone. NFR-006, 008, 010 and 013 wait for the remaining screens; NFR-012, 015 and 016 wait for their dependencies.
 - **After ZOD-NAV-005 (2026-12-14):** recommended **ZOD-NFR-007** (drawer dialog-equivalent focus sign-off, NFR-X3; Medium): its one dependency, ZOD-NAV-004, is Done and merged. It does not build on this task's branch. The next task is the owner's choice.
 - **After ZOD-NAV-004 (2026-12-14):** recommended **ZOD-NFR-007** (drawer dialog-equivalent focus sign-off, NFR-X3; Medium): its one dependency is this task, so merge its pull request first. ZOD-NAV-005 (responsive drawer checks; Medium) is also eligible. The next task is the owner's choice.
 - **After ZOD-SQR-011 (2026-12-14):** recommended **ZOD-NFR-006** (screen-reader audit, TalkBack; High): the wheel and square screen-reader work it audits is in place. Its dependencies have to be checked against its task file first. ZOD-NFR-013 (keyboard and mouse sweep; Medium) is the other candidate. The next task is the owner's choice.
@@ -1378,6 +1381,7 @@ ZOD-FND-001, final run on 2026-11-12 (Flutter 3.50.0 / Dart 3.14.0 via FVM):
 
 ## Git State
 
+- **ZOD-NFR-011:** branch `task/ZOD-NFR-011-minimum-android-version` (from `main` @ `92394cb`); plan only, not pushed.
 - **ZOD-NAV-005:** branch `task/ZOD-NAV-005-responsive-drawer` (from `main` @ `8b603aa`); code head `a10f412`; [PR #134](https://github.com/yoadazani/zodiann/pull/134).
 - **ZOD-NAV-004:** branch `task/ZOD-NAV-004-drawer-accessibility` (from `main` @ `4bdfd2b`); code head `083bccb`; [PR #133](https://github.com/yoadazani/zodiann/pull/133).
 - **ZOD-SQR-011:** branch `task/ZOD-SQR-011-keyboard-cell-selection` (from `main` @ `90271aa`, with `main` @ `d07de13` merged in); code head `360b449`; [PR #132](https://github.com/yoadazani/zodiann/pull/132).
