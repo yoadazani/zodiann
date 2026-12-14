@@ -317,7 +317,7 @@ The spec's principle is explicit: **every formula requires an automated test tha
 | ID | Task | Priority | Status |
 |---|---|---|---|
 | ZOD-NFR-001 | [Move crossing-table computation to a background isolate](performance-accessibility-reliability/ZOD-NFR-001-move-crossing-table-computation-to-a-background-isolate.md) | Critical | Not Started |
-| ZOD-NFR-002 | [Measure and tune wheel drag frame rate](performance-accessibility-reliability/ZOD-NFR-002-measure-and-tune-wheel-drag-frame-rate.md) | High | Not Started |
+| ZOD-NFR-002 | [Measure and tune wheel drag frame rate](performance-accessibility-reliability/ZOD-NFR-002-measure-and-tune-wheel-drag-frame-rate.md) | High | Done |
 | ZOD-NFR-003 | [Measure square refresh latency on date/mode change](performance-accessibility-reliability/ZOD-NFR-003-measure-square-refresh-latency-on-date-mode-change.md) | High | Not Started |
 | ZOD-NFR-004 | [Validate the 2-second-per-year crossing-table budget](performance-accessibility-reliability/ZOD-NFR-004-validate-the-2-second-per-year-crossing-table-budget.md) | High | Not Started |
 | ZOD-NFR-005 | [Validate 61×61 square rendering performance (NFR-P4)](performance-accessibility-reliability/ZOD-NFR-005-validate-61-61-square-rendering-performance-nfr-p4.md) | High | Not Started |

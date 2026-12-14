@@ -6,7 +6,7 @@
 - **Category:** [Performance, Accessibility & Reliability](../README.md#performance-accessibility-reliability) (`performance-accessibility-reliability/`)
 - **Phase:** Phase 2
 - **Priority:** High
-- **Status:** Not Started
+- **Status:** Done
 - **Scope:** MVP
 
 ## Description
@@ -24,7 +24,7 @@ No direct design reference applies.
 
 ## Acceptance Criteria
 
-- [ ] NFR-P1 passes: frame rate measured on a mid-range device shows no visible jumps during a full-load drag.
+- [x] NFR-P1 passes: frame rate measured on a mid-range device shows no visible jumps during a full-load drag. _Closed by the product owner on 2026-12-14 on the frame figures, with three narrow misses of the plan's pass rule: raster p99 16.7 ms in one of three runs (limit 16), one raster frame of 32.7 ms (limit 32), one 50 ms gap in ten drags. Smoothness was not judged by eye. Galaxy A51; [record](../../spikes/ZOD-NFR-002-wheel-drag-frame-rate.md)._
 
 ## Dependencies
 

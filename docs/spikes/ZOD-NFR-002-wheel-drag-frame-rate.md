@@ -207,6 +207,8 @@ UI average fell from about 12.5 to 7.8 ms and raster average from about 13 to 9.
 
 **Visual equivalence.** On the PC, 96 renders of the whole wheel (four sizes, both themes, English and Hebrew, six rotations) were byte-identical to the old code after the label change; after the tick change some pixels on tick edges differ by at most 10 of 255 levels. On the phone, old and new builds differ in 3 to 16 pixels of the screen (at most 30 levels) at rest and after three identical swipes, which left the wheel in the same position.
 
+The product owner closed ZOD-NFR-002 on these figures, with the three misses standing.
+
 ## Not measured
 
 The measured frames include the test binding's pointer overlay. Not measured: GPU time, the crossings table with rows, change-date drag, another phone, iOS, a release build, TalkBack on.
