@@ -7,6 +7,7 @@ import '../icons/zodiann_icon.dart';
 import '../icons/zodiann_icon_data.dart';
 import '../icons/zodiann_icons.g.dart';
 import '../theme/tokens/zodiann_dimensions.dart';
+import '../theme/tokens/zodiann_states.dart';
 import '../theme/zodiann_elevation.dart';
 import '../theme/zodiann_surfaces.dart';
 import '../theme/zodiann_text_styles.dart';
@@ -311,14 +312,16 @@ class _DrawerItemState extends State<_DrawerItem> {
     WidgetsBinding.instance
       ..addPostFrameCallback((_) {
         if (!mounted) return;
-        // Settings and About can be below the fold in landscape.
-        Scrollable.ensureVisible(
-          context,
-          alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
-        );
-        context.findRenderObject()?.sendSemanticsEvent(
-          const FocusSemanticEvent(),
-        );
+        // Settings and About can be below the fold in landscape. The focus
+        // ring outside the box is revealed with the item.
+        final box = context.findRenderObject()! as RenderBox;
+        box
+          ..showOnScreen(
+            rect: (Offset.zero & box.size).inflate(
+              ZodiannStates.focusRingGap + ZodiannStates.focusRingWidth,
+            ),
+          )
+          ..sendSemanticsEvent(const FocusSemanticEvent());
       })
       ..ensureVisualUpdate();
   }

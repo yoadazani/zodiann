@@ -848,7 +848,8 @@ void main() {
           matching: find.byType(SingleChildScrollView),
         ),
       );
-      final item = tester.getRect(_itemNamed('Settings'));
+      // With its focus ring, 4 px outside the box (a clipped ring otherwise).
+      final item = tester.getRect(_itemNamed('Settings')).inflate(4);
       expect(item.top, greaterThanOrEqualTo(list.top));
       expect(item.bottom, lessThanOrEqualTo(list.bottom));
     });
