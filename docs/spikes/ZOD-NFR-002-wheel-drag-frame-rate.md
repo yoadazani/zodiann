@@ -44,6 +44,8 @@ Build: `-t integration_test/support/full_load_app.dart`. A scratch helper inject
 
 Nearly all late frames took 33 ms, one display frame skipped; a few took 50 ms.
 
+**Baseline.** The same injector circling on the page below the wheel scrolls it up and down, with no wheel repaint in Dart: 0.8, 2.3, 1.7 % late (slow) and 2.8, 1.4, 1.7 % (fast). Impeller still draws the wheel and the top bar's blur on each of these frames. So some late frames come with this measurement itself, and the wheel drag's 6 to 19 % is well above them.
+
 **What this does not show:** how a person perceives it. No tool here watches motion, and the feel under a real finger (lag) was not measured.
 
 ## Cause

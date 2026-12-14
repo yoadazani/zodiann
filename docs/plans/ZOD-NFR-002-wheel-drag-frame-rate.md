@@ -29,7 +29,7 @@
 
 - **D7. Findings (Task 3; details in `docs/spikes/ZOD-NFR-002-wheel-drag-frame-rate.md`).** D4 fails. UI thread: every wheel label is laid out again on every frame (62 % of paint time). Raster thread: not isolated; the top bar's blur and one draw call per tick are suspects.
 - **D8. Fix the proven cause first, then measure again (Tasks 5 and 6).** No raster change is made on a suspicion: if raster still fails, Task 7 measures each suspect alone.
-- **D9. Drag by hand replaced by displayed frames (needs the product owner's agreement; replaces D4's last condition).** The owner does not do the manual drag. Instead, in scripted slow (one turn in 6 s) and fast (one turn in 1 s) circular drags through Android's input service, at most 1 % of displayed frames come more than 17 ms after the previous one, in each of 3 runs of each. This counts skipped frames; it does not judge what a person perceives, and finger-to-screen lag stays unmeasured. D4's build and raster limits are unchanged.
+- **D9. Drag by hand replaced by displayed frames (needs the product owner's agreement; replaces D4's last condition).** The owner does not do the manual drag. Instead, in scripted slow (one turn in 6 s) and fast (one turn in 1 s) circular drags through Android's input service, the share of displayed frames coming more than 17 ms after the previous one is at most 3 %, as the median of 3 runs at each speed. The 3 % comes from a baseline: the same injector scrolling the page, with no wheel repaint, gave 0.8 to 2.8 %. This counts skipped frames; it does not judge what a person perceives, and finger-to-screen lag stays unmeasured. D4's build and raster limits are unchanged.
 
 ## Review Focus
 
@@ -142,22 +142,22 @@ Only when D4 (build and raster) and D9 passed.
 **Files:**
 - Create: `packages/feature_wheel/lib/src/canvas/wheel_text_cache.dart`
 - Modify: `canvas/wheel_layer.dart` (`WheelPaintContext`), `canvas/wheel_painter.dart`, `canvas/wheel_canvas.dart`, `canvas/sign_ring_layer.dart`, `canvas/degree_scale_layer.dart`, `canvas/body_markers_layer.dart`
-- Test: `packages/feature_wheel/test/canvas/wheel_text_cache_test.dart`; `wheel_canvas_test.dart` if it builds a `WheelPaintContext` or `WheelPainter`
+- Test: create `packages/feature_wheel/test/canvas/wheel_text_cache_test.dart`; modify the six files that build a `WheelPaintContext` or `WheelPainter`, to pass a `WheelTextCache()`: `aspect_chords_layer_test.dart`, `body_markers_layer_test.dart`, `degree_scale_layer_test.dart`, `pointer_layer_test.dart`, `sign_ring_layer_test.dart`, `wheel_canvas_test.dart`
 
 **Interfaces:**
-- Produces: `final class WheelTextCache` with `TextPainter painterFor(TextSpan span, {required TextDirection textDirection, StrutStyle? strutStyle})` (returns a laid-out painter, the same instance for equal arguments), `void clear()` and `void dispose()` (both dispose every painter held), and `int get length`. `WheelPaintContext.text` and `WheelPainter.text` carry it; layers paint the returned painter and never dispose it.
-- `WheelCanvas` becomes a `StatefulWidget` that owns the cache, disposes it, and clears it when the geometry radius or a text style changes (a resize or a theme change would otherwise grow it) and when `PaintingBinding.instance.systemFonts` fires. The cache takes no part in `shouldRepaint`.
+- Produces: `final class WheelTextCache` with `TextPainter painterFor(TextSpan span, {required TextDirection textDirection, StrutStyle? strutStyle})` (returns a laid-out painter, the same instance for equal arguments), `void endPaint()` (disposes every painter not requested since the previous call), `void clear()` and `void dispose()` (both dispose everything held), and `int get length`. `WheelPaintContext.text` and `WheelPainter.text` are required and carry it; layers paint the returned painter and never dispose it; `WheelPainter.paint` calls `endPaint()` after the last layer, so the cache holds one frame of labels, however often their text changes (a change-date drag changes the degree labels).
+- `WheelCanvas` becomes a `StatefulWidget` that owns the cache, disposes it, and clears it when `PaintingBinding.instance.systemFonts` fires, so the next paint lays out with the new fonts, as today. The cache takes no part in `shouldRepaint`.
 
-- [ ] **Step 1: Failing tests:** equal arguments return the identical painter and `length` stays 1; a different text, colour, size or strut adds an entry; `clear` empties it; painting the full wheel twice at two pointer longitudes leaves `length` unchanged after the first paint; after a change of canvas size `length` equals a fresh canvas's.
+- [ ] **Step 1: Failing tests:** equal arguments return the identical painter and `length` stays 1; a different text, colour, size, text direction or strut adds an entry; `endPaint` disposes what was not requested since the last one and keeps the rest; `clear` empties it; painting the full wheel at many pointer longitudes and many sets of body longitudes leaves `length` no larger than one paint of the wheel needs.
 - [ ] **Step 2: Run them and see them fail.**
-- [ ] **Step 3: Implement.** Keyed by `(span, textDirection, strutStyle)`; `TextSpan` and `StrutStyle` have value equality.
+- [ ] **Step 3: Implement.** Keyed by `(span, textDirection, strutStyle)`; `TextSpan` and `StrutStyle` have value equality. These are all the arguments the three layers pass to `TextPainter`, and each calls `layout()` without constraints.
 - [ ] **Step 4: Verify:** `"$F/flutter" test` in `packages/feature_wheel` and the root `test/design/wheel_*_png_test.dart` pass **with no reference image or expected drawing changed**; lint and `test/architecture` pass.
 - [ ] **Step 5: Commit** `perf(ZOD-NFR-002): lay each wheel label out once`.
 
 ### Task 6: Keep the drag driver and measure again
 
 **Files:**
-- Create: `tool/wheel_drag/Circle.java` (the injector: arguments centre x, centre y, radius, seconds, seconds per turn; 120 moves a second), `tool/wheel_drag/README.md` (build with `javac` and `d8`, run with `app_process`, count with `timestats`, the check that the test app is in front before any touch, removal from the phone)
+- Create: `tool/wheel_drag/Circle.java` (the injector: arguments centre x, centre y, radius, seconds, seconds per turn; 120 moves a second), `tool/wheel_drag/README.md` (build with `javac` and `d8`, run with `app_process`, count with `timestats`, the scroll baseline of D9, the check that the test app is in front before any touch, removal from the phone)
 - Modify: `docs/spikes/ZOD-NFR-002-wheel-drag-frame-rate.md` (an "After the label cache" section)
 
 - [ ] **Step 1:** Add the two files; no change to the app. Commit `test(ZOD-NFR-002): drive circular drags on the phone`.
