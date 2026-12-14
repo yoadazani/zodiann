@@ -55,7 +55,7 @@ Before **every** run, check that the test app is in front, and send no touch if 
 
 The baseline circles below the wheel, so the page scrolls and the wheel is not repainted. Scroll the page back to the top (restart the app) before a wheel drag.
 
-A wheel drag counts only if screenshots taken before and after it show that the page did not scroll (rows 300 to 520 are identical) and that the wheel turned (at least 20 % of the pixels in rows 600 to 1550 differ; 28 to 29 % was measured). These rows are for the Galaxy A51. That is why its length is a non-whole number of turns.
+A wheel drag counts only if screenshots taken before and after it show that the page did not scroll (rows 300 to 520 are identical) and that the wheel turned (at least 20 % of the pixels in rows 600 to 1550 differ; 28 to 29 % was measured). These rows are for the Galaxy A51. So that the two screenshots differ, a wheel drag lasts a non-whole number of turns.
 
 ## Counting
 
