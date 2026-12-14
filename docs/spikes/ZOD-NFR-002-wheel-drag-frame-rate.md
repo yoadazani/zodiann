@@ -188,6 +188,25 @@ diff --git a/packages/feature_wheel/lib/src/canvas/degree_scale_layer.dart b/pac
  }
 ```
 
+## Validation after the fixes
+
+2026-12-14, commit `0b4c0a7` (labels laid out once; ticks as one path per class), Galaxy A51, profile builds, battery 25.5 to 26.1 °C, `semantics` false. **Result: NFR-P1's pass rule (plan D4 and D9) is not met.** Three conditions fail, each narrowly.
+
+| Condition | Limit | Measured | Result |
+|---|---|---|---|
+| UI time p99, each of 3 runs | ≤ 16 ms | 15.1, 14.2, 13.2 | Pass |
+| UI worst frame, each run | ≤ 32 ms | 19.0, 20.0, 15.7 | Pass |
+| Raster time p99, each run | ≤ 16 ms | 15.6, **16.7**, 13.8 | **Fail** (run 2) |
+| Raster worst frame, each run | ≤ 32 ms | **32.7**, 27.3, 23.1 | **Fail** (run 1) |
+| Late frames, slow, median / worst of 5 | ≤ 2 % / ≤ 3 % | 0.3 / 0.6 | Pass |
+| Late frames, fast, median / worst of 5 | ≤ 2 % / ≤ 3 % | 0.6 / 2.0 | Pass |
+| Gaps over one skipped frame | none | slow: one **50 ms** gap (run 5); fast: none | **Fail** |
+| Session baseline, median | ≤ 1 % | slow 0.3, fast 0 | Valid session |
+
+UI average fell from about 12.5 to 7.8 ms and raster average from about 13 to 9.5 to 10.7 ms; late frames in wheel drags fell from 6 to 30 % to 0 to 2 %. The raster figures are higher than in the tick-path experiment (p99 11.7 to 13.2 ms); why was not investigated.
+
+**Visual equivalence.** On the PC, 96 renders of the whole wheel (four sizes, both themes, English and Hebrew, six rotations) were byte-identical to the old code after the label change; after the tick change some pixels on tick edges differ by at most 10 of 255 levels. On the phone, old and new builds differ in 3 to 16 pixels of the screen (at most 30 levels) at rest and after three identical swipes, which left the wheel in the same position.
+
 ## Not measured
 
 The measured frames include the test binding's pointer overlay. Not measured: GPU time, the crossings table with rows, change-date drag, another phone, iOS, a release build, TalkBack on.
