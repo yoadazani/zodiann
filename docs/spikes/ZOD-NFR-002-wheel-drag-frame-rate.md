@@ -1,6 +1,6 @@
 # ZOD-NFR-002: wheel drag frame rate
 
-Measured 2026-12-14. **The automated figures fail the pass rule** (plan `docs/plans/ZOD-NFR-002-wheel-drag-frame-rate.md`, D4). Drags by injected touch show skipped frames on the display. The cause on the UI thread is found; the raster thread is only partly explained.
+Measured 2026-12-14. **The automated figures fail the pass rule** (plan `docs/plans/ZOD-NFR-002-wheel-drag-frame-rate.md`, D4). Drags by injected touch show skipped frames on the display. Both causes are now found: labels laid out on every frame (UI thread) and 348 separate tick draws (raster thread).
 
 ## Setup
 
@@ -63,11 +63,130 @@ From the Flutter VM service (the data DevTools shows): timeline and CPU samples 
 **Raster thread.** About 12.9 ms a frame (encoding 11 ms), Impeller on OpenGL ES.
 
 - Nine render passes a frame. One takes about 5.4 ms; the other eight about 2.7 ms together.
-- Probable, not proven: the extra passes come from the top bar's `BackdropFilter` blur (`zodiann_top_bar.dart`), the only one in the app, redone on every frame.
-- Probable, not proven: the roughly 348 separate tick draw calls add to encoding.
-- Which of these costs what cannot be separated without a changed build.
+- Tested below (Rendering experiments). Suspected then: the extra passes come from the top bar's `BackdropFilter` blur (`zodiann_top_bar.dart`), the only one in the app, redone on every frame.
+- Suspected then: the roughly 348 separate tick draw calls add to encoding.
 
 **Ruled out:** semantics (off), widget rebuild cost, aspect chord drawing on the UI thread, the integration test harness as the source of the skipped frames (frames are late without it too).
+
+## Rendering experiments
+
+Temporary edits (below), never committed: **no blur** (the top bar without its `BackdropFilter`), **tick paths** (one path per tick class instead of 348 lines), and **both**. Each was built as the measurement test and as the drag build. One session on the same phone, battery 26 to 28 °C; the unchanged build was measured first and again last.
+
+`FrameTiming`, three runs each, in ms (range over the runs):
+
+| Build | UI average | UI p99 | UI worst | Raster average | Raster p99 | Raster worst |
+|---|---|---|---|---|---|---|
+| Unchanged, first | 12.8–13.0 | 21.0–24.1 | 25.0–30.8 | 13.2–13.5 | 18.3–23.5 | 24.2–34.1 |
+| Unchanged, last | 12.3–12.6 | 19.4–21.7 | 23.1–26.4 | 12.9–13.1 | 19.3–20.5 | 24.8–27.8 |
+| No blur | 12.1–12.4 | 18.4–22.2 | 28.4–68.8 | 11.7–11.9 | 16.5–20.1 | 27.9–66.6 |
+| Tick paths | 11.1–11.2 | 16.8–19.3 | 25.8–36.2 | 8.3–8.5 | 11.7–13.2 | 15.5–22.2 |
+| Both | 11.2–11.3 | 18.3–19.5 | 25.4–35.1 | 7.4–7.4 | 10.7–11.4 | 18.5–33.8 |
+
+Frames shown late in wheel drags, % (three runs; screenshots showed every drag turned the wheel and left the page in place):
+
+| Build | Slow | Fast | Longest gap |
+|---|---|---|---|
+| Unchanged | 14.0, 13.6, 15.0 | 25.4, 25.2, 30.3 | 50 ms |
+| No blur | 2.6, 1.7, 1.1 | 5.6, 10.4, 9.4 | 33 ms |
+| Tick paths | 1.7, 0.8, 1.4 | 6.8, 7.1, 9.4 | 33 ms |
+| Both | 4.4, 2.3, 4.9 | 7.8, 8.4, 8.1 | 50 ms |
+
+**Reading.**
+
+- **The ticks are the main raster cost.** Batching them takes about 4.8 ms off each frame and brings raster p99 and worst within the limits in all three runs. It also takes about 1.5 ms off the UI thread.
+- **The blur is a small cost:** about 1.5 ms alone, 1 ms on top of the tick change. Raster passes without removing it.
+- **UI p99 still fails in every build**, as expected: the labels are unchanged.
+- One no-blur run had a single frame of about 68 ms on both threads at once; its cause is unknown.
+- The late-frame figures of a single build vary between sessions: the unchanged build gave 6–7 % slow and 14–19 % fast earlier the same day. They are comparable only within one session. Two other apps were writing to the system log continuously during this session; whether that costs frames was not checked.
+- The late-frame order of "tick paths" and "both" contradicts their frame times; three runs are too few to rank them that way.
+
+## Baseline for the late-frame limit
+
+The same injector scrolling the page, with no wheel repaint in Dart, % late:
+
+| Build | Slow | Fast |
+|---|---|---|
+| Unchanged, 10 runs | 2.3–3.7 (mean 3.0) | 0–2.0 (mean 0.6) |
+| No blur, 3 runs | 0–0.3 | 0–0.6 |
+| Tick paths, 3 runs | 0–0.3 | 0 |
+| Both, 3 runs | 0.6–0.8 | 0–0.8 |
+
+The unchanged build's baseline is not the floor of the method: Impeller still draws all 348 ticks on every scrolled frame, and with that cost reduced the same scroll gives at most 0.8 % (18 runs).
+
+The temporary edits:
+
+```diff
+diff --git a/packages/shared_ui/lib/src/widgets/zodiann_top_bar.dart b/packages/shared_ui/lib/src/widgets/zodiann_top_bar.dart
+--- a/packages/shared_ui/lib/src/widgets/zodiann_top_bar.dart
++++ b/packages/shared_ui/lib/src/widgets/zodiann_top_bar.dart
+@@ -178,8 +178,7 @@ class ZodiannTopBar extends StatelessWidget implements PreferredSizeWidget {
+                   : SystemUiOverlayStyle.light)
+               .copyWith(statusBarColor: ZodiannStates.transparent),
+       child: ClipRect(
+-        child: BackdropFilter(
+-          filter: ImageFilter.blur(sigmaX: _blurSigma, sigmaY: _blurSigma),
++        child: SizedBox(
+           // Border-box, as kit.css: Container adds the 1 px bottom border to
+           // its padding, so the row gets heightFor(width) − 1.
+           child: Container(
+```
+
+```diff
+diff --git a/packages/feature_wheel/lib/src/canvas/degree_scale_layer.dart b/packages/feature_wheel/lib/src/canvas/degree_scale_layer.dart
+--- a/packages/feature_wheel/lib/src/canvas/degree_scale_layer.dart
++++ b/packages/feature_wheel/lib/src/canvas/degree_scale_layer.dart
+@@ -1,4 +1,4 @@
+-import 'dart:ui' show Offset, Paint, PaintingStyle, StrokeCap;
++import 'dart:ui' show Offset, Paint, PaintingStyle, Path, StrokeCap;
+ 
+ import 'package:flutter/painting.dart' show TextPainter, TextSpan, TextStyle;
+ 
+@@ -87,6 +87,8 @@ final class DegreeScaleLayer implements WheelLayer {
+     final pointer = context.pointerLongitude;
+     final labelStyle = labelStyleOf(context);
+ 
++    final paths = <TickClass, Path>{};
++    final paints = <TickClass, Paint>{};
+     for (final tick in degreeTicks()) {
+       final (length, width, color) = switch (tick.tickClass) {
+         TickClass.degree => (
+@@ -99,19 +101,16 @@ final class DegreeScaleLayer implements WheelLayer {
+       };
+       final longitude = tick.degree.toDouble();
+       // One Paint per line: a recording canvas keeps the object it was given.
+-      context.canvas.drawLine(
+-        g.offsetOf(longitude, p.tickInnerEdge, pointerLongitude: pointer),
+-        g.offsetOf(
+-          longitude,
+-          p.tickInnerEdge - length,
+-          pointerLongitude: pointer,
+-        ),
+-        Paint()
++      final from = g.offsetOf(longitude, p.tickInnerEdge, pointerLongitude: pointer);
++      final to = g.offsetOf(longitude, p.tickInnerEdge - length, pointerLongitude: pointer);
++      (paths[tick.tickClass] ??= Path())
++        ..moveTo(from.dx, from.dy)
++        ..lineTo(to.dx, to.dy);
++      paints[tick.tickClass] ??= Paint()
+           ..style = PaintingStyle.stroke
+           ..strokeCap = StrokeCap.butt
+           ..strokeWidth = width * g.radius
+-          ..color = color,
+-      );
++          ..color = color;
+ 
+       if (tick.tickClass != TickClass.ten) continue;
+       final label = TextPainter(
+@@ -134,5 +133,8 @@ final class DegreeScaleLayer implements WheelLayer {
+       );
+       label.dispose();
+     }
++    for (final entry in paths.entries) {
++      context.canvas.drawPath(entry.value, paints[entry.key]!);
++    }
+   }
+ }
+```
 
 ## Not measured
 
