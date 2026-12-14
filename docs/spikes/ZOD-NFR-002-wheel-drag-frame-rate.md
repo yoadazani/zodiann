@@ -111,7 +111,7 @@ The same injector scrolling the page, with no wheel repaint in Dart, % late:
 | Tick paths, 3 runs | 0–0.3 | 0 |
 | Both, 3 runs | 0.6–0.8 | 0–0.8 |
 
-The unchanged build's baseline is not the floor of the method: Impeller still draws all 348 ticks on every scrolled frame, and with that cost reduced the same scroll gives at most 0.8 % (18 runs).
+The unchanged build's baseline is not the floor of the method: every build with less raster work, whether the blur or the tick change, scrolled at no more than 0.8 % (18 runs, one session). The baseline therefore depends on the app's raster load, not on the method alone.
 
 The temporary edits:
 

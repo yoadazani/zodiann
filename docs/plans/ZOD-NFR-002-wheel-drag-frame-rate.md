@@ -29,7 +29,7 @@
 
 - **D7. Findings (details in `docs/spikes/ZOD-NFR-002-wheel-drag-frame-rate.md`).** D4 fails. UI thread: every wheel label is laid out again on every frame (62 % of paint time). Raster thread: the 348 separate tick draws; batched into one path per class, raster p99 and worst pass (8.4 ms average, from 13.3). The top bar's blur costs 1 to 1.5 ms and stays: raster passes with it, and it is part of the design.
 - **D8. Both causes are known; fix them, then measure.** Order of what remains: Task 5, Task 8, Task 6 Steps 2 and 3, Task 4. No permanent app-code change until the product owner approves Tasks 5 and 8.
-- **D9. Displayed frames in place of the hand drag (limits proposed, not yet agreed).** The implementing session performs scripted slow (one turn in 6 s) and fast (one turn in 1 s) circular drags and states what can and cannot be verified. **D4's limits stay as they are: p99 ≤ 16 ms and no frame over 32 ms, build and raster.** Proposed for the displayed frames, 5 runs at each speed: median share of late frames (over 17 ms after the previous) at most **2 %**, no run over **3 %**, and no gap longer than one skipped frame (no count in a histogram bucket above `33ms`; a 32 ms cap on gaps would forbid every skipped frame, which the plain page scroll does not meet). The session counts only if its own scroll baseline (5 runs at each speed) has a median of at most 1 % at each speed. Why 2 %: the method's floor is at most 0.8 % (18 runs) and the unchanged app gave 6 to 30 % across two sessions. Not yet shown: that the fixed app reaches it. This counts skipped frames; it does not judge what a person perceives, and finger-to-screen lag stays unmeasured, so a close by D9 is recorded as "passed by frame count; not judged by eye".
+- **D9. Displayed frames in place of the hand drag (limits proposed, not yet agreed).** The implementing session performs scripted slow (one turn in 6 s) and fast (one turn in 1 s) circular drags and states what can and cannot be verified. **D4's limits stay as they are: p99 ≤ 16 ms and no frame over 32 ms, build and raster.** Proposed for the displayed frames, 5 runs at each speed: at each speed the median share of late frames (over 17 ms after the previous) is at most **2 %** and no single run is over **3 %**, and no gap is longer than one skipped frame (no count in a histogram bucket above `33ms`; a 32 ms cap on gaps would forbid every skipped frame, which the plain page scroll does not meet). The session counts only if its own scroll baseline (5 runs at each speed) has a median of at most 1 % at each speed. Scroll baselines measured: unchanged build 0.8 to 2.8 % (6 runs, earlier session) and 0 to 3.7 % (20 runs); builds with less raster work 0 to 0.8 % (18 runs, one session), of which the tick-path build, the closest to the planned one, is 6 runs at 0 to 0.3 %. Wheel drags on the unchanged app gave 6 to 30 %. Not yet shown: that the fixed app reaches the limits; no build has been under 2 % on the fast drag (best 5.6 to 10.4 %, labels unfixed). Run-to-run noise is as large as the limit. This counts skipped frames; it does not judge what a person perceives, and finger-to-screen lag stays unmeasured, so a close by D9 is recorded as "passed by frame count; not judged by eye".
 
 ## Review Focus
 
@@ -140,7 +140,7 @@ Runs last (order in D8). Only when D4 (build and raster) and D9 passed.
 
 - [ ] **Step 1: Verify** with `superpowers:verification-before-completion`: `"$F/dart" run melos run lint`, `"$F/dart" test test/architecture`, then, one at a time, `"$F/flutter" test` in `packages/feature_wheel` and in `apps/astro_mobile`. `git diff --stat main -- 'apps/*/lib' 'packages/*/lib'` lists only files under `packages/feature_wheel/lib` (Task 5's), plus those of Task 8.
 - [ ] **Step 2: Independent review** of the whole branch (`superpowers:requesting-code-review`); resolve Critical and Important findings.
-- [ ] **Step 3: Update the documents**; record under Architecture Conventions that wheel layers draw text only through `context.text`, and mark the deferred WHL-002 and WHL-003 `TextPainter` minors in PROGRESS as resolved (the `degreeTicks()` list and per-tick `Paint` part of the WHL-003 item stays open unless the raster task closes it). Scan `git log -p origin/main..HEAD` for device serials, commit `docs(ZOD-NFR-002): record completion`, push, open the PR, record its link.
+- [ ] **Step 3: Update the documents**; record under Architecture Conventions that wheel layers draw text only through `context.text`, and mark the deferred WHL-002 and WHL-003 `TextPainter` minors in PROGRESS as resolved (Task 8 closes the per-tick `Paint` part of the WHL-003 item; the `degreeTicks()` list stays open). Scan `git log -p origin/main..HEAD` for device serials, commit `docs(ZOD-NFR-002): record completion`, push, open the PR, record its link.
 
 ### Task 5: Lay each wheel label out once
 
@@ -167,12 +167,12 @@ Runs first of what remains (D8).
 Steps 2 and 3 run after Tasks 5 and 8 (D8).
 
 **Files:**
-- Create: `tool/wheel_drag/Circle.java` (the injector: arguments centre x, centre y, radius, seconds, seconds per turn; 120 moves a second) and `tool/wheel_drag/README.md`: build with `javac` and `d8` into a temporary directory outside the repository; run with `app_process`; the exact `dumpsys SurfaceFlinger --timestats` enable, clear, dump and disable commands, the layer read, the present-to-present histogram and the first bucket counted as late; a 9 s slow drag (1.5 turns) and a 9.5 s fast drag (9.5 turns), the 6 s window starting 2 s in; the first bucket above the 50 ms bucket; how centre and radius in device pixels are obtained; the scroll baseline of D9; `-d <device id>` in every command; the check that the test app is in front before any touch; removal from the phone
-- Modify: `docs/spikes/ZOD-NFR-002-wheel-drag-frame-rate.md` (an "After the label cache" section)
+- Create: `tool/wheel_drag/Circle.java` (the injector: arguments centre x, centre y, radius, seconds, seconds per turn; 120 moves a second) and `tool/wheel_drag/README.md`: build with `javac` and `d8` into a temporary directory outside the repository; run with `app_process`; the exact `dumpsys SurfaceFlinger --timestats` enable, clear, dump and disable commands, the layer read, the present-to-present histogram and the first bucket counted as late; a 9 s slow drag (1.5 turns) and a 9.5 s fast drag (9.5 turns), the 6 s window starting 2 s in; the first bucket above `33ms`; how centre and radius in device pixels are obtained; the scroll baseline of D9; `-s <device id>` in every `adb` command; the check that the test app is in front before any touch; removal from the phone
+- Modify: `docs/spikes/ZOD-NFR-002-wheel-drag-frame-rate.md` (an "After the fixes" section)
 
 - [x] **Step 1:** Add the two files; no change to the app. Commit `test(ZOD-NFR-002): drive circular drags on the phone`.
 - [ ] **Step 2:** Build the Task 3 test APK, check its id, install, make three runs. Then build with `-t integration_test/support/full_load_app.dart`, check the id, install, and run the D9 drags and the scroll baseline (5 runs of each) in the same session, under the Task 3 preconditions. Scroll the page back to the top after the baseline, before any wheel drag. Each wheel drag lasts a non-whole number of turns, and screenshots before and after it (outside the counted window) show that the wheel turned and the page did not scroll; a run without this proof does not count. Record every figure, the commit, and the battery and thermal state; commit `docs(ZOD-NFR-002): measure after the fixes`.
-- [ ] **Step 3: Gate.** If D4's build and raster limits and D9 all pass, go to Task 4. If the session's baseline is over D9's 1 %, repeat the session once, then report. Otherwise stop and report; no limit is changed to fit a result.
+- [ ] **Step 3: Gate.** If D4's build and raster limits and D9 all pass, go to Task 4. A single frame over a limit fails the gate like any other, and is reported with its details; the set is not repeated to get a clean one. If only the session's baseline is over D9's 1 %, the session does not count: repeat it once, then report. Otherwise stop and report; no limit is changed to fit a result.
 
 ### Task 7: Isolate the raster cost
 
@@ -193,13 +193,13 @@ Runs after Task 5 (D8).
 - Test: `packages/feature_wheel/test/canvas/degree_scale_layer_test.dart`
 
 **Interfaces:**
-- Consumes: `context.text` and `endPaint` (Task 5) for the labels.
+- Consumes: `context.text` (Task 5) for the labels.
 - Produces: `DegreeScaleLayer.paint` calls `drawPath` three times, in `TickClass` order, each path holding that class's ticks as separate contours (`moveTo` the outer end, `lineTo` the inner end) in ascending degree, with that class's width, colour, butt cap and stroke style; then the 24 labels. No `drawLine`. `degreeTicks()` is unchanged.
 
-- [ ] **Step 1: Failing tests.** Replace the `drawLine` reads with the contours of the three paths (`Path.computeMetrics`, the positions at offsets 0 and `length`): 288, 36 and 24 contours at the closed-form points (both tables, pointers 0, 123.4, 359.9, tolerance 0.01); R = 150 halves them; one `Paint` per class with today's width, colour, cap and style in both themes; the draws are exactly three paths and then 24 paragraphs; a radius of 1 gives finite points. In the default-canvas `paints` test, `..line()` becomes `..path()`.
+- [ ] **Step 1: Failing tests.** Replace the `drawLine` reads with the contours of the three paths (`Path.computeMetrics`, the positions at offsets 0 and `length`): 288, 36 and 24 contours at the closed-form points (both tables, pointers 0, 123.4, 359.9, tolerance 0.01); R = 150 halves them; one `Paint` per class with today's width, colour, cap and style in both themes; the draws are exactly three paths and then 24 paragraphs; a radius of 1 gives finite points. In the default-canvas `paints` test, `..line()` becomes `..path()`. No read of `#drawLine` remains in the file except the assertion that there are none; the R = 150 and radius-1 tests assert the contour counts before looping, so they cannot pass on nothing.
 - [ ] **Step 2: Run and see them fail:** `"$F/flutter" test test/canvas/degree_scale_layer_test.dart` in `packages/feature_wheel`. Expected: no `drawPath` found.
-- [ ] **Step 3: Implement.**
-- [ ] **Step 4: Verify:** as Task 5 Step 4; `degree_scale_fidelity_test.dart` passes with no fixture or tolerance changed.
+- [ ] **Step 3: Implement.** Update the class doc ("a tick, then its label"), the "One `Paint` per line" comment and the default-canvas test's "only lines after them" comment. The paths are drawn before the labels, the kit's order; the experiment drew them after, and the difference is assumed negligible, not measured.
+- [ ] **Step 4: Verify:** as Task 5 Step 4, except for the degree-scale expectations rewritten in Step 1; `degree_scale_fidelity_test.dart` passes with no fixture or tolerance changed.
 - [ ] **Step 5: Commit** `perf(ZOD-NFR-002): draw the degree ticks as one path per class`.
 
 ## Plan review
@@ -246,4 +246,16 @@ Runs after Task 5 (D8).
 | I9–I11 | Important | Task 7 builds and deciding figure; raster task written before Task 5; headers did not show the order | Applied |
 | M8–M11 | Minor | Approval gate, alternative's gate, the 50 ms bucket, PROGRESS line | Applied |
 
-**Open items:** U1, U2.
+**Revision: rendering experiments and Task 8. Round 1: needs user decision.**
+
+| ID | Severity | Finding | Done |
+|---|---|---|---|
+| C1 | Critical | The tool README used `adb -d <device id>`, which does not work | Applied; its build commands run |
+| I1–I2 | Important | The baseline explanation and D9's justification | Applied |
+| I3 | Important | Two old tick tests would pass on no draws | Applied |
+| I4 | Important | No rule for the screenshot proof | Applied |
+| M1–M7 | Minor | Stale wording and Task 8 details | Applied |
+| U1 | User decision | D9's limits | Open |
+| U2 | User decision | A single slow frame fails D4 | Open; Step 3 takes "it fails" |
+
+**Open items:** D9's limits; U2.
