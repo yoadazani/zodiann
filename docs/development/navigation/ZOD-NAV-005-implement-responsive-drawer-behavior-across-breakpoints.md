@@ -45,7 +45,7 @@ Verify and implement the drawer's identical-pattern behavior across phone, table
   - portrait and landscape: the panel is 840 px (320 logical at 420 dpi) on the start side, with the dimmed strip beside it;
   - landscape with the drawer open: the list scrolls to "About and sources" / "אודות ומקורות"; rotating back keeps the drawer open;
   - a swipe toward the start edge closes it in both orientations; a short swipe toward the open side does not (portrait); a tap on the strip closes it (portrait).
-  - **Not covered:** the 86 % rule (this phone is 411 logical wide, so the 320 cap applies; host tests cover 320 and 360), tablet and desktop widths, TalkBack, and how the motion feels to a finger (swipes were injected).
+  - **Not covered:** the 86 % rule (this phone is 411 logical wide, so the 320 cap applies; host tests cover 320 and 360), tablet hardware and desktop widths (landscape on this phone is in the 700–1099 band, so that band was seen on a phone), TalkBack, and how the motion feels to a finger (swipes were injected).
 - **Found on the way, not fixed (outside this task):** `android/app/build.gradle.kts` applies the `.devicetest` suffix to debug builds only, but its comment's example `flutter build apk -PzodiannDeviceTest=true` is a release build, which keeps `com.zodiann.app`. Use `--debug`.
 - **Deferred review minors (test coverage):** after a resize, neither a scrim tap nor a completed swipe-to-close is asserted; at 844 × 390 the last item is not asserted reachable by scrolling.
 
