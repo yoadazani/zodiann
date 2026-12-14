@@ -23,9 +23,9 @@
 - **D1. Device:** Galaxy A51 (SM-A515F, Android 13, arm64-v8a, 60 Hz display). It is the mid-range phone at hand; the Galaxy S22 Ultra is not mid-range.
 - **D2. Load:** synthetic positions, not a real date, because no real moment gives the task's "all possible aspect chords". Sun to Pluto at `10, 71, 130, 191, 250, 311, 12, 69, 132, 189` degrees (every pair within 3° of a multiple of 60°, so all 45 pairs aspect), all with speed −0.1 (all 10 planet labels carry ℞). The node is the real mean node: 11 markers, 45 chords. Positions are cached during a rotate drag, so fake positions do not change the cost of a frame. The crossings panel, below the fold, is empty with this source.
 - **D3. Rotate-wheel mode only.** NFR-P1 names rotating. The change-date drag recomputes positions and is not measured.
-- **D4. Pass rule (needs the product owner's agreement; NFR-P1 gives no number).** In each of 3 runs of 10 s: 99th percentile build time ≤ 16 ms, 99th percentile raster time ≤ 16 ms, no frame over 32 ms in either (two display frames), **and** the product owner sees no jump when dragging by hand. 16 ms is `FrameTimingSummarizer`'s budget. The frame-interval figures (`worst_interval_ms`, `intervals_over_25ms`) are recorded and explained (Task 3 Step 4); they do not gate.
+- **D4. Pass rule (NFR-P1 gives no number).** In each of 3 runs of 10 s: 99th percentile build time ≤ 16 ms, 99th percentile raster time ≤ 16 ms, no frame over 32 ms in either (two display frames), **and** the product owner sees no jump when dragging by hand. 16 ms is `FrameTimingSummarizer`'s budget. The frame-interval figures (`worst_interval_ms`, `intervals_over_25ms`) are recorded and explained (Task 3 Step 4); they do not gate.
 - **D5. Optimization is not planned in advance.** If D4 fails, stop after Task 3, report the numbers and which of build or raster is over, find the cause with DevTools and `superpowers:systematic-debugging`, and add the optimization to this plan as a new task with its own plan review.
-- **D6. `FrameTiming` instead of a DevTools session (needs the product owner's agreement).** The task file's Implementation Details name the DevTools frame profiler. The test reads the engine's `FrameTiming` figures instead, which can be repeated; DevTools is attached only if a jump is seen.
+- **D6. `FrameTiming` instead of a DevTools session.** The task file's Implementation Details name the DevTools frame profiler. The test reads the engine's `FrameTiming` figures instead, which can be repeated; DevTools is attached only if a jump is seen.
 
 ## Review Focus
 
@@ -133,7 +133,7 @@ test('the full load is 11 markers and all 45 chords', () async {
   - Load check, from the `WheelPainter` of the one `CustomPaint` under `WheelCanvas`: `layers.whereType<AspectChordsLayer>().single.chords` has length 45, `layers.whereType<BodyMarkersLayer>().single.markers` has length 11.
   - Drag path: centre = canvas top-left + `WheelGeometry.fit(canvasSize, painter.proportions).center`; radius = that geometry's `ringRadius(proportions.innerDiscRadius)`; expect the whole circle to be on screen. One touch gesture, one revolution per 3 s, angle taken from one `Stopwatch`, one `moveTo` then one `pump()` per frame.
   - Sequence, finger down throughout: spin 3 s (warm-up); then 3 times: wait 2 s, add a timings callback, spin 10 s, wait 2 s, remove it. Expect the painter's `state.pointerLongitude` to differ between the start of a run and after its first second.
-  - Output, one `print` line each (each with `// ignore: avoid_print`, as the other integration tests do): `PERF env` with `refreshRate`, logical size and device pixel ratio; `PERF run <n> <json>`, the JSON holding only these keys of `FrameTimingSummarizer(timings).summary`: `frame_count`; `average_`, `90th_percentile_`, `99th_percentile_` and `worst_` for `frame_build_time_millis` and `frame_rasterizer_time_millis`; `missed_frame_build_budget_count`; `missed_frame_rasterizer_budget_count` (a whitelist: the whole map is longer than one logcat line). Add `worst_interval_ms` and `intervals_over_25ms`, from the differences between consecutive `timing.timestampInMicroseconds(FramePhase.vsyncStart)` values of the run's timings.
+  - Output, one `print` line each (each with `// ignore: avoid_print`, as the other integration tests do): `PERF env` with `refreshRate`, logical size, device pixel ratio and `semantics` (`SemanticsBinding.instance.semanticsEnabled`, expected `false`); `PERF run <n> <json>`, the JSON holding only these keys of `FrameTimingSummarizer(timings).summary`: `frame_count`; `average_`, `90th_percentile_`, `99th_percentile_` and `worst_` for `frame_build_time_millis` and `frame_rasterizer_time_millis`; `missed_frame_build_budget_count`; `missed_frame_rasterizer_budget_count` (a whitelist: the whole map is longer than one logcat line). Add `worst_interval_ms` and `intervals_over_25ms`, from the differences between consecutive `timing.timestampInMicroseconds(FramePhase.vsyncStart)` values of the run's timings.
 - [ ] **Step 6: Lint and build.** Root: `"$F/dart" run melos run lint` exit 0, and `"$F/dart" test test/architecture` passes. In `apps/astro_mobile`: the Task 1 profile build with `-t integration_test/wheel_drag_performance_test.dart`, and again with `-t integration_test/support/full_load_app.dart`, both succeed.
 - [ ] **Step 7: Commit** `test(ZOD-NFR-002): measure frame times of a full-load wheel drag`.
 
@@ -142,7 +142,7 @@ test('the full load is 11 markers and all 45 chords', () async {
 **Files:**
 - Create: `docs/spikes/ZOD-NFR-002-wheel-drag-frame-rate.md`
 
-- [ ] **Step 1: Preconditions.** `ADB="$LOCALAPPDATA/Android/Sdk/platform-tools/adb.exe"`; `"$ADB" devices` shows `device` (it showed `offline` on 2026-12-14); `"$ADB" -s <device id> shell getprop ro.product.model` prints `SM-A515F`. TalkBack off, battery saver off, screen kept awake. Ask the owner before installing: this replaces the earlier test build in `com.zodiann.app.devicetest`, if one is there.
+- [ ] **Step 1: Preconditions.** `ADB="$LOCALAPPDATA/Android/Sdk/platform-tools/adb.exe"`; `"$ADB" devices` shows `device` (it showed `offline` on 2026-12-14); `"$ADB" -s <device id> shell getprop ro.product.model` prints `SM-A515F`. TalkBack off, battery saver off, screen kept awake. `"$ADB" -s <device id> shell settings get secure enabled_accessibility_services` prints `null` or nothing; record what it prints otherwise, and Step 3 must show `semantics` false or the figures include semantics work. Ask the owner before installing: this replaces the earlier test build in `com.zodiann.app.devicetest`, if one is there.
 - [ ] **Step 2: Install and start the test.** Build the test APK (Task 2 Step 6), check its package id (Task 1 Step 5), then `"$ADB" -s <device id> install -r -t build/app/outputs/flutter-apk/app-profile.apk`, `logcat -c`, `shell am start -n com.zodiann.app.devicetest/com.zodiann.app.MainActivity`.
 - [ ] **Step 3: Read the result** after about 90 s: `logcat -d -s flutter` shows `PERF env`, three `PERF run` lines and `All tests passed!`. If the profile build prints no test output, stop and report; do not switch to a debug build. Also record the rendering backend line logcat prints at start (Impeller, Vulkan or OpenGL ES).
 - [ ] **Step 4: Check the numbers make sense:** `refreshRate` is 60; each `frame_count` is near 600. A much lower count, or intervals over 25 ms, is not assumed to be the test's fault: find out whether the test failed to pump every display frame or the app missed frames before judging, and record which.
@@ -171,8 +171,8 @@ Only when D4 passed.
 | C2 | Critical | The result line would be cut off in logcat before `frame_count` | Applied: a key whitelist |
 | I1 | Important | Skipped frames were not measured | Applied: frame-interval figures, and Task 3 Step 4 reworded |
 | M1–M8 | Minor | `print` lint, `l10n` undefined, empty crossings panel, ℞ wording, `flutter attach` flags, pointer overlay, lint before the Task 1 commit, profile APK convention | Applied |
-| U1 | User decision | The pass rule | Open: D4 |
-| U2 | User decision | `FrameTiming` in place of a DevTools session | Open: D6 |
+| U1 | User decision | The pass rule | Resolved: D4 |
+| U2 | User decision | `FrameTiming` in place of a DevTools session | Resolved: D6 |
 
 **Round 2 (focused): needs user decision.** No Critical or Important finding.
 
@@ -180,4 +180,6 @@ Only when D4 passed.
 |---|---|---|---|
 | M9 | Minor | U2 was not stated as a choice; D4 did not say whether the interval figures gate | Applied: D4, D6 |
 
-**Open items:** U1 (D4) and U2 (D6).
+**Open items:** none.
+
+**Revision (focused):** Task 2 Step 5 and Task 3 Step 1 check that semantics are really off, because an accessibility service on the phone keeps them on whatever the test asks for.
