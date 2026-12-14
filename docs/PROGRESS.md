@@ -104,6 +104,8 @@ Verified record of actual development state. See `docs/development/TASKS.md` for
 
 ## Current Task
 
+- **ZOD-NAV-005 (responsive drawer checks): planned 2026-12-14, awaiting the owner's approval; nothing implemented.** Plan: `docs/plans/ZOD-NAV-005-responsive-drawer.md` (one plan-review round). Branch `task/ZOD-NAV-005-responsive-drawer`. Tests only: the behaviour was built by ZOD-NAV-002.
+
 - **ZOD-NAV-004 (drawer and top-bar accessibility): Done 2026-12-14; implemented, independently reviewed, verified on the host (code head `083bccb`) and checked on an Android phone.** Plan: `docs/plans/ZOD-NAV-004-drawer-accessibility.md`. The hamburger has a spoken state, focus lands on the active drawer item and returns to the hamburger on every close. ZOD-NFR-006 waits for all screens to be built.
 
 - **ZOD-SQR-011 (keyboard and screen-reader cell selection): Done 2026-12-14.** Plan: `docs/plans/ZOD-SQR-011-keyboard-cell-selection.md`. Arrow keys move the selection with a focus ring; each cell has its own semantics node (cached list). The product owner confirmed that TalkBack works on a physical phone. Not tried: a hardware keyboard on a device. `squareCellNotSelected` (en "not selected", he "לא נבחר") is an approved exception to the rule that copy comes from `kit.js` only.

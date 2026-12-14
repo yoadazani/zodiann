@@ -118,7 +118,7 @@ await tester.pumpAndSettle();
 
 - [ ] **Step 5: Run the file**
 
-From `apps/astro_mobile`: `../../.fvm/flutter_sdk/bin/flutter test test/navigation/drawer_shell_test.dart`; record the exit code and the counts. Expected: exit 0. These tests describe behaviour that already exists, so no RED run is expected; Step 6 is what shows they can fail.
+From `apps/astro_mobile`: `../../.fvm/flutter_sdk/bin/flutter test test/navigation/drawer_shell_test.dart`; record the exit code and the counts. Expected: exit 0, 29 tests pass. These tests describe behaviour that already exists, so no RED run is expected; Step 6 is what shows they can fail.
 
 - [ ] **Step 6: Mutation checks** — apply one mutant, run the file, confirm a non-zero exit with the named failures, restore the file (`git diff --stat` must then list only the test), and only then apply the next.
 
@@ -127,12 +127,16 @@ From `apps/astro_mobile`: `../../.fvm/flutter_sdk/bin/flutter test test/navigati
 | M1 | `zodiann_dimensions.dart`: `drawerWidthFactor` 0.86 → 0.9 | the 320 and 360 width cases |
 | M2 | same file: `drawerMaxWidth` 320.0 → 340.0 | the widths from 390 up |
 | M3 | `zodiann_drawer_route.dart`, `_swipeable`: `final width = 320.0;` | swipe after resize (both languages) |
-| M4 | `app_shell.dart`: at width ≥ 1100 the body is `Row(children: [ZodiannDrawer(...), Expanded(child: widget.child)])` | the 1100 and 1440 cases |
+| M4 | `app_shell.dart`: at width ≥ 1100 the body is `Row(children: [_DrawerPanel(router: GoRouter.of(context)), Expanded(child: widget.child)])` | the 1100 and 1440 cases |
+| M4b | `app_shell.dart`: the M4 `Row` when width ≥ 700 and < 1100, otherwise `widget.child` | the 700 and 1099 cases |
 | M5 | `app_shell.dart`: `onMenuPressed: width >= 1100 ? null : _openDrawer` | the 1100 and 1440 cases |
+| M6 | `app_shell.dart`, `_openDrawer`: `final openWidth = ZodiannDrawer.widthFor(MediaQuery.sizeOf(context).width);` and `builder: (_) => SizedBox(width: openWidth, child: _DrawerPanel(router: router))` | resize and swipe after resize (both languages) |
 
 If a mutant survives, strengthen the test and rerun that mutant.
 
-- [ ] **Step 7: Commit**
+- [ ] **Step 7: Format, then commit**
+
+From `apps/astro_mobile`: `../../.fvm/flutter_sdk/bin/dart format test/navigation/drawer_shell_test.dart`; if it changed the file, rerun Step 5. Then, from the root:
 
 ```bash
 git add apps/astro_mobile/test/navigation/drawer_shell_test.dart
@@ -150,8 +154,16 @@ git commit -m "test(ZOD-NAV-005): pin the drawer's width and overlay across brea
 
 - [ ] **Step 3: Device check (Android phone, only after the owner approves how the build is installed).** The installed app is not overwritten or removed without that approval. In English and Hebrew: open in portrait (a scrim strip shows beside the panel); rotate to landscape with the drawer open (the panel stays 320 wide, the list scrolls to About); swipe it closed; rotate back. Tablet and desktop widths rest on the host tests only.
 
-- [ ] **Step 4: Records.** Tick both acceptance criteria, naming the tests and the commit; say in the task Notes that no production code changed, that no tablet capture exists, and what the device check covered. Update `TASKS.md` and PROGRESS. Commit, push, open the pull request, record its link.
+- [ ] **Step 4: Records.** Tick both acceptance criteria, naming the tests and the commit, and set the task file's Status to Done. Say in its Notes that no production code changed, that the drawer is deliberately not breakpoint-aware (NAV-7, MASTER §5: the three breakpoints are applied as test widths), that no tablet capture exists, and what the device check covered. Update `TASKS.md` and PROGRESS. Commit, push, open the pull request, record its link.
 
 ## Plan review
 
-Pending.
+**Round 1 (2026-12-14): Approve.** No Critical or Important finding, nothing needing an owner decision, so no round 2. The reviewer ran the planned tests on unchanged code in a scratch copy: 29 of 29 passed, and mutants M1 to M5, M4b and M6 failed the cases named. All five Minors applied:
+
+- R1: M4 reuses `_DrawerPanel` instead of an unspecified `ZodiannDrawer(...)`.
+- R2: added mutants M4b (docking in the tablet band) and M6 (width captured at open).
+- R3: format before the commit.
+- R4: task Status and the not-breakpoint-aware reading recorded in the task file.
+- R5: expected test count (29).
+
+Open items: none.
