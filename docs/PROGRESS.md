@@ -103,7 +103,7 @@ Verified record of actual development state. See `docs/development/TASKS.md` for
 
 ## Current Task
 
-- **ZOD-NAV-004 (drawer and top-bar accessibility): planning, 2026-12-14.** Plan: `docs/plans/ZOD-NAV-004-drawer-accessibility.md`; reviewed in two rounds, awaiting approval. Branch `task/ZOD-NAV-004-drawer-accessibility`. ZOD-NFR-006 waits for this task and for all screens to be built (owner decision).
+- **ZOD-NAV-004 (drawer and top-bar accessibility): planning, 2026-12-14.** Plan: `docs/plans/ZOD-NAV-004-drawer-accessibility.md`; reviewed in two rounds, awaiting approval. Branch `task/ZOD-NAV-004-drawer-accessibility`. ZOD-NFR-006 waits for this task and for all screens to be built.
 
 - **ZOD-SQR-011 (keyboard and screen-reader cell selection): Done 2026-12-14.** Plan: `docs/plans/ZOD-SQR-011-keyboard-cell-selection.md`. Arrow keys move the selection with a focus ring; each cell has its own semantics node (cached list). The product owner confirmed that TalkBack works on a physical phone. Not tried: a hardware keyboard on a device. `squareCellNotSelected` (en "not selected", he "לא נבחר") is an approved exception to the rule that copy comes from `kit.js` only.
 - **ZOD-SQR-018 (the square legend): Done 2026-12-14; implemented, independently reviewed, verified on the host (code head `eb126c5`) and checked on an Android phone.** Plan: `docs/plans/ZOD-SQR-018-square-legend.md` (two plan-review rounds). `SquareLegend` in `feature_square`, in the square panel. Independent review of the whole branch: no code defect; minors deferred (task file notes).

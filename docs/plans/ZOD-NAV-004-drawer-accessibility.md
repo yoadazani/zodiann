@@ -23,7 +23,7 @@
 - **D1, spoken state.** Flutter 3.50.0's Android bridge (`AccessibilityBridge.java`) reads the expanded flag only to send a change event on API 36; it sets nothing on the node, so `Semantics(expanded:)` alone is silent in TalkBack. The hamburger therefore also gets a semantics `value`: new strings `menuCollapsed` ("collapsed" / "מכווץ") and `menuExpanded` ("expanded" / "מורחב"). They are not in `kit.js`: a documented exception to the copy rule, as `squareCellNotSelected` is.
 - **D2:** `expanded` is set as well, for semantic correctness. Neither Android nor iOS speaks it in 3.50.0, so D1's value is the spoken state on both.
 - **D3:** while the drawer is open the hamburger is behind the modal scrim and not in the semantics tree, so "expanded" cannot be heard there. The state is still tracked and tested. Criterion 1 counts as met when TalkBack is heard to say "collapsed" on the closed hamburger; the task Notes say why "expanded" cannot be heard.
-- **D4:** focus is requested on touch too. Flutter shows the ring only in the traditional highlight mode (keyboard or mouse), so a mouse user sees a ring on the active item on open and on the hamburger on close. This is accepted as an exception to the keyboard-only ring.
+- **D4:** focus is requested on touch too. Flutter shows the ring only in the traditional highlight mode (keyboard or mouse), so a mouse user sees a ring on the active item on open and on the hamburger on close. This is the one exception to the keyboard-only ring.
 - **D5:** input focus alone is not relied on for TalkBack. The app also sends `FocusSemanticEvent` once the open or close transition has finished. Only a device can prove TalkBack follows it (Task 6). Android also reports the input-focus change from autofocus at the start of the slide; the timing test covers only the explicit event.
 - **D6:** the drawer route is named by its wordmark (`namesRoute`, no new copy), following the dialog convention.
 
@@ -233,7 +233,7 @@ The VoiceOver checks (ZOD-IOS-011); responsive drawer behaviour (ZOD-NAV-005); t
 | M9 wording of D1 | Minor | Applied |
 | U1 new copy | Decision | Two strings added (D1) |
 | U2 "expanded" cannot be heard | Decision | "Collapsed" heard meets criterion 1 (D3) |
-| U3 focus ring for mouse users | Decision | Accepted (D4) |
+| U3 focus ring for mouse users | Decision | Mouse users see the ring (D4) |
 | U4 pop during a swipe | Decision | Fixed in Task 3 |
 
 ### Round 2: approve after corrections
