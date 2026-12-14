@@ -58,6 +58,7 @@ No direct design reference applies.
 
 - **Blocked: macOS access and an iOS device** (owner constraint 2026-11-20: no spending).
 - The wording of the parents' criteria now names TalkBack; the VoiceOver clauses are here. Nothing was dropped.
+- **From ZOD-SQR-011 (2026-12-14):** each square cell has its own semantics node (label, selected state, tap action; `SquareCellSemantics`), for VoiceOver to check. An unselected cell's label ends with "not selected", added for Android; check that VoiceOver does not say it twice.
 
 ---
 

@@ -759,4 +759,7 @@ class ZodiannLocalizationsEn extends ZodiannLocalizations {
   @override
   String get squareLegendAngleRule =>
       'Angle = 45° × i ÷ k, where k is the ring and i counts steps clockwise from the axis of cell 2, west of the center.';
+
+  @override
+  String get squareCellNotSelected => 'not selected';
 }

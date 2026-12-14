@@ -1,9 +1,11 @@
 import 'dart:ui' show Canvas, Size;
 
 import 'package:flutter/foundation.dart' show listEquals;
-import 'package:flutter/rendering.dart' show CustomPainter;
+import 'package:flutter/rendering.dart'
+    show CustomPainter, SemanticsBuilderCallback;
 import 'package:shared_ui/shared_ui.dart' show SquareColors, ZodiannSurfaces;
 
+import 'square_cell_semantics.dart';
 import 'square_grid_geometry.dart';
 import 'square_label_cache.dart';
 import 'square_layer.dart';
@@ -20,6 +22,8 @@ class SquarePainter extends CustomPainter {
     required this.layers,
     this.selectedCell,
     this.todayCell,
+    this.focusedCell,
+    this.semantics,
   });
 
   /// Where each cell is: the geometry the labels were built for, so the two
@@ -45,6 +49,35 @@ class SquarePainter extends CustomPainter {
   /// Today's cell number, if any; it may lie outside the square.
   final int? todayCell;
 
+  /// The cell with the keyboard focus, if any.
+  final int? focusedCell;
+
+  /// The cells' semantics, or null for no nodes.
+  final SquareCellSemantics? semantics;
+
+  // Flutter calls it only while semantics are on.
+  @override
+  SemanticsBuilderCallback? get semanticsBuilder {
+    final cells = semantics;
+    if (cells == null) return null;
+    return (_) =>
+        cells.nodes(geometry, selectedCell: selectedCell, todayCell: todayCell);
+  }
+
+  @override
+  bool shouldRebuildSemantics(SquarePainter oldDelegate) {
+    final before = oldDelegate.semantics;
+    final now = semantics;
+    if (before == null || now == null) return before != now;
+    return !identical(before.labels, now.labels) ||
+        oldDelegate.geometry != geometry ||
+        oldDelegate.selectedCell != selectedCell ||
+        oldDelegate.todayCell != todayCell ||
+        before.todayLabel != now.todayLabel ||
+        before.notSelectedLabel != now.notSelectedLabel ||
+        before.textDirection != now.textDirection;
+  }
+
   @override
   void paint(Canvas canvas, Size size) {
     final drawing = SquareDrawing(
@@ -55,6 +88,7 @@ class SquarePainter extends CustomPainter {
       labels: labels,
       selectedCell: selectedCell,
       todayCell: todayCell,
+      focusedCell: focusedCell,
     );
     for (final layer in layers) {
       layer.paint(drawing);
@@ -69,5 +103,6 @@ class SquarePainter extends CustomPainter {
       oldDelegate.surfaces != surfaces ||
       oldDelegate.selectedCell != selectedCell ||
       oldDelegate.todayCell != todayCell ||
+      oldDelegate.focusedCell != focusedCell ||
       !listEquals(oldDelegate.layers, layers);
 }
