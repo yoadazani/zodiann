@@ -51,13 +51,29 @@
 
 - [ ] **Step 1: Write the failing test**
 
-Follow `test/platform_links_test.dart`: paths relative to the package root, `dart:io` reads. `gradleMin` is the integer captured by `^\s*minSdk\s*=\s*(\d+)\s*$` (multiline) in `android/app/build.gradle.kts`.
+Follow `test/platform_links_test.dart`: paths relative to the package root, `dart:io` reads. The snippet is not `dart format` output; Step 5 formats it.
 
 ```dart
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+
+String _read(String path) => File(path).readAsStringSync();
+
+void main() {
+  final gradle = _read('android/app/build.gradle.kts');
+  // Null, not a throw, so each test fails on its own.
+  final gradleMin = int.tryParse(
+    RegExp(r'^\s*minSdk\s*=\s*(\d+)\s*$', multiLine: true)
+            .firstMatch(gradle)
+            ?.group(1) ??
+        '',
+  );
+
 // ZOD-NFR-011: the minimum Android version is stated once in the build file,
 // matches the decision record, and is not below the pinned Flutter's floor.
 test('the build file pins one literal minSdk of 24', () {
-  expect(RegExp(r'^\s*minSdk\b', multiLine: true).allMatches(gradle), hasLength(1));
+  expect(RegExp(r'^\s*minSdk(Version)?\b', multiLine: true).allMatches(gradle), hasLength(1));
   expect(gradleMin, 24);
 });
 
@@ -71,6 +87,7 @@ test('the decision record states the same minimum', () {
 test('pubspec.yaml points at the decision record', () {
   expect(_read('pubspec.yaml'),
       contains('docs/decisions/ZOD-NFR-011-supported-android-versions.md'));
+  expect(_read('pubspec.yaml'), contains('API $gradleMin'));
 });
 
 test('the minimum is not below the pinned Flutter floor', () {
@@ -90,16 +107,17 @@ test('no manifest overrides the minimum', () {
     expect(file.readAsStringSync(), isNot(contains('overrideLibrary')), reason: variant);
   }
 });
+}
 ```
 
 - [ ] **Step 2: Run it and confirm it fails**
 
 Run, from `apps/astro_mobile`: `$HOME/fvm/versions/3.50.0/bin/flutter test test/platform_versions_test.dart`
-Expected: non-zero exit. The literal test, the record test and the pubspec test fail; the manifest test passes.
+Expected: non-zero exit; 1 passed, 4 failed. The literal test and the floor test fail because no literal `minSdk` exists, the record test because the record is missing, the pubspec test because there is no reference; the manifest test passes.
 
 - [ ] **Step 3: Implement**
 
-`build.gradle.kts`: replace `minSdk = flutter.minSdkVersion` with `minSdk = 24`, with the comment `// ZOD-NFR-011: Android 7.0, see docs/decisions/ZOD-NFR-011-supported-android-versions.md`.
+`build.gradle.kts`: replace the line `minSdk = flutter.minSdkVersion` with two lines, the comment on its own line above: `// ZOD-NFR-011: Android 7.0, see docs/decisions/ZOD-NFR-011-supported-android-versions.md`, then `minSdk = 24`. No trailing comment on the `minSdk` line (the test would not match it).
 
 `pubspec.yaml`: add under `environment:` the comment `# ZOD-NFR-011: the minimum Android version (API 24) is set in android/app/build.gradle.kts; see docs/decisions/ZOD-NFR-011-supported-android-versions.md.`
 
@@ -107,16 +125,18 @@ The record has these sections and facts:
 - The line `Minimum: Android 7.0 (API 24)`.
 - Why: NFR-C1; the pinned Flutter 3.50.0 floor; D1 and D2.
 - Range: no maximum; `compileSdk` and `targetSdk` 36 come from Flutter.
-- Native code: the build hooks compile for the app's `minSdk` (ZOD-FND-003), checked in Task 2.
-- Verified: what Task 2 checks. **Not verified:** running on API 24 to 27. The oldest version the app has run on is API 28 (ZOD-FND-005).
-- When Flutter is upgraded: the host test fails if the new floor is higher; change the value and this record together.
+- Native code: the build hooks compile for the app's `minSdk`, which the Flutter tool passes to them (`FlutterPlugin.kt`, `BaseFlutterTaskHelper.kt` `-dMinSdkVersion`, `native_assets.dart`).
+- `Verified: pending (Task 2)`. **Not verified:** running on API 24 to 27. The oldest version the app has run on is API 28, on an x86 emulator (ZOD-FND-005).
+- When Flutter is upgraded: the host test fails if the new floor is higher; change the Gradle value, this record, the pubspec comment and `platform_versions_test.dart` together.
 - iOS: ZOD-IOS-008.
 
 - [ ] **Step 4: Run the test and confirm it passes**
 
 Same command. Expected: exit 0, 5 passed.
 
-- [ ] **Step 5: Commit**
+- [ ] **Step 5: Format, run the gates, commit**
+
+From `apps/astro_mobile`: `$HOME/fvm/versions/3.50.0/bin/dart format test/platform_versions_test.dart`. From the repository root, one at a time, each exit 0: `$HOME/fvm/versions/3.50.0/bin/dart run melos run lint`, then `$HOME/fvm/versions/3.50.0/bin/dart run melos run test`.
 
 ```bash
 git add apps/astro_mobile/test/platform_versions_test.dart apps/astro_mobile/android/app/build.gradle.kts apps/astro_mobile/pubspec.yaml docs/decisions/ZOD-NFR-011-supported-android-versions.md
@@ -134,18 +154,24 @@ Expected: exit 0, with no "minSdkVersion" warning or manifest merger error.
 
 - [ ] **Step 2: Check what the APK declares**
 
+`<Android SDK>` is `sdk.dir` in `android/local.properties`; do not commit the path.
+
 Run: `<Android SDK>/build-tools/36.0.0/aapt2 dump badging build/app/outputs/flutter-apk/app-debug.apk`
 Expected: the minimum SDK line reads `'24'`.
 
 - [ ] **Step 3: Check every native library**
 
-Unzip `lib/` from the APK into the session scratchpad, then run `<Android SDK>/ndk/28.2.13676358/toolchains/llvm/prebuilt/windows-x86_64/bin/llvm-readelf -n` on each `.so`.
-Expected: in the `.note.android.ident` note, the first four bytes (little endian) are the API level. It is 24 (`18 00 00 00`) for `libswisseph.so` and `libastronomy.so`, and 24 or less for every other library that has the note. List any library without the note in the record.
+Run `unzip -q <apk> -d <new scratchpad directory>` (the whole APK), then run `<Android SDK>/ndk/28.2.13676358/toolchains/llvm/prebuilt/windows-x86_64/bin/llvm-readelf -x .note.android.ident` on each `lib/*/*.so`. (`-n` cannot read one of the libraries.)
+Expected: the four bytes after `Android\0` in the dump are the API level, little endian. `18 00 00 00` (24) for `libswisseph.so` and `libastronomy.so` in every ABI; 24 or less (for example `15 00 00 00`, 21) for every other library that has the section. List any library without the section in the record.
 
-- [ ] **Step 4: Run the gates**
+- [ ] **Step 4: Run the gates again**
 
-From the repository root, one at a time, each expected exit 0: `$HOME/fvm/versions/3.50.0/bin/dart run melos run lint`; `$HOME/fvm/versions/3.50.0/bin/dart test test/architecture`; from `apps/astro_mobile`, `$HOME/fvm/versions/3.50.0/bin/flutter test`.
+From the repository root, one at a time, each exit 0: `melos run lint`, then `melos run test` (as in Task 1 Step 5).
 
-- [ ] **Step 5: Record the results**
+- [ ] **Step 5: Independent review**
 
-Fill the record's Verified section with the APK value and the per-library levels. Then tick the criterion, set the task Done in the task file and `TASKS.md`, update `PROGRESS.md`, and commit as `docs(ZOD-NFR-011): record completion`.
+One review of the whole branch (`superpowers:requesting-code-review`) by a fresh reviewer. Resolve Critical and Important findings test-first, and rerun the gates if anything changed.
+
+- [ ] **Step 6: Record the results**
+
+Fill the record's Verified section with the APK value and the per-library levels, and state "debug APK; the release build was not checked". Then tick the criterion, set the task Done in the task file and `TASKS.md`, and update `PROGRESS.md`, adding D1 and D2 to Technical Decisions. `git add` the record, the task file, `TASKS.md`, `PROGRESS.md` and this plan; commit as `docs(ZOD-NFR-011): record completion`.
