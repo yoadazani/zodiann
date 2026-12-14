@@ -48,6 +48,8 @@
   "screenAboutTitle": "אודות ומקורות",
   "screenAboutSubtitle": "גרסה, מקורות ושיטה",
   "openMenu": "פתיחת תפריט",
+  "menuCollapsed": "מכווץ",
+  "menuExpanded": "מורחב",
   "actionSave": "שמירה",
   "actionExportXlsx": "ייצוא לאקסל",
   "closeMenu": "סגירת תפריט",

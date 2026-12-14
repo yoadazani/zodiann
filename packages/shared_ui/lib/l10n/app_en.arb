@@ -192,6 +192,14 @@
   "@openMenu": {
     "description": "Accessibility label of the top bar's hamburger button (NAV-1, NAV-6; kit.js openMenu)."
   },
+  "menuCollapsed": "collapsed",
+  "@menuCollapsed": {
+    "description": "Spoken state of the top bar's hamburger (NAV-6); not kit.js copy (ZOD-NAV-004)."
+  },
+  "menuExpanded": "expanded",
+  "@menuExpanded": {
+    "description": "Spoken state of the top bar's hamburger (NAV-6); not kit.js copy (ZOD-NAV-004)."
+  },
   "actionSave": "Save",
   "@actionSave": {
     "description": "Square screen top-bar action: save the square (kit.js save)."

@@ -390,6 +390,18 @@ abstract class ZodiannLocalizations {
   /// **'Open menu'**
   String get openMenu;
 
+  /// Spoken state of the top bar's hamburger (NAV-6); not kit.js copy (ZOD-NAV-004).
+  ///
+  /// In en, this message translates to:
+  /// **'collapsed'**
+  String get menuCollapsed;
+
+  /// Spoken state of the top bar's hamburger (NAV-6); not kit.js copy (ZOD-NAV-004).
+  ///
+  /// In en, this message translates to:
+  /// **'expanded'**
+  String get menuExpanded;
+
   /// Square screen top-bar action: save the square (kit.js save).
   ///
   /// In en, this message translates to:
