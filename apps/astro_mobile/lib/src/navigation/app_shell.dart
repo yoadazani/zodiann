@@ -1,3 +1,4 @@
+import 'package:flutter/semantics.dart' show FocusSemanticEvent;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -23,7 +24,11 @@ import 'warm_link.dart';
 /// on the root navigator (`showZodiannDrawer`), never part of this layout.
 /// Its items navigate and close it, and the panel closes on an incoming warm
 /// deep link (ZOD-NAV-003); see [_DrawerPanel].
-class AppShell extends StatelessWidget {
+///
+/// The shell tracks whether the drawer is open, for the hamburger's spoken
+/// state, and gives the hamburger the focus back every time the drawer closes
+/// (NAV-6, ZOD-NAV-004).
+class AppShell extends StatefulWidget {
   const AppShell({super.key, required this.route, required this.child});
 
   /// The active screen.
@@ -33,7 +38,25 @@ class AppShell extends StatelessWidget {
   final Widget child;
 
   @override
+  State<AppShell> createState() => _AppShellState();
+}
+
+class _AppShellState extends State<AppShell> {
+  final FocusNode _menuFocus = FocusNode(debugLabel: 'hamburger');
+  bool _drawerOpen = false;
+
+  /// Counts openings, so only the latest one acts when its drawer closes.
+  int _opening = 0;
+
+  @override
+  void dispose() {
+    _menuFocus.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final route = widget.route;
     final l = ZodiannLocalizations.of(context);
     final width = MediaQuery.sizeOf(context).width;
     return Scaffold(
@@ -44,7 +67,10 @@ class AppShell extends StatelessWidget {
           title: route.title(l),
           subtitle: route.subtitle(l),
           menuLabel: l.openMenu,
-          onMenuPressed: () => _openDrawer(context),
+          onMenuPressed: _openDrawer,
+          menuExpanded: _drawerOpen,
+          menuStateLabel: _drawerOpen ? l.menuExpanded : l.menuCollapsed,
+          menuFocusNode: _menuFocus,
           actions: switch (route) {
             AppRoute.square => [
               ZodiannTopBarAction(
@@ -66,16 +92,33 @@ class AppShell extends StatelessWidget {
           },
         ),
       ),
-      body: child,
+      body: widget.child,
     );
   }
 
   /// Opens the drawer. Its panel resolves the localizations and the active
   /// route inside itself, so a locale change or a screen change while it is
   /// open updates it; only the router is captured.
-  void _openDrawer(BuildContext context) {
+  Future<void> _openDrawer() async {
     final router = GoRouter.of(context);
-    showZodiannDrawer(context, builder: (_) => _DrawerPanel(router: router));
+    final closed = showZodiannDrawer(
+      context,
+      builder: (_) => _DrawerPanel(router: router),
+    );
+    // Only the latest call acts on the close: a drawer replaced while it was
+    // closing must not take the focus from the new one.
+    final opening = ++_opening;
+    setState(() => _drawerOpen = true);
+    await closed;
+    if (!mounted || opening != _opening) return;
+    setState(() => _drawerOpen = false);
+    _menuFocus.requestFocus();
+    // The screen reader is asked once the collapsed state has been drawn.
+    await WidgetsBinding.instance.endOfFrame;
+    if (!mounted || opening != _opening) return;
+    _menuFocus.context?.findRenderObject()?.sendSemanticsEvent(
+      const FocusSemanticEvent(),
+    );
   }
 }
 

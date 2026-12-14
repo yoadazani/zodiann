@@ -74,6 +74,9 @@ class ZodiannTopBar extends StatelessWidget implements PreferredSizeWidget {
     required this.menuLabel,
     required this.onMenuPressed,
     this.actions = const [],
+    this.menuExpanded,
+    this.menuStateLabel,
+    this.menuFocusNode,
   });
 
   /// The screen title.
@@ -87,6 +90,15 @@ class ZodiannTopBar extends StatelessWidget implements PreferredSizeWidget {
 
   /// Called by the hamburger. Null disables it.
   final VoidCallback? onMenuPressed;
+
+  /// Whether the menu the hamburger opens is open (NAV-6).
+  final bool? menuExpanded;
+
+  /// [menuExpanded] in words, the hamburger's spoken value.
+  final String? menuStateLabel;
+
+  /// The hamburger's focus node, so the caller can give it focus back.
+  final FocusNode? menuFocusNode;
 
   /// The screen's actions, in order from the start side.
   final List<ZodiannTopBarAction> actions;
@@ -195,6 +207,9 @@ class ZodiannTopBar extends StatelessWidget implements PreferredSizeWidget {
                       icon: const ZodiannIcon(ZodiannIcons.menu),
                       semanticLabel: menuLabel,
                       onPressed: onMenuPressed,
+                      expanded: menuExpanded,
+                      semanticValue: menuStateLabel,
+                      focusNode: menuFocusNode,
                     ),
                     const SizedBox(width: ZodiannSpace.s3),
                     Expanded(child: titles),

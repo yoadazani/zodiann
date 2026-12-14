@@ -1,11 +1,13 @@
 import 'dart:math' as math;
 
+import 'package:flutter/semantics.dart' show FocusSemanticEvent;
 import 'package:material_ui/material_ui.dart';
 
 import '../icons/zodiann_icon.dart';
 import '../icons/zodiann_icon_data.dart';
 import '../icons/zodiann_icons.g.dart';
 import '../theme/tokens/zodiann_dimensions.dart';
+import '../theme/tokens/zodiann_states.dart';
 import '../theme/zodiann_elevation.dart';
 import '../theme/zodiann_surfaces.dart';
 import '../theme/zodiann_text_styles.dart';
@@ -147,12 +149,17 @@ class ZodiannDrawer extends StatelessWidget {
             const ZodiannLogo(size: ZodiannSize.logoDrawer),
             const SizedBox(width: ZodiannSpace.s3),
             Expanded(
-              child: Text(
-                wordmark,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                softWrap: false,
-                style: styles.drawerWordmark,
+              // Names the drawer's route for a screen reader, as a dialog's
+              // title does (ZOD-NAV-004).
+              child: Semantics(
+                namesRoute: true,
+                child: Text(
+                  wordmark,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  softWrap: false,
+                  style: styles.drawerWordmark,
+                ),
               ),
             ),
             ZodiannIconButton(
@@ -263,19 +270,83 @@ class ZodiannDrawer extends StatelessWidget {
   }
 }
 
-class _DrawerItem extends StatelessWidget {
+/// One item. The one that is active when the drawer opens takes the keyboard
+/// focus, and the screen reader's once the panel has arrived (NAV-6,
+/// ZOD-NAV-004).
+class _DrawerItem extends StatefulWidget {
   const _DrawerItem({required this.item});
 
   final ZodiannDrawerItem item;
 
   @override
+  State<_DrawerItem> createState() => _DrawerItemState();
+}
+
+class _DrawerItemState extends State<_DrawerItem> {
+  /// Fixed when the drawer opens: a later change of the active item moves no
+  /// focus. The selected mark itself follows the item.
+  late final bool _focusOnOpen = widget.item.selected;
+  Animation<double>? _opening;
+  bool _asked = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_focusOnOpen || _asked || _opening != null) return;
+    final animation = ModalRoute.of(context)?.animation;
+    if (animation == null || animation.isCompleted) {
+      _askForScreenReaderFocus();
+    } else {
+      _opening = animation..addStatusListener(_onOpening);
+    }
+  }
+
+  void _onOpening(AnimationStatus status) {
+    if (status != AnimationStatus.completed) return;
+    _stopListening();
+    _askForScreenReaderFocus();
+  }
+
+  void _askForScreenReaderFocus() {
+    _asked = true;
+    WidgetsBinding.instance
+      ..addPostFrameCallback((_) {
+        if (!mounted) return;
+        // Settings and About can be below the fold in landscape. The focus
+        // ring outside the box is revealed with the item.
+        final box = context.findRenderObject()! as RenderBox;
+        box
+          ..showOnScreen(
+            rect: (Offset.zero & box.size).inflate(
+              ZodiannStates.focusRingGap + ZodiannStates.focusRingWidth,
+            ),
+          )
+          ..sendSemanticsEvent(const FocusSemanticEvent());
+      })
+      ..ensureVisualUpdate();
+  }
+
+  void _stopListening() {
+    _opening?.removeStatusListener(_onOpening);
+    _opening = null;
+  }
+
+  @override
+  void dispose() {
+    _stopListening();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final item = widget.item;
     final theme = Theme.of(context);
     final s = theme.extension<ZodiannSurfaces>()!;
     final styles = theme.extension<ZodiannTextStyles>()!;
     final selected = item.selected;
     return ZodiannPressable(
       onPressed: item.onTap,
+      autofocus: _focusOnOpen,
       semanticLabel: item.name,
       semanticHint: item.description,
       selected: selected,

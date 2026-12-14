@@ -42,6 +42,9 @@ Future<void> _pump(
   double topPadding = 0,
   double leftPadding = 0,
   double rightPadding = 0,
+  bool? menuExpanded,
+  String? menuStateLabel,
+  FocusNode? menuFocusNode,
 }) async {
   tester.view.physicalSize = Size(width, 800);
   tester.view.devicePixelRatio = 1;
@@ -73,6 +76,9 @@ Future<void> _pump(
             subtitle: subtitle,
             menuLabel: 'Open menu',
             onMenuPressed: onMenuPressed,
+            menuExpanded: menuExpanded,
+            menuStateLabel: menuStateLabel,
+            menuFocusNode: menuFocusNode,
             actions: actions,
           ),
         ),
@@ -336,6 +342,45 @@ void main() {
       isSemantics(label: 'Open menu', isButton: true, isEnabled: false),
     );
     handle.dispose();
+  });
+
+  testWidgets('the hamburger exposes its collapsed state', (tester) async {
+    final handle = tester.ensureSemantics();
+    await _pump(
+      tester,
+      menuExpanded: false,
+      menuStateLabel: 'collapsed',
+      onMenuPressed: () {},
+    );
+    expect(
+      tester.getSemantics(_hamburger),
+      isSemantics(
+        label: 'Open menu',
+        value: 'collapsed',
+        hasExpandedState: true,
+        isExpanded: false,
+        isButton: true,
+      ),
+    );
+    handle.dispose();
+  });
+
+  testWidgets('without a state the hamburger carries none', (tester) async {
+    final handle = tester.ensureSemantics();
+    await _pump(tester, onMenuPressed: () {});
+    final node = tester.getSemantics(_hamburger);
+    expect(node, isNot(isSemantics(hasExpandedState: true)));
+    expect(node.value, isEmpty);
+    handle.dispose();
+  });
+
+  testWidgets('menuFocusNode focuses the hamburger', (tester) async {
+    final node = FocusNode();
+    addTearDown(node.dispose);
+    await _pump(tester, menuFocusNode: node, onMenuPressed: () {});
+    node.requestFocus();
+    await tester.pump();
+    expect(node.hasPrimaryFocus, isTrue);
   });
 
   testWidgets(

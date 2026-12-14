@@ -23,22 +23,26 @@ final Expando<_ZodiannDrawerRoute> _openDrawers = Expando<_ZodiannDrawerRoute>(
 /// a tap on the scrim, the panel's close button, a swipe toward the start edge
 /// (mirrored in Hebrew) or the Android back button; each pops the route.
 ///
-/// A call while a drawer is open does nothing; one made while the previous
+/// A call while a drawer is open opens nothing; one made while the previous
 /// drawer is still closing opens a new drawer.
+///
+/// The future completes when the drawer has finished closing, not when the pop
+/// starts; an ignored call gets the open drawer's future (ZOD-NAV-004).
 Future<void> showZodiannDrawer(
   BuildContext context, {
   required WidgetBuilder builder,
 }) {
   final navigator = Navigator.of(context, rootNavigator: true);
   final existing = _openDrawers[navigator];
-  if (existing != null && existing.isActive) return Future<void>.value();
+  if (existing != null && existing.isActive) return existing.completed;
   final route = _ZodiannDrawerRoute(
     builder: builder,
     reduceMotion: MediaQuery.disableAnimationsOf(context),
     navigator: navigator,
   );
   _openDrawers[navigator] = route;
-  return navigator.push<void>(route);
+  navigator.push<void>(route);
+  return route.completed;
 }
 
 /// The route's progress: `easeOutCubic` opening and its flip closing (Flutter
@@ -65,7 +69,7 @@ class _ZodiannDrawerRoute extends PopupRoute<void> {
     required this.builder,
     required this.reduceMotion,
     required this._navigator,
-  });
+  }) : super(traversalEdgeBehavior: TraversalEdgeBehavior.closedLoop);
 
   final WidgetBuilder builder;
   final bool reduceMotion;
@@ -115,6 +119,8 @@ class _ZodiannDrawerRoute extends PopupRoute<void> {
 
   @override
   void dispose() {
+    // Disposed mid-swipe: the navigator must not stay in a user gesture.
+    _releaseNavigatorGesture();
     _progress?.dispose();
     if (identical(_openDrawers[_navigator], this)) {
       _openDrawers[_navigator] = null;
@@ -208,7 +214,8 @@ class _ZodiannDrawerRoute extends PopupRoute<void> {
 
   void _dragUpdate(DragUpdateDetails details, double width, bool rtl) {
     final c = controller;
-    if (c == null || !_gestureActive) return;
+    // Popped under the finger: the pop's own reverse finishes the close.
+    if (c == null || !_gestureActive || !isActive) return;
     // Toward the start edge closes: leftward in LTR, rightward in RTL.
     final delta = (rtl ? -1 : 1) * (details.primaryDelta ?? 0) / width;
     c.value = (c.value + delta).clamp(0.0, 1.0);
@@ -217,6 +224,14 @@ class _ZodiannDrawerRoute extends PopupRoute<void> {
   void _dragEnd(double velocity, bool rtl, DragEndDetails? details) {
     final c = controller;
     if (c == null || !_gestureActive) return;
+    if (!isActive) {
+      // Something else popped the route (a warm link), which cancels the
+      // pointer and ends the drag here. Leave the reverse alone and do not pop
+      // again (that would pop the screen below). The gesture flag stays set so
+      // the progress stays linear and the panel does not jump.
+      _releaseNavigatorGesture();
+      return;
+    }
     // Negative: toward the start edge.
     final toward = rtl ? -velocity : velocity;
     final bool settleOpen;

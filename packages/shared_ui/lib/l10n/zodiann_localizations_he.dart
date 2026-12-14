@@ -156,6 +156,12 @@ class ZodiannLocalizationsHe extends ZodiannLocalizations {
   String get openMenu => 'פתיחת תפריט';
 
   @override
+  String get menuCollapsed => 'מכווץ';
+
+  @override
+  String get menuExpanded => 'מורחב';
+
+  @override
   String get actionSave => 'שמירה';
 
   @override
