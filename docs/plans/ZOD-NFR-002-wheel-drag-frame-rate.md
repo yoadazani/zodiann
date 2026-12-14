@@ -28,8 +28,8 @@
 - **D6. `FrameTiming` instead of a DevTools session.** The task file's Implementation Details name the DevTools frame profiler. The test reads the engine's `FrameTiming` figures instead, which can be repeated; DevTools is attached only if a jump is seen.
 
 - **D7. Findings (Task 3; details in `docs/spikes/ZOD-NFR-002-wheel-drag-frame-rate.md`).** D4 fails. UI thread: every wheel label is laid out again on every frame (62 % of paint time). Raster thread: not isolated; the top bar's blur and one draw call per tick are suspects.
-- **D8. Know both causes before any committed app change.** Order: Task 6 Step 1, Task 7, a reviewed and approved raster task, Task 5, that raster task, Task 6 Steps 2 and 3, Task 4. The label cost is proven; the raster cost is not, and raster fails D4 on its own, so Task 5 alone cannot pass. No raster change is made on a suspicion. (Alternative, the product owner's choice: Task 5 and a measurement first, Task 7 only if something still fails.)
-- **D9. Drag by hand replaced by displayed frames (needs the product owner's agreement; replaces D4's last condition).** The product owner does not do the manual drag; the implementing session performs it and states what can and cannot be verified. In scripted slow (one turn in 6 s) and fast (one turn in 1 s) circular drags through Android's input service: the share of displayed frames coming more than 17 ms after the previous one is at most 3 %, as the median of 3 runs at each speed, **and** no present-to-present interval over 50 ms in any run. Both limits come from a baseline (the same injector scrolling the page, no wheel repaint: 0.8 to 2.8 % late, longest 50 ms). The 3 % limit is only 0.2 points above the worst baseline run. This counts skipped frames; it does not judge what a person perceives, and finger-to-screen lag stays unmeasured, so a close by D9 is recorded as "passed by frame count; not judged by eye". D4's build and raster limits are unchanged.
+- **D8. Know both causes before any committed app change.** No code change until the product owner approves this revision, including Task 6 Step 1's `tool/` files and Task 7's throwaway edits. Order: Task 6 Step 1, Task 7, a reviewed and approved raster task, Task 5, that raster task, Task 6 Steps 2 and 3, Task 4. The label cost is proven; the raster cost is not, and raster fails D4 on its own, so Task 5 alone cannot pass. No raster change is made on a suspicion. (Alternative, the product owner's choice: Task 5 and a measurement first, Task 7 only if something still fails; then Task 6 Step 3 goes to Task 7 when only raster or D9 fails, instead of stopping.)
+- **D9. Drag by hand replaced by displayed frames (needs the product owner's agreement; replaces D4's last condition).** The product owner does not do the manual drag; the implementing session performs it and states what can and cannot be verified. In scripted slow (one turn in 6 s) and fast (one turn in 1 s) circular drags through Android's input service: the share of displayed frames coming more than 17 ms after the previous one is at most 3 %, as the median of 3 runs at each speed, **and** no present-to-present interval over 50 ms in any run (no count in any histogram bucket above the 50 ms bucket). Both limits come from a baseline (the same injector scrolling the page, no wheel repaint: 0.8 to 2.8 % late, longest 50 ms). The 3 % limit is only 0.2 points above the worst baseline run. This counts skipped frames; it does not judge what a person perceives, and finger-to-screen lag stays unmeasured, so a close by D9 is recorded as "passed by frame count; not judged by eye". D4's build and raster limits are unchanged.
 
 ## Review Focus
 
@@ -143,7 +143,7 @@ Runs last (order in D8). Only when D4 (build and raster) and D9 passed.
 
 ### Task 5: Lay each wheel label out once
 
-No code change in Tasks 5 to 7 until the product owner approves this revision.
+Runs after the reviewed raster task is approved (D8).
 
 **Files:**
 - Create: `packages/feature_wheel/lib/src/canvas/wheel_text_cache.dart`
@@ -163,21 +163,25 @@ No code change in Tasks 5 to 7 until the product owner approves this revision.
 
 ### Task 6: Keep the drag driver and measure again
 
+Step 1 runs first; Steps 2 and 3 run after Task 5 and the raster task (D8).
+
 **Files:**
-- Create: `tool/wheel_drag/Circle.java` (the injector: arguments centre x, centre y, radius, seconds, seconds per turn; 120 moves a second) and `tool/wheel_drag/README.md`: build with `javac` and `d8` into a temporary directory outside the repository; run with `app_process`; the exact `dumpsys SurfaceFlinger --timestats` enable, clear, dump and disable commands, the layer read, the present-to-present histogram and the first bucket counted as late; a 9 s drag with the 6 s window starting 2 s in; how centre and radius in device pixels are obtained; the scroll baseline of D9; `-d <device id>` in every command; the check that the test app is in front before any touch; removal from the phone
+- Create: `tool/wheel_drag/Circle.java` (the injector: arguments centre x, centre y, radius, seconds, seconds per turn; 120 moves a second) and `tool/wheel_drag/README.md`: build with `javac` and `d8` into a temporary directory outside the repository; run with `app_process`; the exact `dumpsys SurfaceFlinger --timestats` enable, clear, dump and disable commands, the layer read, the present-to-present histogram and the first bucket counted as late; a 9 s slow drag (1.5 turns) and a 9.5 s fast drag (9.5 turns), the 6 s window starting 2 s in; the first bucket above the 50 ms bucket; how centre and radius in device pixels are obtained; the scroll baseline of D9; `-d <device id>` in every command; the check that the test app is in front before any touch; removal from the phone
 - Modify: `docs/spikes/ZOD-NFR-002-wheel-drag-frame-rate.md` (an "After the label cache" section)
 
 - [ ] **Step 1:** Add the two files; no change to the app. Commit `test(ZOD-NFR-002): drive circular drags on the phone`.
-- [ ] **Step 2:** Build the Task 3 test APK, check its id, install, make three runs. Then build with `-t integration_test/support/full_load_app.dart`, check the id, install, and run the D9 drags and the scroll baseline in the same session, under the Task 3 preconditions. Each drag lasts a non-whole number of turns, and screenshots before and after it (outside the counted window) show that the wheel turned and the page did not scroll; a run without this proof does not count. Record every figure, the commit, and the battery and thermal state; commit `docs(ZOD-NFR-002): measure after the fixes`.
+- [ ] **Step 2:** Build the Task 3 test APK, check its id, install, make three runs. Then build with `-t integration_test/support/full_load_app.dart`, check the id, install, and run the D9 drags and the scroll baseline in the same session, under the Task 3 preconditions. Scroll the page back to the top after the baseline, before any wheel drag. Each wheel drag lasts a non-whole number of turns, and screenshots before and after it (outside the counted window) show that the wheel turned and the page did not scroll; a run without this proof does not count. Record every figure, the commit, and the battery and thermal state; commit `docs(ZOD-NFR-002): measure after the fixes`.
 - [ ] **Step 3: Gate.** If D4's build and raster limits and D9 all pass, go to Task 4. Otherwise stop and report.
 
 ### Task 7: Isolate the raster cost
 
-Throwaway local edits, **never committed**, reverted after each build (`git status --short` clean afterwards). Each variant and, in the same session, an unedited build are measured with the Task 3 test build (three runs) and the D9 drags. The record (`docs/spikes/…`) holds each edit's diff.
+Runs after Task 6 Step 1 (D8).
+
+Throwaway local edits, **never committed**, reverted after each build (`git status --short` clean afterwards). Under the Task 3 preconditions, each variant and, in the same session, an unedited build are built twice with the same edit: the Task 3 test APK (three runs) and the `full_load_app.dart` APK (the D9 drags). Raster average, p99 and worst from `FrameTiming` decide between the suspects; the D9 figures are recorded only, because the UI thread is still slow at this point. The record (`docs/spikes/…`) holds each edit's diff.
 
 - [ ] **Step 1:** Build and measure with only the top bar's `BackdropFilter` removed.
 - [ ] **Step 2:** Build and measure with only the degree ticks drawn as one path per tick class.
-- [ ] **Step 3:** Record both, then **stop**. The chosen change, its effect on the design (the blur is visible when the page is scrolled under the bar) and its tests are added to this plan as a new task, reviewed, and approved before it is made.
+- [ ] **Step 3:** Record both, then **stop**. The chosen change, its effect on the design (the blur is visible when the page is scrolled under the bar) and its tests are added to this plan as a new task, reviewed, and approved before it is made. The new task is written against Task 5's interfaces (`context.text`, `endPaint`), since it runs after Task 5. If neither experiment explains the raster cost, report to the product owner before Task 5.
 
 ## Plan review
 
@@ -214,5 +218,13 @@ Throwaway local edits, **never committed**, reverted after each build (`git stat
 | M1–M7 | Minor | Stale wording, task order, build output, use after dispose, close-out notes | Applied |
 | U1 | User decision | D9 in place of the hand drag | Open; D9 now also caps the longest interval |
 | U2 | User decision | Raster isolation before or after the label fix | Open; D8 takes "before" |
+
+**Round 2 (focused): needs user decision.**
+
+| ID | Severity | Finding | Done |
+|---|---|---|---|
+| I8 | Important | A 9 s fast drag is a whole number of turns | Applied |
+| I9–I11 | Important | Task 7 builds and deciding figure; raster task written before Task 5; headers did not show the order | Applied |
+| M8–M11 | Minor | Approval gate, alternative's gate, the 50 ms bucket, PROGRESS line | Applied |
 
 **Open items:** U1, U2.
