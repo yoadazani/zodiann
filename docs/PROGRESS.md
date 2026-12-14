@@ -1389,7 +1389,7 @@ ZOD-FND-001, final run on 2026-11-12 (Flutter 3.50.0 / Dart 3.14.0 via FVM):
 
 ## Git State
 
-- **ZOD-NFR-002:** branch `task/ZOD-NFR-002-wheel-drag-frame-rate` (from `main` @ `16d60f1`); not pushed.
+- **ZOD-NFR-002:** branch `task/ZOD-NFR-002-wheel-drag-frame-rate` (from `main` @ `16d60f1`); pushed, PR https://github.com/yoadazani/zodiann/pull/136 (open, not merged). The PR holds the two fixes; the task stays open.
 - **ZOD-NFR-011:** branch `task/ZOD-NFR-011-minimum-android-version` (from `main` @ `92394cb`); code head `c857999`; [PR #135](https://github.com/yoadazani/zodiann/pull/135).
 - **ZOD-NAV-005:** branch `task/ZOD-NAV-005-responsive-drawer` (from `main` @ `8b603aa`); code head `a10f412`; [PR #134](https://github.com/yoadazani/zodiann/pull/134).
 - **ZOD-NAV-004:** branch `task/ZOD-NAV-004-drawer-accessibility` (from `main` @ `4bdfd2b`); code head `083bccb`; [PR #133](https://github.com/yoadazani/zodiann/pull/133).
