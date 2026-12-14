@@ -106,7 +106,7 @@ Verified record of actual development state. See `docs/development/TASKS.md` for
 
 ## Current Task
 
-- **ZOD-NFR-002 (wheel drag frame rate, NFR-P1): the build and the measurement test are in place (plan Tasks 1 and 2, 2026-12-14); nothing measured yet.** Plan: `docs/plans/ZOD-NFR-002-wheel-drag-frame-rate.md`. Branch `task/ZOD-NFR-002-wheel-drag-frame-rate`. Plan reviewed (two rounds). Next: plan Task 3 on the Galaxy A51; adb showed it as `unauthorized`.
+- **ZOD-NFR-002 (wheel drag frame rate, NFR-P1): In Progress; measured on a Galaxy A51 (2026-12-14) and the automated figures fail the pass rule (`docs/spikes/ZOD-NFR-002-wheel-drag-frame-rate.md`).** Plan: `docs/plans/ZOD-NFR-002-wheel-drag-frame-rate.md`. Branch `task/ZOD-NFR-002-wheel-drag-frame-rate`. Plan reviewed (two rounds). Next: the drag by hand, then finding the cause (plan D5).
 
 - **ZOD-NFR-011 (minimum Android version): Done 2026-12-14; implemented, independently reviewed and verified on the host (code head `c857999`).** Plan: `docs/plans/ZOD-NFR-011-minimum-android-version.md` (two plan-review rounds). Branch `task/ZOD-NFR-011-minimum-android-version`. API 24 (Android 7.0); nothing was installed on a device.
 
