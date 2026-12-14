@@ -1,6 +1,6 @@
 import 'dart:ui' show Offset, Paint, PaintingStyle, StrokeCap;
 
-import 'package:flutter/painting.dart' show TextPainter, TextSpan, TextStyle;
+import 'package:flutter/painting.dart' show TextSpan, TextStyle;
 
 import 'wheel_layer.dart';
 
@@ -114,13 +114,13 @@ final class DegreeScaleLayer implements WheelLayer {
       );
 
       if (tick.tickClass != TickClass.ten) continue;
-      final label = TextPainter(
-        text: TextSpan(
+      final label = context.text.painterFor(
+        TextSpan(
           text: (tick.degree % _signDegrees).toString(),
           style: labelStyle,
         ),
         textDirection: context.textDirection,
-      )..layout();
+      );
       final centre =
           g.offsetOf(
             longitude,
@@ -132,7 +132,6 @@ final class DegreeScaleLayer implements WheelLayer {
         context.canvas,
         centre - Offset(label.width / 2, label.height / 2),
       );
-      label.dispose();
     }
   }
 }

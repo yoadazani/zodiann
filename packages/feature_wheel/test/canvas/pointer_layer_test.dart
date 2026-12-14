@@ -39,6 +39,7 @@ List<_Call> _paint({
       glyphStyle: t.extension<ZodiannTextStyles>()!.glyph,
       labelStyle: t.extension<ZodiannTextStyles>()!.micro,
       textDirection: TextDirection.ltr,
+      text: WheelTextCache(),
     ),
   );
   return _calls(canvas);

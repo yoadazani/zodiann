@@ -2,7 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui' show Color, Offset, Paint, PaintingStyle, Path, Rect;
 
 import 'package:astro_core/astro_core.dart' show ZodiacSign;
-import 'package:flutter/painting.dart' show TextPainter, TextSpan;
+import 'package:flutter/painting.dart' show TextSpan;
 import 'package:shared_ui/shared_ui.dart' show ZodiannGlyphs;
 
 import '../geometry/wheel_proportions.dart';
@@ -80,13 +80,13 @@ final class SignRingLayer implements WheelLayer {
           ..color = color.withValues(alpha: zodiac.signTintOpacity),
       );
 
-      final glyph = TextPainter(
-        text: TextSpan(
+      final glyph = context.text.painterFor(
+        TextSpan(
           text: ZodiannGlyphs.signs[sign.index],
           style: context.glyphStyle.copyWith(fontSize: glyphSize, color: color),
         ),
         textDirection: context.textDirection,
-      )..layout();
+      );
       final centre =
           g.offsetOf(
             a0 + _sectorDegrees / 2,
@@ -98,7 +98,6 @@ final class SignRingLayer implements WheelLayer {
         context.canvas,
         centre - Offset(glyph.width / 2, glyph.height / 2),
       );
-      glyph.dispose();
 
       context.canvas.drawLine(
         g.offsetOf(a0, p.signBandOuter, pointerLongitude: pointer),

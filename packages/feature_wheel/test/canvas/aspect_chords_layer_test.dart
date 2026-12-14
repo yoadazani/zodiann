@@ -63,6 +63,7 @@ _Recording _paint(
       glyphStyle: t.extension<ZodiannTextStyles>()!.glyph,
       labelStyle: t.extension<ZodiannTextStyles>()!.micro,
       textDirection: TextDirection.ltr,
+      text: WheelTextCache(),
     ),
   );
   return canvas;
@@ -201,6 +202,7 @@ void main() {
       glyphStyle: t.extension<ZodiannTextStyles>()!.glyph,
       labelStyle: t.extension<ZodiannTextStyles>()!.micro,
       textDirection: TextDirection.ltr,
+      text: WheelTextCache(),
     );
     const InnerDiscLayer().paint(context);
     AspectChordsLayer([sunMars]).paint(context);

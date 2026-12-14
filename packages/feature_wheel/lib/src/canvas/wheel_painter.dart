@@ -7,6 +7,7 @@ import '../geometry/wheel_geometry.dart';
 import '../geometry/wheel_proportions.dart';
 import '../state/wheel_state.dart';
 import 'wheel_layer.dart';
+import 'wheel_text_cache.dart';
 
 /// The one painter of the whole wheel (ARCH-5): it fits the drawing into its
 /// box and runs its [layers] in order. It reads no provider; everything it
@@ -24,6 +25,7 @@ class WheelPainter extends CustomPainter {
     required this.labelStyle,
     required this.textDirection,
     required this.layers,
+    required this.text,
   });
 
   /// The desktop or compact table.
@@ -56,6 +58,10 @@ class WheelPainter extends CustomPainter {
   /// The paint steps, bottom first.
   final List<WheelLayer> layers;
 
+  /// The labels kept between paints. The canvas owns it; it is not part of
+  /// what is drawn, so [shouldRepaint] ignores it.
+  final WheelTextCache text;
+
   @override
   void paint(Canvas canvas, Size size) {
     final geometry = WheelGeometry.fit(size, proportions);
@@ -71,10 +77,12 @@ class WheelPainter extends CustomPainter {
       glyphStyle: glyphStyle,
       labelStyle: labelStyle,
       textDirection: textDirection,
+      text: text,
     );
     for (final layer in layers) {
       layer.paint(context);
     }
+    text.endPaint();
   }
 
   @override

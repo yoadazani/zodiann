@@ -34,8 +34,7 @@ typedef _Call = ({Symbol name, List<dynamic> args});
 
 typedef _Glyph = ({double height, double longestLine, Offset at});
 
-/// A recording canvas that reads each paragraph's metrics when it is drawn:
-/// the layer disposes its paragraphs right after painting.
+/// A recording canvas that reads each paragraph's metrics when it is drawn.
 final class _MetricsCanvas extends TestRecordingCanvas {
   final paragraphs = <_Glyph>[];
 
@@ -77,6 +76,7 @@ WheelPaintContext _context(
   glyphStyle: theme.extension<ZodiannTextStyles>()!.glyph,
   labelStyle: theme.extension<ZodiannTextStyles>()!.micro,
   textDirection: TextDirection.ltr,
+  text: WheelTextCache(),
 );
 
 _Pass _paint({
