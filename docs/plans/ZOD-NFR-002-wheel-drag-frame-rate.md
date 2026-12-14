@@ -40,7 +40,7 @@
 ### Task 1: A profile build that installs beside the app
 
 **Files:**
-- Modify: `apps/astro_mobile/android/app/build.gradle.kts` (the `buildTypes` block)
+- Modify: `apps/astro_mobile/android/app/build.gradle.kts` (a new `androidComponents` block after `android { … }`)
 - Create: `apps/astro_mobile/test/device_test_build_test.dart`
 
 **Interfaces:**

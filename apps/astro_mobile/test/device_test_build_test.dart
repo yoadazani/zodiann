@@ -28,6 +28,7 @@ void main() {
   });
 
   test('nothing else changes the application id', () {
+    expect(gradle, contains('applicationId = "com.zodiann.app"'));
     expect('applicationIdSuffix'.allMatches(gradle), hasLength(1));
     expect('applicationId.set('.allMatches(gradle), hasLength(1));
   });

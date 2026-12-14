@@ -106,7 +106,7 @@ Verified record of actual development state. See `docs/development/TASKS.md` for
 
 ## Current Task
 
-- **ZOD-NFR-002 (wheel drag frame rate, NFR-P1): implementation started 2026-12-14; nothing measured yet.** Plan: `docs/plans/ZOD-NFR-002-wheel-drag-frame-rate.md`. Branch `task/ZOD-NFR-002-wheel-drag-frame-rate`. Plan reviewed (two rounds). Open: the phone showed as `offline` to adb.
+- **ZOD-NFR-002 (wheel drag frame rate, NFR-P1): the build and the measurement test are in place (plan Tasks 1 and 2, 2026-12-14); nothing measured yet.** Plan: `docs/plans/ZOD-NFR-002-wheel-drag-frame-rate.md`. Branch `task/ZOD-NFR-002-wheel-drag-frame-rate`. Plan reviewed (two rounds). Next: plan Task 3 on the Galaxy A51; adb showed it as `unauthorized`.
 
 - **ZOD-NFR-011 (minimum Android version): Done 2026-12-14; implemented, independently reviewed and verified on the host (code head `c857999`).** Plan: `docs/plans/ZOD-NFR-011-minimum-android-version.md` (two plan-review rounds). Branch `task/ZOD-NFR-011-minimum-android-version`. API 24 (Android 7.0); nothing was installed on a device.
 
@@ -1389,7 +1389,7 @@ ZOD-FND-001, final run on 2026-11-12 (Flutter 3.50.0 / Dart 3.14.0 via FVM):
 
 ## Git State
 
-- **ZOD-NFR-002:** branch `task/ZOD-NFR-002-wheel-drag-frame-rate` (from `main` @ `16d60f1`); planning documents only; not pushed.
+- **ZOD-NFR-002:** branch `task/ZOD-NFR-002-wheel-drag-frame-rate` (from `main` @ `16d60f1`); not pushed.
 - **ZOD-NFR-011:** branch `task/ZOD-NFR-011-minimum-android-version` (from `main` @ `92394cb`); code head `c857999`; [PR #135](https://github.com/yoadazani/zodiann/pull/135).
 - **ZOD-NAV-005:** branch `task/ZOD-NAV-005-responsive-drawer` (from `main` @ `8b603aa`); code head `a10f412`; [PR #134](https://github.com/yoadazani/zodiann/pull/134).
 - **ZOD-NAV-004:** branch `task/ZOD-NAV-004-drawer-accessibility` (from `main` @ `4bdfd2b`); code head `083bccb`; [PR #133](https://github.com/yoadazani/zodiann/pull/133).
