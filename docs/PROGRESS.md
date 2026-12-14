@@ -104,7 +104,7 @@ Verified record of actual development state. See `docs/development/TASKS.md` for
 
 ## Current Task
 
-- **ZOD-NAV-005 (responsive drawer checks): planned 2026-12-14; implementation not started.** Plan: `docs/plans/ZOD-NAV-005-responsive-drawer.md` (one plan-review round). Branch `task/ZOD-NAV-005-responsive-drawer`. Tests only: the behaviour was built by ZOD-NAV-002.
+- **ZOD-NAV-005 (responsive drawer checks): implemented, independently reviewed and verified on the host (code head `a10f412`) 2026-12-14; In Progress until the phone check.** Plan: `docs/plans/ZOD-NAV-005-responsive-drawer.md` (one plan-review round). Branch `task/ZOD-NAV-005-responsive-drawer`. Tests only: the behaviour was built by ZOD-NAV-002. Results on `a10f412`: `apps/astro_mobile` `flutter test` 418 passed; `shared_ui` `drawer_test.dart` + `drawer_route_test.dart` 86 passed; `melos run lint` clean; seven mutants each failed the drawer shell tests. Review: no Critical or Important finding; deferred Minors are in the task file. Remaining: the phone check (plan Task 2 Step 3), then close the task, push and open the pull request.
 
 - **ZOD-NAV-004 (drawer and top-bar accessibility): Done 2026-12-14; implemented, independently reviewed, verified on the host (code head `083bccb`) and checked on an Android phone.** Plan: `docs/plans/ZOD-NAV-004-drawer-accessibility.md`. The hamburger has a spoken state, focus lands on the active drawer item and returns to the hamburger on every close. ZOD-NFR-006 waits for all screens to be built.
 
@@ -1376,7 +1376,7 @@ ZOD-FND-001, final run on 2026-11-12 (Flutter 3.50.0 / Dart 3.14.0 via FVM):
 
 ## Git State
 
-- **ZOD-NAV-005:** branch `task/ZOD-NAV-005-responsive-drawer` (from `main` @ `8b603aa`); plan commits only, not pushed.
+- **ZOD-NAV-005:** branch `task/ZOD-NAV-005-responsive-drawer` (from `main` @ `8b603aa`); code head `a10f412`; not pushed.
 - **ZOD-NAV-004:** branch `task/ZOD-NAV-004-drawer-accessibility` (from `main` @ `4bdfd2b`); code head `083bccb`; [PR #133](https://github.com/yoadazani/zodiann/pull/133).
 - **ZOD-SQR-011:** branch `task/ZOD-SQR-011-keyboard-cell-selection` (from `main` @ `90271aa`, with `main` @ `d07de13` merged in); code head `360b449`; [PR #132](https://github.com/yoadazani/zodiann/pull/132).
 - **ZOD-SQR-018:** branch `task/ZOD-SQR-018-square-legend` (from `main` @ `90271aa`, which holds the merged ZOD-SQR-020, PR #130); code head `eb126c5`; [PR #131](https://github.com/yoadazani/zodiann/pull/131), merged.

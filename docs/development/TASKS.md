@@ -142,7 +142,7 @@ Every task in this section implements a component that is **already fully design
 | ZOD-NAV-002 | [Implement the side navigation drawer](navigation/ZOD-NAV-002-implement-the-side-navigation-drawer.md) | Critical | Done |
 | ZOD-NAV-003 | [Wire drawer navigation to `go_router` routes](navigation/ZOD-NAV-003-wire-drawer-navigation-to-go-router-routes.md) | Critical | Done (see task notes) |
 | ZOD-NAV-004 | [Implement drawer/top-bar accessibility behavior](navigation/ZOD-NAV-004-implement-drawer-top-bar-accessibility-behavior.md) | High | Done |
-| ZOD-NAV-005 | [Implement responsive drawer behavior across breakpoints](navigation/ZOD-NAV-005-implement-responsive-drawer-behavior-across-breakpoints.md) | Medium | Not Started |
+| ZOD-NAV-005 | [Implement responsive drawer behavior across breakpoints](navigation/ZOD-NAV-005-implement-responsive-drawer-behavior-across-breakpoints.md) | Medium | In Progress |
 
 ### Zodiac Wheel (`zodiac-wheel/`)
 

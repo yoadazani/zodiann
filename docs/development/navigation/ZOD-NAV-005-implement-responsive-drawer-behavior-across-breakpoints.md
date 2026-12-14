@@ -6,7 +6,7 @@
 - **Category:** [Navigation & App Shell](../README.md#navigation) (`navigation/`)
 - **Phase:** Phase 4
 - **Priority:** Medium
-- **Status:** Not Started
+- **Status:** In Progress (verified on the host; phone check pending)
 - **Scope:** MVP
 
 ## Description
@@ -24,8 +24,8 @@ Verify and implement the drawer's identical-pattern behavior across phone, table
 
 ## Acceptance Criteria
 
-- [ ] Drawer width is `min(320, 86%)` at every tested breakpoint.
-- [ ] No breakpoint shows the drawer as permanently visible/docked.
+- [x] Drawer width is `min(320, 86%)` at every tested breakpoint.
+- [x] No breakpoint shows the drawer as permanently visible/docked.
 
 ## Dependencies
 
@@ -38,7 +38,10 @@ Verify and implement the drawer's identical-pattern behavior across phone, table
 
 ## Notes
 
-_No additional notes._
+- **Evidence (commit `a10f412`):** `apps/astro_mobile/test/navigation/drawer_shell_test.dart`, groups `never docked (NAV-7)` (320 to 1440, en and he) and `resized while open (NAV-7)`. No production code changed; ZOD-NAV-002 built the behaviour.
+- The drawer is deliberately not breakpoint-aware (NAV-7, MASTER §5: the same at every size). "Apply the three breakpoints" above means they are applied as test widths.
+- There is no tablet drawer capture under `design-reference/zodiann/responsive/tablet/`; tablet behaviour is inferred from the desktop and mobile captures.
+- **Deferred review minors (test coverage):** after a resize, neither a scrim tap nor a completed swipe-to-close is asserted; at 844 × 390 the last item is not asserted reachable by scrolling.
 
 ---
 
