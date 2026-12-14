@@ -4,8 +4,7 @@
 import 'package:astro_mobile/src/app.dart';
 import 'package:astro_mobile/src/navigation/app_router.dart';
 import 'package:astro_mobile/src/navigation/screen_stub.dart';
-import 'package:flutter/services.dart'
-    show LogicalKeyboardKey, SystemChannels;
+import 'package:flutter/services.dart' show LogicalKeyboardKey, SystemChannels;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -29,10 +28,7 @@ Future<void> _pumpApp(
     addTearDown(tester.platformDispatcher.clearLocalesTestValue);
   }
   await tester.pumpWidget(
-    ProviderScope(
-      overrides: [router ?? stubRouter],
-      child: const ZodiannApp(),
-    ),
+    ProviderScope(overrides: [router ?? stubRouter], child: const ZodiannApp()),
   );
   await tester.pumpAndSettle();
 }
@@ -157,10 +153,7 @@ void main() {
     ),
     ('Escape', (t) => t.sendKeyEvent(LogicalKeyboardKey.escape)),
     ('the active item', (t) => t.tap(_itemNamed('Zodiac wheel'))),
-    (
-      'a warm link',
-      (t) => t.binding.handlePushRoute('zodiann://square'),
-    ),
+    ('a warm link', (t) => t.binding.handlePushRoute('zodiann://square')),
   ]) {
     testWidgets('focus returns after $name', (tester) async {
       final handle = tester.ensureSemantics();
@@ -230,9 +223,7 @@ void main() {
     final handle = tester.ensureSemantics();
     final events = _recordFocusEvents(tester);
     await _pumpApp(tester);
-    final onPressed = tester
-        .widget<ZodiannIconButton>(_hamburger())
-        .onPressed!;
+    final onPressed = tester.widget<ZodiannIconButton>(_hamburger()).onPressed!;
     await _open(tester);
     await tester.tap(_closeButton());
     await tester.pump();
@@ -256,9 +247,7 @@ void main() {
     final events = _recordFocusEvents(tester);
     await _pumpApp(tester);
     final hamburgerId = tester.getSemantics(_hamburger()).id;
-    final onPressed = tester
-        .widget<ZodiannIconButton>(_hamburger())
-        .onPressed!;
+    final onPressed = tester.widget<ZodiannIconButton>(_hamburger()).onPressed!;
     onPressed();
     onPressed();
     await tester.pumpAndSettle();

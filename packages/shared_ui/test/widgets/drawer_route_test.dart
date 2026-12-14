@@ -7,8 +7,7 @@ import 'dart:ui' show SemanticsAction;
 
 import 'package:flutter/gestures.dart' show kTouchSlop;
 import 'package:flutter/semantics.dart' show SemanticsNode;
-import 'package:flutter/services.dart'
-    show LogicalKeyboardKey, SystemChannels;
+import 'package:flutter/services.dart' show LogicalKeyboardKey, SystemChannels;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
@@ -796,14 +795,9 @@ void main() {
         await _pump(tester, h, reduce: reduce);
         await _open(tester);
         await tester.pumpAndSettle();
-        expect(
-          _focusIsIn(tester, _itemNamed('Gann Square of Nine')),
-          isTrue,
-        );
+        expect(_focusIsIn(tester, _itemNamed('Gann Square of Nine')), isTrue);
         expect(events, [
-          tester
-              .getSemantics(find.bySemanticsLabel('Gann Square of Nine'))
-              .id,
+          tester.getSemantics(find.bySemanticsLabel('Gann Square of Nine')).id,
         ]);
         handle.dispose();
       });
