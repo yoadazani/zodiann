@@ -34,6 +34,7 @@
 3. Reduced motion (zero-length transitions): the active item still gets focus (Task 4).
 4. Phone landscape with the active item below the fold (Settings): it is scrolled into view (Task 4).
 5. Two quick activations: one drawer, and one focus return when it closes (Task 5).
+6. A warm link pops the drawer mid-swipe: the drawer leaves without a jump and the screen below stays (Task 3).
 
 ---
 
@@ -80,7 +81,7 @@ All default to null: every other control's node is unchanged.
 - Test: `packages/shared_ui/test/widgets/drawer_route_test.dart`
 
 **Interfaces:**
-- A drawer popped by something else while it is being swiped (a warm link) must not pop again: `_dragUpdate` ignores updates and `_dragEnd` only ends the gesture when `!isActive` (the pop's own reverse finishes the close); `dispose` releases the navigator's user gesture.
+- A drawer popped by something else while it is being swiped (a warm link) must not act on the swipe again. `Navigator.pop` cancels the active pointers, so `_dragEnd` runs at once, on a route that is already leaving. Today a panel more than half open is animated back open and stays stuck on screen over an inactive route; at half or less, or under reduced motion, the screen below is popped as well. So when `!isActive`, `_dragUpdate` returns, and `_dragEnd` calls `_releaseNavigatorGesture()` and returns without touching the controller and **without** calling `_endGesture()`: `_gestureActive` stays true, so the progress stays linear and the panel does not jump while the pop's own reverse closes it. `dispose` also calls `_releaseNavigatorGesture()` (defensive; no test distinguishes it).
 - `Future<void> showZodiannDrawer(...)` now completes when the drawer has **finished closing** (`route.completed`), not when the pop starts. A call ignored because a drawer is open returns that drawer's future. Update its doc comment.
 - `_ZodiannDrawerRoute` passes `traversalEdgeBehavior: TraversalEdgeBehavior.closedLoop` to `super`.
 - The wordmark `Text` is wrapped in `Semantics(namesRoute: true, ...)`.
@@ -91,11 +92,11 @@ All default to null: every other control's node is unchanged.
   - `'the drawer names its route'`: the node labelled `'Zodiann'` matches `isSemantics(namesRoute: true)`.
   - `'Tab stays inside the drawer'`: with `nested: true` pumped, open, send Tab 8 times; after each, the primary focus's context has a `ZodiannDrawer` ancestor.
   - `'Escape closes it'`: `sendKeyEvent(LogicalKeyboardKey.escape)`, settle, no `ZodiannDrawer`.
-  - `'a pop during a swipe does not pop the screen'`: with `nested: false`, open and settle; start a drag on the panel and move 40 px toward the start edge; `_root(tester).pop()`; move 40 px more; release; settle. No `ZodiannDrawer`, `find.text('Body button')` still finds one widget, `_root(tester).userGestureInProgress` is false, and no exception.
-- [ ] **Step 2:** `flutter test test/widgets/drawer_route_test.dart`; the two future tests, the route-name test and the pop-during-swipe test fail. Tab and Escape pass already: they pin current behaviour, and no test distinguishes `closedLoop`, which is kept for consistency with the dialog route. If the pop-during-swipe test passes before the change, the bug is not reproduced: stop and report.
+  - `'a pop during a swipe closes only the drawer ($case)'`, with `nested: false`, for three cases: one move of 40 px (panel 7/8 open); 40 px then 200 px (panel 1/4 open); one move of 40 px with `reduce: true`. Open and settle; start a drag on the panel at (300, 450) and move toward the start edge, pumping after each move; record `_fraction`; `_root(tester).pop()`; `pump()`; without reduced motion, `_fraction` is `closeTo` the recorded value (0.01: no jump); release; settle. No `ZodiannDrawer`, `find.text('Body button')` finds one widget, `_root(tester).userGestureInProgress` is false, and no exception.
+- [ ] **Step 2:** `flutter test test/widgets/drawer_route_test.dart`; the two future tests, the route-name test and the three pop-during-swipe cases fail (7/8 open: the drawer is still found; 1/4 open: the fraction assertion, and behind it the screen below is popped; reduced motion: `Body button` is not found). Tab and Escape pass already: they pin current behaviour, and no test distinguishes `closedLoop`, which is kept for consistency with the dialog route. If a pop-during-swipe case passes before the change, the bug is not reproduced: stop and report.
 - [ ] **Step 3:** implement.
 - [ ] **Step 4:** `flutter test test/widgets/drawer_route_test.dart test/widgets/drawer_test.dart test/widgets/drawer_reference_test.dart` passes.
-- [ ] **Step 5:** commit `feat(ZOD-NAV-004): name the drawer route and report when it has closed`.
+- [ ] **Step 5:** commit `fix(ZOD-NAV-004): name the drawer route, report when it has closed and ignore a swipe on a popped drawer`.
 
 ### Task 4: Focus lands on the active item
 
@@ -213,7 +214,7 @@ Future<void> _openDrawer() async {
 
   Results the session cannot observe are recorded as the user's report. If TalkBack does not follow the focus event, stop and report; do not tick criteria 2 or 3.
 - [ ] **Step 3:** one independent review of the whole branch (`requesting-code-review`); resolve Critical and Important findings test-first.
-- [ ] **Step 4:** records: the task file (criteria and notes, including D1 and D3), `TASKS.md`, `PROGRESS.md` (new Drawer conventions: `showZodiannDrawer` completes after the close; the shell restores focus). Tick ZOD-NAV-002 criterion 4, and record it in that task file, only if item 2 above was heard. Record in PROGRESS: on the placeholder screens (Saved, Settings, About) Tab is expected not to reach the top bar (seen with stubs in tests, not tried on a device); re-check when those screens are built (ZOD-NFR-006). Then commit, push and open the PR (skill Section 8).
+- [ ] **Step 4:** records: the task file (criteria and notes, including D1 and D3), `TASKS.md`, `PROGRESS.md` (new Drawer conventions: `showZodiannDrawer` completes after the close; the shell restores focus). Tick ZOD-NAV-002 criterion 4, and record it in that task file, only if item 2 above was heard. Record in PROGRESS: on the placeholder screens (Saved, Settings, About) Tab is expected not to reach the top bar (seen with stubs in tests, not tried on a device); re-check when those screens are built (ZOD-NFR-006). Mark the deferred `_ZodiannDrawerRoute._dragEnd` item in PROGRESS as fixed by ZOD-NAV-004, with the behaviour as described in Task 3. Then commit, push and open the PR (skill Section 8).
 
 ## Out of scope
 
@@ -234,3 +235,13 @@ The VoiceOver checks (ZOD-IOS-011); responsive drawer behaviour (ZOD-NAV-005); t
 | U2 "expanded" cannot be heard | Decision | "Collapsed" heard meets criterion 1 (D3) |
 | U3 focus ring for mouse users | Decision | Accepted (D4) |
 | U4 pop during a swipe | Decision | Fixed in Task 3 |
+
+### Round 2: approve after corrections
+
+| ID | Severity | Done |
+|---|---|---|
+| I1 ending the gesture during the pop makes the panel jump | Important | Applied (Task 3) |
+| I2 the swipe test covered one failure branch and could not see the jump | Important | Applied (Task 3, three cases) |
+| M1 to M3 | Minor | Applied |
+
+Open items: none.
