@@ -25,8 +25,7 @@ const _draws = {#drawLine, #drawParagraph, #drawCircle, #drawPath};
 typedef _Call = ({Symbol name, List<dynamic> args});
 typedef _Label = ({double height, double longestLine, Offset at});
 
-/// Records each paragraph's metrics when it is drawn (the layer disposes its
-/// paragraphs right after painting).
+/// Records each paragraph's metrics when it is drawn.
 final class _MetricsCanvas extends TestRecordingCanvas {
   final paragraphs = <_Label>[];
 
@@ -49,6 +48,31 @@ final class _Pass {
 
   Iterable<List<dynamic>> of(Symbol name) =>
       calls.where((c) => c.name == name).map((c) => c.args);
+
+  /// The ticks in ascending degree, each as `[outer end, inner end, paint]`,
+  /// read back from the contours of the three paths, one path per class in
+  /// [TickClass] order.
+  List<List<Object>> get ticks {
+    final paths = of(#drawPath).toList();
+    expect(paths, hasLength(3));
+    final byDegree = <int, List<Object>>{};
+    for (var c = 0; c < 3; c++) {
+      final degrees = [
+        for (var d = 1; d < 360; d++)
+          if (_hasTick(d) && _classOf(d) == TickClass.values[c]) d,
+      ];
+      final contours = (paths[c][0] as ui.Path).computeMetrics().toList();
+      expect(contours, hasLength(degrees.length));
+      for (var i = 0; i < degrees.length; i++) {
+        byDegree[degrees[i]] = [
+          contours[i].getTangentForOffset(0)!.position,
+          contours[i].getTangentForOffset(contours[i].length)!.position,
+          paths[c][1] as Paint,
+        ];
+      }
+    }
+    return [for (final d in byDegree.keys.toList()..sort()) byDegree[d]!];
+  }
 }
 
 WheelPaintContext _context(
@@ -67,6 +91,7 @@ WheelPaintContext _context(
   glyphStyle: theme.extension<ZodiannTextStyles>()!.glyph,
   labelStyle: theme.extension<ZodiannTextStyles>()!.micro,
   textDirection: TextDirection.ltr,
+  text: WheelTextCache(),
 );
 
 _Pass _paint({
@@ -104,6 +129,9 @@ Offset _at(WheelGeometry g, double r, double d, double pointer) {
 // The test-local classification (kit.js:318-321), written independently of
 // the layer.
 bool _hasTick(int d) => d % 30 != 0;
+TickClass _classOf(int d) => d % 10 == 0
+    ? TickClass.ten
+    : (d % 5 == 0 ? TickClass.five : TickClass.degree);
 double _length(int d) => d % 10 == 0 ? 14 : (d % 5 == 0 ? 9 : 5);
 const _tenDegrees = [
   10, 20, 40, 50, 70, 80, 100, 110, 130, 140, 160, 170, //
@@ -161,7 +189,8 @@ void main() {
           '$name, pointer $pointer: 348 ticks at the closed-form points',
           () {
             final pass = _paint(proportions: table, pointer: pointer);
-            final lines = pass.of(#drawLine).toList();
+            final lines = pass.ticks;
+            expect(pass.of(#drawLine), isEmpty);
             final degrees = [
               for (var d = 1; d < 360; d++)
                 if (_hasTick(d)) d,
@@ -189,8 +218,10 @@ void main() {
       final big = _paint();
       final small = _paint(box: const Size(322, 328));
       expect(small.geometry.radius, closeTo(150, 1e-9));
-      final a = big.of(#drawLine).toList();
-      final b = small.of(#drawLine).toList();
+      final a = big.ticks;
+      final b = small.ticks;
+      expect(a, hasLength(348));
+      expect(b, hasLength(348));
       for (var i = 0; i < a.length; i++) {
         _expectNear(
           (b[i][0] as Offset) - small.geometry.center,
@@ -203,19 +234,13 @@ void main() {
       }
     });
 
-    test(
-      'the number and order of draws: a tick, then its label when it has one',
-      () {
-        final names = _paint().calls.map((c) => c.name).toList();
-        expect(names, hasLength(348 + 24));
-        // The first tick that has a label is 10°: nine ticks, then the tick
-        // itself and its paragraph.
-        expect(names.sublist(0, 11), [
-          for (var i = 0; i < 10; i++) #drawLine,
-          #drawParagraph,
-        ]);
-      },
-    );
+    test('the draws: one path per tick class, then the labels', () {
+      final names = _paint().calls.map((c) => c.name).toList();
+      expect(names, [
+        for (var i = 0; i < 3; i++) #drawPath,
+        for (var i = 0; i < 24; i++) #drawParagraph,
+      ]);
+    });
   });
 
   group('strokes and colours', () {
@@ -224,7 +249,7 @@ void main() {
       test('$brightness: width, cap and colour per class', () {
         final pass = _paint(theme: theme);
         final unit = pass.geometry.radius / 300;
-        final lines = pass.of(#drawLine).toList();
+        final lines = pass.ticks;
         final degrees = [
           for (var d = 1; d < 360; d++)
             if (_hasTick(d)) d,
@@ -311,7 +336,8 @@ void main() {
     test('a tiny radius paints without throwing or producing NaN', () {
       final pass = _paint(box: const Size(644 / 300, 656 / 300));
       expect(pass.geometry.radius, closeTo(1, 1e-9));
-      for (final line in pass.of(#drawLine)) {
+      expect(pass.ticks, hasLength(348));
+      for (final line in pass.ticks) {
         for (final p in [line[0] as Offset, line[1] as Offset]) {
           expect(p.dx.isFinite && p.dy.isFinite, isTrue);
         }
@@ -554,7 +580,7 @@ void main() {
         'disc', (tester) async {
       // The default layers of the harness are the canvas's own (checked in
       // wheel_canvas_test.dart). The ring ends with its three circles; the
-      // only lines after them are the ticks.
+      // only path after them is the ticks'.
       await pumpWheelCanvas(tester);
       expect(
         wheelRenderObject(tester),
@@ -562,7 +588,7 @@ void main() {
           ..circle()
           ..circle()
           ..circle()
-          ..line()
+          ..path()
           ..circle()
           ..circle(),
       );

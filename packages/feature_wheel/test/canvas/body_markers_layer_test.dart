@@ -137,6 +137,7 @@ WheelPaintContext _context(
   glyphStyle: theme.extension<ZodiannTextStyles>()!.glyph,
   labelStyle: theme.extension<ZodiannTextStyles>()!.micro,
   textDirection: TextDirection.ltr,
+  text: WheelTextCache(),
 );
 
 _Recording _paint(

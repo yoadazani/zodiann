@@ -3,7 +3,7 @@ import 'dart:ui' show Color, Offset, Paint, PaintingStyle, StrokeCap;
 import 'package:astro_core/astro_core.dart' show BodyMotion, ZodiacPosition;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart'
-    show FontWeight, InlineSpan, StrutStyle, TextPainter, TextSpan, TextStyle;
+    show FontWeight, StrutStyle, TextSpan, TextStyle;
 import 'package:shared_ui/shared_ui.dart' show ZodiannGlyphs;
 
 import 'body_marker.dart';
@@ -71,17 +71,16 @@ final class BodyMarkersLayer implements WheelLayer {
     Offset at(double longitude, double ring) =>
         g.offsetOf(longitude, ring, pointerLongitude: pointer);
 
-    void text(InlineSpan span, Offset centre, {StrutStyle? strut}) {
-      final painter = TextPainter(
-        text: span,
+    void text(TextSpan span, Offset centre, {StrutStyle? strut}) {
+      final painter = context.text.painterFor(
+        span,
         textDirection: context.textDirection,
         strutStyle: strut,
-      )..layout();
+      );
       painter.paint(
         canvas,
         centre - Offset(painter.width / 2, painter.height / 2),
       );
-      painter.dispose();
     }
 
     // Every glyph sits on the primary glyph font's baseline, as the kit's

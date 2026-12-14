@@ -6,6 +6,7 @@ import 'package:shared_ui/shared_ui.dart'
 
 import '../geometry/wheel_geometry.dart';
 import '../state/wheel_state.dart';
+import 'wheel_text_cache.dart';
 
 /// What the `WheelPainter` hands a layer: where to draw, how big, with what
 /// colours, and in which text direction (always LTR, L-6).
@@ -22,6 +23,7 @@ final class WheelPaintContext {
     required this.glyphStyle,
     required this.labelStyle,
     required this.textDirection,
+    required this.text,
   });
 
   /// The canvas to draw on.
@@ -57,6 +59,10 @@ final class WheelPaintContext {
   /// The direction for any text a layer draws. Always `TextDirection.ltr`:
   /// the wheel never mirrors.
   final TextDirection textDirection;
+
+  /// Where a layer gets its laid-out labels. Layers draw text only through
+  /// it.
+  final WheelTextCache text;
 
   /// The longitude under the fixed pointer.
   double get pointerLongitude => state.pointerLongitude;

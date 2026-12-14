@@ -16,6 +16,7 @@ import 'pointer_layer.dart';
 import 'sign_ring_layer.dart';
 import 'wheel_layer.dart';
 import 'wheel_painter.dart';
+import 'wheel_text_cache.dart';
 
 /// The wheel's single canvas (ARCH-5, L-6): one [RepaintBoundary] around one
 /// [CustomPaint], in a fixed LTR island so the drawing never mirrors.
@@ -23,7 +24,7 @@ import 'wheel_painter.dart';
 /// It fills the space it is given, the drawing fitted and centred in it. With
 /// one unbounded side it takes that side from the other and the drawing's
 /// aspect ratio; with both unbounded it is empty.
-class WheelCanvas extends StatelessWidget {
+class WheelCanvas extends StatefulWidget {
   /// A canvas drawing [state] with the [proportions] table.
   const WheelCanvas({
     super.key,
@@ -46,8 +47,28 @@ class WheelCanvas extends StatelessWidget {
   /// The paint steps, bottom first.
   final List<WheelLayer> layers;
 
+  @override
+  State<WheelCanvas> createState() => _WheelCanvasState();
+}
+
+class _WheelCanvasState extends State<WheelCanvas> {
+  final _text = WheelTextCache();
+
+  @override
+  void initState() {
+    super.initState();
+    PaintingBinding.instance.systemFonts.addListener(_text.clear);
+  }
+
+  @override
+  void dispose() {
+    PaintingBinding.instance.systemFonts.removeListener(_text.clear);
+    _text.dispose();
+    super.dispose();
+  }
+
   Size _sizeFor(BoxConstraints c) {
-    final aspect = proportions.aspectRatio;
+    final aspect = widget.proportions.aspectRatio;
     if (c.hasBoundedWidth && c.hasBoundedHeight) return c.biggest;
     if (c.hasBoundedWidth) return Size(c.maxWidth, c.maxWidth / aspect);
     if (c.hasBoundedHeight) return Size(c.maxHeight * aspect, c.maxHeight);
@@ -63,8 +84,8 @@ class WheelCanvas extends StatelessWidget {
           builder: (context) => CustomPaint(
             size: _sizeFor(constraints),
             painter: WheelPainter(
-              proportions: proportions,
-              state: state,
+              proportions: widget.proportions,
+              state: widget.state,
               surfaces: Theme.of(context).extension<ZodiannSurfaces>()!,
               zodiac: Theme.of(context).extension<ZodiacColors>()!,
               bodyColors: Theme.of(context).extension<BodyColors>()!,
@@ -76,7 +97,8 @@ class WheelCanvas extends StatelessWidget {
                   .extension<ZodiannTextStyles>()!
                   .micro,
               textDirection: Directionality.of(context),
-              layers: layers,
+              layers: widget.layers,
+              text: _text,
             ),
           ),
         ),

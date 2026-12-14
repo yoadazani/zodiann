@@ -49,6 +49,18 @@ android {
     }
 }
 
+// The same for a profile build (ZOD-NFR-002): frame times are measured on one,
+// and it must not replace the installed app. It is set on the app's variant,
+// not the build type: Flutter copies the app's profile build type to every
+// plugin library, and a library refuses an application id suffix.
+androidComponents {
+    onVariants(selector().withBuildType("profile")) { variant ->
+        if (providers.gradleProperty("zodiannDeviceTest").isPresent) {
+            variant.applicationId.set("com.zodiann.app.devicetest")
+        }
+    }
+}
+
 kotlin {
     compilerOptions {
         jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17

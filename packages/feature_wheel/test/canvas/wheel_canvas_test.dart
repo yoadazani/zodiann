@@ -295,6 +295,7 @@ void main() {
           labelStyle ??
           ZodiannTheme.graphite.extension<ZodiannTextStyles>()!.micro,
       layers: layers,
+      text: WheelTextCache(),
     );
 
     test('an identical painter does not repaint', () {
