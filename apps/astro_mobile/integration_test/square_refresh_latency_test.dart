@@ -48,8 +48,8 @@ void _print(String line) {
 }
 
 /// The clock `Timeline.now` and the `FrameTiming` timestamps must share. Five
-/// times: a change that forces one frame, and exactly one frame's `vsyncStart`
-/// within 17 ms of the readings around it. Fails the test otherwise: no figure
+/// times: a change that forces a frame, and the first frame at or after the
+/// reading starts within 17 ms of the end of the pump that produced it. Fails the test otherwise: no figure
 /// is reported on an unchecked clock. It cannot see an offset smaller than
 /// 17 ms.
 Future<void> _checkClock(WidgetTester tester) async {
@@ -73,15 +73,33 @@ Future<void> _checkClock(WidgetTester tester) async {
   final starts = [
     for (final t in timings) t.timestampInMicroseconds(FramePhase.vsyncStart),
   ];
-  _print('PERF clock readings=$readings vsyncStarts=$starts');
-  for (final (before, after) in readings) {
-    final matches = starts.where(
-      (s) => s >= before - 17000 && s <= after + 17000,
+  // A change is followed by a short run of frames (the controls animate), so
+  // "one frame" is not the test. The test: the 100 ms of idle before a reading
+  // had no frame, and the first frame at or after the reading starts no later
+  // than the end of the pump that produced it. Only the offsets are printed:
+  // the frame list is longer than one logcat line.
+  for (var i = 0; i < readings.length; i++) {
+    final (before, after) = readings[i];
+    final idle = starts.where(
+      (s) => s >= before - 100000 && s < before - 17000,
+    );
+    final later = starts.where((s) => s >= before - 17000).toList()..sort();
+    final first = later.isEmpty ? null : later.first;
+    _print(
+      'PERF clock ${i + 1} ${jsonEncode({'pump_ms': (after - before) / 1000, 'idle_frames_before': idle.length, 'first_frame_offset_ms': first == null ? null : (first - before) / 1000})}',
+    );
+    expect(idle, isEmpty, reason: 'a frame in the idle 100 ms before $before');
+    expect(
+      first,
+      isNotNull,
+      reason: 'no frame at or after $before: the clocks do not agree',
     );
     expect(
-      matches.length,
-      1,
-      reason: 'the clocks do not agree: $before..$after, frames $starts',
+      first! <= after + 17000,
+      isTrue,
+      reason:
+          'the first frame after $before starts at $first, after the pump '
+          'ended at $after: the clocks do not agree',
     );
   }
   controller.setMode(SquareMode.dates);
