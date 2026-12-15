@@ -10,7 +10,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gann_core/gann_core.dart' show OffsetDateTime, SquareMode;
 import 'package:shared_ui/shared_ui.dart'
-    show ZodiannLocalizations, ZodiannTopBar;
+    show ZodiannBreakpoint, ZodiannLocalizations, ZodiannTopBar;
 
 /// The canvas inputs that decide what is drawn, read from the `SquareCanvas`.
 typedef SquareInputs = ({
@@ -227,4 +227,90 @@ Future<Offset> cellPoint(WidgetTester tester, int cell) async {
   );
   await tester.pump();
   return _checked(tester, box.localToGlobal(rect.center), 'cell $cell');
+}
+
+/// The square's own horizontal scroll position.
+ScrollPosition horizontalScroll(WidgetTester tester) => tester
+    .stateList<ScrollableState>(
+      find.descendant(
+        of: find.byType(SquareScroller),
+        matching: find.byType(Scrollable),
+      ),
+    )
+    .firstWhere((s) => s.widget.axis == Axis.horizontal)
+    .position;
+
+/// The page's vertical scroll position.
+ScrollPosition pageScroll(WidgetTester tester) => tester
+    .stateList<ScrollableState>(
+      find.descendant(
+        of: find.byType(SquareScreen),
+        matching: find.byType(Scrollable),
+      ),
+    )
+    .firstWhere((s) => s.widget.axis == Axis.vertical)
+    .position;
+
+/// The width the sizer lays the square out in, less what it reserves.
+double squareAvailableWidth(WidgetTester tester) =>
+    tester.getSize(find.byType(SquareCellSizer)).width -
+    tester.widget<SquareCellSizer>(find.byType(SquareCellSizer)).reservedWidth;
+
+/// Every horizontal [Scrollable] on the page is the square's own or a text
+/// field's: the page has no horizontal scroll of its own.
+void expectNoPageHorizontalScroll(WidgetTester tester) {
+  final scroller = find.byType(SquareScroller);
+  final field = find.byType(EditableText);
+  for (final element in find.byType(Scrollable).evaluate()) {
+    final scrollable = element.widget as Scrollable;
+    if (scrollable.axis != Axis.horizontal) continue;
+    final own = find.descendant(
+      of: scroller,
+      matching: find.byWidget(scrollable),
+    );
+    final inField = find.descendant(
+      of: field,
+      matching: find.byWidget(scrollable),
+    );
+    expect(
+      own.evaluate().isNotEmpty || inField.evaluate().isNotEmpty,
+      isTrue,
+      reason: "a horizontal scroller that is not the square's",
+    );
+  }
+}
+
+/// The square scrolls sideways exactly when the sizer says it does
+/// (`squareCellSizing(...).scrolls`), and a 61-side grid always does: at
+/// [viewWidth] dp, the page has no horizontal scroll of its own.
+void expectScrollsAsSized(WidgetTester tester, {required double viewWidth}) {
+  final inputs = readSquareInputs(tester);
+  final sizing = squareCellSizing(
+    mode: inputs.mode,
+    side: inputs.side,
+    breakpoint: ZodiannBreakpoint.forWidth(viewWidth),
+    availableWidth: squareAvailableWidth(tester),
+  );
+  final extent = horizontalScroll(tester).maxScrollExtent;
+  expect(
+    extent > 0,
+    sizing.scrolls,
+    reason:
+        '${inputs.side} x ${inputs.side} ${inputs.mode.name} at $viewWidth '
+        'dp: extent $extent, scrolls ${sizing.scrolls}',
+  );
+  if (inputs.side == 61) expect(sizing.scrolls, isTrue);
+  expectNoPageHorizontalScroll(tester);
+}
+
+/// A horizontal drag on the controls panel, outside the square, moves nothing.
+Future<void> dragOutsideSquare(WidgetTester tester) async {
+  final panel = find.byType(SquareControlsPanel);
+  await bringIntoView(tester, panel);
+  final scrollBefore = horizontalScroll(tester).pixels;
+  final topLeft = tester.getTopLeft(panel);
+  await tester.dragFrom(tester.getCenter(panel), const Offset(-120, 0));
+  await tester.pump();
+  expect(tester.getTopLeft(panel), topLeft);
+  expect(horizontalScroll(tester).pixels, scrollBefore);
 }

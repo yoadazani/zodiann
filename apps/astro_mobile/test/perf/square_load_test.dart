@@ -178,4 +178,38 @@ void main() {
       expect(point.dy, greaterThan(bar));
     });
   });
+
+  group('the layout checks agree with the sizer at every width', () {
+    for (final mode in SquareMode.values) {
+      testWidgets('61 x 61 always scrolls in ${mode.name}', (tester) async {
+        await _start(tester, mode: mode, side: 61);
+        for (var w = 320.0; w <= 1400; w += 40) {
+          tester.view.physicalSize = Size(w, 844);
+          await tester.pump();
+          expectScrollsAsSized(tester, viewWidth: w);
+          expect(horizontalScroll(tester).maxScrollExtent, greaterThan(0));
+        }
+      });
+
+      testWidgets('17 x 17 scrolls exactly when sized to in ${mode.name}', (
+        tester,
+      ) async {
+        await _start(tester, mode: mode, side: 17);
+        final scrolled = <bool>{};
+        for (var w = 320.0; w <= 1400; w += 40) {
+          tester.view.physicalSize = Size(w, 844);
+          await tester.pump();
+          expectScrollsAsSized(tester, viewWidth: w);
+          scrolled.add(horizontalScroll(tester).maxScrollExtent > 0);
+        }
+        // The check means something only if both cases were seen.
+        expect(scrolled, {true, false});
+      });
+    }
+
+    testWidgets('a drag outside the square moves nothing', (tester) async {
+      await _start(tester, mode: SquareMode.dates, side: 61);
+      await dragOutsideSquare(tester);
+    });
+  });
 }

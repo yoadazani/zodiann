@@ -179,3 +179,14 @@ Runs last, once per task whose gate passed and whose limits the owner has agreed
 | M1–M3 | Minor | How `availableWidth` is read; control order and the cold start; run durations | Applied |
 
 **Resolved by the product owner:** U1 (100 ms, cold event included), U2 (as D8), U3 (no hand check; recorded as verified by FrameTiming measurements only), U4 (the ZOD-CRS-004 pointer is corrected to ZOD-NFR-004; the horizontal-scroll reading of D7 is confirmed). A failed criterion stops the work and is reported; no further optimization or measurement cycle starts without approval. Installing the test app is asked first; the production app and its data are never touched. **Open items:** none.
+
+## Notes from implementation
+
+Details settled while writing the tests; none changes a decision, a limit or a gate.
+
+- Waits use `tester.pump(duration)` (`pause` in `square_load.dart`), not `Future.delayed`: on the live binding that is real time, on the host fake time, so the same helper serves both.
+- The clock check waits a real 100 ms (`Future.delayed`, no pump) before each reading, so no earlier frame lies within the 17 ms window.
+- The six mode transitions are chained (each event's end state is the next one's start), ten laps, instead of a setup before each event.
+- The scroll sweep is 300 dp peak to peak on a 2 s triangle wave (300 dp/s); each 10 s run is five whole periods and the warm-up is two (4 s).
+- Check (b), a horizontal drag outside the square, runs on the phone as it is and at 320, 700, 1,100 and 1,400 dp; the structural check (no horizontal scroller but the square's and text fields') runs at every resize step.
+- The layout helpers (`expectScrollsAsSized`, `expectNoPageHorizontalScroll`, `dragOutsideSquare`) are in `square_load.dart` and tested on the host at widths from 320 to 1,400 dp.
