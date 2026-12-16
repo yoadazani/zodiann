@@ -107,7 +107,7 @@ Verified record of actual development state. See `docs/development/TASKS.md` for
 
 ## Current Task
 
-- **ZOD-NFR-003 and ZOD-NFR-005 (square refresh latency, 61×61 rendering): planned 2026-12-16, awaiting approval.** Plan: `docs/plans/ZOD-NFR-003-ZOD-NFR-005-square-refresh-and-61-render.md`. Open for the owner: the pass limits (U1 to U3), the ZOD-CRS-004 pointer fix and the reading of "no unnecessary horizontal scroll" (U4).
+- **ZOD-NFR-003 and ZOD-NFR-005 (square refresh latency, 61×61 rendering): measured on a phone 2026-12-16; both gates NOT MET, both tasks In Progress.** Plan: `docs/plans/ZOD-NFR-003-ZOD-NFR-005-square-refresh-and-61-render.md`. Records: `docs/spikes/ZOD-NFR-003-square-refresh-latency.md` (partial: the numbers size-up did not commit on the phone, early log lines were lost) and `docs/spikes/ZOD-NFR-005-square-61-rendering.md`. At 61×61 a mode change takes 702 to 926 ms and a first render has a 738 to 1,041 ms build frame (limit 100 ms); scroll raster p99 is 19.8 to 26.9 ms (limit 16 ms); layout assertions pass. No fix has been planned or started: it needs the product owner's approval. No PR opened. Open: the ZOD-CRS-004 criterion 2 pointer ("ZOD-NFR-003/004" to ZOD-NFR-004), approved by the owner, is to be corrected when the tasks close.
 - **ZOD-NFR-002 (wheel drag frame rate, NFR-P1): Done 2026-12-14, closed by the product owner with three narrow misses of the plan's pass rule** (raster p99 16.7 ms in one of three runs (limit 16), one raster frame of 32.7 ms (limit 32), one 50 ms gap in ten drags). Plan: `docs/plans/ZOD-NFR-002-wheel-drag-frame-rate.md`. Record: `docs/spikes/ZOD-NFR-002-wheel-drag-frame-rate.md`. Not judged by eye; finger lag not measured. Open minors: the layer tests create `WheelTextCache`s without disposing them; the identical-paragraph test omits `AspectChordsLayer` (it draws no text).
 
 - **ZOD-NFR-011 (minimum Android version): Done 2026-12-14; implemented, independently reviewed and verified on the host (code head `c857999`).** Plan: `docs/plans/ZOD-NFR-011-minimum-android-version.md` (two plan-review rounds). Branch `task/ZOD-NFR-011-minimum-android-version`. API 24 (Android 7.0); nothing was installed on a device.
@@ -1394,7 +1394,7 @@ ZOD-FND-001, final run on 2026-11-12 (Flutter 3.50.0 / Dart 3.14.0 via FVM):
 
 ## Git State
 
-- **ZOD-NFR-003 and ZOD-NFR-005 (planning):** branch `task/ZOD-NFR-003-ZOD-NFR-005-square-refresh-and-61-render` (from `main` @ `e635fbe`); plan `docs/plans/ZOD-NFR-003-ZOD-NFR-005-square-refresh-and-61-render.md` (two plan-review rounds; limits U1 to U4 open, awaiting the product owner); no code yet.
+- **ZOD-NFR-003 and ZOD-NFR-005:** branch `task/ZOD-NFR-003-ZOD-NFR-005-square-refresh-and-61-render` (from `main` @ `e635fbe`); code head `d3a02cf`, three measurement commits and the records; measured, gates not met; not pushed, no PR.
 - **ZOD-NFR-002:** branch `task/ZOD-NFR-002-wheel-drag-frame-rate` (from `main` @ `16d60f1`); code head `e007a57`; [PR #136](https://github.com/yoadazani/zodiann/pull/136).
 - **ZOD-NFR-011:** branch `task/ZOD-NFR-011-minimum-android-version` (from `main` @ `92394cb`); code head `c857999`; [PR #135](https://github.com/yoadazani/zodiann/pull/135).
 - **ZOD-NAV-005:** branch `task/ZOD-NAV-005-responsive-drawer` (from `main` @ `8b603aa`); code head `a10f412`; [PR #134](https://github.com/yoadazani/zodiann/pull/134).

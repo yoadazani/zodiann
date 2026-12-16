@@ -44,7 +44,7 @@ Each row is one event at 61×61 (size events from 61×61 to 21×21). Total is th
 | size 61×61 → 21×21, date and time | 9 | 12.6 | 132.3 | 21.7 | 167.7 |
 | size 61×61 → 21×21, date and time | 10 | 13.2 | 114.8 | 18.1 | 146.8 |
 
-None had a late-placed frame. Mode changes at 61×61 took 702 to 926 ms and size changes down to 21×21 took 147 to 182 ms, in every captured event over the 100 ms limit. The time is in the build (the Dart side): 681 to 897 ms for a mode change, 115 to 149 ms for the size change, against a raster of 14 to 22 ms.
+None had a late-placed frame. Mode changes at 61×61 took 702 to 926 ms and size changes down to 21×21 took 147 to 182 ms, in every captured event over the 100 ms limit. The time is in the build (the Dart side): 680 to 897 ms for a mode change, 115 to 149 ms for the size change, against a raster of 14 to 22 ms.
 
 ## Verdict
 
