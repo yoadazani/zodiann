@@ -209,6 +209,10 @@ class ZodiannLocalizationsHe extends ZodiannLocalizations {
       'נתוני המיקום לתאריך זה אינם זמינים במכשיר.';
 
   @override
+  String get deltaTForecastBanner =>
+      'תאריכים רחוקים כאלה מבוססים על תחזית של ΔT, ולכן מיקום הירח פחות מדויק.';
+
+  @override
   String get underPointer => 'מתחת למחוג';
 
   @override

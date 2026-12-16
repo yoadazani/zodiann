@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_ui/shared_ui.dart';
 
 void main() {
+  deltaTForecastCopyTests();
   final en = lookupZodiannLocalizations(const Locale('en'));
   final he = lookupZodiannLocalizations(const Locale('he'));
 
@@ -60,5 +61,28 @@ void main() {
       isNot(contains(en.rangeDataUnavailable)),
     );
     expect(en.rangeDataUnavailable, isNot(contains('range')));
+  });
+}
+
+// ZOD-NFR-017: the delta T forecast banner. English is the kit's line
+// (components.html); the Hebrew is a draft until the owner approves it.
+void deltaTForecastCopyTests() {
+  final en = lookupZodiannLocalizations(const Locale('en'));
+  final he = lookupZodiannLocalizations(const Locale('he'));
+  group('deltaTForecastBanner', () {
+    test('English is the kit text', () {
+      expect(
+        en.deltaTForecastBanner,
+        "Dates this far ahead use a forecast of ΔT, so the Moon's position "
+        'is less accurate.',
+      );
+    });
+    test('Hebrew is the draft text', () {
+      expect(
+        he.deltaTForecastBanner,
+        'תאריכים רחוקים כאלה מבוססים על תחזית של ΔT, '
+        'ולכן מיקום הירח פחות מדויק.',
+      );
+    });
   });
 }
