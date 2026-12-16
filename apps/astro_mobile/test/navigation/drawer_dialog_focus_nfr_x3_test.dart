@@ -7,6 +7,11 @@
 // behind the drawer, at desktop and phone size. It adds what those tests do not
 // cover: Shift+Tab, a leak into the screen behind, focus returning after it had
 // moved inside the drawer, and the phone-sized shell.
+//
+// The trap test guards the observable contract. It does not guard the route's
+// `traversalEdgeBehavior` line: Flutter's default is `parentScope` and the
+// framework already disables focus on the routes below a modal route, so
+// removing or changing that line fails no host test.
 import 'package:astro_mobile/src/app.dart';
 import 'package:astro_mobile/src/navigation/app_router.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey, SystemChannels;
