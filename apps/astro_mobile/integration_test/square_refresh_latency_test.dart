@@ -272,7 +272,11 @@ void main() {
         for (var n = 1; n <= _repeats; n++) {
           if (mode == SquareMode.numbers) {
             await setUpSquare(tester, mode: mode, side: 17, customSize: true);
-            await bringIntoView(tester, cellsField());
+            // A user taps the field (it takes focus), types, then touches
+            // elsewhere, which leaves the field and applies the count.
+            final field = await bringIntoView(tester, cellsField());
+            await tester.tapAt(field);
+            await tester.pump(const Duration(milliseconds: 300));
             await tester.enterText(cellsField(), '3721');
             await tester.pump();
             final point = await bringIntoView(
@@ -289,6 +293,9 @@ void main() {
               t0BeforeDown: true,
               check: (before, after) {
                 expect(before.side, 17);
+                if (after.side != 61) {
+                  _print('PERF not_measured size 17->61 numbers $n');
+                }
                 expect(after.side, 61);
               },
             );
