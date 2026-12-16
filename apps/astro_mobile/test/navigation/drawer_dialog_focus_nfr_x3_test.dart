@@ -189,18 +189,17 @@ void main() {
         expect(find.byType(ZodiannDrawer), findsOneWidget);
       });
 
-      for (final (name, close) in <(
-        String,
-        Future<void> Function(WidgetTester),
-      )>[
-        ('Escape', (t) => t.sendKeyEvent(LogicalKeyboardKey.escape)),
-        ('the close button', (t) => t.tap(_closeButton())),
-        ('Android back', (t) => t.binding.handlePopRoute()),
-        (
-          'a backdrop tap',
-          (t) => t.tapAt(Offset(ZodiannDrawer.widthFor(size.width) + 20, 450)),
-        ),
-      ]) {
+      for (final (name, close)
+          in <(String, Future<void> Function(WidgetTester))>[
+            ('Escape', (t) => t.sendKeyEvent(LogicalKeyboardKey.escape)),
+            ('the close button', (t) => t.tap(_closeButton())),
+            ('Android back', (t) => t.binding.handlePopRoute()),
+            (
+              'a backdrop tap',
+              (t) =>
+                  t.tapAt(Offset(ZodiannDrawer.widthFor(size.width) + 20, 450)),
+            ),
+          ]) {
         testWidgets(
           'focus returns to the hamburger after moving inside the drawer '
           '($name)',
