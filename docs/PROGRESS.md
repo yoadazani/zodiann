@@ -1405,7 +1405,7 @@ ZOD-FND-001, final run on 2026-11-12 (Flutter 3.50.0 / Dart 3.14.0 via FVM):
 
 ## Git State
 
-- **ZOD-NFR-007:** branch `task/ZOD-NFR-007-drawer-focus-signoff` (from `main` @ `72c08f9`); code head `1521851`; PR link below once opened.
+- **ZOD-NFR-007:** branch `task/ZOD-NFR-007-drawer-focus-signoff` (from `main` @ `72c08f9`); code head `1521851`; [PR #140](https://github.com/yoadazani/zodiann/pull/140), open.
 - **ZOD-NFR-017:** branch `task/ZOD-NFR-017-delta-t-and-out-of-range-banners` (from `main` @ `8ee5996`); code head `b0bd953`; [PR #138](https://github.com/yoadazani/zodiann/pull/138), open.
 - **ZOD-NFR-003 and ZOD-NFR-005:** branch `task/ZOD-NFR-003-ZOD-NFR-005-square-refresh-and-61-render` (from `main` @ `e635fbe`); code head `5b42fa4` (lazy labels, cells in view, label reuse, one-cell margin); PR link below once opened.
 - **ZOD-NFR-002:** branch `task/ZOD-NFR-002-wheel-drag-frame-rate` (from `main` @ `16d60f1`); code head `e007a57`; [PR #136](https://github.com/yoadazani/zodiann/pull/136).
