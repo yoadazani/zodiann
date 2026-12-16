@@ -230,6 +230,7 @@ class _WheelTimeFieldState extends ConsumerState<WheelTimeField> {
             keyboardType: TextInputType.datetime,
             onSubmitted: (_) => _commit(),
             trailing: trailing,
+            errorUnderInputOnly: true,
           );
           final now = ZodiannButton(
             label: l10n.wheelTimeNow,
@@ -259,8 +260,8 @@ class _WheelTimeFieldState extends ConsumerState<WheelTimeField> {
             );
           }
           // Now is the field's trailing control, so it stays level with the
-          // input box and the error goes under both; a Row aligned to the end
-          // put Now level with the bottom of the error and lifted the box.
+          // input box and the error goes under the box alone; a Row aligned to the
+          // end put Now level with the bottom of the error and lifted the box.
           // The extra start padding keeps the 12 px (--s3) gap of the kit.
           return KeyedSubtree(
             key: _fieldKey,

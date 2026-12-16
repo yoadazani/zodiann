@@ -50,6 +50,7 @@ class ZodiannTextField extends StatefulWidget {
     this.ltr = false,
     this.inputWidth,
     this.trailing,
+    this.errorUnderInputOnly = false,
     this.keyboardType,
     this.textInputAction,
     this.inputFormatters,
@@ -123,6 +124,11 @@ class ZodiannTextField extends StatefulWidget {
   /// The box takes [inputWidth], or the width the control leaves. With
   /// [inputWidth] and no error the field is only as wide as what it holds.
   final Widget? trailing;
+
+  /// With a [trailing] control and no [inputWidth], keeps the error message
+  /// under the box alone, at the box's width, instead of under both. The
+  /// control stays level with the box. Off: under both (ZOD-SQR-020).
+  final bool errorUnderInputOnly;
 
   /// The soft keyboard to show.
   final TextInputType? keyboardType;
@@ -445,36 +451,9 @@ class _ZodiannTextFieldState extends State<ZodiannTextField>
       ),
     );
 
-    return Column(
-      crossAxisAlignment: fitted
-          ? CrossAxisAlignment.start
-          : CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (trailing == null)
-          fieldNode(
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              mainAxisSize: MainAxisSize.min,
-              children: [label, input],
-            ),
-          )
-        else ...[
-          label,
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            spacing: ZodiannSpace.s2,
-            children: [
-              if (widget.inputWidth == null)
-                Expanded(child: fieldNode(input))
-              else
-                SizedBox(width: widget.inputWidth, child: fieldNode(input)),
-              trailing,
-            ],
-          ),
-        ],
-        if (error != null)
-          Padding(
+    final Widget? errorBlock = error == null
+        ? null
+        : Padding(
             padding: const EdgeInsets.only(top: ZodiannSize.fieldGap),
             child: Semantics(
               container: true,
@@ -502,7 +481,68 @@ class _ZodiannTextFieldState extends State<ZodiannTextField>
                 ],
               ),
             ),
+          );
+    final errorBesideBox =
+        error != null &&
+        trailing != null &&
+        widget.errorUnderInputOnly &&
+        widget.inputWidth == null;
+
+    return Column(
+      crossAxisAlignment: fitted
+          ? CrossAxisAlignment.start
+          : CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (trailing == null)
+          fieldNode(
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [label, input],
+            ),
+          )
+        else if (errorBesideBox) ...[
+          label,
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: ZodiannSpace.s2,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    // The slot is taller than the box: the box sits its inset
+                    // down, so the control is level with it.
+                    Padding(
+                      padding: const EdgeInsets.only(
+                        top: ZodiannSize.fieldSlotInset,
+                      ),
+                      child: fieldNode(input),
+                    ),
+                    errorBlock!,
+                  ],
+                ),
+              ),
+              trailing,
+            ],
           ),
+        ] else ...[
+          label,
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: ZodiannSpace.s2,
+            children: [
+              if (widget.inputWidth == null)
+                Expanded(child: fieldNode(input))
+              else
+                SizedBox(width: widget.inputWidth, child: fieldNode(input)),
+              trailing,
+            ],
+          ),
+        ],
+        if (error != null && !errorBesideBox) errorBlock!,
       ],
     );
   }
