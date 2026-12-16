@@ -202,9 +202,9 @@ Evidence: `docs/spikes/ZOD-NFR-005-profiler-investigation.md` (the sampling prof
 
 | # | Finding | Status |
 |---|---|---|
-| F1 | `SquareLabelCache._build` lays out all 3,721 labels (7,442 lines in date and time mode) with `TextPainter` on the first paint after any change of the cache key (mode, side, cell size, anchor, zone, style). It is 91 to 96 % of the paint time of every slow event: the first render (738 to 1,041 ms), the mode changes (about 700 to 975 ms), the anchor changes, a resize that changes the cell size (729 to 943 ms) and the size reductions (130 to 217 ms). The cost is about 0.17 to 0.28 ms per cell, so it scales with the cell count. | **Confirmed** by the profiler |
-| F2 | Of that per-cell cost, about 60 % is the engine's text layout and about 40 % is creating the paragraph (`TextSpan.build`, `pushStyle`, `build`). Building the strings and the highlight class is about 3 %. | **Confirmed** |
-| F3 | The first reader of the cache is `SquareHighlightLayer`, which only needs each cell's highlight category (a cheap function of the cell number); reading `entries` for it forces every label's layout. | **Confirmed** (the profile's call chain) |
+| F1 | `SquareLabelCache._build` lays out all 3,721 labels (7,442 lines in date and time mode) with `TextPainter` on the first paint after any change of the cache key (mode, side, cell size, anchor, zone, style). It is 91 to 96 % of the paint time of every slow event: the first render (738 to 1,041 ms), the mode changes (about 700 to 975 ms), the anchor changes, a resize that changes the cell size (729 to 943 ms) and the size reductions (130 to 217 ms). The cost is about 0.18 to 0.28 ms per cell (0.28 dates, 0.20 date and time, 0.18 numbers, 0.28 for the 17×17 control), so it scales with the cell count. | **Confirmed** by the profiler for the first render, the mode changes and one cell-size change. The anchor changes and the 21×21 size reductions were not profiled; they are **consistent with** it (the same rebuild, 0.28 ms × 441 cells ≈ 120 ms, and frame times that agree). |
+| F2 | Of that per-cell cost, text layout is about 60 % and paragraph creation (`TextSpan.build`, `pushStyle`, `build`) about 40 % in numbers and dates mode, and about 40 % and 60 % in date and time mode. Building the strings and the highlight class is about 3 %. | **Confirmed** |
+| F3 | The first reader of the cache is `SquareHighlightLayer`, which only needs each cell's highlight category (a cheap function of the cell number); reading `entries` for it forces every label's layout. The labels layer would force the same layout right after, so this is not a separate cost: it is why making labels lazy needs the layers to read only the cells they paint (Fix B). | **Confirmed** (the profile's call chain) as a fact; no gain by itself |
 | F4 | Every repaint, even a selection change, records all 3,721 labels (46 of its 67 ms at 61×61 date and time), whether or not they are on screen. | **Confirmed** |
 | F5 | Every scroll frame costs about 12 ms of raster time on average (encoding 11 ms, of it 7 ms running GL commands) for a picture that holds all 3,721 cells, of which about 120 to 290 (3 to 8 %) are in view. | The 12 ms **confirmed**; that the off-screen cells are most of it is **a hypothesis** (the engine gives no per-draw cost) |
 | F6 | The four scroll runs with a raster frame over 32 ms (32.5 to 40.2 ms). | **Not explained** |
@@ -212,18 +212,19 @@ Evidence: `docs/spikes/ZOD-NFR-005-profiler-investigation.md` (the sampling prof
 
 ### The fix
 
-All of it is in `packages/feature_square`; no other package changes. No behaviour changes: what is drawn inside the viewport is identical, so the existing goldens must pass unchanged.
+All of it is in `packages/feature_square` (product code of the Done tasks ZOD-SQR-005, -007, -008 and -011, changed inside this validation task because D9 requires it; no other package changes). No behaviour changes: what is drawn inside the viewport is identical. The package has no golden images (its layer tests read a recording canvas), so "identical" is shown by new tests that paint the same painter with and without a view range and compare the recorded draw calls (Task 8).
 
 **Fix A (F1 to F3): lay labels out lazily, per cell, and decouple the highlight from the text.**
 - `SquareLabelCache` keeps a per-cell entry, built on first request and kept (`entryAt(n)`), instead of building all of them in `entries`. The highlight category of a cell becomes `highlightOf(n)`, computed without a `TextPainter`, and `SquareHighlightLayer` and `SquareMarksLayer` read that.
-- `recolor`, `dispose` and the key keep their meaning; they work on the entries built so far.
+- `recolor`, `dispose` and the key keep their meaning; they work on the entries built so far. `entries` stays as an eager `@visibleForTesting` getter built from `entryAt`, so the roughly 40 existing test uses (`square_label_cache_test.dart`, `square_canvas_test.dart`, `square_labels_layer_test.dart`) stay unchanged; the production layers never call it, and a test with a counting `painterFactory` shows it.
+- Fix A alone gives no speed-up (the labels layer still walks all cells); it is the enabler of Fix B.
 
 **Fix B (F1, F4, F5): paint only the cells that can be seen, plus a margin.**
-- The painter gets the rectangle of the grid that is in view (from the horizontal scroller and the page's scroll positions and the canvas's offset in them; `square_scroller.dart` already uses `RenderAbstractViewport`), inflated by a margin of one cell ring. Every layer (grid, highlight, borders, marks, labels, focus) loops over that cell range only. With no rectangle (a host test, a caller that gives none) the whole grid is painted, as now.
-- The painter repaints when the view leaves the region it last painted, not on every scroll offset, so a scroll frame normally replays the existing picture with no Dart paint. The margin is a design constant to be settled in Task 8 and chosen by the numbers, not by guess.
-- The result is about 120 to 390 laid-out cells for a first paint (numbers 30 dp cells at most, date and time 46 dp at least), against 3,721.
+- **Mechanism.** `SquareCanvas` gets an optional `ValueListenable<SquareCellRange?> viewRange` (null: the whole grid, as now). `SquareBoard` owns a notifier that listens to the square's horizontal `ScrollController` and the page's `ScrollPosition`, computes the view's rectangle in the canvas's coordinates with `RenderBox.getTransformTo` against the viewport render objects (so the axis frame and sticky row offsets are counted), turns it into a column and row range inflated by a **fixed margin of 3 cells on each side**, and publishes a new range **only when the view leaves the range last published**. The painter has `repaint: viewRange` and `shouldRepaint` compares the range, so a scroll frame inside the range replays the existing picture with no Dart paint.
+- **Layers.** `SquareDrawing` carries the range (ARCH-5 and 7: layers read only the drawing). The grid layer, the highlight layer, the marks layer and the labels layer iterate the (column, row) range and get the cell number from the inverse of `cellAt`'s mapping; the outer border and the background stay whole (cheap). The border and focus layers draw the selected, today, centre and focused cells only when their rect, inflated by the border bands and the focus ring, intersects the range.
+- The result is about 400 laid-out cells for a first paint on the phone (the view of 120 to 290 cells plus the margin), against 3,721.
 
-**Expected effect (an estimate, to be shown by Task 9, not claimed):** first paint of about 25 to 80 ms of label layout at 0.2 ms per cell, which is about the cost of the 17×17 control (79 to 133 ms build frames, the startup of the app included); a mode, anchor or size change likewise; a size reduction to 21×21 at most 441 cells, half of them in view.
+**Expected effect (an estimate, to be shown by Task 9, not claimed):** label layout of about 25 to 80 ms at 0.2 ms per cell for a first paint, about the cost of the 17×17 control (79 to 133 ms build frames, the app's startup included). The gated quantity is the whole frame, though: the vsync wait (6 to 15 ms), the rest of the build, disposing the replaced cache and the raster of the new picture (14 to 33 ms) come on top, so a mode, anchor or size change can still sit near or over 100 ms, date and time mode most of all. If Task 9 shows that, the gate stays not met and Fix C and D are proposed; this is not a surprise to be explained afterwards.
 
 **Held in reserve, not planned (needs the owner's approval if Task 9 shows it is needed):**
 - Fix C: build paragraphs with one shared `ui.ParagraphStyle` and prepared `ui.TextStyle`s through `dart:ui` instead of `TextPainter` (removes part of the 40 % creation share; changes how labels are made, so it is a larger change than A and B).
@@ -234,7 +235,7 @@ All of it is in `packages/feature_square`; no other package changes. No behaviou
 - The 100 ms first-render limit is close to the 17×17 control's own frame (79 to 133 ms). If the control's startup cost is above the limit, the record says the startup is over, not the square (D8). The date and time mode has two paragraphs per cell and is the likeliest to stay over.
 - On a wide window the view can hold 500 or more cells (a 1,440 dp content width at 46 dp cells); the gate is the phone (D1), so the wide case is measured by the resize series and not promised.
 - With TalkBack on, `SquareCellSemantics` builds a node per cell for the whole grid. This revision does not change it and does not measure it; it is a separate accessibility concern.
-- A scrolled-in region repaints in the Dart paint of a frame; if that frame is long, the scroll gate shows it.
+- With a margin of 3 cells (about 120 dp at 40 dp cells) and the test's 300 dp/s sweep, the view leaves the painted range about every 0.4 s, so about 4 % of scroll frames re-record about 400 cells (about 5 ms) and lay out the new row or column (about 24 cells, 5 ms). The scroll gate's p99 (16 ms) is therefore set by those repaint frames; a host test bounds the number of repaints in a 10 s sweep, and the margin is a constant that is changed only by a new measurement.
 - The tap target and `cellAt` use the geometry, not the painted region, so selecting a cell is unchanged; a host test covers it.
 
 ### Tasks (sequential; none starts before approval)
@@ -243,21 +244,29 @@ All of it is in `packages/feature_square`; no other package changes. No behaviou
 
 **Files:** modify `canvas/square_label_cache.dart`, `canvas/square_highlight_layer.dart`, `canvas/square_marks_layer.dart`, `canvas/square_labels_layer.dart`; tests `test/canvas/square_label_cache_test.dart`, `square_highlight_layer_test.dart`, `square_marks_layer_test.dart`, `square_labels_layer_test.dart`.
 
-- [ ] **Step 1 (red):** in `square_label_cache_test.dart`, with the existing `painterFactory` counter: reading `highlightOf` for every cell lays out nothing; `entryAt(n)` lays out that cell once and returns the same entry the second time; the entries built before `recolor` are recoloured and the others are built with the new colours; `dispose` disposes only what was built. Run, and see them fail because the API does not exist.
-- [ ] **Step 2 (green):** implement `highlightOf` and `entryAt`; move the highlight and marks layers to `highlightOf`; the labels layer reads `entryAt`. Keep `entries` only if a caller outside the layers needs it (check with a search); otherwise remove it.
-- [ ] **Step 3:** `"$F/flutter" test` in `packages/feature_square`; every existing test and golden passes unchanged. Lint. Commit `perf(ZOD-NFR-005): lay the square's labels out per cell on first use`.
+- [ ] **Step 0:** Task 7 is an enabler: no speed-up and no device run is expected before Task 8, and its commit says so. (Tasks 7 and 8 may be merged into one commit if the split proves artificial.)
+- [ ] **Step 1 (red):** in `square_label_cache_test.dart`, with the existing `painterFactory` counter: reading `highlightOf` for every cell lays out nothing; `entryAt(n)` lays out that cell once and returns the same entry the second time; the entries built before `recolor` are recoloured and the others are built with the new colours; `dispose` disposes only what was built. Also: painting a drawing through the production layers never calls `entries` (counting `painterFactory`). Run, and see them fail because the API does not exist.
+- [ ] **Step 2 (green):** implement `highlightOf` and `entryAt`; move the highlight and marks layers to `highlightOf`; the labels layer reads `entryAt`. `entries` stays as the eager `@visibleForTesting` getter (no caller outside `feature_square` reads it; checked by search).
+- [ ] **Step 3:** `"$F/flutter" test` in `packages/feature_square`; every existing test passes unchanged. Lint. Commit `perf(ZOD-NFR-005): lay the square's labels out per cell on first use`.
 
 ### Task 8: Paint only the cells in view (Fix B)
 
 **Files:** modify `canvas/square_layer.dart` (`SquareDrawing` gains the cell range), `canvas/square_painter.dart`, `canvas/square_canvas.dart`, the five layers, `board/square_board.dart` and the scroller wiring; tests in `test/canvas/` and `test/board/`.
 
-- [ ] **Step 1 (red):** a host test with a viewport smaller than the grid: only the cells in the range plus the margin are laid out and painted, nothing outside; a scroll that stays inside the painted region does not repaint, and one that leaves it does; selecting and `cellAt` work for a cell outside the painted region; with no rectangle the painting is the whole grid and the goldens are unchanged; recolouring after a theme change reaches the cells that were painted.
+- [ ] **Step 1 (red):** host tests, each failing first:
+  - the range function: the (column, row) to cell-number map is a bijection onto 1 to side² for 9×9, 21×21 and 61×61, and the range of a view rectangle plus the margin is as stated;
+  - equivalence: one `SquarePainter` painted twice onto a recording canvas, with no range and with a range, in all three modes and for each of the six layers, with the selected, today, focused and centre cells inside and outside the range: the ranged draw calls are a subset of the full ones with equal arguments, every cell that meets the view is present, and nothing outside range plus margin is drawn (a selected cell just outside the range appears once a scroll brings it in);
+  - laid-out cells: a first paint with a range lays out only the cells in it (counting `painterFactory`);
+  - repaint: a scroll inside the published range does not repaint and one that leaves it does; the page scroll alone, the horizontal scroll alone, a canvas that starts below the fold, and a resize; a 10 s sweep at 300 dp/s repaints at most a bounded number of times;
+  - `cellAt` and selection work for a cell outside the painted range, and all cell semantics nodes still exist (`SquarePainter.semanticsBuilder` uses the geometry);
+  - recolouring after a theme change reaches the cells painted so far and those painted later.
 - [ ] **Step 2 (green):** implement. The range is a pure function of the view's rectangle, the geometry and the margin, tested on its own.
-- [ ] **Step 3:** whole `feature_square` suite, `astro_mobile` host tests (`test/perf` included), lint, `dart test test/architecture`. Commit `perf(ZOD-NFR-005): paint only the visible cells of the square`.
+- [ ] **Step 3:** whole `feature_square` suite (`test/layout/square_scroller_test.dart` and `square_scroller_reveal_test.dart` included, since a reveal now drives a repaint), `astro_mobile` host tests (`test/perf` included), lint, `"$F/dart" test test/architecture`. Commit `perf(ZOD-NFR-005): paint only the visible cells of the square`.
 
 ### Task 9: Measure again (one cycle, with the owner's approval)
 
-- [ ] **Step 1:** build the two profile APKs as before and install them one after the other over `com.zodiann.app.devicetest` only; capture logcat to a file from before the app starts. Run NFR-003 first (the numbers size-up needs its own cause found first, in a step of its own, before this run), then NFR-005, against the **unchanged limits U1 and U2**. Do not repeat a set to get a clean one.
+- [ ] **Step 0 (before any device run): the numbers size-up.** Reproduce on the host why a count typed into the Cells field is not applied when a touch lands outside (a widget test with `enterText` and a pointer-down on the cells summary against `square_size_field.dart`, then the same through the app's tree). Decide whether it is a defect of the harness (a test fix) or of the product (a plan item of its own, with review). Without this NFR-003 cannot close, whatever the label work gives.
+- [ ] **Step 1:** build the two profile APKs as before and install them one after the other over `com.zodiann.app.devicetest` only; capture logcat to a file from before the app starts. Run NFR-003 first, then NFR-005, against the **unchanged limits U1 and U2**. Do not repeat a set to get a clean one.
 - [ ] **Step 2:** run `square_cpu_profile_test.dart` again to show where the time went after the change, and the scroll's raster time, so F5's hypothesis is shown or dropped.
 - [ ] **Step 3:** record the figures in the two records and set each gate's verdict. A gate still not met stops here (D9) with the figures; Fix C and D are then proposed to the owner, not started.
 
@@ -267,8 +276,25 @@ Task 6 as written, for each task whose gate passed. `docs/PROGRESS.md` (Architec
 
 ### Review focus for the plan reviewer
 
-1. F1 to F5 against the profiler record: is each marked confirmed only where the profile shows it?
+1. F1 to F5 against the profiler record (round 2: the corrections of round 1): is each marked confirmed only where the profile shows it?
 2. Fix B: do the six layers and `cellAt`, selection, the focus ring, the today border and the semantics keep their behaviour when only part of the grid is painted? Is "identical inside the viewport" testable with the existing goldens?
 3. Does anything outside `feature_square` read `SquareLabelCache.entries` or paint the canvas?
 4. Are the Task 9 gates the same limits as U1 and U2, and is the numbers size-up cause treated as its own step?
 5. Is the scope the smallest that can pass the gates, with C and D kept out until measured?
+
+### Revision 2 review
+
+**Round 1: approve after corrections.** One Critical, eight Important; no product-owner decision beyond the approval of the revision itself.
+
+| ID | Severity | Finding | Done |
+|---|---|---|---|
+| C1 | Critical | The package has no golden images; "goldens unchanged" was not evidence | Applied: equivalence tests on a recording canvas (Task 8 Step 1), goldens removed from the text |
+| I1 | Important | Task 7 contradicted itself about `entries` | Applied: it stays as an eager `@visibleForTesting` getter, the layers never call it, a test shows it |
+| I2 | Important | Fix A alone gives no speed-up; F3 read as a separate cost | Applied: F3 reworded, Task 7 marked as an enabler (Step 0) |
+| I3 | Important | How the view range reaches the painter was unspecified | Applied: `viewRange` notifier, `getTransformTo`, republished only on leaving the range |
+| I4 | Important | The margin was undecided, and one measurement cycle cannot tune it | Applied: fixed at 3 cells, repaint rate worked out, bounded by a host test |
+| I5 | Important | The numbers size-up cause was not a step | Applied: Task 9 Step 0, host reproduction first |
+| I6 | Important | "Confirmed" overstated F1 (anchor, size-down not profiled), F2 (inverted in date and time), per-cell figures | Applied in the plan and the record |
+| I7 | Important | The expected effect left out the wait, raster and dispose | Applied |
+| I8 | Important | Layer loops by cell number versus a rectangular range | Applied: iterate (column, row), number by the inverse map; bijection test; border and focus layers test intersection |
+| M1–M5 | Minor | Semantics test, ownership of the Done tasks' code, `$F` form, the estimate after the margin, the scroller tests | Applied |
