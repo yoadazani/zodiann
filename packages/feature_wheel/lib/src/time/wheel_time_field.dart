@@ -192,21 +192,10 @@ class _WheelTimeFieldState extends ConsumerState<WheelTimeField> {
       NonexistentLocalTime() => l10n.wheelTimeErrorSkipped,
       // The range's ends as the zone's wall clock, so the message agrees with
       // what was typed (the range is judged on the UTC instant).
-      MomentOutsideSupportedRange() => l10n.rangeOutsideSupported(
-        formatWallClock(
-          localWallClock(
-            SupportedDateRange.start,
-            ref.read(wheelTimeZoneProvider),
-          ),
-          hebrew: hebrew,
-        ),
-        formatWallClock(
-          localWallClock(
-            SupportedDateRange.end,
-            ref.read(wheelTimeZoneProvider),
-          ),
-          hebrew: hebrew,
-        ),
+      MomentOutsideSupportedRange() => wheelRangeMessage(
+        l10n,
+        ref.read(wheelTimeZoneProvider),
+        hebrew: hebrew,
       ),
       _ => '',
     };

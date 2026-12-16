@@ -2,6 +2,7 @@ import 'package:astro_core/astro_core.dart'
     show SupportedDateRange, SupportedRangeSide;
 import 'package:flutter/foundation.dart';
 import 'package:gann_core/gann_core.dart' show LocalTimeZone, localWallClock;
+import 'package:shared_ui/shared_ui.dart' show ZodiannLocalizations;
 
 // The wheel's date-and-time field text (ZOD-WHL-014, WH-11, L-12).
 //
@@ -41,6 +42,21 @@ final class MomentOutsideSupportedRange extends ParsedMomentResult {
   /// An out-of-range instant.
   const MomentOutsideSupportedRange();
 }
+
+/// The out-of-range message (R-2, NFR-R2): the supported range's ends as
+/// [zone]'s wall clock, so the text agrees with what was typed (the range is
+/// judged on the UTC instant). Used by the time field and the wheel banner.
+String wheelRangeMessage(
+  ZodiannLocalizations l10n,
+  LocalTimeZone zone, {
+  required bool hebrew,
+}) => l10n.rangeOutsideSupported(
+  formatWallClock(
+    localWallClock(SupportedDateRange.start, zone),
+    hebrew: hebrew,
+  ),
+  formatWallClock(localWallClock(SupportedDateRange.end, zone), hebrew: hebrew),
+);
 
 String _two(int n) => n.toString().padLeft(2, '0');
 
