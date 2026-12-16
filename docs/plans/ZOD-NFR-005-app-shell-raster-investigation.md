@@ -1,6 +1,8 @@
 # ZOD-NFR-005 Plan: investigation of the app shell's raster floor
 
-**Task:** ZOD-NFR-005 (spec NFR-P4), same branch. **Status: proposed. Nothing in this plan is implemented.** It is an investigation plan: no experiment keeps a change; any fix that comes out of it is a separate, reviewed plan that the owner must approve.
+**Status: partly run, then closed.** Only the backend experiment (Vulkan) and the Square ablations were run; nothing is kept. Closed on 2026-12-16 by the product owner's acceptance of the NFR-005 results.
+
+**Task:** ZOD-NFR-005 (spec NFR-P4), same branch. It is an investigation plan: no experiment keeps a change; any fix that comes out of it is a separate, reviewed plan that the owner must approve.
 
 **Owner's decisions in force:** option (c): investigate the app shell (top bar, page structure, rendering-engine configuration); keep every experiment reversible; do not modify the Square's drawing code further; the 16 ms raster p99 limit stays; no criterion is relaxed; the UI/UX is preserved exactly.
 

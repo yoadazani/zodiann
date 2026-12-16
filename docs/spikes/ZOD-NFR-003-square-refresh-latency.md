@@ -2,6 +2,10 @@
 
 Measured 2026-12-16 on the phone, after the fix of plan Revision 2 (the label cache lays a cell out when it is first asked for, and the canvas paints the cells in view). **The gate is met: all 170 timed events, the cold first event included, took at most 79 ms against the limit of 100 ms** (U1). Verified by FrameTiming measurements only; not judged by eye, and finger-to-wheel latency was not measured (U3).
 
+## Final status (2026-12-16): closed by the product owner
+
+All 170 timed events were at most 78.7 ms against the agreed 100 ms (code `e88a76d`). Task status: Done. The code changed after this measurement (label reuse when only the side or cell size changes, `f1be9ae`; the one-cell margin, `5b42fa4`); NFR-003 was not measured again on it, by the product owner's instruction to close with the existing evidence. Both later changes only reduce the cells laid out and painted. The numbers size-up is typed through the field's text-input entry point, a stand-in for keystrokes.
+
 ## Setup
 
 - **Phone:** Galaxy A51 (SM-A515F), Android 13, arm64-v8a, 60 Hz, 411 × 866 logical at 2.625, Impeller (OpenGLES). Awake, no accessibility service (`semantics` false).

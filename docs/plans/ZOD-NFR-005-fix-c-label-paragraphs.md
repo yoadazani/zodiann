@@ -1,7 +1,8 @@
 # ZOD-NFR-005 Plan: Fix C, cheaper label paragraphs for the 700 dp resize step
 
+**Status: not implemented.** Closed on 2026-12-16 by the product owner's acceptance of the NFR-005 results; no further optimisation was authorised.
+
 **Task:** ZOD-NFR-005 (spec NFR-P4), branch `task/ZOD-NFR-003-ZOD-NFR-005-square-refresh-and-61-render`. Follows Revision 3 of `ZOD-NFR-003-ZOD-NFR-005-square-refresh-and-61-render.md` (Fix E, committed `f1be9ae`; records in `docs/spikes/ZOD-NFR-005-profiler-investigation.md`).
-**Status: proposed. Nothing in this plan is implemented.**
 
 **Owner's decisions in force:** Fix C is wanted; Fix D (laying labels out on later frames) is excluded; the plan must show a credible path to 100 ms for the numbers-mode 700 dp step, and no optimisation that only improves it partially may go ahead; every threshold stays; the UI/UX (appearance, label timing, scrolling, interactions, accessibility, responsiveness) is preserved exactly.
 

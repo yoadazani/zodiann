@@ -6,7 +6,7 @@
 - **Category:** [Performance, Accessibility & Reliability](../README.md#performance-accessibility-reliability) (`performance-accessibility-reliability/`)
 - **Phase:** Phase 3
 - **Priority:** High
-- **Status:** In Progress
+- **Status:** Done
 - **Scope:** MVP
 
 ## Description
@@ -23,7 +23,7 @@ No direct design reference applies.
 
 ## Acceptance Criteria
 
-- [ ] NFR-P2 passes: measured latency shows no noticeable delay at any tested size/mode combination.
+- [x] NFR-P2 passes: measured latency shows no noticeable delay at any tested size/mode combination. _All 170 timed events (17 kinds, 10 each, cold first event included) took at most 78.7 ms touch to paint against the agreed limit of 100 ms, on a Galaxy A51 at code `e88a76d`. Not judged by eye; finger-to-screen latency of the touch hardware is not included. The numbers size-up is typed through the field's text-input entry point (a stand-in for keystrokes); its commit is a real touch. Closed by the product owner on 2026-12-16. [Record](../../spikes/ZOD-NFR-003-square-refresh-latency.md)._
 
 ## Dependencies
 
@@ -38,7 +38,8 @@ No direct design reference applies.
 
 ## Notes
 
-_No additional notes._
+- This task does not measure the speed of the degree-crossing query; that budget is ZOD-NFR-004.
+- The code changed after the measurement (the label reuse of `f1be9ae` and the one-cell margin of `5b42fa4`); NFR-003 was not measured again on it (the closing instruction was to use the existing evidence).
 
 ---
 

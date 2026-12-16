@@ -2,6 +2,38 @@
 
 Measured 2026-12-16, after the fix of plan Revision 2 (the label cache lays a cell out when it is first asked for, and the canvas paints the cells in view plus a margin of three). **The gate is not met: the first render and the layout pass; the scroll fails on raster time; the resize fails at some steps.** Verified by FrameTiming measurements only; not judged by eye, and finger-to-screen latency was not measured (U3).
 
+## Final status (2026-12-16): closed by the product owner with two accepted exceptions
+
+**This is not a claim that the original acceptance criteria fully passed.** The product owner reviewed the results below and accepted them as sufficient for the project. Task status: Done, with these exceptions recorded.
+
+| Criterion | Original threshold | Final result | Status |
+|---|---|---|---|
+| First render, gated starts, slowest build and raster | at most 100 ms each | build at most 82.8 ms, raster at most 29.3 ms (code `e88a76d`); at most 62.0 and 25.7 ms (code `f1be9ae`); at most 54.6 and 30.4 ms (code `5b42fa4` with a build that also had the Vulkan flag) | **Met** (the cold start, not gated: 127 to 193 ms build, 148 to 214 ms raster) |
+| Scroll, build p99 and no build frame over 32 ms | 16 ms | p99 at most 9.8 ms, worst frame 29.1 ms (18 runs) | **Met** |
+| Layout: no page-level horizontal scroll, the square's own scroller scrolls exactly when the sizer says | assertions | all pass | **Met** |
+| Resize, every changed step except the 700 dp step of the numbers series | at most 100 ms | at most 61 ms (dates, date and time, 61×61 and 21×21), 21×21 numbers 26 of 27 changed steps under 100 ms | **Met** |
+| **Scroll, raster p99 and no raster frame over 32 ms** | 16 ms, 32 ms | on the shipped OpenGLES backend (code `f1be9ae`): p99 16.8 to 24.6 ms in 18 of 18 runs, worst frame up to 56.8 ms, 4 runs over 32 ms. With the Vulkan flag (not shipped): p99 13.4 to 18.8 ms, 9 of 18 over 16, 6 runs with a frame over 32 | **Not met: accepted exception 1** |
+| **Resize, the 700 dp step of the numbers series** | at most 100 ms | 61×61: 114 ms; 21×21: 116 ms (code `5b42fa4`; 148 and 124 ms before the one-cell margin) | **Not met: accepted exception 2** |
+
+**Why the two exceptions were accepted (evidence, in `ZOD-NFR-005-profiler-investigation.md`):**
+1. *Scroll raster.* The raster time per frame does not depend on the square: with nothing drawn in the canvas the p99 is still 17.4 ms, and removing the controls, details, legend or any single layer changes nothing. A plain Settings screen dragged the same way has p99 20.3 ms and a frame of 44.9 ms. The Skia backend is worse; Impeller's Vulkan backend is better but still above the limit in half the runs and changes the engine for every user, so it was not adopted.
+2. *The 700 dp numbers step.* The label font changes at that breakpoint, so about 280 cells (432 before the one-cell margin) are really laid out again; on top of that the page changes its layout. The step also varies with the state of the device (68 to 126 ms on a fresh process, 160 to 280 ms after 40 s of scroll runs at 27 to 29 % battery). A cheaper paragraph path (Fix C) would save an estimated 10 to 15 ms; it was not implemented.
+
+**What was kept:** lazy per-cell labels and painting only the cells in view with a margin of one cell (`167be7e`, `5b42fa4`), and label reuse when only the side or cell size changes (`f1be9ae`). **Not kept:** the Vulkan backend flag, Fix C, Fix D.
+
+**What the final code was and was not measured with.** No full run was made on the exact shipped configuration (OpenGLES with the one-cell margin). The figures above come from three full runs: `e88a76d` (the tables below), `f1be9ae` (label reuse, margin 3, OpenGLES) and `5b42fa4`'s margin with the Vulkan flag. The build-side figures, first render and resize do not depend on the backend as far as measured; the OpenGLES scroll raster figures are those of `f1be9ae`. Smoothness was not judged by eye (decision U3); finger-to-screen latency was not measured.
+
+The sections below are the first post-fix run (code `e88a76d`, margin 3) and are kept as the record of that run.
+
+## Independent code review of the branch (2026-12-16)
+
+A fresh reviewer read the whole branch (no Critical finding; `feature_square/test/canvas` 218 tests and `flutter analyze` clean at review time). Two Important findings are **open: the product owner instructed that no application code change be made beyond the one-cell margin, so they are recorded, not fixed.**
+
+1. **Blank cells when a viewport grows with no scroll and no rebuild of the canvas** (`square_view_tracker.dart`). A scroll position does not notify when its viewport grows. A reproduction test (a canvas whose enclosing viewport grows from 300 to 800 dp with the canvas widget not rebuilt) failed: the painted rows stayed at 8 and the rows the taller viewport uncovers were not painted until the next scroll. In the app the viewport normally changes together with a rebuild of the canvas or a `MediaQuery` change (rotation, window resize, keyboard), which the tracker handles, so the case has not been seen on the phone; it is not proven impossible. Suggested fix (not applied): re-check the view in a post-frame callback that re-registers itself while the tracker is mounted (a post-frame callback schedules no frame), with the reproduction test kept.
+2. **`SquareViewState.update(null, ...)` never repaints** (`square_view.dart`): if the scrollables go away the view becomes "paint all" but a partial picture stays. Suggested fix (not applied): notify when the view becomes null and the painted area does not cover the canvas.
+
+Minor findings, also not applied: `SquareDrawing.cellNumbers` allocates and sorts a list per layer per paint (build it once per drawing); `rangeOf` would throw on a non-finite rectangle (theoretical); two equivalence tests check call counts or subsets only (compare the call lists); no widget test for a theme change together with a side change in one frame, nor for a scroll controller swap. No device identifier or personal data was found in the diff.
+
 ## Setup
 
 - **Phone:** Galaxy A51 (SM-A515F), Android 13, arm64-v8a, 60 Hz, 411 × 866 logical at 2.625, Impeller (OpenGLES). Awake, no accessibility service (`semantics` false).

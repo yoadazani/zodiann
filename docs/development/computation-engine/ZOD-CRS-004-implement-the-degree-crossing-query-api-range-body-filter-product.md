@@ -27,7 +27,7 @@ No direct design reference applies — this is the core API consumed by `design-
 ## Acceptance Criteria
 
 - [x] Requesting "all" never computes the Moon.
-- [ ] A query spanning the full 3,660-day limit returns within the 2-second-per-year budget scaled appropriately (performance verified in ZOD-NFR-003/004).
+- [ ] A query spanning the full 3,660-day limit returns within the 2-second-per-year budget scaled appropriately (performance verified in ZOD-NFR-004).
 - [x] The row cap (2,500) and the true total are both correctly reported for a query that exceeds the cap.
 - [x] T-CRS-2 passes using this API end-to-end against the small-step-scan oracle.
 
