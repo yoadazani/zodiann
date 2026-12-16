@@ -274,7 +274,7 @@
   },
   "deltaTForecastBanner": "Dates this far ahead use a forecast of ΔT, so the Moon's position is less accurate.",
   "@deltaTForecastBanner": {
-    "description": "Wheel banner when delta T is a forecast, so the Moon is less accurate (R-2; ZOD-NFR-017). English is the kit text (components.html banner example). Hebrew draft: owner approval pending."
+    "description": "Wheel banner when delta T is a forecast, so the Moon is less accurate (R-2; ZOD-NFR-017). English is the kit text (components.html banner example). Hebrew approved by the owner, 2026-12-16."
   },
   "underPointer": "Under the pointer",
   "@underPointer": {

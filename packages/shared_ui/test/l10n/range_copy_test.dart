@@ -65,7 +65,7 @@ void main() {
 }
 
 // ZOD-NFR-017: the delta T forecast banner. English is the kit's line
-// (components.html); the Hebrew is a draft until the owner approves it.
+// (components.html); the Hebrew was approved by the owner on 2026-12-16.
 void deltaTForecastCopyTests() {
   final en = lookupZodiannLocalizations(const Locale('en'));
   final he = lookupZodiannLocalizations(const Locale('he'));
@@ -77,7 +77,7 @@ void deltaTForecastCopyTests() {
         'is less accurate.',
       );
     });
-    test('Hebrew is the draft text', () {
+    test('Hebrew is the approved text', () {
       expect(
         he.deltaTForecastBanner,
         'תאריכים רחוקים כאלה מבוססים על תחזית של ΔT, '
