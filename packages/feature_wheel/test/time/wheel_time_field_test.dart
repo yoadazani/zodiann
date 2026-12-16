@@ -230,6 +230,56 @@ void main() {
     });
   });
 
+  group('Now stays level with the input box with and without an error', () {
+    Rect box(WidgetTester t) =>
+        t.getRect(find.byKey(ZodiannTextField.inputBoxKey));
+    Rect now(WidgetTester t) => t.getRect(find.byType(ZodiannButton));
+
+    Future<void> pumpAt(WidgetTester tester, Size size, double width) =>
+        pumpTimePanel(tester, size: size, width: width);
+
+    for (final (name, size, width) in [
+      ('desktop', const Size(1200, 800), 560.0),
+      ('phone', const Size(374, 800), 326.0),
+    ]) {
+      testWidgets('$name: the box and Now keep their centres when an error '
+          'appears', (tester) async {
+        await pumpAt(tester, size, width);
+        final boxBefore = box(tester);
+        final nowBefore = now(tester);
+        expect((boxBefore.center.dy - nowBefore.center.dy).abs(), lessThan(1));
+
+        await submitTime(tester, 'abc');
+        expect(find.text(_formatEn), findsOneWidget);
+        expect(box(tester).top, boxBefore.top, reason: 'the box did not move');
+        expect(now(tester).top, nowBefore.top, reason: 'Now did not move');
+        expect(
+          (box(tester).center.dy - now(tester).center.dy).abs(),
+          lessThan(1),
+        );
+      });
+
+      testWidgets('$name: the error sits under the row, clear of Now', (
+        tester,
+      ) async {
+        await pumpAt(tester, size, width);
+        await submitTime(tester, 'abc');
+        final error = tester.getRect(find.text(_formatEn));
+        expect(error.top, greaterThanOrEqualTo(box(tester).bottom));
+        expect(error.top, greaterThanOrEqualTo(now(tester).bottom - 0.5));
+        expect(error.overlaps(now(tester)), isFalse);
+        expect(error.overlaps(box(tester)), isFalse);
+      });
+    }
+
+    testWidgets('the valid state still has the 12 px gap', (tester) async {
+      await pumpTimePanel(tester);
+      expect(now(tester).left - box(tester).right, closeTo(12, 0.5));
+      await submitTime(tester, 'abc');
+      expect(now(tester).left - box(tester).right, closeTo(12, 0.5));
+    });
+  });
+
   group('Now', () {
     testWidgets('shows the current moment and clears an error', (tester) async {
       final clock = await pumpTimePanel(tester);
