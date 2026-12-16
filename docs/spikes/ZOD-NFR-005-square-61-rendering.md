@@ -30,16 +30,16 @@ Build is fine; raster is not. Per run, p99 and the worst frame (ms), limit 16 an
 
 | Mode and axis | Build p99 | Build worst | Raster p99 | Raster worst |
 |---|---|---|---|---|
-| numbers, horizontal (3 runs) | 6.5, 6.6, 6.8 | 18.1, 17.7, 15.9 | 22.9, 23.0, 24.7 | 29.8, 30.4, 30.2 |
-| numbers, vertical | ≤ 6.9 | ≤ 15.6 | 23.4, 23.3, 24.7 | 32.2, **58.1**, 29.3 |
-| dates, horizontal | ≤ 6.8 | ≤ 8.6 | 21.0, 20.5, 20.9 | 27.3, 31.5, 29.4 |
-| dates, vertical | ≤ 6.8 | ≤ 17.2 | 22.1, 21.7, 20.3 | 27.6, 28.1, 26.2 |
-| date and time, horizontal | ≤ 6.8 | 21.7, 24.8, 14.7 | 24.3, 25.3, 23.6 | 29.2, 28.4, 28.7 |
-| date and time, vertical | ≤ 6.8 | ≤ 19.6 | 26.6, 25.4, 24.1 | 30.3, 30.5, 30.6 |
+| numbers, horizontal (3 runs) | 6.5, 6.6, 7.0 | 18.1, 17.7, 15.9 | 22.9, 23.0, 24.7 | 29.8, 30.4, 30.2 |
+| numbers, vertical | 5.5, 6.6, 5.9 | 6.9, 15.6, 15.1 | 23.4, 23.3, 24.7 | 32.2, **58.1**, 29.3 |
+| dates, horizontal | 2.2, 2.3, 1.8 | 4.7, 8.6, 8.1 | 21.0, 20.5, 20.9 | 27.3, 31.5, 29.4 |
+| dates, vertical | 7.6, 7.3, 8.2 | 8.1, 12.0, 17.2 | 22.1, 21.7, 20.3 | 27.6, 28.1, 26.2 |
+| date and time, horizontal | 8.9, 8.2, 9.1 | 21.7, 24.8, 14.7 | 24.3, 25.3, 23.6 | 29.2, 28.4, 28.7 |
+| date and time, vertical | 9.5, 9.7, 9.3 | 16.2, 19.6, 12.3 | 26.6, 25.4, 24.1 | 30.3, 30.5, 30.6 |
 
-- Build p99 is 6.5 ms or less in all 18 runs (before the fix, up to 9.1 ms) and no build frame is over 25 ms: **the build side passes.**
+- Build p99 is 1.8 to 9.7 ms in all 18 runs and no build frame is over 25 ms: **the build side passes.**
 - **Raster p99 is 20.3 to 26.6 ms in 18 of 18 runs (limit 16)**, essentially as before the fix (19.8 to 26.9 ms), and two runs have a raster frame over 32 ms (32.2 and 58.1 ms).
-- The columns above read the p99 of the summary the test prints; the 6.5 and similar build p99 values are taken from `99th_percentile_frame_build_time_millis` of each run.
+- **The raster time does not depend on the labels.** Before the fix the picture held 3,721 cells, now about 300 to 400, and the raster time per scroll frame did not change (about 12 ms on average on the raster thread either way). A probe (`square_raster_probe_test.dart`) with a 17×17 square gave the same, and a control drag on the Settings screen (`square_raster_control_test.dart`) gave a raster p99 of 20.3 ms (worst 44.9 ms), on the About screen 10.2 ms, on the Square screen 18.4 ms. See the profiler investigation record.
 
 ## Resize stand-in (320 to 1,400 dp in 20 dp steps): not met
 
