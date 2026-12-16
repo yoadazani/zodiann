@@ -210,6 +210,10 @@ class ZodiannLocalizationsEn extends ZodiannLocalizations {
       'Position data for this date is not available on this device.';
 
   @override
+  String get deltaTForecastBanner =>
+      'Dates this far ahead use a forecast of ΔT, so the Moon\'s position is less accurate.';
+
+  @override
   String get underPointer => 'Under the pointer';
 
   @override

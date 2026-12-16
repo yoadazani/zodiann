@@ -16,6 +16,7 @@ List<File> _dartFiles(String dir) => Directory(dir).existsSync()
     : [];
 
 void main() {
+  _forecastProviderScan();
   const lib = 'packages/feature_wheel/lib';
   final files = _dartFiles(lib);
 
@@ -160,5 +161,21 @@ void main() {
         if (mentionsRiverpod(f.readAsStringSync())) f.path,
     ];
     expect(bad, isEmpty);
+  });
+}
+
+// ZOD-NFR-017: the delta T forecast provider is declared through a typedef, so
+// its type arguments hold no parentheses and the scanner still sees it.
+void _forecastProviderScan() {
+  group('the delta T forecast provider (ZOD-NFR-017)', () {
+    test('the scanner sees a provider typed through a typedef', () {
+      expect(
+        providerDeclarationNames(
+          'final Provider<WheelDeltaTForecast> wheelDeltaTForecastProvider = '
+          "Provider<WheelDeltaTForecast>((r) => throw StateError('x'));",
+        ),
+        ['wheelDeltaTForecastProvider'],
+      );
+    });
   });
 }

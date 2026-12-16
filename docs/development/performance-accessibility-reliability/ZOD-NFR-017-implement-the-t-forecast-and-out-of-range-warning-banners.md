@@ -6,7 +6,7 @@
 - **Category:** [Performance, Accessibility & Reliability](../README.md#performance-accessibility-reliability) (`performance-accessibility-reliability/`)
 - **Phase:** Phase 3
 - **Priority:** Medium
-- **Status:** Not Started
+- **Status:** Done
 - **Scope:** MVP
 
 ## Description
@@ -24,8 +24,8 @@ Surface [ZOD-EPH-002](../computation-engine/ZOD-EPH-002-implement-the-swiss-ephe
 
 ## Acceptance Criteria
 
-- [ ] Requesting a date outside the packaged range shows the out-of-range banner instead of a silently wrong position.
-- [ ] A far-future date shows the ΔT-forecast banner.
+- [x] Requesting a date outside the packaged range shows the out-of-range banner instead of a silently wrong position. (Judged on the position results: any body outside the range shows the banner, and the data-unavailable banner covers missing data. The wheel clamps its own moment, so this fires only if something bypasses the clamp. Host tests.)
+- [x] A far-future date shows the ΔT-forecast banner. (From 2029-01-01Z with the bundled data, owner decision 2026-12-16, for both position sources. Host tests; checked on an Android phone at 2050 and across the 2029 boundary in English and Hebrew, 2026-12-16.)
 
 ## Dependencies
 

@@ -17,6 +17,9 @@ const double shellTopPadding = 56;
 /// `ProviderScope`, with the shell's top padding, a fake position port and a
 /// crossing search over a linear port.
 ///
+/// [deltaTForecast] answers the wheel's delta T forecast check (never a
+/// forecast by default); [bindDeltaTForecast] false leaves it unbound.
+///
 /// [textScale] and [locale] change the text; the view is the logical [size]
 /// (device pixel ratio 1). A test changes the width later with
 /// `tester.view.physicalSize`.
@@ -29,6 +32,8 @@ Future<void> pumpWheelScreen(
   Key? screenKey,
   WheelCrossingSearch? search,
   EdgeInsets insets = EdgeInsets.zero,
+  WheelDeltaTForecast? deltaTForecast,
+  bool bindDeltaTForecast = true,
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = size;
@@ -40,6 +45,10 @@ Future<void> pumpWheelScreen(
         wheelClockProvider.overrideWithValue(() => testMoment),
         wheelTimeZoneProvider.overrideWithValue(FixedOffsetTimeZone(120)),
         wheelEphemerisProvider.overrideWithValue(port ?? FakePort()),
+        if (bindDeltaTForecast)
+          wheelDeltaTForecastProvider.overrideWithValue(
+            deltaTForecast ?? (_) => false,
+          ),
         wheelCrossingSearchProvider.overrideWithValue(
           search ?? (query) async => queryCrossings(linear, query),
         ),

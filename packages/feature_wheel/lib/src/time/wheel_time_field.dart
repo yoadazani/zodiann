@@ -192,21 +192,10 @@ class _WheelTimeFieldState extends ConsumerState<WheelTimeField> {
       NonexistentLocalTime() => l10n.wheelTimeErrorSkipped,
       // The range's ends as the zone's wall clock, so the message agrees with
       // what was typed (the range is judged on the UTC instant).
-      MomentOutsideSupportedRange() => l10n.rangeOutsideSupported(
-        formatWallClock(
-          localWallClock(
-            SupportedDateRange.start,
-            ref.read(wheelTimeZoneProvider),
-          ),
-          hebrew: hebrew,
-        ),
-        formatWallClock(
-          localWallClock(
-            SupportedDateRange.end,
-            ref.read(wheelTimeZoneProvider),
-          ),
-          hebrew: hebrew,
-        ),
+      MomentOutsideSupportedRange() => wheelRangeMessage(
+        l10n,
+        ref.read(wheelTimeZoneProvider),
+        hebrew: hebrew,
       ),
       _ => '',
     };
@@ -229,7 +218,7 @@ class _WheelTimeFieldState extends ConsumerState<WheelTimeField> {
       onTapOutside: (_) => _focus.unfocus(),
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final field = ZodiannTextField(
+          ZodiannTextField field({Widget? trailing}) => ZodiannTextField(
             label: l10n.wheelTimeDateTime,
             controller: _controller,
             focusNode: _focus,
@@ -240,6 +229,7 @@ class _WheelTimeFieldState extends ConsumerState<WheelTimeField> {
             errorText: _failure == null ? null : _errorText(l10n),
             keyboardType: TextInputType.datetime,
             onSubmitted: (_) => _commit(),
+            trailing: trailing,
           );
           final now = ZodiannButton(
             label: l10n.wheelTimeNow,
@@ -263,20 +253,25 @@ class _WheelTimeFieldState extends ConsumerState<WheelTimeField> {
               mainAxisSize: MainAxisSize.min,
               spacing: ZodiannSpace.s3,
               children: [
-                KeyedSubtree(key: _fieldKey, child: field),
+                KeyedSubtree(key: _fieldKey, child: field()),
                 Align(alignment: AlignmentDirectional.centerStart, child: now),
               ],
             );
           }
-          return Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Expanded(
-                child: KeyedSubtree(key: _fieldKey, child: field),
+          // Now is the field's trailing control, so it stays level with the
+          // input box and the error goes under both; a Row aligned to the end
+          // put Now level with the bottom of the error and lifted the box.
+          // The extra start padding keeps the 12 px (--s3) gap of the kit.
+          return KeyedSubtree(
+            key: _fieldKey,
+            child: field(
+              trailing: Padding(
+                padding: const EdgeInsetsDirectional.only(
+                  start: ZodiannSpace.s3 - ZodiannSpace.s2,
+                ),
+                child: now,
               ),
-              const SizedBox(width: ZodiannSpace.s3),
-              now,
-            ],
+            ),
           );
         },
       ),

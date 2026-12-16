@@ -14,9 +14,12 @@ import 'package:shared_ui/shared_ui.dart'
         ZodiannSurfaces;
 
 import 'crossings/wheel_crossings_panel.dart';
+import 'notices/wheel_notice.dart';
+import 'notices/wheel_notice_banner.dart';
 import 'readout/wheel_readout_panel.dart';
 import 'state/wheel_state.dart';
 import 'table/wheel_positions_table.dart';
+import 'time/wheel_clock.dart' show wheelTimeZoneProvider;
 import 'time/wheel_positions.dart';
 import 'time/wheel_step_control.dart';
 import 'time/wheel_time_field.dart';
@@ -34,8 +37,8 @@ import 'wheel_drawing.dart';
 /// height, and the page starts below it.
 ///
 /// It computes the body positions once per moment and hands the one map to the
-/// drawing, the readout and the positions table. It watches only the moment
-/// and the position source, so a pointer move rebuilds the drawing, not the
+/// drawing, the readout and the positions table. It watches only the moment,
+/// the position source and the delta T forecast check, so a pointer move rebuilds the drawing, not the
 /// page. Every part that holds state has a [GlobalKey], created once, so a
 /// resize across a breakpoint moves it instead of rebuilding it.
 class WheelScreen extends ConsumerStatefulWidget {
@@ -77,6 +80,12 @@ class _WheelScreenState extends ConsumerState<WheelScreen> {
     final moment = ref.watch(wheelStateProvider.select((s) => s.moment));
     final port = ref.watch(wheelEphemerisProvider);
     final results = _cache.resolve(port, moment);
+    // The banner judges the results, so a failed position is never silent
+    // (ZOD-NFR-017, D5, D6).
+    final notice = wheelNoticeFor(
+      results,
+      deltaTForecast: ref.watch(wheelDeltaTForecastProvider)(moment),
+    );
 
     // Only the size and the padding, so nothing else in `MediaQuery` rebuilds
     // the page.
@@ -96,54 +105,64 @@ class _WheelScreenState extends ConsumerState<WheelScreen> {
     );
     final content = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: switch (breakpoint) {
-        ZodiannBreakpoint.phone => [
-          wheel,
-          gap,
-          time,
-          gap,
-          positions,
-          gap,
-          crossings,
-        ],
-        ZodiannBreakpoint.tablet => [
-          wheel,
-          gap,
-          time,
-          gap,
-          // Positions and the crossings list sit two up.
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(child: positions),
-              SizedBox(width: layout.panelGap),
-              Expanded(child: crossings),
-            ],
+      children: [
+        if (notice != null) ...[
+          WheelNoticeBanner(
+            key: const ValueKey('wheel-notice'),
+            notice: notice,
+            zone: ref.watch(wheelTimeZoneProvider),
           ),
+          gap,
         ],
-        ZodiannBreakpoint.desktop => [
-          // The wheel panel at the start side, Time and Positions stacked in
-          // the 470 px end column; both take their own heights (the kit's
-          // grid aligns them at the start).
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(child: wheel),
-              SizedBox(width: layout.panelGap),
-              SizedBox(
-                key: const ValueKey('wheel-end-column'),
-                width: _endColumnWidth,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [time, gap, positions],
+        ...switch (breakpoint) {
+          ZodiannBreakpoint.phone => [
+            wheel,
+            gap,
+            time,
+            gap,
+            positions,
+            gap,
+            crossings,
+          ],
+          ZodiannBreakpoint.tablet => [
+            wheel,
+            gap,
+            time,
+            gap,
+            // Positions and the crossings list sit two up.
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(child: positions),
+                SizedBox(width: layout.panelGap),
+                Expanded(child: crossings),
+              ],
+            ),
+          ],
+          ZodiannBreakpoint.desktop => [
+            // The wheel panel at the start side, Time and Positions stacked in
+            // the 470 px end column; both take their own heights (the kit's
+            // grid aligns them at the start).
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(child: wheel),
+                SizedBox(width: layout.panelGap),
+                SizedBox(
+                  key: const ValueKey('wheel-end-column'),
+                  width: _endColumnWidth,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [time, gap, positions],
+                  ),
                 ),
-              ),
-            ],
-          ),
-          gap,
-          crossings,
-        ],
-      },
+              ],
+            ),
+            gap,
+            crossings,
+          ],
+        },
+      ],
     );
 
     // The system's side and bottom insets (a cut-out, the navigation bar) are

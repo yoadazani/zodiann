@@ -32,6 +32,7 @@ Future<ProviderContainer> _pump(WidgetTester tester) async {
     ProviderScope(
       overrides: [
         wheelEphemerisProvider.overrideWithValue(_Port()),
+        wheelDeltaTForecastProvider.overrideWithValue((_) => false),
         wheelCrossingSearchProvider.overrideWithValue(
           (query) async => CrossingQuerySuccess(rows: const [], total: 0),
         ),

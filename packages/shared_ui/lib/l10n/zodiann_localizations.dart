@@ -486,6 +486,12 @@ abstract class ZodiannLocalizations {
   /// **'Position data for this date is not available on this device.'**
   String get rangeDataUnavailable;
 
+  /// Wheel banner when delta T is a forecast, so the Moon is less accurate (R-2; ZOD-NFR-017). English is the kit text (components.html banner example). Hebrew approved by the owner, 2026-12-16.
+  ///
+  /// In en, this message translates to:
+  /// **'Dates this far ahead use a forecast of ΔT, so the Moon\'s position is less accurate.'**
+  String get deltaTForecastBanner;
+
   /// Wheel readout heading over the position under the pointer (kit.js underPointer; ZOD-WHL-009).
   ///
   /// In en, this message translates to:

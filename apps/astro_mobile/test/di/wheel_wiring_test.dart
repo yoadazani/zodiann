@@ -37,6 +37,23 @@ void main() {
     }
   });
 
+  group('wheelDeltaTForecastProvider (ZOD-NFR-017)', () {
+    for (final (label, fake, expected) in [
+      ('the primary source', FakeEphemerisDependencies(swiss: true), true),
+      ('the backup source', FakeEphemerisDependencies(backup: true), true),
+      ('no source', FakeEphemerisDependencies(), false),
+    ]) {
+      test('is bound from the status with $label', () async {
+        final container = ProviderContainer.test(
+          overrides: await ephemerisOverrides(fake.dependencies),
+        );
+        final forecast = container.read(wheelDeltaTForecastProvider);
+        expect(forecast(DateTime.utc(2029, 6, 1)), expected);
+        expect(forecast(DateTime.utc(2025, 6, 1)), isFalse);
+      });
+    }
+  });
+
   group('deviceZoneNameProvider', () {
     Future<ProviderContainer> start(Future<String?> Function() resolve) async =>
         ProviderContainer.test(

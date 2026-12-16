@@ -10,7 +10,10 @@ import 'package:ephemeris_astronomy/ephemeris_astronomy_native.dart';
 import 'package:ephemeris_swiss/ephemeris_swiss.dart';
 import 'package:ephemeris_swiss/ephemeris_swiss_native.dart';
 import 'package:feature_wheel/feature_wheel.dart'
-    show wheelCrossingSearchProvider, wheelEphemerisProvider;
+    show
+        wheelCrossingSearchProvider,
+        wheelDeltaTForecastProvider,
+        wheelEphemerisProvider;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -127,6 +130,7 @@ Future<List<Override>> ephemerisOverrides(
 
   // Both sources convert time with the same leap-second table (ZOD-EPH-006).
   final leapSeconds = LeapSecondTable.bundled;
+  final status = EphemerisStatus(active);
   return [
     ephemerisPortProvider.overrideWithValue(
       SupportedRangeEphemeris(
@@ -148,7 +152,10 @@ Future<List<Override>> ephemerisOverrides(
     wheelCrossingSearchProvider.overrideWithValue(
       (query) => _searchInIsolate(swiss, backup, leapSeconds, query),
     ),
-    ephemerisStatusProvider.overrideWithValue(EphemerisStatus(active)),
+    ephemerisStatusProvider.overrideWithValue(status),
+    // The wheel's delta T forecast banner (ZOD-NFR-017): the same status the
+    // app reports, for either source.
+    wheelDeltaTForecastProvider.overrideWithValue(status.deltaTForecastAt),
   ];
 }
 
