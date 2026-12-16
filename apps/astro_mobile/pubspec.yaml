@@ -64,6 +64,8 @@ dev_dependencies:
     sdk: flutter
   # ZOD-L10-002: the in-memory preferences platform the tests install.
   shared_preferences_platform_interface: ^2.4.2
+  # ZOD-NFR-005: the profiling investigation reads the app's own VM service.
+  vm_service: ^15.4.0
 
 flutter:
   # The Material icon font: the date picker's edit, month and year buttons draw
