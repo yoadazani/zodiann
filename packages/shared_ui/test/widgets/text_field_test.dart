@@ -902,6 +902,54 @@ void main() {
     });
   });
 
+  group('a control beside the box, error under the box only (ZOD-NFR-017)', () {
+    const button = ValueKey('trailing');
+    Widget field({String? errorText, bool only = true}) => SizedBox(
+      width: 400,
+      child: ZodiannTextField(
+        label: 'Anchor',
+        errorText: errorText,
+        errorUnderInputOnly: only,
+        trailing: ZodiannButton(key: button, label: 'Today', onPressed: () {}),
+      ),
+    );
+
+    testWidgets('the control stays level with the box when a message '
+        'appears', (tester) async {
+      await pumpInApp(tester, field());
+      final box = tester.getRect(_box);
+      final control = tester.getRect(find.byKey(button));
+      expect((box.center.dy - control.center.dy).abs(), lessThan(0.5));
+
+      await pumpInApp(tester, field(errorText: _message));
+      final boxWith = tester.getRect(_box);
+      final controlWith = tester.getRect(find.byKey(button));
+      expect(boxWith.height, box.height);
+      expect(controlWith.size, control.size);
+      expect((boxWith.center.dy - controlWith.center.dy).abs(), lessThan(0.5));
+    });
+
+    testWidgets('the message is under the box, within its width, clear of '
+        'the control', (tester) async {
+      await pumpInApp(tester, field(errorText: _message));
+      final box = tester.getRect(_box);
+      final control = tester.getRect(find.byKey(button));
+      final message = tester.getRect(find.text(_message));
+      expect(message.top, greaterThanOrEqualTo(box.bottom));
+      expect(message.right, lessThanOrEqualTo(box.right + 0.5));
+      expect(message.overlaps(control), isFalse);
+    });
+
+    testWidgets('off by default: the message spans under both', (tester) async {
+      await pumpInApp(tester, field(errorText: _message, only: false));
+      final control = tester.getRect(find.byKey(button));
+      expect(
+        tester.getRect(find.text(_message)).right,
+        greaterThan(control.left),
+      );
+    });
+  });
+
   group('20. a control beside the box (ZOD-SQR-020)', () {
     const button = ValueKey('trailing');
 

@@ -269,6 +269,12 @@ void main() {
         expect(error.top, greaterThanOrEqualTo(now(tester).bottom - 0.5));
         expect(error.overlaps(now(tester)), isFalse);
         expect(error.overlaps(box(tester)), isFalse);
+        expect(
+          error.right,
+          lessThanOrEqualTo(box(tester).right + 0.5),
+          reason: 'the error is under the input only, not under Now',
+        );
+        expect(error.left, greaterThanOrEqualTo(box(tester).left - 0.5));
       });
     }
 
