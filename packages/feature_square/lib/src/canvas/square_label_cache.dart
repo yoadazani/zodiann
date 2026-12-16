@@ -7,6 +7,7 @@ import 'package:gann_core/gann_core.dart'
         HighlightCategory,
         LocalTimeZone,
         OffsetDateTime,
+        SquareConfig,
         SquareMode,
         classifyHighlight,
         spiralCell;
@@ -189,8 +190,10 @@ final class SquareLabelCache {
   Color _centerInk;
 
   final SquareTextPainterFactory _painterFactory;
-  late final List<SquareLabelEntry?> _slots = List.filled(
-    geometry.side * geometry.side,
+  // One slot per cell of the largest square, so the entries can move to a
+  // cache of another side ([adoptFrom]).
+  final List<SquareLabelEntry?> _slots = List.filled(
+    SquareConfig.maxSize * SquareConfig.maxSize,
     null,
   );
   final Map<HighlightCategory, TextPainter> _marks = {};
@@ -207,6 +210,40 @@ final class SquareLabelCache {
     zoneRevision: zoneRevision,
     style: style,
   );
+
+  /// Whether [other]'s laid-out cells are this cache's too: they depend on the
+  /// mode, the anchor, the step, the zone and the text layout, and not on the
+  /// side or the cell size.
+  bool hasSameLayoutAs(SquareLabelCache other) =>
+      other.mode == mode &&
+      other.anchor.instant == anchor.instant &&
+      other.anchor.offsetMinutes == anchor.offsetMinutes &&
+      other.stepHours == stepHours &&
+      other.zone == zone &&
+      other.zoneRevision == zoneRevision &&
+      other.style.compareTo(style).index < RenderComparison.layout.index;
+
+  /// Takes over [previous]'s laid-out cells when they are this cache's too
+  /// ([hasSameLayoutAs]), gives them this cache's colours, and returns true;
+  /// otherwise changes nothing and returns false. [previous] stays an ordinary
+  /// cache with nothing laid out, so its later [dispose] disposes none of
+  /// them. The marks are not handed over.
+  bool adoptFrom(SquareLabelCache previous) {
+    if (identical(previous, this) ||
+        _disposed ||
+        previous._disposed ||
+        !hasSameLayoutAs(previous)) {
+      return false;
+    }
+    for (var i = 0; i < _slots.length; i++) {
+      final e = previous._slots[i];
+      if (e == null) continue;
+      _slots[i] = e;
+      previous._slots[i] = null;
+    }
+    _applyStyles();
+    return true;
+  }
 
   /// Cell [n]'s text, laid out on the first request. Throws [StateError]
   /// after [dispose].
@@ -303,19 +340,24 @@ final class SquareLabelCache {
         style: _markStyleOf(category, newStyle, newColors),
       );
     }
+    _applyStyles();
+  }
+
+  /// Gives every laid-out cell the colours this cache has.
+  void _applyStyles() {
     for (final (i, e) in _slots.indexed) {
       if (e == null) continue;
       final primaryStyle = _primaryStyleOf(
         i + 1,
         e.highlight,
-        newStyle,
-        newColors,
-        newCenterInk,
+        _style,
+        _colors,
+        _centerInk,
       );
       e.primary.text = TextSpan(text: e.label.primary, style: primaryStyle);
       e.secondary?.text = TextSpan(
         text: e.label.secondary,
-        style: _timeStyleOf(primaryStyle.color!, newStyle),
+        style: _timeStyleOf(primaryStyle.color!, _style),
       );
     }
   }

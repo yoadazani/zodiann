@@ -136,10 +136,13 @@ class _SquareCanvasState extends State<SquareCanvas> {
       }
       return current;
     }
+    final next = create();
     if (current != null) {
+      // A change of the side or the cell size keeps the laid-out text.
+      next.adoptFrom(current);
       SchedulerBinding.instance.addPostFrameCallback((_) => current.dispose());
     }
-    return _cache = create();
+    return _cache = next;
   }
 
   @override
