@@ -17,10 +17,9 @@ final class SquareLabelsLayer implements SquareLayer {
   @override
   void paint(SquareDrawing drawing) {
     final canvas = drawing.canvas;
-    final entries = drawing.labels.entries;
-    for (var i = 0; i < entries.length; i++) {
-      final entry = entries[i];
-      final rect = _textRect(drawing, i + 1);
+    for (final n in drawing.cellNumbers) {
+      final entry = drawing.labels.entryAt(n);
+      final rect = _textRect(drawing, n);
       final first = entry.primary;
       final second = entry.secondary;
       final width = math.max(first.width, second?.width ?? 0);

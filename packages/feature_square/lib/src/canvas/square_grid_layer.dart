@@ -17,8 +17,17 @@ final class SquareGridLayer implements SquareLayer {
     // The gaps show the background, so it is drawn first, in the gap colour.
     canvas.drawRect(whole, Paint()..color = drawing.colors.cellLine);
     final fill = Paint()..color = drawing.colors.cellFill;
-    for (var row = 0; row < g.side; row++) {
-      for (var col = 0; col < g.side; col++) {
+    final cells = drawing.range;
+    for (
+      var row = cells?.rowMin ?? 0;
+      row <= (cells?.rowMax ?? g.side - 1);
+      row++
+    ) {
+      for (
+        var col = cells?.colMin ?? 0;
+        col <= (cells?.colMax ?? g.side - 1);
+        col++
+      ) {
         canvas.drawRect(g.cellRect(col, row), fill);
       }
     }
