@@ -4,7 +4,7 @@
 
 **Goal:** Prove, with one automated audit, that every text-on-background token pair the app actually uses meets WCAG AA in both themes, and fix the pairs that do not.
 
-**Architecture:** One audit test in `shared_ui` holds an explicit manifest of used pairs (text pairs at 4.5:1, non-text marks and glyph colours at 3:1) and checks both themes. Failures found by the audit are fixed at the narrowest point (a label colour or a token value), with MASTER.md updated to match.
+**Architecture:** One audit test in `shared_ui` holds an explicit manifest of used pairs (text at 4.5:1, non-text marks and glyph colours at 3:1), built from a systematic grep of the source, and checks both themes. Failures are fixed at the narrowest point (a label colour, a tag ink, or a token value), with MASTER.md updated to match.
 
 **Tech Stack:** Flutter 3.50.0 (FVM), `flutter_test`.
 
@@ -14,27 +14,26 @@
 
 - Branch `task/ZOD-NFR-009-wcag-text-contrast-audit`, from `main` @ `cb31d3b`. Never commit to `main`.
 - Sequential, in this session. No subagent implementation.
-- Tests run one package at a time with the pinned SDK by path: `/c/Users/user/fvm/versions/3.50.0/bin/flutter` (the launcher swallows exit codes). Below, `flutter` means that binary, run in the package directory.
+- Tests run one package at a time with the pinned SDK by path: `/c/Users/user/fvm/versions/3.50.0/bin/flutter` (the launcher swallows exit codes). Below, `flutter` means that binary and `dart` means `/c/Users/user/fvm/versions/3.50.0/bin/dart`, each run in the package directory named.
 - Colour literals live only in `packages/shared_ui/lib/src/theme/tokens/` (ARCH-7).
-- Acceptance criteria are not changed. Text is 4.5:1 (WCAG 1.4.3, all text here is under 18 px or not bold-large); non-text marks are 3:1 (WCAG 1.4.11).
+- Acceptance criteria are not changed. Text is 4.5:1 (WCAG 1.4.3; all app text is under 18 px or not bold-large); non-text marks and glyph graphics are 3:1 (WCAG 1.4.11). Disabled controls are exempt (WCAG 1.4.3 exempts inactive components) and the test says so.
 
-## Decisions
+## Decisions (owner, 2026-12-16)
 
-- **D1 (owner, 2026-12-16):** the solid danger button label becomes `onAccent` (near-black, 5.86:1) in the dark theme only; light keeps white (4.53:1). This changes `ZodiannStates.onDangerSolid` into a per-theme value and the ZOD-UI-004 decision D2 is superseded.
-- **D2 (owner, 2026-12-16):** the audit decides per pair. Only pairs actually used for text must pass; fix the narrowest thing; update MASTER.md to match any token change. Non-text graphics are held to 3:1.
-- **D3:** the manifest lists pairs by token name with a one-line "used by" note, so the claim "actually used" can be reviewed. Pairs found unused (for example `ok` as text, which no widget uses) are listed as "not used for text" and not asserted at 4.5:1.
-
-## Measured so far (token values, host maths)
-
-Fail at 4.5:1: dark white-on-`danger` 3.37; dark `text-3` on `surface-2` 4.48 and `surface-3` 4.05; light `danger` on `bg` 4.19, `bg-raised` 3.97, `surface-2` 4.15, `surface-3` 3.79; light `ok` on `bg-raised` 4.39 and `surface-3` 4.20. Light zodiac, body and aspect colours on `bg` are 2.95 to 4.39 (glyph graphics, 3:1 rule; `conj` 2.95 and `soft` 3.05 sit at the edge and are checked in Task 1). Task 1 confirms which of these pairs are really used.
+- **D1:** the solid danger button label is the near-black `onAccent` value in the dark theme (5.86:1) and white in the light theme. This supersedes ZOD-UI-004 decision D2.
+- **D2:** the audit decides per pair. Only pairs actually used must pass; fix the narrowest thing; update MASTER.md to match any token change.
+- **D3:** a pair no widget uses as text is listed as "not used for text" (with the grep that shows it) and is not asserted at 4.5:1. Light `ok` is one: no widget in `packages/*/lib` reads it.
+- **D4:** light `danger` is darkened (one token change) so that light danger text passes 4.5:1 on every surface that carries it AND white on `danger` passes 4.5:1 at rest, hover (×1.12) and pressed (×0.94).
+- **D5:** zodiac, body and aspect glyph colours are non-text graphics held to 3:1 on `bg`. Light `conj` (2.95) is nudged just darker to reach 3:1; others already pass and stay unchanged.
+- **D6:** the light `center` and `today` tags (3.19 and 3.30) get a neutral text-family ink with the coloured border carrying the hue; no token change for them. Light `axis` degree text is measured on its real backdrop first and changed only if it still fails there.
 
 ## Review Focus
 
-- A used pair that is not in the manifest passes unnoticed: Task 1 builds the manifest from a grep of every `surfaces.text*`, `danger`, `ink` and `onAccent` use, and lists the grep in the test header.
-- Alpha-blended colours (`accent-soft`, `dangerSoft` halo, `plannedOpacity` 40 %, disabled 42 %) are not opaque: the audit composites them over their backdrop before measuring; disabled text is exempt under WCAG 1.4.3 and the test says so.
-- Hover and pressed brightness filters change a label's backdrop: the dangerSolid and primary labels are checked in the rest state and at `hoverBrightness` and `pressedBrightness`.
-- Changing light `danger` also moves the Mars marker, aspect `hard`, borders and the banner: Task 3 reruns the full package suites that read it.
-- Light-theme zodiac, body and aspect glyph colours on `bg`: held to 3:1 and checked, not 4.5:1.
+- A used pair missing from the manifest passes unnoticed: the manifest comes from the grep in Task 1 Step 1 and the test header names it.
+- Alpha-blended colours (`accentSoft`, `dangerSoft`, `plannedOpacity`) are not opaque: the audit composites them over the backdrop the widget really sits on, with `channel = round(fg·a + bg·(1−a))`, and names that backdrop in `reason:`.
+- Hover and pressed brightness filters change a label's contrast: the primary and solid-danger labels are checked at rest, hover and pressed.
+- Changing light `danger` also moves the Mars marker, aspect `hard`, borders and the banner: Task 2 pins and reruns every consumer.
+- The fix "in the wrong theme": a test pins dark solid-danger label = `onAccent`, light = white.
 
 ---
 
@@ -42,41 +41,45 @@ Fail at 4.5:1: dark white-on-`danger` 3.37; dark `text-3` on `surface-2` 4.48 an
 
 **Files:**
 - Create: `packages/shared_ui/test/theme/wcag_text_contrast_test.dart`
-- Test only; the existing `contrast_test.dart` stays (its header points to this file as the full audit).
+- Modify: `packages/shared_ui/test/theme/contrast_test.dart` (the new audit supersedes it: delete the file and its two tests, which the new file contains; one source of truth).
 
 **Interfaces:**
-- Consumes: `graphiteTokens`, `porcelainTokens` (`ZodiannTokens`: `.surfaces`, `.square`, `.zodiac`, `.bodies`, `.aspects`), `ZodiannStates`, `zodiannButtonColors`-style resolver in `zodiann_button_colors.dart`.
-- Produces: `_Pair(String fg, String bg, double min, String usedBy)` rows and `double contrast(Color fg, Color bg)` (composites a translucent `fg` or `bg` over the opaque page colour first).
+- Consumes: `graphiteTokens`, `porcelainTokens` (`ZodiannTokens`: `.surfaces`, `.square`, `.zodiac`, `.bodies`, `.aspects`), `ZodiannStates.hoverBrightness` / `pressedBrightness`, `ZodiannButtonColors.resolve(ZodiannSurfaces, ZodiannButtonVariant)`.
+- Produces: a `_Pair(String fg, String bg, double min, String usedBy)` manifest and `double contrast(Color fg, Color bg)` that first composites a translucent colour over its named backdrop.
 
-- [ ] **Step 1: Re-grep the used pairs.** `rg -n "\.(text|text2|text3|danger|ok|onAccent|cellInk|axisInk|diagInk|eighthInk)\b" packages/*/lib` plus `onDangerSolid`; for each hit record the backdrop (`bg`, `bgRaised`, `surface`, `surface2`, `surface3`, a fill). Put the result as the manifest.
-- [ ] **Step 2: Write the failing test.** Groups per theme: `text`, `text-2`, `text-3` on each of `bg`, `bg-raised`, `surface` (4.5); `text-2`/`text-3` on `surface-2`/`surface-3` only where Step 1 found a use; `danger` on the surfaces carrying error text (4.5); `onAccent` on `accent` (4.5); the solid danger button label on `danger` (4.5, rest, hover 1.12 and pressed 0.94 composited); `axisInk`/`diagInk`/`eighthInk` on their `-fill` (4.5); `cellInk` on `cellFill` (4.5); highlight `+` and `×` marks (3, same values as `square_highlight_contrast_test.dart`); zodiac, body and aspect colours on `bg` (3). Each `expect` carries `reason: '<theme> <fg> on <bg> (<usedBy>)'`.
-- [ ] **Step 3: Run it and confirm it fails** for exactly the dark solid-danger label and whichever light `danger` pairs Step 1 found used. Run: `flutter test test/theme/wcag_text_contrast_test.dart` in `packages/shared_ui`. Expected: FAIL naming those pairs only; any other failure is a finding to triage, not to hide.
+- [ ] **Step 1: Build the manifest from a grep.** Run `rg -n "\.(text|text2|text3|danger|ok|accentStrong|onAccent|onDangerSolid|cellInk|axisInk|diagInk|eighthInk|axis|diag|center|today)\b" packages/*/lib apps/*/lib` and `rg -n "bodies\.|zodiac\.|aspects\." packages/*/lib`. For each hit record foreground, backdrop (including `accentSoft`/`dangerSoft` composited over the real surface) and the file. Rows to include at least: `text/text-2/text-3` on `bg`, `bg-raised`, `surface`; `text-2/text-3` on `surface-2`/`surface-3` and on `accentSoft` over the surface they sit on, only where the grep shows a use; `accentStrong` on `accentSoft`/`surface3`; `onAccent` on `accent`; `danger` text on every surface that carries it, and on `dangerSoft`; tag inks (`zodiann_tag_style.dart`); `axis` degree text (`square_axis_frame.dart:96`, `square_cell_details_text.dart:133-134`) incl. `diag`; the three `-ink` on `-fill`; `cellInk` on `cellFill`; solid-danger label on `danger` at rest, hover, pressed; highlight marks at 3 (same values as `square_highlight_contrast_test.dart`); zodiac, body and aspect colours on `bg` at 3. Unused pairs (light `ok`) are listed in a "not used for text" comment with the grep.
+- [ ] **Step 2: Write the failing test** from the manifest, per theme, each `expect` with `reason: '<theme> <fg> on <bg> (<usedBy>)'`. Include `dark dangerSolid label == onAccent` and `light dangerSolid label == white` pins (test names `dangerSolid label is onAccent in dark` and `... is white in light`).
+- [ ] **Step 3: Run and confirm it fails.** `flutter test test/theme/wcag_text_contrast_test.dart` in `packages/shared_ui`. Expected failures, from the review's measurements, and no others without triage: dark white on `danger` (3.37) and any dark `text-3` pair the grep shows used on `surface-2`/`surface-3`/`accentSoft`; light white on `danger` at hover (3.72); light `danger` text on `bg`/`bg-raised` where used; light `center` and `today` tag ink (3.19, 3.30); light `axis` text if drawn on `bg` (4.45); light `conj` glyph (2.95). Record the final list in the plan's execution notes.
 - [ ] **Step 4: Commit** `test(ZOD-NFR-009): add the WCAG AA text-contrast audit`.
 
 ### Task 2: Fix the failing pairs
 
 **Files:**
-- Modify: `packages/shared_ui/lib/src/theme/tokens/zodiann_states.dart` (`onDangerSolid`), `packages/shared_ui/lib/src/widgets/zodiann_button_colors.dart:80-82`, and, if Step 1 found light `danger` used as text, `packages/shared_ui/lib/src/theme/tokens/porcelain_tokens.dart`.
-- Modify: `packages/shared_ui/test/widgets/button_colors_test.dart:41,103-` (the pinned D2 shortfall becomes a pass), `packages/shared_ui/test/theme/master_values_test.dart` (only if a token value changes).
-- Modify: `design-reference/zodiann/MASTER.md` §2.1 and §10 to match any change.
+- Modify: `packages/shared_ui/lib/src/theme/zodiann_surfaces.dart` (new field `onDangerSolid`, in constructor, `copyWith`, `lerp`, `==`/`hashCode`), `tokens/graphite_tokens.dart` (`0xFF0A0A0B`), `tokens/porcelain_tokens.dart` (`0xFFFFFFFF`, plus the darkened `danger` and `conj`), `packages/shared_ui/lib/src/widgets/zodiann_button_colors.dart:82` (read `s.onDangerSolid`), `zodiann_states.dart` (remove the `onDangerSolid` constant), `packages/shared_ui/lib/src/widgets/zodiann_tag_style.dart:86-93` (center and today ink).
+- Modify tests that construct or pin these: `test/theme/samples.dart` and every `ZodiannSurfaces(` constructor call (`rg -n "ZodiannSurfaces\("` packages apps), `test/widgets/button_colors_test.dart` (line 41 and the pinned-shortfall test near 97–115 become passes), `test/theme/master_values_test.dart`, and the fidelity tests that pin `#DC3545` or `conj` (`rg -n -i "DC3545|dc3545|D97706"` packages apps, including `reference_swatches_test.dart`, `aspect_color_mapping_test.dart`, and the feature_wheel body-marker tests).
+- Modify: `design-reference/zodiann/MASTER.md` §2.1 (`danger` and `conj` light values), §10 (solid danger label, tag ink).
 
 **Interfaces:**
-- Produces: `Color onDangerSolid(Brightness b)` replacing the constant (dark `onAccent` value, light `0xFFFFFFFF`), used by `zodiannButtonColors` for `dangerSolid`.
+- Produces: `ZodiannSurfaces.onDangerSolid: Color` (the label on a solid `danger` fill, per theme).
 
-- [ ] **Step 1: Fix the dark solid-danger label** (D1) to the signature above; update `button_colors_test.dart` so both themes assert at least 4.5.
-- [ ] **Step 2: Light `danger` text.** Measure the surfaces that really carry error text (field error under an input, wheel out-of-range label). If `bg` or `bg-raised` carry it, darken the light `danger` token to the lightest value that gives 4.5 on the worst used surface and check white-on-`danger` and the border/halo still read; then update `master_values_test.dart` and MASTER §2.1 (`danger` light value). If only `surface` (4.53) carries it, change nothing. State the chosen value and the measurement in the test reason. A token-value change is surfaced to the owner before it is committed.
-- [ ] **Step 3: Run** `flutter test test/theme test/widgets` in `packages/shared_ui`; expect all pass including the new audit.
-- [ ] **Step 4: Commit** `fix(ZOD-NFR-009): meet AA for the used text pairs`.
+- [ ] **Step 1 (D1):** add the token and wire the button; drop the states constant; update the tests above. Run `flutter test test/widgets/button_colors_test.dart`.
+- [ ] **Step 2 (D4):** find the new light `danger` with a scratch script in the scratchpad that darkens `0xFFDC3545` in steps until: (a) 4.5 on every light surface carrying danger text in the manifest, (b) white on it ≥ 4.5 at hover ×1.12, (c) Mars marker and aspect `hard` on `bg` still ≥ 3. State the value and the measurements in the test reason, update `master_values_test.dart`, the fidelity tests and MASTER. Show the value to the owner in the final report; it is a visible colour change.
+- [ ] **Step 3 (D5):** darken light `conj` to the nearest value ≥ 3:1 on `bg`, checking that it stays distinct from `hard` and `soft`; update its pins and MASTER.
+- [ ] **Step 4 (D6):** center and today tags use the neutral text-family ink (`surfaces.text2`, as the existing plain tag does) with their coloured border unchanged; measure light `axis` text on its real backdrop and change a value only if it still fails; update tag tests.
+- [ ] **Step 5:** `flutter test` in `packages/shared_ui`; expect the audit and all suites to pass.
+- [ ] **Step 6: Commit** `fix(ZOD-NFR-009): meet AA for the used text pairs` (one commit per decision step is fine).
 
 ### Task 3: Regression sweep and records
 
-**Files:** `docs/PROGRESS.md`, `docs/development/TASKS.md`, the task file Status, `docs/plans` review record.
-
-- [ ] **Step 1:** If any token value changed, run `flutter test` in `packages/shared_ui`, `packages/feature_wheel` and `packages/feature_square`, one package at a time; `flutter analyze` and `dart format --set-exit-if-changed` on changed files. Expected: exit 0, counts recorded.
-- [ ] **Step 2:** Record the audit result (pairs checked, exceptions: none expected), decisions D1 to D3, and verification with the commit it covers in PROGRESS; set the task and TASKS.md to Done only after verification.
-- [ ] **Step 3:** Commit `docs(ZOD-NFR-009): record the NFR-X5 audit`.
+- [ ] **Step 1:** run `flutter test` one package at a time in `packages/shared_ui`, `packages/feature_wheel`, `packages/feature_square`, and each other package or app `rg` showed reading the changed tokens (`apps/astro_mobile` at least); then `flutter analyze` and `dart format --set-exit-if-changed .` in each package changed. Expected: exit 0, counts recorded.
+- [ ] **Step 2:** after verification, update `docs/PROGRESS.md` (result, decisions D1 to D6, verification with the commit it covers, Git State) and `docs/development/TASKS.md` and the task file Status to Done.
+- [ ] **Step 3: Commit** `docs(ZOD-NFR-009): record the NFR-X5 audit`.
 
 ## Risks
 
-- Darkening light `danger` ripples to Mars, `hard` aspect and fidelity tests that pin `#DC3545`; Task 2 Step 2 avoids the change unless a used pair needs it.
-- No device check is planned: pure colour maths on the host. A visual check on the owner's phone is offered only if a token value changes.
+- A darker light `danger` ripples to Mars, aspect `hard`, borders and the banner; Task 2 Step 2 constrains and tests those.
+- A visible palette change (light `danger`, `conj`, tag ink) is flagged to the owner; a phone check is offered, not assumed.
+
+## Plan review
+
+**Round 1 (verdict: needs user decision).** C1 applied (token on `ZodiannSurfaces`, files named). C2 applied (grep-built manifest, added rows). C3 applied (light hover failure added; fixed by D4). I1 applied (compositing rule). I2 applied (search procedure, pinned tests named). I3 applied (grep-driven sweep). I4 applied (old test file superseded). I5 applied (pin tests). I6 applied (exact commands). M2/M3 applied. Needs-user-decision items resolved by the owner as D4, D5, D6.
