@@ -314,3 +314,18 @@ Future<void> dragOutsideSquare(WidgetTester tester) async {
   expect(tester.getTopLeft(panel), topLeft);
   expect(horizontalScroll(tester).pixels, scrollBefore);
 }
+
+/// Types [text] into the field [target] as the phone's keyboard does: through
+/// the text input client's own entry point, `updateEditingValue`. On the phone
+/// `WidgetTester.enterText` reaches no keyboard and changes nothing, and the
+/// field is not set through the screen's state, so what happens when the user
+/// leaves the field is the field's own.
+void typeInto(WidgetTester tester, Finder target, String text) {
+  final state = tester.state<EditableTextState>(target);
+  state.updateEditingValue(
+    TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: text.length),
+    ),
+  );
+}

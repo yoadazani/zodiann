@@ -141,8 +141,9 @@ void main() {
     ) async {
       await _start(tester, mode: SquareMode.numbers, side: 17);
       await setUpSquare(tester, customSize: true);
-      await bringIntoView(tester, cellsField());
-      await tester.enterText(cellsField(), '3721');
+      await tester.tapAt(await bringIntoView(tester, cellsField()));
+      await tester.pump(const Duration(milliseconds: 300));
+      typeInto(tester, cellsField(), '3721');
       final point = await bringIntoView(
         tester,
         find.byType(SquareCellsSummary),

@@ -277,7 +277,7 @@ void main() {
             final field = await bringIntoView(tester, cellsField());
             await tester.tapAt(field);
             await tester.pump(const Duration(milliseconds: 300));
-            await tester.enterText(cellsField(), '3721');
+            typeInto(tester, cellsField(), '3721');
             await tester.pump();
             final point = await bringIntoView(
               tester,
