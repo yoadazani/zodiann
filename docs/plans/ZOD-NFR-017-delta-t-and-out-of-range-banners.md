@@ -55,7 +55,7 @@
 - Modify: `apps/astro_mobile/lib/src/ephemeris/ephemeris_status.dart`
 
 - [ ] **Step 1: Failing tests.** For each source: `primary` and `backup` return false at 2028-12-31T23:59:59Z and true at 2029-01-01T00:00:00Z and 2100-12-31; `none` returns false at 2050; a non-UTC argument throws `ArgumentError`; `dataStatusAt` for `backup` stays null.
-- [ ] **Step 2:** `cd apps/astro_mobile && $SDK/flutter test test/ephemeris/ephemeris_status_test.dart`; expect a compile failure: `deltaTForecastAt` isn't defined. Also test a UTC-5 reading of D9 in the doc comment.
+- [ ] **Step 2:** `cd apps/astro_mobile && $SDK/flutter test test/ephemeris/ephemeris_status_test.dart`; expect a compile failure: `deltaTForecastAt` isn't defined. Add a test with `DateTime.utc(2029, 1, 1)` (2028-12-31 19:00 in UTC-5): the method takes only UTC, so it is true. State D9 in the doc comment.
 - [ ] **Step 3: Implement** `bool deltaTForecastAt(DateTime utc)`: require UTC; `source != none && deltaTStatusAt(utc) == DeltaTStatus.forecast`. Doc comment states D3.
 - [ ] **Step 4:** same command; expect pass.
 - [ ] **Step 5: Commit** `feat(ZOD-NFR-017): report the ΔT forecast for both position sources`.
@@ -66,14 +66,16 @@
 - Test (create): `packages/feature_wheel/test/notices/wheel_notice_test.dart`
 - Create: `packages/feature_wheel/lib/src/notices/wheel_notice.dart`
 - Modify: `packages/feature_wheel/lib/feature_wheel.dart` (export)
+- Modify: `test/architecture/wheel_single_provider.dart` (add `'wheelDeltaTForecastProvider': 'the ΔT-forecast check for the moment, bound by the app from EphemerisStatus (ZOD-NFR-017, D8)'` to `injectionProviders`)
+- Test (modify): `test/architecture/wheel_single_provider_test.dart` (the scanner's `providerDeclarationNames` returns the name for `final Provider<WheelDeltaTForecast> x = Provider<WheelDeltaTForecast>((r) => throw StateError('x'));`)
 
 **Interfaces:**
 - Produces: `sealed class WheelNotice` with `WheelOutsideSupportedNotice`, `WheelDataUnavailableNotice`, `WheelDeltaTForecastNotice`; `WheelNotice? wheelNoticeFor(Map<Body, EphemerisResult> results, {required bool deltaTForecast})`; `typedef WheelDeltaTForecast = bool Function(DateTime)` and `final Provider<WheelDeltaTForecast> wheelDeltaTForecastProvider`.
 
-- [ ] **Step 1: Failing tests (a table).** All success and no forecast: null. All success and forecast: ΔT notice. One `OutsideSupportedRange` among successes: out-of-range notice, with forecast true or false. One `OutOfCoveredRange`: data-unavailable notice. Both failure kinds: out-of-range wins. Empty map: null. The provider unbound throws `StateError` whose message names the binding.
+- [ ] **Step 1: Failing tests (a table).** All success and no forecast: null. All success and forecast: ΔT notice. One `OutsideSupportedRange` among successes: out-of-range notice, with forecast true or false. One `OutOfCoveredRange`: data-unavailable notice. Both failure kinds: out-of-range wins. Empty map: null. The provider unbound throws `StateError` whose message names the binding. The scanner test above, in the guard's test file.
 - [ ] **Step 2:** `cd packages/feature_wheel && $SDK/flutter test test/notices/wheel_notice_test.dart`; expect failure: the URI doesn't exist.
 - [ ] **Step 3: Implement** per D5. Pure; no widgets.
-- [ ] **Step 4:** same command, then the repo-root `test/architecture/wheel_single_provider_test.dart` (after Task 5 adds the name to `injectionProviders`, the declaration must be seen exactly once). Expect pass.
+- [ ] **Step 4:** same command, then the repo-root `test/architecture/wheel_single_provider_test.dart`; expect pass (the declaration is seen exactly once and is allowlisted).
 - [ ] **Step 5: Commit** `feat(ZOD-NFR-017): choose the wheel's notice from the position results`.
 
 ### Task 3: Strings (shared_ui)
@@ -95,7 +97,7 @@
 - Modify: `packages/feature_wheel/lib/src/wheel_screen.dart` (one slot above `wheel`/`content` on all three breakpoints)
 - Modify: `packages/feature_wheel/test/support/screen_harness.dart` (bind the new provider, default false)
 
-- [ ] **Step 1: Failing widget tests** with the screen harness, one per breakpoint (phone, tablet, desktop widths): forecast moment shows one `ZodiannBanner` with the ΔT text; a port that returns `OutsideSupportedRange` for a body shows the `rangeOutsideSupported` text with the range's ends in the zone's wall clock and no ΔT banner; `OutOfCoveredRange` shows `rangeDataUnavailable`; a normal moment shows no banner and the wheel panel keeps its position (no reserved height); the screen passes the UTC moment to the provider's function; forecast true with one `OutsideSupportedRange` shows exactly one `ZodiannBanner` and no ΔT text (D5); the `none` source (every body `OutOfCoveredRange`) shows `rangeDataUnavailable`; the unbound provider on the real screen throws; a non-UTC zone (`FixedOffsetTimeZone(120)`) still judges D9 on the UTC moment; stepping or dragging across 2029-01-01Z does not move the pointer longitude; under `TextDirection.rtl` the icon sits to the right of the text; the banner is a live region.
+- [ ] **Step 1: Failing widget tests** with the screen harness, one per breakpoint (phone, tablet, desktop widths): forecast moment shows one `ZodiannBanner` with the ΔT text; a port that returns `OutsideSupportedRange` for a body shows the `rangeOutsideSupported` text with the range's ends in the zone's wall clock and no ΔT banner; `OutOfCoveredRange` shows `rangeDataUnavailable`; a normal moment shows no banner and the wheel panel's `tester.getTopLeft` is the same as with a banner absent at the same width (no reserved height); the screen passes the UTC moment to the provider's function; forecast true with one `OutsideSupportedRange` shows exactly one `ZodiannBanner` and no ΔT text (D5); the `none` source (every body `OutOfCoveredRange`) shows `rangeDataUnavailable`; the unbound provider on the real screen throws; a non-UTC zone (`FixedOffsetTimeZone(120)`) still judges D9 on the UTC moment; stepping or dragging across 2029-01-01Z does not move the pointer longitude; under `TextDirection.rtl` the icon sits to the right of the text; the banner is a live region.
 - [ ] **Step 2:** `cd packages/feature_wheel && $SDK/flutter test test/notices/wheel_banner_screen_test.dart`; expect failure: the URI doesn't exist. **Step 3: Implement** `WheelNoticeBanner` (maps a notice to message and icon `alert`; the range message through `wheelRangeMessage`) and the slot; the screen watches the provider and calls `wheelNoticeFor`. **Step 4:** run the new file, then `$SDK/flutter test` for the whole package; expect pass.
 - [ ] **Step 5: Commit** `feat(ZOD-NFR-017): show the range and ΔT banners on the wheel screen`.
 
@@ -103,7 +105,7 @@
 
 **Files:**
 - Modify: `apps/astro_mobile/lib/src/di/ephemeris_wiring.dart` (override `wheelDeltaTForecastProvider` with `status.deltaTForecastAt`)
-- Test (modify): `apps/astro_mobile/test/di/wheel_wiring_test.dart`; the repo-root `test/architecture/wheel_single_provider.dart` (add `'wheelDeltaTForecastProvider': '<reason>'` to `injectionProviders`) and run `wheel_single_provider_test.dart`
+- Test (modify): `apps/astro_mobile/test/di/wheel_wiring_test.dart`; the repo-root `test/architecture/wheel_single_provider_test.dart` must still pass (the guard already lists the provider, Task 2)
 - Test (modify): `apps/astro_mobile/test/navigation/wheel_route_test.dart` and `screen_switch_test.dart` (bind `wheelDeltaTForecastProvider.overrideWithValue((_) => false)`); `apps/astro_mobile/test/app_shell_test.dart` (the override count `appOverrides.length + 6` becomes `+ 7`, comment updated)
 - Check: `grep -rln "WheelScreen\|ZodiannApp()" apps/astro_mobile/test`; every hit reaching the wheel route binds the provider or uses a stub router. Integration tests use `bootstrapOverrides`, so the wiring covers them.
 
@@ -117,7 +119,7 @@
 - [ ] Gate: do not open the PR while the ARB description still says the Hebrew is a draft.
 - [ ] The architecture guards pass.
 - [ ] Phone check (physical device only; nothing installed or removed without approval): the wheel at 2050 shows the ΔT banner in English and Hebrew; at 2026 none. Record the result, or state it was not run.
-- [ ] Update `docs/development/TASKS.md`, the task file Status and criteria, and `docs/PROGRESS.md` (plan path, decisions D1 to D8, verification with commands and commit). Do not edit the FND-011 or EPH-002 decision records; record the hand-off in PROGRESS.
+- [ ] Update `docs/development/TASKS.md`, the task file Status and criteria, and `docs/PROGRESS.md` (plan path, decisions D1 to D10, verification with commands and commit). Do not edit the FND-011 or EPH-002 decision records; record the hand-off in PROGRESS.
 - [ ] Independent whole-branch review; fix Important findings test-first; push and open the PR.
 
 ## Out of scope
@@ -141,3 +143,14 @@ The Square screen; the crossings panel's own messages; replacing the inline erro
 | M1 to M3 | Minor | hand-off wording, full Melos commands, Hebrew draft gate | Applied |
 
 **Open:** the Hebrew copy needs the owner's approval before the PR (gate in Task 6).
+
+**Round 2 (plan-reviewer, focused): approve after corrections.** Round 1's corrections are right and executable.
+
+| ID | Severity | Finding | Done |
+|---|---|---|---|
+| I1 | Important | Task 2 ran the ARCH-3 guard before its allowlist entry existed (Task 5) | Applied: the guard edit and the scanner test moved into Task 2 |
+| M1 | Minor | a doc comment cannot be tested (Task 1) | Applied: a UTC-5 test of the UTC-only method |
+| M2 | Minor | Task 6 said D1 to D8 | Applied: D1 to D10 |
+| M3 | Minor | the "no reserved height" check was not an assertion | Applied: `tester.getTopLeft` comparison |
+
+No open items beyond the Hebrew approval. The two-round limit is reached.
