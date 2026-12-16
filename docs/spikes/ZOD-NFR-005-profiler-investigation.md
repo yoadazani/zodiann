@@ -117,3 +117,18 @@ Before Fix E: 25 of 27, 3 of 7 and both 61×61 steps were over. Only the **700 d
 - The run-to-run spread of the same variant (p99 16.8 to 19.6) is as large as any difference between variants.
 
 **Conclusion:** no change to the square's drawing can bring the scroll's raster p99 under 16 ms on this phone: an empty square already has 17.4 ms. A fix would have to change the app shell's rendering (the top bar, the page, the engine configuration), which is outside what NFR-005 may change without altering the design or the limit. Nothing was changed for it.
+
+## The 700 dp step of the numbers series: the state matters (Revision 4 evidence)
+
+Code `f1be9ae`; temporary probes, deleted afterwards; the product code was restored (`git status` clean).
+
+| State before the 680 to 700 dp step | 61×61 numbers | 21×21 numbers |
+|---|---|---|
+| freshly started app, no scroll runs | 75 ms (build 66) | 82 ms (build 70) |
+| after the gate's scroll runs | 159 ms (build 145) | 121 ms (build 111) |
+| after the scroll runs, old cache never disposed (diagnostic) | 144 ms | 112 ms |
+
+- Labels laid out in the step: **432** (61×61 numbers, after the scroll runs).
+- Warm repeated 680 to 700 steps with everything on: 59 to 93 ms (61×61), 67 to 85 ms (21×21). Labels layer removed: 33 to 53 ms. Details panel also removed: 35 to 38 ms. Page content removed too: 24 to 26 ms. A step of the series at 680 or 720 dp costs 28 to 50 ms.
+- The sampled profile of the step after the scroll runs (2 s window, 250 µs): `SquareLabelsLayer.paint` 81 ms (`TextPainter._createParagraph` 42, `_NativeParagraph._layout` 56 as sampled shares; they exceed 81 because the profiler's inclusive columns of the two calls overlap with the layout callers), `RenderView.compositeFrame` 73 ms, `BuildOwner.buildScope` about 37 ms. These are sampled milliseconds read as shares, as above.
+- **Not explained:** why the same 432 cells cost about twice as much after the gate's scroll runs. Disposing the old cache is not the cause. The non-label part of the step also grows (about 53 ms fresh against about 78 ms), so it looks like process state (heap or native caches), not the labels.

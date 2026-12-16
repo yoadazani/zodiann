@@ -7,7 +7,7 @@
 
 ## 1. The problem, with the numbers
 
-The gate's resize step at 700 dp (the label font changes from the phone's 12 to the theme's cell style, and the cell size from 38 to 52) in numbers mode: **148 ms at 61×61 and 124 ms at 21×21** (limit 100). Dates and date and time pass (73 ms and 66 ms at worst).
+The gate's resize step at 700 dp (the label font changes from the phone's 12 to the theme's cell style, and the cell size from 38 to 52) in numbers mode: **148 ms at 61×61 and 124 ms at 21×21** (limit 100). The other series pass: dates 96 ms at worst (21×21, 4 ms under the limit), date and time 66 ms.
 
 New measurements of this step on the phone (code `f1be9ae`, `square_gate_trim_test`-style runs, now deleted):
 
@@ -23,44 +23,64 @@ New measurements of this step on the phone (code `f1be9ae`, `square_gate_trim_te
 
 ## 2. What Fix C can and cannot do (the credibility test)
 
-Fix C replaces `TextPainter(...)..layout()` for a label by building the paragraph directly with `dart:ui` (`ParagraphBuilder` with one `ParagraphStyle` and one `TextStyle` per label style, shared by every cell, instead of one `TextSpan`, one style conversion and one `TextPainter` per cell). It removes the Dart-side share only. The native layout (56 ms in the profile) stays.
+Fix C replaces `TextPainter(...)..layout()` for a label by building the paragraph directly with `dart:ui`: one `ParagraphStyle` and one `TextStyle` per label style, shared by every cell, instead of one `TextSpan`, one style conversion and one `TextPainter` per cell. It removes the Dart-side share only; the native layout stays.
 
-| | 61×61 after scroll | 21×21 after scroll |
+Shares, rescaled to the 81 ms of the labels layer (sampled figures read as shares): Dart side about 35 ms, native about 46 ms.
+
+| Step, after the scroll runs | 61×61 | 21×21 |
 |---|---|---|
-| step today | 159 ms | 121 ms |
-| at most, if all Dart-side creation (42 ms) were free | 117 ms | about 90 ms |
-| realistic (half of it) | about 138 ms | about 105 ms |
+| today | 159 ms | 121 ms |
+| Fix C, creation free (35 to 42 ms saved) | 117 to 124 ms | 79 to 86 ms |
+| Fix C, realistic (half of that) | 138 to 141 ms | 100 to 104 ms |
+| Fix C and margin 1 (432 to about 280 cells, 0.65 times), creation free | about 108 ms | about 70 ms |
+| labels removed altogether (the ceiling of any label work) | about 78 ms | about 60 ms |
 
-**Fix C alone does not give a credible path to 100 ms at 61×61.** Even a free paragraph creation leaves about 117 ms. The owner's rule is that such a fix must not go ahead on its own. This plan therefore does not propose Fix C alone, but a gated programme:
+(The 21×21 square has 441 cells, so margin 1 does not shrink the 21×21 count by much: the whole square is nearly in view; the 21×21 figure for margin 1 is an upper bound on the gain.)
 
-1. **Phase 0, measure the ceiling (no kept change).** On the phone, in the real gate's state (after the scroll runs), measure the 700 dp step with (a) the labels layer removed (the ceiling of any label work), (b) a prototype of Fix C's paragraph path, (c) the in-view margin at 1 cell instead of 3, each alone and together, and find what the scroll runs leave behind that doubles the cost (heap size, native cache) by repeating the step after a forced settle and after a recreated app. Prototype code is local and reverted (`git diff --stat` on `packages/` empty after each).
-2. **Go or no-go.** Fix C (with the options below) is implemented **only if** Phase 0 shows the step under **90 ms in the gate's state** at 61×61 and 21×21 numbers (a 10 % margin under the limit; the run-to-run spread of one step is about 10 ms). If it does not, the result is reported to the owner with the evidence, and nothing is implemented.
-3. **Options that may be combined with Fix C, each pixel-identical and none touching label timing**, to be used only if Phase 0 proves them necessary:
-   - *Margin 1 instead of 3 cells* (open decision O1 of Revision 2). The visible cells are all still laid out before they are painted; only the cells that are about to scroll in are fewer, so a fast scroll lays out its next cells during a later paint instead of in advance. Shrinks the 432 cells to about 280. This changes when cells off the screen are prepared, not what is shown, and needs the owner's decision.
-   - *Reuse of the paragraph builder state:* one `ParagraphStyle` and one `TextStyle` per label style (primary, time line, each highlight ink), created once per cache.
-   - *Cheaper measuring:* the label layer needs each label's width and height (scale to fit). Nothing else of the paragraph is needed before painting.
+**Conclusion, stated plainly: the label path cannot take the 61×61 numbers step to 100 ms.** Fix C alone leaves 117 ms or more; with margin 1 it still leaves about 108 ms; with no labels at all about 78 ms remain, which is the page re-laying itself out at the breakpoint (the compact-to-strip details panel, the layout builder rebuild, scene building) and the unexplained process state of section 1. The step passes only if the labels fall to about 22 ms or less (a 73 % cut), and Fix C with margin 1 gives at best about 63 %. **This plan therefore does not claim a path to 100 ms by Fix C.** Per the owner's rule, Fix C is not implemented unless Phase 0 below finds one.
+
+Decision ND1 for the owner (see section 7): how Phase 0 proceeds.
+
+### Phase 0, measure first (no kept change)
+
+1. **Explain the doubling** (time-boxed to one working session): what the gate's scroll runs leave in the process that doubles the cost of the same 432 cells and also grows the non-label part (heap size and GC counts around the step, native text caches, a forced GC before the step, a recreated app, a run after only the horizontal or only the vertical scroll runs). If the cause is outside the labels, stop, report, and propose a second plan for it.
+2. **Measure the ceilings in the gate's state:** the step with (a) the labels layer removed, (b) a prototype of the Fix C paragraph path, (c) margin 1, (d) (b) and (c) together. Each variant is run as 5 fresh-process runs.
+3. **Go or no-go rule.** Fix C is implemented only if **in all six series** (numbers, dates and date and time at 61×61 and 21×21) **every changed step is under 100 ms in the gate's state, the median step is under 85 ms, and the worst of the five runs is under 100 ms** for the numbers series' 700 dp step; and the dates series (21×21 dates is at 96 ms today) does not regress. A combination that contains margin 1 is not a go until the owner has decided margin 1 (ND2). Otherwise the result is reported with the evidence and nothing is implemented.
+4. Prototype code is local and reverted (`git status --short` empty after each variant). Device runs follow the project's device rules: only `com.zodiann.app.devicetest`, installed over itself with the approval already given for measurement builds, production app untouched, logcat to a file. The results go into the profiler record in a commit `docs(ZOD-NFR-005): ...`.
 
 ## 3. Pixel-identity of Fix C (what must not change)
 
-A paragraph built with `dart:ui` from the same `TextStyle` values (font family and package, size, weight, height, letter spacing, colour, locale, `textScaler`, `textHeightBehavior`, strut, centre alignment, `ltr`) lays out and paints the same glyphs as `TextPainter` does, because `TextPainter` builds its paragraph the same way. The risks are the style values `TextPainter` derives from the `TextSpan` and the ambient scale (`textScaler` of the cell labels, the fonts' fallback, the `textHeightBehavior`) that a hand-built paragraph could omit. Mitigation: the paragraph is built from the same `TextStyle.getTextStyle(textScaler:)` and `getParagraphStyle(...)` calls the `TextPainter` uses; and the tests below compare against `TextPainter` for every label the app produces.
+Facts of the current code (`square_label_cache.dart` `_layOut`): `TextPainter(text: TextSpan(text, style), textAlign: center, textDirection: ltr)..layout()`, with **no** `textScaler` (so `TextScaler.noScaling`), no `textHeightBehavior`, no strut, no locale, no ellipsis and no `maxLines`. The labels layer reads `entry.primary` and `entry.secondary` `.width`, `.height` and `.paint`; the marks layer reads `markFor(...)` `.width` and `.paint`; `recolor`, `adoptFrom` and `dispose` set the text or dispose them. The semantics do not read the label cache (they use `SquareCellLabels`). The text scale of the page does not reach the canvas.
 
-## 4. Tasks (only if the Phase 0 gate is passed)
+A direct path must reproduce `TextPainter.layout` exactly: the style from `TextStyle.getTextStyle(textScaler: noScaling)`, the paragraph style from `TextStyle.getParagraphStyle(textAlign: center, textDirection: ltr, textScaler: noScaling)`, **a first layout at infinite width, then a second layout at the paragraph's maximum intrinsic width** (the content width, so the centred paint offset is 0), and `width` and `height` read from the second. A single layout at infinite width would give an infinite width and a different centring. The "cheaper measuring" option (skip the second layout) is the highest-risk item and must pass the same identity test on its own.
 
-**Task 13: Phase 0 (measurement, no kept change).** Steps: prototype and revert as above; record the table (step times in the real gate's state: today, labels removed, Fix C prototype, margin 1, both) in the profiler record; apply the go or no-go rule; stop and report if no-go. Device runs install only `com.zodiann.app.devicetest`; the production app is never touched.
+**Recolor and adopt stay lazy.** Today `TextPainter.text =` costs nothing when only a colour changed: the paragraph is rebuilt at paint, for the painted cells only. The new entry therefore stores the style it was built with and a dirty flag; `recolor` and `adoptFrom` only update the stored style (and mark dirty if it differs by colour); the paragraph is rebuilt and laid out at paint, for painted cells only, at the same width. Rebuilding eagerly would cost up to 3,721 paragraphs on every resize step (27 in the 21×21 series) and every frame of a theme animation, which would undo Fix E.
 
-**Task 14: Fix C (only after Task 13 is go, and after the owner has read its result).**
-- [ ] Red tests, added to `test/canvas/square_label_cache_lazy_test.dart` and a new `square_label_paragraph_test.dart`: for every cell of 9×9 and 21×21 squares in the three modes and the three themes, text scales 1.0 and 1.5, phone and tablet label sizes, the new path gives the same paragraph size (width, height, baseline) and the same recorded `drawParagraph` pixels (a golden comparison of a rendered cell sheet against the `TextPainter` path, byte-identical); `recolor` still reaches every entry; `dispose` disposes every paragraph once.
-- [ ] Green: the entry holds a prepared paragraph instead of a `TextPainter`; `recolor` (a theme change) rebuilds the paragraph of the laid-out cells with the new colour (cheap: the same text and layout); the label layer, the marks layer and the semantics read the same sizes.
-- [ ] Whole `feature_square` suite, `astro_mobile` host tests, lint, architecture tests.
-- [ ] Device: the NFR-005 run (with the owner's approval of the device run) and the NFR-003 run again, since the label path is shared; record both.
-- [ ] If any golden or size comparison differs by a single pixel, Fix C is not used; nothing is merged.
+## 4. Tasks (only if the Phase 0 gate is passed and the owner approves)
+
+Branch `task/ZOD-NFR-003-ZOD-NFR-005-square-refresh-and-61-render`. Commands from `packages/feature_square` with the pinned SDK (`/c/Users/user/fvm/versions/3.50.0/bin/flutter test <file>`, `flutter analyze`).
+
+**Task 13: Phase 0** as in section 2. Commit: `docs(ZOD-NFR-005): record the Phase 0 measurements`.
+
+**Task 14: Fix C.**
+- [ ] **Names.** A new `SquareLabelParagraph` (holds the built `ui.Paragraph` or null when dirty, the text, the stored style, `width`, `height`, `paint(Canvas, Offset)`, `dispose()`) replaces `TextPainter` in `SquareLabelEntry.primary` and `.secondary` and in the marks (`markFor`). The `@visibleForTesting` `SquareTextPainterFactory` seam becomes a `SquareParagraphFactory` seam with the same use (counting layouts).
+- [ ] **Existing tests to migrate, keeping their meaning** (lazy layout counts per `entryAt`, adopt, recolor, dispose): `test/canvas/square_label_cache_test.dart`, `square_label_cache_lazy_test.dart`, `square_label_adopt_test.dart`, `square_labels_layer_test.dart`, `square_marks_layer_test.dart`, `square_painter_test.dart`, `square_canvas_test.dart`, and `apps/astro_mobile/integration_test/square_refresh_latency_test.dart` if it reads them.
+- [ ] **Red.** New `test/canvas/square_label_paragraph_test.dart`: in the same process, with the real cell fonts loaded through `test/support/load_cell_fonts.dart` (not Ahem), render both paths to a `ui.Image` through a `PictureRecorder` with the real labels and marks layers, and compare the raw RGBA bytes plus width and height, for every entry and mark of a 9×9 and a 21×21 square in the three modes, both themes, every highlight category, the centre, an axis, a diagonal and a scaled-to-fit cell; `recolor` then paint equals a fresh build in the new colour; `adoptFrom` with an unchanged style builds zero paragraphs; `recolor` builds none until paint and then one per painted cell only; the new path uses `TextScaler.noScaling` (a label's size does not change with the ambient text scale). Run: `flutter test test/canvas/square_label_paragraph_test.dart`. Expected failure: compile error, `SquareLabelParagraph` undefined.
+- [ ] **Green.** Implement `SquareLabelParagraph` and switch the cache; migrate the tests above.
+- [ ] **Verify.** Whole `feature_square` suite, `flutter analyze`, `astro_mobile` host tests, `melos run lint`, architecture tests. Commit: `perf(ZOD-NFR-005): build label paragraphs directly`.
+- [ ] **Device** (with the owner's approval of the runs): NFR-005 and NFR-003 again, since the label path is shared. If any pixel comparison differs by one byte, Fix C is not used.
 
 ## 5. Risks
 
-- The doubling in the gate's state is unexplained; Phase 0 exists to explain it first. If the cause is outside the labels (heap or native caches), Fix C may not matter at all, and the answer is a different, equally pixel-neutral fix, which then gets its own plan.
+- The doubling in the gate's state is unexplained; if its cause is outside the labels, Fix C may not matter, and a different, equally pixel-neutral fix needs its own plan.
 - A prototype that gains less than the table promises: the go or no-go rule stops it.
-- Memory: unchanged (one paragraph per laid-out cell, as now).
+- Memory: one paragraph per laid-out cell, as now.
 
 ## 6. What this plan does not do
 
-It does not change any threshold, delay any label (no Fix D), change what is drawn, touch the scroll behaviour, or change the production app. It does not close NFR-005: that also needs the scroll raster criterion (see `ZOD-NFR-005-app-shell-raster-investigation.md`).
+It changes no threshold, delays no label (**Fix D is excluded, which also removes Revision 3's remark that Fix D is the fallback for O1; this plan supersedes that line**), changes nothing that is drawn, does not touch scrolling, and leaves the production app alone. It does not close NFR-005: the scroll raster criterion is in `ZOD-NFR-005-app-shell-raster-investigation.md`.
+
+## 7. Decisions for the owner
+
+- **ND1 (how Phase 0 proceeds), given that the label path alone cannot reach 100 ms at 61×61:** (a) run Phase 0 as written; (b) widen it to explain the doubling first, because that may be the real fix; (c) add a second lever on the non-label 78 ms (the page's layout change at the 700 dp breakpoint), with its own plan. **Recommended: (b), then (c) if the doubling is not the cause.**
+- **ND2 (margin 1):** the visible cells do not change (every cell in view is laid out in the paint that shows it), but a repaint happens when the view leaves the painted range, so the repaint rate during a scroll rises (about every 0.14 s against about every 0.4 s), which touches the scroll criterion; the scroll runs must be repeated with it. It is decided only if Phase 0 shows it is the difference between go and no-go.
