@@ -7,7 +7,7 @@ import 'square_grid_geometry.dart';
 /// How many cells beyond the view the painter lays out and paints on each
 /// side, so a scroll of up to that many cells replays the picture it has
 /// (ZOD-NFR-005).
-const int squareViewMargin = 3;
+const int squareViewMargin = 1;
 
 /// A rectangle of cells, by column and row, both ends included.
 @immutable

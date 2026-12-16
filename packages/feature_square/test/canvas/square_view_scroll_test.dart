@@ -82,7 +82,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     expect(probe.ranges, hasLength(1), reason: 'no second paint');
     final range = probe.ranges.single!;
-    // 400 x 700 dp of view at 41 dp, 3 cells around: far below 3,721.
+    // 400 x 700 dp of view at 41 dp, 1 cell around: far below 3,721.
     expect(range.count, lessThan(500));
     expect(range.colMin, 0);
     expect(range.rowMin, 0);
@@ -92,11 +92,11 @@ void main() {
       'leaves them does', (tester) async {
     final (probe, across, down) = await open(tester);
     expect(probe.ranges, hasLength(1));
-    across.jumpTo(60);
+    across.jumpTo(30);
     await tester.pump();
-    down.jumpTo(60);
+    down.jumpTo(30);
     await tester.pump();
-    expect(probe.ranges, hasLength(1), reason: '60 dp is inside 3 cells');
+    expect(probe.ranges, hasLength(1), reason: '30 dp is inside 1 cell');
     across.jumpTo(300);
     await tester.pump();
     expect(probe.ranges, hasLength(2));
@@ -139,7 +139,7 @@ void main() {
     expect(probe.ranges.single!.count, 25);
   });
 
-  testWidgets('a 10 s sweep of 300 dp at 300 dp/s repaints at most 30 times', (
+  testWidgets('a 10 s sweep of 300 dp at 300 dp/s repaints at most 90 times', (
     tester,
   ) async {
     final (probe, across, _) = await open(tester);
@@ -152,7 +152,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 16));
       t += 0.016;
     }
-    expect(probe.ranges.length, lessThanOrEqualTo(30));
+    expect(probe.ranges.length, lessThanOrEqualTo(90));
     expect(probe.ranges, isNotEmpty);
   });
 }

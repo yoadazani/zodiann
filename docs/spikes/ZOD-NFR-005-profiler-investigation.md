@@ -132,3 +132,25 @@ Code `f1be9ae`; temporary probes, deleted afterwards; the product code was resto
 - Warm repeated 680 to 700 steps with everything on: 59 to 93 ms (61×61), 67 to 85 ms (21×21). Labels layer removed: 33 to 53 ms. Details panel also removed: 35 to 38 ms. Page content removed too: 24 to 26 ms. A step of the series at 680 or 720 dp costs 28 to 50 ms.
 - The sampled profile of the step after the scroll runs (2 s window, 250 µs): `SquareLabelsLayer.paint` 81 ms (`TextPainter._createParagraph` 42, `_NativeParagraph._layout` 56 as sampled shares; they exceed 81 because the profiler's inclusive columns of the two calls overlap with the layout callers), `RenderView.compositeFrame` 73 ms, `BuildOwner.buildScope` about 37 ms. These are sampled milliseconds read as shares, as above.
 - **Not explained:** why the same 432 cells cost about twice as much after the gate's scroll runs. Disposing the old cache is not the cause. The non-label part of the step also grows (about 53 ms fresh against about 78 ms), so it looks like process state (heap or native caches), not the labels.
+
+## Iteration 1: margin 1 and the Vulkan backend (measured; the backend is not kept)
+
+Phone as before, battery 27 to 29 % on USB (it drains under these runs; run-to-run drift is large, see below). Full NFR-005 run, 19 min 1 s, all assertions passed. The build had the view margin at **1 cell** (kept, see below) and Impeller on **Vulkan** (a manifest meta-data line `io.flutter.embedding.android.ImpellerBackend`, tried and **reverted**: it changes the engine for every user and needs the owner's decision).
+
+**The backend.** Without the line the log reads `Using the Impeller rendering backend (OpenGLES)`; with it, `(Vulkan)`: the phone supports Vulkan 1.1, and Impeller does not choose it by default for this GPU. Probe, same drive, dates 61×61: raster p99 16.7 to 20.9 ms on OpenGLES, 14.5 to 16.5 ms on Vulkan; average 11.9 against 10.0 ms.
+
+| Check | Result (margin 1 and Vulkan) | Limit |
+|---|---|---|
+| Scroll, raster p99 (18 runs) | 13.4 to 18.8 ms; over 16 in **9** of 18 runs | 16 ms |
+| Scroll, a raster frame over 32 ms | in **6** of 18 runs (up to 40.5 ms) | none |
+| Scroll, build p99 | at most 9.8 ms | 16 ms |
+| Resize, 61×61 numbers | 2 changed steps, 1 over: **114 ms** (700 dp) | 100 ms |
+| Resize, 21×21 numbers | 27 changed steps, 1 over: **116 ms** (700 dp) | 100 ms |
+| Resize, dates and date and time (61×61 and 21×21) | at most 61 ms | 100 ms |
+| First render, gated starts | slowest build at most 54.6 ms | 100 ms |
+
+**Margin 1** takes the 700 dp numbers step from 148 and 124 ms to 114 and 116 ms and the dates steps from 96 ms to 61 ms at worst. It changes nothing that is drawn: every cell in view is laid out in the paint that shows it; a repaint happens when the view leaves the cells painted, which is more often (the first paint and the scroll tests were adjusted: 30 dp inside one cell does not repaint; a 10 s sweep repaints at most 90 times). It is kept.
+
+**Device drift.** The 700 dp step of the numbers series, from the same app state, measured 68 to 126 ms in a fresh process and 160 to 280 ms after 40 s of scroll runs at 27 to 29 % battery; forcing a garbage collection did not change it (heap 18 to 28 MB), restarting the app did (about 100 to 120 ms). The effect of margin 1 inside that noise was 15 to 20 %.
+
+**What is left.** The 700 dp step of the numbers series (114 and 116 ms) and the scroll raster p99 and its frames over 32 ms. The remaining lever for the step is Fix C (about 10 to 15 ms of the Dart-side paragraph creation), which would bring it to about 100 ms, within the noise. The scroll criterion "no frame over 32 ms" failed in 6 of 18 runs even on Vulkan and with nothing drawn in the canvas, and the same drag on the Settings screen has frames of 45 ms; the Square's drawing cannot change that.
