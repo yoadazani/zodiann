@@ -52,3 +52,24 @@ A 6 s back-and-forth horizontal drag at 61×61 dates, 304 raster frames (`Embedd
 - Real finger scrolling, a real window resize, another phone, a release build, TalkBack on (with semantics on, `SquareCellSemantics` builds a node for every cell; that is not measured here), iOS.
 - The share of the raster time owed to off-screen cells (above).
 - The shape of the sampler's overhead.
+
+## After the fix: the raster side again (2026-12-16)
+
+The build side is fixed (the first render and every NFR-003 event are well within the limits, see the two records). The scroll's raster time is not, and these runs were made to find out why. Probes: `square_raster_probe_test.dart` (6 s drags with the engine's timeline), `square_raster_control_test.dart` (vertical drags on other screens). Same phone, same drag.
+
+| Run | Raster average | Raster p99 | Raster worst |
+|---|---|---|---|
+| Square, 61×61, before the fix (timeline run) | 12.4 | – | – |
+| Square 61×61 (about 300 to 400 cells drawn), after the fix | 12.2, 12.9 | 22.1, 21.1 | 27.3, 30.4 |
+| Square 17×17 (289 cells), after the fix | 11.7, 11.5 | 19.0, 17.9 | 56.6, 23.9 |
+| Same, with the top bar's backdrop blur removed (a local experiment, reverted) | 12.4, 12.8 | 18.2, 19.7 | 25.8, 87.2 |
+| Same, with Impeller turned off (Skia; a local experiment, reverted) | 13.8, 15.1 (61×61) | 48.7, 65.6 | 101, 125 |
+| Settings screen, vertical drag | 6.5 | 20.3 | 44.9 |
+| About screen, vertical drag | 6.8 | 10.2 | 13.1 |
+| Square screen, vertical drag (same session) | 11.2 | 18.4 | 26.4 |
+
+- **The raster time does not depend on how many cells are drawn.** It was 12.4 ms on average with 3,721 cells in the picture and 12.2 ms with about 300 to 400; a 17×17 square gives the same. The hypothesis F5 of the plan (the off-screen cells are most of the raster cost) is **refuted** by this.
+- The top bar's backdrop blur is not the cost (removing it changed nothing), and Skia is worse than Impeller on this phone (p99 49 to 66 ms), so neither is a way out.
+- The Square screen costs about 5 ms more per frame than the Settings or About screens, whatever the cells; the cause of that difference is not found (the timeline shows about 9 GLES operations and 8 `saveLayer`s per frame, with 7 to 9 ms spent running the GL commands, but not which widgets make them).
+- **The limit is hard to reach on this phone in general:** a plain Settings screen dragged the same way has a raster p99 of 20.3 ms and a worst frame of 44.9 ms, over the same 16 and 32 ms limits the Square is held to.
+- The timeline events measured per frame: `Rasterizer::DrawToSurfaces` 12 ms, of which `SurfaceFrame::Encode` 10 to 11 ms and `ReactorGLES::React` 7 to 9 ms.
