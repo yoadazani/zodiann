@@ -94,6 +94,27 @@ void main() {
     expect(seen.every((d) => d.isUtc), isTrue);
   });
 
+  testWidgets('the boundary is the UTC instant, not the wall clock', (
+    tester,
+  ) async {
+    // The zone is UTC+2: 2028-12-31T23:00Z is already 2029-01-01 01:00 on the
+    // wall clock, but delta T is judged on the UTC instant, so no banner.
+    await pumpWheelScreen(
+      tester,
+      deltaTForecast: (utc) => !utc.isBefore(DateTime.utc(2029)),
+    );
+    screenContainer(tester)
+        .read(wheelStateProvider.notifier)
+        .setMoment(DateTime.utc(2028, 12, 31, 23));
+    await tester.pump();
+    expect(_banners, findsNothing);
+    screenContainer(tester)
+        .read(wheelStateProvider.notifier)
+        .setMoment(DateTime.utc(2029));
+    await tester.pump();
+    expect(_banners, findsOneWidget);
+  });
+
   testWidgets('a banner adds exactly its own height, an empty slot none', (
     tester,
   ) async {
@@ -115,6 +136,17 @@ void main() {
     expect(error.toString(), contains('wheelDeltaTForecastProvider'));
   });
 
+  testWidgets('English: the icon leads at the left', (tester) async {
+    await pumpWheelScreen(tester, deltaTForecast: (_) => true);
+    final icon = tester.getRect(
+      find.descendant(of: _banners, matching: find.byType(ZodiannIcon)),
+    );
+    final text = tester.getRect(
+      find.descendant(of: _banners, matching: find.byType(RichText)).first,
+    );
+    expect(icon.right, lessThanOrEqualTo(text.left));
+  });
+
   testWidgets('Hebrew: the banner reads right to left with a live region', (
     tester,
   ) async {
@@ -123,13 +155,15 @@ void main() {
       locale: const Locale('he'),
       deltaTForecast: (_) => true,
     );
-    final banner = tester.getRect(_banners);
+    final icon = tester.getRect(
+      find.descendant(of: _banners, matching: find.byType(ZodiannIcon)),
+    );
     final text = tester.getRect(
       find.descendant(of: _banners, matching: find.byType(RichText)).first,
     );
-    // The icon leads at the right edge: the text ends before the banner does.
-    expect(text.right, lessThan(banner.right));
-    expect(text.left, greaterThan(banner.left));
+    // Right to left: the icon leads at the right, after the text.
+    expect(icon.left, greaterThanOrEqualTo(text.right));
+    expect(find.textContaining('תחזית של ΔT'), findsOneWidget);
     expect(
       tester.getSemantics(_banners),
       matchesSemantics(
@@ -172,7 +206,14 @@ void midDragTests() {
     await gesture.moveTo(pointAt(g, angle, 0.6));
     await tester.pump();
     final after = screenContainer(tester).read(wheelStateProvider).moment;
-    await gesture.up();
     expect(after, shown);
+    // The drag is still live: a real move still turns the date.
+    await gesture.moveTo(pointAt(g, angle + 6, 0.6));
+    await tester.pump();
+    expect(
+      screenContainer(tester).read(wheelStateProvider).moment,
+      isNot(shown),
+    );
+    await gesture.up();
   });
 }

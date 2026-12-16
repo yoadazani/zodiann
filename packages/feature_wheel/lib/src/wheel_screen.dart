@@ -37,8 +37,8 @@ import 'wheel_drawing.dart';
 /// height, and the page starts below it.
 ///
 /// It computes the body positions once per moment and hands the one map to the
-/// drawing, the readout and the positions table. It watches only the moment
-/// and the position source, so a pointer move rebuilds the drawing, not the
+/// drawing, the readout and the positions table. It watches only the moment,
+/// the position source and the delta T forecast check, so a pointer move rebuilds the drawing, not the
 /// page. Every part that holds state has a [GlobalKey], created once, so a
 /// resize across a breakpoint moves it instead of rebuilding it.
 class WheelScreen extends ConsumerStatefulWidget {

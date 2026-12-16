@@ -130,6 +130,7 @@ Future<List<Override>> ephemerisOverrides(
 
   // Both sources convert time with the same leap-second table (ZOD-EPH-006).
   final leapSeconds = LeapSecondTable.bundled;
+  final status = EphemerisStatus(active);
   return [
     ephemerisPortProvider.overrideWithValue(
       SupportedRangeEphemeris(
@@ -151,12 +152,10 @@ Future<List<Override>> ephemerisOverrides(
     wheelCrossingSearchProvider.overrideWithValue(
       (query) => _searchInIsolate(swiss, backup, leapSeconds, query),
     ),
-    ephemerisStatusProvider.overrideWithValue(EphemerisStatus(active)),
+    ephemerisStatusProvider.overrideWithValue(status),
     // The wheel's delta T forecast banner (ZOD-NFR-017): the same status the
     // app reports, for either source.
-    wheelDeltaTForecastProvider.overrideWithValue(
-      EphemerisStatus(active).deltaTForecastAt,
-    ),
+    wheelDeltaTForecastProvider.overrideWithValue(status.deltaTForecastAt),
   ];
 }
 
