@@ -1,4 +1,7 @@
 import 'dart:ui' show Offset, Rect;
+import 'dart:math' as math;
+
+import 'square_view.dart' show SquareCellRange;
 
 import 'package:gann_core/gann_core.dart'
     show SquareConfig, spiralCell, spiralNumberAt;
@@ -68,6 +71,26 @@ final class SquareGridGeometry {
     final cell = spiralCell(n);
     final half = (side - 1) ~/ 2;
     return cellRect(cell.x + half, cell.y + half);
+  }
+
+  /// The number of the cell at column [col], row [row].
+  int numberAt(int col, int row) {
+    final half = (side - 1) ~/ 2;
+    return spiralNumberAt(col - half, row - half);
+  }
+
+  /// The cells that meet [view] (in the canvas's pixels) and [margin] cells
+  /// beyond it on each side, limited to the square.
+  SquareCellRange rangeOf(Rect view, int margin) {
+    final step = cellSize + squareLineWidth;
+    int index(double v) => ((v - squareLineWidth) / step).floor();
+    int clamp(int v) => math.max(0, math.min(side - 1, v));
+    return SquareCellRange(
+      colMin: clamp(index(view.left) - margin),
+      colMax: clamp(index(view.right) + margin),
+      rowMin: clamp(index(view.top) - margin),
+      rowMax: clamp(index(view.bottom) + margin),
+    );
   }
 
   /// The number of the cell whose area holds [position] (canvas coordinates),

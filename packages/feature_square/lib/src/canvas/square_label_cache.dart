@@ -132,14 +132,15 @@ final class SquareLabelEntry {
   final HighlightCategory? highlight;
 }
 
-/// Every cell's text and its laid-out painters, built once (on the first
-/// read, which is the first paint) and kept until [dispose]. Entry `n - 1` is
-/// cell `n`.
+/// Each cell's text and its laid-out painters, built when the cell is first
+/// asked for ([entryAt]) and kept until [dispose].
 ///
 /// It exists because laying out 3,721 labels (7,442 lines in date and time
 /// mode) on every paint would make a later repaint, such as a selection
-/// change, slow. The owner (the canvas's `State`) replaces it when [key]
-/// changes and disposes the replaced one.
+/// change, slow; and because only the cells in view are asked for, a new
+/// cache costs what the cells in view cost, not the whole square. The owner
+/// (the canvas's `State`) replaces it when [key] changes and disposes the
+/// replaced one.
 final class SquareLabelCache {
   /// A cache for [geometry]'s square. [painterFactory] is for tests that count
   /// layouts.
@@ -188,7 +189,10 @@ final class SquareLabelCache {
   Color _centerInk;
 
   final SquareTextPainterFactory _painterFactory;
-  List<SquareLabelEntry>? _entries;
+  late final List<SquareLabelEntry?> _slots = List.filled(
+    geometry.side * geometry.side,
+    null,
+  );
   final Map<HighlightCategory, TextPainter> _marks = {};
   bool _disposed = false;
 
@@ -204,15 +208,22 @@ final class SquareLabelCache {
     style: style,
   );
 
-  /// The cells' text, laid out on the first read. Throws [StateError] after
-  /// [dispose].
-  List<SquareLabelEntry> get entries {
+  /// Cell [n]'s text, laid out on the first request. Throws [StateError]
+  /// after [dispose].
+  SquareLabelEntry entryAt(int n) {
     if (_disposed) throw StateError('The label cache is disposed');
-    return _entries ??= _build();
+    return _slots[n - 1] ??= _entry(n);
   }
 
-  List<SquareLabelEntry> _build() => [
-    for (var n = 1; n <= geometry.side * geometry.side; n++) _entry(n),
+  /// Cell [n]'s highlight category (SQ-12 to SQ-15), or null for a plain cell
+  /// and the centre. It depends on the position only, so nothing is laid out.
+  HighlightCategory? highlightOf(int n) => classifyHighlight(spiralCell(n));
+
+  /// Every cell's text, all laid out. Only tests read it: the layers ask for
+  /// the cells they paint ([entryAt]). Throws [StateError] after [dispose].
+  @visibleForTesting
+  List<SquareLabelEntry> get entries => [
+    for (var n = 1; n <= geometry.side * geometry.side; n++) entryAt(n),
   ];
 
   /// The style of cell [n]'s number or date line: the base style, for a
@@ -292,9 +303,8 @@ final class SquareLabelCache {
         style: _markStyleOf(category, newStyle, newColors),
       );
     }
-    final built = _entries;
-    if (built == null) return;
-    for (final (i, e) in built.indexed) {
+    for (final (i, e) in _slots.indexed) {
+      if (e == null) continue;
       final primaryStyle = _primaryStyleOf(
         i + 1,
         e.highlight,
@@ -318,7 +328,7 @@ final class SquareLabelCache {
       stepHours: stepHours,
       zone: zone,
     );
-    final category = classifyHighlight(spiralCell(n));
+    final category = highlightOf(n);
     final primaryStyle = _primaryStyleOf(
       n,
       category,
@@ -341,11 +351,12 @@ final class SquareLabelCache {
   void dispose() {
     if (_disposed) return;
     _disposed = true;
-    for (final e in _entries ?? const <SquareLabelEntry>[]) {
+    for (final (i, e) in _slots.indexed) {
+      if (e == null) continue;
       e.primary.dispose();
       e.secondary?.dispose();
+      _slots[i] = null;
     }
-    _entries = null;
     for (final painter in _marks.values) {
       painter.dispose();
     }

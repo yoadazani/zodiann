@@ -43,6 +43,7 @@ final class SquareBorderLayer implements SquareLayer {
     for (final n in {1, ?selected, ?today}) {
       if (n < 1 || n > side * side) continue;
       final rect = drawing.geometry.cellRectFor(n);
+      if (!drawing.shows(rect)) continue;
       final bands = squareCellBorder(
         selected: n == selected,
         today: n == today,

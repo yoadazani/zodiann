@@ -17,6 +17,8 @@ import 'square_labels_layer.dart';
 import 'square_layer.dart';
 import 'square_marks_layer.dart';
 import 'square_painter.dart';
+import 'square_view.dart';
+import 'square_view_tracker.dart';
 
 /// The square's single canvas (ARCH-5, L-6): one [RepaintBoundary] around one
 /// [CustomPaint], in a fixed left-to-right island so the grid never mirrors.
@@ -112,6 +114,7 @@ class SquareCanvas extends StatefulWidget {
 
 class _SquareCanvasState extends State<SquareCanvas> {
   SquareLabelCache? _cache;
+  final SquareViewState _view = SquareViewState();
 
   /// The cache for [key], kept while the key is equal and otherwise replaced.
   /// The key includes the text style, which comes from the theme, so this runs
@@ -142,6 +145,7 @@ class _SquareCanvasState extends State<SquareCanvas> {
   @override
   void dispose() {
     _cache?.dispose();
+    _view.dispose();
     super.dispose();
   }
 
@@ -182,17 +186,21 @@ class _SquareCanvasState extends State<SquareCanvas> {
       colors,
       surfaces.text,
     );
-    Widget grid = CustomPaint(
-      size: Size.square(geometry.gridSize),
-      painter: SquarePainter(
-        colors: colors,
-        surfaces: surfaces,
-        labels: cache,
-        layers: w.layers,
-        selectedCell: w.selectedCell,
-        todayCell: w.todayCell,
-        focusedCell: w.focusedCell,
-        semantics: w.semantics,
+    Widget grid = SquareViewTracker(
+      state: _view,
+      child: CustomPaint(
+        size: Size.square(geometry.gridSize),
+        painter: SquarePainter(
+          view: _view,
+          colors: colors,
+          surfaces: surfaces,
+          labels: cache,
+          layers: w.layers,
+          selectedCell: w.selectedCell,
+          todayCell: w.todayCell,
+          focusedCell: w.focusedCell,
+          semantics: w.semantics,
+        ),
       ),
     );
     final onCellTap = w.onCellTap;

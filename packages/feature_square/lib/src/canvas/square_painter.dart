@@ -8,6 +8,7 @@ import 'package:shared_ui/shared_ui.dart' show SquareColors, ZodiannSurfaces;
 import 'square_cell_semantics.dart';
 import 'square_grid_geometry.dart';
 import 'square_label_cache.dart';
+import 'square_view.dart';
 import 'square_layer.dart';
 
 /// The one painter of the whole square (ARCH-5): it runs its [layers] in
@@ -24,7 +25,8 @@ class SquarePainter extends CustomPainter {
     this.todayCell,
     this.focusedCell,
     this.semantics,
-  });
+    this.view,
+  }) : super(repaint: view);
 
   /// Where each cell is: the geometry the labels were built for, so the two
   /// cannot disagree.
@@ -55,6 +57,11 @@ class SquarePainter extends CustomPainter {
   /// The cells' semantics, or null for no nodes.
   final SquareCellSemantics? semantics;
 
+  /// What is in view; null paints the whole grid. The painter paints the
+  /// cells in view and [squareViewMargin] cells around them, and repaints when
+  /// the view asks it to.
+  final SquareViewState? view;
+
   // Flutter calls it only while semantics are on.
   @override
   SemanticsBuilderCallback? get semanticsBuilder {
@@ -80,6 +87,11 @@ class SquarePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    final seen = view?.view;
+    final range = seen == null
+        ? null
+        : geometry.rangeOf(seen, squareViewMargin);
+    if (range != null) view!.painted = range.pixels(geometry);
     final drawing = SquareDrawing(
       canvas: canvas,
       geometry: geometry,
@@ -89,6 +101,7 @@ class SquarePainter extends CustomPainter {
       selectedCell: selectedCell,
       todayCell: todayCell,
       focusedCell: focusedCell,
+      range: range,
     );
     for (final layer in layers) {
       layer.paint(drawing);
@@ -104,5 +117,6 @@ class SquarePainter extends CustomPainter {
       oldDelegate.selectedCell != selectedCell ||
       oldDelegate.todayCell != todayCell ||
       oldDelegate.focusedCell != focusedCell ||
+      !identical(oldDelegate.view, view) ||
       !listEquals(oldDelegate.layers, layers);
 }

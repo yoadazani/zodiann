@@ -21,6 +21,7 @@ final class SquareFocusLayer implements SquareLayer {
     final side = drawing.geometry.side;
     if (n == null || n < 1 || n > side * side) return;
     final rect = drawing.geometry.cellRectFor(n);
+    if (!drawing.shows(rect.inflate(ZodiannStates.focusRingWidth))) return;
     drawing.canvas.drawDRRect(
       RRect.fromRectAndRadius(
         rect.inflate(ZodiannStates.focusRingWidth),

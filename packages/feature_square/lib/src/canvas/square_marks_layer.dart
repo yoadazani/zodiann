@@ -12,13 +12,12 @@ final class SquareMarksLayer implements SquareLayer {
 
   @override
   void paint(SquareDrawing drawing) {
-    final entries = drawing.labels.entries;
-    for (var i = 0; i < entries.length; i++) {
-      final category = entries[i].highlight;
+    for (final n in drawing.cellNumbers) {
+      final category = drawing.labels.highlightOf(n);
       if (category == null) continue;
       final mark = drawing.labels.markFor(category);
       if (mark == null) continue;
-      final rect = drawing.geometry.cellRectFor(i + 1);
+      final rect = drawing.geometry.cellRectFor(n);
       mark.paint(
         drawing.canvas,
         Offset(

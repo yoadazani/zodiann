@@ -12,12 +12,11 @@ final class SquareHighlightLayer implements SquareLayer {
 
   @override
   void paint(SquareDrawing drawing) {
-    final entries = drawing.labels.entries;
-    for (var i = 0; i < entries.length; i++) {
-      final category = entries[i].highlight;
+    for (final n in drawing.cellNumbers) {
+      final category = drawing.labels.highlightOf(n);
       if (category == null) continue;
       drawing.canvas.drawRect(
-        drawing.geometry.cellRectFor(i + 1),
+        drawing.geometry.cellRectFor(n),
         Paint()..color = squareHighlightFill(category, drawing.colors),
       );
     }
