@@ -312,3 +312,59 @@ Task 6 as written, for each task whose gate passed. `docs/PROGRESS.md` (Architec
 **Open for the product owner:**
 - **O1: the margin.** 3 cells (about 400 cells at first paint, 72 to 115 ms of layout, likely over the 100 ms limit in dates mode, a republish about every 0.4 s of scrolling) or 1 cell (about 260 cells, 47 to 73 ms, a republish about every 0.14 s). The plan keeps 3 until decided; Fix D is the fallback either way.
 - **O2: the scope.** Revision 2 changes product code of the Done tasks ZOD-SQR-005, -007, -008 and -011 inside this validation task, and Task 9 is one more device cycle that needs approval.
+
+## Revision 3: what Revision 2 achieved, and what is proposed for the rest
+
+**Status: proposed; none of it is implemented.** Revision 2 (Tasks 7 and 8) is implemented and measured (commits `167be7e`, `e88a76d`; records `docs/spikes/ZOD-NFR-003-square-refresh-latency.md`, `ZOD-NFR-005-square-61-rendering.md`, `ZOD-NFR-005-profiler-investigation.md`).
+
+### Result of Revision 2
+
+| Gate | Result |
+|---|---|
+| **NFR-003** | **Met.** 170 of 170 timed events at most 79 ms (limit 100 ms), the cold event 41.8 ms, the numbers size-up measured (typed through the field's text input entry point, because `WidgetTester.enterText` reaches no keyboard on the phone; the blur is a real touch) |
+| **NFR-005 first render** | **Met** for every gated start (slowest build 82.8 ms, raster 29.3 ms); the cold start, which is not gated, is 155 ms build and 204 ms raster |
+| **NFR-005 layout** | **Met** |
+| **NFR-005 scroll** | **Not met.** Build is fine (p99 at most 9.7 ms, no frame over 25 ms); raster p99 is 20.3 to 26.6 ms in 18 of 18 runs (limit 16) and two runs have a raster frame over 32 ms |
+| **NFR-005 resize** | **Not met.** Over 100 ms at 25 of 27 changed steps of the 21×21 numbers series (slowest 184 ms), 3 of 7 of the 21×21 dates series (114 ms), and both changed steps of the 61×61 numbers series (151 and 126 ms) |
+
+The Revision 2 tests, in the package and on the phone: `feature_square` 678 tests, `astro_mobile` host tests of `test/perf` 28, architecture 347, lint exit 0, all passing.
+
+### What is still wrong, and why
+
+**R1, the resize steps (confirmed by the measurements, not yet by the profiler): the in-view cells are laid out again at every cell-size change.** A 21×21 square on a window of 700 dp or more has all 441 cells in view, and a 61×61 one about 400; each costs about 0.2 to 0.3 ms to lay out. The cache is rebuilt when the cell size changes, although a cell's text depends only on the mode, the anchor, the step, the zone and the text style, and not on the cell size or the side (`squareCellLabel(mode, anchor, n, stepHours, zone)` and the style of cell `n`).
+
+**R2, the 700 dp step: the label font size changes** (the phone sizes 12 and 11 give way to the theme's cell style at the tablet breakpoint), so those labels really are different text and are laid out again, in numbers and dates mode. A reused cache does not help here; only a cheaper layout does.
+
+**R3, the scroll's raster time: not caused by the labels or the cell count** (refuted F5: 12.4 ms on average with 3,721 cells in the picture, 12.2 ms with about 350; a 17×17 square the same). The Square screen costs about 5 ms more per frame than the Settings and About screens (11.2 against 6.5 and 6.8 ms), the cause of the difference is not found, and a plain Settings screen dragged the same way has a raster p99 of 20.3 ms and a worst frame of 44.9 ms. The top bar's backdrop blur and Skia were tried and are not the answer.
+
+### Proposed work
+
+**Fix E (R1): reuse the laid-out labels across a change of cell size or side.** A new cache is built from the previous one, taking over its laid-out entries (the key without `side` and `cellSize`: mode, anchor, step, zone, zone revision, text style), with its own geometry; the previous cache gives up the entries it handed over, so its disposal does not dispose them. The painter and the canvas keep working as now: a new cache object means a repaint, the entries are the same objects. Entries are kept per cell number for the largest square (3,721 slots), so a size change to a smaller or larger square lays out only the cells that were not yet laid out.
+- Tests (red first): a cell-size change and a side change lay out nothing (counting `painterFactory`) for the cells already laid out; the painted calls with a reused cache equal those of a fresh cache for the same inputs (recording canvas, all three modes, the six layers); the old cache's disposal leaves the entries usable; `recolor` reaches the reused entries; a change of mode, anchor, step, zone or text style still builds a fresh cache.
+- Expected: the resize steps that change only the cell size (every step of the 21×21 numbers series from 800 dp up, the 1,100 dp step of the 61×61 numbers series, and the like) cost a repaint, tens of ms.
+- It does not change what is drawn, only how often the text is laid out.
+
+**Fix C or D (R2): only if the 700 dp step is still over 100 ms after Fix E**, which the measurement will show: numbers 61×61 (151 ms before), numbers 21×21 (120 ms) and dates 21×21 (114 ms) are the candidates. C: build the paragraphs through `dart:ui` with prepared styles (removes part of the creation share, 40 to 60 % of the per-cell time). D: lay out the margin cells on later frames. Each needs its own focused plan, review and approval before it starts.
+
+**Investigation for R3 (no code kept):** find, by ablation on the phone with local, reverted experiments, which part of the Square screen's frame costs the extra 5 ms of raster time and the over-32 ms frames: the page widgets other than the canvas (the controls panel, the legend, the details panel, the sticky axis row), the clip layers, and the number of `saveLayer`s per frame. The result is a list with measured shares; a fix that changes how something is drawn is proposed to the owner separately, because it may touch the design.
+
+**Decision for the owner on R3:** the raster p99 limit is 16 ms (ZOD-NFR-002's D4, U2) and a plain Settings screen on this phone already has 20.3 ms. The plan does not relax any limit; if the investigation shows that the extra cost is the app's baseline and not the square's, the owner decides whether the criterion is read per screen against the baseline, or the app-wide baseline is a separate task.
+
+### Task 11: Fix E
+
+- [ ] **Step 1 (red):** the tests above in `test/canvas/square_label_cache_lazy_test.dart` and `square_view_test.dart`.
+- [ ] **Step 2 (green):** `SquareLabelCache.adopting(previous, geometry:)`, the key split (the layout key without side and cell size), `_cacheFor` in `square_canvas.dart` choosing between reuse and a fresh cache; the previous cache's disposal after the frame skips the handed-over entries.
+- [ ] **Step 3:** whole `feature_square` suite, `astro_mobile` host tests, lint, architecture test; commit.
+- [ ] **Step 4 (with the owner's approval of a device run):** rerun NFR-005 on the phone; record; if the 700 dp step is over, stop and propose Fix C or D.
+
+### Task 12: Investigate R3
+
+- [ ] **Step 1:** local ablations, each reverted, on the raster probe (`square_raster_probe_test.dart`): the canvas not painted; the controls panel not built; the legend and details not built; the sticky axis row; clips removed. Record the raster average of each.
+- [ ] **Step 2:** write the measured shares in the profiler record and present the options to the owner.
+
+### Review focus for the plan reviewer
+
+1. Is it true that a cell's laid-out label depends on nothing in the cache key but mode, anchor, step, zone, zone revision and the text style? Check `squareCellLabel`, `_primaryStyleOf`, `_timeStyleOf` and the label layer's scale-to-fit (done at paint, with the cell size).
+2. Is the hand-over of entries between caches safe with the post-frame disposal of the replaced cache, `recolor` and a theme change in the same frame?
+3. Does Fix E leave the 700 dp step (R2) as stated, and is the plan right to hold C and D back?
+4. Is Task 12 contained (no kept product change) and the R3 decision framed fairly, without relaxing any limit?
