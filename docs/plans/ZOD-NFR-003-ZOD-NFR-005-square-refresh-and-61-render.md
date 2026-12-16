@@ -339,27 +339,31 @@ The Revision 2 tests, in the package and on the phone: `feature_square` 678 test
 
 ### Proposed work
 
-**Fix E (R1): reuse the laid-out labels across a change of cell size or side.** A new cache is built from the previous one, taking over its laid-out entries (the key without `side` and `cellSize`: mode, anchor, step, zone, zone revision, text style), with its own geometry; the previous cache gives up the entries it handed over, so its disposal does not dispose them. The painter and the canvas keep working as now: a new cache object means a repaint, the entries are the same objects. Entries are kept per cell number for the largest square (3,721 slots), so a size change to a smaller or larger square lays out only the cells that were not yet laid out.
-- Tests (red first): a cell-size change and a side change lay out nothing (counting `painterFactory`) for the cells already laid out; the painted calls with a reused cache equal those of a fresh cache for the same inputs (recording canvas, all three modes, the six layers); the old cache's disposal leaves the entries usable; `recolor` reaches the reused entries; a change of mode, anchor, step, zone or text style still builds a fresh cache.
-- Expected: the resize steps that change only the cell size (every step of the 21×21 numbers series from 800 dp up, the 1,100 dp step of the 61×61 numbers series, and the like) cost a repaint, tens of ms.
+**Fix E (R1): reuse the laid-out labels across a change of cell size or side.**
+- **Keys.** `SquareLabelKey` and `key` stay as they are (existing tests rely on them). A new `layoutKey` (mode, anchor instant and offset, step hours, zone, zone revision, the style's layout comparison, with a consistent `hashCode`) says whether two caches can share laid-out entries. `_cacheFor` order: `key` equal: recolour as now; else `layoutKey` equal and the current cache not disposed: adopt; else a fresh cache.
+- **Hand-over is a transfer of ownership.** `SquareLabelCache.adopting(previous, geometry:, style:, colors:, centerInk:)` moves the laid-out entries into the new cache and sets the previous cache's slots to null; the previous cache stays an ordinary lazy cache (not retired, nothing throws), so its post-frame `dispose` disposes nothing that was handed over. The new cache's slot list is sized for the largest square (3,721), so a size change lays out only the cells not yet laid out; `dispose` and `recolor` cover every slot, including cells outside a shrunk square. The marks are rebuilt (they are few). If the style, the colours or the centre ink differ from the previous cache's, `adopting` recolours the handed-over entries by the same code as `recolor` before it returns, so a theme change in the same frame as a size change shows the new colours.
+- The painter and the canvas keep working as now: a new cache object means a repaint, the entries are the same objects.
+- Tests (red first), with a `painterFactory` that counts layouts and a `TextPainter` subclass that counts `dispose` calls: a cell-size change and a side change lay out nothing for the cells already laid out; the painted calls with a reused cache equal those of a fresh cache for the same inputs (recording canvas, all three modes, the six layers, with and without a view range); a cell-size or side change together with a changed text colour or `SquareColors` paints the new colours (primary and secondary lines, highlighted cells, the centre) exactly as a fresh cache does; the old cache's disposal disposes none of the adopted painters and the new cache's entries stay readable; a chain of two adoptions in one build; 61 to 21 to 61 reuses everything laid out before; unmounting the canvas disposes every painter exactly once; after a shrink the entries outside the square are disposed and recoloured; a change of mode, anchor, step, zone or text layout still builds a fresh cache.
+- Expected (an estimate, to be shown by Step 4, not claimed): the resize steps that change only the cell size (about 20 steps of the 21×21 numbers series from 720 dp up and its 660 and 680 dp steps on the phone, the 1,100 dp step of the 61×61 numbers series, and the like) cost a repaint of the cells in view, about 5 to 40 ms, against the limit of 100 ms.
+- **Fix E alone cannot make the 700 dp step pass** (R2: the label font changes there, so those labels are new text). The NFR-005 resize gate therefore stays not met by design until Fix C or D is decided; Revision 3 cannot close NFR-005 by itself.
 - It does not change what is drawn, only how often the text is laid out.
 
 **Fix C or D (R2): only if the 700 dp step is still over 100 ms after Fix E**, which the measurement will show: numbers 61×61 (151 ms before), numbers 21×21 (120 ms) and dates 21×21 (114 ms) are the candidates. C: build the paragraphs through `dart:ui` with prepared styles (removes part of the creation share, 40 to 60 % of the per-cell time). D: lay out the margin cells on later frames. Each needs its own focused plan, review and approval before it starts.
 
 **Investigation for R3 (no code kept):** find, by ablation on the phone with local, reverted experiments, which part of the Square screen's frame costs the extra 5 ms of raster time and the over-32 ms frames: the page widgets other than the canvas (the controls panel, the legend, the details panel, the sticky axis row), the clip layers, and the number of `saveLayer`s per frame. The result is a list with measured shares; a fix that changes how something is drawn is proposed to the owner separately, because it may touch the design.
 
-**Decision for the owner on R3:** the raster p99 limit is 16 ms (ZOD-NFR-002's D4, U2) and a plain Settings screen on this phone already has 20.3 ms. The plan does not relax any limit; if the investigation shows that the extra cost is the app's baseline and not the square's, the owner decides whether the criterion is read per screen against the baseline, or the app-wide baseline is a separate task.
+**Decision for the owner on R3:** the raster p99 limit is 16 ms (ZOD-NFR-002's D4, U2) and a plain Settings screen on this phone already has 20.3 ms. The plan relaxes no limit. If the investigation shows that the extra cost is the app's baseline and not the square's, the owner chooses between: (a) a separate task for the app-wide raster baseline, with NFR-005 staying In Progress until it is done; (b) reading the criterion against the baseline, **which would be a relaxation of U2 and is the owner's alone to make**. Until then the scroll gate stays not met; the scroll gate depends on Task 12 and that decision, and the 700 dp resize step on Fix C or D.
 
 ### Task 11: Fix E
 
-- [ ] **Step 1 (red):** the tests above in `test/canvas/square_label_cache_lazy_test.dart` and `square_view_test.dart`.
-- [ ] **Step 2 (green):** `SquareLabelCache.adopting(previous, geometry:)`, the key split (the layout key without side and cell size), `_cacheFor` in `square_canvas.dart` choosing between reuse and a fresh cache; the previous cache's disposal after the frame skips the handed-over entries.
+- [ ] **Step 1 (red):** add the tests above to `test/canvas/square_label_cache_lazy_test.dart` and `square_view_test.dart`.
+- [ ] **Step 2 (green):** `SquareLabelCache.adopting(...)`, the `layoutKey`, `_cacheFor` in `square_canvas.dart` choosing between reuse and a fresh cache; the previous cache's disposal after the frame skips the handed-over entries.
 - [ ] **Step 3:** whole `feature_square` suite, `astro_mobile` host tests, lint, architecture test; commit.
 - [ ] **Step 4 (with the owner's approval of a device run):** rerun NFR-005 on the phone; record; if the 700 dp step is over, stop and propose Fix C or D.
 
 ### Task 12: Investigate R3
 
-- [ ] **Step 1:** local ablations, each reverted, on the raster probe (`square_raster_probe_test.dart`): the canvas not painted; the controls panel not built; the legend and details not built; the sticky axis row; clips removed. Record the raster average of each.
+- [ ] **Step 1:** with the owner's approval of the device run, installing over `com.zodiann.app.devicetest` only and never touching `com.zodiann.app`: local ablations, each reverted (after each, `git diff --stat` on the product directories is empty), on the raster probe (`square_raster_probe_test.dart`): the canvas not painted; the controls panel not built; the legend and details not built; the sticky axis row; clips removed. Record the raster average of each.
 - [ ] **Step 2:** write the measured shares in the profiler record and present the options to the owner.
 
 ### Review focus for the plan reviewer
@@ -368,3 +372,17 @@ The Revision 2 tests, in the package and on the phone: `feature_square` 678 test
 2. Is the hand-over of entries between caches safe with the post-frame disposal of the replaced cache, `recolor` and a theme change in the same frame?
 3. Does Fix E leave the 700 dp step (R2) as stated, and is the plan right to hold C and D back?
 4. Is Task 12 contained (no kept product change) and the R3 decision framed fairly, without relaxing any limit?
+
+### Revision 3 review
+
+**Round 1: approve after corrections.** No Critical finding; the central claim (a cell's laid-out text depends on mode, anchor, step, zone, zone revision and text style only, and the label layer reads painter sizes only) holds against the code.
+
+| ID | Severity | Finding | Done |
+|---|---|---|---|
+| I1 | Important | Adoption during a theme change would keep the old colours | Applied: `adopting` recolours when style, colours or centre ink differ; two tests |
+| I2 | Important | The hand-over and disposal contract was unspecified | Applied: transfer of ownership, slots sized to 3,721, marks rebuilt, five tests |
+| I3 | Important | The key split and the equivalence test were undefined | Applied: `key` unchanged, a new `layoutKey`, `_cacheFor` order, tests with and without a range |
+| M1 | Minor | The list of steps Fix E helps was imprecise; it cannot pass the 700 dp step | Applied |
+| M2–M5 | Minor | Estimate wording, "add to" the existing test files, device and revert safeguards in Task 12, the R3 options and the relaxation wording | Applied |
+
+**Waiting for the product owner:** approval of Revision 3 (Task 11, Fix E; Task 12, the raster investigation), and, after the measurement, Fix C or D and the R3 decision.
