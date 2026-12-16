@@ -73,3 +73,47 @@ The build side is fixed (the first render and every NFR-003 event are well withi
 - The Square screen costs about 5 ms more per frame than the Settings or About screens, whatever the cells; the cause of that difference is not found (the timeline shows about 9 GLES operations and 8 `saveLayer`s per frame, with 7 to 9 ms spent running the GL commands, but not which widgets make them).
 - **The limit is hard to reach on this phone in general:** a plain Settings screen dragged the same way has a raster p99 of 20.3 ms and a worst frame of 44.9 ms, over the same 16 and 32 ms limits the Square is held to.
 - The timeline events measured per frame: `Rasterizer::DrawToSurfaces` 12 ms, of which `SurfaceFrame::Encode` 10 to 11 ms and `ReactorGLES::React` 7 to 9 ms.
+
+## After Fix E, and the raster ablations (Revision 3, Tasks 11 and 12)
+
+Code `f1be9ae` (Fix E: the laid-out labels are kept when the side or the cell size changes). Phone as before; the full NFR-005 run took 19 min 1 s and every assertion passed. Log of the run: the resize series below.
+
+### Resize, after Fix E
+
+| Series | Changed steps | Over 100 ms | Slowest changed step |
+|---|---|---|---|
+| 61×61 numbers | 2 | 1 | 148 ms (the 700 dp step) |
+| 61×61 dates | 2 | 0 | 73 ms |
+| 61×61 date and time | 2 | 0 | 66 ms |
+| 21×21 numbers | 27 | 1 | 124 ms (the 700 dp step) |
+| 21×21 dates | 7 | 0 | 96 ms |
+| 21×21 date and time | 2 | 0 | 62 ms |
+
+Before Fix E: 25 of 27, 3 of 7 and both 61×61 steps were over. Only the **700 dp step of the numbers series** is still over the limit, as the plan said (R2: the label font changes there). The profile of that step (`square_resize_profile_test.dart`, 2 s window, 250 µs period) for 61×61 numbers: `PipelineOwner.flushPaint` 48 ms (of which `TextPainter.layout` 44 ms, the labels laid out again at the new font), `BuildOwner.buildScope` 37 ms (the layout builder rebuild of the whole page: the details panel changes from compact to strip), `RenderView.compositeFrame` 73 ms (scene building, shown as sampled time of the engine call). So about 45 ms of the 148 ms is label layout; the rest is the page changing layout at the breakpoint.
+
+### Raster of a scroll: ablations (Task 12)
+
+`square_ablation_probe_test.dart` (temporary, not kept): 61×61 dates, the same horizontal drag, 6 s per variant, raster time per frame. Each part was removed from the Square page, or from the canvas, by a local edit that was reverted afterwards (`git diff` of `packages/` is empty).
+
+| Removed | Raster avg | Raster p99 | Raster worst |
+|---|---|---|---|
+| nothing (run 1) | 12.0 | 19.6 | 25.0 |
+| the controls panel | 12.8 | 19.1 | 22.9 |
+| the details panel | 12.1 | 17.5 | 21.7 |
+| the legend | 12.8 | 17.5 | 26.4 |
+| controls, details and legend | 12.0 | 18.2 | 24.7 |
+| nothing (rerun) | 13.8 | 18.8 | 29.6 |
+| **nothing (rerun, second build)** | 12.0 | 16.8 | 27.7 |
+| the grid layer | 10.8 | 14.6 | 29.8 |
+| highlight / focus / border layer | 11.8 / 11.8 / 11.8 | 17.8 / 16.6 / 16.8 | 21.6 / 19.5 / 21.3 |
+| the labels layer | 13.5 | 17.8 | 22.7 |
+| the marks layer | 14.0 | 17.7 | 20.4 |
+| **all six layers (nothing drawn in the canvas)** | **8.3** | **17.4** | 21.7 |
+| `isComplex: true` on the canvas (raster-cache hint) | 11.8 to 14.6 | 17.2 to 19.8 | 20 to 34 |
+
+- With **nothing drawn in the canvas**, the raster p99 is still 17.4 ms (limit 16). The p99 is the same with every single layer removed. The layers add about 3.6 ms to the average and nothing to the p99.
+- The p99 therefore comes from the rest of the frame: the app shell and the scroll itself, as the Settings screen (p99 20.3) and the About screen (10.2) already showed.
+- No page widget accounts for it, and the raster-cache hint changes nothing.
+- The run-to-run spread of the same variant (p99 16.8 to 19.6) is as large as any difference between variants.
+
+**Conclusion:** no change to the square's drawing can bring the scroll's raster p99 under 16 ms on this phone: an empty square already has 17.4 ms. A fix would have to change the app shell's rendering (the top bar, the page, the engine configuration), which is outside what NFR-005 may change without altering the design or the limit. Nothing was changed for it.

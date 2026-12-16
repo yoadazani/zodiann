@@ -11,8 +11,6 @@
 // Then as the other integration tests: check the package id, adb install -r -t,
 // capture `adb logcat -v time -s flutter` to a file from before the start.
 import 'dart:convert';
-import 'dart:developer' as developer;
-import 'dart:isolate' show Isolate;
 
 import 'package:astro_mobile/src/app.dart';
 import 'package:astro_mobile/src/bootstrap.dart';
@@ -27,101 +25,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_storage/shared_storage.dart';
 import 'package:shared_ui/shared_ui.dart' show ZodiannTopBar;
 import 'package:vm_service/vm_service.dart' as vms;
-import 'package:vm_service/vm_service_io.dart';
 
 import 'support/full_load.dart';
 import 'support/square_load.dart';
+import 'support/vm_profile.dart';
 
 void _print(String line) {
   // ignore: avoid_print
   print(line);
-}
-
-late vms.VmService _vm;
-late String _isolateId;
-var _periodMicros = 1000;
-
-Future<void> _connect() async {
-  final info = await developer.Service.controlWebServer(enable: true);
-  final uri = info.serverWebSocketUri;
-  expect(uri, isNotNull, reason: 'the VM service did not start');
-  _vm = await vmServiceConnectUri(uri.toString());
-  _isolateId = developer.Service.getIsolateId(Isolate.current)!;
-  for (final (flag, value) in [
-    ('profiler', 'true'),
-    ('profile_period', '250'),
-  ]) {
-    try {
-      final r = await _vm.setFlag(flag, value);
-      _print('PROF setFlag $flag ${r.runtimeType}');
-    } on Object catch (e) {
-      _print('PROF setFlag $flag failed: $e');
-    }
-  }
-  final flags = await _vm.getFlagList();
-  final period = flags.flags?.firstWhere(
-    (f) => f.name == 'profile_period',
-    orElse: () => vms.Flag(),
-  );
-  _print('PROF profile_period=${period?.valueAsString}');
-  _periodMicros = int.tryParse(period?.valueAsString ?? '') ?? 1000;
-}
-
-String _nameOf(vms.ProfileFunction f) {
-  final fn = f.function;
-  if (fn is vms.FuncRef) {
-    final owner = fn.owner;
-    final ownerName = owner is vms.ClassRef
-        ? owner.name
-        : owner is vms.LibraryRef
-        ? owner.uri?.split('/').last
-        : owner is vms.FuncRef
-        ? owner.name
-        : null;
-    return '${ownerName ?? '?'}.${fn.name}';
-  }
-  if (fn is vms.NativeFunction) return 'native ${fn.name}';
-  return '$fn';
-}
-
-Future<int> _now() async => (await _vm.getVMTimelineMicros()).timestamp!;
-
-/// Runs [action] and prints the top functions by inclusive and exclusive time
-/// of the samples taken meanwhile.
-Future<void> _sampled(String scenario, Future<void> Function() action) async {
-  final t0 = await _now();
-  await action();
-  final t1 = await _now();
-  final cpu = await _vm.getCpuSamples(_isolateId, t0, t1 - t0);
-  final functions = cpu.functions!;
-  final names = [for (final f in functions) _nameOf(f)];
-  final inclusive = <int, int>{};
-  final exclusive = <int, int>{};
-  final samples = cpu.samples ?? const <vms.CpuSample>[];
-  for (final s in samples) {
-    final stack = s.stack ?? const <int>[];
-    if (stack.isEmpty) continue;
-    exclusive.update(stack.first, (v) => v + 1, ifAbsent: () => 1);
-    for (final i in stack.toSet()) {
-      inclusive.update(i, (v) => v + 1, ifAbsent: () => 1);
-    }
-  }
-  final period = (cpu.samplePeriod ?? _periodMicros) / 1000;
-  _print(
-    'PROF $scenario window_ms=${(t1 - t0) / 1000} samples=${samples.length} period_ms=$period',
-  );
-  void top(String kind, Map<int, int> ticks, int count) {
-    final order = ticks.keys.toList()
-      ..sort((a, b) => ticks[b]!.compareTo(ticks[a]!));
-    for (final i in order.take(count)) {
-      _print(
-        'PROF $scenario $kind ${(ticks[i]! * period).toStringAsFixed(0)}ms ${names[i]}',
-      );
-    }
-  }
-
-  top('incl', inclusive, 45);
-  top('excl', exclusive, 14);
 }
 
 Future<void> _startAt(
@@ -156,7 +67,7 @@ void main() {
         deviceLocales: tester.binding.platformDispatcher.locales,
         ephemeris: fullLoadDependencies(),
       );
-      await _connect();
+      await connectProfiler();
 
       // First render, in each mode, with the 17 x 17 control for dates.
       for (final mode in [
@@ -164,12 +75,12 @@ void main() {
         SquareMode.datetime,
         SquareMode.numbers,
       ]) {
-        await _sampled(
+        await sampled(
           'mount ${mode.name} 61',
           () => _startAt(tester, base, mode, 61),
         );
       }
-      await _sampled(
+      await sampled(
         'mount dates 17',
         () => _startAt(tester, base, SquareMode.dates, 17),
       );
@@ -181,7 +92,7 @@ void main() {
         modeSegment(tester, SquareMode.dates),
       );
       await pause(tester, const Duration(seconds: 1));
-      await _sampled('mode numbers->dates 61', () async {
+      await sampled('mode numbers->dates 61', () async {
         await tester.tapAt(toDates);
         await pause(tester, const Duration(seconds: 2));
       });
@@ -190,7 +101,7 @@ void main() {
         modeSegment(tester, SquareMode.datetime),
       );
       await pause(tester, const Duration(seconds: 1));
-      await _sampled('mode dates->datetime 61', () async {
+      await sampled('mode dates->datetime 61', () async {
         await tester.tapAt(toTime);
         await pause(tester, const Duration(seconds: 2));
       });
@@ -198,7 +109,7 @@ void main() {
       // The control: a selection change repaints without new labels.
       final cell = await cellPoint(tester, 2);
       await pause(tester, const Duration(seconds: 1));
-      await _sampled('select cell 61 datetime', () async {
+      await sampled('select cell 61 datetime', () async {
         await tester.tapAt(cell);
         await pause(tester, const Duration(seconds: 2));
       });
@@ -210,7 +121,7 @@ void main() {
       final heightPx = tester.view.physicalSize.height;
       tester.view.physicalSize = Size(660 * dpr, heightPx);
       await pause(tester, const Duration(seconds: 2));
-      await _sampled('resize dates 61 660->720', () async {
+      await sampled('resize dates 61 660->720', () async {
         tester.view.physicalSize = Size(720 * dpr, heightPx);
         await pause(tester, const Duration(seconds: 2));
       });
@@ -224,25 +135,26 @@ void main() {
       final bar = tester.getBottomLeft(find.byType(ZodiannTopBar)).dy;
       final view = tester.view.physicalSize / tester.view.devicePixelRatio;
       final centre = Offset(view.width / 2, (bar + view.height) / 2);
-      final available = (await _vm.getVMTimelineFlags()).availableStreams ?? [];
+      final available =
+          (await profilerVm.getVMTimelineFlags()).availableStreams ?? [];
       _print('PROF timeline streams $available');
-      await _vm.setVMTimelineFlags([
+      await profilerVm.setVMTimelineFlags([
         for (final s in available)
           if (s == 'Embedder' || s == 'GPU') s,
       ]);
       final gesture = await tester.startGesture(centre - const Offset(150, 0));
       final clock = Stopwatch()..start();
-      final from = await _now();
+      final from = await profilerNow();
       while (clock.elapsed < const Duration(seconds: 6)) {
         final phase = (clock.elapsedMicroseconds % 2000000) / 2000000;
         final up = phase < 0.5 ? phase * 2 : 2 - phase * 2;
         await gesture.moveTo(centre + Offset(up * 300 - 150, 0));
         await tester.pump();
       }
-      final to = await _now();
+      final to = await profilerNow();
       await gesture.up();
-      await _vm.setVMTimelineFlags([]);
-      final timeline = await _vm.getVMTimeline(
+      await profilerVm.setVMTimelineFlags([]);
+      final timeline = await profilerVm.getVMTimeline(
         timeOriginMicros: from,
         timeExtentMicros: to - from,
       );
@@ -280,7 +192,7 @@ void main() {
         );
       }
       _print('PROF done ${jsonEncode({'ok': true})}');
-      await _vm.dispose();
+      await profilerVm.dispose();
     },
   );
 }
