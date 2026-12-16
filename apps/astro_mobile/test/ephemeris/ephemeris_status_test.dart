@@ -7,6 +7,7 @@ import 'package:astro_mobile/src/ephemeris/ephemeris_status.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  deltaTForecastTests();
   group('the primary source and the backup', () {
     const primary = EphemerisStatus(ActiveEphemerisSource.primary);
     const backup = EphemerisStatus(ActiveEphemerisSource.backup);
@@ -56,5 +57,46 @@ void main() {
       expect(() => status.timeBasisAt(DateTime(2000)), throwsArgumentError);
       expect(() => status.dataStatusAt(DateTime(2000)), throwsArgumentError);
     }
+  });
+}
+
+// ZOD-NFR-017: the delta T forecast check behind the wheel's banner. It covers
+// the backup too, because from 1972 both sources convert time the same way.
+void deltaTForecastTests() {
+  group('deltaTForecastAt', () {
+    for (final source in [
+      ActiveEphemerisSource.primary,
+      ActiveEphemerisSource.backup,
+    ]) {
+      final status = EphemerisStatus(source);
+      test('${source.name}: false until the end of 2028, true from 2029', () {
+        expect(
+          status.deltaTForecastAt(DateTime.utc(2028, 12, 31, 23, 59, 59)),
+          isFalse,
+        );
+        expect(status.deltaTForecastAt(DateTime.utc(2029)), isTrue);
+        expect(status.deltaTForecastAt(DateTime.utc(2100, 12, 31)), isTrue);
+      });
+      test('${source.name}: the instant is UTC, whatever the wall clock', () {
+        // 2028-12-31 19:00 in UTC-5 is 2029-01-01 00:00Z: already a forecast.
+        expect(status.deltaTForecastAt(DateTime.utc(2029, 1, 1, 0, 0)), isTrue);
+      });
+      test('${source.name}: a local DateTime throws', () {
+        expect(
+          () => status.deltaTForecastAt(DateTime(2050)),
+          throwsArgumentError,
+        );
+      });
+    }
+
+    test('no source: never a forecast notice', () {
+      const none = EphemerisStatus(ActiveEphemerisSource.none);
+      expect(none.deltaTForecastAt(DateTime.utc(2050)), isFalse);
+    });
+
+    test('the data status of the backup stays null', () {
+      const backup = EphemerisStatus(ActiveEphemerisSource.backup);
+      expect(backup.dataStatusAt(DateTime.utc(2050)), isNull);
+    });
   });
 }

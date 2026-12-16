@@ -63,6 +63,22 @@ final class EphemerisStatus {
     return source == ActiveEphemerisSource.primary ? deltaTStatusAt(utc) : null;
   }
 
+  /// Whether delta T is a forecast at [utc], so the Moon is less accurate
+  /// (ZOD-NFR-017, R-2). True for any source that can calculate, the backup
+  /// included: from 1972 both convert time the same way (ZOD-EPH-006), so the
+  /// bundled classification applies to both, unlike [dataStatusAt]. False when
+  /// no source is available, since nothing is calculated.
+  ///
+  /// The boundary is a UTC instant (2029-01-01T00:00Z with the bundled data),
+  /// so west of UTC the wall clock shows it the evening before.
+  ///
+  /// Throws [ArgumentError] if [utc] is not UTC.
+  bool deltaTForecastAt(DateTime utc) {
+    _requireUtc(utc);
+    return source != ActiveEphemerisSource.none &&
+        deltaTStatusAt(utc) == DeltaTStatus.forecast;
+  }
+
   static void _requireUtc(DateTime utc) {
     if (!utc.isUtc) {
       throw ArgumentError.value(utc, 'utc', 'must be a UTC DateTime');
