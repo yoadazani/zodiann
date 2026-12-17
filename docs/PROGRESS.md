@@ -1420,7 +1420,7 @@ ZOD-FND-001, final run on 2026-11-12 (Flutter 3.50.0 / Dart 3.14.0 via FVM):
 
 ## Git State
 
-- **ZOD-NFR-014:** branch `task/ZOD-NFR-014-storage-unavailable-banner` (from `main` @ `828c987`); code head `5ebd92a`; not pushed; PR not opened (the owner approves the push first).
+- **ZOD-NFR-014:** branch `task/ZOD-NFR-014-storage-unavailable-banner` (from `main` @ `828c987`); code head `5ebd92a`; [PR #142](https://github.com/yoadazani/zodiann/pull/142), open.
 - **ZOD-NFR-009:** branch `task/ZOD-NFR-009-wcag-text-contrast-audit` (from `main` @ `cb31d3b`); code head `0ec543e`; [PR #141](https://github.com/yoadazani/zodiann/pull/141), open.
 - **ZOD-NFR-007:** branch `task/ZOD-NFR-007-drawer-focus-signoff` (from `main` @ `72c08f9`); code head `1521851`; [PR #140](https://github.com/yoadazani/zodiann/pull/140), open.
 - **ZOD-NFR-017:** branch `task/ZOD-NFR-017-delta-t-and-out-of-range-banners` (from `main` @ `8ee5996`); code head `b0bd953`; [PR #138](https://github.com/yoadazani/zodiann/pull/138), open.
