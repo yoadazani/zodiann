@@ -26,16 +26,18 @@
 - `ZodiannBanner(variant: danger, icon, message)` exists (ZOD-UI-012): one live-region semantics node, icon plus words (NFR-X4). `AppShell` is the single scaffold; its body sits behind the top bar, and `MediaQuery` top padding inside the body already includes the bar.
 - No localized strings for this banner exist yet.
 
-## Decisions (proposed defaults; owner confirms, see Open items)
+## Decisions (confirmed by the owner 2026-12-17, see Owner decisions)
 
 - **D1 (which failures show a banner):** `unavailable`, `full` and `unsupportedVersion` (storage cannot be written or opened) show it. `corrupt` does not: a bad value is read as "not set" and the next write repairs it, so a red "cannot save" banner would be wrong. The callers already handle `corrupt`.
 - **D2 (two messages):** `full` gets its own message; `unavailable` and `unsupportedVersion` share the other. A later `full` replaces an earlier `unavailable` (the more actionable one wins); nothing replaces `full`.
 - **D3 (lifetime):** the banner is sticky for the session and not dismissible. There is no "storage recovered" signal (the reporter only announces failures), and a banner that disappears while writes may still fail is worse than one that stays.
 - **D4 (placement):** the banner is the first element of the shell body, directly under the top bar, full width, above every screen's own content (including the wheel's neutral notice slot). While it shows, the screen's content starts below it. The body no longer scrolls behind the bar's blur in that state.
-- **D5 (copy):** English below; Hebrew is a draft the owner must approve (the project's rule for non-kit copy, as for `deltaTForecastBanner`).
-  - `storageUnavailableBanner`: "Storage isn't available on this device, so changes can't be saved. Zodiann keeps working, but your changes will be lost when you close it."
-  - `storageFullBanner`: "This device is out of storage space, so changes can't be saved. Zodiann keeps working, but your changes will be lost when you close it."
-  - Hebrew drafts: "האחסון אינו זמין במכשיר, ולכן לא ניתן לשמור שינויים. Zodiann ממשיכה לעבוד, אך השינויים יאבדו עם סגירת האפליקציה." / "אין מקום פנוי באחסון המכשיר, ולכן לא ניתן לשמור שינויים. Zodiann ממשיכה לעבוד, אך השינויים יאבדו עם סגירת האפליקציה."
+- **D5 (copy, approved by the owner 2026-12-17):**
+  - `storageUnavailableBanner` en: "Storage isn't available on this device, so changes can't be saved. The app keeps working, but your changes will be lost when you close it."
+  - `storageFullBanner` en: "This device is out of storage space, so changes can't be saved. The app keeps working, but your changes will be lost when you close it."
+  - `storageUnavailableBanner` he: "האחסון במכשיר אינו זמין, ולכן לא ניתן לשמור שינויים. האפליקציה ממשיכה לעבוד, אך השינויים יאבדו עם סגירתה."
+  - `storageFullBanner` he: "אין מקום פנוי באחסון המכשיר, ולכן לא ניתן לשמור שינויים. האפליקציה ממשיכה לעבוד, אך השינויים יאבדו עם סגירתה."
+  - Icon: `ZodiannIcons.alert`. The ARB descriptions say "Hebrew approved by the owner, 2026-12-17".
   - Icon: `ZodiannIcons.alert`.
 
 ## Review Focus
@@ -111,7 +113,7 @@
 - [ ] Architecture Conventions (PROGRESS): add the write-path contract for later tasks: a feature updates its in-memory state first, then persists through a store built with the shared reporter, catches `StorageException` and does not rethrow to the UI; the banner is the only user-facing signal. Note that `openSquareStore` must be given the reporter when it is wired.
 - [ ] Update the task file Status and Notes, `TASKS.md` row, `PROGRESS.md` (Current Task, Completed, Git State, Next Recommended, Verification with commands, results and the head commit), and remove the "announced nowhere" caveats (`PROGRESS.md` lines 319 and 680, and the `language.dart` doc comment) by editing them to the new state.
 - [ ] Verification, one package at a time with the pinned SDK: `flutter analyze` and `dart format --set-exit-if-changed` in `apps/astro_mobile`, `packages/shared_ui`, `packages/shared_storage`; the root Melos scripts `l10n:check`, `format:check` and `lint`; `flutter test` in `apps/astro_mobile` (by directory if memory is tight), `packages/shared_ui`, `packages/shared_storage`; the l10n parity test.
-- [ ] Device check (optional, owner's choice): run the debug build on the connected physical phone with `-d <device id>`, without removing the installed app, in English and Hebrew, to see the banner. A real full or blocked disk cannot be forced safely, so a debug-only seed is **not** added; the host tests are the NFR-R1 evidence, and the task notes say the on-device appearance is unchecked if skipped.
+- [ ] Device check (owner-approved): a short visual check on the physical phone (`-d <device id>`, never committed) through a safe, debug-only simulation of a reported failure that touches no real storage and no production app data; the installed app is not removed or overwritten without approval. Record the result or why it could not run.
 - [ ] Independent whole-branch code review, then commit and push, PR into `main` (Section 8), record the PR link.
 
 ## Risks
@@ -120,15 +122,9 @@
 - **Hebrew copy** is a draft until the owner approves it.
 - **Nothing exercises a late write failure in the real app yet** (no write paths exist beyond the language save); late-failure behaviour is proven with a store the test writes through.
 
-## Open items for the owner
+## Owner decisions (2026-12-17)
 
-1. D1: is hiding the banner for `corrupt` right, and showing it for `unsupportedVersion`?
-2. D3: sticky and non-dismissible for the session.
-3. D4: banner at the top under the bar rather than a bottom overlay.
-4. D5: English wording, and approval of the Hebrew drafts.
-5. Is the optional phone check wanted?
-6. Reading of "read-only against last-known state" and "keeps working without saving": since no write paths exist yet, this task delivers the banner, the startup replay and the written write-path contract; the in-memory-first behaviour itself is built by the later write-path tasks. Confirm.
-7. The Hebrew drafts use Latin "Zodiann" mid-sentence; confirm with the copy.
+D1 to D5 confirmed as written (copy as above). Device check: a short visual check on the S22 Ultra through a safe simulation (no real storage failure, no disk fill, no change to production app data); host tests are the primary NFR-R1 evidence. Scope (open item 6 resolved): this task delivers the banner, the startup replay and the documented write-path contract; it does NOT implement read-only behaviour against last-known state, and the documentation says so explicitly. Nothing is pushed or merged without the owner's explicit approval.
 
 ## Plan review
 
