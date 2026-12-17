@@ -14,10 +14,12 @@ Future<void> main() =>
 /// that run the real startup pass fakes.
 Future<void> startZodiann({required EphemerisDependencies ephemeris}) async {
   final binding = WidgetsFlutterBinding.ensureInitialized();
+  final reporter = StorageFailureReporter();
   // Built here, never at import time: SharedPreferencesAsync needs the
   // platform plugin registered.
   final overrides = await bootstrapOverrides(
-    store: PrefsSettingsStore(SharedPreferencesAsync()),
+    store: PrefsSettingsStore(SharedPreferencesAsync(), reporter: reporter),
+    reporter: reporter,
     deviceLocales: binding.platformDispatcher.locales,
     ephemeris: ephemeris,
   );
