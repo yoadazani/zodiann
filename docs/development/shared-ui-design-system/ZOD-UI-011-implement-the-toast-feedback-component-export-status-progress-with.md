@@ -6,7 +6,7 @@
 - **Category:** [Shared UI & Design System](../README.md#shared-ui-design-system) (`shared-ui-design-system/`)
 - **Phase:** Phase 3
 - **Priority:** High
-- **Status:** In Progress
+- **Status:** Done
 - **Scope:** MVP
 
 ## Description
@@ -24,9 +24,9 @@ Build the toast system used for Excel export status and long-running crossing-ta
 
 ## Acceptance Criteria
 
-- [ ] All toast states in the component sheet are implemented with matching copy structure (status + optional action).
+- [x] All toast states in the component sheet are implemented with matching copy structure (status + optional action).
 - [x] The "computing" toast's Stop action actually cancels the underlying isolate computation (ties to ZOD-NFR-001/003). _Component half done here (the Stop action and `onStop`); cancelling the isolate is ZOD-NFR-001's criterion 2 — see Notes._
-- [ ] Dismissing/closing a toast without action is never treated as an error (EX-7 "closing the share sheet without choosing is not an error" — equivalent principle).
+- [x] Dismissing/closing a toast without action is never treated as an error (EX-7 "closing the share sheet without choosing is not an error" — equivalent principle).
 
 ## Dependencies
 
