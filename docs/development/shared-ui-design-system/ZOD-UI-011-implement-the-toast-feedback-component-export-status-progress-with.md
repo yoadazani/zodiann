@@ -6,7 +6,7 @@
 - **Category:** [Shared UI & Design System](../README.md#shared-ui-design-system) (`shared-ui-design-system/`)
 - **Phase:** Phase 3
 - **Priority:** High
-- **Status:** Not Started
+- **Status:** In Progress
 - **Scope:** MVP
 
 ## Description
@@ -49,6 +49,10 @@ Build the toast system used for Excel export status and long-running crossing-ta
 - **Reference corrected (2026-12-17):** the criterion's "(ties to ZOD-NFR-001/003)" should read ZOD-NFR-001 only. ZOD-NFR-003 is the square-latency measurement and is unrelated to cancellation. The criterion text is left as written.
 - **Behaviour delivered (plan `docs/plans/ZOD-UI-011-toast-feedback-component.md`):** `ZodiannToast`, `ZodiannToastController` (per-operation `ZodiannToastHandle`), `ZodiannToastHost` in `shared_ui`; `toastControllerProvider` and `ToastLayer` in the app shell. Five states: preparing and computing (progress bar, no dismiss while active), saved (Share), canceled, error (the three dismissible by a tap). No toast is ever evicted, capped or timed out; independent operations coexist. All strings are supplied pre-localized by the caller, and `dismissLabel` is required on the three dismissible kinds.
 - **Obligation on every caller:** an active toast has no timeout and the user cannot dismiss it, so the owner must end its handle (update to a terminal toast, or `dismiss`) on every path, including exceptions (`try`/`finally`); otherwise it stays on every screen for the session.
+
+- **Mutation checks (2026-12-17):** each break below made the named tests fail, and the restored code passed: `dismissByUser` allowed on a progress toast; the oldest toast evicted when a fourth is shown; a 5 s `Timer` dismissing terminal toasts; `update` replacing entry 0; the action re-armed on every update; the host as a `Column` sibling (8 host tests fail); `StackFit.expand`; no `shrinkWrap`; no scroll to the newest; the host not passing the drawn kind and label (the stale Stop tap test).
+- **Review (2026-12-17):** one independent whole-branch review. Fixed test-first: a Stop tap landing after the operation turned the toast into a saved one fired Share; a used Share could not be re-armed (`ZodiannToastHandle.rearmAction()` added); the progress fraction is clamped. **Open for the owner:** with the keyboard open, a focused text field that Flutter scrolls to just above the keyboard can sit under the toast stack (the toast is above the keyboard but not out of the field's way); options need a decision (move the stack out of the field's rect, collapse or move it while the keyboard is open, or let screens widen `scrollPadding`).
+- **Device check:** not run (needs the owner's approval for a side-by-side debug build on the phone). TalkBack behaviour when a progress toast becomes a result is unverified.
 
 ---
 

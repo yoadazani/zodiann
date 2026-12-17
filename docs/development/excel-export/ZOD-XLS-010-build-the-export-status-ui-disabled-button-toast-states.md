@@ -41,6 +41,7 @@ Wire the Export button's disabled-during-export state and the four toast states 
 ## Notes
 
 - **From ZOD-UI-011 (2026-12-17):** use `toastControllerProvider` (injected into feature-package code from the app) with the four export states: `preparing` (progress bar), `computing` (progress and Stop), `saved` (a Share action), `canceled` and `error` (cause and remedy). Add the message, Share, Stop and **dismiss** strings to the ARB files; `dismissLabel` is required on saved, canceled and error. A saved, canceled or error toast stays until the user dismisses it: there is no auto-dismiss, so the export must not rely on one. End the handle on every path, including exceptions (`try`/`finally`), because a preparing or computing toast has no timeout and the user cannot dismiss it. The determinate progress bar needs a fraction; the case where the fraction is unknown is open under the plan's D6.
+- **Share and re-arming (ZOD-UI-011, 2026-12-17):** a Share tap marks the action used and it is drawn disabled; if the system share sheet is cancelled, call `handle.rearmAction()` so the user can share again, since the toast stays until dismissed.
 
 ---
 
