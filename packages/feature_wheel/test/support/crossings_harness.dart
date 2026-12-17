@@ -1,5 +1,4 @@
-import 'package:astro_core/astro_core.dart'
-    show Crossing;
+import 'package:astro_core/astro_core.dart' show Crossing;
 import 'package:feature_wheel/feature_wheel.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

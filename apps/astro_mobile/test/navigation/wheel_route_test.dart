@@ -7,7 +7,8 @@ import 'package:feature_wheel/feature_wheel.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show Size;
-import 'package:shared_ui/shared_ui.dart' show ZodiannTopBar;
+import 'package:shared_ui/shared_ui.dart'
+    show ZodiannToastController, ZodiannTopBar;
 
 /// Every body at a fixed longitude, so the wheel screen can draw.
 class _Port implements EphemerisPort {
@@ -24,18 +25,33 @@ class _Port implements EphemerisPort {
       throw UnimplementedError();
 }
 
+/// A search that has already answered and cannot be stopped.
+final class _AnsweredRun implements CrossingRun {
+  _AnsweredRun(CrossingQueryResult answer) : result = Future.value(answer);
+
+  @override
+  final Future<CrossingQueryResult> result;
+
+  @override
+  void cancel() {}
+}
+
 Future<ProviderContainer> _pump(WidgetTester tester) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = const Size(390, 844);
   addTearDown(tester.view.reset);
+  final toasts = ZodiannToastController();
+  addTearDown(toasts.dispose);
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
         wheelEphemerisProvider.overrideWithValue(_Port()),
         wheelDeltaTForecastProvider.overrideWithValue((_) => false),
         wheelCrossingSearchProvider.overrideWithValue(
-          (query) async => CrossingQuerySuccess(rows: const [], total: 0),
+          (query, onProgress) =>
+              _AnsweredRun(CrossingQuerySuccess(rows: const [], total: 0)),
         ),
+        wheelToastControllerProvider.overrideWithValue(toasts),
       ],
       child: const ZodiannApp(),
     ),

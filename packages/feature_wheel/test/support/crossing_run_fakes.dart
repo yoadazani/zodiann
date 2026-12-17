@@ -56,7 +56,8 @@ class FakeSearch {
 /// A search answered by [answer], which cannot be stopped.
 WheelCrossingSearch searchOf(
   Future<CrossingQueryResult> Function(CrossingQuery query) answer,
-) => (query, onProgress) => _FutureRun(answer(query));
+) =>
+    (query, onProgress) => _FutureRun(answer(query));
 
 class _FutureRun implements CrossingRun {
   _FutureRun(this.result);

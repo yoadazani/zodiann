@@ -9,6 +9,8 @@ import 'package:astro_core/astro_core.dart';
 import 'package:astro_mobile/src/di/app_overrides.dart';
 import 'package:astro_mobile/src/di/ephemeris_providers.dart';
 import 'package:ephemeris_astronomy/ephemeris_astronomy.dart';
+import 'package:feature_wheel/feature_wheel.dart'
+    show wheelCrossingSearchProvider;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -114,12 +116,25 @@ void main() {
       expect(b.read(ephemerisPortProvider), isA<_OtherPort>());
     });
 
-    test('appOverrides binds nothing: the port is bound at bootstrap, and an '
-        'unbound container still fails', () {
-      expect(appOverrides, isEmpty);
-      final container = ProviderContainer.test();
-      expect(() => container.read(ephemerisPortProvider), throwsA(anything));
-    });
+    test(
+      'appOverrides binds neither the port nor the crossing search: they are '
+      'bound at bootstrap, and an unbound container still fails',
+      () {
+        expect(
+          appOverrides.length,
+          1,
+          reason: 'only the wheel toast controller (ZOD-NFR-001)',
+        );
+        final bound = ProviderContainer.test(overrides: appOverrides);
+        expect(() => bound.read(ephemerisPortProvider), throwsA(anything));
+        expect(
+          () => bound.read(wheelCrossingSearchProvider),
+          throwsA(anything),
+        );
+        final container = ProviderContainer.test();
+        expect(() => container.read(ephemerisPortProvider), throwsA(anything));
+      },
+    );
   });
 
   group('feature code does not know the astronomy-engine adapter', () {

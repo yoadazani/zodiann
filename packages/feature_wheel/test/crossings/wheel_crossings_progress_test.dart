@@ -15,7 +15,8 @@ const _delay = Duration(milliseconds: 600);
 const _computing = 'Computing crossings…';
 const _failed = 'The crossings could not be computed.';
 
-CrossingQuerySuccess _answer() => CrossingQuerySuccess(rows: const [], total: 0);
+CrossingQuerySuccess _answer() =>
+    CrossingQuerySuccess(rows: const [], total: 0);
 
 WheelController _controller(WidgetTester tester) =>
     ProviderScope.containerOf(tester.element(find.byType(WheelCrossingsPanel)))
@@ -27,9 +28,8 @@ CrossingFilter _filter(WidgetTester tester) =>
         .crossingFilter;
 
 Future<void> _changeFilter(WidgetTester tester, int degree) async {
-  _controller(
-    tester,
-  ).setCrossingFilter(_filter(tester).copyWith(degree: degree));
+  _controller(tester)
+      .setCrossingFilter(_filter(tester).copyWith(degree: degree));
   await tester.pump();
 }
 

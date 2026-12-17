@@ -58,6 +58,7 @@ void main() {
   test('the port is bound at bootstrap, not in appOverrides', () {
     // The source depends on startup results (ZOD-EPH-002), so
     // bootstrapOverrides binds it; see ephemeris_wiring_test.dart.
-    expect(appOverrides, isEmpty);
+    final container = ProviderContainer.test(overrides: appOverrides);
+    expect(() => container.read(ephemerisPortProvider), throwsA(anything));
   });
 }
