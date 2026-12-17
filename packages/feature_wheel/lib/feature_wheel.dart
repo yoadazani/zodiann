@@ -16,6 +16,7 @@ export 'src/canvas/wheel_layer.dart';
 export 'src/canvas/wheel_painter.dart';
 export 'src/canvas/wheel_text_cache.dart';
 export 'src/crossings/crossing_filter.dart';
+export 'src/crossings/crossing_run.dart';
 export 'src/crossings/crossing_row.dart';
 export 'src/crossings/crossing_search_provider.dart';
 export 'src/crossings/wheel_crossing_filters.dart';
