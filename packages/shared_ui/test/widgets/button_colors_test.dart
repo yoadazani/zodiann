@@ -56,11 +56,7 @@ void main() {
           s.danger.withValues(alpha: 0.45),
           s.danger,
         ),
-        ZodiannButtonVariant.dangerSolid: (
-          s.danger,
-          s.danger,
-          s.onDangerSolid,
-        ),
+        ZodiannButtonVariant.dangerSolid: (s.danger, s.danger, s.onDangerSolid),
       };
       expect(expected.keys, ZodiannButtonVariant.values);
       expected.forEach((variant, c) {

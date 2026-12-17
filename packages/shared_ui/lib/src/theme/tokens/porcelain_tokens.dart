@@ -30,6 +30,8 @@ final ZodiannTokens porcelainTokens = ZodiannTokens(
     today: Color(0xFF0E9F8E),
     selOuter: Color(0xFF0B0C0E),
     selInner: Color(0xFFFFFFFF),
+    centerTagInk: Color(0xFF4B5059),
+    todayTagInk: Color(0xFF4B5059),
   ),
   zodiac: const ZodiacColors(
     fire: Color(0xFFD9472B),

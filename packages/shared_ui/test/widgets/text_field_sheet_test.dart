@@ -176,6 +176,8 @@ void _box(
   }
 }
 
+const referenceDangerColour = 0xFFDC3545;
+
 void main() {
   setUpAll(loadBundledFonts);
 
@@ -209,6 +211,7 @@ void main() {
           int scanFrom,
           int scanTo, {
           int? valueRight,
+          bool sheetSide = false,
         }) => measureField(
           px,
           top: top,
@@ -222,7 +225,9 @@ void main() {
           labelColour: s.text2.toARGB32(),
           valueColour: spec.disabled ? disabledText : s.text.toARGB32(),
           iconColour: s.text3.toARGB32(),
-          messageColour: s.danger.toARGB32(),
+          messageColour: sheetSide && themeName == 'light'
+              ? referenceDangerColour
+              : s.danger.toARGB32(),
           valueRight: valueRight,
         );
         var sheetTop = themeName == 'dark' ? spec.darkTop : spec.lightTop;
@@ -234,7 +239,7 @@ void main() {
             sheetTop++;
           }
         }
-        final want = measure(sheet!, sheetTop, 42, 715);
+        final want = measure(sheet!, sheetTop, 42, 715, sheetSide: true);
         final render = await _render(
           tester,
           spec,
@@ -256,7 +261,14 @@ void main() {
             ? measure(render, top, 5, 790, valueRight: limit!)
             : got;
         final wantValue = spec.focused
-            ? measure(sheet, sheetTop, 42, 715, valueRight: limit!)
+            ? measure(
+                sheet,
+                sheetTop,
+                42,
+                715,
+                valueRight: limit!,
+                sheetSide: true,
+              )
             : want;
 
         // Exact: the height and the left edge.
@@ -264,8 +276,12 @@ void main() {
         expect(got.height, 40);
         expect(got.width, want.width, reason: 'width follows the parent');
 
-        // Colours.
-        _near(got.border, want.border, 1, 'border');
+        // Colours. The light danger is darker than the sheet's (ZOD-NFR-009,
+        // D4): its largest channel step is 0xDC to 0xC4 = 24, and the sheet
+        // still holds the reference danger.
+        final darker = themeName == 'light' && spec.error != null;
+        const referenceDanger = 0xFFDC3545;
+        _near(got.border, want.border, darker ? 24 : 1, 'border');
         _near(got.fill, want.fill, 1, 'fill');
         _near(got.haloSide, want.haloSide, 1, 'halo, side');
         _near(got.haloTop, want.haloTop, 1, 'halo, top');
@@ -290,9 +306,17 @@ void main() {
           // percent), so the icon is held to 12 of its token and 8 of the
           // sheet; text reaches its token within 3.
           final loose = name == 'icon';
-          _near(w, token, loose ? 12 : 3, 'sheet $name ink');
+          final sheetToken = darker && name == 'message'
+              ? referenceDanger
+              : token;
+          _near(w, sheetToken, loose ? 12 : 3, 'sheet $name ink');
           _near(g, token, loose ? 12 : 3, 'render $name ink');
-          _near(g, w, 8, '$name ink, render against sheet');
+          _near(
+            g,
+            w,
+            darker && name == 'message' ? 24 : 8,
+            '$name ink, render against sheet',
+          );
         }
 
         // Geometry of the ink: left, top, right, bottom.

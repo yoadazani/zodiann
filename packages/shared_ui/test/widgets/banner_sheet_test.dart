@@ -208,19 +208,23 @@ void main() {
             lessThanOrEqualTo(1),
             reason: 'height ${got.height} vs the sheet $_boxHeight',
           );
+          // The light danger is darker than the sheet's (ZOD-NFR-009, D4):
+          // its largest channel step is 0xDC to 0xC4 = 24.
+          final darker =
+              entry.key == 'light' && b.variant == ZodiannBannerVariant.danger;
           _near(
             got.features.fill,
             want.fill,
-            entry.value.fillTolerance,
+            darker ? 24 : entry.value.fillTolerance,
             'fill',
           );
           _near(
             got.features.border,
             want.border,
-            entry.value.borderTolerance,
+            darker ? 24 : entry.value.borderTolerance,
             'border',
           );
-          _near(got.features.icon, want.icon, 28, 'icon');
+          _near(got.features.icon, want.icon, darker ? 52 : 28, 'icon');
         });
       }
     });

@@ -44,13 +44,13 @@ void main() {
         ),
         ZodiannTagVariant.center: (
           _transparent,
-          sq.center,
+          sq.centerTagInk,
           sq.center,
           FontWeight.w600,
         ),
         ZodiannTagVariant.today: (
           _transparent,
-          sq.today,
+          sq.todayTagInk,
           sq.today,
           FontWeight.w600,
         ),
@@ -90,14 +90,20 @@ void main() {
     });
 
     test(
-      '$name: only center and today have an outline, equal to their ink',
+      '$name: only center and today have an outline, the hue (ink is theme-chosen)',
       () {
         for (final v in ZodiannTagVariant.values) {
           final style = ZodiannTagStyle.of(v, sq, s);
           final outlined =
               v == ZodiannTagVariant.center || v == ZodiannTagVariant.today;
           expect(style.outline != null, outlined, reason: '$v');
-          if (outlined) expect(style.outline, style.ink, reason: '$v');
+          if (outlined) {
+            expect(
+              style.outline,
+              v == ZodiannTagVariant.center ? sq.center : sq.today,
+              reason: '$v',
+            );
+          }
         }
       },
     );

@@ -216,6 +216,8 @@ void _compare(
   int pngOriginY,
   String why, {
   bool edges = true,
+  int tolerance = 1,
+  int? labelIs,
 }) {
   if (png.inkStart != null) {
     expect(
@@ -235,13 +237,27 @@ void _compare(
       png.top! - pngOriginY,
       reason: '$why top',
     );
-    if (png.fill != null) _channels(flutter.fill!, png.fill!, 1, '$why fill');
+    if (png.fill != null) {
+      _channels(flutter.fill!, png.fill!, tolerance, '$why fill');
+    }
     if (edges && png.border != null) {
-      _channels(flutter.border!, png.border!, 1, '$why border');
+      _channels(flutter.border!, png.border!, tolerance, '$why border');
     }
     expect(flutter.ring, png.ring, reason: '$why ring');
   }
-  _channels(flutter.label, png.label, 3, '$why label');
+  // ZOD-NFR-009 moved the light danger and the dark solid-danger label off
+  // the reference (owner decisions D1, D4); [tolerance] covers the colour
+  // shift, [labelIs] pins the label that replaces the reference's.
+  if (labelIs != null) {
+    _channels(flutter.label, labelIs, 3, '$why label');
+  } else {
+    _channels(
+      flutter.label,
+      png.label,
+      tolerance > 1 ? tolerance : 3,
+      '$why label',
+    );
+  }
 }
 
 void main() {
@@ -369,7 +385,20 @@ void main() {
             icon: row.icon,
             boxless: boxless,
           );
-          _compare(flutter, 10, png, pngOriginY, '${row.variant} $state');
+          _compare(
+            flutter,
+            10,
+            png,
+            pngOriginY,
+            '${row.variant} $state',
+            // The light danger token is darker than the reference (D4): the
+            // largest channel step is 0xDC to 0xC4 = 24.
+            tolerance:
+                sheetName == 'light' &&
+                    row.variant == ZodiannButtonVariant.danger
+                ? 28
+                : 1,
+          );
         });
       }
     }
@@ -451,6 +480,14 @@ void main() {
       padding: 16,
     );
     // The PNG box sits at a fractional x: no border / left comparison.
-    _compare(flutter, 10, png, 491, 'dangerSolid', edges: false);
+    _compare(
+      flutter,
+      10,
+      png,
+      491,
+      'dangerSolid',
+      edges: false,
+      labelIs: s.onDangerSolid.toARGB32(),
+    );
   });
 }

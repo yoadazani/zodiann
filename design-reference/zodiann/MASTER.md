@@ -307,7 +307,7 @@ See `components/components_{dark,light}.png`.
   - The selected thumb is `surface-3` with an inset 1 px `accent-line` ring, and its icon is full-strength `text`.
   - A planned option (Sidereal) shows at 40 % opacity.
 - **Others:** switch, orb stepper (− value +), body chips (on = `accent-soft` plus `accent-line`), radio list for the ephemeris source.
-- **Tags:** 24 high, 6 radius, 12/600. There are highlight tags, outline tags for Today and Center, a neutral tag for modes and an accent tag.
+- **Tags:** 24 high, 6 radius, 12/600. There are highlight tags, outline tags for Today and Center, a neutral tag for modes and an accent tag. In the light theme the Today and Center tags use the neutral `#4B5059` ink with the hue on the outline, because the hue itself is under 4.5:1 on the surface (ZOD-NFR-009).
 - **Tables:**
   - Header 12/500 `text-3`, in sentence case.
   - Rows 44 with a `line-soft` divider.

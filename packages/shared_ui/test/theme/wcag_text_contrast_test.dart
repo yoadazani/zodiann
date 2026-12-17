@@ -14,7 +14,6 @@ import 'dart:math' as math;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
-import 'package:shared_ui/src/widgets/zodiann_button_colors.dart';
 
 double _lum(Color c) => c.computeLuminance();
 
@@ -61,13 +60,17 @@ List<_Row> _manifest(ZodiannTokens t) {
   // Rows and controls on surface-2 / surface-3 carry text and text-2 only.
   for (final bg in [s.surface2, s.surface3]) {
     for (final fg in [s.text, s.text2]) {
-      rows.add(_Row(fg, bg, 4.5, 'secondary button, hover row, selected segment'));
+      rows.add(
+        _Row(fg, bg, 4.5, 'secondary button, hover row, selected segment'),
+      );
     }
   }
   // Selected drawer item, selected table row, selected chip and tag: accent-soft
   // over the surface.
   for (final fg in [s.text, s.text2, s.accentStrong]) {
-    rows.add(_Row(fg, s.accentSoft, 4.5, 'selected item on accent-soft', s.surface));
+    rows.add(
+      _Row(fg, s.accentSoft, 4.5, 'selected item on accent-soft', s.surface),
+    );
   }
   rows.addAll([
     _Row(s.onAccent, s.accent, 4.5, 'primary button, play button'),
@@ -82,8 +85,8 @@ List<_Row> _manifest(ZodiannTokens t) {
     _Row(q.eighthInk, q.eighthFill, 4.5, 'eighth highlight text'),
     _Row(q.cellInk, q.cellFill, 4.5, 'plain cell text'),
     // Tag inks (zodiann_tag_style.dart): the outline tags sit on the surface.
-    _Row(q.center, s.surface, 4.5, 'center tag ink'),
-    _Row(q.today, s.surface, 4.5, 'today tag ink'),
+    _Row(q.centerTagInk, s.surface, 4.5, 'center tag ink'),
+    _Row(q.todayTagInk, s.surface, 4.5, 'today tag ink'),
     // The compass degree text (square_axis_frame.dart); the details panel only
     // uses axis and diag as a bar colour, not text.
     _Row(q.axis, s.bg, 4.5, 'axis degree text on the page'),
@@ -105,23 +108,26 @@ void main() {
       expect(failing, isEmpty, reason: name);
     });
 
-    test('$name: solid danger label meets 4.5:1 at rest, hover and pressed', () {
-      final c = ZodiannButtonColors.resolve(
-        t.surfaces,
-        ZodiannButtonVariant.dangerSolid,
-      );
-      for (final (state, f) in [
-        ('rest', 1.0),
-        ('hover', ZodiannStates.hoverBrightness),
-        ('pressed', ZodiannStates.pressedBrightness),
-      ]) {
-        expect(
-          _ratio(_bright(c.label, f), _bright(c.fill, f)),
-          greaterThanOrEqualTo(4.5),
-          reason: '$name dangerSolid label at $state',
+    test(
+      '$name: solid danger label meets 4.5:1 at rest, hover and pressed',
+      () {
+        final c = ZodiannButtonColors.resolve(
+          t.surfaces,
+          ZodiannButtonVariant.dangerSolid,
         );
-      }
-    });
+        for (final (state, f) in [
+          ('rest', 1.0),
+          ('hover', ZodiannStates.hoverBrightness),
+          ('pressed', ZodiannStates.pressedBrightness),
+        ]) {
+          expect(
+            _ratio(_bright(c.label, f), _bright(c.fill, f)),
+            greaterThanOrEqualTo(4.5),
+            reason: '$name dangerSolid label at $state',
+          );
+        }
+      },
+    );
 
     test('$name: the primary label meets 4.5:1 at rest, hover and pressed', () {
       final c = ZodiannButtonColors.resolve(
@@ -146,12 +152,24 @@ void main() {
       final b = t.bodies;
       final a = t.aspects;
       final all = {
-        'fire': z.fire, 'earth': z.earth, 'air': z.air, 'water': z.water,
-        'sun': b.sun, 'moon': b.moon, 'mercury': b.mercury, 'venus': b.venus,
-        'mars': b.mars, 'jupiter': b.jupiter, 'saturn': b.saturn,
-        'uranus': b.uranus, 'neptune': b.neptune, 'pluto': b.pluto,
+        'fire': z.fire,
+        'earth': z.earth,
+        'air': z.air,
+        'water': z.water,
+        'sun': b.sun,
+        'moon': b.moon,
+        'mercury': b.mercury,
+        'venus': b.venus,
+        'mars': b.mars,
+        'jupiter': b.jupiter,
+        'saturn': b.saturn,
+        'uranus': b.uranus,
+        'neptune': b.neptune,
+        'pluto': b.pluto,
         'node': b.node,
-        'conj': a.conj, 'soft': a.soft, 'hard': a.hard,
+        'conj': a.conj,
+        'soft': a.soft,
+        'hard': a.hard,
       };
       all.forEach((key, c) {
         expect(

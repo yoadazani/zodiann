@@ -45,6 +45,8 @@ SquareColors sampleSquare(int seed) => SquareColors(
   today: sampleColor(seed, 12),
   selOuter: sampleColor(seed, 13),
   selInner: sampleColor(seed, 14),
+  centerTagInk: sampleColor(seed, 15),
+  todayTagInk: sampleColor(seed, 16),
 );
 
 ZodiacColors sampleZodiac(int seed) => ZodiacColors(
@@ -118,6 +120,8 @@ SquareColors copyAllSquareColors(SquareColors a, SquareColors b) => a.copyWith(
   today: b.today,
   selOuter: b.selOuter,
   selInner: b.selInner,
+  centerTagInk: b.centerTagInk,
+  todayTagInk: b.todayTagInk,
 );
 
 /// `a.copyWith` of every field taken from [b].

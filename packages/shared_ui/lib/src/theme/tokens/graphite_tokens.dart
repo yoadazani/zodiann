@@ -30,6 +30,8 @@ final ZodiannTokens graphiteTokens = ZodiannTokens(
     today: Color(0xFF2DD4BF),
     selOuter: Color(0xFFFFFFFF),
     selInner: Color(0xFF08080A),
+    centerTagInk: Color(0xFFF5A524),
+    todayTagInk: Color(0xFF2DD4BF),
   ),
   zodiac: const ZodiacColors(
     fire: Color(0xFFF2735A),

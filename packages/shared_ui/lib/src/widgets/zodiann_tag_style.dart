@@ -83,13 +83,13 @@ final class ZodiannTagStyle {
     ),
     ZodiannTagVariant.center => ZodiannTagStyle(
       fill: ZodiannStates.transparent,
-      ink: square.center,
+      ink: square.centerTagInk,
       outline: square.center,
       weight: FontWeight.w600,
     ),
     ZodiannTagVariant.today => ZodiannTagStyle(
       fill: ZodiannStates.transparent,
-      ink: square.today,
+      ink: square.todayTagInk,
       outline: square.today,
       weight: FontWeight.w600,
     ),
