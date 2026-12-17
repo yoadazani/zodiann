@@ -213,6 +213,14 @@ class ZodiannLocalizationsHe extends ZodiannLocalizations {
       'תאריכים רחוקים כאלה מבוססים על תחזית של ΔT, ולכן מיקום הירח פחות מדויק.';
 
   @override
+  String get storageUnavailableBanner =>
+      'האחסון במכשיר אינו זמין, ולכן לא ניתן לשמור שינויים. האפליקציה ממשיכה לעבוד, אך השינויים יאבדו עם סגירתה.';
+
+  @override
+  String get storageFullBanner =>
+      'אין מקום פנוי באחסון המכשיר, ולכן לא ניתן לשמור שינויים. האפליקציה ממשיכה לעבוד, אך השינויים יאבדו עם סגירתה.';
+
+  @override
   String get underPointer => 'מתחת למחוג';
 
   @override

@@ -214,6 +214,14 @@ class ZodiannLocalizationsEn extends ZodiannLocalizations {
       'Dates this far ahead use a forecast of ΔT, so the Moon\'s position is less accurate.';
 
   @override
+  String get storageUnavailableBanner =>
+      'Storage isn\'t available on this device, so changes can\'t be saved. The app keeps working, but your changes will be lost when you close it.';
+
+  @override
+  String get storageFullBanner =>
+      'This device is out of storage space, so changes can\'t be saved. The app keeps working, but your changes will be lost when you close it.';
+
+  @override
   String get underPointer => 'Under the pointer';
 
   @override

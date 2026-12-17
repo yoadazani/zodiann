@@ -492,6 +492,18 @@ abstract class ZodiannLocalizations {
   /// **'Dates this far ahead use a forecast of ΔT, so the Moon\'s position is less accurate.'**
   String get deltaTForecastBanner;
 
+  /// Red banner under the top bar when local storage is blocked or unusable (NFR-R1; ZOD-NFR-014). Also shown for a database written by a newer app version. Not in kit.js: Hebrew approved by the owner, 2026-12-17.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage isn\'t available on this device, so changes can\'t be saved. The app keeps working, but your changes will be lost when you close it.'**
+  String get storageUnavailableBanner;
+
+  /// Red banner under the top bar when the device is out of storage space (NFR-R1; ZOD-NFR-014). Not in kit.js: Hebrew approved by the owner, 2026-12-17.
+  ///
+  /// In en, this message translates to:
+  /// **'This device is out of storage space, so changes can\'t be saved. The app keeps working, but your changes will be lost when you close it.'**
+  String get storageFullBanner;
+
   /// Wheel readout heading over the position under the pointer (kit.js underPointer; ZOD-WHL-009).
   ///
   /// In en, this message translates to:

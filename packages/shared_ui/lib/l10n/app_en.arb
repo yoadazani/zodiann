@@ -276,6 +276,14 @@
   "@deltaTForecastBanner": {
     "description": "Wheel banner when delta T is a forecast, so the Moon is less accurate (R-2; ZOD-NFR-017). English is the kit text (components.html banner example). Hebrew approved by the owner, 2026-12-16."
   },
+  "storageUnavailableBanner": "Storage isn't available on this device, so changes can't be saved. The app keeps working, but your changes will be lost when you close it.",
+  "@storageUnavailableBanner": {
+    "description": "Red banner under the top bar when local storage is blocked or unusable (NFR-R1; ZOD-NFR-014). Also shown for a database written by a newer app version. Not in kit.js: Hebrew approved by the owner, 2026-12-17."
+  },
+  "storageFullBanner": "This device is out of storage space, so changes can't be saved. The app keeps working, but your changes will be lost when you close it.",
+  "@storageFullBanner": {
+    "description": "Red banner under the top bar when the device is out of storage space (NFR-R1; ZOD-NFR-014). Not in kit.js: Hebrew approved by the owner, 2026-12-17."
+  },
   "underPointer": "Under the pointer",
   "@underPointer": {
     "description": "Wheel readout heading over the position under the pointer (kit.js underPointer; ZOD-WHL-009)."
