@@ -28,12 +28,12 @@ const _master = <String, (String, String)>{
   'on-accent': ('#0A0A0B', '#FFFFFF'),
   'focus': ('#FFFFFF', '#0B0C0E'),
   'scrim': ('rgba(0,0,0,.72)', 'rgba(11,12,14,.40)'),
-  'danger': ('#F2555A', '#DC3545'),
+  'danger': ('#F2555A', '#C42F3D'),
   'ok': ('#34D399', '#15803D'),
   // §2.2 Square of Nine
   'axis-fill': ('#16305A', '#DCE8FF'),
   'axis-ink': ('#D6E4FF', '#12357A'),
-  'axis': ('#4F8CFF', '#2E6BE6'),
+  'axis': ('#4F8CFF', '#2D69E3'),
   'diag-fill': ('#3D3412', '#FBEFC2'),
   'diag-ink': ('#F3E3A3', '#5C4500'),
   'diag': ('#E2BF3E', '#A87F00'),
@@ -52,7 +52,7 @@ const _master = <String, (String, String)>{
   'air': ('#E8D06E', '#A88600'),
   'water': ('#5AA9FF', '#1F6FD6'),
   // §2.3 Aspects
-  'asp-conj': ('#F5A524', '#D97706'),
+  'asp-conj': ('#F5A524', '#D67506'),
   'asp-soft': ('#2DD4BF', '#0E9F8E'),
   'asp-hard': ('#F2555A', '#DC3545'),
   // §2.3 Bodies
@@ -124,6 +124,15 @@ Map<String, String> _kitBlock(String css, String header) {
   };
 }
 
+/// Light values the ZOD-NFR-009 audit moved away from the design reference so
+/// text and glyphs reach WCAG AA (owner decisions D4 to D6, 2026-12-16).
+/// Name -> the reference (kit.css and swatch image) value.
+const _auditDeviations = {
+  'danger': 0xFFDC3545,
+  'axis': 0xFF2E6BE6,
+  'asp-conj': 0xFFD97706,
+};
+
 void main() {
   final themes = {'Graphite': graphiteTokens, 'Porcelain': porcelainTokens};
 
@@ -156,6 +165,15 @@ void main() {
       for (final token in _master.keys) {
         final key = _bodies.contains(token) ? 'b-$token' : token;
         expect(kit, contains(key), reason: 'kit.css --$key');
+        if (tokens == porcelainTokens && _auditDeviations.containsKey(token)) {
+          expect(
+            _parse(kit[key]!),
+            Color(_auditDeviations[token]!),
+            reason: '$token reference value',
+          );
+          expect(actual[token], isNot(_parse(kit[key]!)), reason: token);
+          continue;
+        }
         expect(actual[token], _parse(kit[key]!), reason: token);
       }
       expect(double.parse(kit['sign-tint']!), tint);

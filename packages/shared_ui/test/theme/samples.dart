@@ -26,6 +26,7 @@ ZodiannSurfaces sampleSurfaces(int seed) => ZodiannSurfaces(
   danger: sampleColor(seed, 17),
   ok: sampleColor(seed, 18),
   dangerSoft: sampleColor(seed, 19),
+  onDangerSolid: sampleColor(seed, 20),
 );
 
 SquareColors sampleSquare(int seed) => SquareColors(
@@ -97,6 +98,7 @@ ZodiannSurfaces copyAllZodiannSurfaces(ZodiannSurfaces a, ZodiannSurfaces b) =>
       danger: b.danger,
       ok: b.ok,
       dangerSoft: b.dangerSoft,
+      onDangerSolid: b.onDangerSolid,
     );
 
 /// `a.copyWith` of every field taken from [b].

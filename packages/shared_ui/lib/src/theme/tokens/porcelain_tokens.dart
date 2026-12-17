@@ -17,7 +17,7 @@ final ZodiannTokens porcelainTokens = ZodiannTokens(
   square: const SquareColors(
     axisFill: Color(0xFFDCE8FF),
     axisInk: Color(0xFF12357A),
-    axis: Color(0xFF2E6BE6),
+    axis: Color(0xFF2D69E3),
     diagFill: Color(0xFFFBEFC2),
     diagInk: Color(0xFF5C4500),
     diag: Color(0xFFA87F00),
@@ -39,7 +39,7 @@ final ZodiannTokens porcelainTokens = ZodiannTokens(
     signTintOpacity: 0.09,
   ),
   aspects: const AspectColors(
-    conj: Color(0xFFD97706),
+    conj: Color(0xFFD67506),
     soft: Color(0xFF0E9F8E),
     hard: Color(0xFFDC3545),
   ),
@@ -77,9 +77,10 @@ const ZodiannSurfaces _surfaces = ZodiannSurfaces(
   onAccent: Color(0xFFFFFFFF),
   focus: Color(0xFF0B0C0E),
   scrim: Color.fromRGBO(11, 12, 14, 0.40),
-  danger: Color(0xFFDC3545),
+  danger: Color(0xFFC42F3D),
   ok: Color(0xFF15803D),
   dangerSoft: Color.fromRGBO(220, 53, 69, 0.08),
+  onDangerSolid: Color(0xFFFFFFFF),
 );
 
 /// MASTER §4: floating layers cast `0 24 56 rgba(21,25,31,.18)` and carry
