@@ -16,8 +16,14 @@ import 'storage_failure.dart';
 /// one, the banner takes the bar's inset and [child] starts below it with the
 /// top padding removed.
 ///
+/// The banner takes at most half the screen height and scrolls beyond that.
+///
 /// The banner stays for the session: a later successful write does not clear
 /// it (see [storageBannerProvider]).
+/// The most of the screen the banner may take; beyond it the banner scrolls, so a
+/// large text scale on a short screen never overflows or starves the screen.
+const double _maxHeightFraction = 0.5;
+
 class StorageFailureBanner extends ConsumerWidget {
   const StorageFailureBanner({super.key, required this.child});
 
@@ -33,20 +39,27 @@ class StorageFailureBanner extends ConsumerWidget {
     } else {
       final l10n = ZodiannLocalizations.of(context);
       final gutter = ZodiannLayout.of(context).gutter;
-      slot = Padding(
-        padding: EdgeInsetsDirectional.fromSTEB(
-          gutter,
-          MediaQuery.paddingOf(context).top + ZodiannSpace.s2,
-          gutter,
-          ZodiannSpace.s2,
+      slot = ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(context).height * _maxHeightFraction,
         ),
-        child: ZodiannBanner(
-          variant: ZodiannBannerVariant.danger,
-          icon: ZodiannIcons.alert,
-          message: switch (kind) {
-            StorageBannerKind.unavailable => l10n.storageUnavailableBanner,
-            StorageBannerKind.full => l10n.storageFullBanner,
-          },
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: EdgeInsetsDirectional.fromSTEB(
+              gutter,
+              MediaQuery.paddingOf(context).top + ZodiannSpace.s2,
+              gutter,
+              ZodiannSpace.s2,
+            ),
+            child: ZodiannBanner(
+              variant: ZodiannBannerVariant.danger,
+              icon: ZodiannIcons.alert,
+              message: switch (kind) {
+                StorageBannerKind.unavailable => l10n.storageUnavailableBanner,
+                StorageBannerKind.full => l10n.storageFullBanner,
+              },
+            ),
+          ),
         ),
       );
     }

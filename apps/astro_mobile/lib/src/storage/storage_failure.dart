@@ -53,8 +53,9 @@ class StorageBannerNotifier extends Notifier<StorageBannerKind?> {
   @override
   StorageBannerKind? build() {
     // The early list is read synchronously and the subscription starts in the
-    // same call, so nothing falls between them. An event seen by both is
-    // harmless: the merge is idempotent.
+    // same call, so in practice nothing falls between them (startup reads are
+    // awaited, so pending events have drained before the app builds). An event
+    // seen by both is harmless: the merge is idempotent.
     final subscription = ref
         .watch(storageFailureReporterProvider)
         .failures

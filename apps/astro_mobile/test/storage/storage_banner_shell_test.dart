@@ -197,4 +197,20 @@ void main() {
       expect(_banner, findsOneWidget);
     });
   }
+
+  testWidgets(
+    'a short landscape screen at a large text scale does not overflow',
+    (tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 2.0;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await _pump(
+        tester,
+        early: [_failure(StorageFailureKind.full)],
+        size: const Size(640, 320),
+      );
+      expect(tester.takeException(), isNull);
+      expect(_banner, findsOneWidget);
+      expect(tester.getRect(find.byKey(_probeKey)).height, greaterThan(0));
+    },
+  );
 }
