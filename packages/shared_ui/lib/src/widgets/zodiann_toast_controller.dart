@@ -135,6 +135,12 @@ final class ZodiannToastHandle {
   /// Removes this toast (the owner ending it). Does not call `onDismissed`.
   /// Returns false when it is already gone.
   bool dismiss() => _controller._dismiss(_id);
+
+  /// Makes a used action usable again; false if the toast is gone. For a
+  /// Share whose system sheet was cancelled, since a result stays until the
+  /// user dismisses it and a spent action is otherwise re-armed only by
+  /// changing its label or kind.
+  bool rearmAction() => _controller._rearm(_id);
 }
 
 /// The toasts on screen and their lifecycle (ZOD-UI-011).
@@ -198,13 +204,23 @@ class ZodiannToastController extends ChangeNotifier {
   /// replaced (D8): it is marked used and the listeners told first, then the
   /// current spec's callback runs, so a throwing callback cannot run twice.
   /// Does nothing for a toast with no action, a used one, or a gone one.
-  void fireAction(int id) {
+  ///
+  /// A tap acts on what the user saw. When the host passes the [kind] and
+  /// [actionLabel] it drew and the toast has since been replaced by one with a
+  /// different action (a Stop tap landing just after the operation turned the
+  /// toast into a saved one), the tap does nothing and the new action stays
+  /// usable.
+  void fireAction(int id, {ZodiannToastKind? kind, String? actionLabel}) {
     if (_disposed) return;
     final i = _indexOf(id);
     if (i < 0) return;
     final entry = _entries[i];
     final callback = entry.spec.onAction;
     if (callback == null || entry.actionSpent) return;
+    if ((kind != null && kind != entry.spec.kind) ||
+        (actionLabel != null && actionLabel != entry.spec.actionLabel)) {
+      return;
+    }
     _replace(i, ZodiannToastEntry._(id, entry.spec, true));
     callback();
   }
@@ -214,6 +230,15 @@ class ZodiannToastController extends ChangeNotifier {
     _disposed = true;
     _entries = const [];
     super.dispose();
+  }
+
+  bool _rearm(int id) {
+    if (_disposed) return false;
+    final i = _indexOf(id);
+    if (i < 0) return false;
+    final e = _entries[i];
+    if (e.actionSpent) _replace(i, ZodiannToastEntry._(id, e.spec, false));
+    return true;
   }
 
   bool _has(int id) => !_disposed && _indexOf(id) >= 0;

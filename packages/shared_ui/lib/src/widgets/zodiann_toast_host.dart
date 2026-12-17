@@ -172,7 +172,11 @@ class _ZodiannToastHostState extends State<ZodiannToastHost> {
                   actionLabel: spec.actionLabel,
                   onAction: spec.onAction == null
                       ? null
-                      : () => controller.fireAction(e.id),
+                      : () => controller.fireAction(
+                          e.id,
+                          kind: spec.kind,
+                          actionLabel: spec.actionLabel,
+                        ),
                   actionSpent: e.actionSpent,
                   dismissLabel: dismissible ? spec.dismissLabel : null,
                   onDismiss: dismissible

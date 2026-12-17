@@ -236,7 +236,7 @@ class _ProgressBar extends StatelessWidget {
         child: Align(
           alignment: AlignmentDirectional.centerStart,
           child: FractionallySizedBox(
-            widthFactor: fraction,
+            widthFactor: fraction.isNaN ? 0 : fraction.clamp(0.0, 1.0),
             heightFactor: 1,
             child: DecoratedBox(decoration: BoxDecoration(color: fill)),
           ),

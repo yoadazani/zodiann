@@ -357,6 +357,25 @@ void main() {
       expect((stops, shares), (1, 1));
     });
 
+    testWidgets('a Stop tap that lands after the operation finished (the '
+        'toast became a saved one, not yet redrawn) does not share', (
+      tester,
+    ) async {
+      final c = ZodiannToastController();
+      addTearDown(c.dispose);
+      await _pump(tester, c, _Page());
+      var stops = 0;
+      var shares = 0;
+      final h = c.show(_computing('Computing', onStop: () => stops++));
+      await tester.pump();
+      h.update(_saved('Saved', onShare: () => shares++));
+      await tester.tap(find.text('Stop'));
+      expect((stops, shares), (0, 0));
+      await tester.pump();
+      await tester.tap(find.text('Share'));
+      expect(shares, 1);
+    });
+
     testWidgets('a spent action is drawn disabled until the action is '
         'replaced', (tester) async {
       final c = ZodiannToastController();

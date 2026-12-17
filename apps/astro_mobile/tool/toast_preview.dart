@@ -72,8 +72,20 @@ void _post(ZodiannToastController toasts) {
   );
   tick = Timer.periodic(const Duration(milliseconds: 400), (t) {
     done = (done + 0.02).clamp(0.0, 1.0);
-    if (!computing.isActive || done >= 1) {
+    if (!computing.isActive) {
       t.cancel();
+      return;
+    }
+    if (done >= 1) {
+      t.cancel();
+      computing.update(
+        ZodiannToastSpec.saved(
+          message: 'Computation finished',
+          shareLabel: 'Share',
+          onShare: () {},
+          dismissLabel: 'Dismiss',
+        ),
+      );
       return;
     }
     computing.update(_computing(done, t.cancel, () => computing));

@@ -258,6 +258,42 @@ void main() {
   });
 
   group('actions fire once (D8)', () {
+    test('a tap on an action that has since been replaced by another does '
+        'nothing: a Stop tap must not fire Share', () {
+      final c = ZodiannToastController();
+      var stops = 0;
+      var shares = 0;
+      final h = c.show(_computing(0.5, onStop: () => stops++));
+      final id = c.entries.single.id;
+      final drawnKind = c.entries.single.spec.kind;
+      final drawnLabel = c.entries.single.spec.actionLabel!;
+      h.update(_saved(onShare: () => shares++));
+      c.fireAction(id, kind: drawnKind, actionLabel: drawnLabel);
+      expect((stops, shares), (0, 0));
+      expect(
+        c.entries.single.actionSpent,
+        isFalse,
+        reason: 'the new Share is still usable',
+      );
+      c.dispose();
+    });
+
+    test('rearmAction makes a used action usable again, for a Share whose '
+        'sheet was cancelled', () {
+      final c = ZodiannToastController();
+      var shares = 0;
+      final h = c.show(_saved(onShare: () => shares++));
+      final id = c.entries.single.id;
+      c.fireAction(id);
+      expect(c.entries.single.actionSpent, isTrue);
+      expect(h.rearmAction(), isTrue);
+      expect(c.entries.single.actionSpent, isFalse);
+      c.fireAction(id);
+      expect(shares, 2);
+      c.dispose();
+      expect(h.rearmAction(), isFalse);
+    });
+
     test('fireAction calls onAction once until the action is replaced', () {
       final c = ZodiannToastController();
       var shares = 0;
