@@ -14,7 +14,7 @@
 
 - Branch `task/ZOD-NFR-014-storage-unavailable-banner`, from `main` @ `828c987`. Never commit to `main`.
 - Sequential, in this session. No subagent implementation: the changes share `bootstrap.dart`, `main.dart` and one provider.
-- Tests run one package at a time with the pinned SDK by path: `/c/Users/user/fvm/versions/3.50.0/bin/flutter` (the launcher swallows exit codes), in `apps/astro_mobile` and `packages/shared_ui`. After an interrupted run, rerun only what is left.
+- Tests run one package at a time with the pinned SDK by path: `<pinned SDK 3.50.0>/bin/flutter` (the launcher swallows exit codes), in `apps/astro_mobile` and `packages/shared_ui`. After an interrupted run, rerun only what is left.
 - Acceptance criteria are not changed. Public repo: no device ids in anything committed.
 - Physical phone only for any device run (no emulator); never overwrite or remove the installed app without approval. See Task 6.
 
@@ -84,7 +84,7 @@
 - Modify: `packages/shared_ui/lib/l10n/app_en.arb`, `app_he.arb` (keys `storageUnavailableBanner`, `storageFullBanner`, each with an `@` description saying "NFR-R1; ZOD-NFR-014; Hebrew draft pending owner approval", changed to "Hebrew approved by the owner, <date>" only once D5 is confirmed, as `deltaTForecastBanner` does); regenerate with `flutter gen-l10n` in `packages/shared_ui` (root `tool/check_l10n.dart`, run as Melos script `l10n:check`; the generated files are committed).
 - Test: the workspace-root `test/architecture/l10n_key_parity_test.dart` must still pass; add a copy test under `packages/shared_ui/test/l10n/` (follow the existing `*_copy_test.dart` pattern) asserting the English and Hebrew text of both keys.
 
-- [ ] **Step 1:** the copy test and the parity test are the failing tests (run from the root with `/c/Users/user/fvm/versions/3.50.0/bin/dart test test/architecture/l10n_key_parity_test.dart`): add the English keys only, run, see the parity test fail; add the Hebrew keys (owner-approved text, D5), regenerate, run, see it pass. Commit `feat(ZOD-NFR-014): add the storage banner strings`.
+- [ ] **Step 1:** the copy test and the parity test are the failing tests (run from the root with `<pinned SDK 3.50.0>/bin/dart test test/architecture/l10n_key_parity_test.dart`): add the English keys only, run, see the parity test fail; add the Hebrew keys (owner-approved text, D5), regenerate, run, see it pass. Commit `feat(ZOD-NFR-014): add the storage banner strings`.
 
 ### Task 4: Show the banner in the shell
 
