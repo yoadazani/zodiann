@@ -509,6 +509,115 @@ void main() {
     });
   });
 
+  group('swipe to dismiss', () {
+    Future<void> swipe(WidgetTester tester, String text, double dx) async {
+      await tester.fling(find.text(text), Offset(dx, 0), 2000);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('English (left to right): a swipe left dismisses a result '
+        'toast once, runs onDismissed and not the action; a swipe right '
+        'does not', (tester) async {
+      final c = ZodiannToastController();
+      addTearDown(c.dispose);
+      await _pump(tester, c, _Page());
+      var dismissed = 0;
+      var shared = 0;
+      c.show(
+        _saved(
+          'Saved',
+          onShare: () => shared++,
+          onDismissed: () => dismissed++,
+        ),
+      );
+      await tester.pump();
+      await swipe(tester, 'Saved', 500);
+      expect(find.text('Saved'), findsOneWidget, reason: 'right: no');
+      await swipe(tester, 'Saved', -500);
+      expect(find.text('Saved'), findsNothing);
+      expect((dismissed, shared), (1, 0));
+      expect(c.entries, isEmpty);
+    });
+
+    testWidgets('Hebrew (right to left): a swipe right dismisses; a swipe '
+        'left does not', (tester) async {
+      final c = ZodiannToastController();
+      addTearDown(c.dispose);
+      await _pump(tester, c, _Page(), hebrew: true);
+      c.show(_canceled('בוטל'));
+      await tester.pump();
+      await swipe(tester, 'בוטל', -500);
+      expect(find.text('בוטל'), findsOneWidget, reason: 'left: no');
+      await swipe(tester, 'בוטל', 500);
+      expect(find.text('בוטל'), findsNothing);
+    });
+
+    testWidgets('saved, canceled and error all swipe away; a progress toast '
+        'never does, in either direction or language', (tester) async {
+      for (final hebrew in [false, true]) {
+        final c = ZodiannToastController();
+        await _pump(tester, c, _Page(), hebrew: hebrew);
+        final out = hebrew ? 500.0 : -500.0;
+        c.show(_preparing('prep'));
+        c.show(_computing('comp'));
+        c.show(_saved('s'));
+        c.show(_canceled('c'));
+        c.show(_error('e'));
+        await tester.pump();
+        for (final t in ['s', 'c', 'e']) {
+          await swipe(tester, t, out);
+          expect(find.text(t), findsNothing, reason: '$t hebrew=$hebrew');
+        }
+        for (final t in ['prep', 'comp']) {
+          final at = _rectOf(tester, t);
+          await swipe(tester, t, out);
+          await swipe(tester, t, -out);
+          expect(find.text(t), findsOneWidget, reason: '$t hebrew=$hebrew');
+          expect(_rectOf(tester, t), at, reason: '$t does not even move');
+        }
+        expect(c.entries, hasLength(2));
+        c.dispose();
+        await tester.pumpWidget(const SizedBox());
+      }
+    });
+
+    testWidgets('a result that was a progress toast a moment ago swipes '
+        'away once it is a result, and the others keep their place', (
+      tester,
+    ) async {
+      final c = ZodiannToastController();
+      addTearDown(c.dispose);
+      await _pump(tester, c, _Page());
+      final h = c.show(_computing('comp'));
+      c.show(_error('other'));
+      await tester.pump();
+      final before = _rectOf(tester, 'other');
+      h.update(_saved('done'));
+      await tester.pump();
+      await swipe(tester, 'done', -500);
+      expect(find.text('done'), findsNothing);
+      expect(find.text('other'), findsOneWidget);
+      expect(_rectOf(tester, 'other').bottom, before.bottom);
+    });
+
+    testWidgets('no timer: a swiped-out stack of results leaves later toasts '
+        'in place and the keyboard still moves the rest to the top', (
+      tester,
+    ) async {
+      final c = ZodiannToastController();
+      addTearDown(c.dispose);
+      await _pump(tester, c, _Page());
+      c.show(_error('a'));
+      c.show(_error('b'));
+      await tester.pump();
+      await swipe(tester, 'a', -500);
+      expect(find.text('b'), findsOneWidget);
+      tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+      await tester.pump();
+      expect(_rectOf(tester, 'b').top, ZodiannSpace.s4);
+    });
+  });
+
   group('many toasts', () {
     testWidgets('twelve toasts fill exactly half the height and scroll: the '
         'newest is visible, the oldest is reached by scrolling and a Stop '

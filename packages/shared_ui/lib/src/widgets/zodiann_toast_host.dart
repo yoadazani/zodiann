@@ -21,7 +21,9 @@ import 'zodiann_toast_controller.dart';
 /// showing a new toast scrolls the newest into view (an update or a dismissal
 /// does not move it). There is no entrance or exit animation (MASTER §12).
 ///
-/// A tap on a saved, canceled or error toast dismisses it; Stop and Share
+/// A tap on a saved, canceled or error toast dismisses it, and so does a swipe
+/// toward the physical left in left-to-right and the physical right in
+/// right-to-left (a progress toast ignores both); Stop and Share
 /// deliver once (see [ZodiannToastController.fireAction]). A progress toast
 /// is announced to a screen reader once, when it appears; a result is a live
 /// region, which the toast itself marks.
@@ -184,8 +186,7 @@ class _ZodiannToastHostState extends State<ZodiannToastHost>
                 final e = entries[n - 1 - index];
                 final spec = e.spec;
                 final dismissible = spec.kind != ZodiannToastKind.progress;
-                return ZodiannToast(
-                  key: ValueKey<int>(e.id),
+                final toast = ZodiannToast(
                   kind: spec.kind,
                   message: spec.message,
                   progress: spec.progress,
@@ -202,6 +203,21 @@ class _ZodiannToastHostState extends State<ZodiannToastHost>
                   onDismiss: dismissible
                       ? () => controller.dismissByUser(e.id)
                       : null,
+                );
+                // One tree for every kind, so a progress toast that becomes a
+                // result keeps its element. A swipe dismisses a result only, toward
+                // the physical left in left-to-right and the physical right in
+                // right-to-left (`endToStart` follows the text direction). There
+                // is no resize animation: the rest of the stack closes up at
+                // once (MASTER section 12).
+                return Dismissible(
+                  key: ValueKey<int>(e.id),
+                  direction: dismissible
+                      ? DismissDirection.endToStart
+                      : DismissDirection.none,
+                  resizeDuration: null,
+                  onDismissed: (_) => controller.dismissByUser(e.id),
+                  child: toast,
                 );
               },
             ),
