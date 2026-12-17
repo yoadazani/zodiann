@@ -105,6 +105,29 @@ Three runs of the whole test after those changes: build p99 while computing 19.2
 
 A search after the Stops answered with 50 crossings for the year 2026 (Sun to Pluto and the node, degree 0), the same count as the same query computed on the interface isolate.
 
+## Final result and accepted exception
+
+**Criterion 1 (NFR-P3) was not met. It is closed as an accepted exception by the owner (2026-12-17), not as a pass.** The acceptance criteria were not changed.
+
+Final figures (Galaxy A51, profile build, three runs of the whole test at the final code; the ZOD-NFR-002 rule):
+
+| | Run 1 | Run 2 | Run 3 | Limit |
+|---|---|---|---|---|
+| Build p99 while computing (ms) | **19.2** | **19.1** | **21.5** | ≤ 16 |
+| Build worst frame (ms) | **37.2** | **32.5** | **32.6** | ≤ 32 |
+
+Both limits were missed in all three runs (run 2 and 3 are 0.5 and 0.6 ms over the worst-frame limit). The drag with nothing computing sits at build p99 13.7 to 14.4 ms, so it has little room. Stop (criterion 2) passed.
+
+**The remaining limitation.** The slow frames are three one-off frames: the search start (13.6 to 19.2 ms with the drag), the toast's appearance (up to 17 ms) and, above all, the frame the result arrives in (30 to 37 ms with the drag, 24 to 43 ms with none). Mounting the 7 visible result rows costs about 3.5 ms each on this phone (paragraph layout about 10.5 to 11.8 ms, painting 5 to 6 ms, about 8 ms in many small widgets). It happens on the interface thread whatever isolate computed the rows, so moving the work off it does not help.
+
+**Investigation.** Frames over 10 ms were listed per run; a no-drag test (`crossing_result_frame_test.dart`) separated the result frame from the drag; Flutter's widget timeline counted builds and layouts. Tried and not kept (no drag, result frame median): none 29.8 ms; empty boxes of the same height 5.3; the tap/focus/hover wrapper removed 25.1; a letter instead of the glyphs 27.2; the old rows kept mounted but hidden 23.5. A `Row` for the date and time, and staging the rows through the list's cache extent, changed nothing.
+
+**Kept.** The panel rebuilds only on a state change, not on each progress step (test first); a wheel label's cache key is hashed once; the readout's sign texts are measured once. The last two are inside measurement noise on their own. None changes what the user sees.
+
+**Measured, not adopted.** A hidden, staged build of the result rows (2 rows a frame while the panel shows the computing state, shown at once when the rows in view exist) gave build p99 16.1 to 19.3 ms and worst frame 18.3 to 23.6 ms over five runs at 2 rows a frame, and p99 15.3 to 24.6 ms and worst 17.5 to 26.3 ms over four runs at 1 row a frame (p99 ≤ 16 ms in one of those nine runs); with the old rows kept hidden it gave p99 16.8 to 18.2 and worst 17.0 to 25.3 over four runs. It also delayed the result by about 0.1 to 0.3 s and held the toast at 100% until the rows were ready, which changes the progress behavior. The owner stopped further optimization, so it was not implemented, tested or committed.
+
+**Why it stopped.** Meeting the target needs a change to how the results appear or a rewrite of the row widgets, each of which touches the interface the owner asked to keep unchanged, and even the staged build did not pass reliably. The window holds about 130 frames, so p99 is about the second-worst frame, and the drag's own spikes (about 0.7% of baseline frames over 16 ms) leave little room.
+
 ## Limits of this record
 
 - One phone, one run of the final test (two earlier runs of the same measurement are quoted above).

@@ -180,3 +180,6 @@ Round 1's four Important findings were confirmed resolved. Two rounds are used; 
 ### Revision 1
 
 D5 changed: Stop ends on the `canceled` toast, no inline message. Added `CrossingProgressReporter.canceled()`, the strings `crossingsCanceled` and `toastDismiss`, an empty results area after Stop, a latency measurement in the device check, and local-only work. Review: Approve after corrections. I1 (latency method) and I2 (a pending throttle must not overwrite the canceled toast) applied; M1 to M4 applied (stale PROGRESS line, approval labels removed, stacked canceled toasts, new copy noted).
+## Outcome (2026-12-17)
+
+Implemented as planned. Criterion 2 (Stop) passed. Criterion 1 (NFR-P3 smoothness) was not met (build p99 while computing 19.2, 19.1, 21.5 ms against 16; worst frame 37.2, 32.5, 32.6 ms against 32) and is closed as an accepted exception by the owner, not as a pass; the criterion is unchanged. See `docs/spikes/ZOD-NFR-001-crossing-isolate-check.md`.
