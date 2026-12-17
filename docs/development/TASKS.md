@@ -329,7 +329,7 @@ The spec's principle is explicit: **every formula requires an automated test tha
 | ZOD-NFR-011 | [Define and document the supported iOS/Android version range](performance-accessibility-reliability/ZOD-NFR-011-define-and-document-the-supported-ios-android-version-range.md) | Medium | Done |
 | ZOD-NFR-012 | [Conduct full responsive QA sweep (portrait/landscape, phone/tablet)](performance-accessibility-reliability/ZOD-NFR-012-conduct-full-responsive-qa-sweep-portrait-landscape-phone-tablet.md) | High | Not Started |
 | ZOD-NFR-013 | [Verify external mouse/keyboard support app-wide](performance-accessibility-reliability/ZOD-NFR-013-verify-external-mouse-keyboard-support-app-wide.md) | Medium | Not Started |
-| ZOD-NFR-014 | [Build the storage-unavailable failure banner](performance-accessibility-reliability/ZOD-NFR-014-build-the-storage-unavailable-failure-banner.md) | Medium | Not Started |
+| ZOD-NFR-014 | [Build the storage-unavailable failure banner](performance-accessibility-reliability/ZOD-NFR-014-build-the-storage-unavailable-failure-banner.md) | Medium | Done |
 | ZOD-NFR-015 | [Audit invalid-input handling app-wide](performance-accessibility-reliability/ZOD-NFR-015-audit-invalid-input-handling-app-wide.md) | High | Not Started |
 | ZOD-NFR-016 | [Pin all dependency versions and audit for runtime network/script loading](performance-accessibility-reliability/ZOD-NFR-016-pin-all-dependency-versions-and-audit-for-runtime-network-script.md) | High | Not Started |
 | ZOD-NFR-017 | [Implement the ΔT-forecast and out-of-range warning banners](performance-accessibility-reliability/ZOD-NFR-017-implement-the-t-forecast-and-out-of-range-warning-banners.md) | Medium | Done |
