@@ -460,6 +460,10 @@ abstract final class ZodiannSize {
   /// (ZOD-UI-011 D10; the reference shows only a phone-width list).
   static const double toastMaxWidth = 480.0;
 
+  /// The share of the host's height the toast stack may take before it
+  /// scrolls (ZOD-UI-011 D7: half the screen).
+  static const double toastMaxHeightFraction = 0.5;
+
   /// The gap between the drawer list's children and between an item's name
   /// and description (kit.css `.drawer nav` and `.nav-item` `2px`).
   static const double navItemGap = 2.0;

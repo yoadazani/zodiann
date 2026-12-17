@@ -48,4 +48,5 @@ export 'src/widgets/zodiann_text_field.dart' show ZodiannTextField;
 export 'src/widgets/zodiann_tag_style.dart';
 export 'src/widgets/zodiann_toast.dart';
 export 'src/widgets/zodiann_toast_controller.dart';
+export 'src/widgets/zodiann_toast_host.dart';
 export 'src/widgets/zodiann_top_bar.dart';
