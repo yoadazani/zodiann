@@ -73,6 +73,7 @@ class StorageBannerNotifier extends Notifier<StorageBannerKind?> {
       if (next == null || kind == StorageBannerKind.full) continue;
       kind = next;
     }
+    return kind;
   }
 
   void _onFailure(StorageException failure) {
