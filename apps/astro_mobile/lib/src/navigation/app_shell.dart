@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
 
 import '../app_version.dart';
+import '../storage/storage_failure_banner.dart';
 import 'active_route.dart';
 import 'app_route.dart';
 import 'warm_link.dart';
@@ -24,6 +25,11 @@ import 'warm_link.dart';
 /// on the root navigator (`showZodiannDrawer`), never part of this layout.
 /// Its items navigate and close it, and the panel closes on an incoming warm
 /// deep link (ZOD-NAV-003); see [_DrawerPanel].
+///
+/// The body is wrapped in `StorageFailureBanner` (ZOD-NFR-014): a red banner
+/// under the bar on every screen when local storage fails, with the screen
+/// below it and the bar's inset moved from the screen to the banner. With no
+/// failure the screen gets the unchanged `MediaQuery`.
 ///
 /// The shell tracks whether the drawer is open, for the hamburger's spoken
 /// state, and gives the hamburger the focus back every time the drawer closes
@@ -92,7 +98,7 @@ class _AppShellState extends State<AppShell> {
           },
         ),
       ),
-      body: widget.child,
+      body: StorageFailureBanner(child: widget.child),
     );
   }
 

@@ -1,3 +1,5 @@
+import 'dart:collection';
+
 import 'package:feature_wheel/feature_wheel.dart' show deviceZoneNameProvider;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:material_ui/material_ui.dart';
@@ -8,6 +10,7 @@ import 'di/device_zone.dart';
 import 'di/ephemeris_wiring.dart';
 import 'localization/app_locale_provider.dart';
 import 'localization/language.dart';
+import 'storage/storage_failure.dart';
 
 /// Everything `main()` resolves before the first frame, as the overrides for
 /// the root `ProviderScope`: the DI bindings ([appOverrides]), the position
@@ -16,14 +19,25 @@ import 'localization/language.dart';
 /// first launch) and the device's zone name ([resolveDeviceZoneName], null when
 /// unknown: ZOD-WHL-014).
 ///
+/// [reporter] is the one the [store] reports failures on (ZOD-NFR-014). It is
+/// listened to before the first storage read, and that listener is kept for the
+/// reporter's lifetime, so a failure during startup is replayed to the banner
+/// once the app exists (`earlyStorageFailuresProvider`) and none is lost. A
+/// store that reports elsewhere is a store the banner never hears from.
+///
 /// Awaited before `runApp`, so the app never shows the wrong language first and
 /// never asks an unbound source for a position.
 Future<List<Override>> bootstrapOverrides({
   required SettingsStore store,
   required List<Locale> deviceLocales,
   required EphemerisDependencies ephemeris,
+  StorageFailureReporter? reporter,
   Future<String?> Function() resolveDeviceZoneName = resolveDeviceZoneName,
 }) async {
+  final failureReporter = reporter ?? StorageFailureReporter();
+  // Never cancelled: it lives as long as the reporter, which is the app.
+  final heard = <StorageException>[];
+  failureReporter.failures.listen(heard.add);
   final locale = await loadOrDetectLanguage(
     store: store,
     deviceLocales: deviceLocales,
@@ -37,6 +51,8 @@ Future<List<Override>> bootstrapOverrides({
   return [
     ...appOverrides,
     ...await ephemerisOverrides(ephemeris),
+    storageFailureReporterProvider.overrideWithValue(failureReporter),
+    earlyStorageFailuresProvider.overrideWithValue(UnmodifiableListView(heard)),
     appLocaleProvider.overrideWithValue(locale),
     deviceZoneNameProvider.overrideWithValue(zoneName),
   ];

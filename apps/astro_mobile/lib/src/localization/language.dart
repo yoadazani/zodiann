@@ -46,10 +46,9 @@ const SettingsKey<String> languageKey = SettingsKey<String>('language');
 /// again, which is right because nothing was saved). Other errors are
 /// bugs and propagate.
 ///
-/// Storage failures are not announced anywhere yet: `main()` builds the store
-/// without a `StorageFailureReporter` (the banner, ZOD-NFR-014, listens on a
-/// broadcast stream that does not exist before `runApp`, so a bootstrap
-/// failure would need to be kept and replayed to it).
+/// Storage failures are announced by the store itself: `main()` builds it with
+/// a `StorageFailureReporter`, and `bootstrapOverrides` keeps what that reporter
+/// says during this call and replays it to the storage banner (ZOD-NFR-014).
 Future<Locale> loadOrDetectLanguage({
   required SettingsStore store,
   required List<Locale> deviceLocales,

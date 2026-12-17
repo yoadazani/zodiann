@@ -65,6 +65,14 @@
   "rangeOutsideSupported": "התאריך מחוץ לטווח הנתמך ({start} עד {end}). בחרו תאריך בתוך הטווח.",
   "rangeDataUnavailable": "נתוני המיקום לתאריך זה אינם זמינים במכשיר.",
   "deltaTForecastBanner": "תאריכים רחוקים כאלה מבוססים על תחזית של ΔT, ולכן מיקום הירח פחות מדויק.",
+  "storageUnavailableBanner": "האחסון במכשיר אינו זמין, ולכן לא ניתן לשמור שינויים. האפליקציה ממשיכה לעבוד, אך השינויים יאבדו עם סגירתה.",
+  "@storageUnavailableBanner": {
+    "description": "Red banner under the top bar when local storage is blocked or unusable (NFR-R1; ZOD-NFR-014). Also shown for a database written by a newer app version. Not in kit.js: Hebrew approved by the owner, 2026-12-17."
+  },
+  "storageFullBanner": "אין מקום פנוי באחסון המכשיר, ולכן לא ניתן לשמור שינויים. האפליקציה ממשיכה לעבוד, אך השינויים יאבדו עם סגירתה.",
+  "@storageFullBanner": {
+    "description": "Red banner under the top bar when the device is out of storage space (NFR-R1; ZOD-NFR-014). Not in kit.js: Hebrew approved by the owner, 2026-12-17."
+  },
   "underPointer": "מתחת למחוג",
   "withinPointerOrb": "בטווח 3° מהמחוג",
   "aspectLegendPair": "{first}, {second}",
