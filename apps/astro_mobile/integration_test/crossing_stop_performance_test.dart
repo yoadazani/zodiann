@@ -48,6 +48,8 @@ const _summaryKeys = [
   '90th_percentile_frame_rasterizer_time_millis',
   '99th_percentile_frame_rasterizer_time_millis',
   'worst_frame_rasterizer_time_millis',
+  'new_gen_gc_count',
+  'old_gen_gc_count',
   'missed_frame_rasterizer_budget_count',
 ];
 
@@ -189,7 +191,9 @@ void main() {
       var toastSeen = Duration.zero;
       int? resultAt; // engine clock, when the toast went with the result
       final searchClock = Stopwatch();
+      var searchStartAt = 0;
       final during = await measure(() async {
+        searchStartAt = Timeline.now;
         controller().setCrossingFilter(
           filter().copyWith(from: from, to: to, degree: 1),
         );
@@ -238,6 +242,19 @@ void main() {
           ]),
         );
       }
+      // Every frame whose build or raster took over 10 ms: when (ms after the
+      // search began), build ms, raster ms. Shows whether slow frames cluster at
+      // the start, at the toast, or spread over the whole search.
+      _print('slow_frames', [
+        for (final t in during)
+          if (t.buildDuration.inMicroseconds > 10000 ||
+              t.rasterDuration.inMicroseconds > 10000)
+            [
+              (vsync(t) - searchStartAt) ~/ 1000,
+              t.buildDuration.inMicroseconds / 1000,
+              t.rasterDuration.inMicroseconds / 1000,
+            ],
+      ]);
       _print('during', {
         ..._figures(during),
         'search_ms': searchClock.elapsedMilliseconds,
