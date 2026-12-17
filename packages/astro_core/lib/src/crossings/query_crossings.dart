@@ -39,10 +39,18 @@ import 'split_into_segments.dart';
 ///
 /// It keeps no state, so it can run in a background isolate (ARCH-1), where
 /// [port] must be built.
+///
+/// ## Progress
+///
+/// [onBodyDone] is called after each body finishes, with how many are done and
+/// how many there are (1 to the count). It is not called for a rejected range, nor
+/// for the body that fails or after it. It runs in the isolate that computes the
+/// query, so a caller in another isolate must forward it through a port.
 CrossingQueryResult queryCrossings(
   EphemerisPort port,
   CrossingQuery query, {
   LeapSecondTable? leapSeconds,
+  void Function(int done, int total)? onBodyDone,
 }) {
   final rejection = _rejectionOf(query);
   if (rejection != null) return CrossingQueryRejected(rejection);
@@ -51,7 +59,9 @@ CrossingQueryResult queryCrossings(
   final range = UtcRange(query.start, query.end);
   final degrees = query.degrees;
   final rows = <Crossing>[];
-  for (final body in query.bodies.included) {
+  final bodies = query.bodies.included;
+  var done = 0;
+  for (final body in bodies) {
     final CrossingSearchResult search;
     switch (splitIntoSegments(guarded, body, range)) {
       case SegmentSplitFailure(:final failure):
@@ -69,6 +79,7 @@ CrossingQueryResult queryCrossings(
         return CrossingQueryFailed(body: body, failure: failure);
       case final CrossingSearchSuccess success:
         rows.addAll(crossingsFrom(success));
+        onBodyDone?.call(++done, bodies.length);
     }
   }
   // `List.sort` is not stable, so the order at one instant is stated.
