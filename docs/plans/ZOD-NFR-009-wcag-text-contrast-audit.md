@@ -85,3 +85,8 @@
 **Round 1 (verdict: needs user decision).** C1 applied (token on `ZodiannSurfaces`, files named). C2 applied (grep-built manifest, added rows). C3 applied (light hover failure added; fixed by D4). I1 applied (compositing rule). I2 applied (search procedure, pinned tests named). I3 applied (grep-driven sweep). I4 applied (old test file superseded). I5 applied (pin tests). I6 applied (exact commands). M2/M3 applied. Needs-user-decision items resolved by the owner as D4, D5, D6.
 
 **Round 2 (verdict: approve after corrections).** I1 applied (D6 changes only the failing theme; theme-conditional ink). I2 applied (`dangerSoft` kept at the kit value; RGB-form search; kit deviation recorded). M1 to M4 applied (`tokens` map, clamped brightness on both colours, `conj`/`center` equality, wording). No open items.
+
+## Execution notes
+
+- Review of the implementation changed two decisions with the owner (2026-12-17): light `conj` and `soft` are darkened for the chords on the inner disc (3:1 at 90 % on `bg-raised`), and the crossing-results time uses text-2 on hovered rows. Light `axis` stays at its kit value: the compass frame sits on the panel `surface`, where it passes (4.81:1), so D6's axis condition did not trigger.
+- Open, not fixed: light `sun` on the inner disc (2.87:1) and the outline danger button's light label at hover.
