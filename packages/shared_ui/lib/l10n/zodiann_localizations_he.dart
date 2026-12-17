@@ -436,6 +436,25 @@ class ZodiannLocalizationsHe extends ZodiannLocalizations {
   String get crossingsComputing => 'מחשבים מעברים…';
 
   @override
+  String crossingsComputingToast(int percent) {
+    final intl.NumberFormat percentNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String percentString = percentNumberFormat.format(percent);
+
+    return 'מחשבים מעברים… $percentString%';
+  }
+
+  @override
+  String get crossingsStop => 'עצירה';
+
+  @override
+  String get crossingsCanceled =>
+      'החישוב בוטל. שנו את המסננים או התאריכים כדי לחשב שוב.';
+
+  @override
+  String get toastDismiss => 'סגירה';
+
+  @override
   String get crossingsNone => 'אין מעברים שמתאימים לסינון.';
 
   @override

@@ -212,4 +212,21 @@ void main() {
       );
     });
   });
+
+  group('progress', () {
+    test('a failing body ends the reports at the bodies before it', () {
+      final calls = <(int, int)>[];
+
+      final result = queryCrossings(
+        _portWith({Body.venus: _failing()}),
+        _all(0, 2),
+        onBodyDone: (done, total) => calls.add((done, total)),
+      );
+
+      expect(result, isA<CrossingQueryFailed>());
+      // Sun and Mercury come before Venus in Body order; the Moon is not in
+      // "all except the Moon".
+      expect(calls, [(1, 10), (2, 10)]);
+    });
+  });
 }

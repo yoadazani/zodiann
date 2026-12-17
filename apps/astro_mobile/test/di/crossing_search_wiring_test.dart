@@ -1,10 +1,14 @@
 // ZOD-WHL-021: startup binds the wheel's crossing search to a background
 // isolate over the chosen source (ARCH-1), and fills the backup library's Pluto
 // cache before any second isolate can use it.
+import 'dart:io' show sleep;
+
 import 'package:astro_core/astro_core.dart';
+import 'package:astro_mobile/src/di/app_overrides.dart';
 import 'package:astro_mobile/src/di/ephemeris_providers.dart';
 import 'package:astro_mobile/src/di/ephemeris_wiring.dart';
 import 'package:astro_mobile/src/ephemeris/ephemeris_status.dart';
+import 'package:astro_mobile/src/toast/toast.dart';
 import 'package:ephemeris_astronomy/ephemeris_astronomy.dart';
 import 'package:ephemeris_swiss/ephemeris_swiss.dart';
 import 'package:feature_wheel/feature_wheel.dart';
@@ -20,6 +24,27 @@ final class _CountingSwissSource implements SwissCalculationSource {
 
   SwissCalcResult _answer() {
     calls++;
+    return const SwissCalcResult(
+      longitude: fakeSwissLongitude,
+      speed: 1,
+      returnFlags: swissAdapterFlags,
+      error: '',
+    );
+  }
+
+  @override
+  SwissCalcResult? calcUt(DateTime utc, int body, {required int flags}) =>
+      _answer();
+
+  @override
+  SwissCalcResult? calcTt(double tjdTt, int body, {required int flags}) =>
+      _answer();
+}
+
+/// A source that takes 20 ms a call, so a long query runs for minutes.
+final class _SlowSwissSource implements SwissCalculationSource {
+  SwissCalcResult _answer() {
+    sleep(const Duration(milliseconds: 20));
     return const SwissCalcResult(
       longitude: fakeSwissLongitude,
       speed: 1,
@@ -99,7 +124,9 @@ void main() {
       CrossingQuery? query,
     ]) async {
       final container = await _bind(dependencies);
-      return container.read(wheelCrossingSearchProvider)(query ?? _query());
+      return container
+          .read(wheelCrossingSearchProvider)(query ?? _query(), (_) {})
+          .result;
     }
 
     test('answers over the primary source', () async {
@@ -151,9 +178,9 @@ void main() {
       final source = _CountingSwissSource();
       final container = await _bind(_swiss(source));
 
-      final result = await container.read(wheelCrossingSearchProvider)(
-        _query(),
-      );
+      final result = await container
+          .read(wheelCrossingSearchProvider)(_query(), (_) {})
+          .result;
 
       expect(result, isA<CrossingQuerySuccess>());
       expect(source.calls, 0, reason: 'this isolate calculated');
@@ -161,6 +188,56 @@ void main() {
           .read(wheelEphemerisProvider)
           .position(Body.sun, DateTime.utc(2000));
       expect(source.calls, greaterThan(0), reason: 'the source is not counted');
+    });
+  });
+
+  group('progress and Stop (ZOD-NFR-001)', () {
+    test('every body reports, in order, and the last is 1.0', () async {
+      final container = await _bind(_swiss(_CountingSwissSource()));
+      final seen = <double>[];
+      final query = CrossingQuery(
+        bodies: const AllExceptMoon(),
+        start: DateTime.utc(2000),
+        end: DateTime.utc(2000, 1, 10),
+        degreeInSign: 0,
+      );
+
+      final result = await container
+          .read(wheelCrossingSearchProvider)(query, seen.add)
+          .result;
+
+      expect(result, isA<CrossingQuerySuccess>());
+      expect(seen, hasLength(const AllExceptMoon().included.length));
+      expect(seen.last, 1.0);
+      expect([...seen]..sort(), seen, reason: 'it only goes up');
+    });
+
+    test('Stop ends a long search at once (timing-dependent)', () async {
+      final container = await _bind(_swiss(_SlowSwissSource()));
+      final query = CrossingQuery(
+        bodies: const AllExceptMoon(),
+        start: DateTime.utc(2000),
+        end: DateTime.utc(2000).add(CrossingQuery.maxSpan),
+      );
+      final run = container.read(wheelCrossingSearchProvider)(query, (_) {});
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+
+      final stopwatch = Stopwatch()..start();
+      run.cancel();
+
+      await expectLater(run.result, throwsA(isA<CrossingRunCanceled>()));
+      expect(stopwatch.elapsed, lessThan(const Duration(seconds: 1)));
+    });
+  });
+
+  group('the wheel toast binding (ZOD-NFR-001)', () {
+    test('appOverrides binds the wheel to the app toast controller', () {
+      final container = ProviderContainer.test(overrides: appOverrides);
+
+      expect(
+        container.read(wheelToastControllerProvider),
+        same(container.read(toastControllerProvider)),
+      );
     });
   });
 

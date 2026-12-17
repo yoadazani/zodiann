@@ -446,4 +446,38 @@ void main() {
       expect(port.asked.any((call) => call.$2.isAfter(day(100))), isTrue);
     });
   });
+
+  group('progress', () {
+    test('every body reports once, in order, and the rows are unchanged', () {
+      final port = tenBodies();
+      final query = _between(const AllExceptMoon(), 0, 30);
+      final calls = <(int, int)>[];
+
+      final result = queryCrossings(
+        port,
+        query,
+        onBodyDone: (done, total) => calls.add((done, total)),
+      );
+
+      expect(calls, [for (var done = 1; done <= 10; done++) (done, 10)]);
+      expect(result, isA<CrossingQuerySuccess>());
+      expect(
+        (result as CrossingQuerySuccess).rows,
+        _succeed(tenBodies(), query).rows,
+      );
+    });
+
+    test('a rejected range reports nothing', () {
+      final calls = <(int, int)>[];
+
+      final result = queryCrossings(
+        tenBodies(),
+        _between(const AllExceptMoon(), 10, 0),
+        onBodyDone: (done, total) => calls.add((done, total)),
+      );
+
+      expect(result, isA<CrossingQueryRejected>());
+      expect(calls, isEmpty);
+    });
+  });
 }

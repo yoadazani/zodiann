@@ -100,7 +100,42 @@ Future<void> _changeFonts(WidgetTester tester) =>
 WheelTextCache _cacheOfCanvas(WidgetTester tester) =>
     (tester.widget<CustomPaint>(wheelPaint()).painter! as WheelPainter).text;
 
+/// A span that counts how often it is hashed: a key is hashed deeply (style,
+/// font fallbacks), and the wheel asks for about sixty a frame.
+final class _CountingSpan extends TextSpan {
+  const _CountingSpan(String text, this.hashed)
+    : super(text: text, style: const TextStyle(fontSize: 12));
+
+  final List<int> hashed;
+
+  // The comparison is TextSpan's own; only the hashing is counted.
+  @override
+  // ignore: hash_and_equals
+  int get hashCode {
+    hashed.add(1);
+    return super.hashCode;
+  }
+}
+
 void main() {
+  test('a lookup hashes its span once, however it finds the painter', () {
+    final hashed = <int>[];
+    final cache = _cache();
+    final span = _CountingSpan('10', hashed);
+
+    _painterFor(cache, span: span);
+    expect(hashed, hasLength(1), reason: 'a new painter');
+
+    cache.endPaint();
+    hashed.clear();
+    _painterFor(cache, span: span);
+    expect(hashed, hasLength(1), reason: 'a painter kept from the last paint');
+
+    hashed.clear();
+    _painterFor(cache, span: span);
+    expect(hashed, hasLength(1), reason: 'a painter already in this paint');
+  });
+
   group('the cache', () {
     test('equal arguments give the same laid-out painter', () {
       final cache = _cache();

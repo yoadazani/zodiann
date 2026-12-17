@@ -840,6 +840,30 @@ abstract class ZodiannLocalizations {
   /// **'Computing crossings…'**
   String get crossingsComputing;
 
+  /// The progress toast shown while a long degree-crossings search runs (NFR-P3, ZOD-NFR-001). {percent} is how much is done, 0 to 100.
+  ///
+  /// In en, this message translates to:
+  /// **'Computing crossings… {percent}%'**
+  String crossingsComputingToast(int percent);
+
+  /// The action of the progress toast that stops the degree-crossings search (kit.js toast Stop; ZOD-NFR-001).
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get crossingsStop;
+
+  /// The toast that stays after the user stopped the degree-crossings search (ZOD-NFR-001).
+  ///
+  /// In en, this message translates to:
+  /// **'Computation canceled. Change the filters or dates to compute again.'**
+  String get crossingsCanceled;
+
+  /// The accessible name of the action that closes a finished toast (ZOD-NFR-001).
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get toastDismiss;
+
   /// In place of the rows when the search found none. Not in the kit: an owner-approved exception, 2026-12-07 (ZOD-WHL-021).
   ///
   /// In en, this message translates to:

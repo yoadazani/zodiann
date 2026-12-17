@@ -2,7 +2,6 @@
 // source. It is also the only file of the app library that may import the
 // astronomy-engine backup (test/di/astronomy_swap_test.dart).
 import 'dart:io';
-import 'dart:isolate';
 
 import 'package:astro_core/astro_core.dart';
 import 'package:ephemeris_astronomy/ephemeris_astronomy.dart';
@@ -11,6 +10,8 @@ import 'package:ephemeris_swiss/ephemeris_swiss.dart';
 import 'package:ephemeris_swiss/ephemeris_swiss_native.dart';
 import 'package:feature_wheel/feature_wheel.dart'
     show
+        CrossingRun,
+        startCrossingIsolate,
         wheelCrossingSearchProvider,
         wheelDeltaTForecastProvider,
         wheelEphemerisProvider;
@@ -150,7 +151,8 @@ Future<List<Override>> ephemerisOverrides(
       ),
     ),
     wheelCrossingSearchProvider.overrideWithValue(
-      (query) => _searchInIsolate(swiss, backup, leapSeconds, query),
+      (query, onProgress) =>
+          _searchInIsolate(swiss, backup, leapSeconds, query, onProgress),
     ),
     ephemerisStatusProvider.overrideWithValue(status),
     // The wheel's delta T forecast banner (ZOD-NFR-017): the same status the
@@ -174,16 +176,20 @@ void _fillPlutoCache(BodyStateSource source) {
 }
 
 /// `queryCrossings` in a new isolate (ARCH-1), over a port built there from the
-/// sources chosen at startup. It is a top-level function so that the closure
-/// holds only what can be sent. The Swiss data path set at startup applies to
-/// the whole process.
-Future<CrossingQueryResult> _searchInIsolate(
+/// sources chosen at startup, as a run that can be stopped (ZOD-NFR-001). The
+/// isolate is started with `Isolate.spawn`, not `Isolate.run`, which returns no
+/// handle. It is a top-level function so that the closure holds only what can be
+/// sent: `swiss`, `backup`, `leapSeconds` and `query`, and never `onProgress` or
+/// anything of the caller's scope, whose whole context would be copied. The
+/// Swiss data path set at startup applies to the whole process.
+CrossingRun _searchInIsolate(
   SwissCalculationSource swiss,
   BodyStateSource? backup,
   LeapSecondTable leapSeconds,
   CrossingQuery query,
-) => Isolate.run(
-  () => queryCrossings(
+  void Function(double fraction) onProgress,
+) => startCrossingIsolate(
+  (report) => queryCrossings(
     SupportedRangeEphemeris(
       backup == null
           ? SwissEphemeris(source: swiss, leapSeconds: leapSeconds)
@@ -191,7 +197,9 @@ Future<CrossingQueryResult> _searchInIsolate(
     ),
     query,
     leapSeconds: leapSeconds,
+    onBodyDone: (done, total) => report(done / total),
   ),
+  onProgress: onProgress,
 );
 
 bool _loads(String name, bool Function() probe) {

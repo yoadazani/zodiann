@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
 
 import 'crossing_ports.dart';
+import 'crossing_run_fakes.dart';
 import 'fake_port.dart';
 import 'test_moment.dart';
 
@@ -39,6 +40,8 @@ Future<void> pumpWheelScreen(
   tester.view.physicalSize = size;
   addTearDown(tester.view.reset);
   final linear = FunctionPort(longitude: (d) => d, speed: (_) => 1);
+  final toasts = ZodiannToastController();
+  addTearDown(toasts.dispose);
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
@@ -49,8 +52,9 @@ Future<void> pumpWheelScreen(
           wheelDeltaTForecastProvider.overrideWithValue(
             deltaTForecast ?? (_) => false,
           ),
+        wheelToastControllerProvider.overrideWithValue(toasts),
         wheelCrossingSearchProvider.overrideWithValue(
-          search ?? (query) async => queryCrossings(linear, query),
+          search ?? searchOf((query) async => queryCrossings(linear, query)),
         ),
       ],
       child: MaterialApp(

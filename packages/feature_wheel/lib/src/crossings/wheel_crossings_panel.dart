@@ -20,9 +20,11 @@ import '../time/leave_text_field.dart';
 import '../time/wheel_clock.dart';
 import '../time/wheel_time_format.dart';
 import 'crossing_filter.dart';
+import 'crossing_progress_reporter.dart';
 import 'crossing_row.dart';
 import 'crossing_search.dart';
 import 'crossing_search_provider.dart';
+import 'crossing_toast_provider.dart';
 import 'wheel_crossing_filters.dart';
 import 'wheel_crossing_results.dart';
 
@@ -56,12 +58,36 @@ class WheelCrossingsPanel extends ConsumerStatefulWidget {
 
 class _WheelCrossingsPanelState extends ConsumerState<WheelCrossingsPanel> {
   late final CrossingSearch _search;
+  late final CrossingProgressReporter _reporter;
+  int? _reportedRun;
+  CrossingSearchState? _shownState;
+  int? _shownRun;
 
   @override
   void initState() {
     super.initState();
+    // The texts come from `didChangeDependencies`, before the first build and
+    // long before a toast can show.
+    _reporter = CrossingProgressReporter(
+      toasts: ref.read(wheelToastControllerProvider),
+      message: (_) => '',
+      stopLabel: '',
+      canceledMessage: '',
+      dismissLabel: '',
+      onStop: () => _search.stop(),
+    );
     _search = CrossingSearch(ref.read(wheelCrossingSearchProvider))
-      ..addListener(() => setState(() {}));
+      ..addListener(() {
+        // A progress step changes only the toast: the panel draws what the
+        // state is, not how far it has got.
+        if (!identical(_search.state, _shownState) ||
+            _search.runId != _shownRun) {
+          _shownState = _search.state;
+          _shownRun = _search.runId;
+          setState(() {});
+        }
+        _syncReporter();
+      });
     // Only the filter: playback changes the rest of the state continually.
     ref.listenManual(
       wheelStateProvider.select((s) => s.crossingFilter),
@@ -73,8 +99,39 @@ class _WheelCrossingsPanelState extends ConsumerState<WheelCrossingsPanel> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final l10n = ZodiannLocalizations.of(context);
+    _reporter
+      ..message = l10n.crossingsComputingToast
+      ..stopLabel = l10n.crossingsStop
+      ..canceledMessage = l10n.crossingsCanceled
+      ..dismissLabel = l10n.toastDismiss;
+  }
+
+  /// Keeps the progress toast in step with the search (ZOD-NFR-001): one call
+  /// per notification, safe to repeat.
+  void _syncReporter() {
+    switch (_search.state) {
+      case CrossingSearchComputing():
+        if (_reportedRun != _search.runId) {
+          _reportedRun = _search.runId;
+          _reporter.started();
+        }
+        _reporter.progressed(_search.progress);
+      case CrossingSearchStopped():
+        _reporter.canceled();
+      case CrossingSearchDone() || CrossingSearchError():
+        _reporter.ended();
+    }
+  }
+
+  @override
   void dispose() {
+    // Stops the running search, then ends its toast once the tree is torn
+    // down: the toast host cannot redraw during it. A canceled toast stays.
     _search.dispose();
+    _reporter.ended(afterFrame: true);
     super.dispose();
   }
 
@@ -156,12 +213,17 @@ class _WheelCrossingsPanelState extends ConsumerState<WheelCrossingsPanel> {
     final topInset = MediaQuery.paddingOf(context).top;
     String? counter;
     Widget? rows;
+    var stopped = false;
     var message = '';
     switch (_search.state) {
       case CrossingSearchComputing():
         message = l10n.crossingsComputing;
       case CrossingSearchError():
         message = l10n.crossingsFailed;
+      case CrossingSearchStopped():
+        // The canceled toast says it (ZOD-NFR-001); the area shows the filters
+        // only.
+        stopped = true;
       case CrossingSearchDone(:final result):
         switch (result) {
           case CrossingQuerySuccess(rows: final found, :final total):
@@ -195,7 +257,10 @@ class _WheelCrossingsPanelState extends ConsumerState<WheelCrossingsPanel> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [const WheelCrossingFilters(), rows ?? _Message(message)],
+        children: [
+          const WheelCrossingFilters(),
+          if (!stopped) rows ?? _Message(message),
+        ],
       ),
     );
   }

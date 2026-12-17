@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../support/crossing_run_fakes.dart';
 import '../support/crossings_harness.dart';
 
 /// Row [i]: day [i] of 2026 at 05:36Z (07:36 shown), at degree 3 × [i].
@@ -25,7 +26,7 @@ String _date(int i) {
 }
 
 WheelCrossingSearch _answering(List<Crossing> rows) =>
-    (_) async => CrossingQuerySuccess(rows: rows, total: rows.length);
+    searchOf((_) async => CrossingQuerySuccess(rows: rows, total: rows.length));
 
 final _search = _answering([for (var i = 0; i < 100; i++) _row(i)]);
 

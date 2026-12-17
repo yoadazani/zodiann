@@ -1,7 +1,28 @@
 import 'package:flutter/painting.dart'
     show StrutStyle, TextDirection, TextPainter, TextSpan;
 
-typedef _Key = (TextSpan, TextDirection, StrutStyle?);
+/// What a painter is kept under. Hashing a span walks its style and font
+/// fallbacks, and a map hashes a key on every operation, so the hash is taken
+/// once, here.
+final class _Key {
+  _Key(this.span, this.direction, this.strut)
+    : hashCode = Object.hash(span, direction, strut);
+
+  final TextSpan span;
+  final TextDirection direction;
+  final StrutStyle? strut;
+
+  @override
+  final int hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      other is _Key &&
+      other.hashCode == hashCode &&
+      other.direction == direction &&
+      other.strut == strut &&
+      other.span == span;
+}
 
 /// The wheel's laid-out labels, kept from one paint to the next: a drag moves
 /// every label but changes almost none, and laying them out again on every
@@ -27,8 +48,10 @@ final class WheelTextCache {
     StrutStyle? strutStyle,
   }) {
     if (_disposed) throw StateError('The text cache is disposed');
-    final key = (span, textDirection, strutStyle);
-    return _current[key] ??=
+    final key = _Key(span, textDirection, strutStyle);
+    final kept = _current[key];
+    if (kept != null) return kept;
+    return _current[key] =
         _last.remove(key) ??
         (TextPainter(
           text: span,

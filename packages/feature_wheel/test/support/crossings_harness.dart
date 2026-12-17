@@ -186,6 +186,9 @@ Future<void> pumpCrossingResults(
 
 /// Mounts [WheelCrossingsPanel] over [search] on a view of [window], the clock
 /// at [testMoment], in [zone] (default UTC+2).
+///
+/// The toasts go to [toasts] (a new controller when null), drawn by a real
+/// [ZodiannToastHost] over the panel, as the app's `ToastLayer` does.
 Future<void> pumpCrossingsPanel(
   WidgetTester tester,
   WheelCrossingSearch search, {
@@ -193,10 +196,13 @@ Future<void> pumpCrossingsPanel(
   Locale locale = const Locale('en'),
   Size window = const Size(1440, 900),
   double textScale = 1,
+  ZodiannToastController? toasts,
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = window;
   addTearDown(tester.view.reset);
+  final controller = toasts ?? ZodiannToastController();
+  if (toasts == null) addTearDown(controller.dispose);
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
@@ -206,13 +212,17 @@ Future<void> pumpCrossingsPanel(
           zone ?? FixedOffsetTimeZone(120),
         ),
         wheelCrossingSearchProvider.overrideWithValue(search),
+        wheelToastControllerProvider.overrideWithValue(controller),
       ],
       child: crossingsApp(
         locale: locale,
         textScale: textScale,
         // Nothing carries the key, so a tap scrolls nothing.
-        child: SingleChildScrollView(
-          child: WheelCrossingsPanel(wheelKey: GlobalKey()),
+        child: ZodiannToastHost(
+          controller: controller,
+          child: SingleChildScrollView(
+            child: WheelCrossingsPanel(wheelKey: GlobalKey()),
+          ),
         ),
       ),
     ),
@@ -236,6 +246,8 @@ Future<GlobalKey> pumpCrossingsPage(
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = window;
   addTearDown(tester.view.reset);
+  final toasts = ZodiannToastController();
+  addTearDown(toasts.dispose);
   final wheelKey = GlobalKey();
   await tester.pumpWidget(
     ProviderScope(
@@ -244,6 +256,7 @@ Future<GlobalKey> pumpCrossingsPage(
         wheelEphemerisProvider.overrideWithValue(sunAtZeroPort()),
         wheelTimeZoneProvider.overrideWithValue(FixedOffsetTimeZone(120)),
         wheelCrossingSearchProvider.overrideWithValue(search),
+        wheelToastControllerProvider.overrideWithValue(toasts),
       ],
       child: crossingsApp(
         disableAnimations: reducedMotion,
