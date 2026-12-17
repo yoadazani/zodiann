@@ -215,19 +215,43 @@ void main() {
     fake.runs.single.progress(0.5);
     await tester.pump();
 
-    expect(find.text('מחשב חציות… 50%'), findsOneWidget);
-    expect(find.text('עצור'), findsOneWidget);
+    expect(find.text('מחשבים מעברים… 50%'), findsOneWidget);
+    expect(find.text('עצירה'), findsOneWidget);
     expect(tester.takeException(), isNull);
 
-    await tester.tap(find.text('עצור'));
+    await tester.tap(find.text('עצירה'));
     await tester.pump();
 
     expect(
-      find.text('החישוב בוטל. שנה את המסננים או התאריכים כדי לחשב שוב.'),
+      find.text('החישוב בוטל. שנו את המסננים או התאריכים כדי לחשב שוב.'),
       findsOneWidget,
     );
-    expect(toasts.entries.single.spec.dismissLabel, 'סגור');
+    expect(toasts.entries.single.spec.dismissLabel, 'סגירה');
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('progress steps do not rebuild the panel', (tester) async {
+    await pump(tester);
+    await tester.pump(_delay);
+    final before = debugPrintRebuildDirtyWidgets;
+    var rebuilds = 0;
+    debugPrintRebuildDirtyWidgets = true;
+    debugOnRebuildDirtyWidget = (element, builtOnce) {
+      if (element.widget is WheelCrossingsPanel) rebuilds++;
+    };
+    addTearDown(() {
+      debugPrintRebuildDirtyWidgets = before;
+      debugOnRebuildDirtyWidget = null;
+    });
+
+    for (final fraction in [0.1, 0.2, 0.3, 0.4, 0.5]) {
+      fake.runs.single.progress(fraction);
+      await tester.pump(const Duration(milliseconds: 120));
+    }
+
+    // The toast still follows the progress; the panel itself does not redraw.
+    expect(find.text('Computing crossings… 50%'), findsOneWidget);
+    expect(rebuilds, 0);
   });
 
   testWidgets('a result of a replaced search never shows', (tester) async {

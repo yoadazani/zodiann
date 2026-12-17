@@ -60,6 +60,8 @@ class _WheelCrossingsPanelState extends ConsumerState<WheelCrossingsPanel> {
   late final CrossingSearch _search;
   late final CrossingProgressReporter _reporter;
   int? _reportedRun;
+  CrossingSearchState? _shownState;
+  int? _shownRun;
 
   @override
   void initState() {
@@ -76,7 +78,14 @@ class _WheelCrossingsPanelState extends ConsumerState<WheelCrossingsPanel> {
     );
     _search = CrossingSearch(ref.read(wheelCrossingSearchProvider))
       ..addListener(() {
-        setState(() {});
+        // A progress step changes only the toast: the panel draws what the
+        // state is, not how far it has got.
+        if (!identical(_search.state, _shownState) ||
+            _search.runId != _shownRun) {
+          _shownState = _search.state;
+          _shownRun = _search.runId;
+          setState(() {});
+        }
         _syncReporter();
       });
     // Only the filter: playback changes the rest of the state continually.
