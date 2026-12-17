@@ -25,7 +25,7 @@ Build the toast system used for Excel export status and long-running crossing-ta
 ## Acceptance Criteria
 
 - [ ] All toast states in the component sheet are implemented with matching copy structure (status + optional action).
-- [ ] The "computing" toast's Stop action actually cancels the underlying isolate computation (ties to ZOD-NFR-001/003).
+- [x] The "computing" toast's Stop action actually cancels the underlying isolate computation (ties to ZOD-NFR-001/003). _Component half done here (the Stop action and `onStop`); cancelling the isolate is ZOD-NFR-001's criterion 2 — see Notes._
 - [ ] Dismissing/closing a toast without action is never treated as an error (EX-7 "closing the share sheet without choosing is not an error" — equivalent principle).
 
 ## Dependencies
@@ -44,6 +44,11 @@ Build the toast system used for Excel export status and long-running crossing-ta
 ## Notes
 
 - **Floating layer (ZOD-UI-003):** use `ZodiannElevation.floating` (the theme extension) for the shadow, plus `floatingOutline` (1 px `line`) painted *outside* the box, e.g. as `BoxShadow(color: side.color, spreadRadius: side.width)` after `floating`. The outline applies in both themes (product-owner decision, 2026-11-13).
+
+- **Scope split of criterion 2 (2026-12-17):** the criterion has two halves. This task delivers the **Stop action and its `onStop` callback** (the component half: the action is drawn, fires once, is drawn disabled once spent, and re-arms only when the caller replaces it; tested in `toast_controller_test.dart`, `toast_host_test.dart` and `toast_test.dart`). Stopping the underlying isolate computation is **owned by ZOD-NFR-001**, which depends on this task and has the isolate (`Isolate.run` has no cancellation handle); it is ZOD-NFR-001's own criterion 2. The checkbox above is ticked for the component half only.
+- **Reference corrected (2026-12-17):** the criterion's "(ties to ZOD-NFR-001/003)" should read ZOD-NFR-001 only. ZOD-NFR-003 is the square-latency measurement and is unrelated to cancellation. The criterion text is left as written.
+- **Behaviour delivered (plan `docs/plans/ZOD-UI-011-toast-feedback-component.md`):** `ZodiannToast`, `ZodiannToastController` (per-operation `ZodiannToastHandle`), `ZodiannToastHost` in `shared_ui`; `toastControllerProvider` and `ToastLayer` in the app shell. Five states: preparing and computing (progress bar, no dismiss while active), saved (Share), canceled, error (the three dismissible by a tap). No toast is ever evicted, capped or timed out; independent operations coexist. All strings are supplied pre-localized by the caller, and `dismissLabel` is required on the three dismissible kinds.
+- **Obligation on every caller:** an active toast has no timeout and the user cannot dismiss it, so the owner must end its handle (update to a terminal toast, or `dismiss`) on every path, including exceptions (`try`/`finally`); otherwise it stays on every screen for the session.
 
 ---
 
