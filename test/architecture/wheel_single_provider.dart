@@ -51,6 +51,9 @@ const Map<String, String> injectionProviders = {
   'wheelCrossingSearchProvider':
       'runs the crossing query off the UI thread, bound by the app '
       '(ZOD-WHL-021)',
+  'wheelToastControllerProvider':
+      'where the progress toast of a crossing search is shown, bound by the app '
+      'to its toast controller (ZOD-NFR-001, D7)',
   'wheelDeltaTForecastProvider':
       'the delta T forecast check for the moment, bound by the app from '
       'EphemerisStatus (ZOD-NFR-017, D8)',

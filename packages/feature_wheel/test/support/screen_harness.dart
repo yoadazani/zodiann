@@ -40,6 +40,8 @@ Future<void> pumpWheelScreen(
   tester.view.physicalSize = size;
   addTearDown(tester.view.reset);
   final linear = FunctionPort(longitude: (d) => d, speed: (_) => 1);
+  final toasts = ZodiannToastController();
+  addTearDown(toasts.dispose);
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
@@ -50,6 +52,7 @@ Future<void> pumpWheelScreen(
           wheelDeltaTForecastProvider.overrideWithValue(
             deltaTForecast ?? (_) => false,
           ),
+        wheelToastControllerProvider.overrideWithValue(toasts),
         wheelCrossingSearchProvider.overrideWithValue(
           search ?? searchOf((query) async => queryCrossings(linear, query)),
         ),

@@ -6,8 +6,9 @@ import 'package:astro_core/astro_core.dart' show CrossingQueryResult;
 /// Work for a crossing isolate: it computes the answer and reports progress, a
 /// fraction from 0 to 1, through the callback. It is sent to the isolate, so it
 /// may capture only values that can be sent.
-typedef CrossingCompute =
-    CrossingQueryResult Function(void Function(double fraction) onProgress);
+typedef CrossingCompute = CrossingQueryResult Function(
+  void Function(double fraction) onProgress,
+);
 
 /// One crossing computation in a background isolate (ARCH-1, ZOD-NFR-001).
 ///
