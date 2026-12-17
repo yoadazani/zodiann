@@ -49,6 +49,51 @@ Baseline drag (nothing computing) in the same runs: build p99 14.8 and 13.1, wor
 
 **Reading:** build p99 is still above 16 ms and the worst frame in run 2 is above 32 ms, so criterion 1 stays open. The change did not bring the figure under the rule; two runs are too few to say whether it moved it at all (27.1 and 21.4 against 28.4 before). The cause stays unestablished. Stop and the post-Stop search behaved as before in both runs (taps shown in 13 to 33 ms, 50 crossings after Stop). No further optimization was made.
 
+## Where the slow frames are (diagnosis)
+
+`integration_test/crossing_stop_performance_test.dart` now also prints every frame over 10 ms with its time after the search began. In every run the slow frames are three, and they are the same three:
+
+| Frame | When | Build ms (with the drag) |
+|---|---|---|
+| The filter changes and the search starts | 10 to 30 ms | 13.6 to 19.2 |
+| The progress toast appears | about 600 to 710 ms | up to 17 |
+| **The result arrives and the rows are built** | the last frame, about 1.9 to 2.0 s | **30.2 to 37.2** |
+
+The frames between them look like the baseline drag. Nothing points at the isolate slowing the interface down: the slow frames are not spread over the search (which GC pauses or CPU contention would give), and `FrameTimingSummarizer` reports no GC counts on this build (`-1`).
+
+**The result frame is slow with no drag at all.** `integration_test/crossing_result_frame_test.dart` runs the same eight searches with nothing else going on (build ms, 8 searches each):
+
+| Frame | No drag |
+|---|---|
+| The filter changes | 7.3 to 12.7 |
+| The progress toast appears | 4.4 to 9.7 |
+| **The result arrives** | **24.3 to 43.5, median 29.8** |
+
+So mounting the result rows takes about 25 to 30 ms on this phone before the wheel's own 8 to 10 ms drag frame is added. That alone is over the 16 ms budget and often over 32 ms.
+
+What a result frame does (Flutter's widget timeline, the average of 16 to 22 result frames, in English and in Hebrew, the same):
+
+- It builds 7 rows (the list shows what fits in 590 px) and lays out about 40 to 44 paragraphs, 6 or 7 per row, none twice.
+- Paragraph creation and layout is the largest part, about 10.5 to 11.8 ms (about 0.3 ms a paragraph), then painting, 5 to 6 ms, then about 8 ms spread over many small widgets: text, rows, semantics, focus, mouse, gesture.
+
+Experiments on the unchanged rows, no drag, 8 searches each, not committed:
+
+| Change tried | Result frame, median (range) ms |
+|---|---|
+| None | 29.8 (24.3 to 43.5) |
+| Rows replaced by empty boxes of the same height | 5.3 (4.3 to 8.0) |
+| The tap, focus and hover wrapper removed from each row | 25.1 (23.1 to 31.9) |
+| The astrological glyphs replaced by a letter | 27.2 (25.9 to 50.3) |
+| The previous rows kept mounted but hidden while computing, so the next result updates them | 23.5 (17.7 to 26.0) |
+
+The glyph fonts and the language are not the cause. No single widget is: the rows cost about 3.5 ms each, in text and widgets together.
+
+## What was changed, and what it gave
+
+Two costs found in the drag itself were removed, with a test each (a cache key was hashed three times a lookup, about sixty lookups a frame; the readout measured three texts with new painters every frame). The baseline drag, nothing computing, stayed at build p99 13.7 to 14.4 ms (13.1 to 14.8 before): the change is inside the noise and was not measurable on its own.
+
+Three runs of the whole test after those changes: build p99 while computing 19.2, 19.1 and 21.5 ms; worst frame 37.2, 32.5 and 32.6 ms. The criterion is still not met, and the result frame is the reason.
+
 ## Result: criterion 2 (Stop really stops)
 
 - **The isolate exits.** Ten Stops at 100 ms to 1000 ms after the toast appeared, each with a temporary instrument (removed, never committed). Just before `cancel()` killed the isolate it registered a second `ReceivePort` of its own through `Isolate.addOnExitListener` and started a stopwatch; the figure is the time from there to that port's exit message. The committed code closes its own port first, so it never sees the exit message; the instrument added the port and so measures the kill, not the committed path: 0.43 to 0.89 ms, median 0.52 ms (last run). An earlier run with a Stop at the same points gave 0.39 to 1.28 ms in nine of ten and **11.5 ms** in one. A Stop tap showed the canceled toast within 13 to 30 ms (a `tester.tap` plus one frame).
