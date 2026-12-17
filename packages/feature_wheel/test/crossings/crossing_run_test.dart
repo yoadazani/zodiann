@@ -86,9 +86,26 @@ void main() {
   });
 
   test('cancel before the isolate has started still stops it', () async {
-    final run = startCrossingIsolate(_runsForever())..cancel();
+    final directory = Directory.systemTemp.createTempSync('zodiann_run_');
+    addTearDown(() {
+      try {
+        directory.deleteSync(recursive: true);
+      } on FileSystemException {
+        // Windows may still hold the killed isolate's file for a moment.
+      }
+    });
+    final file = File('${directory.path}/beat');
+    int length() => file.existsSync() ? file.lengthSync() : 0;
+    final run = startCrossingIsolate(_heartbeat(file.path))..cancel();
 
     await expectLater(run.result, throwsA(isA<CrossingRunCanceled>()));
+    // The isolate was spawned after the cancel and must be killed as soon as it
+    // exists: if it were left running, its file would keep growing.
+    await _wait(400);
+    final lengthAfterStop = length();
+    await _wait(300);
+
+    expect(length(), lengthAfterStop);
   });
 
   test('cancel really stops the isolate: its work stops growing', () async {
