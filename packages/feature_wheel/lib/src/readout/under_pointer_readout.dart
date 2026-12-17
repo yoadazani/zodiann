@@ -7,6 +7,7 @@ import '../canvas/sign_element.dart';
 import '../state/wheel_state.dart';
 import 'bodies_near_pointer.dart';
 import 'pointer_chip.dart';
+import 'text_width_memo.dart';
 
 /// What is under the fixed pointer (ZOD-WHL-009, WH-7, MASTER §7.3): the
 /// position in display type, the sign, and one chip per body within
@@ -79,13 +80,24 @@ class UnderPointerReadout extends ConsumerWidget {
 
 /// The degree, sign glyph and sign name: on one line when they fit, otherwise
 /// the sign under the degree.
-class _Reading extends StatelessWidget {
+class _Reading extends StatefulWidget {
   const _Reading({required this.position});
 
   final ZodiacPosition position;
 
   @override
+  State<_Reading> createState() => _ReadingState();
+}
+
+class _ReadingState extends State<_Reading> {
+  // One per text: a drag changes the degree on every frame, the sign rarely.
+  final _degreeWidth = TextWidthMemo();
+  final _glyphWidth = TextWidthMemo();
+  final _nameWidth = TextWidthMemo();
+
+  @override
   Widget build(BuildContext context) {
+    final position = widget.position;
     final theme = Theme.of(context);
     final surfaces = theme.extension<ZodiannSurfaces>()!;
     final styles = theme.extension<ZodiannTextStyles>()!;
@@ -162,9 +174,15 @@ class _Reading extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final width =
-            _widthOf(context, degreeText, degreeStyle, TextDirection.ltr) +
-            _widthOf(context, glyphText, glyphStyle) +
-            _widthOf(context, nameText, nameStyle) +
+            _widthOf(
+              context,
+              _degreeWidth,
+              degreeText,
+              degreeStyle,
+              TextDirection.ltr,
+            ) +
+            _widthOf(context, _glyphWidth, glyphText, glyphStyle) +
+            _widthOf(context, _nameWidth, nameText, nameStyle) +
             2 * ZodiannSpace.s3;
         if (width <= constraints.maxWidth) return line([degree, glyph, name]);
         return Column(
@@ -184,6 +202,7 @@ class _Reading extends StatelessWidget {
   /// accessibility settings `Text` itself applies.
   static double _widthOf(
     BuildContext context,
+    TextWidthMemo memo,
     String value,
     TextStyle style, [
     TextDirection? direction,
@@ -198,15 +217,20 @@ class _Reading extends StatelessWidget {
         wordSpacing: MediaQuery.maybeWordSpacingOverrideOf(context),
       ),
     );
-    final painter = TextPainter(
-      text: TextSpan(text: value, style: effective),
-      textDirection: direction ?? Directionality.of(context),
-      textScaler: MediaQuery.textScalerOf(context),
-      locale: Localizations.maybeLocaleOf(context),
-      maxLines: 1,
-    )..layout();
-    final width = painter.width;
-    painter.dispose();
-    return width;
+    final textDirection = direction ?? Directionality.of(context);
+    final textScaler = MediaQuery.textScalerOf(context);
+    final locale = Localizations.maybeLocaleOf(context);
+    return memo.of((value, effective, textDirection, textScaler, locale), () {
+      final painter = TextPainter(
+        text: TextSpan(text: value, style: effective),
+        textDirection: textDirection,
+        textScaler: textScaler,
+        locale: locale,
+        maxLines: 1,
+      )..layout();
+      final width = painter.width;
+      painter.dispose();
+      return width;
+    });
   }
 }
