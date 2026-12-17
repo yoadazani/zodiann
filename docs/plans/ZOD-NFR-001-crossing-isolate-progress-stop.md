@@ -104,10 +104,10 @@
 
 **Interfaces:**
 - Consumes: `CrossingSearch` (`state`, `progress`, `stop()`), `ZodiannToastController`, `ZodiannToastSpec.computing`.
-- Produces: `final class CrossingProgressReporter { CrossingProgressReporter({required ZodiannToastController toasts, required String Function(int percent) message, required String stopLabel, required VoidCallback onStop, Duration delay = const Duration(milliseconds: 600), Duration throttle = const Duration(milliseconds: 100)}); void started(); void progressed(double fraction); void ended(); }`. `started` arms the delay timer; after it elapses and the search is still running, one toast is shown; `progressed` updates it (throttled); `ended` cancels the timer and dismisses the handle if any; every method is safe to call in any order and after `ended`. `wheelToastControllerProvider`: `Provider<ZodiannToastController>`, unbound throws a `StateError` naming the binding site.
+- Produces: `final class CrossingProgressReporter { CrossingProgressReporter({required ZodiannToastController toasts, required String Function(int percent) message, required String stopLabel, required VoidCallback onStop, Duration delay = const Duration(milliseconds: 600), Duration throttle = const Duration(milliseconds: 100)}); void started(); void progressed(double fraction); void ended(); }`. `started` arms the delay timer (called while a toast is shown it keeps that toast and resets it to 0%; called while the timer is armed it re-arms the timer; it never creates a second handle); after it elapses and the search is still running, one toast is shown; `progressed` updates it (throttled); `ended` cancels the timer and dismisses the handle if any; every method is safe to call in any order and after `ended`. `wheelToastControllerProvider`: `Provider<ZodiannToastController>`, unbound throws a `StateError` naming the binding site.
 - Strings: `crossingsComputingToast(int percent)`, `crossingsStop`, `crossingsStopped` (D4).
 
-- [ ] **Step 1: Write failing reporter tests** (`fakeAsync`): no toast before 600 ms, one toast after; `ended` before 600 ms shows none; progress updates are throttled and the message carries the rounded percent; `ended` dismisses (`handle.isActive` false); `onStop` is called on a tap of Stop (use `controller.fireAction`); a second `started` after `ended` works; `try { started; progressed; throw } finally { ended }` leaves `handle.isActive` false.
+- [ ] **Step 1: Write failing reporter tests** (`fakeAsync`): no toast before 600 ms, one toast after; `ended` before 600 ms shows none; progress updates are throttled and the message carries the rounded percent; `ended` dismisses (`handle.isActive` false); `onStop` is called on a tap of Stop (use `controller.fireAction`); a second `started` after `ended` works; `started` while a toast is shown keeps one toast at 0%, and `started` while the timer is armed re-arms it; `try { started; progressed; throw } finally { ended }` leaves `handle.isActive` false.
 - [ ] **Step 2: Write failing panel tests** (pump the panel with a fake search from Task 3's harness and a real `ZodiannToastController` override **and a real `ZodiannToastHost` mounted over it**, as `ToastLayer` does in the app; in (b) to (e) assert `tester.takeException()` is null): (a) a query slower than 600 ms shows a toast with Stop, a faster one none; (b) tapping Stop cancels the fake run, the toast is gone, the area shows `crossingsStopped` in a live region, no rows; (c) the result arriving ends the toast; (d) a failure ends the toast and shows `crossingsFailed`; (e) disposing the panel while computing cancels the run and the toast ends (`isActive` false) with no framework assertion; (e2) the very first request of a new panel and a request made while one runs both start the reporter; (f) a filter change while computing leaves at most one toast; (g) the Hebrew locale builds the new strings without overflow at text scale 2.0.
 - [ ] **Step 3: Run** both files; FAIL.
 - [ ] **Step 4: Implement** the reporter, the provider, the ARB strings (EN and HE; run the generator and checks exactly as `docs/plans/ZOD-UI-011-toast-feedback-component.md` does, including the `l10n:check` Melos script and the ZOD-L10-014 missing-key test; a root `pub get` deletes the tracked generated l10n files, restore them with `git checkout -- packages/shared_ui/lib/l10n`), and the panel wiring: the panel calls one idempotent `_syncReporter()` right after `listenManual(... fireImmediately)` in `initState` and on every `CrossingSearch` notification: while the state is `Computing` it calls `started()` once per `runId` and `progressed(progress)`; in any other state it calls `ended()`; `_Message` shows `crossingsStopped` for `CrossingSearchStopped`; `dispose` cancels the search, then ends the reporter with a flag that dismisses the handle in a post-frame callback (a toast host `setState` during `finalizeTree` asserts); the handle must be inactive after that frame. The panel redraws on each progress notification, at most about ten times per query, which is accepted.
@@ -116,7 +116,7 @@
 ### Task 5: App wiring
 
 **Files:**
-- Modify: `apps/astro_mobile/lib/src/di/ephemeris_wiring.dart`, `apps/astro_mobile/lib/src/di/app_overrides.dart` (the toast binding goes in `appOverrides`, not in `ephemerisOverrides`, whose file is the position-source choice only), `apps/astro_mobile/test/di/crossing_search_wiring_test.dart`, `apps/astro_mobile/test/navigation/wheel_route_test.dart` (override `wheelToastControllerProvider` too), `test/architecture/*` as the guards require
+- Modify: `apps/astro_mobile/lib/src/di/ephemeris_wiring.dart`, `apps/astro_mobile/lib/src/di/app_overrides.dart` (the toast binding goes in `appOverrides`, not in `ephemerisOverrides`, whose file is the position-source choice only), `apps/astro_mobile/test/di/crossing_search_wiring_test.dart`, `apps/astro_mobile/test/navigation/wheel_route_test.dart` (override `wheelToastControllerProvider` too), `apps/astro_mobile/test/di/astronomy_swap_test.dart` (lines 117-119) and `apps/astro_mobile/test/di/ephemeris_providers_test.dart` (lines 58-61), whose `expect(appOverrides, isEmpty)` assertions change to "`appOverrides` binds neither the ephemeris port nor `wheelCrossingSearchProvider`" (keep the test titles' intent), and the `app_overrides.dart` dartdoc, which now says it binds `wheelToastControllerProvider`, `test/architecture/*` as the guards require
 - Test: `apps/astro_mobile/test/di/crossing_search_wiring_test.dart`
 
 **Interfaces:**
@@ -126,7 +126,7 @@
 
 - [ ] **Step 1: Adapt and extend the wiring tests**: the existing assertions (primary, backup, no source, failing source, Pluto cache) now read `.result`; add (a) a multi-body query over a fake source reports increasing progress ending at 1.0 before the result; (b) timing-dependent, named so: a fake source built by a top-level helper sleeps per call so that the uncancelled query takes at least 5 s; `cancel()` after 200 ms completes `result` with `CrossingRunCanceled` within 1 s (the real evidence that the isolate stops is Task 2 test (d)); (c) `wheelToastControllerProvider` resolves to the same controller as `toastControllerProvider` in one container.
 - [ ] **Step 2: Run** `flutter test test/di` in `apps/astro_mobile`; FAIL.
-- [ ] **Step 3: Implement** the binding; delete `_searchInIsolate` and the `dart:isolate` import if now unused; keep the comment that the closure holds only sendable values.
+- [ ] **Step 3: Implement** the binding; rewrite the existing top-level `_searchInIsolate` (`ephemeris_wiring.dart:180`) to the new signature, with no `Isolate.run`; remove the `dart:isolate` import (the spawn is in `feature_wheel`); keep the comment that the closure holds only sendable values.
 - [ ] **Step 4: Fix** `wheel_route_test.dart` and any other override site; run, one package at a time: `apps/astro_mobile` `flutter test` (full), `flutter analyze`, `dart test test/architecture` at the repo root, `dart run melos run lint`. Expected: all exit 0.
 - [ ] **Step 5: Commit** `feat(ZOD-NFR-001): bind the cancellable crossing search and the toast`.
 
@@ -164,4 +164,14 @@
 | U1 | Needs user decision | `Isolate.spawn` instead of the spec's literal `Isolate.run` | Marked D1 `[call]`; reviewer recommends accepting |
 | U2 | Needs user decision | D5: dismiss plus inline line, or a canceled toast | Marked D5 `[call]`; reviewer recommends dismiss plus inline line |
 
-Open items: D1, D2, D3, D4, D5 await the owner.
+Open items after round 1: D1 to D5 await the owner.
+
+### Round 2 (focused on the revision) — verdict: needs user decision
+
+| ID | Severity | Finding | Outcome |
+|----|----------|---------|---------|
+| I1 | Important | The `appOverrides` binding breaks `astronomy_swap_test.dart` and `ephemeris_providers_test.dart` (`appOverrides` isEmpty) | Applied: both tests and the `app_overrides.dart` dartdoc added to Task 5 |
+| M1 | Minor | Task 5 Step 3 said delete `_searchInIsolate`, against its own Interfaces | Applied: rewrite it, drop the `dart:isolate` import |
+| M2 | Minor | `started()` undefined while a toast is already shown | Applied: contract and test added |
+
+Round 1's four Important findings were confirmed resolved. Two rounds are used; nothing is unresolved except the owner's decisions D1 to D5.
