@@ -1,11 +1,16 @@
-import 'package:astro_core/astro_core.dart'
-    show CrossingQuery, CrossingQueryResult;
+import 'package:astro_core/astro_core.dart' show CrossingQuery;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Answers one degree-crossing query without blocking the UI (ARCH-1).
-typedef WheelCrossingSearch = Future<CrossingQueryResult> Function(
-  CrossingQuery query,
-);
+import 'crossing_run.dart';
+
+/// Starts one degree-crossing query in the background (ARCH-1). [onProgress]
+/// gets each fraction, 0 to 1, the computation reports. The returned run can be
+/// stopped (ZOD-NFR-001).
+typedef WheelCrossingSearch =
+    CrossingRun Function(
+      CrossingQuery query,
+      void Function(double fraction) onProgress,
+    );
 
 /// The wheel's crossing search (ZOD-WHL-021): the app binds it to a background
 /// isolate over the position source it chose, which a feature package cannot

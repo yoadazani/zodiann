@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
 
 import '../support/crossing_ports.dart';
+import '../support/crossing_run_fakes.dart';
 import '../support/crossings_harness.dart';
 
 const _computing = 'Computing crossings…';
@@ -56,7 +57,7 @@ class _Recorder {
 FunctionPort _linear() => FunctionPort(longitude: (d) => d, speed: (_) => 1);
 
 WheelCrossingSearch _always(CrossingQueryResult result) =>
-    (_) async => result;
+    searchOf((_) async => result);
 
 CrossingQuerySuccess _rows(int count, {int? total}) => CrossingQuerySuccess(
   rows: [
@@ -129,7 +130,7 @@ void main() {
     tester,
   ) async {
     final search = _Recorder(_linear());
-    await pumpCrossingsPanel(tester, search.run);
+    await pumpCrossingsPanel(tester, searchOf(search.run));
 
     expect(search.queries.single.allRows, isFalse);
     expect(search.port.asked, const AllExceptMoon().included.toSet());
@@ -161,7 +162,7 @@ void main() {
         speed: (d) => (3 * x(d) * x(d) - 900) / 20000,
       ),
     );
-    await pumpCrossingsPanel(tester, search.run);
+    await pumpCrossingsPanel(tester, searchOf(search.run));
 
     _controller(tester).setCrossingFilter(
       CrossingFilter(
@@ -222,10 +223,13 @@ void main() {
 
   testWidgets('while computing there are no rows, old or new', (tester) async {
     final answers = <Completer<CrossingQueryResult>>[];
-    await pumpCrossingsPanel(tester, (_) {
-      answers.add(Completer());
-      return answers.last.future;
-    });
+    await pumpCrossingsPanel(
+      tester,
+      searchOf((_) {
+        answers.add(Completer());
+        return answers.last.future;
+      }),
+    );
     _expectOnly(tester, _computing);
 
     answers[0].complete(_rows(2));
@@ -303,7 +307,7 @@ void main() {
   testWidgets('a search that throws is said', (tester) async {
     await pumpCrossingsPanel(
       tester,
-      (_) => Future<CrossingQueryResult>.error(StateError('isolate')),
+      searchOf((_) => Future<CrossingQueryResult>.error(StateError('isolate'))),
     );
 
     _expectOnly(tester, _failed);
@@ -336,7 +340,7 @@ void main() {
     tester,
   ) async {
     final search = _Recorder(_linear());
-    await pumpCrossingsPanel(tester, search.run);
+    await pumpCrossingsPanel(tester, searchOf(search.run));
 
     final controller = _controller(tester)..setPointerLongitude(10);
     controller.play();
@@ -349,7 +353,7 @@ void main() {
 
   testWidgets('leaving while the search runs is safe', (tester) async {
     final answer = Completer<CrossingQueryResult>();
-    await pumpCrossingsPanel(tester, (_) => answer.future);
+    await pumpCrossingsPanel(tester, searchOf((_) => answer.future));
 
     await tester.pumpWidget(const SizedBox());
     answer.complete(_rows(1));

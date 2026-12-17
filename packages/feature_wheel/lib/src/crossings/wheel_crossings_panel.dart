@@ -162,6 +162,8 @@ class _WheelCrossingsPanelState extends ConsumerState<WheelCrossingsPanel> {
         message = l10n.crossingsComputing;
       case CrossingSearchError():
         message = l10n.crossingsFailed;
+      case CrossingSearchStopped():
+        break;
       case CrossingSearchDone(:final result):
         switch (result) {
           case CrossingQuerySuccess(rows: final found, :final total):

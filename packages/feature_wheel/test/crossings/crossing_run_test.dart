@@ -93,7 +93,13 @@ void main() {
 
   test('cancel really stops the isolate: its work stops growing', () async {
     final directory = Directory.systemTemp.createTempSync('zodiann_run_');
-    addTearDown(() => directory.deleteSync(recursive: true));
+    addTearDown(() {
+      try {
+        directory.deleteSync(recursive: true);
+      } on FileSystemException {
+        // Windows may still hold the killed isolate's file for a moment.
+      }
+    });
     final path = '${directory.path}/beat';
     final run = startCrossingIsolate(_heartbeat(path));
     unawaited(run.result.then((_) {}, onError: (_) {}));

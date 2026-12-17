@@ -7,6 +7,7 @@ import 'package:feature_wheel/src/readout/pointer_chip.dart' show PointerChip;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'support/crossing_run_fakes.dart' show searchOf;
 import 'support/drag_harness.dart' show dragThrough, drawnGeometry;
 import 'support/screen_harness.dart';
 
@@ -56,7 +57,7 @@ void main() {
       tester,
     ) async {
       final search = _CountingSearch();
-      await pumpWheelScreen(tester, search: (q) => search.call(q));
+      await pumpWheelScreen(tester, search: searchOf((q) => search.call(q)));
       await tester.pump();
       final field = find.descendant(
         of: find.byType(WheelTimeField),
@@ -238,9 +239,11 @@ void main() {
       await pumpWheelScreen(
         tester,
         size: const Size(390, 844),
-        search: (_) async => CrossingQuerySuccess(
-          rows: [for (var i = 0; i < 100; i++) _row(i)],
-          total: 100,
+        search: searchOf(
+          (_) async => CrossingQuerySuccess(
+            rows: [for (var i = 0; i < 100; i++) _row(i)],
+            total: 100,
+          ),
         ),
       );
       await tester.pump();

@@ -1,9 +1,10 @@
-// ZOD-WHL-021: one crossing query at a time, newest wins.
-import 'dart:async';
-
+// ZOD-WHL-021, ZOD-NFR-001: one crossing query at a time, newest wins; a
+// running query can be stopped, and a new request or a dispose stops it.
 import 'package:astro_core/astro_core.dart';
 import 'package:feature_wheel/src/crossings/crossing_search.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../support/crossing_run_fakes.dart';
 
 CrossingQuery _query(int day) => CrossingQuery(
   bodies: const AllExceptMoon(),
@@ -14,30 +15,18 @@ CrossingQuery _query(int day) => CrossingQuery(
 CrossingQuerySuccess _answer(int total) =>
     CrossingQuerySuccess(rows: const [], total: total);
 
-/// A runner whose answers the test gives by hand.
-class _Runner {
-  final queries = <CrossingQuery>[];
-  final answers = <Completer<CrossingQueryResult>>[];
-
-  Future<CrossingQueryResult> run(CrossingQuery query) {
-    queries.add(query);
-    answers.add(Completer());
-    return answers.last.future;
-  }
-}
-
 int _total(CrossingSearchState state) =>
     ((state as CrossingSearchDone).result as CrossingQuerySuccess).total;
 
 void main() {
-  late _Runner runner;
+  late FakeSearch fake;
   late CrossingSearch search;
   late int notified;
   var disposed = false;
 
   setUp(() {
-    runner = _Runner();
-    search = CrossingSearch(runner.run);
+    fake = FakeSearch();
+    search = CrossingSearch(fake.call);
     notified = 0;
     disposed = false;
     search.addListener(() => notified++);
@@ -55,76 +44,121 @@ void main() {
     search.request(a);
 
     expect(search.state, isA<CrossingSearchComputing>());
-    expect(runner.queries, [a]);
+    expect(fake.queries, [a]);
 
-    runner.answers[0].complete(_answer(7));
+    fake.runs[0].complete(_answer(7));
     await pumpEventQueue();
 
     expect(_total(search.state), 7);
     expect(notified, greaterThan(0));
   });
 
-  test('while one runs only the newest next one is kept', () async {
-    search
-      ..request(a)
-      ..request(b)
-      ..request(c);
-    expect(runner.queries, [a]);
+  test('progress reaches the search and notifies', () async {
+    search.request(a);
+    final before = notified;
 
-    runner.answers[0].complete(_answer(1));
-    await pumpEventQueue();
+    fake.runs[0].progress(0.4);
 
-    expect(search.state, isA<CrossingSearchComputing>());
-    expect(runner.queries, [a, c]);
-
-    runner.answers[1].complete(_answer(3));
-    await pumpEventQueue();
-
-    expect(_total(search.state), 3);
+    expect(search.progress, 0.4);
+    expect(notified, before + 1);
   });
 
-  test('a superseded failure is dropped and the next one runs', () async {
+  test('stop cancels the run once and shows the stopped state', () async {
+    search.request(a);
+
+    search.stop();
+
+    expect(fake.runs[0].cancelCount, 1);
+    expect(search.state, isA<CrossingSearchStopped>());
+
+    fake.runs[0].complete(_answer(9));
+    await pumpEventQueue();
+
+    expect(search.state, isA<CrossingSearchStopped>());
+  });
+
+  test('stop twice, and stop with nothing running, change nothing', () async {
+    search.stop();
+    expect(search.state, isA<CrossingSearchComputing>());
+    expect(notified, 0);
+
+    search.request(a);
+    fake.runs[0].complete(_answer(1));
+    await pumpEventQueue();
+    final before = notified;
+
+    search.stop();
+    expect(search.state, isA<CrossingSearchDone>());
+    expect(notified, before);
+    expect(fake.runs[0].cancelCount, 0);
+
+    search.request(b);
+    search
+      ..stop()
+      ..stop();
+    expect(fake.runs[1].cancelCount, 1);
+  });
+
+  test('a request while one runs cancels it and starts the new one', () async {
     search
       ..request(a)
       ..request(b);
 
-    runner.answers[0].completeError(StateError('boom'));
-    await pumpEventQueue();
-
+    expect(fake.runs[0].cancelCount, 1);
+    expect(fake.queries, [a, b]);
     expect(search.state, isA<CrossingSearchComputing>());
-    expect(runner.queries, [a, b]);
 
-    runner.answers[1].complete(_answer(2));
+    fake.runs[1].complete(_answer(2));
     await pumpEventQueue();
 
     expect(_total(search.state), 2);
   });
 
-  test('a new request after an answer is computing at once', () async {
-    search.request(a);
-    runner.answers[0].complete(_answer(1));
+  test('only the newest of several requests is answered', () async {
+    search
+      ..request(a)
+      ..request(b)
+      ..request(c);
+    fake.runs[0].complete(_answer(1));
+    fake.runs[1].complete(_answer(2));
+    fake.runs[2].complete(_answer(3));
     await pumpEventQueue();
-    final before = notified;
 
+    expect(_total(search.state), 3);
+  });
+
+  test('late progress of a canceled run is ignored', () async {
+    search.request(a);
+    fake.runs[0].progress(0.3);
     search.request(b);
+    expect(search.progress, 0);
 
-    expect(search.state, isA<CrossingSearchComputing>());
-    expect(notified, before + 1);
+    fake.runs[0].progress(0.9);
+
+    expect(search.progress, 0);
   });
 
   test('a failed run is an error, and the next request runs', () async {
     search.request(a);
-    runner.answers[0].completeError(StateError('boom'));
+    fake.runs[0].fail(StateError('boom'));
     await pumpEventQueue();
 
     expect(search.state, isA<CrossingSearchError>());
 
     search.request(b);
-    expect(runner.queries, [a, b]);
+    expect(fake.queries, [a, b]);
   });
 
-  test('a runner that throws at once is an error', () async {
-    final throwing = CrossingSearch((_) => throw StateError('unbound'));
+  test('our own cancel is not an error', () async {
+    search.request(a);
+    search.stop();
+    await pumpEventQueue();
+
+    expect(search.state, isA<CrossingSearchStopped>());
+  });
+
+  test('a search that throws at once is an error', () async {
+    final throwing = CrossingSearch((_, _) => throw StateError('unbound'));
     addTearDown(throwing.dispose);
 
     throwing.request(a);
@@ -133,18 +167,30 @@ void main() {
     expect(throwing.state, isA<CrossingSearchError>());
   });
 
-  test('after dispose a late answer does nothing', () async {
-    search
-      ..request(a)
-      ..request(b);
+  test('dispose while running cancels once and nothing notifies', () async {
+    search.request(a);
     search.dispose();
     disposed = true;
     final before = notified;
 
-    runner.answers[0].complete(_answer(1));
+    fake.runs[0].progress(0.5);
+    fake.runs[0].complete(_answer(1));
     await pumpEventQueue();
 
+    expect(fake.runs[0].cancelCount, 1);
     expect(notified, before);
-    expect(runner.queries, [a]);
+  });
+
+  test('every request, the first included, changes runId and notifies', () {
+    final first = search.runId;
+    final startNotified = notified;
+
+    search.request(a);
+    final second = search.runId;
+    search.request(b);
+    final third = search.runId;
+
+    expect({first, second, third}, hasLength(3));
+    expect(notified, startNotified + 2);
   });
 }
