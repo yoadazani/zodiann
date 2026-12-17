@@ -175,15 +175,23 @@ void main() {
     expect(find.text('Saved file'), findsOneWidget);
   });
 
-  testWidgets('with the keyboard open the toast sits 16 above the keyboard, '
-      'not offset twice', (tester) async {
-    await _pump(tester);
-    _toasts(tester).show(_saved('Saved file'));
-    await tester.pump();
-    tester.view.viewInsets = const FakeViewPadding(bottom: 300);
-    await tester.pumpAndSettle();
-    expect(_toastRect(tester, 'Saved file').bottom, 800 - 300 - 16);
-  });
+  testWidgets(
+    'with the keyboard open the toast moves to the top, 16 below the top bar '
+    'the top safe area, and returns when the keyboard closes',
+    (tester) async {
+      await _pump(tester);
+      _toasts(tester).show(_saved('Saved file'));
+      await tester.pump();
+      final bottom = _toastRect(tester, 'Saved file');
+      tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+      await tester.pumpAndSettle();
+      final bar = tester.getRect(find.byType(ZodiannTopBar));
+      expect(_toastRect(tester, 'Saved file').top, bar.bottom + 16);
+      tester.view.viewInsets = FakeViewPadding.zero;
+      await tester.pumpAndSettle();
+      expect(_toastRect(tester, 'Saved file'), bottom);
+    },
+  );
 
   testWidgets('a handle used from code outside any widget updates the '
       'screen', (tester) async {

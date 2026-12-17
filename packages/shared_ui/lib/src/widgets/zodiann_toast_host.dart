@@ -43,7 +43,8 @@ class ZodiannToastHost extends StatefulWidget {
   State<ZodiannToastHost> createState() => _ZodiannToastHostState();
 }
 
-class _ZodiannToastHostState extends State<ZodiannToastHost> {
+class _ZodiannToastHostState extends State<ZodiannToastHost>
+    with WidgetsBindingObserver {
   final ScrollController _scroll = ScrollController();
 
   /// Ids already seen, so only a toast's first appearance is announced.
@@ -53,6 +54,7 @@ class _ZodiannToastHostState extends State<ZodiannToastHost> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _seen.addAll(widget.controller.entries.map((e) => e.id));
     _count = widget.controller.entries.length;
     widget.controller.addListener(_changed);
@@ -73,9 +75,17 @@ class _ZodiannToastHostState extends State<ZodiannToastHost> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     widget.controller.removeListener(_changed);
     _scroll.dispose();
     super.dispose();
+  }
+
+  @override
+  void didChangeMetrics() {
+    // The keyboard may open without the body's MediaQuery changing (a Scaffold
+    // removes it), and the stack moves with it.
+    if (mounted) setState(() {});
   }
 
   void _changed() {
@@ -124,6 +134,11 @@ class _ZodiannToastHostState extends State<ZodiannToastHost> {
 
   Widget _layer(BuildContext context, List<ZodiannToastEntry> entries) {
     final media = MediaQuery.of(context);
+    // The raw view inset, not [media]'s: a Scaffold removes the keyboard from the
+    // body's MediaQuery when it resizes the body, yet the keyboard is open.
+    final keyboardOpen =
+        MediaQueryData.fromView(View.of(context)).viewInsets.bottom > 0;
+    final top = media.padding.top + ZodiannSpace.s4;
     final bottom =
         media.viewInsets.bottom + media.padding.bottom + ZodiannSpace.s4;
     final controller = widget.controller;
@@ -132,16 +147,21 @@ class _ZodiannToastHostState extends State<ZodiannToastHost> {
       builder: (context, box) => Padding(
         padding: EdgeInsets.fromLTRB(
           ZodiannSpace.s4,
-          0,
+          keyboardOpen ? top : 0,
           ZodiannSpace.s4,
-          bottom,
+          keyboardOpen ? 0 : bottom,
         ),
         child: Align(
-          alignment: Alignment.bottomCenter,
+          alignment: keyboardOpen
+              ? Alignment.topCenter
+              : Alignment.bottomCenter,
           child: ConstrainedBox(
             constraints: BoxConstraints(
               maxWidth: ZodiannSize.toastMaxWidth,
-              maxHeight: box.maxHeight * ZodiannSize.toastMaxHeightFraction,
+              maxHeight:
+                  (box.maxHeight -
+                      (keyboardOpen ? top + media.viewInsets.bottom : 0)) *
+                  ZodiannSize.toastMaxHeightFraction,
             ),
             // `reverse` puts item 0 at the bottom edge, so the list is read
             // newest first: the newest is nearest the bottom and the oldest at

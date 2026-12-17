@@ -231,18 +231,82 @@ void main() {
       expect(r.right, 360 - ZodiannSpace.s4);
     });
 
-    testWidgets('with the keyboard open it sits above the keyboard', (
+    testWidgets('with the keyboard open the whole stack moves to the top, '
+        'below the top safe area, and returns to the bottom when it closes', (
       tester,
     ) async {
       final c = ZodiannToastController();
       addTearDown(c.dispose);
-      await _pump(tester, c, _Page(), paddingBottom: 34, insetsBottom: 300);
-      c.show(_error('Export failed'));
+      await _pump(tester, c, _Page(), paddingBottom: 34);
+      c.show(_error('first'));
+      c.show(_error('second'));
       await tester.pump();
+      final bottomRect = _rectOf(tester, 'second');
+      tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+      await tester.pump();
+      expect(_rectOf(tester, 'first').top, ZodiannSpace.s4);
       expect(
-        _rectOf(tester, 'Export failed').bottom,
-        lessThanOrEqualTo(_screen.height - 300 - ZodiannSpace.s4),
+        _rectOf(tester, 'second').top,
+        greaterThan(_rectOf(tester, 'first').top),
+        reason: 'the order is kept',
       );
+      expect(find.text('first'), findsOneWidget);
+      expect(find.text('second'), findsOneWidget);
+      tester.view.viewInsets = FakeViewPadding.zero;
+      await tester.pump();
+      expect(_rectOf(tester, 'second'), bottomRect);
+    });
+
+    testWidgets('under a Scaffold the keyboard still moves the stack up top '
+        'and never covers the focused field', (tester) async {
+      final c = ZodiannToastController();
+      addTearDown(c.dispose);
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = _screen;
+      tester.view.padding = const FakeViewPadding(top: 24);
+      tester.view.viewPadding = const FakeViewPadding(top: 24);
+      addTearDown(tester.view.reset);
+      final focus = FocusNode();
+      addTearDown(focus.dispose);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ZodiannTheme.graphite,
+          home: Scaffold(
+            body: ZodiannToastHost(
+              controller: c,
+              child: SingleChildScrollView(
+                child: Column(
+                  children: [
+                    const SizedBox(height: 900),
+                    TextField(focusNode: focus),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      for (var i = 0; i < 12; i++) {
+        c.show(_error('toast $i'));
+      }
+      await tester.pump();
+      await tester.scrollUntilVisible(
+        find.byType(TextField),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(find.byType(TextField));
+      await tester.pumpAndSettle();
+      tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+      await tester.pumpAndSettle();
+      // What Flutter does for a focused field when the keyboard opens.
+      await tester.ensureVisible(find.byType(TextField));
+      await tester.pumpAndSettle();
+      final field = tester.getRect(find.byType(TextField));
+      final stack = tester.getRect(find.byType(ListView));
+      expect(stack.top, lessThan(100), reason: 'at the top');
+      expect(stack.overlaps(field), isFalse);
+      expect(field.bottom, lessThanOrEqualTo(_screen.height - 300));
     });
 
     testWidgets('right to left and both themes build', (tester) async {
