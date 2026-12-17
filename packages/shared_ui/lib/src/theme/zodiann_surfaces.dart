@@ -26,6 +26,7 @@ final class ZodiannSurfaces extends ThemeExtension<ZodiannSurfaces> {
     required this.danger,
     required this.ok,
     required this.dangerSoft,
+    required this.onDangerSolid,
   });
 
   /// `bg`.
@@ -89,6 +90,12 @@ final class ZodiannSurfaces extends ThemeExtension<ZodiannSurfaces> {
   /// §2.1, so it is deliberately **not** in [tokens] (ZOD-UI-005, O1).
   final Color dangerSoft;
 
+  /// The label on a solid `danger` fill (kit.css `.btn.danger.solid`). Not a
+  /// MASTER token, so deliberately **not** in [tokens]. Near-black in the dark
+  /// theme and white in the light one, so the label meets WCAG AA at rest,
+  /// hover and pressed (ZOD-NFR-009).
+  final Color onDangerSolid;
+
   /// Every colour token under its MASTER name, in MASTER order.
   Map<String, Color> get tokens => {
     'bg': bg,
@@ -134,6 +141,7 @@ final class ZodiannSurfaces extends ThemeExtension<ZodiannSurfaces> {
     Color? danger,
     Color? ok,
     Color? dangerSoft,
+    Color? onDangerSolid,
   }) => ZodiannSurfaces(
     bg: bg ?? this.bg,
     bgRaised: bgRaised ?? this.bgRaised,
@@ -155,6 +163,7 @@ final class ZodiannSurfaces extends ThemeExtension<ZodiannSurfaces> {
     danger: danger ?? this.danger,
     ok: ok ?? this.ok,
     dangerSoft: dangerSoft ?? this.dangerSoft,
+    onDangerSolid: onDangerSolid ?? this.onDangerSolid,
   );
 
   @override
@@ -181,6 +190,7 @@ final class ZodiannSurfaces extends ThemeExtension<ZodiannSurfaces> {
       danger: Color.lerp(danger, other.danger, t)!,
       ok: Color.lerp(ok, other.ok, t)!,
       dangerSoft: Color.lerp(dangerSoft, other.dangerSoft, t)!,
+      onDangerSolid: Color.lerp(onDangerSolid, other.onDangerSolid, t)!,
     );
   }
 }

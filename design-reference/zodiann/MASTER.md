@@ -48,7 +48,7 @@ Components reference semantic tokens only (ARCH-7). Flutter: put them in `ColorS
 | `on-accent` | `#0A0A0B` | `#FFFFFF` | Text and icons on an accent fill |
 | `focus` | `#FFFFFF` | `#0B0C0E` | 2 px keyboard focus ring, offset 2 |
 | `scrim` | `rgba(0,0,0,.72)` | `rgba(11,12,14,.40)` | Drawer and dialog backdrop |
-| `danger` | `#F2555A` | `#DC3545` | Errors, destructive actions |
+| `danger` | `#F2555A` | `#C42F3D` | Errors, destructive actions. Light is darker than kit.css's `#DC3545` so error text and the white solid-button label reach 4.5:1 on the light surfaces (ZOD-NFR-009) |
 | `ok` | `#34D399` | `#15803D` | Success status dot |
 
 ### 2.2 Square of Nine (Appendix D)
@@ -70,8 +70,8 @@ Components reference semantic tokens only (ARCH-7). Flutter: put them in `ColorS
 | Group | Token: dark / light |
 |---|---|
 | Elements | `fire` `#F2735A` / `#D9472B`, `earth` `#7CC47F` / `#2F8F3E`, `air` `#E8D06E` / `#A88600`, `water` `#5AA9FF` / `#1F6FD6`. Sign sector tint = element colour at 10 % (dark) / 9 % (light) |
-| Aspects | `asp-conj` `#F5A524` / `#D97706` (amber), `asp-soft` `#2DD4BF` / `#0E9F8E` (turquoise: sextile, trine), `asp-hard` `#F2555A` / `#DC3545` (red: square, opposition). The retrograde mark ℞ uses `asp-hard` |
-| Bodies | sun `#F5C042`/`#B98500`, moon `#D4D8E0`/`#646A74`, mercury `#8EC5E8`/`#2B7DB0`, venus `#F0A3C0`/`#C2457A`, mars `#F2555A`/`#DC3545`, jupiter `#F29E5C`/`#C4621A`, saturn `#C9B37E`/`#7D6A33`, uranus `#4FD1C5`/`#0E8C82`, neptune `#7B93FF`/`#3D5AE0`, pluto `#B48CF2`/`#7A45C9`, node `#9CA1AB`/`#646A74` |
+| Aspects | `asp-conj` `#F5A524` / `#C26A05` (amber), `asp-soft` `#2DD4BF` / `#0D8F80` (turquoise: sextile, trine). Light `asp-conj` and `asp-soft` are darker than kit.css's `#D97706` and `#0E9F8E` so the chords, drawn at 90 % on `bg-raised`, reach 3:1 (ZOD-NFR-009), `asp-hard` `#F2555A` / `#DC3545` (red: square, opposition). The retrograde mark ℞ uses `asp-hard` |
+| Bodies | sun `#F5C042`/`#B38100` (light is darker than kit.css's `#B98500` so the true-position dot reaches 3:1 on the inner disc, ZOD-NFR-009), moon `#D4D8E0`/`#646A74`, mercury `#8EC5E8`/`#2B7DB0`, venus `#F0A3C0`/`#C2457A`, mars `#F2555A`/`#DC3545`, jupiter `#F29E5C`/`#C4621A`, saturn `#C9B37E`/`#7D6A33`, uranus `#4FD1C5`/`#0E8C82`, neptune `#7B93FF`/`#3D5AE0`, pluto `#B48CF2`/`#7A45C9`, node `#9CA1AB`/`#646A74` |
 
 A body is never identified by colour alone. Its glyph is always drawn, and its name appears wherever there is room.
 
@@ -294,7 +294,7 @@ See `components/components_{dark,light}.png`.
   - Secondary: `surface-2` with a `line` border (the default).
   - Accent outline: time and anchor shortcuts (Now, Show up to today, Anchor to …).
   - Quiet: Cancel.
-  - Danger: outline, or solid inside a confirmation dialog.
+  - Danger: outline, or solid inside a confirmation dialog. The solid label is white on the light theme and the near-black `on-accent` on the dark theme, where white on `danger` is under 4.5:1 (ZOD-NFR-009).
   - States: hover lightens one step (+12 %), focus shows a 2 px `focus` ring offset 2, pressed moves 1 px down and darkens 6 %, disabled is 42 % opacity.
   - Rule: at most one primary per region.
 - **Inputs:**
@@ -307,7 +307,7 @@ See `components/components_{dark,light}.png`.
   - The selected thumb is `surface-3` with an inset 1 px `accent-line` ring, and its icon is full-strength `text`.
   - A planned option (Sidereal) shows at 40 % opacity.
 - **Others:** switch, orb stepper (− value +), body chips (on = `accent-soft` plus `accent-line`), radio list for the ephemeris source.
-- **Tags:** 24 high, 6 radius, 12/600. There are highlight tags, outline tags for Today and Center, a neutral tag for modes and an accent tag.
+- **Tags:** 24 high, 6 radius, 12/600. There are highlight tags, outline tags for Today and Center, a neutral tag for modes and an accent tag. In the light theme the Today and Center tags use the neutral `#4B5059` ink with the hue on the outline, because the hue itself is under 4.5:1 on the surface (ZOD-NFR-009).
 - **Tables:**
   - Header 12/500 `text-3`, in sentence case.
   - Rows 44 with a `line-soft` divider.

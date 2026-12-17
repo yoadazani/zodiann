@@ -21,6 +21,8 @@ final class SquareColors extends ThemeExtension<SquareColors> {
     required this.today,
     required this.selOuter,
     required this.selInner,
+    required this.centerTagInk,
+    required this.todayTagInk,
   });
 
   /// `axis-fill`.
@@ -68,6 +70,15 @@ final class SquareColors extends ThemeExtension<SquareColors> {
   /// `sel-inner`.
   final Color selInner;
 
+  /// The text of the Center and Today outline tags. Not a MASTER token, so not
+  /// in [tokens]. The dark theme uses the hue itself; the light hue is below
+  /// 4.5:1 on the surface, so light uses a neutral ink and the outline carries
+  /// the hue (ZOD-NFR-009, D6).
+  final Color centerTagInk;
+
+  /// See [centerTagInk].
+  final Color todayTagInk;
+
   /// Every colour token under its MASTER name, in MASTER order.
   Map<String, Color> get tokens => {
     'axis-fill': axisFill,
@@ -104,6 +115,8 @@ final class SquareColors extends ThemeExtension<SquareColors> {
     Color? today,
     Color? selOuter,
     Color? selInner,
+    Color? centerTagInk,
+    Color? todayTagInk,
   }) => SquareColors(
     axisFill: axisFill ?? this.axisFill,
     axisInk: axisInk ?? this.axisInk,
@@ -120,6 +133,8 @@ final class SquareColors extends ThemeExtension<SquareColors> {
     today: today ?? this.today,
     selOuter: selOuter ?? this.selOuter,
     selInner: selInner ?? this.selInner,
+    centerTagInk: centerTagInk ?? this.centerTagInk,
+    todayTagInk: todayTagInk ?? this.todayTagInk,
   );
 
   @override
@@ -141,6 +156,8 @@ final class SquareColors extends ThemeExtension<SquareColors> {
       today: Color.lerp(today, other.today, t)!,
       selOuter: Color.lerp(selOuter, other.selOuter, t)!,
       selInner: Color.lerp(selInner, other.selInner, t)!,
+      centerTagInk: Color.lerp(centerTagInk, other.centerTagInk, t)!,
+      todayTagInk: Color.lerp(todayTagInk, other.todayTagInk, t)!,
     );
   }
 }

@@ -118,6 +118,16 @@ Map<String, Color> _all(ZodiannTokens t) => {
 
 String _hex(int argb) => argb.toRadixString(16).padLeft(8, '0').toUpperCase();
 
+/// Light values the ZOD-NFR-009 audit moved away from the design reference so
+/// text and glyphs reach WCAG AA (owner decisions D4, D5, 2026-12-16).
+/// Name -> the reference (kit.css and swatch image) value.
+const _auditDeviations = {
+  'danger': 0xFFDC3545,
+  'asp-conj': 0xFFD97706,
+  'sun': 0xFFB98500,
+  'asp-soft': 0xFF0E9F8E,
+};
+
 void main() {
   final pngs = <String, _Png>{};
   final tokens = {'graphite': graphiteTokens, 'porcelain': porcelainTokens};
@@ -160,6 +170,15 @@ void main() {
             );
           }
           final token = all[name]!;
+          if (theme == 'porcelain' && _auditDeviations.containsKey(name)) {
+            expect(
+              _hex(centre),
+              _hex(_auditDeviations[name]!),
+              reason: '$name reference value',
+            );
+            expect(_hex(token.toARGB32()), isNot(_hex(centre)), reason: name);
+            continue;
+          }
           if (token.a == 1) {
             expect(_hex(centre), _hex(token.toARGB32()), reason: name);
           } else {

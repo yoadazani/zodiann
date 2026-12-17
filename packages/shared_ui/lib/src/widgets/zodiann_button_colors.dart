@@ -79,7 +79,7 @@ final class ZodiannButtonColors {
     ZodiannButtonVariant.dangerSolid => ZodiannButtonColors(
       fill: s.danger,
       border: s.danger,
-      label: ZodiannStates.onDangerSolid,
+      label: s.onDangerSolid,
     ),
   };
 

@@ -266,7 +266,17 @@ void main() {
               '(layout ${render.layoutWidth}, Chrome ${t.chromeWidth})',
         );
         _channels(flutter.fill, design.fill, 1, 'fill');
-        _channels(flutter.label, design.label, 3, 'label');
+        // ZOD-NFR-009 (D6): the light Center and Today ink is neutral, not the
+        // sheet's hue; the label is held to that token instead.
+        final sq = sheet.theme.extension<SquareColors>()!;
+        final inkToken = switch (t.variant) {
+          ZodiannTagVariant.center when sheetName == 'light' =>
+            sq.centerTagInk.toARGB32(),
+          ZodiannTagVariant.today when sheetName == 'light' =>
+            sq.todayTagInk.toARGB32(),
+          _ => null,
+        };
+        _channels(flutter.label, inkToken ?? design.label, 3, 'label');
         expect(flutter.cornerOuter, design.cornerOuter, reason: 'cornerOuter');
         expect(flutter.cornerInner, design.cornerInner, reason: 'cornerInner');
         if (_outlined.contains(t.variant)) {

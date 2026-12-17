@@ -208,6 +208,11 @@ void main() {
             lessThanOrEqualTo(1),
             reason: 'height ${got.height} vs the sheet $_boxHeight',
           );
+          // The light danger is darker than the sheet's (ZOD-NFR-009, D4); only
+          // the border (danger at 40 %) moves, by one step more than the sheet
+          // tolerance. The fill (danger-soft) and the icon are unchanged.
+          final darker =
+              entry.key == 'light' && b.variant == ZodiannBannerVariant.danger;
           _near(
             got.features.fill,
             want.fill,
@@ -217,7 +222,9 @@ void main() {
           _near(
             got.features.border,
             want.border,
-            entry.value.borderTolerance,
+            darker
+                ? entry.value.borderTolerance + 1
+                : entry.value.borderTolerance,
             'border',
           );
           _near(got.features.icon, want.icon, 28, 'icon');

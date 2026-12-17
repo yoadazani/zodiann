@@ -61,14 +61,6 @@ abstract final class ZodiannStates {
   /// No fill or no border.
   static const Color transparent = Color(0x00000000);
 
-  /// The solid danger button's label (kit.css `.btn.danger.solid`: `#fff`),
-  /// in both themes.
-  ///
-  /// Product-owner decision D2 (2026-11-13): kept as designed. On the dark
-  /// theme's `danger` it is 3.37:1, below WCAG AA for 14 px text (NFR-X5);
-  /// handed to ZOD-NFR-009.
-  static const Color onDangerSolid = Color(0xFFFFFFFF);
-
   /// The tag mark (+, ×) draws at 90 % (kit.css `.tag .mk`: `opacity: .9`).
   static const double tagMarkOpacity = 0.9;
 }

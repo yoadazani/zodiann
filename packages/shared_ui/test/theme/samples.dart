@@ -26,6 +26,7 @@ ZodiannSurfaces sampleSurfaces(int seed) => ZodiannSurfaces(
   danger: sampleColor(seed, 17),
   ok: sampleColor(seed, 18),
   dangerSoft: sampleColor(seed, 19),
+  onDangerSolid: sampleColor(seed, 20),
 );
 
 SquareColors sampleSquare(int seed) => SquareColors(
@@ -44,6 +45,8 @@ SquareColors sampleSquare(int seed) => SquareColors(
   today: sampleColor(seed, 12),
   selOuter: sampleColor(seed, 13),
   selInner: sampleColor(seed, 14),
+  centerTagInk: sampleColor(seed, 15),
+  todayTagInk: sampleColor(seed, 16),
 );
 
 ZodiacColors sampleZodiac(int seed) => ZodiacColors(
@@ -97,6 +100,7 @@ ZodiannSurfaces copyAllZodiannSurfaces(ZodiannSurfaces a, ZodiannSurfaces b) =>
       danger: b.danger,
       ok: b.ok,
       dangerSoft: b.dangerSoft,
+      onDangerSolid: b.onDangerSolid,
     );
 
 /// `a.copyWith` of every field taken from [b].
@@ -116,6 +120,8 @@ SquareColors copyAllSquareColors(SquareColors a, SquareColors b) => a.copyWith(
   today: b.today,
   selOuter: b.selOuter,
   selInner: b.selInner,
+  centerTagInk: b.centerTagInk,
+  todayTagInk: b.todayTagInk,
 );
 
 /// `a.copyWith` of every field taken from [b].

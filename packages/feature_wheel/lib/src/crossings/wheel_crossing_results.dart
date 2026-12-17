@@ -163,7 +163,7 @@ class _DateAndTime extends StatelessWidget {
         children: [
           TextSpan(
             text: time,
-            style: TextStyle(color: s.text3),
+            style: TextStyle(color: s.text2),
           ),
         ],
       ),
@@ -236,7 +236,7 @@ class _ListRow extends StatelessWidget {
                     _Whole(
                       TextSpan(
                         text: formatWallTime(wall),
-                        style: when.copyWith(color: s.text3),
+                        style: when.copyWith(color: s.text2),
                       ),
                     ),
                   ],

@@ -30,6 +30,8 @@ final ZodiannTokens graphiteTokens = ZodiannTokens(
     today: Color(0xFF2DD4BF),
     selOuter: Color(0xFFFFFFFF),
     selInner: Color(0xFF08080A),
+    centerTagInk: Color(0xFFF5A524),
+    todayTagInk: Color(0xFF2DD4BF),
   ),
   zodiac: const ZodiacColors(
     fire: Color(0xFFF2735A),
@@ -80,6 +82,7 @@ const ZodiannSurfaces _surfaces = ZodiannSurfaces(
   danger: Color(0xFFF2555A),
   ok: Color(0xFF34D399),
   dangerSoft: Color.fromRGBO(242, 85, 90, 0.12),
+  onDangerSolid: Color(0xFF0A0A0B),
 );
 
 /// MASTER §4: floating layers cast `0 24 64 rgba(0,0,0,.55)` and carry a

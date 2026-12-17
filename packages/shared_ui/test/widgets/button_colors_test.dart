@@ -38,7 +38,6 @@ void main() {
     expect(ZodiannStates.plannedOpacity, 0.4);
     expect(ZodiannStates.selectionDuration, const Duration(milliseconds: 120));
     expect(ZodiannStates.transparent, _transparent);
-    expect(ZodiannStates.onDangerSolid, const Color(0xFFFFFFFF));
   });
 
   themes.forEach((name, s) {
@@ -57,11 +56,7 @@ void main() {
           s.danger.withValues(alpha: 0.45),
           s.danger,
         ),
-        ZodiannButtonVariant.dangerSolid: (
-          s.danger,
-          s.danger,
-          const Color(0xFFFFFFFF),
-        ),
+        ZodiannButtonVariant.dangerSolid: (s.danger, s.danger, s.onDangerSolid),
       };
       expect(expected.keys, ZodiannButtonVariant.values);
       expected.forEach((variant, c) {
@@ -99,18 +94,13 @@ void main() {
     );
   });
 
-  test('every enabled label meets WCAG AA (4.5:1) on its fill, except dark '
-      'dangerSolid (3.37:1, the D2 hand-off to ZOD-NFR-009)', () {
+  test('every enabled label meets WCAG AA (4.5:1) on its fill', () {
     themes.forEach((name, s) {
       for (final variant in ZodiannButtonVariant.values) {
         final c = ZodiannButtonColors.resolve(s, variant);
         final ground = c.fill.a == 0 ? s.surface : c.fill;
         final ratio = _contrast(c.label, ground);
-        if (name == 'Graphite' && variant == ZodiannButtonVariant.dangerSolid) {
-          expect(ratio, inExclusiveRange(3.0, 4.5), reason: '$name $variant');
-        } else {
-          expect(ratio, greaterThanOrEqualTo(4.5), reason: '$name $variant');
-        }
+        expect(ratio, greaterThanOrEqualTo(4.5), reason: '$name $variant');
       }
     });
   });

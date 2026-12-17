@@ -28,7 +28,7 @@ const _master = <String, (String, String)>{
   'on-accent': ('#0A0A0B', '#FFFFFF'),
   'focus': ('#FFFFFF', '#0B0C0E'),
   'scrim': ('rgba(0,0,0,.72)', 'rgba(11,12,14,.40)'),
-  'danger': ('#F2555A', '#DC3545'),
+  'danger': ('#F2555A', '#C42F3D'),
   'ok': ('#34D399', '#15803D'),
   // §2.2 Square of Nine
   'axis-fill': ('#16305A', '#DCE8FF'),
@@ -52,11 +52,11 @@ const _master = <String, (String, String)>{
   'air': ('#E8D06E', '#A88600'),
   'water': ('#5AA9FF', '#1F6FD6'),
   // §2.3 Aspects
-  'asp-conj': ('#F5A524', '#D97706'),
-  'asp-soft': ('#2DD4BF', '#0E9F8E'),
+  'asp-conj': ('#F5A524', '#C26A05'),
+  'asp-soft': ('#2DD4BF', '#0D8F80'),
   'asp-hard': ('#F2555A', '#DC3545'),
   // §2.3 Bodies
-  'sun': ('#F5C042', '#B98500'),
+  'sun': ('#F5C042', '#B38100'),
   'moon': ('#D4D8E0', '#646A74'),
   'mercury': ('#8EC5E8', '#2B7DB0'),
   'venus': ('#F0A3C0', '#C2457A'),
@@ -124,6 +124,16 @@ Map<String, String> _kitBlock(String css, String header) {
   };
 }
 
+/// Light values the ZOD-NFR-009 audit moved away from the design reference so
+/// text and glyphs reach WCAG AA (owner decisions D4, D5, 2026-12-16).
+/// Name -> the reference (kit.css and swatch image) value.
+const _auditDeviations = {
+  'danger': 0xFFDC3545,
+  'asp-conj': 0xFFD97706,
+  'sun': 0xFFB98500,
+  'asp-soft': 0xFF0E9F8E,
+};
+
 void main() {
   final themes = {'Graphite': graphiteTokens, 'Porcelain': porcelainTokens};
 
@@ -156,6 +166,15 @@ void main() {
       for (final token in _master.keys) {
         final key = _bodies.contains(token) ? 'b-$token' : token;
         expect(kit, contains(key), reason: 'kit.css --$key');
+        if (tokens == porcelainTokens && _auditDeviations.containsKey(token)) {
+          expect(
+            _parse(kit[key]!),
+            Color(_auditDeviations[token]!),
+            reason: '$token reference value',
+          );
+          expect(actual[token], isNot(_parse(kit[key]!)), reason: token);
+          continue;
+        }
         expect(actual[token], _parse(kit[key]!), reason: token);
       }
       expect(double.parse(kit['sign-tint']!), tint);

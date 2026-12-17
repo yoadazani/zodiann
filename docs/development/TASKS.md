@@ -324,7 +324,7 @@ The spec's principle is explicit: **every formula requires an automated test tha
 | ZOD-NFR-006 | [Audit full screen-reader navigation (VoiceOver/TalkBack)](performance-accessibility-reliability/ZOD-NFR-006-audit-full-screen-reader-navigation-voiceover-talkback.md) | High | Not Started |
 | ZOD-NFR-007 | [Verify drawer dialog-equivalent focus behavior (NFR-X3)](performance-accessibility-reliability/ZOD-NFR-007-verify-drawer-dialog-equivalent-focus-behavior-nfr-x3.md) | Medium | Done |
 | ZOD-NFR-008 | [Audit color-independence of all meaningful marks (NFR-X4)](performance-accessibility-reliability/ZOD-NFR-008-audit-color-independence-of-all-meaningful-marks-nfr-x4.md) | High | Not Started |
-| ZOD-NFR-009 | [Audit WCAG AA text contrast in both themes (NFR-X5)](performance-accessibility-reliability/ZOD-NFR-009-audit-wcag-aa-text-contrast-in-both-themes-nfr-x5.md) | High | Not Started |
+| ZOD-NFR-009 | [Audit WCAG AA text contrast in both themes (NFR-X5)](performance-accessibility-reliability/ZOD-NFR-009-audit-wcag-aa-text-contrast-in-both-themes-nfr-x5.md) | High | Done |
 | ZOD-NFR-010 | [Audit reduced-motion compliance across every animation (NFR-X6)](performance-accessibility-reliability/ZOD-NFR-010-audit-reduced-motion-compliance-across-every-animation-nfr-x6.md) | Medium | Not Started |
 | ZOD-NFR-011 | [Define and document the supported iOS/Android version range](performance-accessibility-reliability/ZOD-NFR-011-define-and-document-the-supported-ios-android-version-range.md) | Medium | Done |
 | ZOD-NFR-012 | [Conduct full responsive QA sweep (portrait/landscape, phone/tablet)](performance-accessibility-reliability/ZOD-NFR-012-conduct-full-responsive-qa-sweep-portrait-landscape-phone-tablet.md) | High | Not Started |

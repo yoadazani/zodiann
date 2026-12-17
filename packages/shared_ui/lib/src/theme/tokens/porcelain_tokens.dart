@@ -30,6 +30,8 @@ final ZodiannTokens porcelainTokens = ZodiannTokens(
     today: Color(0xFF0E9F8E),
     selOuter: Color(0xFF0B0C0E),
     selInner: Color(0xFFFFFFFF),
+    centerTagInk: Color(0xFF4B5059),
+    todayTagInk: Color(0xFF4B5059),
   ),
   zodiac: const ZodiacColors(
     fire: Color(0xFFD9472B),
@@ -39,12 +41,12 @@ final ZodiannTokens porcelainTokens = ZodiannTokens(
     signTintOpacity: 0.09,
   ),
   aspects: const AspectColors(
-    conj: Color(0xFFD97706),
-    soft: Color(0xFF0E9F8E),
+    conj: Color(0xFFC26A05),
+    soft: Color(0xFF0D8F80),
     hard: Color(0xFFDC3545),
   ),
   bodies: const BodyColors(
-    sun: Color(0xFFB98500),
+    sun: Color(0xFFB38100),
     moon: Color(0xFF646A74),
     mercury: Color(0xFF2B7DB0),
     venus: Color(0xFFC2457A),
@@ -77,9 +79,10 @@ const ZodiannSurfaces _surfaces = ZodiannSurfaces(
   onAccent: Color(0xFFFFFFFF),
   focus: Color(0xFF0B0C0E),
   scrim: Color.fromRGBO(11, 12, 14, 0.40),
-  danger: Color(0xFFDC3545),
+  danger: Color(0xFFC42F3D),
   ok: Color(0xFF15803D),
   dangerSoft: Color.fromRGBO(220, 53, 69, 0.08),
+  onDangerSolid: Color(0xFFFFFFFF),
 );
 
 /// MASTER §4: floating layers cast `0 24 56 rgba(21,25,31,.18)` and carry
