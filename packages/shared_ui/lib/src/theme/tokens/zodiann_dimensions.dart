@@ -446,6 +446,24 @@ abstract final class ZodiannSize {
   /// The banner icon sits 1 px down (kit.css `.banner svg` `margin-top: 1px`).
   static const double bannerIconNudge = 1.0;
 
+  /// The toast's status dot: diameter (kit.css `.toast .dot` `8px`).
+  static const double toastDot = 8.0;
+
+  /// The toast's progress bar: height (kit.css `.progress` `height: 3px`).
+  static const double toastProgressHeight = 3.0;
+
+  /// The toast's progress bar: corner radius (kit.css `.progress`
+  /// `border-radius: 3px`).
+  static const double toastProgressRadius = 3.0;
+
+  /// The widest a toast grows, so one does not stretch across a tablet
+  /// (ZOD-UI-011 D10; the reference shows only a phone-width list).
+  static const double toastMaxWidth = 480.0;
+
+  /// The share of the host's height the toast stack may take before it
+  /// scrolls (ZOD-UI-011 D7: half the screen).
+  static const double toastMaxHeightFraction = 0.5;
+
   /// The gap between the drawer list's children and between an item's name
   /// and description (kit.css `.drawer nav` and `.nav-item` `2px`).
   static const double navItemGap = 2.0;

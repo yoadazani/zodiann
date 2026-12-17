@@ -6,6 +6,7 @@ import 'package:shared_ui/shared_ui.dart';
 
 import '../app_version.dart';
 import '../storage/storage_failure_banner.dart';
+import '../toast/toast.dart';
 import 'active_route.dart';
 import 'app_route.dart';
 import 'warm_link.dart';
@@ -98,7 +99,7 @@ class _AppShellState extends State<AppShell> {
           },
         ),
       ),
-      body: StorageFailureBanner(child: widget.child),
+      body: ToastLayer(child: StorageFailureBanner(child: widget.child)),
     );
   }
 
