@@ -210,9 +210,15 @@ void _compare(
 
 /// Calibrated 2026-12-06: worst measured x 1.5, rounded up to 0.05 (measured
 /// 0.18 / 0.17 / 0.16 / 0.15; see fixtures/aspect_chords/README.md).
+///
+/// The light ceilings were raised on 2026-12-17 (ZOD-NFR-009, owner decision
+/// D5): light `conj` and `soft` are deliberately darker than the Chrome
+/// reference so the chords reach 3:1 on the inner disc, so the mean error
+/// against the reference rises (measured 0.32 desktop, 0.35 compact); each
+/// ceiling is the measured value x 1.1, rounded up to 0.05.
 const _ceilings = <String, double>{
   'desktop/dark': 0.3,
-  'desktop/light': 0.3,
+  'desktop/light': 0.35,
   'compact/dark': 0.25,
-  'compact/light': 0.25,
+  'compact/light': 0.4,
 };

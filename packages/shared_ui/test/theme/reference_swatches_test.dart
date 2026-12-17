@@ -119,12 +119,12 @@ Map<String, Color> _all(ZodiannTokens t) => {
 String _hex(int argb) => argb.toRadixString(16).padLeft(8, '0').toUpperCase();
 
 /// Light values the ZOD-NFR-009 audit moved away from the design reference so
-/// text and glyphs reach WCAG AA (owner decisions D4 to D6, 2026-12-16).
+/// text and glyphs reach WCAG AA (owner decisions D4, D5, 2026-12-16).
 /// Name -> the reference (kit.css and swatch image) value.
 const _auditDeviations = {
   'danger': 0xFFDC3545,
-  'axis': 0xFF2E6BE6,
   'asp-conj': 0xFFD97706,
+  'asp-soft': 0xFF0E9F8E,
 };
 
 void main() {

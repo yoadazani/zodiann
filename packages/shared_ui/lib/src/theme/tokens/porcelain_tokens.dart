@@ -17,7 +17,7 @@ final ZodiannTokens porcelainTokens = ZodiannTokens(
   square: const SquareColors(
     axisFill: Color(0xFFDCE8FF),
     axisInk: Color(0xFF12357A),
-    axis: Color(0xFF2D69E3),
+    axis: Color(0xFF2E6BE6),
     diagFill: Color(0xFFFBEFC2),
     diagInk: Color(0xFF5C4500),
     diag: Color(0xFFA87F00),
@@ -41,8 +41,8 @@ final ZodiannTokens porcelainTokens = ZodiannTokens(
     signTintOpacity: 0.09,
   ),
   aspects: const AspectColors(
-    conj: Color(0xFFD67506),
-    soft: Color(0xFF0E9F8E),
+    conj: Color(0xFFC26A05),
+    soft: Color(0xFF0D8F80),
     hard: Color(0xFFDC3545),
   ),
   bodies: const BodyColors(

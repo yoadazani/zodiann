@@ -280,7 +280,6 @@ void main() {
         // D4): its largest channel step is 0xDC to 0xC4 = 24, and the sheet
         // still holds the reference danger.
         final darker = themeName == 'light' && spec.error != null;
-        const referenceDanger = 0xFFDC3545;
         _near(got.border, want.border, darker ? 24 : 1, 'border');
         _near(got.fill, want.fill, 1, 'fill');
         _near(got.haloSide, want.haloSide, 1, 'halo, side');
@@ -307,7 +306,7 @@ void main() {
           // sheet; text reaches its token within 3.
           final loose = name == 'icon';
           final sheetToken = darker && name == 'message'
-              ? referenceDanger
+              ? referenceDangerColour
               : token;
           _near(w, sheetToken, loose ? 12 : 3, 'sheet $name ink');
           _near(g, token, loose ? 12 : 3, 'render $name ink');

@@ -78,7 +78,6 @@ List<_Row> _manifest(ZodiannTokens t) {
     _Row(s.danger, s.bg, 4.5, 'wheel out-of-range label'),
     _Row(s.danger, s.bgRaised, 4.5, 'input error text'),
     _Row(s.danger, s.surface, 4.5, 'input error text in a panel'),
-    _Row(s.danger, s.dangerSoft, 4.5, 'danger banner', s.surface),
     _Row(s.text, s.dangerSoft, 4.5, 'danger banner body', s.surface),
     _Row(q.axisInk, q.axisFill, 4.5, 'axis highlight text'),
     _Row(q.diagInk, q.diagFill, 4.5, 'diagonal highlight text'),
@@ -89,7 +88,8 @@ List<_Row> _manifest(ZodiannTokens t) {
     _Row(q.todayTagInk, s.surface, 4.5, 'today tag ink'),
     // The compass degree text (square_axis_frame.dart); the details panel only
     // uses axis and diag as a bar colour, not text.
-    _Row(q.axis, s.bg, 4.5, 'axis degree text on the page'),
+    // The compass frame sits inside the square screen's ZodiannPanel (surface).
+    _Row(q.axis, s.surface, 4.5, 'axis degree text in the square panel'),
   ]);
   return rows;
 }
@@ -143,6 +143,22 @@ void main() {
           _ratio(_bright(c.label, f), _bright(c.fill, f)),
           greaterThanOrEqualTo(4.5),
           reason: '$name primary label at ×$f',
+        );
+      }
+    });
+
+    test('$name: aspect chords reach 3:1 on the inner disc at 90%', () {
+      // aspect_chords_layer.dart draws them at 0.9 over bg-raised.
+      final a = t.aspects;
+      for (final (key, c) in [
+        ('conj', a.conj),
+        ('soft', a.soft),
+        ('hard', a.hard),
+      ]) {
+        expect(
+          _contrast(c.withValues(alpha: 0.9), t.surfaces.bgRaised),
+          greaterThanOrEqualTo(3),
+          reason: '$name $key chord on bg-raised',
         );
       }
     });

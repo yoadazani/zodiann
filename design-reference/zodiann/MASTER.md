@@ -55,7 +55,7 @@ Components reference semantic tokens only (ARCH-7). Flutter: put them in `ColorS
 
 | Token | Dark | Light | Rule |
 |---|---|---|---|
-| `axis-fill` / `axis-ink` / `axis` | `#16305A` / `#D6E4FF` / `#4F8CFF` | `#DCE8FF` / `#12357A` / `#2D69E3` | Blue: 0°, 90°, 180°, 270° |
+| `axis-fill` / `axis-ink` / `axis` | `#16305A` / `#D6E4FF` / `#4F8CFF` | `#DCE8FF` / `#12357A` / `#2E6BE6` | Blue: 0°, 90°, 180°, 270° |
 | `diag-fill` / `diag-ink` / `diag` | `#3D3412` / `#F3E3A3` / `#E2BF3E` | `#FBEFC2` / `#5C4500` / `#A87F00` | Muted yellow: 45°, 135°, 225°, 315° |
 | `eighth-fill` / `eighth-ink` | `#222226` / `#C4C6CC` | `#ECEDF0` / `#3B4049` | Gray: other multiples of 22.5° |
 | `cell-fill` / `cell-ink` / `cell-line` | `#0E0E11` / `#8A8E97` / `#1C1C21` | `#FFFFFF` / `#646A74` / `#E7E9ED` | Unhighlighted cell, 1 px grid |
@@ -70,7 +70,7 @@ Components reference semantic tokens only (ARCH-7). Flutter: put them in `ColorS
 | Group | Token: dark / light |
 |---|---|
 | Elements | `fire` `#F2735A` / `#D9472B`, `earth` `#7CC47F` / `#2F8F3E`, `air` `#E8D06E` / `#A88600`, `water` `#5AA9FF` / `#1F6FD6`. Sign sector tint = element colour at 10 % (dark) / 9 % (light) |
-| Aspects | `asp-conj` `#F5A524` / `#D67506` (amber), `asp-soft` `#2DD4BF` / `#0E9F8E` (turquoise: sextile, trine), `asp-hard` `#F2555A` / `#DC3545` (red: square, opposition). The retrograde mark ℞ uses `asp-hard` |
+| Aspects | `asp-conj` `#F5A524` / `#C26A05` (amber), `asp-soft` `#2DD4BF` / `#0D8F80` (turquoise: sextile, trine). Light `asp-conj` and `asp-soft` are darker than kit.css's `#D97706` and `#0E9F8E` so the chords, drawn at 90 % on `bg-raised`, reach 3:1 (ZOD-NFR-009), `asp-hard` `#F2555A` / `#DC3545` (red: square, opposition). The retrograde mark ℞ uses `asp-hard` |
 | Bodies | sun `#F5C042`/`#B98500`, moon `#D4D8E0`/`#646A74`, mercury `#8EC5E8`/`#2B7DB0`, venus `#F0A3C0`/`#C2457A`, mars `#F2555A`/`#DC3545`, jupiter `#F29E5C`/`#C4621A`, saturn `#C9B37E`/`#7D6A33`, uranus `#4FD1C5`/`#0E8C82`, neptune `#7B93FF`/`#3D5AE0`, pluto `#B48CF2`/`#7A45C9`, node `#9CA1AB`/`#646A74` |
 
 A body is never identified by colour alone. Its glyph is always drawn, and its name appears wherever there is room.
@@ -294,7 +294,7 @@ See `components/components_{dark,light}.png`.
   - Secondary: `surface-2` with a `line` border (the default).
   - Accent outline: time and anchor shortcuts (Now, Show up to today, Anchor to …).
   - Quiet: Cancel.
-  - Danger: outline, or solid inside a confirmation dialog.
+  - Danger: outline, or solid inside a confirmation dialog. The solid label is white on the light theme and the near-black `on-accent` on the dark theme, where white on `danger` is under 4.5:1 (ZOD-NFR-009).
   - States: hover lightens one step (+12 %), focus shows a 2 px `focus` ring offset 2, pressed moves 1 px down and darkens 6 %, disabled is 42 % opacity.
   - Rule: at most one primary per region.
 - **Inputs:**
