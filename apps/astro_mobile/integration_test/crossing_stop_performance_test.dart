@@ -14,6 +14,7 @@
 //   adb logcat -d -s flutter   (after about 3 minutes: NFR001 lines,
 //   "All tests passed!")
 import 'dart:convert';
+import 'dart:developer' show Timeline;
 import 'dart:math' as math;
 import 'dart:ui' show FramePhase, FrameTiming, PointerDeviceKind;
 
@@ -52,6 +53,7 @@ const _summaryKeys = [
 
 /// The figures of one run, short enough for one logcat line.
 Map<String, Object?> _figures(List<FrameTiming> timings) {
+  if (timings.isEmpty) return {'frame_count': 0};
   final summary = FrameTimingSummarizer(timings).summary;
   final starts = [
     for (final t in timings) t.timestampInMicroseconds(FramePhase.vsyncStart),
@@ -185,6 +187,7 @@ void main() {
       final to = DateTime.utc(2029, 12, 31);
       final percents = <int>[];
       var toastSeen = Duration.zero;
+      int? resultAt; // engine clock, when the toast went with the result
       final searchClock = Stopwatch();
       final during = await measure(() async {
         controller().setCrossingFilter(
@@ -197,6 +200,9 @@ void main() {
             const Duration(milliseconds: 100),
             each: () {
               final entries = toasts();
+              if (toastSeen != Duration.zero && entries.isEmpty) {
+                resultAt ??= Timeline.now;
+              }
               if (entries.isNotEmpty) {
                 if (toastSeen == Duration.zero) toastSeen = searchClock.elapsed;
                 final match = RegExp(r'(\d+)%')
@@ -213,6 +219,25 @@ void main() {
         }
         searchClock.stop();
       });
+      int vsync(FrameTiming t) =>
+          t.timestampInMicroseconds(FramePhase.vsyncStart);
+      final split = resultAt;
+      if (split != null) {
+        _print(
+          'during_before_result',
+          _figures([
+            for (final t in during)
+              if (vsync(t) < split) t,
+          ]),
+        );
+        _print(
+          'during_from_result',
+          _figures([
+            for (final t in during)
+              if (vsync(t) >= split) t,
+          ]),
+        );
+      }
       _print('during', {
         ..._figures(during),
         'search_ms': searchClock.elapsedMilliseconds,
@@ -230,12 +255,14 @@ void main() {
           filter().copyWith(from: from, to: to, degree: 2 + i % 28),
         );
         final waited = Stopwatch()..start();
-        while (toasts().isEmpty) {
+        while (!toasts().any((e) => e.spec.kind == ZodiannToastKind.progress)) {
           expect(waited.elapsed, lessThan(const Duration(seconds: 10)));
           await spin(const Duration(milliseconds: 50));
         }
-        // Stop at a different point of the run each time.
-        await spin(Duration(milliseconds: i * 600));
+        // Stop at a different point of the run each time. The whole search
+        // takes about two seconds on the phone and the toast shows after 0.6 s,
+        // so the steps are short.
+        await spin(Duration(milliseconds: i * 100));
         final stop = find.text(l10n.crossingsStop);
         expect(stop, findsOneWidget);
         final tap = Stopwatch()..start();
@@ -250,7 +277,12 @@ void main() {
         expect(find.byType(WheelCrossingResults), findsNothing);
         // Let the exit report of the isolate arrive (see the instrument below).
         await spin(const Duration(milliseconds: 500));
-        _print('stop', {'n': i, 'run_ms_before_tap': i * 600});
+        _print('stop', {'n': i, 'ms_after_toast_before_tap': i * 100});
+        // The canceled toast stays until the user dismisses it.
+        for (final entry in toasts()) {
+          container().read(toastControllerProvider).dismissByUser(entry.id);
+        }
+        await tester.pump();
       }
       _print('stop_tap_to_ui_ms', tapToUi);
       await gesture.up();
