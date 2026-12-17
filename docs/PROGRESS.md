@@ -1441,7 +1441,7 @@ ZOD-FND-001, final run on 2026-11-12 (Flutter 3.50.0 / Dart 3.14.0 via FVM):
 
 ## Git State
 
-- **ZOD-NFR-001:** branch `task/ZOD-NFR-001-crossing-isolate-progress-stop` (from `main` @ `fad1c10`); Done with the NFR-P3 exception; pushed with a PR against `main` (link below once opened); not merged, the owner merges.
+- **ZOD-NFR-001:** branch `task/ZOD-NFR-001-crossing-isolate-progress-stop` (from `main` @ `fad1c10`); Done with the NFR-P3 exception; pushed; [PR #145](https://github.com/yoadazani/zodiann/pull/145) against `main`, open, not merged (the owner merges).
 
 - **ZOD-UI-011:** branch `task/ZOD-UI-011-toast-feedback-component` (from `main` @ `2b030cc`); [PR #143](https://github.com/yoadazani/zodiann/pull/143), open; not merged.
 - **ZOD-NFR-014:** branch `task/ZOD-NFR-014-storage-unavailable-banner` (from `main` @ `828c987`); code head `5ebd92a`; [PR #142](https://github.com/yoadazani/zodiann/pull/142), open.
