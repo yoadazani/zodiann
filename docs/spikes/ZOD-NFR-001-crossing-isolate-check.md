@@ -33,6 +33,22 @@ Reading:
 - Earlier runs of the same test (before the frames were split) gave the same picture: build p99 14.9 to 18.5, worst 29.8 to 36.4, worst interval 33 to 50 ms.
 - Not judged by eye; finger lag was not measured.
 
+## After the panel stopped rebuilding on progress steps
+
+The crossings panel now rebuilds only when the search state changes, not on each of the nine progress steps (test `progress steps do not rebuild the panel`, red before, green after). Nothing the user sees changed: the toast still shows each step. Same test, same phone and conditions, two runs of the new build (commit `74b5188`):
+
+| Build thread while computing | Run 1 | Run 2 | Before the change (last run) | Limit |
+|---|---|---|---|---|
+| Frames | 112 | 112 | 111 | |
+| Build p99 | **27.1** | **21.4** | 28.4 | ≤ 16 |
+| Build worst | 32.9 | **37.8** | 32.7 | ≤ 32 |
+| Raster p99 / worst | 13.5 / 14.1 | 13.7 / 14.9 | 12.8 / 13.3 | ≤ 16 / ≤ 32 |
+| Intervals over 25 ms | 7 | 4 | 5 | |
+
+Baseline drag (nothing computing) in the same runs: build p99 14.8 and 13.1, worst 33.0 and 17.3.
+
+**Reading:** build p99 is still above 16 ms and the worst frame in run 2 is above 32 ms, so criterion 1 stays open. The change did not bring the figure under the rule; two runs are too few to say whether it moved it at all (27.1 and 21.4 against 28.4 before). The cause stays unestablished. Stop and the post-Stop search behaved as before in both runs (taps shown in 13 to 33 ms, 50 crossings after Stop). No further optimization was made.
+
 ## Result: criterion 2 (Stop really stops)
 
 - **The isolate exits.** Ten Stops at 100 ms to 1000 ms after the toast appeared, each with a temporary instrument (removed, never committed). Just before `cancel()` killed the isolate it registered a second `ReceivePort` of its own through `Isolate.addOnExitListener` and started a stopwatch; the figure is the time from there to that port's exit message. The committed code closes its own port first, so it never sees the exit message; the instrument added the port and so measures the kill, not the committed path: 0.43 to 0.89 ms, median 0.52 ms (last run). An earlier run with a Stop at the same points gave 0.39 to 1.28 ms in nine of ten and **11.5 ms** in one. A Stop tap showed the canceled toast within 13 to 30 ms (a `tester.tap` plus one frame).
