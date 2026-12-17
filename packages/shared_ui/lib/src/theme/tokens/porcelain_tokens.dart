@@ -46,7 +46,7 @@ final ZodiannTokens porcelainTokens = ZodiannTokens(
     hard: Color(0xFFDC3545),
   ),
   bodies: const BodyColors(
-    sun: Color(0xFFB98500),
+    sun: Color(0xFFB38100),
     moon: Color(0xFF646A74),
     mercury: Color(0xFF2B7DB0),
     venus: Color(0xFFC2457A),

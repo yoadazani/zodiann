@@ -71,7 +71,7 @@ Components reference semantic tokens only (ARCH-7). Flutter: put them in `ColorS
 |---|---|
 | Elements | `fire` `#F2735A` / `#D9472B`, `earth` `#7CC47F` / `#2F8F3E`, `air` `#E8D06E` / `#A88600`, `water` `#5AA9FF` / `#1F6FD6`. Sign sector tint = element colour at 10 % (dark) / 9 % (light) |
 | Aspects | `asp-conj` `#F5A524` / `#C26A05` (amber), `asp-soft` `#2DD4BF` / `#0D8F80` (turquoise: sextile, trine). Light `asp-conj` and `asp-soft` are darker than kit.css's `#D97706` and `#0E9F8E` so the chords, drawn at 90 % on `bg-raised`, reach 3:1 (ZOD-NFR-009), `asp-hard` `#F2555A` / `#DC3545` (red: square, opposition). The retrograde mark ℞ uses `asp-hard` |
-| Bodies | sun `#F5C042`/`#B98500`, moon `#D4D8E0`/`#646A74`, mercury `#8EC5E8`/`#2B7DB0`, venus `#F0A3C0`/`#C2457A`, mars `#F2555A`/`#DC3545`, jupiter `#F29E5C`/`#C4621A`, saturn `#C9B37E`/`#7D6A33`, uranus `#4FD1C5`/`#0E8C82`, neptune `#7B93FF`/`#3D5AE0`, pluto `#B48CF2`/`#7A45C9`, node `#9CA1AB`/`#646A74` |
+| Bodies | sun `#F5C042`/`#B38100` (light is darker than kit.css's `#B98500` so the true-position dot reaches 3:1 on the inner disc, ZOD-NFR-009), moon `#D4D8E0`/`#646A74`, mercury `#8EC5E8`/`#2B7DB0`, venus `#F0A3C0`/`#C2457A`, mars `#F2555A`/`#DC3545`, jupiter `#F29E5C`/`#C4621A`, saturn `#C9B37E`/`#7D6A33`, uranus `#4FD1C5`/`#0E8C82`, neptune `#7B93FF`/`#3D5AE0`, pluto `#B48CF2`/`#7A45C9`, node `#9CA1AB`/`#646A74` |
 
 A body is never identified by colour alone. Its glyph is always drawn, and its name appears wherever there is room.
 

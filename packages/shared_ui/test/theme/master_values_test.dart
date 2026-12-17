@@ -56,7 +56,7 @@ const _master = <String, (String, String)>{
   'asp-soft': ('#2DD4BF', '#0D8F80'),
   'asp-hard': ('#F2555A', '#DC3545'),
   // §2.3 Bodies
-  'sun': ('#F5C042', '#B98500'),
+  'sun': ('#F5C042', '#B38100'),
   'moon': ('#D4D8E0', '#646A74'),
   'mercury': ('#8EC5E8', '#2B7DB0'),
   'venus': ('#F0A3C0', '#C2457A'),
@@ -130,6 +130,7 @@ Map<String, String> _kitBlock(String css, String header) {
 const _auditDeviations = {
   'danger': 0xFFDC3545,
   'asp-conj': 0xFFD97706,
+  'sun': 0xFFB98500,
   'asp-soft': 0xFF0E9F8E,
 };
 

@@ -163,38 +163,49 @@ void main() {
       }
     });
 
-    test('$name: glyph colours reach 3:1 on bg (non-text, WCAG 1.4.11)', () {
-      final z = t.zodiac;
-      final b = t.bodies;
-      final a = t.aspects;
-      final all = {
-        'fire': z.fire,
-        'earth': z.earth,
-        'air': z.air,
-        'water': z.water,
-        'sun': b.sun,
-        'moon': b.moon,
-        'mercury': b.mercury,
-        'venus': b.venus,
-        'mars': b.mars,
-        'jupiter': b.jupiter,
-        'saturn': b.saturn,
-        'uranus': b.uranus,
-        'neptune': b.neptune,
-        'pluto': b.pluto,
-        'node': b.node,
-        'conj': a.conj,
-        'soft': a.soft,
-        'hard': a.hard,
-      };
-      all.forEach((key, c) {
-        expect(
-          _ratio(c, t.surfaces.bg),
-          greaterThanOrEqualTo(3),
-          reason: '$name $key on bg',
-        );
-      });
-    });
+    test(
+      '$name: glyph colours reach 3:1 on every backdrop they sit on (WCAG 1.4.11)',
+      () {
+        final z = t.zodiac;
+        final b = t.bodies;
+        final a = t.aspects;
+        final all = {
+          'fire': z.fire,
+          'earth': z.earth,
+          'air': z.air,
+          'water': z.water,
+          'sun': b.sun,
+          'moon': b.moon,
+          'mercury': b.mercury,
+          'venus': b.venus,
+          'mars': b.mars,
+          'jupiter': b.jupiter,
+          'saturn': b.saturn,
+          'uranus': b.uranus,
+          'neptune': b.neptune,
+          'pluto': b.pluto,
+          'node': b.node,
+          'conj': a.conj,
+          'soft': a.soft,
+          'hard': a.hard,
+        };
+        // bg: sign ring and scale. bg-raised: the true-position dots on the inner
+        // disc. surface: the body glyph discs and the positions table.
+        for (final (bgName, bg) in [
+          ('bg', t.surfaces.bg),
+          ('bg-raised', t.surfaces.bgRaised),
+          ('surface', t.surfaces.surface),
+        ]) {
+          all.forEach((key, c) {
+            expect(
+              _ratio(c, bg),
+              greaterThanOrEqualTo(3),
+              reason: '$name $key on $bgName',
+            );
+          });
+        }
+      },
+    );
   });
 
   test('the solid danger label is near-black in dark and white in light', () {

@@ -124,6 +124,7 @@ String _hex(int argb) => argb.toRadixString(16).padLeft(8, '0').toUpperCase();
 const _auditDeviations = {
   'danger': 0xFFDC3545,
   'asp-conj': 0xFFD97706,
+  'sun': 0xFFB98500,
   'asp-soft': 0xFF0E9F8E,
 };
 

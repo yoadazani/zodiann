@@ -89,4 +89,5 @@
 ## Execution notes
 
 - Review of the implementation changed two decisions with the owner (2026-12-17): light `conj` and `soft` are darkened for the chords on the inner disc (3:1 at 90 % on `bg-raised`), and the crossing-results time uses text-2 on hovered rows. Light `axis` stays at its kit value: the compass frame sits on the panel `surface`, where it passes (4.81:1), so D6's axis condition did not trigger.
-- Open, not fixed: light `sun` on the inner disc (2.87:1) and the outline danger button's light label at hover.
+- Light `sun` on the inner disc (2.87:1) was fixed before merge: `#B98500` to `#B38100` (3.04:1), with the glyph test extended to `bg-raised` and `surface`.
+- Known limitation, accepted by the owner: the outline danger button's light label at hover (4.19:1 on `bg`); the variant has no production use.
