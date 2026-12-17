@@ -441,18 +441,18 @@ class ZodiannLocalizationsHe extends ZodiannLocalizations {
         intl.NumberFormat.decimalPattern(localeName);
     final String percentString = percentNumberFormat.format(percent);
 
-    return 'מחשב חציות… $percentString%';
+    return 'מחשבים מעברים… $percentString%';
   }
 
   @override
-  String get crossingsStop => 'עצור';
+  String get crossingsStop => 'עצירה';
 
   @override
   String get crossingsCanceled =>
-      'החישוב בוטל. שנה את המסננים או התאריכים כדי לחשב שוב.';
+      'החישוב בוטל. שנו את המסננים או התאריכים כדי לחשב שוב.';
 
   @override
-  String get toastDismiss => 'סגור';
+  String get toastDismiss => 'סגירה';
 
   @override
   String get crossingsNone => 'אין מעברים שמתאימים לסינון.';
