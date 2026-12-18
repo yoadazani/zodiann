@@ -6,7 +6,7 @@
 - **Category:** [Performance, Accessibility & Reliability](../README.md#performance-accessibility-reliability) (`performance-accessibility-reliability/`)
 - **Phase:** Phase 2
 - **Priority:** High
-- **Status:** In Progress
+- **Status:** Done
 - **Scope:** MVP
 
 ## Description
@@ -24,7 +24,7 @@ No direct design reference applies.
 
 ## Acceptance Criteria
 
-- [ ] A single-body, one-year crossing query completes in under 2 seconds on the target mid-range profile.
+- [x] A single-body, one-year crossing query completes in under 2 seconds on the target mid-range profile.
 
 ## Dependencies
 
@@ -39,6 +39,7 @@ No direct design reference applies.
 
 - **From ZOD-CRS-004 (2026-11-29):** ZOD-CRS-004 criterion 2 is open and names this task for its verification. Earlier timings, Galaxy S22 Ultra (not mid-range), debug build of `fe56900`, 3,660 days from 2020-01-01, every degree, one run each: phone awake, all except the Moon 1,289 ms (15,090 rows) and the Moon 1,986 ms capped, 2,073 ms with all rows (48,230 crossings); phone asleep, 7,252 ms and 120,816 ms. Time only while the phone is awake and the app is in front.
 - **Start condition (owner decision, 2026-11-29):** this task may start once ZOD-CRS-004 has its implementation, host tests and independent code review passed, even while its criteria 2 and 4 are open (met, `7a57df7`; `fe56900` changed the device test only). Its other dependencies still apply.
+- **Result (2026-12-18):** met. Interpretation used: Galaxy A51 (SM-A515F), profile build; the slowest of the 11 bodies, each over 365 days at every degree (and at degree 0 as a reference); through the production search (the ZOD-NFR-001 isolate), isolate start-up and row transfer included, drawing the rows not; the first (cold) run of each of three launches counted; the slowest of 828 runs decides. Slowest: the Moon, 587.4 ms, against 2,000 ms; no run over 600 ms. Record: `docs/spikes/ZOD-NFR-004-crossing-year-budget.md`. The test is `apps/astro_mobile/integration_test/crossing_year_budget_test.dart`.
 
 ---
 
