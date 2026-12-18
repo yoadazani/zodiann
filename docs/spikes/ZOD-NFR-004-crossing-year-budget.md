@@ -7,7 +7,7 @@ Measured 2026-12-18 on the phone. **The budget is met: the slowest of 828 timed 
 - **Phone:** Galaxy A51 (SM-A515F), Android 13, arm64-v8a. Awake, screen on and the test app in front, on USB power, battery 100%.
 - **Build:** profile, code at commit `ed65446` (the test file; the production code is unchanged by this task), `flutter build apk --profile --target-platform android-arm64 -PzodiannDeviceTest=true -t integration_test/crossing_year_budget_test.dart`, Flutter 3.50.0, package `com.zodiann.app.devicetest`. The package id of each built APK was read with `aapt2` before it was installed.
 - **Source:** the app's own line `zodiann ephemeris source: primary` appears in all three launches, so the primary (Swiss) source was active, not the backup.
-- **Device safety:** the production `com.zodiann.app` is not installed on this phone (before or after), so there were no facts of it to compare and it was never touched. The test app existed from earlier tasks; it was replaced by two installs of `com.zodiann.app.devicetest` (`-r -t`) with the owner's approval. No other package, no `pm clear`, no uninstall.
+- **Device safety:** the production `com.zodiann.app` is not installed on this phone (before or after), so there were no facts of it to compare and it was never touched. The test app existed from earlier tasks; it was replaced by two installs of `com.zodiann.app.devicetest` (`-r -t`). No other package, no `pm clear`, no uninstall.
 
 ## Method
 
@@ -55,5 +55,5 @@ Measured 2026-12-18 on the phone. **The budget is met: the slowest of 828 timed 
 
 ## What this does not show
 
-- Another phone, a release build, a debug build, the backup source (not active in these runs), the phone asleep or throttled (the ZOD-CRS-004 note recorded 7 to 120 seconds for a sleeping phone), iOS.
+- Another phone, a release build, a debug build, the backup source (not active in these runs), the phone asleep or throttled (the ZOD-CRS-004 note recorded 7 to 120 seconds for a sleeping phone, for 3,660 days on a Galaxy S22 Ultra, debug build), iOS.
 - The time from the result to a drawn table (the frame cost of mounting the rows is ZOD-NFR-001's finding), and the 3,660-day range (ZOD-CRS-004's own device test).
