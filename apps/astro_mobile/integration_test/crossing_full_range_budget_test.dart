@@ -172,6 +172,14 @@ void main() {
           }
           // The default 'all except the Moon', every degree and degree 0.
           await cell(
+            '$year all-except-moon all-degrees',
+            () => CrossingQuery(
+              bodies: const AllExceptMoon(),
+              start: start,
+              end: end,
+            ),
+          );
+          await cell(
             '$year all-except-moon degree0',
             () => CrossingQuery(
               bodies: const AllExceptMoon(),
