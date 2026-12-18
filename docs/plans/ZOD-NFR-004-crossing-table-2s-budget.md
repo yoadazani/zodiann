@@ -61,17 +61,17 @@
 - [ ] **Step 2: Red build and check.** Build a profile APK with the command in D1 plus `--dart-define=NFR004_YEARS=<an unsupported year>` (the knob is a compile-time define, so this is a separate build). Read its package id with `aapt2 dump packagename` and stop unless it is `com.zodiann.app.devicetest`. Record the production app's version and install and update times before and after (they must be unchanged). Install, start, read the log. Expected: the test fails on the "result is a success" assertion (an unsupported range returns `CrossingQueryRejected`), not silently passes. This build is never used for measurement.
 - [ ] **Step 2a: Real build.** Rebuild the APK with the command in D1 and no define, repeat the package-id check on this APK, and install it.
 - [ ] **Step 3: Install, start, read the log.** Install per the rules, start with `am start -n com.zodiann.app.devicetest/com.zodiann.app.MainActivity`, read `adb -d <device id> logcat -d -s flutter` to the end of the run, keep the log in the scratchpad. Nothing is cleared.
-- [ ] **Step 4: Repeat the whole run twice more** (three full runs), so a single noisy run does not decide the verdict. The verdict reads the worst run of the three. Each repeat's restart needs the owner's approval if it means replacing the test app; restarting the installed one does not.
+- [ ] **Step 4: Repeat the launch twice more** (three launches in all; see D10), so a single noisy launch does not decide the verdict. Each launch stops the test app and starts it again (`am force-stop` and `am start` of `com.zodiann.app.devicetest` only), which also makes the first query of each launch a cold one. Restarting the installed test app replaces nothing and needs no further install.
 
 ### Task 3: The record and the documents
 
 **Files:**
 - Create: `docs/spikes/ZOD-NFR-004-crossing-year-budget.md`
-- Modify: `docs/development/performance-accessibility-reliability/ZOD-NFR-004-validate-the-2-second-per-year-crossing-table-budget.md` (Status and a Notes line only; the acceptance criterion is untouched), `docs/development/TASKS.md` (status), `docs/PROGRESS.md` (Current Task or Completed Tasks, Next Recommended Task, Verification, Git State, plan path), `docs/development/computation-engine/ZOD-CRS-004-implement-the-degree-crossing-query-api-range-body-filter-product.md` (a Notes line pointing to the result; see U2)
+- Modify: `docs/development/performance-accessibility-reliability/ZOD-NFR-004-validate-the-2-second-per-year-crossing-table-budget.md` (Status and a Notes line only; the acceptance criterion is untouched), `docs/development/TASKS.md` (status), `docs/PROGRESS.md` (Current Task or Completed Tasks, Next Recommended Task, Verification, Git State, plan path), `docs/development/computation-engine/ZOD-CRS-004-implement-the-degree-crossing-query-api-range-body-filter-product.md` (a pointer line only, D11)
 
 - [ ] **Step 1: Write the spike record** in the form of `ZOD-NFR-003-square-refresh-latency.md`: setup (phone, Android version, build type, code commit, active source, conditions), method (D3 timing points), a table per year (body × kind: cold, warm min, median, max, rows, total), the slowest run overall against 2,000 ms, the verdict (**Met** or **Not met**, stated plainly), and "What this does not show" (another phone, release build, asleep phone, the time to draw the rows, the 3,660-day range).
 - [ ] **Step 2: Update the task file and indexes.** (a) Always: one Notes line in the task file with the interpretation used (Galaxy A51, profile build, the slowest of the 11 bodies at every degree, through the production search, cold run counted), the verdict, the worst figure and the record path. (b) Only if Met: Status Done in the task file and in `TASKS.md`. If not met, the status stays In Progress and the miss is reported (D7).
-- [ ] **Step 3: PROGRESS.md by section:** the plan path, the verification evidence naming the commands, the three run results and the code commit they cover, Git State with the branch. Keep approval history out of it.
+- [ ] **Step 3: PROGRESS.md by section:** the plan path, the verification evidence naming the commands, the results of the three launches and the code commit they cover, Git State with the branch. Keep approval history out of it.
 - [ ] **Step 4: Scan for device ids** (`git log -p origin/main..HEAD`, and the new files) before pushing; commit `docs(ZOD-NFR-004): record the one-year crossing timing`.
 
 ### Task 4: Review, verification and PR
@@ -82,16 +82,16 @@
 
 ## Risks
 
-- **A slow phone state.** A phone that dozed or throttled gives long figures. Mitigation: the awake rule (D6), three full runs, the verdict from the worst of them, and a note of the charging and battery state.
+- **A slow phone state.** A phone that dozed or throttled gives long figures. Mitigation: the awake rule (D6), three launches (D10), the verdict from the slowest run of all, and a note of the charging and battery state.
 - **The cold run is the worst run.** The first isolate start-up and library use may exceed the warm figure. It counts (D5); if it alone is over 2 s, the record says so and the owner decides (D7).
 - **The Moon every degree may exceed 2 s on this phone.** Earlier awake figures on a faster phone (S22 Ultra, debug build) were 1,986 ms for 3,660 days of the Moon capped, so one year is expected to be far under; that is an expectation, not verified on this phone. If it is over, D7 applies.
 - **The 2,500-row cap.** The result carries at most `maxRows` rows (not `allRows`), as the panel asks; `total` counts all. The record states that the figure is for the capped result.
 
-## Open items for the owner (the review may add more)
+## Decisions that closed the open items
 
-- **U1:** Are three full runs enough, or should the verdict use more? (Plan: three, worst run decides.)
-- **U2:** When the figure is under 2 s, does the owner want ZOD-CRS-004 criterion 2 closed by a Notes line pointing at this record (ZOD-CRS-004 stays In Progress until criterion 4 is verified by ZOD-TST-007), or left for the owner to close? (Plan: add the pointer line only; do not tick the criterion.)
-- **U3:** The cold run counts toward the gate (D5). Say if the gate should instead be the warm runs only.
+- **D10 Launches and runs (terms used throughout):** a **launch** is one start of the test app on the phone, which runs the whole test once. A **run** is one timed query. Each launch contains, per (year, body, kind), 6 runs (D5): 2 × 11 × 2 × 6 = 264 runs, plus the 12 runs of D4(b). **Three launches** are made, so each cell has 18 runs in all, and there are three cold runs, one at the start of each launch. **The verdict is the slowest of all runs of all three launches, the three cold runs included.** The scope is unchanged by this wording: the six runs per cell were always inside one launch, and the three launches are the repetition of Task 2 Step 4. The record reports each launch separately and the overall maximum.
+- **D11 Closing ZOD-CRS-004 criterion 2:** if the verdict is Met, one pointer line to the record is added to the ZOD-CRS-004 task file Notes. Its criterion is not ticked and its status is not changed (criterion 4 waits for ZOD-TST-007).
+- **D12 The cold run counts toward the gate** (as D5 says), in every launch.
 
 ## Plan review
 
@@ -111,4 +111,6 @@
 
 The two-round limit is reached; the round 2 corrections are wording and sequencing fixes, applied as the reviewer wrote them, with no third round.
 
-**Open items:** U1 to U3 above, unchanged. The round 1 reviewer's advice was U1 three runs, U2 pointer line only, U3 cold run counted: the plan's own choices.
+**Open items:** none; U1 to U3 were closed as D10 to D12.
+
+**Terminology revision (wording only):** D10 to D12 fix the terms launch (one start of the test app) and run (one timed query), after the plan used "three full runs" and "six runs" for different things. The measurement scope is unchanged: 6 runs per cell inside a launch, three launches, the slowest run of all decides, the three cold runs included. Typo-level wording, so no new review cycle.
