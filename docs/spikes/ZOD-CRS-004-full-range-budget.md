@@ -4,7 +4,7 @@ Task: [ZOD-CRS-004](../development/computation-engine/ZOD-CRS-004-implement-the-
 
 ## Verdict
 
-**Met.** The slowest of 864 runs (three launches of 288) was **6,081.6 ms**, the Moon at every degree from 2000-01-01, against the limit of **20 s** (2 seconds a year, scaled to 3,660 days: 20.05 s; 20 s used). No run exceeded 6.1 s, and no launch was invalid.
+**Met.** The slowest of 864 runs (three launches of 288) was **6,081.6 ms**, the Moon at every degree from 2000-01-01, against the limit of **20 s** (2 seconds a year, scaled to 3,660 days: 20.05 s; 20 s used). No run exceeded 6.1 s, and none of the three counted launches was invalid.
 
 ## What was measured
 
@@ -53,6 +53,8 @@ Per launch, the slowest run: launch 1, 6,081.6 ms (Moon, every degree, 2000); la
 - Criterion 2 asks that the 3,660-day query return "within the 2-second-per-year budget scaled appropriately". Scaled, that is 20 s; the worst case the API accepts takes about 6.1 s on a mid-range phone in a profile build, 30 % of the limit. Time for a wheel user's own filter (one body, one degree): at most 2,945 ms for the Moon, 1,999 ms for the default "all except the Moon" at degree 0.
 - The one-year figure of ZOD-NFR-004 (slowest 587.4 ms) is corroborating context only; this measurement is what verifies criterion 2.
 - The earlier S22 Ultra debug figures (Moon 1,986 ms, all except the Moon 1,289 ms, with the phone awake, one run each) stay as history.
+
+Deviation from the plan: the plan asked for a table per launch; this record gives one table over the 18 runs of each cell plus the per-launch slowest and cold runs. Every per-launch maximum is at most the table's maximum, so the verdict is unchanged.
 
 ## Not measured
 

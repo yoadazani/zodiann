@@ -56,7 +56,7 @@ Whether 20 s is the right reading of "scaled appropriately"; whether the cells c
 ### Task 4: Review, verification and PR
 
 - [ ] Independent whole-branch review by a fresh reviewer; fix Critical and Important findings.
-- [ ] `dart run melos run lint` (pinned SDK by path, repository root); `dart test test/architecture` (working directory `apps/astro_mobile`); a device-id scan of `git log -p origin/main..HEAD` (0 hits).
+- [ ] `dart run melos run lint` (pinned SDK by path, repository root); `dart test test/architecture` (from the repository root); a device-id scan of `git log -p origin/main..HEAD` (0 hits).
 - [ ] Commit, push, open a PR into `main`. Merge only when CI passes and no Critical or Important finding is outstanding (the owner authorized this merge for this PR).
 
 ## Risks
@@ -77,3 +77,7 @@ Verdict: approve after corrections. No Critical, no decision needed.
 - M1 (applied): cap-path assertions. M2 (applied as D9: edge years not measured). M3 (applied): lint and architecture commands. M4 (applied as D11).
 
 Open items: none.
+
+### Whole-branch review (after the measurement)
+
+Verdict: approve; no Critical or Important finding. Minor findings applied: two stale sentences in the ZOD-CRS-004 Notes, the "no launch was invalid" wording, and a note on the per-launch table. The plan's architecture-test directory was corrected (the tests run from the repository root).
