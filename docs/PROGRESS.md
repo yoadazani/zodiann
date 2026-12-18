@@ -1445,7 +1445,7 @@ ZOD-FND-001, final run on 2026-11-12 (Flutter 3.50.0 / Dart 3.14.0 via FVM):
 
 ## Git State
 
-- **ZOD-NFR-004:** branch `task/ZOD-NFR-004-crossing-table-2s-budget` (from `main` @ `0fda354`); code head `ed65446`; Done; pushed.
+- **ZOD-NFR-004:** branch `task/ZOD-NFR-004-crossing-table-2s-budget` (from `main` @ `0fda354`); code head `ed65446`; Done; pushed; [PR #146](https://github.com/yoadazani/zodiann/pull/146) against `main`, open, not merged (the owner merges).
 - **ZOD-NFR-001:** branch `task/ZOD-NFR-001-crossing-isolate-progress-stop` (from `main` @ `fad1c10`); Done with the NFR-P3 exception; pushed; [PR #145](https://github.com/yoadazani/zodiann/pull/145) against `main`, open, not merged (the owner merges).
 
 - **ZOD-UI-011:** branch `task/ZOD-UI-011-toast-feedback-component` (from `main` @ `2b030cc`); [PR #143](https://github.com/yoadazani/zodiann/pull/143), open; not merged.
