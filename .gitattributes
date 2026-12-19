@@ -3,3 +3,6 @@ packages/ephemeris_swiss/assets/ephe/** -text
 native/astronomy_c/upstream/** -text
 native/astronomy_c/zodiann_moon_terms.h -text
 packages/ephemeris_swiss/test/fixtures/horizons_sample_*.txt -text
+
+# ZOD-UI-015: golden images are binary on every host, so the Windows runner and the Ubuntu `Core` job hash the same bytes.
+packages/shared_ui/test/goldens/images/** binary
