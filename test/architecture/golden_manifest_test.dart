@@ -172,6 +172,44 @@ void main() {
       expect(repo.log.existsSync(), isFalse);
     });
 
+    test(
+      'a PNG deleted since the manifest was written is logged as removed',
+      () async {
+        repo.png('A/a.png', [1]);
+        repo.png('A/b.png', [2]);
+        repo.writeManifest();
+        File('${repo.images.path}/A/b.png').deleteSync();
+        final code = await runUpdate(
+          _args(['--reason', 'the b case was renamed', '--flutter', 'f']),
+          repoRoot: repo.root,
+          now: DateTime.utc(2026, 12, 19),
+          runProcess: (_, _, _) async => 0,
+        );
+        expect(code, 0);
+        expect(
+          parseManifest(repo.manifest.readAsStringSync()),
+          hashImages(repo.images),
+        );
+        final log = repo.log.readAsStringSync();
+        expect(log, contains('A/b.png'));
+        expect(log, contains('Removed'));
+      },
+    );
+
+    test('a PNG changed outside the tool is logged by the next run', () async {
+      repo.png('A/a.png', [1]);
+      repo.writeManifest();
+      repo.png('A/a.png', [7]);
+      final code = await runUpdate(
+        _args(['--reason', 'why', '--flutter', 'f']),
+        repoRoot: repo.root,
+        now: DateTime.utc(2026, 12, 19),
+        runProcess: (_, _, _) async => 0,
+      );
+      expect(code, 0);
+      expect(repo.log.readAsStringSync(), contains('A/a.png'));
+    });
+
     test('a child that changes an image rewrites both files', () async {
       repo.png('A/a.png', [1]);
       repo.writeManifest();

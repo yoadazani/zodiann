@@ -156,3 +156,17 @@ Added:
 - `ZodiannTopBar/states.light-en.png`
 - `ZodiannTopBar/states.light-he.png`
 
+## 2026-12-19
+
+Reason: ZOD-UI-015 review fix: the IconButton focus case shows an enabled button with the focus ring, and the drawer focus case keeps the autofocused selected item
+
+Changed:
+- `ZodiannDrawer/focus.dark-en.png`
+- `ZodiannDrawer/focus.dark-he.png`
+- `ZodiannDrawer/focus.light-en.png`
+- `ZodiannDrawer/focus.light-he.png`
+- `ZodiannIconButton/focus.dark-en.png`
+- `ZodiannIconButton/focus.dark-he.png`
+- `ZodiannIconButton/focus.light-en.png`
+- `ZodiannIconButton/focus.light-he.png`
+

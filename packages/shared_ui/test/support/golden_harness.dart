@@ -165,7 +165,21 @@ Future<ui.Image> renderGoldenImage(
   if (c.focusFirst) {
     FocusManager.instance.highlightStrategy =
         FocusHighlightStrategy.alwaysTraditional;
-    FocusScope.of(tester.element(find.byKey(_caseKey))).nextFocus();
+    // A control that autofocuses already holds focus after the first frame;
+    // moving on would ring a different control than the real screen does.
+    await tester.pump();
+    final caseElement = tester.element(find.byKey(_caseKey));
+    if (!_focusIsInside(caseElement)) {
+      FocusScope.of(caseElement).nextFocus();
+      await tester.pump();
+    }
+    if (!_focusIsInside(caseElement)) {
+      throw StateError(
+        '${spec.component} ${c.id}: the case asks for focus but nothing in it '
+        'took focus (every control disabled?), so the golden would show no '
+        'focus ring.',
+      );
+    }
   }
   // An asset image decodes in real time, not in the test's fake time: decode
   // them first, or the picture is blank.
@@ -251,4 +265,16 @@ void defineGoldenSpec(
       }
     }
   });
+}
+
+/// Whether the primary focus is a descendant of [caseElement].
+bool _focusIsInside(Element caseElement) {
+  final context = FocusManager.instance.primaryFocus?.context;
+  if (context == null) return false;
+  var inside = false;
+  context.visitAncestorElements((ancestor) {
+    if (ancestor == caseElement) inside = true;
+    return !inside;
+  });
+  return inside;
 }

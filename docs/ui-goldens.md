@@ -35,7 +35,7 @@ The goldens are generated and compared on **Windows only**, the platform the pro
 3. Run the update tool (below). Open every new PNG and check it: mirrored in Hebrew, nothing clipped, themes visibly different.
 4. Commit the spec, the PNGs, `MANIFEST.sha256` and `UPDATES.md` together.
 
-The coverage guard finds public widgets by reading `lib/shared_ui.dart` and the files it exports. It discovers classes that extend `StatelessWidget` or `StatefulWidget`, or implement `PreferredSizeWidget`. A widget built on another base class is not discovered, and re-exports made through other files are not followed.
+The coverage guard finds public widgets by reading `lib/shared_ui.dart` and every file it exports, wherever that file is under `lib/` and in either quote style; an exported file that cannot be read fails the guard. It discovers classes that extend `StatelessWidget` or `StatefulWidget`, or implement `PreferredSizeWidget`. A widget built on another base class is not discovered, and re-exports made through other files are not followed.
 
 ## Updating goldens
 
@@ -52,6 +52,8 @@ dart run tool/goldens/update.dart --reason "<why>" [--only <Component>]
 - `--only ZodiannToast` selects one component (it does not match `ZodiannToastHost`).
 
 Review the diff of the images, not only the code, before committing.
+
+The tool compares against `MANIFEST.sha256`, not against what is on disk. **To remove a golden** (a renamed case, a deleted component), delete its PNGs, then run the tool: it logs them as removed and rewrites the manifest. If a run fails part-way, the images it did update stay on disk; the tool names them, leaves the manifest and the log alone, and the next successful run logs them.
 
 A PNG changed without the tool fails the manifest check in `Core`.
 

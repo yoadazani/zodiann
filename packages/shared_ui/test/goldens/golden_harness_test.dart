@@ -217,6 +217,28 @@ void main() {
       expect((error! as StateError).message, contains('ZodiannTag'));
     });
 
+    testWidgets('a focus case where nothing can take focus fails the render', (
+      tester,
+    ) async {
+      final s = GoldenSpec(
+        component: 'ZodiannButton',
+        covers: const ['ZodiannButton'],
+        cases: [
+          GoldenCase(
+            id: 'focus',
+            focusFirst: true,
+            build: (combo, copy) =>
+                const ZodiannButton(label: 'Off', onPressed: null),
+          ),
+        ],
+      );
+      final error = await _thrown(
+        renderGoldenImage(tester, s, s.cases.first, GoldenCombo.darkEn),
+      );
+      expect(error, isA<StateError>());
+      expect((error! as StateError).message, contains('focus'));
+    });
+
     testWidgets('an overflow in a narrow Hebrew cell fails the render', (
       tester,
     ) async {

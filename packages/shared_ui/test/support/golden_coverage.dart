@@ -28,7 +28,10 @@ Set<String> discoverPublicWidgets(String source) {
   };
 }
 
-final _export = RegExp(r"export\s+'([^']+)'\s*(?:(show|hide)\s+([^;]+?))?\s*;");
+final _export = RegExp(
+  "export\\s+(?:\"([^\"]+)\"|'([^']+)')\\s*"
+  r'(?:(show|hide)\s+([^;]+?))?\s*;',
+);
 
 /// The widgets a library file exports. [declaredByFile] maps the path as
 /// written in an export clause (for example `src/widgets/zodiann_banner.dart`)
@@ -40,13 +43,13 @@ Set<String> exportedNames(
 ) {
   final names = <String>{};
   for (final match in _export.allMatches(_stripComments(exportsSource))) {
-    final declared = declaredByFile[match.group(1)!];
+    final declared = declaredByFile[match.group(1) ?? match.group(2)!];
     if (declared == null) continue;
     final listed = {
-      for (final name in (match.group(3) ?? '').split(','))
+      for (final name in (match.group(4) ?? '').split(','))
         if (name.trim().isNotEmpty) name.trim(),
     };
-    switch (match.group(2)) {
+    switch (match.group(3)) {
       case 'show':
         names.addAll(declared.intersection(listed));
       case 'hide':
@@ -59,24 +62,25 @@ Set<String> exportedNames(
 }
 
 /// The public widgets of the package whose `lib/` is [lib]: every widget
-/// declared under `src/widgets` and `src/icons` that `shared_ui.dart`
-/// exports.
+/// declared in a file that `shared_ui.dart` exports (a path anywhere under
+/// `lib/`, in either quote style), narrowed by `show` and `hide`. An exported
+/// file that cannot be read is an error, never a silent skip.
 Set<String> discoverRepositoryWidgets(Directory lib) {
+  final exports = File('${lib.path}/shared_ui.dart').readAsStringSync();
   final declared = <String, Set<String>>{};
-  for (final folder in ['src/widgets', 'src/icons']) {
-    final dir = Directory('${lib.path}/$folder');
-    for (final file in dir.listSync().whereType<File>()) {
-      if (!file.path.endsWith('.dart')) continue;
-      final name = file.path.replaceAll(r'\', '/').split('/').last;
-      declared['$folder/$name'] = discoverPublicWidgets(
-        file.readAsStringSync(),
+  for (final match in _export.allMatches(_stripComments(exports))) {
+    final path = match.group(1) ?? match.group(2)!;
+    if (path.startsWith('package:') || path.startsWith('dart:')) continue;
+    final file = File('${lib.path}/$path');
+    if (!file.existsSync()) {
+      throw StateError(
+        'shared_ui.dart exports $path, which cannot be read, so the golden '
+        'coverage guard cannot tell which widgets it declares.',
       );
     }
+    declared[path] = discoverPublicWidgets(file.readAsStringSync());
   }
-  return exportedNames(
-    File('${lib.path}/shared_ui.dart').readAsStringSync(),
-    declared,
-  );
+  return exportedNames(exports, declared);
 }
 
 /// What is wrong with the coverage, one line per problem; empty when sound.

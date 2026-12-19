@@ -80,6 +80,56 @@ export 'src/widgets/a.dart'
       expect(names, {'B'});
       expect(names, isNot(contains('Hidden')));
     });
+
+    test('a double-quoted export clause is read', () {
+      expect(exportedNames('export "src/widgets/a.dart";', declared), {
+        'A',
+        'AHead',
+      });
+    });
+  });
+
+  group('discoverRepositoryWidgets', () {
+    late Directory lib;
+
+    setUp(() {
+      lib = Directory.systemTemp.createTempSync('golden_lib_');
+      Directory('${lib.path}/src/widgets/forms').createSync(recursive: true);
+    });
+
+    tearDown(() => lib.deleteSync(recursive: true));
+
+    void write(String path, String source) =>
+        File('${lib.path}/$path').writeAsStringSync(source);
+
+    const widget =
+        'class ZodiannDateField extends StatelessWidget { const ZodiannDateField(); }';
+
+    test('finds a widget in a subfolder, exported with double quotes', () {
+      write('src/widgets/forms/zodiann_date_field.dart', widget);
+      write(
+        'shared_ui.dart',
+        'export "src/widgets/forms/zodiann_date_field.dart";',
+      );
+      expect(discoverRepositoryWidgets(lib), {'ZodiannDateField'});
+    });
+
+    test('finds a widget outside widgets and icons', () {
+      Directory('${lib.path}/src/theme').createSync(recursive: true);
+      write('src/theme/zodiann_swatch.dart', widget);
+      write('shared_ui.dart', "export 'src/theme/zodiann_swatch.dart';");
+      expect(discoverRepositoryWidgets(lib), {'ZodiannDateField'});
+    });
+
+    test('an exported file that cannot be read fails loudly', () {
+      write('shared_ui.dart', "export 'src/widgets/missing.dart';");
+      expect(() => discoverRepositoryWidgets(lib), throwsStateError);
+    });
+
+    test('package and dart exports are not files of this library', () {
+      write('shared_ui.dart', "export 'package:meta/meta.dart';");
+      expect(discoverRepositoryWidgets(lib), isEmpty);
+    });
   });
 
   group('coverageProblems', () {

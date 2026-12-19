@@ -125,7 +125,11 @@ Future<int> runUpdate(
   final images = Directory('$root/$_goldens/images');
   final manifest = File('$root/$_goldens/MANIFEST.sha256');
   final log = File('$root/$_goldens/UPDATES.md');
-  final before = hashImages(images);
+  // What the last update recorded, not what is on disk now: a PNG that was
+  // deleted or changed since then is part of this update's diff.
+  final before = manifest.existsSync()
+      ? parseManifest(manifest.readAsStringSync())
+      : <String, String>{};
 
   try {
     if (args.adoptDir != null) {
@@ -137,7 +141,18 @@ Future<int> runUpdate(
         {'ZODIANN_GOLDEN_UPDATE_REASON': args.reason},
         '$root/packages/shared_ui',
       );
-      if (code != 0) return code;
+      if (code != 0) {
+        final drift = diffManifests(before, hashImages(images));
+        final paths = [...drift.added, ...drift.changed, ...drift.removed];
+        if (paths.isNotEmpty) {
+          stderr.writeln(
+            'The run failed, so the manifest and the log were not touched, but '
+            'these images differ from the manifest: ${paths.join(', ')}. '
+            'Fix the failure and run the tool again.',
+          );
+        }
+        return code;
+      }
     }
   } on UsageError catch (error) {
     stderr.writeln(error.message);

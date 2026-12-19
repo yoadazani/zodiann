@@ -134,7 +134,7 @@ final GoldenSpec iconButtonSpec = GoldenSpec(
       size: const Size(240, 100),
       languageNeutral: true,
       focusFirst: true,
-      build: (combo, copy) => _iconButtons(copy, enabled: false),
+      build: (combo, copy) => _iconButtons(copy),
     ),
   ],
 );
