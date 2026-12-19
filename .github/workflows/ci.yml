@@ -140,6 +140,13 @@ jobs:
           restore-keys: sqlite3-${{ runner.os }}-
       - name: Full test suite
         run: dart run tool/ci/timed.dart full-suite --budget-seconds 240 -- dart run melos run test
+      - name: Upload the golden failure images
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: golden-failures
+          path: packages/shared_ui/test/goldens/failures
+          if-no-files-found: ignore
       - name: Show the timing
         if: always()
         run: test -f build/ci-timing.csv && cat build/ci-timing.csv || true
