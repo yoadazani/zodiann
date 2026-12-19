@@ -6,7 +6,6 @@ import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -30,7 +29,6 @@ enum GoldenCombo {
   final bool dark;
   final bool hebrew;
 
-  @override
   String get name => '${dark ? 'dark' : 'light'}-${hebrew ? 'he' : 'en'}';
 
   /// Graphite (dark) or Porcelain (light), with the Hebrew type script in
@@ -172,7 +170,7 @@ Future<ui.Image> renderGoldenImage(
   await tester.pump(c.pump);
 
   final error = tester.takeException();
-  if (error != null) throw error;
+  if (error != null) throw error as Object;
   for (final name in spec.covers) {
     final built = find
         .byWidgetPredicate(
