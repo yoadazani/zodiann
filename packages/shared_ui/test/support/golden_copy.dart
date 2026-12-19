@@ -19,4 +19,8 @@ class GoldenCopy {
 
   /// [en] in English, [he] in Hebrew.
   String pick(String en, String he) => hebrew ? he : en;
+
+  // Test fixture text with no ARB key; never product copy.
+  String get cancel => pick('Cancel', 'ביטול');
+  String get delete => pick('Delete', 'מחיקה');
 }
