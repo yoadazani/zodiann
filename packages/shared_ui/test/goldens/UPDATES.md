@@ -94,3 +94,65 @@ Added:
 - `ZodiannTextField/states.light-en.png`
 - `ZodiannTextField/states.light-he.png`
 
+## 2026-12-19
+
+Reason: ZOD-UI-015 display, overlay and navigation component goldens
+
+Added:
+- `ZodiannBodyChip/states.dark-en.png`
+- `ZodiannBodyChip/states.dark-he.png`
+- `ZodiannBodyChip/states.light-en.png`
+- `ZodiannBodyChip/states.light-he.png`
+- `ZodiannDialog/focus.dark-en.png`
+- `ZodiannDialog/focus.dark-he.png`
+- `ZodiannDialog/focus.light-en.png`
+- `ZodiannDialog/focus.light-he.png`
+- `ZodiannDialog/states.dark-en.png`
+- `ZodiannDialog/states.dark-he.png`
+- `ZodiannDialog/states.light-en.png`
+- `ZodiannDialog/states.light-he.png`
+- `ZodiannDrawer/focus.dark-en.png`
+- `ZodiannDrawer/focus.dark-he.png`
+- `ZodiannDrawer/focus.light-en.png`
+- `ZodiannDrawer/focus.light-he.png`
+- `ZodiannDrawer/states.dark-en.png`
+- `ZodiannDrawer/states.dark-he.png`
+- `ZodiannDrawer/states.light-en.png`
+- `ZodiannDrawer/states.light-he.png`
+- `ZodiannIcon/states.dark-en.png`
+- `ZodiannIcon/states.dark-he.png`
+- `ZodiannIcon/states.light-en.png`
+- `ZodiannIcon/states.light-he.png`
+- `ZodiannLogo/states.dark-en.png`
+- `ZodiannLogo/states.dark-he.png`
+- `ZodiannLogo/states.light-en.png`
+- `ZodiannLogo/states.light-he.png`
+- `ZodiannPanel/states.dark-en.png`
+- `ZodiannPanel/states.dark-he.png`
+- `ZodiannPanel/states.light-en.png`
+- `ZodiannPanel/states.light-he.png`
+- `ZodiannTable/states.dark-en.png`
+- `ZodiannTable/states.dark-he.png`
+- `ZodiannTable/states.light-en.png`
+- `ZodiannTable/states.light-he.png`
+- `ZodiannTag/states.dark-en.png`
+- `ZodiannTag/states.dark-he.png`
+- `ZodiannTag/states.light-en.png`
+- `ZodiannTag/states.light-he.png`
+- `ZodiannToast/states.dark-en.png`
+- `ZodiannToast/states.dark-he.png`
+- `ZodiannToast/states.light-en.png`
+- `ZodiannToast/states.light-he.png`
+- `ZodiannToastHost/states.dark-en.png`
+- `ZodiannToastHost/states.dark-he.png`
+- `ZodiannToastHost/states.light-en.png`
+- `ZodiannToastHost/states.light-he.png`
+- `ZodiannTopBar/focus.dark-en.png`
+- `ZodiannTopBar/focus.dark-he.png`
+- `ZodiannTopBar/focus.light-en.png`
+- `ZodiannTopBar/focus.light-he.png`
+- `ZodiannTopBar/states.dark-en.png`
+- `ZodiannTopBar/states.dark-he.png`
+- `ZodiannTopBar/states.light-en.png`
+- `ZodiannTopBar/states.light-he.png`
+

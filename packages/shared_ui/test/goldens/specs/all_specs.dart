@@ -5,9 +5,13 @@ import '../../support/golden_harness.dart';
 import 'actions_specs.dart';
 import 'display_specs.dart';
 import 'inputs_specs.dart';
+import 'navigation_specs.dart';
+import 'overlays_specs.dart';
 
 final List<GoldenSpec> allGoldenSpecs = [
   ...displaySpecs,
   ...actionsSpecs,
   ...inputsSpecs,
+  ...overlaysSpecs,
+  ...navigationSpecs,
 ];

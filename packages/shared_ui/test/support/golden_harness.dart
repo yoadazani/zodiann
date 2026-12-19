@@ -167,6 +167,13 @@ Future<ui.Image> renderGoldenImage(
         FocusHighlightStrategy.alwaysTraditional;
     FocusScope.of(tester.element(find.byKey(_caseKey))).nextFocus();
   }
+  // An asset image decodes in real time, not in the test's fake time: decode
+  // them first, or the picture is blank.
+  for (final element in find.byType(Image).evaluate()) {
+    await tester.runAsync(
+      () => precacheImage((element.widget as Image).image, element),
+    );
+  }
   await tester.pump(c.pump);
 
   final error = tester.takeException();
