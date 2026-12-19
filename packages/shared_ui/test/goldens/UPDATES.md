@@ -40,3 +40,57 @@ Added:
 - `ZodiannPlayButton/states.light-en.png`
 - `ZodiannPlayButton/states.light-he.png`
 
+## 2026-12-19
+
+Reason: ZOD-UI-015 input component goldens
+
+Added:
+- `ZodiannOrbStepper/focus.dark-en.png`
+- `ZodiannOrbStepper/focus.dark-he.png`
+- `ZodiannOrbStepper/focus.light-en.png`
+- `ZodiannOrbStepper/focus.light-he.png`
+- `ZodiannOrbStepper/states.dark-en.png`
+- `ZodiannOrbStepper/states.dark-he.png`
+- `ZodiannOrbStepper/states.light-en.png`
+- `ZodiannOrbStepper/states.light-he.png`
+- `ZodiannRadioList/focus.dark-en.png`
+- `ZodiannRadioList/focus.dark-he.png`
+- `ZodiannRadioList/focus.light-en.png`
+- `ZodiannRadioList/focus.light-he.png`
+- `ZodiannRadioList/states.dark-en.png`
+- `ZodiannRadioList/states.dark-he.png`
+- `ZodiannRadioList/states.light-en.png`
+- `ZodiannRadioList/states.light-he.png`
+- `ZodiannSegmentedControl/focus.dark-en.png`
+- `ZodiannSegmentedControl/focus.dark-he.png`
+- `ZodiannSegmentedControl/focus.light-en.png`
+- `ZodiannSegmentedControl/focus.light-he.png`
+- `ZodiannSegmentedControl/states.dark-en.png`
+- `ZodiannSegmentedControl/states.dark-he.png`
+- `ZodiannSegmentedControl/states.light-en.png`
+- `ZodiannSegmentedControl/states.light-he.png`
+- `ZodiannSelectField/focus.dark-en.png`
+- `ZodiannSelectField/focus.dark-he.png`
+- `ZodiannSelectField/focus.light-en.png`
+- `ZodiannSelectField/focus.light-he.png`
+- `ZodiannSelectField/states.dark-en.png`
+- `ZodiannSelectField/states.dark-he.png`
+- `ZodiannSelectField/states.light-en.png`
+- `ZodiannSelectField/states.light-he.png`
+- `ZodiannSwitch/focus.dark-en.png`
+- `ZodiannSwitch/focus.dark-he.png`
+- `ZodiannSwitch/focus.light-en.png`
+- `ZodiannSwitch/focus.light-he.png`
+- `ZodiannSwitch/states.dark-en.png`
+- `ZodiannSwitch/states.dark-he.png`
+- `ZodiannSwitch/states.light-en.png`
+- `ZodiannSwitch/states.light-he.png`
+- `ZodiannTextField/focus.dark-en.png`
+- `ZodiannTextField/focus.dark-he.png`
+- `ZodiannTextField/focus.light-en.png`
+- `ZodiannTextField/focus.light-he.png`
+- `ZodiannTextField/states.dark-en.png`
+- `ZodiannTextField/states.dark-he.png`
+- `ZodiannTextField/states.light-en.png`
+- `ZodiannTextField/states.light-he.png`
+
