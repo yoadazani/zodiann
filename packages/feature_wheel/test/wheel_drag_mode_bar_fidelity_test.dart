@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show Locale, Rect, Size, Text;
 
 import 'support/repo_root.dart';
+import 'support/whole_labels.dart';
 import 'wheel_drag_mode_bar_test.dart' show pumpBar, rotateHint;
 
 void main() {
@@ -72,4 +73,23 @@ void main() {
     );
     expect(hintRect(tester).left, lessThan(40));
   });
+
+  // ZOD-UI-016: at 320 dp and text scale 2.0 no label of the mode bar is cut
+  // or broken inside a word (a regression pin; the behavior is tested in
+  // shared_ui).
+  for (final (locale, labels) in const [
+    (Locale('en'), ['Rotate wheel', 'Change date']),
+    (Locale('he'), ['סיבוב הגלגל', 'שינוי תאריך']),
+  ]) {
+    testWidgets('mode bar shows every label whole at 320 dp and text scale 2.0 '
+        '(${locale.languageCode})', (tester) async {
+      await pumpBar(
+        tester,
+        size: const Size(320, 800),
+        locale: locale,
+        textScale: 2,
+      );
+      expectWholeLabels(tester, labels);
+    });
+  }
 }
