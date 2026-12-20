@@ -372,6 +372,36 @@ abstract class ZodiannLocalizations {
   /// **'Language, theme, orbs and defaults'**
   String get screenSettingsSubtitle;
 
+  /// Title of the Language and region panel on the Settings screen (kit.js langRegion).
+  ///
+  /// In en, this message translates to:
+  /// **'Language and region'**
+  String get settingsPanelLanguageRegion;
+
+  /// Title of the Appearance panel on the Settings screen (kit.js appearance).
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get settingsPanelAppearance;
+
+  /// Title of the Square defaults panel on the Settings screen (kit.js sqDefaults).
+  ///
+  /// In en, this message translates to:
+  /// **'Square defaults'**
+  String get settingsPanelSquareDefaults;
+
+  /// Title of the Your data panel on the Settings screen (kit.js data).
+  ///
+  /// In en, this message translates to:
+  /// **'Your data'**
+  String get settingsPanelYourData;
+
+  /// Title of the Wheel and computation panel on the Settings screen (kit.js wheelSettings).
+  ///
+  /// In en, this message translates to:
+  /// **'Wheel and computation'**
+  String get settingsPanelWheelComputation;
+
   /// Top-bar title of the About and sources screen (kit.js about).
   ///
   /// In en, this message translates to:

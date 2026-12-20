@@ -147,6 +147,21 @@ class ZodiannLocalizationsHe extends ZodiannLocalizations {
   String get screenSettingsSubtitle => 'שפה, ערכת נושא, אורבים וברירות מחדל';
 
   @override
+  String get settingsPanelLanguageRegion => 'שפה ואזור';
+
+  @override
+  String get settingsPanelAppearance => 'מראה';
+
+  @override
+  String get settingsPanelSquareDefaults => 'ברירות מחדל לריבוע';
+
+  @override
+  String get settingsPanelYourData => 'הנתונים שלך';
+
+  @override
+  String get settingsPanelWheelComputation => 'גלגל וחישוב';
+
+  @override
   String get screenAboutTitle => 'אודות ומקורות';
 
   @override

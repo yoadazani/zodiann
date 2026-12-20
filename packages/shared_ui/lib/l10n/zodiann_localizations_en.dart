@@ -147,6 +147,21 @@ class ZodiannLocalizationsEn extends ZodiannLocalizations {
   String get screenSettingsSubtitle => 'Language, theme, orbs and defaults';
 
   @override
+  String get settingsPanelLanguageRegion => 'Language and region';
+
+  @override
+  String get settingsPanelAppearance => 'Appearance';
+
+  @override
+  String get settingsPanelSquareDefaults => 'Square defaults';
+
+  @override
+  String get settingsPanelYourData => 'Your data';
+
+  @override
+  String get settingsPanelWheelComputation => 'Wheel and computation';
+
+  @override
   String get screenAboutTitle => 'About and sources';
 
   @override
