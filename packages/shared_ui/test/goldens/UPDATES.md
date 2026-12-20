@@ -192,3 +192,13 @@ Changed:
 - `ZodiannSegmentedControl/wrapped.dark-en.png`
 - `ZodiannSegmentedControl/wrapped.light-en.png`
 
+## 2026-12-21
+
+Reason: ZOD-UI-017 badge below case
+
+Added:
+- `ZodiannRadioList/badge_below.dark-en.png`
+- `ZodiannRadioList/badge_below.dark-he.png`
+- `ZodiannRadioList/badge_below.light-en.png`
+- `ZodiannRadioList/badge_below.light-he.png`
+
