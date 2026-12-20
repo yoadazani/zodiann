@@ -6,7 +6,7 @@
 - **Category:** [Shared UI & Design System](../README.md#shared-ui-design-system) (`shared-ui-design-system/`)
 - **Phase:** Phase 4
 - **Priority:** High
-- **Status:** Not Started
+- **Status:** Done (see task notes)
 - **Scope:** MVP
 
 ## Description
@@ -30,12 +30,23 @@ Found on the owner's Galaxy A51 during the ZOD-SET-001 device check (2026-12-20)
 
 ## Acceptance Criteria
 
-- [ ] At 390 dp and text scale 1.0, the English and Hebrew goldens and the existing `radio_sheet_test.dart` measurements are unchanged.
-- [ ] At 320 dp width and text scale 2.0, in English and Hebrew, no label breaks mid-word and every badge shows whole ("Recommended", "Backup" and their Hebrew strings); every row is at least 44 dp high.
-- [ ] When the badge moves below the label it is aligned with the label's start edge and the label still wraps only at word boundaries.
-- [ ] Single selection, tap, click, Enter and Space, arrow keys (wrapping, mirrored in Hebrew), the radio-group semantics and the badge as the semantic hint all still work.
-- [ ] Widget tests run at text scale 1.0, 1.5 and 2.0 at 320 dp and 390 dp, in English and Hebrew; one fails if a label breaks mid-word or a badge is cut. A golden covers the badge-below form in both themes and both languages.
-- [ ] Verified on the owner's Galaxy A51 at about 320 dp (density 540) and text scale 2.0, in English and Hebrew, with a side-by-side `com.zodiann.app.devicetest` build.
+- [x] At 390 dp and text scale 1.0, the English and Hebrew goldens and the existing `radio_sheet_test.dart` measurements are unchanged.
+- [x] At 320 dp width and text scale 2.0, in English and Hebrew, no label breaks mid-word and every badge shows whole ("Recommended", "Backup" and their Hebrew strings); every row is at least 44 dp high.
+- [x] When the badge moves below the label it is aligned with the label's start edge and the label still wraps only at word boundaries.
+- [x] Single selection, tap, click, Enter and Space, arrow keys (wrapping, mirrored in Hebrew), the radio-group semantics and the badge as the semantic hint all still work.
+- [x] Widget tests run at text scale 1.0, 1.5 and 2.0 at 320 dp and 390 dp, in English and Hebrew; one fails if a label breaks mid-word or a badge is cut. A golden covers the badge-below form in both themes and both languages.
+- [x] Verified on the owner's Galaxy A51 at about 320 dp (density 540) and text scale 2.0, in English and Hebrew, with a side-by-side `com.zodiann.app.devicetest` build.
+
+## Implementation and verification
+
+Plan: `docs/plans/ZOD-UI-017-radio-badge-no-squeeze.md`. Code: `packages/shared_ui/lib/src/widgets/zodiann_radio_list.dart`; tests: `packages/shared_ui/test/widgets/radio_badge_layout_test.dart` (new), one rewritten test in `radio_list_test.dart`; one new golden case `badge_below` (4 images).
+
+- **Rule.** A row with a badge measures, in layouts without a width limit, the label's longest word, the badge's natural width and the room right of the dot. The badge stays beside the label when the word, a 12 dp gap and the badge fit; otherwise it moves below the label on the label's start edge, 4 dp under it. Each row decides alone and the decision follows width, text scale, bold text and installed fonts. A hyphenated label counts as one word, so its badge may drop although a break at the hyphen would fit (documented in the class doc).
+- **Criterion 1:** `radio_sheet_test.dart` (the design-mock measurements at 390 dp) passes unmodified, and so do the existing `states` and `focus` goldens; the beside tree is the old tree.
+- **Criteria 2, 3, 5:** `radio_badge_layout_test.dart` runs both languages at list widths 256 (a 320 dp phone's Settings panel), 320 and 390 and at text scales 1.0, 1.5 and 2.0: every label breaks only at a space or hyphen, every badge is whole and on one line, label and badge never overlap, every row is at least 44 dp high, and the placement equals the rule worked out from separate measurements; the below form is start-aligned (left in English, right in Hebrew) with 4 dp between label and badge. The `badge_below` golden covers it in both themes and languages. Boundaries are pinned at the exact flip width, for regular and bold text.
+- **Criterion 4:** tap, arrow keys (wrapping, mirrored in Hebrew), Enter and Space with a rejecting parent, the radio-group and per-row semantics with the badge as hint, and a live change of width and scale (selection, focus and dot state survive) are tested with every badge below.
+- **Criterion 6 (device):** on the owner's Galaxy A51 at 320 dp (density 540) and text scale 2.0, in a throwaway preview built as the side-by-side `com.zodiann.app.devicetest`, English and Hebrew: no word broken ("Swiss Ephemeris," and "astronomy-engine" break only at the space and the hyphen), every badge whole, "Recommended" and "Backup" below their labels and start-aligned, the short Hebrew "מומלץ" still beside its label. Density and font scale were restored afterwards. No iOS, tablet or screen-reader verification is claimed.
+- **Not covered by this task.** A label that is a single word wider than the whole row still breaks inside that word. A badged row cannot be placed inside `IntrinsicHeight` or `IntrinsicWidth` (the class doc says so); an `AlertDialog` wraps its content in `IntrinsicWidth`, so ZOD-SET-006 must not put the list in one. Open item O1 (owner): the dot position (centred on the whole row) and the 4 dp gap of the below form have no mock.
 
 ## Dependencies
 
