@@ -385,7 +385,6 @@ class _ZodiannSegmentedControlState<T>
       final thumb = AnimatedContainer(
         duration: duration,
         curve: Curves.linear,
-        height: thumbHeight,
         // The 1 px ring is part of the box, so the padding is the inset
         // (the sheet's 12) less that pixel and the content box never moves.
         padding: EdgeInsets.symmetric(horizontal: inset - ZodiannSize.hairline),
@@ -453,7 +452,10 @@ class _ZodiannSegmentedControlState<T>
         focusNode: node,
         child: KeyedSubtree(
           key: _thumbKeys.putIfAbsent(segment.value, GlobalKey.new),
-          child: thumb,
+          // The height is fixed outside the animated box: it follows the
+          // layout (mode, text scale) at once and never restarts the colour
+          // animation when a parent lays the control out more than once.
+          child: SizedBox(height: thumbHeight, child: thumb),
         ),
       );
     }

@@ -92,4 +92,19 @@ void main() {
       expectWholeLabels(tester, labels);
     });
   }
+
+  // ZOD-UI-016: a wrapped control in the panel head settles: it must not keep
+  // an animation running while its parent lays it out.
+  for (final (size, scale) in const [
+    (Size(800, 600), 1.0),
+    (Size(320, 800), 2.0),
+    (Size(390, 800), 1.5),
+  ]) {
+    testWidgets('the mode bar settles at ${size.width} dp, text scale $scale', (
+      tester,
+    ) async {
+      await pumpBar(tester, size: size, textScale: scale);
+      await tester.pumpAndSettle();
+    });
+  }
 }
