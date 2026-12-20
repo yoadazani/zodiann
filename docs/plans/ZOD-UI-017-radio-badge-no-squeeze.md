@@ -111,7 +111,29 @@ No consumer outside `shared_ui` builds a `ZodiannRadioList` yet (ZOD-SET-006 wil
 
 ## Measured placement table
 
-(Filled in by Task 1 Step 0.)
+Probe on the host test engine (Windows, `flutter_tester`), Task 1 Step 0, 2026-12-21. `minIntrinsicWidth` of "Ephemeris," at text scale 1.0: **71.0** with `layout()`, **67.2** with `layout(maxWidth: 40)`; at scale 2.0: 142.0 against 134.4. So the host engine does report the pieces of a broken word in a narrow room, and a test can catch the narrow-room measurement (it does: Task 1 Step 4). "astronomy-engine" has `minIntrinsicWidth` equal to its full width (114.7 at scale 1.0, 229.3 at 2.0), so the engine does not report a hyphen as a break in that value, but the real layout does break after the hyphen ("astronomy-" 145 dp, "engine" 84 dp at scale 2.0, room 226): D2c's rule is therefore conservative for hyphenated labels (a badge may drop although a hyphen break would have fit), and the whole-word test checks real line breaks, not `minIntrinsicWidth`.
+
+The Settings panel puts the list 256 dp wide on a 320 dp phone (gutter 16 + panel padding 16, each side), so 256 replaces the 270 stand-in. Placement of the real badged rows (`word` is the longest word, `badge` the badge width, in dp, at the scale named):
+
+| Language | Scale | 256 | 320 | 390 |
+|---|---|---|---|---|
+| EN "Recommended" (word 71 / 107 / 142, badge 82 / 122 / 163 at scales 1.0 / 1.5 / 2.0) | 1.0 | beside | beside | beside |
+| | 1.5 | below | beside | beside |
+| | 2.0 | below | below | beside |
+| EN "Backup" (word 115 / 172 / 229, badge 40 / 60 / 81) | 1.0 | beside | beside | beside |
+| | 1.5 | below | beside | beside |
+| | 2.0 | below | below | beside |
+| HE "מומלץ" (badge 31 / 46 / 61) | 1.0 / 1.5 | beside | beside | beside |
+| | 2.0 | beside | beside | beside |
+| HE "גיבוי" (badge 20 / 31 / 41) | 1.0 / 1.5 | beside | beside | beside |
+| | 2.0 | below | beside | beside |
+
+At 256 dp, text scale 2.0, the label "astronomy-engine" (229 dp) is wider than the 226 dp room, so it breaks after its hyphen; no word is broken.
+
+## Implementation notes
+
+- **Tests that differ from Task 1 Step 1 (reasons).** The `DefaultTextStyle` test is dropped: the theme's body style sets every field that changes a glyph's width, so an ancestor style cannot change a width and the test could not fail; the merge stays in the widget (it mirrors `Text`) and the matching mutation is dropped. The "unbounded width keeps the badge beside" test is dropped: a `Row` with an `Expanded` child already throws under an unbounded width, before and after this task; the widget needs no explicit guard (`room` infinite makes the comparison true). The D4 test fails on the old widget (the wide-badge variant overflowed by 174 px), so it is not "pass by design". The whole-word helper checks the real line breaks (every break after a space or a hyphen), because `minIntrinsicWidth` is not a faithful oracle for hyphenated labels. The below-form geometry and arrow-key tests use a 200 dp list so that both English and Hebrew rows go below.
+- **Mutants run (Task 1 Step 4), each failing tests:** gap dropped from the rule; always beside; always below; below badge on the wrong edge; 8 dp instead of 4 dp under the label; no fonts listener; the longest word measured in a 40 dp room.
 
 ## Self-review
 
