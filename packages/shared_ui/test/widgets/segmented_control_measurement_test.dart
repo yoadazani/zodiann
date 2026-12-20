@@ -28,6 +28,7 @@ Future<void> _pump(
   double scale = 1.0,
   bool hebrew = false,
   Locale? locale,
+  TextDirection? direction,
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = Size(width, 900);
@@ -40,7 +41,11 @@ Future<void> _pump(
         final control = MediaQuery(
           data: MediaQuery.of(context)
               .copyWith(textScaler: TextScaler.linear(scale)),
-          child: _control(labels),
+          // Always wrapped, so a new direction keeps the same State.
+          child: Directionality(
+            textDirection: direction ?? Directionality.of(context),
+            child: _control(labels),
+          ),
         );
         // Always wrapped, so a new locale keeps the same State.
         return Localizations.override(
@@ -206,7 +211,7 @@ void main() {
       final stacked = m.layouts;
       await _pump(tester, _labels, width: 390);
       expect(_mode(tester), ZodiannSegmentedMode.oneLine);
-      expect(m.layouts, greaterThanOrEqualTo(stacked));
+      expect(m.layouts, greaterThan(stacked));
     });
 
     testWidgets('a new label is measured and decides the mode', (tester) async {
@@ -229,11 +234,25 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('a new direction and script are measured', (tester) async {
+    testWidgets('a new script is measured', (tester) async {
       await _pump(tester, _labels, width: 320, scale: 2.0);
       final m = _measurer(tester);
       final before = m.layouts;
       await _pump(tester, _labels, width: 320, scale: 2.0, hebrew: true);
+      expect(m.layouts, greaterThan(before));
+    });
+
+    testWidgets('a new text direction alone is measured', (tester) async {
+      await _pump(tester, _labels, width: 320, scale: 2.0);
+      final m = _measurer(tester);
+      final before = m.layouts;
+      await _pump(
+        tester,
+        _labels,
+        width: 320,
+        scale: 2.0,
+        direction: TextDirection.rtl,
+      );
       expect(m.layouts, greaterThan(before));
     });
 

@@ -245,13 +245,11 @@ Future<void> _pumpSet(
 ZodiannSegmentedMode requiredMode(
   WidgetTester tester,
   List<String> labels, {
+  required double controlWidth,
   required bool tight,
   required bool icons,
 }) {
   final n = labels.length;
-  final controlWidth = tester
-      .getSize(find.byType(ZodiannSegmentedControl<String>))
-      .width;
   final segmentWidth = (controlWidth - 2 * 4 - (n - 1) * 2) / n;
   final inset = tight ? 4.0 : 12.0;
   final iconPart = icons ? 16.0 + 6.0 : 0.0;
@@ -654,6 +652,8 @@ void main() {
                   requiredMode(
                     tester,
                     labels,
+                    // A phone control fills the view.
+                    controlWidth: width,
                     tight: set.tight,
                     icons: set.icons,
                   ),
@@ -854,7 +854,7 @@ void main() {
       await key(tester, LogicalKeyboardKey.arrowDown);
       expect(focused(), 'Date and time', reason: 'skips the planned one');
       await key(tester, LogicalKeyboardKey.arrowDown);
-      expect(focused(), 'Date and time', reason: 'stops at the end');
+      expect(focused(), 'Date and time', reason: 'nothing below to go to');
       await key(tester, LogicalKeyboardKey.arrowRight);
       await key(tester, LogicalKeyboardKey.arrowLeft);
       expect(focused(), 'Date and time', reason: 'sideways does nothing');
