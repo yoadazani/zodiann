@@ -113,6 +113,39 @@
 - [ ] **Step 2:** Device check on the owner's phone (Galaxy A51, density 540 ~ 320 dp, text 2.0, EN and HE): throwaway preview (not committed) with the real control sets, side-by-side `com.zodiann.app.devicetest` build (`flutter build apk --debug -PzodiannDeviceTest=true`, `aapt dump badging` shows that package before `adb install`), screenshots, then restore font scale, density and locale. Record results without device identifiers; do not claim iOS, tablet or screen-reader verification.
 - [ ] **Step 3:** set the task Status and TASKS.md row to Done, tick the criteria with evidence, update `PROGRESS.md` (verification commands, results, commit) and the UI-006 doc comment text in the class doc ("In a narrower parent labels ellipsize on one line" replaced by the three modes). Commit `docs(ZOD-UI-016): record the implementation and verification`; push; open the PR; add the PR link in a follow-up commit.
 
+## Measured mode table
+
+Measured on the implementation (real fonts, `pumpControl` in `segmented_control_adaptive_test.dart`; the test `every real control set` pins every cell and fails on any change). Per width, the modes at text scale 1.0 / 1.5 / 2.0: **1** one line, **W** wrapped, **S** stacked. Every cell also passes the whole-label check (no ellipsis, no mid-word break).
+
+| Control set | Lang | 320 dp | 390 dp | 411 dp |
+|---|---|---|---|---|
+| Language (System / English / עברית) | EN | 1/1/W | 1/1/1 | 1/1/1 |
+| | HE | 1/1/W | 1/1/1 | 1/1/1 |
+| Theme (System / Dark / Light) | EN | 1/1/W | 1/1/1 | 1/1/1 |
+| | HE | 1/1/1 | 1/1/1 | 1/1/1 |
+| Date order (Day/month, Month/day) | EN | 1/1/W | 1/1/1 | 1/1/1 |
+| | HE | 1/1/1 | 1/1/1 | 1/1/1 |
+| Square mode (Numbers / Dates / Date and time) | EN | W/W/S | 1/W/S | 1/W/W |
+| | HE | 1/W/W | 1/1/W | 1/1/W |
+| Square size (9x9 .. 21x21, Custom; tight) | EN | 1/W/S | 1/W/S | 1/1/W |
+| | HE | 1/W/S | 1/1/W | 1/1/W |
+| Wheel step (Hour / Day / Week / 30 days; tight) | EN | 1/W/W | 1/1/W | 1/1/W |
+| | HE | 1/1/1 | 1/1/1 | 1/1/1 |
+| Wheel mode bar (2 segments with icons) | EN | 1/W/W | 1/1/W | 1/1/W |
+| | HE | 1/1/W | 1/1/1 | 1/1/1 |
+
+Notes: the stacked mode is reached by the Square mode and Square size controls in English at 2.0 (and Square size in Hebrew at 320 dp and 2.0, and at 1.5 for English at 320 dp for Square mode's wrapped neighbour). The Settings controls (language, theme, date order) are not built yet; their rows use the labels from the device check (`System`, `Day/month`, `Date and time`) and must be re-measured in ZOD-SET-002 to 004. The mode bar is measured at the full row width although it sits in a panel head beside a hint; the panel head only narrows it further.
+
+## Implementation notes
+
+- **Ruling (Task 1):** the old test `tight false in a 254 px row: "30 days" is cut` documented the removed ellipsis. It was replaced by `"30 days" wraps at its space` (wrapped, two lines, not cut), and its tight twin keeps asserting one line. Nothing was loosened.
+- **Ruling (Task 2):** `ZodiannSegmentedMode` is exported from `shared_ui.dart` because the whole widget file is exported. It stays `@visibleForTesting`; no parameter was added.
+- **Ruling (Task 2):** the Settings label sets are test fixtures until ZOD-SET-002 to 004 define them (see the table notes).
+- **Ruling (Task 3):** the `wrapped` golden cell has no horizontal padding, so the 320 dp measured modes apply; the `stacked` cell keeps 8 dp padding (304 dp), which stacks the Mode control in Hebrew too.
+- **Ruling (Task 4):** the whole-label check for the wheel controls is one shared support file in `feature_wheel/test/support/whole_labels.dart`, not two private copies.
+- **Defect found by the full run (fix `d923070`):** `app_shell_test` and `storage_failure_nfr_r1_test` timed out in `pumpAndSettle`. The panel head lays the mode bar out more than once per frame with different constraints, so the thumb `AnimatedContainer` retargeted its `height` each time and never finished. The height now sits in a `SizedBox` outside the animated box. Test: `the mode bar settles at ...` in `wheel_drag_mode_bar_fidelity_test.dart`, RED with the animated height (timeout), GREEN with the fix.
+- **Visual review of the first goldens:** the stacked column reads as the same track, thumb and accent ring as the row (selected thumb filled with the ring, unselected transparent). The wrapped Hebrew row mirrors correctly. One finding was fixed in the spec cell, not in the widget: the first wrapped cell had 8 dp side padding, which pushed the Mode control to stacked and hid the wrapped look.
+
 ## Self-review
 
 - Spec coverage: criteria 1 (Task 1 oneLine tests + untouched goldens, Task 3), 2 (Task 2 all-cells loop), 3 (Tasks 1, 2), 4 (Task 2), 5 (Task 2), 6 (Tasks 2, 3), 7 (Task 4), 8 (Task 5). Docs notes on ZOD-UI-006/WHL-015/WHL-020 were done in PR #151.
