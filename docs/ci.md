@@ -12,6 +12,8 @@ One workflow, `.github/workflows/ci.yml`, on `push` to `main` and `pull_request`
 | `Lint` | `melos run lint` (`l10n:check`, `icons:check`, `launcher:check`, `analyze`, `format:check`) | none |
 | `Full suite` | `melos run test` (every package; Flutter widget and pixel tests; two tests compile C and need `gcc` on `PATH`, below) | 4 min (240 s): 1.5 times the first green run's 144.0 s test step, rounded up to the next whole minute (O3). SDK install and workspace setup (about 2 min) are outside the timed step |
 
+**Golden images (ZOD-UI-015).** `Full suite` also runs the `shared_ui` golden tests (dark/light × EN/HE for every public widget), compared pixel-exact on `windows-latest` with no tolerance; they add no job and no required check. After `Full test suite` one step, `Upload the golden failure images` (`if: always()`, `if-no-files-found: ignore`), uploads `packages/shared_ui/test/goldens/failures` as the `golden-failures` artifact, so a failing run shows what the runner rendered. `Core` runs `test/architecture/golden_manifest_test.dart`, which fails when a committed PNG does not match `MANIFEST.sha256`. The update and adopt workflow is in [ui-goldens.md](ui-goldens.md).
+
 The L-8 test is `test/architecture/l10n_key_parity_test.dart` › `every language has exactly the template's keys` (ZOD-L10-014). It reads `packages/shared_ui/l10n.yaml`, compares every `app_*.arb` to the template, and fails listing `<file> is missing: <keys>` and `<file> has keys not in <template>: <keys>`. `arb_keys_test.dart` proves that file-reading path on fixture packages. Mutation proof: deleting `signAries` from `app_he.arb` fails with `app_he.arb is missing: signAries`; deleting it from `app_en.arb` fails with `app_he.arb has keys not in app_en.arb: signAries` (both restored). It runs in `Core` (`dart test test/architecture`) and in `Full suite` (the root is the Melos package `zodiann_workspace`).
 
 **`gcc` in `Full suite` (ZOD-TST-006, ZOD-TST-017).** Two tests compile C and run it, each once per run: `packages/ephemeris_swiss/test/accuracy/swiss_host_accuracy_test.dart` (the vendored Swiss Ephemeris source) and `packages/ephemeris_astronomy/test/accuracy/acc_2_backup_horizons_test.dart` (the shim and the vendored astronomy-engine). Each fails, and is not skipped, if `gcc` is missing. On `windows-latest` the Swiss one found `x86_64-w64-mingw32` GCC 15.2.0 (MinGW-Builds), already on `PATH`, so the workflow installs nothing. A local `melos run test` needs `gcc` too. The Swiss file was `astrolog_cross_check_test.dart` until ZOD-TST-017.
@@ -115,7 +117,7 @@ Blocking proof: on the proof PR with a failing core test, `mergeStateStatus` was
 
 ## 8. Not covered
 
-iOS or Android builds and any macOS runner (outstanding from ZOD-FND-005 and ZOD-FND-008), the visual regression harness (ZOD-UI-015), and an automatic dependency-update bot.
+iOS or Android builds and any macOS runner (outstanding from ZOD-FND-005 and ZOD-FND-008), and an automatic dependency-update bot.
 
 ## 9. Gate 1
 

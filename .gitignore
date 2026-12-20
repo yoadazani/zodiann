@@ -115,3 +115,6 @@ package-lock.json
 coverage/
 *.lcov
 .test_coverage/
+
+# ZOD-UI-015: Flutter writes golden failure images here (CI uploads them).
+packages/shared_ui/test/goldens/failures/
