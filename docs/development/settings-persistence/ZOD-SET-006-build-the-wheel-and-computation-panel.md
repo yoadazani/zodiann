@@ -37,6 +37,9 @@ Build the visible-bodies chips, aspect-orb steppers, lunar-node toggle, ephemeri
 - [ZOD-SET-001](../settings-persistence/ZOD-SET-001-build-the-settings-screen-panel-layout.md) — Build the Settings screen panel layout
 - [ZOD-UI-007](../shared-ui-design-system/ZOD-UI-007-implement-switch-stepper-and-body-chip-components.md) — Implement switch, stepper, and body-chip components
 - [ZOD-UI-008](../shared-ui-design-system/ZOD-UI-008-implement-the-radio-list-component-ephemeris-source-selector.md) — Implement the radio-list component (ephemeris source selector)
+- [ZOD-UI-017](../shared-ui-design-system/ZOD-UI-017-keep-the-radio-list-badge-from-squeezing-the-option-label.md) — Keep the radio list badge from squeezing the option label
+- [ZOD-UI-016](../shared-ui-design-system/ZOD-UI-016-make-the-segmented-control-adaptive-at-large-text-and-narrow-widths.md) — Make the segmented control adaptive at large text and narrow widths
+- [ZOD-ASP-002](../computation-engine/ZOD-ASP-002-implement-aspect-orb-configuration-data-flow.md) — Implement aspect-orb configuration data flow (the orb steppers are wired to it; added 2026-12-20 to match the task text)
 - [ZOD-EPH-002](../computation-engine/ZOD-EPH-002-implement-the-swiss-ephemeris-ephemerisport-adapter-data-file-mode.md) — Implement the Swiss Ephemeris `EphemerisPort` adapter (data-file mode)
 - [ZOD-EPH-003](../computation-engine/ZOD-EPH-003-implement-the-swiss-ephemeris-built-in-moshier-fallback-mode.md) — Implement the Swiss Ephemeris built-in (Moshier) fallback mode
 - [ZOD-EPH-004](../computation-engine/ZOD-EPH-004-spike-implement-the-astronomy-engine-ephemerisport-adapter-backup.md) — Spike + implement the astronomy-engine `EphemerisPort` adapter (backup/oracle)

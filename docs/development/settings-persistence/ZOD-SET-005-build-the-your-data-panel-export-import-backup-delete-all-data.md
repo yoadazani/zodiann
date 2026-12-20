@@ -11,11 +11,11 @@
 
 ## Description
 
-Build the backup export/import rows and the destructive delete-all-data action with its confirmation dialog.
+Build the "Your data" panel: its layout, the Export and Import controls (shown but disabled until ZOD-DAT-008 provides the functionality) and the destructive delete-all-data action with its confirmation dialog.
 
 ## Implementation Details
 
-- Export backup: one JSON file with settings and saved squares (DATA-3, DATA-9); Import backup: replaces settings and adds the squares from the file.
+- Export backup and Import backup rows (DATA-3, DATA-9) appear in the panel as in the reference but are **disabled** (not tappable, shown as unavailable to assistive technology) until [ZOD-DAT-008](ZOD-DAT-008-implement-backup-export-import-single-json-file.md) implements the export/import functionality. This task builds only the rows; the file format, export and import logic belong to ZOD-DAT-008, which connects and enables the controls. This removes the earlier circular dependency (decision 2026-12-20): ZOD-DAT-008 depends on this task, and this task does not depend on it.
 - Delete all data: red label/button, opens the confirmation dialog ([ZOD-UI-013](../shared-ui-design-system/ZOD-UI-013-implement-the-dialog-component.md)) before executing (DATA-10).
 
 ## Design Reference
@@ -24,8 +24,8 @@ Build the backup export/import rows and the destructive delete-all-data action w
 
 ## Acceptance Criteria
 
-- [ ] Export produces a single versioned JSON file (ZOD-DAT-008).
-- [ ] Import replaces settings and adds (not replaces) saved squares from the file (ZOD-DAT-008).
+- [ ] The Export and Import rows are present in the panel and are disabled until ZOD-DAT-008 connects them; tapping them does nothing and no export or import code is required for this task to be complete.
+- [ ] The export and import behaviour (a single versioned JSON file; import replaces settings and adds, not replaces, saved squares) is **not** a criterion of this task: it is verified in ZOD-DAT-008, which also enables the controls.
 - [ ] Delete-all-data requires confirmation via the dialog before any data is removed.
 
 ## Dependencies

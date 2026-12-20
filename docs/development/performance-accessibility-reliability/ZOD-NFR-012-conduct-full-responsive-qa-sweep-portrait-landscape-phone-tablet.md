@@ -26,6 +26,7 @@ Full inventory of `design-reference/zodiann/screens/`, `responsive/mobile/`, `re
 
 - [ ] NFR-C2 passes across every screen/orientation/breakpoint combination.
 - [ ] No table or panel ever forces page-level horizontal scroll.
+- [ ] Large text is supported (owner decision 2026-12-20): at every breakpoint down to 320 dp width with text scale up to 2.0, essential labels on every screen stay readable without ellipsis or mid-word breaks, interactive controls keep at least a 44 × 44 dp hit area with at least 8 dp between targets, and nothing overflows. Verified in English and Hebrew and on a physical device.
 
 ## Dependencies
 
@@ -34,6 +35,8 @@ Full inventory of `design-reference/zodiann/screens/`, `responsive/mobile/`, `re
 - [ZOD-SET-001](../settings-persistence/ZOD-SET-001-build-the-settings-screen-panel-layout.md) — Build the Settings screen panel layout
 - [ZOD-DAT-001](../settings-persistence/ZOD-DAT-001-build-the-saved-squares-list-screen.md) — Build the Saved squares list screen
 - [ZOD-ABT-001](../about/ZOD-ABT-001-build-the-about-screen-hero.md) — Build the About screen hero
+- [ZOD-UI-016](../shared-ui-design-system/ZOD-UI-016-make-the-segmented-control-adaptive-at-large-text-and-narrow-widths.md) — Make the segmented control adaptive at large text and narrow widths
+- [ZOD-UI-017](../shared-ui-design-system/ZOD-UI-017-keep-the-radio-list-badge-from-squeezing-the-option-label.md) — Keep the radio list badge from squeezing the option label
 
 ## Specification References
 

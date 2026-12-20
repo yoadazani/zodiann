@@ -45,7 +45,7 @@ Phase 1 Foundations ─► Phase 2 Zodiac wheel ─► Phase 3 Gann square ─�
 |---|---|---|
 | [`foundations-architecture/`](foundations-architecture/) | Foundations & Architecture | 16 |
 | [`computation-engine/`](computation-engine/) | Computation Engine | 16 |
-| [`shared-ui-design-system/`](shared-ui-design-system/) | Shared UI & Design System | 15 |
+| [`shared-ui-design-system/`](shared-ui-design-system/) | Shared UI & Design System | 17 |
 | [`navigation/`](navigation/) | Navigation & App Shell | 5 |
 | [`zodiac-wheel/`](zodiac-wheel/) | Zodiac Wheel | 25 |
 | [`gann-square/`](gann-square/) | Gann Square of Nine | 20 |
@@ -58,7 +58,7 @@ Phase 1 Foundations ─► Phase 2 Zodiac wheel ─► Phase 3 Gann square ─�
 | [`release-preparation/`](release-preparation/) | Release Preparation | 7 |
 | [`optional-extensions/`](optional-extensions/) | Optional Extensions | 12 |
 | [`ios/tasks/`](ios/tasks/) | iOS (platform-specific work split from the folders above) | 11 |
-| | **Total** | **220** (209 shared and Android, 11 iOS) |
+| | **Total** | **222** (211 shared and Android, 11 iOS) |
 
 See [`README.md`](README.md#what-each-folder-contains) for a one-paragraph description of what each folder covers.
 
@@ -133,6 +133,8 @@ Every task in this section implements a component that is **already fully design
 | ZOD-UI-013 | [Implement the dialog component](shared-ui-design-system/ZOD-UI-013-implement-the-dialog-component.md) | Medium | Done |
 | ZOD-UI-014 | [Implement the hairline panel component](shared-ui-design-system/ZOD-UI-014-implement-the-hairline-panel-component.md) | High | Done |
 | ZOD-UI-015 | [Build the automated light/dark, EN/HE visual regression harness](shared-ui-design-system/ZOD-UI-015-build-the-automated-light-dark-en-he-visual-regression-harness.md) | Medium | Done |
+| ZOD-UI-016 | [Make the segmented control adaptive at large text and narrow widths](shared-ui-design-system/ZOD-UI-016-make-the-segmented-control-adaptive-at-large-text-and-narrow-widths.md) | High | Not Started |
+| ZOD-UI-017 | [Keep the radio list badge from squeezing the option label](shared-ui-design-system/ZOD-UI-017-keep-the-radio-list-badge-from-squeezing-the-option-label.md) | High | Not Started |
 
 ### Navigation & App Shell (`navigation/`)
 
@@ -505,13 +507,13 @@ These don't block a specific task the way the decisions above do, but each has a
 
 ## 7. MVP vs. Future Extensions overview
 
-207 of 220 tasks are **MVP** scope (196 shared and Android, 11 iOS) (required for the first shipping version, phases 1–4). One is **deferred post-MVP** (ZOD-EPH-007, kept in `computation-engine/`; owner decision 2026-11-25). 12 are **Optional Extension** scope — every one of them lives in [`optional-extensions/`](optional-extensions/) and none should be started before Phase 4 is complete and Gate 3 (§6.3) has been decided, per the roadmap.
+209 of 222 tasks are **MVP** scope (198 shared and Android, 11 iOS) (required for the first shipping version, phases 1–4). One is **deferred post-MVP** (ZOD-EPH-007, kept in `computation-engine/`; owner decision 2026-11-25). 12 are **Optional Extension** scope — every one of them lives in [`optional-extensions/`](optional-extensions/) and none should be started before Phase 4 is complete and Gate 3 (§6.3) has been decided, per the roadmap.
 
 | Folder | MVP tasks | Optional Extension tasks |
 |---|---|---|
 | [`foundations-architecture/`](foundations-architecture/) | 16 | 0 |
 | [`computation-engine/`](computation-engine/) | 15 (plus 1 deferred) | 0 |
-| [`shared-ui-design-system/`](shared-ui-design-system/) | 15 | 0 |
+| [`shared-ui-design-system/`](shared-ui-design-system/) | 17 | 0 |
 | [`navigation/`](navigation/) | 5 | 0 |
 | [`zodiac-wheel/`](zodiac-wheel/) | 25 | 0 |
 | [`gann-square/`](gann-square/) | 20 | 0 |
@@ -524,7 +526,7 @@ These don't block a specific task the way the decisions above do, but each has a
 | [`release-preparation/`](release-preparation/) | 7 | 0 |
 | [`optional-extensions/`](optional-extensions/) | 0 | 12 |
 | [`ios/tasks/`](ios/tasks/) | 11 | 0 |
-| **Total** | **206** (plus 1 deferred) | **12** |
+| **Total** | **208** (plus 1 deferred) | **12** |
 
 No MVP folder contains an Optional Extension task and vice versa — the separation is structural (by folder), not just a per-task label.
 
