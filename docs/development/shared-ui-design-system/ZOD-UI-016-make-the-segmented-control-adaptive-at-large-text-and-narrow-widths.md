@@ -6,7 +6,7 @@
 - **Category:** [Shared UI & Design System](../README.md#shared-ui-design-system) (`shared-ui-design-system/`)
 - **Phase:** Phase 4
 - **Priority:** High
-- **Status:** Not Started
+- **Status:** Done (see task notes)
 - **Scope:** MVP
 
 ## Description
@@ -32,14 +32,27 @@ Found on the owner's Galaxy A51 during the ZOD-SET-001 device check (2026-12-20)
 
 ## Acceptance Criteria
 
-- [ ] At text scale 1.0 and 1.1 on a 390 dp phone, the component sheet and every existing golden of the control are unchanged, and no label is clipped (including "Date and time").
-- [ ] At 320 dp width and text scale 2.0, in English and Hebrew, every label of the language, theme, date-order, mode, size and step-size controls is fully readable: no ellipsis and no mid-word break.
-- [ ] Mode 2 wraps only at word boundaries and shows at most two lines per label; Mode 3 stacks the segments and is used only when Mode 2 cannot show every label whole.
-- [ ] Every segment keeps a hit area of at least 44 × 44 dp, and the stacked segments keep at least 8 dp between targets, in every mode.
-- [ ] Selection, keyboard interaction (including Up/Down in the stacked mode), the disabled "planned" option, focus ring and RTL order work in every mode.
-- [ ] Widget tests assert the chosen mode and run at text scale 1.0, 1.5 and 2.0 at 320 dp and at 390 dp, in English and Hebrew; one fails if any label is ellipsized. Golden specs cover each mode in both themes and both languages.
-- [ ] Regression: the ZOD-WHL-015 step control and the wheel mode bar (ZOD-WHL-025) still pass their tests and goldens at text scale 1.0.
-- [ ] Verified on the owner's Galaxy A51 at about 320 dp (density 540) and text scale 2.0, in English and Hebrew, with a side-by-side `com.zodiann.app.devicetest` build.
+- [x] At text scale 1.0 and 1.1 on a 390 dp phone, the component sheet and every existing golden of the control are unchanged, and no label is clipped (including "Date and time").
+- [x] At 320 dp width and text scale 2.0, in English and Hebrew, every label of the language, theme, date-order, mode, size and step-size controls is fully readable: no ellipsis and no mid-word break.
+- [x] Mode 2 wraps only at word boundaries and shows at most two lines per label; Mode 3 stacks the segments and is used only when Mode 2 cannot show every label whole.
+- [x] Every segment keeps a hit area of at least 44 × 44 dp, and the stacked segments keep at least 8 dp between targets, in every mode.
+- [x] Selection, keyboard interaction (including Up/Down in the stacked mode), the disabled "planned" option, focus ring and RTL order work in every mode.
+- [x] Widget tests assert the chosen mode and run at text scale 1.0, 1.5 and 2.0 at 320 dp and at 390 dp, in English and Hebrew; one fails if any label is ellipsized. Golden specs cover each mode in both themes and both languages.
+- [x] Regression: the ZOD-WHL-015 step control and the wheel mode bar (ZOD-WHL-025) still pass their tests and goldens at text scale 1.0.
+- [x] Verified on the owner's Galaxy A51 at about 320 dp (density 540) and text scale 2.0, in English and Hebrew, with a side-by-side `com.zodiann.app.devicetest` build.
+
+## Implementation and verification
+
+Plan: [docs/plans/ZOD-UI-016-adaptive-segmented-control.md](../../plans/ZOD-UI-016-adaptive-segmented-control.md). Code head `251ecf2` (branch `task/ZOD-UI-016-adaptive-segmented-control`). Evidence per criterion:
+
+1. One line unchanged: the `states` and `focus` goldens are byte-identical; every real set is one line at 390 and 411 dp, text scale 1.0 (asserted); "Date and time" whole at 411 dp and 1.1.
+2. 320 dp at 2.0, EN and HE: 126 real-set cells (7 sets x EN/HE x 320/390/411 dp x 1.0/1.5/2.0) check no ellipsis and no mid-word break; the plan holds the measured mode table. The language, theme and date-order labels are fixtures until ZOD-SET-002 to 004 and must be re-measured there.
+3. Wrapped at word boundaries and at most two lines; stacked only when wrapped cannot show every label whole (hand-calculated boundaries at the exact dp).
+4. Every slot at least 44 x 44 dp, stacked rows 8 dp apart: tests in every mode; on the phone the slots measured 45.9 dp high.
+5. Selection, keyboard (Up/Down in a stack, leaving the stack at its ends, Left/Right to the outer handler), planned option, focus ring and RTL order: tests in every mode, plus live width and scale changes that keep focus and state.
+6. Tests at scales 1.0, 1.5 and 2.0 at 320, 390 and 411 dp, EN and HE; goldens for wrapped and stacked in both themes and languages (8 images).
+7. Step control and wheel mode bar: `feature_wheel` 1025 passed; 320 dp at 2.0 whole-label pins added.
+8. Galaxy A51, side-by-side `com.zodiann.app.devicetest` build (package confirmed with `aapt`), 2026-12-20: 320 dp screen (control about 287 dp inside the page padding), text scale 2.0, English and Hebrew, all control sets; a tap selected a segment; also 390 dp at 1.0 in Hebrew (all one line). The first run found "System" broken mid-word (see the plan, "Device finding"); fixed and re-checked. Not tried: a physical keyboard, TalkBack, iOS, a tablet. The phone's font scale, density and locale were restored.
 
 ## Dependencies
 
