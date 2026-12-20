@@ -134,7 +134,7 @@ Measured on the implementation (real fonts, `pumpControl` in `segmented_control_
 | Wheel mode bar (2 segments with icons) | EN | 1/W/W | 1/1/W | 1/1/W |
 | | HE | 1/1/W | 1/1/1 | 1/1/1 |
 
-Notes: the stacked mode is reached by the Square mode and Square size controls in English at 2.0 (and Square size in Hebrew at 320 dp and 2.0, and at 1.5 for English at 320 dp for Square mode's wrapped neighbour). The Settings controls (language, theme, date order) are not built yet; their rows use the labels from the device check (`System`, `Day/month`, `Date and time`) and must be re-measured in ZOD-SET-002 to 004. The mode bar is measured at the full row width although it sits in a panel head beside a hint; the panel head only narrows it further.
+Notes: the stacked mode is reached by Square mode (English, 2.0 at 320 and 390 dp) and Square size (English at 2.0 at 320 and 390 dp, Hebrew at 2.0 at 320 dp). The Settings controls (language, theme, date order) are not built yet; their rows use the labels from the device check (`System`, `Day/month`, `Date and time`) and must be re-measured in ZOD-SET-002 to 004. The mode bar is measured at the full row width although it sits in a panel head beside a hint; the panel head only narrows it further.
 
 ## Implementation notes
 
