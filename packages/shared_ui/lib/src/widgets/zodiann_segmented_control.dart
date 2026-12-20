@@ -55,6 +55,105 @@ const double _epsilon = 0.01;
 // A tall-and-short sample that sets the line height the thumb is sized from.
 const String _lineProbe = 'Ag';
 
+/// What laying a label out under one set of constraints measured.
+@visibleForTesting
+final class LabelMetrics {
+  const LabelMetrics({
+    required this.width,
+    required this.height,
+    required this.minIntrinsicWidth,
+    required this.exceedsMaxLines,
+  });
+
+  /// The laid-out paragraph's width and height.
+  final double width;
+  final double height;
+
+  /// The width of the label's longest unbreakable chunk.
+  final double minIntrinsicWidth;
+
+  /// Whether the label needs more lines than the limit allowed.
+  final bool exceedsMaxLines;
+}
+
+/// Measures segment labels the way the rendered `Text` lays them out, and
+/// keeps the answers, so a rebuild with the same inputs lays nothing out.
+///
+/// An answer depends on the label, the room, the line limit and four inputs
+/// shared by all labels: the style, the direction, the text scale and the
+/// locale. [use] names those four; a change of any of them (or of the system
+/// fonts, see [invalidate]) drops every answer.
+@visibleForTesting
+final class SegmentLabelMeasurer {
+  /// The most answers kept; the cache is emptied when it is full. A width that
+  /// animates asks a new room question each frame, so it must stay bounded.
+  static const int maxEntries = 256;
+
+  TextStyle? _style;
+  TextDirection? _direction;
+  TextScaler? _scaler;
+  Locale? _locale;
+  final Map<(String, double?, int?), LabelMetrics> _answers = {};
+
+  /// How many text layouts this measurer has done.
+  int layouts = 0;
+
+  /// How many answers are kept.
+  int get entries => _answers.length;
+
+  /// Sets the inputs shared by all labels; drops the answers if they changed.
+  void use({
+    required TextStyle style,
+    required TextDirection direction,
+    required TextScaler scaler,
+    required Locale? locale,
+  }) {
+    if (style != _style ||
+        direction != _direction ||
+        scaler != _scaler ||
+        locale != _locale) {
+      invalidate();
+    }
+    _style = style;
+    _direction = direction;
+    _scaler = scaler;
+    _locale = locale;
+  }
+
+  /// Drops every answer (the inputs did not change but the glyphs may have).
+  void invalidate() => _answers.clear();
+
+  /// [text] laid out in [room] (unbounded when null) on at most [maxLines]
+  /// lines (any number when null).
+  LabelMetrics of(String text, {double? room, int? maxLines}) {
+    final key = (text, room, maxLines);
+    final known = _answers[key];
+    if (known != null) return known;
+    final painter = TextPainter(
+      text: TextSpan(text: text, style: _style),
+      textDirection: _direction,
+      textScaler: _scaler!,
+      locale: _locale,
+      maxLines: maxLines,
+    );
+    if (room == null) {
+      painter.layout();
+    } else {
+      painter.layout(maxWidth: room);
+    }
+    layouts++;
+    final answer = LabelMetrics(
+      width: painter.width,
+      height: painter.height,
+      minIntrinsicWidth: painter.minIntrinsicWidth,
+      exceedsMaxLines: painter.didExceedMaxLines,
+    );
+    painter.dispose();
+    if (_answers.length >= maxEntries) _answers.clear();
+    return _answers[key] = answer;
+  }
+}
+
 /// The segmented control (MASTER.md §10; kit.css `.seg`): a `bg-raised`
 /// track with a 3 px inset and a `surface-3` thumb, with an inset 1 px
 /// `accent-line` ring, on the selected segment.
@@ -154,11 +253,22 @@ class _ZodiannSegmentedControlState<T>
   // read only when a key is handled, so it needs no setState.
   bool _vertical = false;
 
+  /// The label measurements, kept across builds.
+  @visibleForTesting
+  final SegmentLabelMeasurer measurer = SegmentLabelMeasurer();
+
   @override
   void initState() {
     super.initState();
     FocusManager.instance.addListener(_rebuild);
     FocusManager.instance.addHighlightModeListener(_rebuildOnMode);
+    PaintingBinding.instance.systemFonts.addListener(_fontsChanged);
+  }
+
+  // New system fonts change the glyphs, not the inputs the measurer sees.
+  void _fontsChanged() {
+    measurer.invalidate();
+    if (mounted) setState(() {});
   }
 
   T? _ringValue;
@@ -225,6 +335,7 @@ class _ZodiannSegmentedControlState<T>
   void dispose() {
     FocusManager.instance.removeListener(_rebuild);
     FocusManager.instance.removeHighlightModeListener(_rebuildOnMode);
+    PaintingBinding.instance.systemFonts.removeListener(_fontsChanged);
     for (final node in _nodes.values) {
       node.dispose();
     }
@@ -255,39 +366,22 @@ class _ZodiannSegmentedControlState<T>
         ? ZodiannSize.segmentTightPadding
         : ZodiannSpace.s3;
 
-    // The painter measures a label the way the rendered Text will lay it out.
-    TextPainter measure(String text, {int? maxLines, double? maxWidth}) {
-      final painter = TextPainter(
-        text: TextSpan(text: text, style: labelStyle),
-        textDirection: direction,
-        textScaler: scaler,
-        locale: locale,
-        maxLines: maxLines,
-      );
-      if (maxWidth == null) {
-        painter.layout();
-      } else {
-        painter.layout(maxWidth: maxWidth);
-      }
-      return painter;
-    }
+    measurer.use(
+      style: labelStyle,
+      direction: direction,
+      scaler: scaler,
+      locale: locale,
+    );
 
-    double textWidth(String text) {
-      final painter = measure(text, maxLines: 1);
-      final w = painter.width;
-      painter.dispose();
-      return w;
-    }
+    double textWidth(String text) => measurer.of(text, maxLines: 1).width;
 
     // The thumb is 32 high, taller once the text scale needs it. One height
     // for every segment keeps the track hugging them.
-    final linePainter = measure(_lineProbe);
-    final lineHeight = linePainter.height;
+    final lineHeight = measurer.of(_lineProbe).height;
     final oneLineThumb = math.max(
       ZodiannSize.segmentThumb,
       lineHeight + 2 * ZodiannSize.hairline,
     );
-    linePainter.dispose();
     const ring = ZodiannSize.hairline;
     const frame = ZodiannSize.segmentTrackInset + ring;
 
@@ -318,34 +412,19 @@ class _ZodiannSegmentedControlState<T>
     }
 
     // The label's block height when laid out in [room].
-    double blockHeight(ZodiannSegment<T> segment, double room, int? maxLines) {
-      final painter = measure(
-        segment.label,
-        maxLines: maxLines,
-        maxWidth: room,
-      );
-      final h = painter.height;
-      painter.dispose();
-      return h;
-    }
+    double blockHeight(ZodiannSegment<T> segment, double room, int? maxLines) =>
+        measurer.of(segment.label, room: room, maxLines: maxLines).height;
 
     bool wordsFit(ZodiannSegment<T> segment, double room) {
-      final painter = measure(segment.label, maxLines: 2, maxWidth: room);
-      final fits =
-          painter.minIntrinsicWidth <= room + _epsilon &&
-          !painter.didExceedMaxLines;
-      painter.dispose();
-      return fits;
+      final m = measurer.of(segment.label, room: room, maxLines: 2);
+      return m.minIntrinsicWidth <= room + _epsilon && !m.exceedsMaxLines;
     }
 
     // Whether every word of [segment] fits [room] (laid out on any number of
     // lines): false only for one unbreakable chunk wider than the whole row.
-    bool wordsFitStacked(ZodiannSegment<T> segment, double room) {
-      final painter = measure(segment.label, maxWidth: room);
-      final fits = painter.minIntrinsicWidth <= room + _epsilon;
-      painter.dispose();
-      return fits;
-    }
+    bool wordsFitStacked(ZodiannSegment<T> segment, double room) =>
+        measurer.of(segment.label, room: room).minIntrinsicWidth <=
+        room + _epsilon;
 
     ZodiannSegmentedMode chooseMode(double maxWidth) {
       final available = math.max(0.0, maxWidth - 2 * frame);
@@ -702,8 +781,9 @@ class _SideAction extends Action<DirectionalFocusIntent> {
     final to = _neighbour(direction);
     // As the default traversal does: focus it and scroll it into view. At the
     // end of a row there is nothing to move to and the key stops here.
-    if (to != null)
+    if (to != null) {
       FocusTraversalPolicy.defaultTraversalRequestFocusCallback(to);
+    }
     return null;
   }
 }
