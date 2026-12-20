@@ -44,6 +44,7 @@ Build the segmented control used for mode switches (drag mode, square mode, size
 ## Notes
 
 - ZOD-WHL-015 added `tightSegments` (default false): 4 px thumb side padding instead of 12 (kit `.seg.steps` phone rule).
+- **Superseded 2026-12-20 by [ZOD-UI-016](ZOD-UI-016-make-the-segmented-control-adaptive-at-large-text-and-narrow-widths.md):** owner default **O5** (a narrow parent ellipsizes on one line) is no longer acceptable for essential segment labels. The control must wrap, then stack, instead (large text up to 2.0 at 320 dp is a supported requirement). The O5 wording elsewhere in this file and in `docs/PROGRESS.md` is kept as the historical record of the 2026-11-22 decision.
 
 
 ## Completion notes

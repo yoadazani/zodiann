@@ -40,6 +40,7 @@ Build the Hour/Day/Week/30 days step-size selector that governs the back/forward
 ## Notes
 
 - **State (2026-12-07):** Done on host evidence; criterion 2 closed with ZOD-WHL-016. Plan: `docs/plans/ZOD-WHL-015-step-size-control.md`.
+- **Large text (2026-12-20):** the step control's labels are ellipsized at large text scale and narrow widths while `ZodiannSegmentedControl` ellipsizes. [ZOD-UI-016](../shared-ui-design-system/ZOD-UI-016-make-the-segmented-control-adaptive-at-large-text-and-narrow-widths.md) replaces that with wrapping, then stacking; `tightSegments` is kept. Re-run this control's tests and goldens when it lands.
 - **What exists:** `WheelStep` (fixed durations: 1, 24, 168 and 720 hours), `WheelState.step`, `setStep` and `stepBy`; `WheelStepControl`; `ZodiannSegmentedControl.tightSegments`.
 
 ---

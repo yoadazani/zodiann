@@ -25,6 +25,8 @@ Implement the manual, user-initiated backup/restore flow as a single versioned J
 
 ## Acceptance Criteria
 
+- [ ] Export produces a single versioned JSON file, and import replaces settings and adds (not replaces) saved squares from the file.
+- [ ] The disabled Export and Import controls built by [ZOD-SET-005](ZOD-SET-005-build-the-your-data-panel-export-import-backup-delete-all-data.md) are enabled and connected to this flow, and verified in both languages.
 - [ ] Exported JSON round-trips through import on the same or a different device, reproducing identical settings and squares.
 - [ ] Import never silently exceeds the 100-square cap.
 - [ ] Importing a file with an incompatible/missing version field is rejected with a clear message, not a crash.
