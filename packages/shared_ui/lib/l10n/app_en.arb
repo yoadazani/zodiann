@@ -180,6 +180,26 @@
   "@screenSettingsSubtitle": {
     "description": "Top-bar subtitle of the Settings screen (kit.js settingsSub)."
   },
+  "settingsPanelLanguageRegion": "Language and region",
+  "@settingsPanelLanguageRegion": {
+    "description": "Title of the Language and region panel on the Settings screen (kit.js langRegion)."
+  },
+  "settingsPanelAppearance": "Appearance",
+  "@settingsPanelAppearance": {
+    "description": "Title of the Appearance panel on the Settings screen (kit.js appearance)."
+  },
+  "settingsPanelSquareDefaults": "Square defaults",
+  "@settingsPanelSquareDefaults": {
+    "description": "Title of the Square defaults panel on the Settings screen (kit.js sqDefaults)."
+  },
+  "settingsPanelYourData": "Your data",
+  "@settingsPanelYourData": {
+    "description": "Title of the Your data panel on the Settings screen (kit.js data)."
+  },
+  "settingsPanelWheelComputation": "Wheel and computation",
+  "@settingsPanelWheelComputation": {
+    "description": "Title of the Wheel and computation panel on the Settings screen (kit.js wheelSettings)."
+  },
   "screenAboutTitle": "About and sources",
   "@screenAboutTitle": {
     "description": "Top-bar title of the About and sources screen (kit.js about)."

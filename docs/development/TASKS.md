@@ -233,7 +233,7 @@ Primary design reference: `design-reference/zodiann/screens/04-settings_{desktop
 
 | ID | Task | Priority | Status |
 |---|---|---|---|
-| ZOD-SET-001 | [Build the Settings screen panel layout](settings-persistence/ZOD-SET-001-build-the-settings-screen-panel-layout.md) | High | Not Started |
+| ZOD-SET-001 | [Build the Settings screen panel layout](settings-persistence/ZOD-SET-001-build-the-settings-screen-panel-layout.md) | High | Done (see task notes) |
 | ZOD-SET-002 | [Build the Language and region panel](settings-persistence/ZOD-SET-002-build-the-language-and-region-panel.md) | Critical | Not Started |
 | ZOD-SET-003 | [Build the Appearance panel](settings-persistence/ZOD-SET-003-build-the-appearance-panel.md) | High | Not Started |
 | ZOD-SET-004 | [Build the Square defaults panel](settings-persistence/ZOD-SET-004-build-the-square-defaults-panel.md) | Medium | Not Started |
