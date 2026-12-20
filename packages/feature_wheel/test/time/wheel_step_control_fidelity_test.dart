@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
 
 import '../support/load_wheel_fonts.dart';
+import '../support/whole_labels.dart';
 import '../support/step_harness.dart';
 
 const _tolerance = 3.0;
@@ -99,5 +100,28 @@ void main() {
         theme.extension<ZodiannSurfaces>()!.text2,
       );
     });
+  }
+
+  // ZOD-UI-016: at 320 dp and text scale 2.0 no label of the step control is
+  // cut or broken inside a word (a regression pin for ZOD-WHL-015/025; the
+  // behavior itself is tested in shared_ui).
+  for (final (locale, labels) in const [
+    (Locale('en'), ['Hour', 'Day', 'Week', '30 days']),
+    (Locale('he'), ['שעה', 'יום', 'שבוע', '30 יום']),
+  ]) {
+    testWidgets(
+      'step control shows every label whole at 320 dp and text scale 2.0 '
+      '(${locale.languageCode})',
+      (tester) async {
+        await pumpStepControl(
+          tester,
+          screen: 320,
+          width: 320,
+          locale: locale,
+          textScale: 2,
+        );
+        expectWholeLabels(tester, labels);
+      },
+    );
   }
 }
