@@ -862,11 +862,21 @@ void main() {
         // the 140 left of the dot, so the badge sits under the label.
         expect(badge.top, greaterThanOrEqualTo(label.bottom));
         expect(badge.left, label.left);
-        // No word is broken: the label is at least as wide as its longest word.
-        final word = tester.renderObject<RenderParagraph>(
+        // No word is broken: the label is at least as wide as its longest word,
+        // measured in an unbounded layout of the rendered style.
+        final scratch = TextPainter(
+          text: TextSpan(
+            text: _options[0].label,
+            style: tester.widget<Text>(find.text(_options[0].label)).style,
+          ),
+          textDirection: TextDirection.ltr,
+        )..layout();
+        final longestWord = scratch.minIntrinsicWidth;
+        scratch.dispose();
+        final paragraph = tester.renderObject<RenderParagraph>(
           find.text(_options[0].label),
         );
-        expect(word.size.width, greaterThanOrEqualTo(70));
+        expect(paragraph.size.width, greaterThanOrEqualTo(longestWord - 0.5));
       },
     );
 

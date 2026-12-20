@@ -61,11 +61,21 @@ const _widths = [256.0, 320.0, 390.0];
 const _scales = [1.0, 1.5, 2.0];
 
 class _Host extends StatefulWidget {
-  const _Host({required this.options, this.initial, this.autofocus = false});
+  const _Host({
+    required this.options,
+    this.initial,
+    this.autofocus = false,
+    this.reject = false,
+    this.spy,
+  });
 
   final List<ZodiannRadioOption<String>> options;
   final String? initial;
   final bool autofocus;
+
+  /// A parent that never accepts a change (focus moves, selection stays).
+  final bool reject;
+  final ValueChanged<String>? spy;
 
   @override
   State<_Host> createState() => _HostState();
@@ -80,7 +90,10 @@ class _HostState extends State<_Host> {
     value: value,
     autofocus: widget.autofocus,
     semanticLabel: 'Ephemeris source',
-    onChanged: (v) => setState(() => value = v),
+    onChanged: (v) {
+      widget.spy?.call(v);
+      if (!widget.reject) setState(() => value = v);
+    },
   );
 
   String? get selected => value;
@@ -94,15 +107,24 @@ Future<void> _pump(
   bool hebrew = false,
   String? initial = 'files',
   bool autofocus = false,
+  bool bold = false,
+  bool reject = false,
+  ValueChanged<String>? spy,
   Widget Function(Widget child)? wrap,
 }) async {
-  final host = _Host(options: options, initial: initial, autofocus: autofocus);
+  final host = _Host(
+    options: options,
+    initial: initial,
+    autofocus: autofocus,
+    reject: reject,
+    spy: spy,
+  );
   await pumpInApp(
     tester,
     Builder(
       builder: (context) => MediaQuery(
         data: MediaQuery.of(context)
-            .copyWith(textScaler: TextScaler.linear(scale)),
+            .copyWith(textScaler: TextScaler.linear(scale), boldText: bold),
         child: SizedBox(width: width, child: wrap == null ? host : wrap(host)),
       ),
     ),
@@ -113,6 +135,12 @@ Future<void> _pump(
 
 String? _selected(WidgetTester tester) =>
     tester.state<_HostState>(find.byType(_Host)).selected;
+
+/// `Text` merges bold into its style under the system "Bold text" setting.
+TextStyle _withBold(BuildContext context, TextStyle style) =>
+    MediaQuery.boldTextOf(context)
+    ? style.merge(const TextStyle(fontWeight: FontWeight.bold))
+    : style;
 
 /// One unbounded scratch layout of [text] as the row renders it.
 ({double width, double word, double height}) _measure(
@@ -125,9 +153,12 @@ String? _selected(WidgetTester tester) =>
   final styles = theme.extension<ZodiannTextStyles>()!;
   final s = theme.extension<ZodiannSurfaces>()!;
   final base = DefaultTextStyle.of(context).style;
-  final style = badge
-      ? base.merge(styles.body.copyWith(fontSize: 12, color: s.text3))
-      : base.merge(styles.body.copyWith(color: s.text));
+  final style = _withBold(
+    context,
+    badge
+        ? base.merge(styles.body.copyWith(fontSize: 12, color: s.text3))
+        : base.merge(styles.body.copyWith(color: s.text)),
+  );
   final painter = TextPainter(
     text: TextSpan(text: text, style: style),
     textDirection: Directionality.of(context),
@@ -158,8 +189,11 @@ void _expectBreaksOnlyAtWords(
   final theme = Theme.of(context);
   final styles = theme.extension<ZodiannTextStyles>()!;
   final s = theme.extension<ZodiannSurfaces>()!;
-  final style = DefaultTextStyle.of(context).style
-      .merge(styles.body.copyWith(color: s.text));
+  final style = _withBold(
+    context,
+    DefaultTextStyle.of(context).style
+        .merge(styles.body.copyWith(color: s.text)),
+  );
   final painter = TextPainter(
     text: TextSpan(text: text, style: style),
     textDirection: Directionality.of(context),
@@ -372,8 +406,10 @@ void main() {
         final word = _measure(context, o.label, badge: false, scale: 2).word;
         final badge = _measure(context, o.badge!, badge: true, scale: 2).width;
         final flip = _dotAndGap + word + _badgeGap + badge;
-        final belowWidth = (flip - 0.011).floorToDouble();
-        final besideWidth = flip.ceilToDouble();
+        // A hair under the flip: the room is smaller than the word, the gap
+        // and the badge together, so the badge goes below. At the flip it fits
+        // exactly, and the label must still break only at words.
+        final belowWidth = flip - 0.005;
         await _pump(
           tester,
           options: options,
@@ -385,11 +421,65 @@ void main() {
         await _pump(
           tester,
           options: options,
-          width: besideWidth,
+          width: flip,
           scale: 2,
           hebrew: hebrew,
         );
-        expect(_isBelow(tester, o), isFalse, reason: 'width $besideWidth');
+        expect(_isBelow(tester, o), isFalse, reason: 'width $flip');
+        _expectEveryRowWhole(tester, options, 2, reason: 'at the flip');
+      });
+
+      testWidgets('$lang: bold text is measured with the bold glyphs', (
+        tester,
+      ) async {
+        final o = options[0];
+        Future<double> flipWidth({required bool bold}) async {
+          await _pump(
+            tester,
+            options: options,
+            width: 390,
+            scale: 1.5,
+            hebrew: hebrew,
+            bold: bold,
+          );
+          final context = _listContext(tester);
+          final word = _measure(
+            context,
+            o.label,
+            badge: false,
+            scale: 1.5,
+          ).word;
+          final badge = _measure(
+            context,
+            o.badge!,
+            badge: true,
+            scale: 1.5,
+          ).width;
+          return _dotAndGap + word + _badgeGap + badge;
+        }
+
+        final regular = await flipWidth(bold: false);
+        final flip = await flipWidth(bold: true);
+        expect(flip, greaterThan(regular + 1), reason: 'bold is wider');
+        await _pump(
+          tester,
+          options: options,
+          width: flip - 0.005,
+          scale: 1.5,
+          hebrew: hebrew,
+          bold: true,
+        );
+        expect(_isBelow(tester, o), isTrue);
+        await _pump(
+          tester,
+          options: options,
+          width: flip,
+          scale: 1.5,
+          hebrew: hebrew,
+          bold: true,
+        );
+        expect(_isBelow(tester, o), isFalse);
+        _expectEveryRowWhole(tester, options, 1.5, reason: 'bold');
       });
 
       testWidgets('$lang: below, the badge is under the label, start-aligned, '
@@ -498,6 +588,8 @@ void main() {
       final handle = tester.ensureSemantics();
       for (final (width, scale) in [(390.0, 1.0), (256.0, 2.0)]) {
         await _pump(tester, options: _en, width: width, scale: scale);
+        // The second case is the below form, the first the beside form.
+        expect(_isBelow(tester, _en[0]), width == 256, reason: 'placement');
         for (var i = 0; i < 3; i++) {
           expect(
             tester.getSemantics(find.byType(ZodiannPressable).at(i)),
@@ -609,6 +701,37 @@ void main() {
       expect(FocusManager.instance.primaryFocus, same(focus));
     });
 
+    testWidgets('Enter and Space activate the focused row with every badge '
+        'below', (tester) async {
+      final calls = <String>[];
+      // The parent rejects changes, so an arrow key moves focus only and the
+      // focused row is not the selected one.
+      await _pump(
+        tester,
+        options: _en,
+        width: 200,
+        scale: 2,
+        autofocus: true,
+        reject: true,
+        spy: calls.add,
+      );
+      await tester.pump();
+      for (final o in _badged(_en)) {
+        expect(_isBelow(tester, o), isTrue, reason: o.label);
+      }
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pump();
+      expect(calls, ['moshier'], reason: 'the arrow asks for the next row');
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.space);
+      await tester.pump();
+      expect(calls, ['moshier', 'moshier', 'moshier']);
+    });
+
+    // The listener only marks the rows dirty: a system fonts change cannot be
+    // simulated to change glyph widths here, so this pins the wiring (added
+    // while mounted, removed on unmount), not the re-chosen placement.
     testWidgets('a system fonts change rebuilds the rows, and unmounting '
         'removes the listener', (tester) async {
       Future<void> fontsChanged() async {

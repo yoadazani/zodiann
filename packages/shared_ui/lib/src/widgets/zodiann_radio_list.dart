@@ -364,7 +364,9 @@ bool _badgeBeside(
   if (!room.isFinite) return true;
   final word = _measure(context, label, labelStyle).minIntrinsicWidth;
   final badgeWidth = _measure(context, badge, badgeStyle).width;
-  return word + ZodiannSpace.s3 + badgeWidth <= room + 0.01;
+  // 1e-6 only absorbs floating point error in the sum: the label's slot is
+  // never narrower than its longest word.
+  return word + ZodiannSpace.s3 + badgeWidth <= room + 1e-6;
 }
 
 ({double width, double minIntrinsicWidth}) _measure(
@@ -372,11 +374,14 @@ bool _badgeBeside(
   String text,
   TextStyle style,
 ) {
+  // What `Text` does: merge into the ambient style, then bold under the
+  // system "Bold text" setting.
+  var effective = DefaultTextStyle.of(context).style.merge(style);
+  if (MediaQuery.boldTextOf(context)) {
+    effective = effective.merge(const TextStyle(fontWeight: FontWeight.bold));
+  }
   final painter = TextPainter(
-    text: TextSpan(
-      text: text,
-      style: DefaultTextStyle.of(context).style.merge(style),
-    ),
+    text: TextSpan(text: text, style: effective),
     textDirection: Directionality.of(context),
     textScaler: MediaQuery.textScalerOf(context),
     locale: Localizations.maybeLocaleOf(context),
