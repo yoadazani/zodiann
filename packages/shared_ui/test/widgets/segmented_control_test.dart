@@ -629,30 +629,6 @@ void main() {
       expect(tester.getSize(_controlFinder()).width, 1440);
     });
 
-    testWidgets(
-      'a narrow parent ellipsizes on one line and does not overflow',
-      // Replaced by ZOD-UI-016 Task 2.
-      skip: true,
-      (tester) async {
-        await pumpInApp(
-          tester,
-          SizedBox(width: 120, child: _control(onChanged: (_) {})),
-        );
-        expect(tester.takeException(), isNull);
-        expect(tester.getSize(_controlFinder()).width, lessThanOrEqualTo(120));
-        final text = tester.widget<DefaultTextStyle>(
-          find
-              .ancestor(
-                of: find.text('Date and time'),
-                matching: find.byType(DefaultTextStyle),
-              )
-              .first,
-        );
-        expect(text.maxLines, 1);
-        expect(text.overflow, TextOverflow.ellipsis);
-      },
-    );
-
     testWidgets('an expanded control in an unbounded width lays out at content '
         'width', (tester) async {
       await pumpInApp(

@@ -4,12 +4,14 @@
 import 'dart:math' as math;
 
 import 'package:flutter/rendering.dart' show RenderParagraph;
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
 import 'package:shared_ui/src/widgets/zodiann_pressable.dart';
 
 import '../support/button_harness.dart';
+import '../support/golden_copy.dart';
 import '../support/load_bundled_fonts.dart';
 
 List<ZodiannSegment<String>> _segs(List<String> labels) => [
@@ -122,7 +124,117 @@ void expectEveryLabelWhole(WidgetTester tester, List<String> labels) {
   }
 }
 
+/// One real (or, for Settings, planned) control: its labels in a language and
+/// whether its consumer passes tightSegments on a phone.
+class _Set {
+  const _Set(
+    this.name,
+    this.en,
+    this.he, {
+    this.tight = false,
+    this.icons = false,
+  });
+  final String name;
+  final List<String> en;
+  final List<String> he;
+  final bool tight;
+  final bool icons;
+}
+
+List<_Set> _realSets() {
+  final en = GoldenCopy(hebrew: false).l10n;
+  final he = GoldenCopy(hebrew: true).l10n;
+  return [
+    // The Settings controls (ZOD-SET-002..004) are not built yet; their labels
+    // are the ones the owner saw clipped on the device and are re-checked there.
+    const _Set(
+      'language',
+      ['System', 'English', 'עברית'],
+      ['מערכת', 'English', 'עברית'],
+    ),
+    const _Set('theme', ['System', 'Dark', 'Light'], ['מערכת', 'כהה', 'בהיר']),
+    const _Set(
+      'date order',
+      ['Day/month', 'Month/day'],
+      ['יום/חודש', 'חודש/יום'],
+    ),
+    _Set(
+      'square mode',
+      [en.squareModeNumbers, en.squareModeDates, en.squareModeDateTime],
+      [he.squareModeNumbers, he.squareModeDates, he.squareModeDateTime],
+    ),
+    _Set(
+      'square size',
+      ['9×9', '13×13', '17×17', '21×21', en.squareSizeCustom],
+      ['9×9', '13×13', '17×17', '21×21', he.squareSizeCustom],
+      tight: true,
+    ),
+    _Set(
+      'wheel step',
+      [
+        en.wheelTimeStepHour,
+        en.wheelTimeStepDay,
+        en.wheelTimeStepWeek,
+        en.wheelTimeStepThirtyDays,
+      ],
+      [
+        he.wheelTimeStepHour,
+        he.wheelTimeStepDay,
+        he.wheelTimeStepWeek,
+        he.wheelTimeStepThirtyDays,
+      ],
+      tight: true,
+    ),
+    _Set(
+      'wheel mode bar',
+      [en.wheelDragRotate, en.wheelDragChangeDate],
+      [he.wheelDragRotate, he.wheelDragChangeDate],
+      icons: true,
+    ),
+  ];
+}
+
+// The measured mode of each real control set per language, width and text
+// scale: per width the modes at scale 1.0, 1.5 and 2.0 (1 one line, W wrapped,
+// S stacked). Recorded in docs/plans/ZOD-UI-016-adaptive-segmented-control.md.
+const _expected = {
+  'language en': '320:11W 390:111 411:111',
+  'language he': '320:11W 390:111 411:111',
+  'theme en': '320:11W 390:111 411:111',
+  'theme he': '320:111 390:111 411:111',
+  'date order en': '320:11W 390:111 411:111',
+  'date order he': '320:111 390:111 411:111',
+  'square mode en': '320:WWS 390:1WS 411:1WW',
+  'square mode he': '320:1WW 390:11W 411:11W',
+  'square size en': '320:1WS 390:1WS 411:11W',
+  'square size he': '320:1WS 390:11W 411:11W',
+  'wheel step en': '320:1WW 390:11W 411:11W',
+  'wheel step he': '320:111 390:111 411:111',
+  'wheel mode bar en': '320:1WW 390:11W 411:11W',
+  'wheel mode bar he': '320:11W 390:111 411:111',
+};
+
+ZodiannSegmentedMode _expectedMode(
+  String set,
+  bool rtl,
+  double width,
+  double scale,
+) {
+  final row = _expected['$set ${rtl ? "he" : "en"}']!;
+  final cells = row
+      .split(' ')
+      .map((c) => c.split(':'))
+      .firstWhere((c) => c[0] == width.toStringAsFixed(0));
+  final mode = cells[1][const [1.0, 1.5, 2.0].indexOf(scale)];
+  return switch (mode) {
+    '1' => ZodiannSegmentedMode.oneLine,
+    'W' => ZodiannSegmentedMode.wrapped,
+    _ => ZodiannSegmentedMode.stacked,
+  };
+}
+
 // Sentences with short words: they wrap at spaces long before a word breaks.
+const _modes3 = ['Numbers', 'Dates', 'Date and time'];
 const _sentences = ['Open the old door now', 'Close the window as well'];
 
 void main() {
@@ -203,7 +315,7 @@ void main() {
       expect(modeOf(tester), ZodiannSegmentedMode.oneLine);
       await pumpControl(
         tester,
-        labels: ['Dates', 'Numbers and dates and times'],
+        labels: ['Dates', 'Numbers and dates'],
         width: 200,
       );
       expect(modeOf(tester), ZodiannSegmentedMode.wrapped);
@@ -284,6 +396,326 @@ void main() {
       );
       expect(tester.takeException(), isNull);
       expect(modeOf(tester), ZodiannSegmentedMode.oneLine);
+    });
+  });
+
+  group('stacked', () {
+    const modes = ['Numbers', 'Dates', 'Date and time'];
+
+    testWidgets('is chosen when a word does not fit its segment', (
+      tester,
+    ) async {
+      await pumpControl(tester, labels: modes, width: 320, scale: 2.0);
+      expect(modeOf(tester), ZodiannSegmentedMode.stacked);
+      expectEveryLabelWhole(tester, modes);
+    });
+
+    testWidgets('a label that is one long word is stacked, never wrapped', (
+      tester,
+    ) async {
+      const en = ['Abcdefghijklmnopqrstuvwxyz', 'Zyxwvutsrqponmlkjihgfedcba'];
+      await pumpControl(tester, labels: en, width: 320);
+      expect(modeOf(tester), ZodiannSegmentedMode.stacked);
+      expectEveryLabelWhole(tester, en);
+      const he = ['אבגדהוזחטיכלמנסעפצקרשת', 'תשרקצפעסנמלכיטחזוהדגבא'];
+      await pumpControl(tester, labels: he, width: 320, rtl: true);
+      expect(modeOf(tester), ZodiannSegmentedMode.stacked);
+      expectEveryLabelWhole(tester, he);
+    });
+
+    testWidgets('a narrow parent shows whole labels instead of ellipsizing', (
+      tester,
+    ) async {
+      await pumpInApp(
+        tester,
+        SizedBox(
+          width: 120,
+          child: ZodiannSegmentedControl<String>(
+            segments: _segs(modes),
+            value: 'Dates',
+            onChanged: (_) {},
+          ),
+        ),
+      );
+      expect(modeOf(tester), ZodiannSegmentedMode.stacked);
+      expectEveryLabelWhole(tester, modes);
+    });
+
+    testWidgets('a three-line label is not ellipsized', (tester) async {
+      const labels = [
+        'one two three four five six seven eight nine ten eleven twelve',
+        'ten',
+      ];
+      await pumpControl(tester, labels: labels, width: 180);
+      expect(modeOf(tester), ZodiannSegmentedMode.stacked);
+      expectEveryLabelWhole(tester, labels);
+      final lines = tester
+          .renderObject<RenderParagraph>(find.text(labels.first))
+          .size
+          .height;
+      expect(lines, greaterThan(40), reason: 'wrapped onto three lines');
+    });
+
+    testWidgets('only a chunk wider than the whole row is cut, at two lines', (
+      tester,
+    ) async {
+      await pumpInApp(
+        tester,
+        SizedBox(
+          width: 60,
+          child: ZodiannSegmentedControl<String>(
+            segments: _segs(const ['Supercalifragilistic', 'Ok']),
+            value: 'Ok',
+            onChanged: (_) {},
+          ),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      expect(modeOf(tester), ZodiannSegmentedMode.stacked);
+      final p = tester.renderObject<RenderParagraph>(
+        find.text('Supercalifragilistic'),
+      );
+      expect(p.maxLines, 2);
+      expect(p.overflow, TextOverflow.ellipsis);
+      final ok = tester.renderObject<RenderParagraph>(find.text('Ok'));
+      expect(ok.maxLines, isNull, reason: 'other labels are not capped');
+    });
+
+    testWidgets('every slot is at least 44 x 44 and 8 dp apart, full width', (
+      tester,
+    ) async {
+      await pumpControl(tester, labels: modes, width: 320, scale: 2.0);
+      final rects = [
+        for (final l in modes)
+          tester.getRect(
+            find
+                .ancestor(
+                  of: find.text(l),
+                  matching: find.byType(ZodiannPressable),
+                )
+                .first,
+          ),
+      ];
+      for (final r in rects) {
+        expect(r.height, greaterThanOrEqualTo(44));
+        expect(r.width, greaterThanOrEqualTo(44));
+        expect(r.width, rects.first.width, reason: 'full width');
+      }
+      for (var i = 1; i < rects.length; i++) {
+        expect(rects[i].top - rects[i - 1].bottom, greaterThanOrEqualTo(8));
+      }
+    });
+
+    for (final rtl in [false, true]) {
+      testWidgets('reads top to bottom in logical order (rtl: $rtl)', (
+        tester,
+      ) async {
+        await pumpControl(
+          tester,
+          labels: modes,
+          width: 320,
+          scale: 2.0,
+          rtl: rtl,
+        );
+        final tops = [
+          for (final l in modes) tester.getTopLeft(find.text(l)).dy,
+        ];
+        expect(tops, [...tops]..sort());
+      });
+    }
+
+    testWidgets('tap selects, the planned segment is inert', (tester) async {
+      final calls = <String>[];
+      final segments = [
+        const ZodiannSegment(value: 'a', label: 'Numbers'),
+        const ZodiannSegment(value: 'b', label: 'Dates', planned: true),
+        const ZodiannSegment(value: 'c', label: 'Date and time'),
+      ];
+      await pumpControl(
+        tester,
+        labels: const [],
+        segments: segments,
+        width: 320,
+        scale: 2.0,
+        onChanged: calls.add,
+      );
+      expect(modeOf(tester), ZodiannSegmentedMode.stacked);
+      await tester.tap(find.text('Dates'));
+      await tester.tap(find.text('Date and time'));
+      await tester.pump();
+      expect(calls, ['c']);
+    });
+
+    testWidgets('the selected segment keeps its filled, ringed thumb', (
+      tester,
+    ) async {
+      await pumpControl(
+        tester,
+        labels: modes,
+        value: 'Dates',
+        width: 320,
+        scale: 2.0,
+      );
+      BoxDecoration deco(String l) =>
+          tester
+                  .widget<AnimatedContainer>(
+                    find.descendant(
+                      of: find.ancestor(
+                        of: find.text(l),
+                        matching: find.byType(ZodiannPressable),
+                      ),
+                      matching: find.byType(AnimatedContainer),
+                    ),
+                  )
+                  .decoration!
+              as BoxDecoration;
+      expect(deco('Dates').color!.a, greaterThan(0));
+      expect(deco('Dates').border!.top.color.a, greaterThan(0));
+      expect(deco('Numbers').color!.a, 0);
+    });
+  });
+
+  group('every real control set', () {
+    for (final set in _realSets()) {
+      for (final rtl in [false, true]) {
+        for (final width in [320.0, 390.0, 411.0]) {
+          for (final scale in [1.0, 1.5, 2.0]) {
+            testWidgets(
+              '${set.name} ${rtl ? "he" : "en"} $width dp x$scale shows whole labels',
+              (tester) async {
+                final labels = rtl ? set.he : set.en;
+                await pumpControl(
+                  tester,
+                  labels: labels,
+                  width: width,
+                  scale: scale,
+                  rtl: rtl,
+                  tight: set.tight,
+                  segments: set.icons
+                      ? [
+                          ZodiannSegment(
+                            value: labels[0],
+                            label: labels[0],
+                            icon: ZodiannIcons.rotate,
+                          ),
+                          ZodiannSegment(
+                            value: labels[1],
+                            label: labels[1],
+                            icon: ZodiannIcons.datewheel,
+                          ),
+                        ]
+                      : null,
+                );
+                expect(
+                  modeOf(tester),
+                  _expectedMode(set.name, rtl, width, scale),
+                );
+                expectEveryLabelWhole(tester, labels);
+              },
+            );
+          }
+        }
+      }
+    }
+  });
+
+  group('keyboard', () {
+    String? focused() => WidgetsBinding
+        .instance
+        .focusManager
+        .primaryFocus
+        ?.context
+        ?.findAncestorWidgetOfExactType<ZodiannPressable>()
+        ?.semanticLabel;
+    Future<void> key(WidgetTester tester, LogicalKeyboardKey k) async {
+      await tester.sendKeyEvent(k);
+      await tester.pump();
+    }
+
+    final segments = [
+      const ZodiannSegment(value: 'a', label: 'Numbers'),
+      const ZodiannSegment(value: 'b', label: 'Dates', planned: true),
+      const ZodiannSegment(value: 'c', label: 'Date and time'),
+    ];
+
+    testWidgets('stacked: Up and Down move focus without selecting', (
+      tester,
+    ) async {
+      final calls = <String>[];
+      await pumpControl(
+        tester,
+        labels: const [],
+        segments: segments,
+        width: 320,
+        scale: 2.0,
+        onChanged: calls.add,
+      );
+      expect(modeOf(tester), ZodiannSegmentedMode.stacked);
+      await key(tester, LogicalKeyboardKey.tab);
+      expect(focused(), 'Numbers');
+      await key(tester, LogicalKeyboardKey.arrowDown);
+      expect(focused(), 'Date and time', reason: 'skips the planned one');
+      await key(tester, LogicalKeyboardKey.arrowDown);
+      expect(focused(), 'Date and time', reason: 'stops at the end');
+      await key(tester, LogicalKeyboardKey.arrowRight);
+      await key(tester, LogicalKeyboardKey.arrowLeft);
+      expect(focused(), 'Date and time', reason: 'sideways does nothing');
+      await key(tester, LogicalKeyboardKey.arrowUp);
+      expect(focused(), 'Numbers');
+      expect(calls, isEmpty);
+    });
+
+    testWidgets('wrapped: Left and Right move focus, Up and Down do not', (
+      tester,
+    ) async {
+      await pumpControl(tester, labels: _sentences, width: 320);
+      expect(modeOf(tester), ZodiannSegmentedMode.wrapped);
+      await key(tester, LogicalKeyboardKey.tab);
+      expect(focused(), _sentences.first);
+      await key(tester, LogicalKeyboardKey.arrowRight);
+      expect(focused(), _sentences.last);
+    });
+
+    testWidgets('a mode change keeps focus, selection and the slot state', (
+      tester,
+    ) async {
+      await pumpControl(tester, labels: _modes3, value: 'Dates');
+      expect(modeOf(tester), ZodiannSegmentedMode.oneLine);
+      await key(tester, LogicalKeyboardKey.tab);
+      await key(tester, LogicalKeyboardKey.arrowRight);
+      final node = FocusManager.instance.primaryFocus;
+      expect(focused(), 'Dates');
+      final state = tester.state(
+        find
+            .ancestor(
+              of: find.text('Dates'),
+              matching: find.byType(ZodiannPressable),
+            )
+            .first,
+      );
+      await pumpControl(
+        tester,
+        labels: _modes3,
+        value: 'Dates',
+        width: 320,
+        scale: 2.0,
+      );
+      expect(modeOf(tester), ZodiannSegmentedMode.stacked);
+      expect(FocusManager.instance.primaryFocus, same(node));
+      expect(
+        tester.state(
+          find
+              .ancestor(
+                of: find.text('Dates'),
+                matching: find.byType(ZodiannPressable),
+              )
+              .first,
+        ),
+        same(state),
+      );
+      await pumpControl(tester, labels: _modes3, value: 'Dates');
+      expect(modeOf(tester), ZodiannSegmentedMode.oneLine);
+      expect(FocusManager.instance.primaryFocus, same(node));
     });
   });
 }

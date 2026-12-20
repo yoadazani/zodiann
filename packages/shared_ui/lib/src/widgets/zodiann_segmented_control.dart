@@ -64,9 +64,16 @@ const String _lineProbe = 'Ag';
 ///   high (MASTER §14), like a 40 px button. Thumbs grow beyond 32 with the
 ///   text scale.
 /// - **Stretch:** on a phone ([expand] null) the control fills its row with
-///   equal segments (MASTER §6); above phone width it is content-wide. In a
-///   narrower parent labels ellipsize on one line. With an unbounded width it
-///   falls back to content width.
+///   equal segments (MASTER §6); above phone width it is content-wide. With an
+///   unbounded width it falls back to content width.
+/// - **Adaptive layout (ZOD-UI-016):** while every label fits its segment on
+///   one line the control is [ZodiannSegmentedMode.oneLine]. Otherwise, when no
+///   word is wider than its segment and no label needs more than two lines, the
+///   labels wrap at word boundaries ([ZodiannSegmentedMode.wrapped]); otherwise
+///   the segments stack, one full-width row each, at least 44 high and 8 apart
+///   ([ZodiannSegmentedMode.stacked]). The whole control switches together and
+///   re-chooses when the width or the text scale changes. Only a single
+///   unbreakable chunk wider than the whole row is ellipsized, at two lines.
 /// - **Selection:** tap, mouse, Enter or Space on an enabled, unselected
 ///   segment calls [onChanged]. Each enabled segment is a tab stop; Left and
 ///   Right (what is on screen, so mirrored in RTL) move focus to the
@@ -140,6 +147,10 @@ class _ZodiannSegmentedControlState<T>
   // Each segment's slot keeps its element when the layout swaps between a row
   // and a column, so focus and animations survive a mode change.
   final Map<T, GlobalKey> _slotKeys = {};
+
+  // Whether the last layout stacked the segments. Written during layout and
+  // read only when a key is handled, so it needs no setState.
+  bool _vertical = false;
 
   @override
   void initState() {
@@ -325,6 +336,15 @@ class _ZodiannSegmentedControlState<T>
       return fits;
     }
 
+    // Whether every word of [segment] fits [room] (laid out on any number of
+    // lines): false only for one unbreakable chunk wider than the whole row.
+    bool wordsFitStacked(ZodiannSegment<T> segment, double room) {
+      final painter = measure(segment.label, maxWidth: room);
+      final fits = painter.minIntrinsicWidth <= room + _epsilon;
+      painter.dispose();
+      return fits;
+    }
+
     ZodiannSegmentedMode chooseMode(double maxWidth) {
       final available = math.max(0.0, maxWidth - 2 * frame);
       final items = widget.segments;
@@ -347,8 +367,9 @@ class _ZodiannSegmentedControlState<T>
       ZodiannSegment<T> segment,
       bool stretch,
       double thumbHeight,
-      ZodiannSegmentedMode mode,
-    ) {
+      ZodiannSegmentedMode mode, {
+      double room = 0,
+    }) {
       final selected = segment.value == widget.value;
       final unselectedFill = s.surface3.withAlpha(0);
       final unselectedRing = s.accentLine.withAlpha(0);
@@ -357,6 +378,10 @@ class _ZodiannSegmentedControlState<T>
       final onChanged = widget.onChanged;
       final enabled = onChanged != null && !segment.planned;
       final oneLine = mode == ZodiannSegmentedMode.oneLine;
+      final stacked = mode == ZodiannSegmentedMode.stacked;
+      // One unbreakable chunk wider than the whole stacked row cannot be
+      // shown; only that label is cut, at two lines.
+      final cut = stacked && !wordsFitStacked(segment, room);
       final thumb = AnimatedContainer(
         duration: duration,
         curve: Curves.linear,
@@ -396,9 +421,15 @@ class _ZodiannSegmentedControlState<T>
                   duration: duration,
                   curve: Curves.linear,
                   textAlign: oneLine ? null : TextAlign.center,
-                  maxLines: oneLine ? 1 : 2,
+                  maxLines: oneLine
+                      ? 1
+                      : stacked && !cut
+                      ? null
+                      : 2,
                   softWrap: !oneLine,
-                  overflow: TextOverflow.ellipsis,
+                  overflow: oneLine || !stacked || cut
+                      ? TextOverflow.ellipsis
+                      : TextOverflow.clip,
                   child: Text(segment.label),
                 ),
               ),
@@ -462,6 +493,23 @@ class _ZodiannSegmentedControlState<T>
       );
     }
 
+    // A full-width segment whose thumb is its 44 dp (or taller) hit area.
+    Widget stackedSegment(ZodiannSegment<T> item, double wide) {
+      final room = contentRoom(item, wide);
+      final fits = wordsFitStacked(item, room);
+      final height = math.max(
+        ZodiannSize.minTouchTarget,
+        blockHeight(item, room, fits ? null : 2) + 2 * ZodiannSpace.s1,
+      );
+      return segment(
+        item,
+        true,
+        height,
+        ZodiannSegmentedMode.stacked,
+        room: room,
+      );
+    }
+
     // The focused segment (keyboard highlight only), if any.
     _ringValue = _focusedValue();
     final ringTarget = _ringValue == null ? null : _thumbKeys[_ringValue];
@@ -485,24 +533,48 @@ class _ZodiannSegmentedControlState<T>
             nodes: _enabledNodesInOrder,
             rtl: rtl,
             outer: context,
+            vertical: () => _vertical,
           ),
         },
         child: LayoutBuilder(
           builder: (context, constraints) {
             final bounded = constraints.hasBoundedWidth;
-            // Task 1 has no stacked layout yet: it falls back to wrapped.
-            var mode = bounded
+            final mode = bounded
                 ? chooseMode(constraints.maxWidth)
                 : ZodiannSegmentedMode.oneLine;
-            if (mode == ZodiannSegmentedMode.stacked) {
-              mode = ZodiannSegmentedMode.wrapped;
-            }
+            _vertical = mode == ZodiannSegmentedMode.stacked;
             final marker = SizedBox.shrink(key: ValueKey(mode));
             final ringLayer = Positioned.fill(
               child: IgnorePointer(
                 child: _RingLayer(target: ringTarget, color: s.focus),
               ),
             );
+
+            if (mode == ZodiannSegmentedMode.stacked) {
+              final wide = math.max(0.0, constraints.maxWidth - 2 * frame);
+              return Stack(
+                children: [
+                  trackBox(
+                    Padding(
+                      padding: const EdgeInsets.all(frame),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        spacing: ZodiannSpace.s2,
+                        children: [
+                          for (final item in widget.segments)
+                            KeyedSubtree(
+                              key: ValueKey(item.value),
+                              child: stackedSegment(item, wide),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  marker,
+                  ringLayer,
+                ],
+              );
+            }
 
             final available = math.max(0.0, constraints.maxWidth - 2 * frame);
             final widths = bounded ? rowWidths(available) : const <double>[];
@@ -558,22 +630,32 @@ class _ZodiannSegmentedControlState<T>
 /// nearest action of a type answers a key even when it reports itself
 /// disabled, so this action cannot simply decline them.
 class _SideAction extends Action<DirectionalFocusIntent> {
-  _SideAction({required this.nodes, required this.rtl, required this.outer});
+  _SideAction({
+    required this.nodes,
+    required this.rtl,
+    required this.outer,
+    required this.vertical,
+  });
 
   final List<FocusNode> Function() nodes;
   final bool rtl;
 
+  /// Whether the segments are stacked: then Up and Down move focus and Left
+  /// and Right go to the outer handler, and the reverse otherwise.
+  final bool Function() vertical;
+
   /// A context above this control's `Actions`, to find the outer handler.
   final BuildContext outer;
 
-  // Up and Down count as handled only when the outer handler would handle
+  bool _owns(TraversalDirection d) => vertical()
+      ? d == TraversalDirection.up || d == TraversalDirection.down
+      : d == TraversalDirection.left || d == TraversalDirection.right;
+
+  // The other axis counts as handled only when the outer handler would handle
   // them, so a missing or disabled one does not swallow the key.
   @override
   bool consumesKey(DirectionalFocusIntent intent) {
-    final d = intent.direction;
-    if (d == TraversalDirection.left || d == TraversalDirection.right) {
-      return true;
-    }
+    if (_owns(intent.direction)) return true;
     final next = Actions.maybeFind<DirectionalFocusIntent>(
       outer,
       intent: intent,
@@ -584,8 +666,7 @@ class _SideAction extends Action<DirectionalFocusIntent> {
   @override
   Object? invoke(DirectionalFocusIntent intent) {
     final direction = intent.direction;
-    if (direction != TraversalDirection.left &&
-        direction != TraversalDirection.right) {
+    if (!_owns(direction)) {
       final next = Actions.maybeFind<DirectionalFocusIntent>(
         outer,
         intent: intent,
@@ -596,8 +677,11 @@ class _SideAction extends Action<DirectionalFocusIntent> {
     final list = nodes();
     final at = list.indexWhere((n) => n.hasPrimaryFocus);
     if (at < 0) return null;
-    // On screen, left is the previous segment in LTR and the next in RTL.
-    final towardStart = (direction == TraversalDirection.left) != rtl;
+    // Stacked, up is the previous segment; in a row, on screen, left is the
+    // previous segment in LTR and the next in RTL.
+    final towardStart = vertical()
+        ? direction == TraversalDirection.up
+        : (direction == TraversalDirection.left) != rtl;
     final to = at + (towardStart ? -1 : 1);
     if (to >= 0 && to < list.length) {
       // As the default traversal does: focus it and scroll it into view.
