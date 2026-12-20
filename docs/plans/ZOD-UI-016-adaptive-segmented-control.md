@@ -119,22 +119,22 @@ Measured on the implementation (real fonts, `pumpControl` in `segmented_control_
 
 | Control set | Lang | 320 dp | 390 dp | 411 dp |
 |---|---|---|---|---|
-| Language (System / English / עברית) | EN | 1/1/W | 1/1/1 | 1/1/1 |
-| | HE | 1/1/W | 1/1/1 | 1/1/1 |
-| Theme (System / Dark / Light) | EN | 1/1/W | 1/1/1 | 1/1/1 |
+| Language (System / English / עברית) | EN | 1/1/S | 1/1/1 | 1/1/1 |
+| | HE | 1/1/S | 1/1/1 | 1/1/1 |
+| Theme (System / Dark / Light) | EN | 1/1/S | 1/1/1 | 1/1/1 |
 | | HE | 1/1/1 | 1/1/1 | 1/1/1 |
-| Date order (Day/month, Month/day) | EN | 1/1/W | 1/1/1 | 1/1/1 |
+| Date order (Day/month, Month/day) | EN | 1/1/S | 1/1/1 | 1/1/1 |
 | | HE | 1/1/1 | 1/1/1 | 1/1/1 |
-| Square mode (Numbers / Dates / Date and time) | EN | W/W/S | 1/W/S | 1/W/W |
-| | HE | 1/W/W | 1/1/W | 1/1/W |
-| Square size (9x9 .. 21x21, Custom; tight) | EN | 1/W/S | 1/W/S | 1/1/W |
+| Square mode (Numbers / Dates / Date and time) | EN | W/S/S | 1/W/S | 1/W/S |
 | | HE | 1/W/S | 1/1/W | 1/1/W |
+| Square size (9x9 .. 21x21, Custom; tight) | EN | 1/S/S | 1/S/S | 1/1/S |
+| | HE | 1/S/S | 1/1/S | 1/1/S |
 | Wheel step (Hour / Day / Week / 30 days; tight) | EN | 1/W/W | 1/1/W | 1/1/W |
 | | HE | 1/1/1 | 1/1/1 | 1/1/1 |
 | Wheel mode bar (2 segments with icons) | EN | 1/W/W | 1/1/W | 1/1/W |
 | | HE | 1/1/W | 1/1/1 | 1/1/1 |
 
-Notes: the stacked mode is reached by Square mode (English, 2.0 at 320 and 390 dp) and Square size (English at 2.0 at 320 and 390 dp, Hebrew at 2.0 at 320 dp). The Settings controls (language, theme, date order) are not built yet; their rows use the labels from the device check (`System`, `Day/month`, `Date and time`) and must be re-measured in ZOD-SET-002 to 004. The mode bar is measured at the full row width although it sits in a panel head beside a hint; the panel head only narrows it further.
+Notes: measured again after the device finding (see "Device finding"): a word is now measured without a width limit, so labels the first measurement called wrapped but that broke mid-word ("Numbers" in three segments, "System" at 2.0) are stacked. Stacked is reached by Language (EN and HE), Theme (EN) and Date order (EN) at 2.0 and 320 dp; by Square mode at 320 dp from 1.5 (EN) or 2.0 (EN, HE) and at 2.0 on 390 and 411 dp (EN); and by Square size at 1.5 and 2.0 on 320 dp, at 1.5 on 390 dp (EN) and at 2.0 on 390 and 411 dp. The Settings controls (language, theme, date order) are not built yet; their rows use the labels from the device check (`System`, `Day/month`, `Date and time`) and must be re-measured in ZOD-SET-002 to 004. The mode bar is measured at the full row width although it sits in a panel head beside a hint; the panel head only narrows it further.
 
 ## Implementation notes
 
@@ -161,6 +161,10 @@ Each finding: test first, watched failing for the right reason, smallest fix, mu
 2. **Repeated measurement.** Actual issue: every build, and every LayoutBuilder pass, laid every label out again several times (`natural` alone ran per segment in `chooseMode`, `rowWidths` and the row). Fix: `SegmentLabelMeasurer` keeps one answer per (label, room, line limit); `use(...)` drops all answers when the style, direction, text scale or locale change; a system-fonts change drops them too; at most 256 answers. Tests (`segmented_control_measurement_test.dart`): the measurer unit behaviour, and in the control that an identical rebuild, focus moves and a new width measure nothing, while a new scale, label, direction/script, locale and a system font change measure again. Mutations (no cache, no invalidation on input change, no font listener, no bound) each fail tests.
 3. **Long build method.** Actual issue: one ~390-line `build` with local closures. Refactor, no behaviour change (the suite, goldens included, is the net): `build` reads the theme and measurer and hands over to `_layout`, which picks the mode and calls `_stack` or `_row`; `_segment`, `_rowSlot`, `_stackedSegment`, `_track` are methods; the arithmetic is a private `_Metrics` class over the measurer; `_Look` carries the theme values.
 4. **Test oracle.** Actual issue: the table was recorded from the implementation, so a wrong rule that reproduced it passed. Now: (a) `requiredMode` works the expected mode out from the rendered text and the stated rules (equal segments after a 4 dp frame and 2 dp gaps, 12/4 dp padding, 44 dp, two lines), never from the control's own measuring, for 126 real-set cells; (b) a monotonicity property per set and language (less room never relaxes the mode); (c) the one-line anchor at 390 and 411 dp, scale 1.0; (d) hand-calculated boundaries at the exact dp where a mode changes (one line, tight padding, longest word, third line, 44 dp). Mutating the 44 dp rule to 40, the frame, the gap or the line limit each fails tests; the 44 dp mutation was caught only by the boundary test. `requiredMode` states the same rule as the control, written independently from rendered facts; the boundary tests carry the numbers.
+
+## Device finding (Galaxy A51, 320 dp, text scale 2.0)
+
+The first run of the preview on the phone showed "System" broken into "Syste" and "m" in the theme control, a mode the tests had called wrapped. Cause: in a room narrower than a word, the engine reports `minIntrinsicWidth` as the width of the pieces it broke the word into (22.9 dp for "System", unbroken 88.2 dp), so the control believed the word fitted. The host engine does the same, and the test oracle read the same value, so tests and implementation agreed with each other and were both wrong; the first golden of the wrapped case had captured "Number/s" and had been accepted at its visual review. Fix: the longest word comes from a layout without a width limit (`SegmentLabelMeasurer.of`), and the oracle and the whole-label helper do the same. 18 tests fail without the fix. The two `wrapped` goldens were regenerated (the mode control now stacks, the step control still wraps), nothing else changed. The measured table above was redone.
 
 ## Self-review
 

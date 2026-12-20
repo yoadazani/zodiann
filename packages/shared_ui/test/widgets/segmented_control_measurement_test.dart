@@ -86,11 +86,45 @@ void main() {
     ) async {
       final m = fresh();
       final first = m.of('Date and time', room: 80, maxLines: 2);
-      expect(m.layouts, 1);
+      expect(m.layouts, 2, reason: 'the room, and the unbounded word probe');
       final again = m.of('Date and time', room: 80, maxLines: 2);
-      expect(m.layouts, 1);
+      expect(m.layouts, 2);
       expect(again.height, first.height);
       expect(again.minIntrinsicWidth, first.minIntrinsicWidth);
+    });
+
+    // On a Galaxy A51 a label laid out in a room narrower than its longest
+    // word reports a minIntrinsicWidth of the broken pieces (22.9 dp for
+    // "System", whose unbroken width is 88.2 dp), so the control believed the
+    // word fitted and broke it mid-word. The longest word is therefore taken
+    // from a layout without a width limit, which has no forced break. The host
+    // engine reports the right value either way, so this pins the mechanism.
+    testWidgets('the longest word is measured without a width limit', (
+      tester,
+    ) async {
+      final m = fresh();
+      final word = m.of('System').minIntrinsicWidth;
+      final before = m.layouts;
+      final narrow = m.of('System', room: 20, maxLines: 2);
+      expect(narrow.minIntrinsicWidth, word, reason: 'not the broken pieces');
+      expect(
+        m.layouts,
+        before + 1,
+        reason:
+            'one layout in the room; the word came from the cached '
+            'unbounded one',
+      );
+    });
+
+    testWidgets('a word is measured without a limit once, for any room', (
+      tester,
+    ) async {
+      final m = fresh();
+      m.of('Date and time', room: 80, maxLines: 2);
+      expect(m.layouts, 2, reason: 'the room, and the unbounded word probe');
+      m.of('Date and time', room: 60, maxLines: 2);
+      m.of('Date and time', room: 80);
+      expect(m.layouts, 4, reason: 'only the two new rooms');
     });
 
     testWidgets('a different label, room or line limit is a new question', (
@@ -102,7 +136,9 @@ void main() {
       m.of('Dates', room: 60, maxLines: 2);
       m.of('Dates', room: 80);
       m.of('Dates');
-      expect(m.layouts, 5);
+      // Dates: room 80 and its word probe (2), Date and time (2), Dates in
+      // room 60 (1) and with no line limit (1); unbounded Dates is the probe.
+      expect(m.layouts, 6);
     });
 
     testWidgets('a changed style, scale, direction or locale starts over', (
@@ -163,7 +199,7 @@ void main() {
       // Still correct after the cache was emptied.
       final before = m.layouts;
       final h = m.of('Dates', room: 500, maxLines: 2).height;
-      expect(m.layouts, before + 1);
+      expect(m.layouts, before + 2, reason: 'the room and the word probe');
       expect(h, greaterThan(0));
     });
   });

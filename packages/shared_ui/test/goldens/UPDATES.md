@@ -184,3 +184,11 @@ Added:
 - `ZodiannSegmentedControl/wrapped.light-en.png`
 - `ZodiannSegmentedControl/wrapped.light-he.png`
 
+## 2026-12-21
+
+Reason: ZOD-UI-016: a word is measured without a width limit, so the wrapped case no longer breaks Numbers mid-word
+
+Changed:
+- `ZodiannSegmentedControl/wrapped.dark-en.png`
+- `ZodiannSegmentedControl/wrapped.light-en.png`
+

@@ -118,7 +118,7 @@ void expectEveryLabelWhole(WidgetTester tester, List<String> labels) {
       textDirection: p.textDirection,
       textScaler: p.textScaler,
       locale: p.locale,
-    )..layout(maxWidth: 1);
+    )..layout();
     expect(
       longest,
       greaterThanOrEqualTo(chunk.minIntrinsicWidth - 0.5),
@@ -270,9 +270,16 @@ ZodiannSegmentedMode requiredMode(
   for (final label in labels) {
     final one = painter(label, maxLines: 1)..layout();
     if (one.width > room + 0.01) everyLabelOnOneLine = false;
+    // The longest word is read from a layout without a width limit: in a room
+    // narrower than a word the engine reports the width of the pieces it broke
+    // the word into (seen on a Galaxy A51 and in this host engine), which would
+    // call a broken word "fitting".
     one.dispose();
+    final free = painter(label)..layout();
+    final longestWord = free.minIntrinsicWidth;
+    free.dispose();
     final two = painter(label, maxLines: 2)..layout(maxWidth: room);
-    if (two.minIntrinsicWidth > room + 0.01 || two.didExceedMaxLines) {
+    if (longestWord > room + 0.01 || two.didExceedMaxLines) {
       everyLabelWrapsWhole = false;
     }
     two.dispose();

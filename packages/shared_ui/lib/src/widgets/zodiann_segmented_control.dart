@@ -145,7 +145,13 @@ final class SegmentLabelMeasurer {
     final answer = LabelMetrics(
       width: painter.width,
       height: painter.height,
-      minIntrinsicWidth: painter.minIntrinsicWidth,
+      // In a room narrower than a word the engine may report the width of the
+      // pieces it had to break the word into (on a Galaxy A51: 22.9 dp for a
+      // word 88.2 dp wide), so the longest word comes from a layout without a
+      // width limit, which has no forced break.
+      minIntrinsicWidth: room == null
+          ? painter.minIntrinsicWidth
+          : of(text).minIntrinsicWidth,
       exceedsMaxLines: painter.didExceedMaxLines,
     );
     painter.dispose();
