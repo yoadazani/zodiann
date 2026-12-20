@@ -199,43 +199,90 @@ List<_Set> _realSets() {
   ];
 }
 
-// The measured mode of each real control set per language, width and text
-// scale: per width the modes at scale 1.0, 1.5 and 2.0 (1 one line, W wrapped,
-// S stacked). Recorded in docs/plans/ZOD-UI-016-adaptive-segmented-control.md.
-const _expected = {
-  'language en': '320:11W 390:111 411:111',
-  'language he': '320:11W 390:111 411:111',
-  'theme en': '320:11W 390:111 411:111',
-  'theme he': '320:111 390:111 411:111',
-  'date order en': '320:11W 390:111 411:111',
-  'date order he': '320:111 390:111 411:111',
-  'square mode en': '320:WWS 390:1WS 411:1WW',
-  'square mode he': '320:1WW 390:11W 411:11W',
-  'square size en': '320:1WS 390:1WS 411:11W',
-  'square size he': '320:1WS 390:11W 411:11W',
-  'wheel step en': '320:1WW 390:11W 411:11W',
-  'wheel step he': '320:111 390:111 411:111',
-  'wheel mode bar en': '320:1WW 390:11W 411:11W',
-  'wheel mode bar he': '320:11W 390:111 411:111',
-};
+/// Pumps a real control set the way its consumer does (phone, expanded).
+Future<void> _pumpSet(
+  WidgetTester tester,
+  _Set set, {
+  required bool rtl,
+  required double width,
+  required double scale,
+}) {
+  final labels = rtl ? set.he : set.en;
+  return pumpControl(
+    tester,
+    labels: labels,
+    width: width,
+    scale: scale,
+    rtl: rtl,
+    tight: set.tight,
+    segments: set.icons
+        ? [
+            ZodiannSegment(
+              value: labels[0],
+              label: labels[0],
+              icon: ZodiannIcons.rotate,
+            ),
+            ZodiannSegment(
+              value: labels[1],
+              label: labels[1],
+              icon: ZodiannIcons.datewheel,
+            ),
+          ]
+        : null,
+  );
+}
 
-ZodiannSegmentedMode _expectedMode(
-  String set,
-  bool rtl,
-  double width,
-  double scale,
-) {
-  final row = _expected['$set ${rtl ? "he" : "en"}']!;
-  final cells = row
-      .split(' ')
-      .map((c) => c.split(':'))
-      .firstWhere((c) => c[0] == width.toStringAsFixed(0));
-  final mode = cells[1][const [1.0, 1.5, 2.0].indexOf(scale)];
-  return switch (mode) {
-    '1' => ZodiannSegmentedMode.oneLine,
-    'W' => ZodiannSegmentedMode.wrapped,
-    _ => ZodiannSegmentedMode.stacked,
-  };
+/// What the rendered control must be, worked out from the requirements and
+/// the rendered text alone (never from the control's own measuring):
+///
+/// - the segments of a phone control share the width equally, after the 4 dp
+///   frame (3 inset + 1 hairline) on each side and 2 dp between segments;
+/// - a segment's label has its width less 12 dp of padding a side (4 when
+///   tight) less the 16 dp icon and its 6 dp gap, if any;
+/// - one line when every label fits that on one line; otherwise wrapped when
+///   every segment is at least 44 dp wide, no word is wider than its room and
+///   no label needs a third line; otherwise stacked.
+ZodiannSegmentedMode requiredMode(
+  WidgetTester tester,
+  List<String> labels, {
+  required bool tight,
+  required bool icons,
+}) {
+  final n = labels.length;
+  final controlWidth = tester
+      .getSize(find.byType(ZodiannSegmentedControl<String>))
+      .width;
+  final segmentWidth = (controlWidth - 2 * 4 - (n - 1) * 2) / n;
+  final inset = tight ? 4.0 : 12.0;
+  final iconPart = icons ? 16.0 + 6.0 : 0.0;
+  final room = segmentWidth - 2 * inset - iconPart;
+  TextPainter painter(String label, {int? maxLines}) {
+    final p = tester.renderObject<RenderParagraph>(find.text(label).first);
+    return TextPainter(
+      text: p.text,
+      textDirection: p.textDirection,
+      textScaler: p.textScaler,
+      locale: p.locale,
+      maxLines: maxLines,
+    );
+  }
+
+  var everyLabelOnOneLine = true;
+  var everyLabelWrapsWhole = segmentWidth >= 44;
+  for (final label in labels) {
+    final one = painter(label, maxLines: 1)..layout();
+    if (one.width > room + 0.01) everyLabelOnOneLine = false;
+    one.dispose();
+    final two = painter(label, maxLines: 2)..layout(maxWidth: room);
+    if (two.minIntrinsicWidth > room + 0.01 || two.didExceedMaxLines) {
+      everyLabelWrapsWhole = false;
+    }
+    two.dispose();
+  }
+  if (everyLabelOnOneLine) return ZodiannSegmentedMode.oneLine;
+  return everyLabelWrapsWhole
+      ? ZodiannSegmentedMode.wrapped
+      : ZodiannSegmentedMode.stacked;
 }
 
 // Sentences with short words: they wrap at spaces long before a word breaks.
@@ -591,40 +638,181 @@ void main() {
         for (final width in [320.0, 390.0, 411.0]) {
           for (final scale in [1.0, 1.5, 2.0]) {
             testWidgets(
-              '${set.name} ${rtl ? "he" : "en"} $width dp x$scale shows whole labels',
+              '${set.name} ${rtl ? "he" : "en"} $width dp x$scale shows whole '
+              'labels in the mode the requirements call for',
               (tester) async {
                 final labels = rtl ? set.he : set.en;
-                await pumpControl(
+                await _pumpSet(
                   tester,
-                  labels: labels,
+                  set,
+                  rtl: rtl,
                   width: width,
                   scale: scale,
-                  rtl: rtl,
-                  tight: set.tight,
-                  segments: set.icons
-                      ? [
-                          ZodiannSegment(
-                            value: labels[0],
-                            label: labels[0],
-                            icon: ZodiannIcons.rotate,
-                          ),
-                          ZodiannSegment(
-                            value: labels[1],
-                            label: labels[1],
-                            icon: ZodiannIcons.datewheel,
-                          ),
-                        ]
-                      : null,
                 );
                 expect(
                   modeOf(tester),
-                  _expectedMode(set.name, rtl, width, scale),
+                  requiredMode(
+                    tester,
+                    labels,
+                    tight: set.tight,
+                    icons: set.icons,
+                  ),
                 );
                 expectEveryLabelWhole(tester, labels);
+                // Requirement: the one-line look is unchanged at normal widths
+                // and text scales.
+                if (width >= 390 && scale == 1.0) {
+                  expect(modeOf(tester), ZodiannSegmentedMode.oneLine);
+                }
               },
             );
           }
         }
+      }
+    }
+  });
+
+  // Boundaries worked out by hand from the requirements: a phone control's
+  // segments share the width after a 4 dp frame a side and 2 dp between them,
+  // and a segment's label has its width less 12 dp (tight: 4) of padding a
+  // side. Label widths are those of the rendered text, measured here.
+  group('the mode changes exactly where the requirements put the boundary', () {
+    // Measures strings the way the control's labels are drawn (scale 1.0).
+    Future<double Function(String)> widthOf(WidgetTester tester) async {
+      await pumpControl(tester, labels: const ['Numbers', 'Dates']);
+      final p = tester.renderObject<RenderParagraph>(find.text('Numbers'));
+      final style = (p.text as TextSpan).style;
+      return (String text) {
+        final painter = TextPainter(
+          text: TextSpan(text: text, style: style),
+          textDirection: p.textDirection,
+          textScaler: p.textScaler,
+          locale: p.locale,
+          maxLines: 1,
+        )..layout();
+        final w = painter.width;
+        painter.dispose();
+        return w;
+      };
+    }
+
+    // Two equal segments in a control [width] wide.
+    double twoSegments(double room, {double padding = 12}) =>
+        2 * (room + 2 * padding) + 2 + 8;
+
+    testWidgets('one line holds to the last dp that fits the longest label', (
+      tester,
+    ) async {
+      final w = await widthOf(tester);
+      const labels = ['Alpha beta', 'Gamma delta epsilon'];
+      final fits = twoSegments(w(labels.last));
+      await pumpControl(tester, labels: labels, width: fits);
+      expect(modeOf(tester), ZodiannSegmentedMode.oneLine);
+      await pumpControl(tester, labels: labels, width: fits - 1);
+      expect(modeOf(tester), ZodiannSegmentedMode.wrapped);
+    });
+
+    testWidgets('tight segments pad 4, so one line holds to a narrower width', (
+      tester,
+    ) async {
+      final w = await widthOf(tester);
+      const labels = ['Alpha beta', 'Gamma delta epsilon'];
+      final fits = twoSegments(w(labels.last), padding: 4);
+      await pumpControl(tester, labels: labels, width: fits, tight: true);
+      expect(modeOf(tester), ZodiannSegmentedMode.oneLine);
+      await pumpControl(tester, labels: labels, width: fits - 1, tight: true);
+      expect(modeOf(tester), ZodiannSegmentedMode.wrapped);
+    });
+
+    testWidgets('wrapping holds to the last dp that fits the longest word', (
+      tester,
+    ) async {
+      final w = await widthOf(tester);
+      const labels = ['Alphabetical soup', 'Alphabetical stew'];
+      final fits = twoSegments(w('Alphabetical'));
+      await pumpControl(tester, labels: labels, width: fits);
+      expect(modeOf(tester), ZodiannSegmentedMode.wrapped);
+      await pumpControl(tester, labels: labels, width: fits - 1);
+      expect(modeOf(tester), ZodiannSegmentedMode.stacked);
+    });
+
+    testWidgets('a label needing a third line is stacked, two lines wrap', (
+      tester,
+    ) async {
+      final w = await widthOf(tester);
+      const labels = [
+        'Alphabet Alphabet Alphabet',
+        'Alphabet Alphabet Alphabets',
+      ];
+      // The room of two words and the space between them.
+      final fits = twoSegments(w('Alphabet Alphabet'));
+      await pumpControl(tester, labels: labels, width: fits);
+      expect(modeOf(tester), ZodiannSegmentedMode.wrapped);
+      await pumpControl(tester, labels: labels, width: fits - 1);
+      expect(modeOf(tester), ZodiannSegmentedMode.stacked);
+    });
+
+    testWidgets('a segment under 44 dp wide is stacked, from 44 dp wrapped', (
+      tester,
+    ) async {
+      final w = await widthOf(tester);
+      const labels = [
+        'Ab Cd',
+        'Ef Gh',
+        'Ij Kl',
+        'Mn Op',
+        'Qr St',
+        'Uv Wx',
+        'Yz Ab',
+      ];
+      // Seven segments of 44 dp, six 2 dp gaps and the frame.
+      const exactly = 7 * 44.0 + 6 * 2 + 8;
+      // The words fit well within a 44 dp segment, so only its width decides.
+      expect(w('Ab'), lessThan(44 - 24));
+      expect(w('Ab Cd') + 24, greaterThan(44), reason: 'one line cannot fit');
+      await pumpControl(tester, labels: labels, width: exactly);
+      expect(modeOf(tester), ZodiannSegmentedMode.wrapped);
+      await pumpControl(tester, labels: labels, width: exactly - 1);
+      expect(modeOf(tester), ZodiannSegmentedMode.stacked);
+    });
+  });
+
+  // Less room never calls for a less intrusive mode: a stated requirement that
+  // needs no table of results.
+  group('a larger text scale or a narrower width never relaxes the mode', () {
+    for (final set in _realSets()) {
+      for (final rtl in [false, true]) {
+        testWidgets('${set.name} ${rtl ? "he" : "en"}', (tester) async {
+          Future<int> modeAt(double width, double scale) async {
+            await _pumpSet(tester, set, rtl: rtl, width: width, scale: scale);
+            return modeOf(tester).index;
+          }
+
+          const widths = [411.0, 390.0, 320.0];
+          const scales = [1.0, 1.5, 2.0];
+          final grid = [
+            for (final w in widths)
+              [for (final k in scales) await modeAt(w, k)],
+          ];
+          for (var w = 0; w < widths.length; w++) {
+            for (var k = 0; k < scales.length; k++) {
+              if (k > 0) {
+                expect(
+                  grid[w][k],
+                  greaterThanOrEqualTo(grid[w][k - 1]),
+                  reason: 'scale ${scales[k]} at ${widths[w]} dp',
+                );
+              }
+              if (w > 0) {
+                expect(
+                  grid[w][k],
+                  greaterThanOrEqualTo(grid[w - 1][k]),
+                  reason: '${widths[w]} dp at scale ${scales[k]}',
+                );
+              }
+            }
+          }
+        });
       }
     }
   });
