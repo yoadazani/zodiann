@@ -67,9 +67,48 @@ class SettingsRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final layout = ZodiannLayout.of(context);
     final phone = layout == ZodiannLayout.phone;
-    final s = Theme.of(context).extension<ZodiannSurfaces>()!;
-    final styles = Theme.of(context).extension<ZodiannTextStyles>()!;
-    final labelColumn = Column(
+    final labelColumn = SettingsLabel(label: label, hint: hint, danger: danger);
+    return Padding(
+      padding: EdgeInsets.symmetric(
+        horizontal: layout.panelPadding,
+        vertical: phone ? ZodiannSpace.s3 : ZodiannSpace.s4,
+      ),
+      child: _SettingsRowLayout(
+        placement: placement,
+        phone: phone,
+        textDirection: Directionality.of(context),
+        children: [labelColumn, control],
+      ),
+    );
+  }
+}
+
+/// A label with an optional hint under it: the start side of a [SettingsRow]
+/// and the title of a `SettingsBlock` (kit `.lbl`).
+class SettingsLabel extends StatelessWidget {
+  /// A [label] with an optional [hint]; [danger] tints the label.
+  const SettingsLabel({
+    super.key,
+    required this.label,
+    this.hint,
+    this.danger = false,
+  });
+
+  /// The label (14, 500).
+  final String label;
+
+  /// The hint under it (12, `text-2`).
+  final String? hint;
+
+  /// Whether the label takes the `danger` colour.
+  final bool danger;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final s = theme.extension<ZodiannSurfaces>()!;
+    final styles = theme.extension<ZodiannTextStyles>()!;
+    return Column(
       key: const ValueKey('settings-row-label'),
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -90,18 +129,6 @@ class SettingsRow extends StatelessWidget {
             ),
           ),
       ],
-    );
-    return Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: layout.panelPadding,
-        vertical: phone ? ZodiannSpace.s3 : ZodiannSpace.s4,
-      ),
-      child: _SettingsRowLayout(
-        placement: placement,
-        phone: phone,
-        textDirection: Directionality.of(context),
-        children: [labelColumn, control],
-      ),
     );
   }
 }
