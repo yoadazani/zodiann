@@ -18,11 +18,13 @@ final _keys = <String, String Function(ZodiannLocalizations)>{
 
 void main() {
   test('the titles are the kit.js strings in English and Hebrew', () {
-    final kit = File(
-      '../../design-reference/zodiann/_source/kit.js',
-    ).readAsStringSync();
+    final kit = File('../../design-reference/zodiann/_source/kit.js')
+        .readAsStringSync();
     // The `en` block comes first in kit.js, then the `he` block.
-    final heStart = RegExp(r'^  he: \{', multiLine: true).firstMatch(kit)!.start;
+    final heStart = RegExp(
+      r'^  he: \{',
+      multiLine: true,
+    ).firstMatch(kit)!.start;
     for (final entry in _keys.entries) {
       final pattern = RegExp("[ ,{]${entry.key}: '([^']*)'");
       final matches = pattern.allMatches(kit).toList();
