@@ -628,11 +628,13 @@ class _ZodiannSegmentedControlState<T>
   }
 }
 
-/// Left and Right move focus to the neighbouring enabled segment and stop at
-/// the ends. Up and Down are handed to the next enclosing handler (the
-/// default focus traversal, or an outer `Actions`): in Flutter 3.50 the
-/// nearest action of a type answers a key even when it reports itself
-/// disabled, so this action cannot simply decline them.
+/// In a row, Left and Right move focus to the neighbouring enabled segment and
+/// stop at the ends; Up and Down are handed to the next enclosing handler (the
+/// default focus traversal, or an outer `Actions`). Stacked, the roles swap:
+/// Up and Down move, and at the first or last segment they too are handed on,
+/// so focus can leave the control. In Flutter 3.50 the nearest action of a
+/// type answers a key even when it reports itself disabled, so this action
+/// cannot simply decline a key.
 class _SideAction extends Action<DirectionalFocusIntent> {
   _SideAction({
     required this.nodes,
@@ -651,9 +653,28 @@ class _SideAction extends Action<DirectionalFocusIntent> {
   /// A context above this control's `Actions`, to find the outer handler.
   final BuildContext outer;
 
-  bool _owns(TraversalDirection d) => vertical()
+  bool _onMyAxis(TraversalDirection d) => vertical()
       ? d == TraversalDirection.up || d == TraversalDirection.down
       : d == TraversalDirection.left || d == TraversalDirection.right;
+
+  // The enabled segment [d] leads to from the focused one, if any. Stacked, up
+  // is the previous segment; in a row, on screen, left is the previous segment
+  // in LTR and the next in RTL.
+  FocusNode? _neighbour(TraversalDirection d) {
+    final list = nodes();
+    final at = list.indexWhere((n) => n.hasPrimaryFocus);
+    if (at < 0) return null;
+    final towardStart = vertical()
+        ? d == TraversalDirection.up
+        : (d == TraversalDirection.left) != rtl;
+    final to = at + (towardStart ? -1 : 1);
+    return to >= 0 && to < list.length ? list[to] : null;
+  }
+
+  // A row keeps the key at its ends; a stack hands it on there, to let focus
+  // leave.
+  bool _owns(TraversalDirection d) =>
+      _onMyAxis(d) && (!vertical() || _neighbour(d) != null);
 
   // The other axis counts as handled only when the outer handler would handle
   // them, so a missing or disabled one does not swallow the key.
@@ -678,19 +699,11 @@ class _SideAction extends Action<DirectionalFocusIntent> {
       if (next == null) return null;
       return Actions.of(outer).invokeActionIfEnabled(next, intent).$2;
     }
-    final list = nodes();
-    final at = list.indexWhere((n) => n.hasPrimaryFocus);
-    if (at < 0) return null;
-    // Stacked, up is the previous segment; in a row, on screen, left is the
-    // previous segment in LTR and the next in RTL.
-    final towardStart = vertical()
-        ? direction == TraversalDirection.up
-        : (direction == TraversalDirection.left) != rtl;
-    final to = at + (towardStart ? -1 : 1);
-    if (to >= 0 && to < list.length) {
-      // As the default traversal does: focus it and scroll it into view.
-      FocusTraversalPolicy.defaultTraversalRequestFocusCallback(list[to]);
-    }
+    final to = _neighbour(direction);
+    // As the default traversal does: focus it and scroll it into view. At the
+    // end of a row there is nothing to move to and the key stops here.
+    if (to != null)
+      FocusTraversalPolicy.defaultTraversalRequestFocusCallback(to);
     return null;
   }
 }

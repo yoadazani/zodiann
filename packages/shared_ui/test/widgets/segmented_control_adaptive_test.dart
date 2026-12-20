@@ -729,6 +729,185 @@ void main() {
     });
   });
 
+  group('keyboard focus enters, moves within and leaves the control', () {
+    String? owner() => FocusManager.instance.primaryFocus?.debugLabel;
+    Future<void> key(WidgetTester tester, LogicalKeyboardKey k) async {
+      await tester.sendKeyEvent(k);
+      await tester.pump();
+    }
+
+    // A focusable above and below the control, as in a settings panel.
+    Widget Function(Widget) around() =>
+        (control) => SizedBox(
+          width: double.infinity,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Focus(
+                debugLabel: 'above',
+                autofocus: true,
+                child: const SizedBox(width: 100, height: 40),
+              ),
+              control,
+              Focus(
+                debugLabel: 'below',
+                child: const SizedBox(width: 100, height: 40),
+              ),
+            ],
+          ),
+        );
+
+    final segments = [
+      const ZodiannSegment(value: 'a', label: 'Numbers'),
+      const ZodiannSegment(value: 'b', label: 'Dates', planned: true),
+      const ZodiannSegment(value: 'c', label: 'Date and time'),
+    ];
+
+    testWidgets('stacked: Down enters at the top, Up and Down move within, '
+        'Up and Down at the ends leave', (tester) async {
+      final calls = <String>[];
+      await pumpControl(
+        tester,
+        labels: const [],
+        segments: segments,
+        width: 320,
+        scale: 2.0,
+        onChanged: calls.add,
+        wrap: around(),
+      );
+      expect(modeOf(tester), ZodiannSegmentedMode.stacked);
+      expect(owner(), 'above');
+      await key(tester, LogicalKeyboardKey.arrowDown);
+      expect(owner(), 'segment Numbers', reason: 'enters at the first');
+      await key(tester, LogicalKeyboardKey.arrowDown);
+      expect(owner(), 'segment Date and time', reason: 'skips the planned');
+      await key(tester, LogicalKeyboardKey.arrowDown);
+      expect(owner(), 'below', reason: 'Down at the last segment leaves');
+      await key(tester, LogicalKeyboardKey.arrowUp);
+      expect(owner(), 'segment Date and time', reason: 'enters at the last');
+      await key(tester, LogicalKeyboardKey.arrowUp);
+      expect(owner(), 'segment Numbers');
+      await key(tester, LogicalKeyboardKey.arrowUp);
+      expect(owner(), 'above', reason: 'Up at the first segment leaves');
+      expect(calls, isEmpty, reason: 'moving focus never selects');
+    });
+
+    testWidgets('stacked: with one enabled segment both Up and Down leave', (
+      tester,
+    ) async {
+      await pumpControl(
+        tester,
+        labels: const [],
+        segments: [
+          const ZodiannSegment(value: 'a', label: 'Numbers', planned: true),
+          const ZodiannSegment(value: 'b', label: 'Dates'),
+          const ZodiannSegment(
+            value: 'c',
+            label: 'Date and time',
+            planned: true,
+          ),
+        ],
+        value: 'b',
+        width: 320,
+        scale: 2.0,
+        wrap: around(),
+      );
+      expect(modeOf(tester), ZodiannSegmentedMode.stacked);
+      await key(tester, LogicalKeyboardKey.arrowDown);
+      expect(owner(), 'segment Dates');
+      await key(tester, LogicalKeyboardKey.arrowDown);
+      expect(owner(), 'below');
+      await key(tester, LogicalKeyboardKey.arrowUp);
+      expect(owner(), 'segment Dates');
+      await key(tester, LogicalKeyboardKey.arrowUp);
+      expect(owner(), 'above');
+    });
+
+    testWidgets('stacked: Tab still walks in, through and out', (tester) async {
+      await pumpControl(
+        tester,
+        labels: const [],
+        segments: segments,
+        width: 320,
+        scale: 2.0,
+        wrap: around(),
+      );
+      await key(tester, LogicalKeyboardKey.tab);
+      expect(owner(), 'segment Numbers');
+      await key(tester, LogicalKeyboardKey.tab);
+      expect(owner(), 'segment Date and time');
+      await key(tester, LogicalKeyboardKey.tab);
+      expect(owner(), 'below');
+    });
+
+    testWidgets('stacked: a key the control does not own still reaches an '
+        'outer handler at the ends too', (tester) async {
+      final seen = <TraversalDirection>[];
+      await pumpControl(
+        tester,
+        labels: const [],
+        segments: segments,
+        width: 320,
+        scale: 2.0,
+        wrap: (control) => Actions(
+          actions: {
+            DirectionalFocusIntent: CallbackAction<DirectionalFocusIntent>(
+              onInvoke: (i) {
+                seen.add(i.direction);
+                return null;
+              },
+            ),
+          },
+          child: control,
+        ),
+      );
+      await key(tester, LogicalKeyboardKey.tab);
+      await key(tester, LogicalKeyboardKey.arrowUp);
+      expect(seen, [TraversalDirection.up], reason: 'Up at the first segment');
+      await key(tester, LogicalKeyboardKey.arrowDown);
+      expect(seen, [TraversalDirection.up], reason: "a move is the control's");
+      await key(tester, LogicalKeyboardKey.arrowDown);
+      expect(seen.last, TraversalDirection.down, reason: 'Down at the last');
+      expect(seen.length, 2);
+    });
+
+    testWidgets('a row keeps stopping at its ends (Left and Right)', (
+      tester,
+    ) async {
+      await pumpControl(tester, labels: _sentences, width: 320, wrap: around());
+      expect(modeOf(tester), ZodiannSegmentedMode.wrapped);
+      await key(tester, LogicalKeyboardKey.arrowDown);
+      expect(owner(), 'segment ${_sentences.first}');
+      await key(tester, LogicalKeyboardKey.arrowLeft);
+      expect(owner(), 'segment ${_sentences.first}', reason: 'stops at start');
+      await key(tester, LogicalKeyboardKey.arrowRight);
+      await key(tester, LogicalKeyboardKey.arrowRight);
+      expect(owner(), 'segment ${_sentences.last}', reason: 'stops at end');
+    });
+
+    testWidgets('a Hebrew stack: Down at the last segment leaves too', (
+      tester,
+    ) async {
+      await pumpControl(
+        tester,
+        labels: const ['אבגדהוזחטיכלמנסעפצקרשת', 'תשרקצפעסנמלכיטחזוהדגבא'],
+        width: 320,
+        scale: 2.0,
+        rtl: true,
+        wrap: around(),
+      );
+      expect(modeOf(tester), ZodiannSegmentedMode.stacked);
+      await key(tester, LogicalKeyboardKey.arrowDown);
+      await key(tester, LogicalKeyboardKey.arrowDown);
+      await key(tester, LogicalKeyboardKey.arrowDown);
+      expect(owner(), 'below');
+      await key(tester, LogicalKeyboardKey.arrowUp);
+      await key(tester, LogicalKeyboardKey.arrowUp);
+      await key(tester, LogicalKeyboardKey.arrowUp);
+      expect(owner(), 'above');
+    });
+  });
+
   group('extreme parents', () {
     for (final width in [0.0, 20.0]) {
       for (final expand in [true, false]) {
