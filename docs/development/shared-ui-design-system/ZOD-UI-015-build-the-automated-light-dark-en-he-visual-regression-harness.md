@@ -6,7 +6,7 @@
 - **Category:** [Shared UI & Design System](../README.md#shared-ui-design-system) (`shared-ui-design-system/`)
 - **Phase:** Phase 1 (harness), ongoing
 - **Priority:** Medium
-- **Status:** Not Started
+- **Status:** Done
 - **Scope:** MVP
 
 ## Description
@@ -25,8 +25,8 @@ No direct design reference applies to the harness itself; it exists to enforce f
 
 ## Acceptance Criteria
 
-- [ ] A deliberate pixel change in a component fails CI until the golden is updated.
-- [ ] All four theme/language combinations are covered for every component built from ZOD-UI-004 onward.
+- [x] A deliberate pixel change in a component fails CI until the golden is updated.
+- [x] All four theme/language combinations are covered for every component built from ZOD-UI-004 onward.
 
 ## Dependencies
 
