@@ -84,37 +84,41 @@ void main() {
     });
 
     for (final (width, scale) in [(320.0, 2.0), (390.0, 1.0), (834.0, 2.0)]) {
-      testWidgets('a wrapping run of 11 controls stays inside the block at '
-          '$width x$scale, 8 apart, none under 44 x 44', (tester) async {
-        await pumpAt(
-          tester,
-          SettingsPanel(
-            title: 'Wheel and computation',
-            children: [SettingsBlock(title: 'Visible bodies', child: _chips())],
-          ),
-          width: width,
-          textScale: scale,
-          height: 3000,
-        );
-        expect(tester.takeException(), isNull);
-        final panel = tester.getRect(find.byType(SettingsPanel));
-        final rects = [
-          for (var i = 0; i < 11; i++)
-            tester.getRect(find.byKey(ValueKey('chip$i'))),
-        ];
-        for (final r in rects) {
-          expect(r.left, greaterThanOrEqualTo(panel.left));
-          expect(r.right, lessThanOrEqualTo(panel.right));
-          expect(r.height, greaterThanOrEqualTo(minTarget));
-        }
-        for (var i = 1; i < rects.length; i++) {
-          final a = rects[i - 1];
-          final b = rects[i];
-          final sameRun = (a.top - b.top).abs() < 1;
-          final gap = sameRun ? b.left - a.right : b.top - a.bottom;
-          expect(gap.abs(), greaterThanOrEqualTo(minTargetGap));
-        }
-      });
+      testWidgets(
+        'a wrapping run of 11 controls stays inside the block at '
+        '$width x$scale, 8 apart (stand-ins; the real chips are in settings_row_controls_test.dart)',
+        (tester) async {
+          await pumpAt(
+            tester,
+            SettingsPanel(
+              title: 'Wheel and computation',
+              children: [
+                SettingsBlock(title: 'Visible bodies', child: _chips()),
+              ],
+            ),
+            width: width,
+            textScale: scale,
+            height: 3000,
+          );
+          expect(tester.takeException(), isNull);
+          final panel = tester.getRect(find.byType(SettingsPanel));
+          final rects = [
+            for (var i = 0; i < 11; i++)
+              tester.getRect(find.byKey(ValueKey('chip$i'))),
+          ];
+          for (final r in rects) {
+            expect(r.left, greaterThanOrEqualTo(panel.left));
+            expect(r.right, lessThanOrEqualTo(panel.right));
+          }
+          for (var i = 1; i < rects.length; i++) {
+            final a = rects[i - 1];
+            final b = rects[i];
+            final sameRun = (a.top - b.top).abs() < 1;
+            final gap = sameRun ? b.left - a.right : b.top - a.bottom;
+            expect(gap.abs(), greaterThanOrEqualTo(minTargetGap));
+          }
+        },
+      );
     }
   });
 

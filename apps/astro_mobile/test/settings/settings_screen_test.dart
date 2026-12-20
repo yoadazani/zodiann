@@ -190,20 +190,21 @@ void main() {
     expect(_panel(tester, 0).top, 12);
   });
 
-  testWidgets('no overflow at 320 px and 2.0 text scale, EN and HE', (
-    tester,
-  ) async {
-    for (final locale in const [Locale('en'), Locale('he')]) {
-      await pumpAt(
-        tester,
-        const SettingsScreen(),
-        width: 320,
-        height: 1200,
-        locale: locale,
-        textScale: 2,
-        scroll: false,
-      );
-      expect(tester.takeException(), isNull);
-    }
-  });
+  testWidgets(
+    'the empty panels lay out at 320 px and 2.0 text scale, EN and HE',
+    (tester) async {
+      for (final locale in const [Locale('en'), Locale('he')]) {
+        await pumpAt(
+          tester,
+          const SettingsScreen(),
+          width: 320,
+          height: 1200,
+          locale: locale,
+          textScale: 2,
+          scroll: false,
+        );
+        expect(tester.takeException(), isNull);
+      }
+    },
+  );
 }

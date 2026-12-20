@@ -231,7 +231,9 @@ void main() {
       }
     });
 
-    testWidgets('two rows leave at least 8 between their controls', (
+    // The row padding alone (12 + 12 on a phone, 16 + 16 elsewhere) is the floor;
+    // the real-control cases are in settings_row_controls_test.dart.
+    testWidgets('two rows keep their padding between stacked controls', (
       tester,
     ) async {
       for (final width in [834.0, 390.0, 320.0]) {
@@ -255,23 +257,9 @@ void main() {
         final gap =
             tester.getTopLeft(find.byKey(const ValueKey('b'))).dy -
             tester.getBottomLeft(find.byKey(const ValueKey('a'))).dy;
+        expect(gap, greaterThanOrEqualTo(24), reason: '$width');
         expect(gap, greaterThanOrEqualTo(minTargetGap), reason: '$width');
       }
-    });
-
-    testWidgets('a control is never shrunk below 44 x 44 when stacked', (
-      tester,
-    ) async {
-      await pumpAt(
-        tester,
-        _row(
-          placement: SettingsControlPlacement.endBelowOnPhone,
-          control: const FixedControl(key: _control, width: 80),
-        ),
-        width: 320,
-        textScale: 2,
-      );
-      expect(tester.getSize(_controlFinder).height, 44);
     });
   });
 

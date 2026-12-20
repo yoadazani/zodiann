@@ -169,6 +169,14 @@ class _RowParentData extends ContainerBoxParentData<RenderBox> {}
 /// equally, and the choice between beside and below needs the control's
 /// natural width, so the row measures the control first (loosely) and gives
 /// the label exactly the remainder (the kit's `.lbl { flex: 1 }`).
+///
+/// A control that must stay beside the label ([SettingsControlPlacement.end])
+/// is capped so the label keeps [SettingsRow.minLabelWidth], but only when it
+/// can shrink that far: if its minimum intrinsic width is larger (a button,
+/// whose label never wraps), it goes below the label at the full width instead
+/// of having its text cut. The cap is never under 44, the touch target.
+///
+/// With unbounded width the row takes its natural (maximum intrinsic) width.
 class _RenderSettingsRow extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, _RowParentData>,
@@ -206,31 +214,42 @@ class _RenderSettingsRow extends RenderBox
     }
   }
 
-  // The control's loose constraints for the first measurement.
-  BoxConstraints _controlProbe(double max) {
-    final cap = _placement == SettingsControlPlacement.end
-        ? math.max(0.0, max - SettingsRow.gap - SettingsRow.minLabelWidth)
-        : max;
-    return BoxConstraints(maxWidth: cap);
-  }
+  double _availableWidth(BoxConstraints constraints) =>
+      constraints.hasBoundedWidth
+      ? constraints.maxWidth
+      : computeMaxIntrinsicWidth(double.infinity);
 
-  bool _stacks(double max, double controlWidth) {
-    if (_placement == SettingsControlPlacement.end) return false;
-    if (_phone) return true;
-    return max - SettingsRow.gap - controlWidth < SettingsRow.minLabelWidth;
+  // The widest a control that stays beside the label may be.
+  double _cap(double max) => math.max(
+    math.min(max, ZodiannSize.minTouchTarget),
+    max - SettingsRow.gap - SettingsRow.minLabelWidth,
+  );
+
+  // The control's loose constraints for the first measurement.
+  BoxConstraints _probe(double max) => BoxConstraints(
+    maxWidth: _placement == SettingsControlPlacement.end ? _cap(max) : max,
+  );
+
+  // Whether the control goes below the label, given its measured [natural]
+  // size under [_probe].
+  bool _stacks(double max, Size natural) {
+    switch (_placement) {
+      case SettingsControlPlacement.end:
+        return _control.getMinIntrinsicWidth(double.infinity) > _cap(max);
+      case SettingsControlPlacement.endBelowOnPhone:
+        return _phone ||
+            max - SettingsRow.gap - natural.width < SettingsRow.minLabelWidth;
+    }
   }
 
   @override
   Size computeDryLayout(BoxConstraints constraints) {
-    final max = constraints.maxWidth;
-    // A phone's movable control is below the label whatever its width.
-    final probeFirst =
-        !(_placement == SettingsControlPlacement.endBelowOnPhone && _phone);
-    final natural = probeFirst
-        ? _control.getDryLayout(_controlProbe(max))
-        : Size.zero;
-    if (_placement == SettingsControlPlacement.endBelowOnPhone &&
-        (_phone || _stacks(max, natural.width))) {
+    final max = _availableWidth(constraints);
+    final natural =
+        _placement == SettingsControlPlacement.endBelowOnPhone && _phone
+        ? Size.zero
+        : _control.getDryLayout(_probe(max));
+    if (_stacks(max, natural)) {
       final label = _label.getDryLayout(BoxConstraints.tightFor(width: max));
       final control = _control.getDryLayout(
         BoxConstraints.tightFor(width: max),
@@ -249,13 +268,13 @@ class _RenderSettingsRow extends RenderBox
 
   @override
   void performLayout() {
-    final max = constraints.maxWidth;
+    final max = _availableWidth(constraints);
     final stackedOnPhone =
         _placement == SettingsControlPlacement.endBelowOnPhone && _phone;
     var stacked = stackedOnPhone;
     if (!stackedOnPhone) {
-      _control.layout(_controlProbe(max), parentUsesSize: true);
-      stacked = _stacks(max, _control.size.width);
+      _control.layout(_probe(max), parentUsesSize: true);
+      stacked = _stacks(max, _control.size);
     }
     final labelParent = _label.parentData! as _RowParentData;
     final controlParent = _control.parentData! as _RowParentData;
@@ -299,11 +318,23 @@ class _RenderSettingsRow extends RenderBox
   double computeMaxIntrinsicHeight(double width) =>
       computeMinIntrinsicHeight(width);
 
+  // The narrowest the row can be without overflowing: a control that may go
+  // below the label needs only the wider of the two; one that stays beside it
+  // needs both and the gap.
   @override
-  double computeMinIntrinsicWidth(double height) => 0;
+  double computeMinIntrinsicWidth(double height) {
+    final label = _label.getMinIntrinsicWidth(height);
+    final control = _control.getMinIntrinsicWidth(height);
+    return _placement == SettingsControlPlacement.end
+        ? label + SettingsRow.gap + control
+        : math.max(label, control);
+  }
 
   @override
-  double computeMaxIntrinsicWidth(double height) => 0;
+  double computeMaxIntrinsicWidth(double height) =>
+      _label.getMaxIntrinsicWidth(height) +
+      SettingsRow.gap +
+      _control.getMaxIntrinsicWidth(height);
 
   @override
   void paint(PaintingContext context, Offset offset) =>
