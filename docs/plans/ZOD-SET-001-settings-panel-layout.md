@@ -38,12 +38,12 @@ enum SettingsControlPlacement {
 }
 
 /// One row: label (500) + optional hint (xs, text-2) at the start, control at the end.
-/// Bottom rule `line-soft`, none on the last row (the panel decides via `isLast`).
+/// No rule of its own: `SettingsPanel` draws the hairlines between children.
 SettingsRow({required String label, String? hint, required Widget control,
   SettingsControlPlacement placement = end, bool danger = false})
 
 /// A full-width block inside a panel (Visible bodies, Aspect orbs, Ephemeris source):
-/// a title (+ optional hint) above [child], padded like a row.
+/// a title (+ optional hint) above [child], padded like a row; the gap under the title is 12 at every width (the kit's `.stack`).
 SettingsBlock({required String title, String? hint, required Widget child})
 
 /// A panel (head + the rows with their rules between).
@@ -53,7 +53,7 @@ SettingsScreen()   // the five panels in the breakpoint's grid
 ```
 
 - **Rules between rows:** `SettingsPanel` places a `line-soft` hairline between its children (not after the last), so a row never needs to know its position. The panel body padding is zero; rows carry their own padding (20 / 16 on phone, vertical 16 / 12).
-- **Row layout:** a `LayoutBuilder` over a directional `Row` (label `Expanded` with a 120 px minimum, 16 gap, the control in a loose `Flexible` at the end, so read-only text wraps and stays end-aligned). When an `endBelowOnPhone` control cannot leave the label 120 px (or on a phone), it drops below the label. `SettingsBlock` (the kit's `.stack`) uses a 12 gap at every width. For `endBelowOnPhone`, a phone-width `Column` (label, 16 gap, control stretched; the kit's row-gap is 16, its 12 gap belongs to `.stack` blocks only). A phone row whose control is `end` stays a `Row` and its label wraps in the remaining width (reference: Time zone).
+- **Row layout (a private `CustomMultiChildLayout`, as `ZodiannPanelHead` does; a `Row` of `Expanded` and `Flexible` would split the space equally, and a `LayoutBuilder` cannot know the control's width):** the delegate measures the control at its maximum intrinsic width, capped at the row's content width. If `contentWidth - 16 - controlWidth >= 120`, the control sits at the end and the label takes exactly the remainder (the kit's `.lbl { flex: 1 }`); a control wider than that is not shrunk. Otherwise, for `endBelowOnPhone` the label is laid out first, then a **16** gap (the kit's row-gap), then the control stretched to the content width. A phone `end` control is never moved below the label: it is constrained to `contentWidth - 16 - 120` and its text wraps, end-aligned (Time zone, Reduced motion). A phone `endBelowOnPhone` control always goes below. The row's minimum height is the control's (a 44 px button is never clipped).
 - **Screen layout:** desktop (≥1100): a `Row` of two `Expanded` columns with a 20 gap, `crossAxisAlignment.start`; start column = Language and region, Appearance, Square defaults, Your data (gap 20); end column = Wheel and computation. Tablet and phone: one column, the same order, gap `layout.panelGap`. Page padding as the square screen, but `maxWidth` 1180 (new `ZodiannBreakpoints.settingsMaxWidth`? see D2).
 - **Panel bodies in this task:** each panel gets its real head (the five titles, new ARB keys, EN and HE) and an empty body. A panel with no children renders the head only, so the grid is faithful in grouping and column placement; SET-002 to 006 pass their rows.
 - **Wiring:** `appScreenFor` maps `AppRoute.settings` to `SettingsScreen`; the doc comment lists it.
@@ -72,12 +72,14 @@ Commands run from the repo root unless stated; `F` is the pinned SDK by path (`.
   - an `endBelowOnPhone` control is below the label on a phone with a **16** gap, and as wide as the row minus its horizontal padding; on tablet and desktop it is beside the label;
   - **narrow fallback (I3):** an `endBelowOnPhone` control on tablet or desktop that cannot leave the label 120 px drops below the label (a `LayoutBuilder` decides); an `end` control sits in a loose `Flexible`, so read-only text wraps and stays end-aligned;
   - no overflow exception for every row shape (segmented, read-only value, button, danger) at 320 px and 2.0 text scale and at 834 px and 2.0 text scale, EN and HE;
+  - **label width (round 2):** with a long label and a short control at 834 px, the label's width equals the row's content width minus 16 minus the control's width (±1 px); a segmented control wider than half the row stays beside the label while the label keeps at least 120 px;
+  - a long `end` read-only value ("Follows the system setting") at 390 px and 2.0 text scale wraps and stays end-aligned; a `ZodiannButton` in an `end` row keeps its size and the row is at least 44 high;
   - danger tints the label with the `danger` token.
 - [ ] **3. `SettingsBlock` and `SettingsPanel`.** `settings_block_test.dart`, `settings_panel_test.dart`. **RED:** library missing. Cases: a block's title-to-child gap is **12 at every width** (the kit's `.stack`, differently from a phone row's 16); a stand-in `Wrap` of 11 chips and a five-row stepper grid wrap inside the panel and never overflow at 320 px and 2.0 text scale; a `line-soft` hairline sits between children and none after the last; an empty panel (head only) builds without an exception (its head rule against the border is the temporary look until SET-002 to 006).
 - [ ] **4. `SettingsScreen` grid.** `settings_screen_test.dart`. **RED:** missing. Cases: at 1440 the Wheel panel is alone in the end column, the other four are in the stated order with 20 gaps and equal column widths; at 1099, 834 and 390 it is one column in the stated order; at 390 the panel gap is **16** and the head **52** (MASTER §4; the screenshot `settings_mobile_he_dark.png` shows 20 and 56, a known difference recorded in the ZOD-UI-003 and ZOD-UI-014 notes, not a bug); content is capped at 1180 and centred at 1440 and 2000; in Hebrew the start column is on the right; the page scrolls when taller than the viewport; side and bottom insets stay clear. Reference rectangles are derived from the CSS, not read from pixels: a 1180 content box less 24 gutters is 1132, so 556-wide columns at x 154 to 710 and 730 to 1286 at 1440, compared at ±1 px (the screenshot's edges at 155 to 710 and 731 to 1286 are one pixel off).
 - [ ] **5. Wire the route.** `settings_route_test.dart` (model: `wheel_route_test.dart`): `/settings` builds `SettingsScreen`, shows the five titles, and the drawer's Settings item stays selected. Update `appScreenFor` and its doc comment.
 - [ ] **6. Look check** on the physical phone (device id never written to the repo or PROGRESS), dark and light, EN and HE, next to `settings_mobile_*`, for the head, gutter and order. A visual check only, not a test. Record the result. Not verified: iOS, a physical tablet, desktop (checked by the geometry tests only). No data on the device is touched.
-- [ ] **7. Docs and verification.** `F analyze` and `fvm dart run melos run lint` (exit 0); `apps/astro_mobile` tests and `shared_ui` tests, one package at a time; `.fvm/flutter_sdk/bin/dart test test/architecture`. Update the task file status, TASKS.md and PROGRESS (plan path, decisions, evidence naming the commands and the code head), then commit, push and open the PR (Section 8).
+- [ ] **7. Docs and verification.** `F analyze` and `fvm dart run melos run lint` (exit 0); `apps/astro_mobile` tests and `shared_ui` tests, one package at a time; `.fvm/flutter_sdk/bin/dart test test/architecture`. Update the task file status, TASKS.md and PROGRESS (plan path, decisions, evidence naming the commands and the code head), then commit, push and open the PR (the PR step of the `zodiann-development` workflow).
 
 ## Test requirements
 
@@ -90,7 +92,7 @@ Geometry assertions, not goldens: the golden harness (ZOD-UI-015) is for public 
 
 ## Execution mode
 
-Sequential, native. Steps 2 and 3 share the layout widgets, so nothing here is independent enough for subagents.
+Sequential, native. Steps 2 to 4 build on the same layout widgets, so nothing here is independent enough for subagents.
 
 ## Risks
 
@@ -120,5 +122,6 @@ Sequential, native. Steps 2 and 3 share the layout widgets, so nothing here is i
 
 ### Round 2
 
-_Pending._
+- **I1** (the `Expanded`/`Flexible` row cannot be built as written and the control width is unmeasurable): applied; the row is a `CustomMultiChildLayout` that measures the control's intrinsic width and decides the placement; step 2 gained the label-width cases. **I2** (clash with the end-controls on a phone, 44 px buttons): applied; the phone `end` control is capped and wraps, with assertions. **M1** to **M5**: applied (the `isLast` wording, the garbled bullet, execution-mode wording, the PR step name, this record).
+- Open items: none. At most two rounds were run for this cycle; the revision was not reviewed again, so the owner should read the Row layout bullet and step 2 as the final spec.
 
