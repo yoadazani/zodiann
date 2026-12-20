@@ -77,7 +77,9 @@ const String _lineProbe = 'Ag';
 /// - **Selection:** tap, mouse, Enter or Space on an enabled, unselected
 ///   segment calls [onChanged]. Each enabled segment is a tab stop; Left and
 ///   Right (what is on screen, so mirrored in RTL) move focus to the
-///   neighbouring enabled segment without selecting, and stop at the ends.
+///   neighbouring enabled segment without selecting, and stop at the ends. In
+///   the stacked mode Up and Down do this instead, and Left and Right go to the
+///   next enclosing handler.
 /// - **Selected look:** the label is `text`; the icon is `accent-strong`
 ///   (kit.css and the component sheet; MASTER §10 says `text`).
 /// - **Motion:** fill, ring and ink crossfade linearly over 120 ms, instantly

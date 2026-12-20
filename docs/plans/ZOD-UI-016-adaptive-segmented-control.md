@@ -139,12 +139,19 @@ Notes: the stacked mode is reached by Square mode (English, 2.0 at 320 and 390 d
 ## Implementation notes
 
 - **Ruling (Task 1):** the old test `tight false in a 254 px row: "30 days" is cut` documented the removed ellipsis. It was replaced by `"30 days" wraps at its space` (wrapped, two lines, not cut), and its tight twin keeps asserting one line. Nothing was loosened.
-- **Ruling (Task 2):** `ZodiannSegmentedMode` is exported from `shared_ui.dart` because the whole widget file is exported. It stays `@visibleForTesting`; no parameter was added.
+- **Ruling (Task 2, revised in the fix pass):** `ZodiannSegmentedMode` is hidden from `shared_ui.dart` (`export ... hide ZodiannSegmentedMode`); the tests import it from `src/`. No public API or parameter was added.
+- **Ruling (D2, fix pass):** the 44 dp minimum-slot rule (a segment narrower than 44 means `stacked`) applies in the non-expanded row as well: it triggers only when proportional shrinking pushes a segment under 44, where the row cannot keep a 44 dp hit area.
 - **Ruling (Task 2):** the Settings label sets are test fixtures until ZOD-SET-002 to 004 define them (see the table notes).
 - **Ruling (Task 3):** the `wrapped` golden cell has no horizontal padding, so the 320 dp measured modes apply; the `stacked` cell keeps 8 dp padding (304 dp), which stacks the Mode control in Hebrew too.
 - **Ruling (Task 4):** the whole-label check for the wheel controls is one shared support file in `feature_wheel/test/support/whole_labels.dart`, not two private copies.
 - **Defect found by the full run (fix `d923070`):** `app_shell_test` and `storage_failure_nfr_r1_test` timed out in `pumpAndSettle`. The panel head lays the mode bar out more than once per frame with different constraints, so the thumb `AnimatedContainer` retargeted its `height` each time and never finished. The height now sits in a `SizedBox` outside the animated box. Test: `the mode bar settles at ...` in `wheel_drag_mode_bar_fidelity_test.dart`, RED with the animated height (timeout), GREEN with the fix.
 - **Visual review of the first goldens:** the stacked column reads as the same track, thumb and accent ring as the row (selected thumb filled with the ring, unselected transparent). The wrapped Hebrew row mirrors correctly. One finding was fixed in the spec cell, not in the widget: the first wrapped cell had 8 dp side padding, which pushed the Mode control to stacked and hid the wrapped look.
+
+## Final review (independent, whole branch)
+
+Verdict: approve with fixes, no Critical. Important findings I1 to I6 were test gaps and were all closed test-first in one pass (the new tests passed without a widget change, so no defect was hiding there): a 0 and a 20 dp parent (expand and not) stack without an exception; the mixed icons/single/tight/unexpanded test now asserts the mode of each case; tap and planned-inert in every mode; keys reach an outer handler on the axis the control does not own (row hands Up/Down on, stack hands Left/Right on) with a probe `Actions`; wrapped Hebrew row (Left is the next one on screen) and Hebrew stack (Up/Down in reading order); live width-only and scale-only changes keep every slot's `State`, the focus node and the ring layer. Minor findings fixed: the enum hidden from the barrel, the class doc names Up/Down in the stacked mode, the 44 dp rule recorded above.
+
+Deferred minors (not fixed, as planned): (3) per-segment measurements are recomputed within a build (`natural`, `wordsFitStacked` twice in the stack); (4) the build method is long and the mode decision could be a small private class unit-testable without pumping; (6) the whole-label helper re-lays out its own `TextPainter`, the `_expected` table is a snapshot of the implementation rather than an independent oracle, and the feature_wheel copy only checks at most two lines; (7) in the stacked mode Up on the first and Down on the last segment are consumed, so arrow keys cannot leave the control (the same as Left and Right in a row; plan D7); (8) the untracked throwaway preview must not be committed.
 
 ## Self-review
 

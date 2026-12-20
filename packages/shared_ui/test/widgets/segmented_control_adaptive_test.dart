@@ -8,6 +8,8 @@ import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
+import 'package:shared_ui/src/widgets/zodiann_segmented_control.dart'
+    show ZodiannSegmentedMode;
 import 'package:shared_ui/src/widgets/zodiann_pressable.dart';
 
 import '../support/button_harness.dart';
@@ -30,6 +32,7 @@ Future<void> pumpControl(
   bool tight = false,
   ValueChanged<String>? onChanged,
   List<ZodiannSegment<String>>? segments,
+  Widget Function(Widget control)? wrap,
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = Size(width, 900);
@@ -42,13 +45,15 @@ Future<void> pumpControl(
       builder: (context) => MediaQuery(
         data: MediaQuery.of(context)
             .copyWith(textScaler: TextScaler.linear(scale)),
-        child: ZodiannSegmentedControl<String>(
-          segments: list,
-          value: value ?? list.first.value,
-          onChanged: onChanged ?? (_) {},
-          expand: expand,
-          tightSegments: tight,
-          semanticLabel: 'group',
+        child: (wrap ?? (w) => w)(
+          ZodiannSegmentedControl<String>(
+            segments: list,
+            value: value ?? list.first.value,
+            onChanged: onChanged ?? (_) {},
+            expand: expand,
+            tightSegments: tight,
+            semanticLabel: 'group',
+          ),
         ),
       ),
     ),
@@ -369,8 +374,10 @@ void main() {
         scale: 1.5,
       );
       expect(tester.takeException(), isNull);
+      expect(modeOf(tester), ZodiannSegmentedMode.stacked);
       await pumpControl(tester, labels: ['Only one segment here'], width: 200);
       expect(tester.takeException(), isNull);
+      expect(modeOf(tester), ZodiannSegmentedMode.oneLine);
       await pumpControl(
         tester,
         labels: _sentences,
@@ -379,6 +386,9 @@ void main() {
         expand: false,
       );
       expect(tester.takeException(), isNull);
+      expect(modeOf(tester), ZodiannSegmentedMode.oneLine);
+      await pumpControl(tester, labels: _sentences, width: 260, expand: false);
+      expect(modeOf(tester), ZodiannSegmentedMode.wrapped);
       expectEveryLabelWhole(tester, _sentences);
     });
 
@@ -716,6 +726,254 @@ void main() {
       await pumpControl(tester, labels: _modes3, value: 'Dates');
       expect(modeOf(tester), ZodiannSegmentedMode.oneLine);
       expect(FocusManager.instance.primaryFocus, same(node));
+    });
+  });
+
+  group('extreme parents', () {
+    for (final width in [0.0, 20.0]) {
+      for (final expand in [true, false]) {
+        testWidgets(
+          'a ${width.toInt()} dp parent, expand $expand, stacks without '
+          'an exception',
+          (tester) async {
+            await pumpInApp(
+              tester,
+              SizedBox(
+                width: width,
+                child: ZodiannSegmentedControl<String>(
+                  segments: _segs(const ['Numbers', 'Dates']),
+                  value: 'Dates',
+                  expand: expand,
+                  onChanged: (_) {},
+                ),
+              ),
+            );
+            expect(tester.takeException(), isNull);
+            expect(modeOf(tester), ZodiannSegmentedMode.stacked);
+          },
+        );
+      }
+    }
+  });
+
+  group('every mode', () {
+    final modes = {
+      ZodiannSegmentedMode.oneLine: (390.0, 1.0, _modes3),
+      ZodiannSegmentedMode.wrapped: (
+        320.0,
+        1.0,
+        ['Open the old door', 'Shut the window', 'Close it all now'],
+      ),
+      ZodiannSegmentedMode.stacked: (320.0, 2.0, _modes3),
+    };
+    for (final entry in modes.entries) {
+      final (width, scale, labels) = entry.value;
+      testWidgets('${entry.key.name}: tap selects, a planned one is inert', (
+        tester,
+      ) async {
+        final calls = <String>[];
+        final segments = [
+          ZodiannSegment(value: labels[0], label: labels[0]),
+          ZodiannSegment(value: labels[1], label: labels[1], planned: true),
+          if (labels.length > 2)
+            ZodiannSegment(value: labels[2], label: labels[2]),
+        ];
+        await pumpControl(
+          tester,
+          labels: const [],
+          segments: segments,
+          width: width,
+          scale: scale,
+          onChanged: calls.add,
+        );
+        expect(modeOf(tester), entry.key);
+        await tester.tap(find.text(labels[1]));
+        await tester.pump();
+        expect(calls, isEmpty);
+        final last = segments.last;
+        await tester.tap(find.text(last.label));
+        await tester.pump();
+        expect(calls, [last.value]);
+      });
+    }
+  });
+
+  group(
+    'keys reach the outer handler on the axis the control does not own',
+    () {
+      String? focused() => WidgetsBinding
+          .instance
+          .focusManager
+          .primaryFocus
+          ?.context
+          ?.findAncestorWidgetOfExactType<ZodiannPressable>()
+          ?.semanticLabel;
+      Future<void> key(WidgetTester tester, LogicalKeyboardKey k) async {
+        await tester.sendKeyEvent(k);
+        await tester.pump();
+      }
+
+      Widget Function(Widget) probe(List<TraversalDirection> seen) =>
+          (control) => Actions(
+            actions: {
+              DirectionalFocusIntent: CallbackAction<DirectionalFocusIntent>(
+                onInvoke: (i) {
+                  seen.add(i.direction);
+                  return null;
+                },
+              ),
+            },
+            child: control,
+          );
+
+      testWidgets('a row hands Up and Down on, and moves on Left and Right', (
+        tester,
+      ) async {
+        final seen = <TraversalDirection>[];
+        await pumpControl(
+          tester,
+          labels: _sentences,
+          width: 320,
+          wrap: probe(seen),
+        );
+        expect(modeOf(tester), ZodiannSegmentedMode.wrapped);
+        await key(tester, LogicalKeyboardKey.tab);
+        await key(tester, LogicalKeyboardKey.arrowUp);
+        await key(tester, LogicalKeyboardKey.arrowDown);
+        expect(seen, [TraversalDirection.up, TraversalDirection.down]);
+        await key(tester, LogicalKeyboardKey.arrowRight);
+        expect(focused(), _sentences.last);
+        expect(seen.length, 2, reason: 'Right was answered by the control');
+      });
+
+      testWidgets('a stack hands Left and Right on, and moves on Up and Down', (
+        tester,
+      ) async {
+        final seen = <TraversalDirection>[];
+        await pumpControl(
+          tester,
+          labels: _modes3,
+          width: 320,
+          scale: 2.0,
+          wrap: probe(seen),
+        );
+        expect(modeOf(tester), ZodiannSegmentedMode.stacked);
+        await key(tester, LogicalKeyboardKey.tab);
+        await key(tester, LogicalKeyboardKey.arrowLeft);
+        await key(tester, LogicalKeyboardKey.arrowRight);
+        expect(seen, [TraversalDirection.left, TraversalDirection.right]);
+        await key(tester, LogicalKeyboardKey.arrowDown);
+        expect(focused(), 'Dates');
+        expect(seen.length, 2, reason: 'Down was answered by the control');
+      });
+
+      testWidgets('a wrapped Hebrew row: Left is the next segment, on screen', (
+        tester,
+      ) async {
+        const labels = [
+          'פתחו את הדלת הישנה עכשיו',
+          'סגרו את החלון הגדול גם כן',
+        ];
+        await pumpControl(tester, labels: labels, width: 320, rtl: true);
+        expect(modeOf(tester), ZodiannSegmentedMode.wrapped);
+        expect(
+          tester.getCenter(find.text(labels[0])).dx,
+          greaterThan(tester.getCenter(find.text(labels[1])).dx),
+          reason: 'the first segment is on the right',
+        );
+        await key(tester, LogicalKeyboardKey.tab);
+        expect(focused(), labels[0]);
+        await key(tester, LogicalKeyboardKey.arrowLeft);
+        expect(focused(), labels[1]);
+        await key(tester, LogicalKeyboardKey.arrowRight);
+        expect(focused(), labels[0]);
+      });
+
+      testWidgets('a Hebrew stack: Up and Down follow reading order', (
+        tester,
+      ) async {
+        const labels = [
+          'אבגדהוזחטיכלמנסעפצקרשת',
+          'תאריכים',
+          'תשרקצפעסנמלכיטחזוהדגבא',
+        ];
+        await pumpControl(
+          tester,
+          labels: labels,
+          width: 320,
+          scale: 2.0,
+          rtl: true,
+        );
+        expect(modeOf(tester), ZodiannSegmentedMode.stacked);
+        await key(tester, LogicalKeyboardKey.tab);
+        expect(focused(), labels[0]);
+        await key(tester, LogicalKeyboardKey.arrowDown);
+        expect(focused(), labels[1]);
+        await key(tester, LogicalKeyboardKey.arrowUp);
+        expect(focused(), labels[0]);
+      });
+    },
+  );
+
+  group('live change', () {
+    testWidgets('width only, then scale only: modes follow, every slot keeps '
+        'its state, the ring still paints', (tester) async {
+      Future<void> key(LogicalKeyboardKey k) async {
+        await tester.sendKeyEvent(k);
+        await tester.pump();
+      }
+
+      Map<String, State> states() => {
+        for (final l in _modes3)
+          l: tester.state(
+            find
+                .ancestor(
+                  of: find.text(l),
+                  matching: find.byType(ZodiannPressable),
+                )
+                .first,
+          ),
+      };
+
+      await pumpControl(tester, labels: _modes3, value: 'Dates');
+      await key(LogicalKeyboardKey.tab);
+      final before = states();
+      final node = FocusManager.instance.primaryFocus;
+      // Width only: 390 -> 320 at scale 1.0 wraps.
+      await pumpControl(tester, labels: _modes3, value: 'Dates', width: 320);
+      final afterWidth = modeOf(tester);
+      // Scale only: stacked at 320 / 2.0.
+      await pumpControl(
+        tester,
+        labels: _modes3,
+        value: 'Dates',
+        width: 320,
+        scale: 2.0,
+      );
+      expect(modeOf(tester), ZodiannSegmentedMode.stacked);
+      expect(afterWidth, isNot(ZodiannSegmentedMode.stacked));
+      // Back by scale only, then by width only.
+      await pumpControl(tester, labels: _modes3, value: 'Dates', width: 320);
+      await pumpControl(tester, labels: _modes3, value: 'Dates');
+      expect(modeOf(tester), ZodiannSegmentedMode.oneLine);
+      expect(FocusManager.instance.primaryFocus, same(node));
+      final after = states();
+      for (final l in _modes3) {
+        expect(after[l], same(before[l]), reason: '"$l" was remounted');
+      }
+      // The ring is painted over the focused thumb after the round trip.
+      await pumpControl(
+        tester,
+        labels: _modes3,
+        value: 'Dates',
+        width: 320,
+        scale: 2.0,
+      );
+      expect(
+        find.byWidgetPredicate((w) => w.runtimeType.toString() == '_RingLayer'),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
     });
   });
 }
