@@ -350,261 +350,35 @@ class _ZodiannSegmentedControlState<T>
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final s = theme.extension<ZodiannSurfaces>()!;
-    final styles = theme.extension<ZodiannTextStyles>()!;
-    final rtl = Directionality.of(context) == TextDirection.rtl;
-    final expand =
-        widget.expand ?? ZodiannLayout.of(context) == ZodiannLayout.phone;
-    final duration = MediaQuery.disableAnimationsOf(context)
-        ? Duration.zero
-        : ZodiannStates.selectionDuration;
-    final labelStyle = styles.small.copyWith(fontWeight: FontWeight.w500);
-    final scaler = MediaQuery.textScalerOf(context);
     final direction = Directionality.of(context);
-    final locale = Localizations.maybeLocaleOf(context);
-    final inset = widget.tightSegments
-        ? ZodiannSize.segmentTightPadding
-        : ZodiannSpace.s3;
-
+    final labelStyle = theme.extension<ZodiannTextStyles>()!.small.copyWith(
+      fontWeight: FontWeight.w500,
+    );
     measurer.use(
       style: labelStyle,
       direction: direction,
-      scaler: scaler,
-      locale: locale,
+      scaler: MediaQuery.textScalerOf(context),
+      locale: Localizations.maybeLocaleOf(context),
     );
-
-    double textWidth(String text) => measurer.of(text, maxLines: 1).width;
-
-    // The thumb is 32 high, taller once the text scale needs it. One height
-    // for every segment keeps the track hugging them.
-    final lineHeight = measurer.of(_lineProbe).height;
-    final oneLineThumb = math.max(
-      ZodiannSize.segmentThumb,
-      lineHeight + 2 * ZodiannSize.hairline,
+    final look = _Look(
+      surfaces: theme.extension<ZodiannSurfaces>()!,
+      labelStyle: labelStyle,
+      duration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : ZodiannStates.selectionDuration,
     );
-    const ring = ZodiannSize.hairline;
-    const frame = ZodiannSize.segmentTrackInset + ring;
-
-    double iconPart(ZodiannSegment<T> segment) => segment.icon == null
-        ? 0
-        : ZodiannSize.iconSmall + ZodiannSize.segmentIconGap;
-
-    double natural(ZodiannSegment<T> segment) =>
-        2 * inset + iconPart(segment) + textWidth(segment.label);
-
-    // The room a label has inside its thumb (the thumb's padding plus its
-    // 1 px ring is `inset` a side).
-    double contentRoom(ZodiannSegment<T> segment, double segmentWidth) =>
-        math.max(0, segmentWidth - 2 * inset - iconPart(segment));
-
-    // The width of each segment in a row of [available] width.
-    List<double> rowWidths(double available) {
-      final items = widget.segments;
-      final free = math.max(
-        0.0,
-        available - (items.length - 1) * ZodiannSize.segmentGap,
-      );
-      if (expand) return [for (final _ in items) free / items.length];
-      final naturals = [for (final item in items) natural(item)];
-      final sum = naturals.fold<double>(0, (a, b) => a + b);
-      if (sum <= free) return naturals;
-      return [for (final n in naturals) free * n / sum];
-    }
-
-    // The label's block height when laid out in [room].
-    double blockHeight(ZodiannSegment<T> segment, double room, int? maxLines) =>
-        measurer.of(segment.label, room: room, maxLines: maxLines).height;
-
-    bool wordsFit(ZodiannSegment<T> segment, double room) {
-      final m = measurer.of(segment.label, room: room, maxLines: 2);
-      return m.minIntrinsicWidth <= room + _epsilon && !m.exceedsMaxLines;
-    }
-
-    // Whether every word of [segment] fits [room] (laid out on any number of
-    // lines): false only for one unbreakable chunk wider than the whole row.
-    bool wordsFitStacked(ZodiannSegment<T> segment, double room) =>
-        measurer.of(segment.label, room: room).minIntrinsicWidth <=
-        room + _epsilon;
-
-    ZodiannSegmentedMode chooseMode(double maxWidth) {
-      final available = math.max(0.0, maxWidth - 2 * frame);
-      final items = widget.segments;
-      final widths = rowWidths(available);
-      var oneLine = true;
-      for (var i = 0; i < items.length; i++) {
-        if (natural(items[i]) > widths[i] + _epsilon) oneLine = false;
-      }
-      if (oneLine) return ZodiannSegmentedMode.oneLine;
-      for (var i = 0; i < items.length; i++) {
-        if (widths[i] < ZodiannSize.minTouchTarget ||
-            !wordsFit(items[i], contentRoom(items[i], widths[i]))) {
-          return ZodiannSegmentedMode.stacked;
-        }
-      }
-      return ZodiannSegmentedMode.wrapped;
-    }
-
-    Widget segment(
-      ZodiannSegment<T> segment,
-      bool stretch,
-      double thumbHeight,
-      ZodiannSegmentedMode mode, {
-      double room = 0,
-    }) {
-      final selected = segment.value == widget.value;
-      final unselectedFill = s.surface3.withAlpha(0);
-      final unselectedRing = s.accentLine.withAlpha(0);
-      final ink = selected ? s.text : s.text2;
-      final iconInk = selected ? s.accentStrong : s.text2;
-      final onChanged = widget.onChanged;
-      final enabled = onChanged != null && !segment.planned;
-      final oneLine = mode == ZodiannSegmentedMode.oneLine;
-      final stacked = mode == ZodiannSegmentedMode.stacked;
-      // One unbreakable chunk wider than the whole stacked row cannot be
-      // shown; only that label is cut, at two lines.
-      final cut = stacked && !wordsFitStacked(segment, room);
-      final thumb = AnimatedContainer(
-        duration: duration,
-        curve: Curves.linear,
-        // The 1 px ring is part of the box, so the padding is the inset
-        // (the sheet's 12) less that pixel and the content box never moves.
-        padding: EdgeInsets.symmetric(horizontal: inset - ZodiannSize.hairline),
-        decoration: BoxDecoration(
-          color: selected ? s.surface3 : unselectedFill,
-          borderRadius: ZodiannRadius.segmentThumb,
-          border: Border.all(
-            color: selected ? s.accentLine : unselectedRing,
-            width: ring,
-          ),
-        ),
-        child: Center(
-          widthFactor: stretch ? null : 1,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            spacing: ZodiannSize.segmentIconGap,
-            children: [
-              if (segment.icon != null)
-                TweenAnimationBuilder<Color?>(
-                  tween: ColorTween(end: iconInk),
-                  duration: duration,
-                  curve: Curves.linear,
-                  builder: (context, color, _) => ZodiannIcon(
-                    segment.icon!,
-                    size: ZodiannSize.iconSmall,
-                    color: color,
-                  ),
-                ),
-              Flexible(
-                child: AnimatedDefaultTextStyle(
-                  style: labelStyle.copyWith(color: ink),
-                  duration: duration,
-                  curve: Curves.linear,
-                  textAlign: oneLine ? null : TextAlign.center,
-                  maxLines: oneLine
-                      ? 1
-                      : stacked && !cut
-                      ? null
-                      : 2,
-                  softWrap: !oneLine,
-                  overflow: oneLine || !stacked || cut
-                      ? TextOverflow.ellipsis
-                      : TextOverflow.clip,
-                  child: Text(segment.label),
-                ),
-              ),
-            ],
-          ),
-        ),
-      );
-      final node = _nodeFor(segment);
-      return ZodiannPressable(
-        key: _slotKeys.putIfAbsent(segment.value, GlobalKey.new),
-        focusRing: false,
-        onPressed: !enabled
-            ? null
-            : selected
-            ? () {}
-            : () => onChanged(segment.value),
-        semanticLabel: segment.label,
-        selected: selected,
-        inMutuallyExclusiveGroup: true,
-        disabledOpacity: segment.planned ? ZodiannStates.plannedOpacity : null,
-        focusNode: node,
-        child: KeyedSubtree(
-          key: _thumbKeys.putIfAbsent(segment.value, GlobalKey.new),
-          // The height is fixed outside the animated box: it follows the
-          // layout (mode, text scale) at once and never restarts the colour
-          // animation when a parent lays the control out more than once.
-          child: SizedBox(height: thumbHeight, child: thumb),
-        ),
-      );
-    }
-
-    Widget row(
-      bool bounded,
-      double thumbHeight,
-      ZodiannSegmentedMode mode,
-      List<double> widths,
-    ) {
-      final items = widget.segments;
-      return Row(
-        mainAxisSize: expand && bounded ? MainAxisSize.max : MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.center,
-        spacing: ZodiannSize.segmentGap,
-        children: [
-          for (var i = 0; i < items.length; i++)
-            if (!bounded)
-              KeyedSubtree(
-                key: ValueKey(items[i].value),
-                child: segment(items[i], false, thumbHeight, mode),
-              )
-            else if (expand)
-              Expanded(
-                key: ValueKey(items[i].value),
-                child: segment(items[i], true, thumbHeight, mode),
-              )
-            else
-              // Natural widths when they fit, shrinking in proportion when
-              // the parent is narrower.
-              Flexible(
-                key: ValueKey(items[i].value),
-                flex: natural(items[i]).ceil(),
-                child: segment(items[i], false, thumbHeight, mode),
-              ),
-        ],
-      );
-    }
-
-    // A full-width segment whose thumb is its 44 dp (or taller) hit area.
-    Widget stackedSegment(ZodiannSegment<T> item, double wide) {
-      final room = contentRoom(item, wide);
-      final fits = wordsFitStacked(item, room);
-      final height = math.max(
-        ZodiannSize.minTouchTarget,
-        blockHeight(item, room, fits ? null : 2) + 2 * ZodiannSpace.s1,
-      );
-      return segment(
-        item,
-        true,
-        height,
-        ZodiannSegmentedMode.stacked,
-        room: room,
-      );
-    }
+    final metrics = _Metrics<T>(
+      measurer: measurer,
+      segments: widget.segments,
+      inset: widget.tightSegments
+          ? ZodiannSize.segmentTightPadding
+          : ZodiannSpace.s3,
+      expand: widget.expand ?? ZodiannLayout.of(context) == ZodiannLayout.phone,
+    );
 
     // The focused segment (keyboard highlight only), if any.
     _ringValue = _focusedValue();
     final ringTarget = _ringValue == null ? null : _thumbKeys[_ringValue];
-
-    Widget trackBox(Widget child) => DecoratedBox(
-      decoration: BoxDecoration(
-        color: s.bgRaised,
-        borderRadius: ZodiannRadius.control,
-        border: Border.all(color: s.lineSoft, width: ring),
-      ),
-      child: child,
-    );
 
     return Semantics(
       container: true,
@@ -614,95 +388,416 @@ class _ZodiannSegmentedControlState<T>
         actions: {
           DirectionalFocusIntent: _SideAction(
             nodes: _enabledNodesInOrder,
-            rtl: rtl,
+            rtl: direction == TextDirection.rtl,
             outer: context,
             vertical: () => _vertical,
           ),
         },
         child: LayoutBuilder(
-          builder: (context, constraints) {
-            final bounded = constraints.hasBoundedWidth;
-            final mode = bounded
-                ? chooseMode(constraints.maxWidth)
-                : ZodiannSegmentedMode.oneLine;
-            _vertical = mode == ZodiannSegmentedMode.stacked;
-            final marker = SizedBox.shrink(key: ValueKey(mode));
-            final ringLayer = Positioned.fill(
-              child: IgnorePointer(
-                child: _RingLayer(target: ringTarget, color: s.focus),
-              ),
-            );
-
-            if (mode == ZodiannSegmentedMode.stacked) {
-              final wide = math.max(0.0, constraints.maxWidth - 2 * frame);
-              return Stack(
-                children: [
-                  trackBox(
-                    Padding(
-                      padding: const EdgeInsets.all(frame),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        spacing: ZodiannSpace.s2,
-                        children: [
-                          for (final item in widget.segments)
-                            KeyedSubtree(
-                              key: ValueKey(item.value),
-                              child: stackedSegment(item, wide),
-                            ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  marker,
-                  ringLayer,
-                ],
-              );
-            }
-
-            final available = math.max(0.0, constraints.maxWidth - 2 * frame);
-            final widths = bounded ? rowWidths(available) : const <double>[];
-            var thumbHeight = oneLineThumb;
-            if (mode == ZodiannSegmentedMode.wrapped) {
-              for (var i = 0; i < widget.segments.length; i++) {
-                final item = widget.segments[i];
-                final room = contentRoom(item, widths[i]);
-                thumbHeight = math.max(
-                  thumbHeight,
-                  blockHeight(item, room, 2) + 2 * ZodiannSpace.s1,
-                );
-              }
-            }
-            final trackHeight = thumbHeight + 2 * frame;
-            final layoutHeight = math.max(
-              ZodiannSize.minTouchTarget,
-              trackHeight,
-            );
-            final trackInset = (layoutHeight - trackHeight) / 2;
-            return SizedBox(
-              height: layoutHeight,
-              child: Stack(
-                // The row is as tall as one slot, the track may be taller
-                // (large text): keep the row centred so the thumb stays 4 px
-                // inside.
-                alignment: AlignmentDirectional.centerStart,
-                children: [
-                  Positioned.fill(
-                    top: trackInset,
-                    bottom: trackInset,
-                    child: trackBox(const SizedBox.expand()),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: frame),
-                    child: row(bounded, thumbHeight, mode, widths),
-                  ),
-                  marker,
-                  ringLayer,
-                ],
-              ),
-            );
-          },
+          builder: (context, constraints) =>
+              _layout(look, metrics, constraints, ringTarget),
         ),
       ),
+    );
+  }
+
+  // Chooses the mode for [constraints] and lays the segments out in it.
+  Widget _layout(
+    _Look look,
+    _Metrics<T> metrics,
+    BoxConstraints constraints,
+    GlobalKey? ringTarget,
+  ) {
+    final bounded = constraints.hasBoundedWidth;
+    final mode = bounded
+        ? metrics.chooseMode(constraints.maxWidth)
+        : ZodiannSegmentedMode.oneLine;
+    _vertical = mode == ZodiannSegmentedMode.stacked;
+    // The mode marker is for tests; the ring is drawn above the segments.
+    final overlay = [
+      SizedBox.shrink(key: ValueKey(mode)),
+      Positioned.fill(
+        child: IgnorePointer(
+          child: _RingLayer(target: ringTarget, color: look.surfaces.focus),
+        ),
+      ),
+    ];
+    return _vertical
+        ? _stack(look, metrics, constraints.maxWidth, overlay)
+        : _row(look, metrics, constraints, mode, overlay);
+  }
+
+  // One full-width segment per row, in a track that hugs them.
+  Widget _stack(
+    _Look look,
+    _Metrics<T> metrics,
+    double maxWidth,
+    List<Widget> overlay,
+  ) {
+    final wide = math.max(0.0, maxWidth - 2 * _frame);
+    return Stack(
+      children: [
+        _track(
+          look,
+          Padding(
+            padding: const EdgeInsets.all(_frame),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: ZodiannSpace.s2,
+              children: [
+                for (final item in widget.segments)
+                  KeyedSubtree(
+                    key: ValueKey(item.value),
+                    child: _stackedSegment(look, metrics, item, wide),
+                  ),
+              ],
+            ),
+          ),
+        ),
+        ...overlay,
+      ],
+    );
+  }
+
+  // The segments side by side (one line or wrapped), in a track that is 44 high
+  // in layout and at least 40 drawn, taller for large text.
+  Widget _row(
+    _Look look,
+    _Metrics<T> metrics,
+    BoxConstraints constraints,
+    ZodiannSegmentedMode mode,
+    List<Widget> overlay,
+  ) {
+    final bounded = constraints.hasBoundedWidth;
+    final widths = bounded
+        ? metrics.rowWidths(math.max(0.0, constraints.maxWidth - 2 * _frame))
+        : const <double>[];
+    final thumbHeight = metrics.rowThumbHeight(mode, widths);
+    final trackHeight = thumbHeight + 2 * _frame;
+    final layoutHeight = math.max(ZodiannSize.minTouchTarget, trackHeight);
+    final trackInset = (layoutHeight - trackHeight) / 2;
+    return SizedBox(
+      height: layoutHeight,
+      child: Stack(
+        // The row is as tall as one slot, the track may be taller (large
+        // text): keep the row centred so the thumb stays 4 px inside.
+        alignment: AlignmentDirectional.centerStart,
+        children: [
+          Positioned.fill(
+            top: trackInset,
+            bottom: trackInset,
+            child: _track(look, const SizedBox.expand()),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: _frame),
+            child: Row(
+              mainAxisSize: metrics.expand && bounded
+                  ? MainAxisSize.max
+                  : MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              spacing: ZodiannSize.segmentGap,
+              children: [
+                for (final item in widget.segments)
+                  _rowSlot(look, metrics, item, bounded, thumbHeight, mode),
+              ],
+            ),
+          ),
+          ...overlay,
+        ],
+      ),
+    );
+  }
+
+  // How a segment shares its row: natural width without a bound, an equal
+  // share when expanding, otherwise its natural width, shrinking in proportion
+  // when the parent is narrower.
+  Widget _rowSlot(
+    _Look look,
+    _Metrics<T> metrics,
+    ZodiannSegment<T> item,
+    bool bounded,
+    double thumbHeight,
+    ZodiannSegmentedMode mode,
+  ) {
+    final key = ValueKey(item.value);
+    if (!bounded) {
+      return KeyedSubtree(
+        key: key,
+        child: _segment(look, metrics, item, false, thumbHeight, mode),
+      );
+    }
+    if (metrics.expand) {
+      return Expanded(
+        key: key,
+        child: _segment(look, metrics, item, true, thumbHeight, mode),
+      );
+    }
+    return Flexible(
+      key: key,
+      flex: metrics.natural(item).ceil(),
+      child: _segment(look, metrics, item, false, thumbHeight, mode),
+    );
+  }
+
+  // A full-width segment whose thumb is its 44 dp (or taller) hit area.
+  Widget _stackedSegment(
+    _Look look,
+    _Metrics<T> metrics,
+    ZodiannSegment<T> item,
+    double wide,
+  ) {
+    final room = metrics.contentRoom(item, wide);
+    return _segment(
+      look,
+      metrics,
+      item,
+      true,
+      metrics.stackedThumbHeight(item, room),
+      ZodiannSegmentedMode.stacked,
+      room: room,
+    );
+  }
+
+  Widget _track(_Look look, Widget child) => DecoratedBox(
+    decoration: BoxDecoration(
+      color: look.surfaces.bgRaised,
+      borderRadius: ZodiannRadius.control,
+      border: Border.all(color: look.surfaces.lineSoft, width: _ring),
+    ),
+    child: child,
+  );
+
+  // One segment: its press slot around the animated thumb and label.
+  Widget _segment(
+    _Look look,
+    _Metrics<T> metrics,
+    ZodiannSegment<T> segment,
+    bool stretch,
+    double thumbHeight,
+    ZodiannSegmentedMode mode, {
+    double room = 0,
+  }) {
+    final s = look.surfaces;
+    final selected = segment.value == widget.value;
+    final ink = selected ? s.text : s.text2;
+    final iconInk = selected ? s.accentStrong : s.text2;
+    final onChanged = widget.onChanged;
+    final enabled = onChanged != null && !segment.planned;
+    final oneLine = mode == ZodiannSegmentedMode.oneLine;
+    final stacked = mode == ZodiannSegmentedMode.stacked;
+    // One unbreakable chunk wider than the whole stacked row cannot be shown;
+    // only that label is cut, at two lines.
+    final cut = stacked && !metrics.wordsFitStacked(segment, room);
+    final thumb = AnimatedContainer(
+      duration: look.duration,
+      curve: Curves.linear,
+      // The 1 px ring is part of the box, so the padding is the inset (the
+      // sheet's 12) less that pixel and the content box never moves.
+      padding: EdgeInsets.symmetric(
+        horizontal: metrics.inset - ZodiannSize.hairline,
+      ),
+      decoration: BoxDecoration(
+        color: selected ? s.surface3 : s.surface3.withAlpha(0),
+        borderRadius: ZodiannRadius.segmentThumb,
+        border: Border.all(
+          color: selected ? s.accentLine : s.accentLine.withAlpha(0),
+          width: _ring,
+        ),
+      ),
+      child: Center(
+        widthFactor: stretch ? null : 1,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          spacing: ZodiannSize.segmentIconGap,
+          children: [
+            if (segment.icon != null)
+              TweenAnimationBuilder<Color?>(
+                tween: ColorTween(end: iconInk),
+                duration: look.duration,
+                curve: Curves.linear,
+                builder: (context, color, _) => ZodiannIcon(
+                  segment.icon!,
+                  size: ZodiannSize.iconSmall,
+                  color: color,
+                ),
+              ),
+            Flexible(
+              child: AnimatedDefaultTextStyle(
+                style: look.labelStyle.copyWith(color: ink),
+                duration: look.duration,
+                curve: Curves.linear,
+                textAlign: oneLine ? null : TextAlign.center,
+                maxLines: oneLine
+                    ? 1
+                    : stacked && !cut
+                    ? null
+                    : 2,
+                softWrap: !oneLine,
+                overflow: oneLine || !stacked || cut
+                    ? TextOverflow.ellipsis
+                    : TextOverflow.clip,
+                child: Text(segment.label),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    return ZodiannPressable(
+      key: _slotKeys.putIfAbsent(segment.value, GlobalKey.new),
+      focusRing: false,
+      onPressed: !enabled
+          ? null
+          : selected
+          ? () {}
+          : () => onChanged(segment.value),
+      semanticLabel: segment.label,
+      selected: selected,
+      inMutuallyExclusiveGroup: true,
+      disabledOpacity: segment.planned ? ZodiannStates.plannedOpacity : null,
+      focusNode: _nodeFor(segment),
+      child: KeyedSubtree(
+        key: _thumbKeys.putIfAbsent(segment.value, GlobalKey.new),
+        // The height is fixed outside the animated box: it follows the layout
+        // (mode, text scale) at once and never restarts the colour animation
+        // when a parent lays the control out more than once.
+        child: SizedBox(height: thumbHeight, child: thumb),
+      ),
+    );
+  }
+}
+
+// The 1 px hairline of the track and of the selected thumb's ring.
+const double _ring = ZodiannSize.hairline;
+
+// The track's inset (3) plus its border, between the track's edge and a thumb.
+const double _frame = ZodiannSize.segmentTrackInset + _ring;
+
+/// What the segments are drawn with, taken from the theme once per build.
+class _Look {
+  const _Look({
+    required this.surfaces,
+    required this.labelStyle,
+    required this.duration,
+  });
+
+  final ZodiannSurfaces surfaces;
+  final TextStyle labelStyle;
+  final Duration duration;
+}
+
+/// The arithmetic of the layout: how wide each segment is, which mode fits and
+/// how tall the thumbs are. Label measurements come from the [measurer], so
+/// asking twice costs nothing.
+class _Metrics<T> {
+  _Metrics({
+    required this.measurer,
+    required this.segments,
+    required this.inset,
+    required this.expand,
+  });
+
+  final SegmentLabelMeasurer measurer;
+  final List<ZodiannSegment<T>> segments;
+
+  /// A segment's side padding: 12, or 4 when tight.
+  final double inset;
+
+  /// Whether the segments share the width equally.
+  final bool expand;
+
+  double _iconPart(ZodiannSegment<T> segment) => segment.icon == null
+      ? 0
+      : ZodiannSize.iconSmall + ZodiannSize.segmentIconGap;
+
+  /// A segment's width when its label is on one line.
+  double natural(ZodiannSegment<T> segment) =>
+      2 * inset +
+      _iconPart(segment) +
+      measurer.of(segment.label, maxLines: 1).width;
+
+  /// The room a label has inside a segment [segmentWidth] wide (the thumb's
+  /// padding plus its 1 px ring is [inset] a side).
+  double contentRoom(ZodiannSegment<T> segment, double segmentWidth) =>
+      math.max(0, segmentWidth - 2 * inset - _iconPart(segment));
+
+  /// The width of each segment in a row of [available] width.
+  List<double> rowWidths(double available) {
+    final free = math.max(
+      0.0,
+      available - (segments.length - 1) * ZodiannSize.segmentGap,
+    );
+    if (expand) return [for (final _ in segments) free / segments.length];
+    final naturals = [for (final item in segments) natural(item)];
+    final sum = naturals.fold<double>(0, (a, b) => a + b);
+    if (sum <= free) return naturals;
+    return [for (final n in naturals) free * n / sum];
+  }
+
+  // The label's block height when laid out in [room].
+  double _blockHeight(ZodiannSegment<T> segment, double room, int? maxLines) =>
+      measurer.of(segment.label, room: room, maxLines: maxLines).height;
+
+  // Whether every word of [segment] fits [room] and the label needs no more
+  // than two lines.
+  bool _wrapsWhole(ZodiannSegment<T> segment, double room) {
+    final m = measurer.of(segment.label, room: room, maxLines: 2);
+    return m.minIntrinsicWidth <= room + _epsilon && !m.exceedsMaxLines;
+  }
+
+  /// Whether every word of [segment] fits [room] (laid out on any number of
+  /// lines): false only for one unbreakable chunk wider than the whole row.
+  bool wordsFitStacked(ZodiannSegment<T> segment, double room) =>
+      measurer.of(segment.label, room: room).minIntrinsicWidth <=
+      room + _epsilon;
+
+  /// The mode for a control [maxWidth] wide: one line when every label fits its
+  /// segment, wrapped when every segment is at least 44 wide and every label
+  /// wraps whole in two lines, otherwise stacked.
+  ZodiannSegmentedMode chooseMode(double maxWidth) {
+    final widths = rowWidths(math.max(0.0, maxWidth - 2 * _frame));
+    var oneLine = true;
+    for (var i = 0; i < segments.length; i++) {
+      if (natural(segments[i]) > widths[i] + _epsilon) oneLine = false;
+    }
+    if (oneLine) return ZodiannSegmentedMode.oneLine;
+    for (var i = 0; i < segments.length; i++) {
+      if (widths[i] < ZodiannSize.minTouchTarget ||
+          !_wrapsWhole(segments[i], contentRoom(segments[i], widths[i]))) {
+        return ZodiannSegmentedMode.stacked;
+      }
+    }
+    return ZodiannSegmentedMode.wrapped;
+  }
+
+  /// The one thumb height of a row: 32, taller once the text scale needs it,
+  /// and in the wrapped mode tall enough for the tallest two-line block.
+  double rowThumbHeight(ZodiannSegmentedMode mode, List<double> widths) {
+    final lineHeight = measurer.of(_lineProbe).height;
+    var height = math.max(
+      ZodiannSize.segmentThumb,
+      lineHeight + 2 * ZodiannSize.hairline,
+    );
+    if (mode == ZodiannSegmentedMode.wrapped) {
+      for (var i = 0; i < segments.length; i++) {
+        final room = contentRoom(segments[i], widths[i]);
+        height = math.max(
+          height,
+          _blockHeight(segments[i], room, 2) + 2 * ZodiannSpace.s1,
+        );
+      }
+    }
+    return height;
+  }
+
+  /// A stacked thumb's height: its 44 dp hit area, taller for a label of
+  /// several lines in [room].
+  double stackedThumbHeight(ZodiannSegment<T> segment, double room) {
+    final fits = wordsFitStacked(segment, room);
+    return math.max(
+      ZodiannSize.minTouchTarget,
+      _blockHeight(segment, room, fits ? null : 2) + 2 * ZodiannSpace.s1,
     );
   }
 }
