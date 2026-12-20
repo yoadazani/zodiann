@@ -36,15 +36,16 @@ void expectWholeLabels(WidgetTester tester, List<String> labels) {
     } else {
       expect(lines.length, lessThanOrEqualTo(2), reason: '"$label" lines');
     }
-    final chunk = painter()..layout(maxWidth: 1);
+    // The longest word comes from the layout without a width limit: in a room
+    // narrower than a word the engine reports the width of the pieces it broke
+    // the word into.
     final longest = lines.map((l) => l.width).reduce(math.max);
     expect(
       longest,
-      greaterThanOrEqualTo(chunk.minIntrinsicWidth - 0.5),
+      greaterThanOrEqualTo(free.minIntrinsicWidth - 0.5),
       reason: '"$label" is broken inside a word',
     );
     rendered.dispose();
     free.dispose();
-    chunk.dispose();
   }
 }

@@ -98,7 +98,7 @@ void main() {
     // "System", whose unbroken width is 88.2 dp), so the control believed the
     // word fitted and broke it mid-word. The longest word is therefore taken
     // from a layout without a width limit, which has no forced break. The host
-    // engine reports the right value either way, so this pins the mechanism.
+    // engine does the same (130 against 156 for "System" in the test font).
     testWidgets('the longest word is measured without a width limit', (
       tester,
     ) async {
