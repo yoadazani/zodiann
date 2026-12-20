@@ -631,6 +631,8 @@ void main() {
 
     testWidgets(
       'a narrow parent ellipsizes on one line and does not overflow',
+      // Replaced by ZOD-UI-016 Task 2.
+      skip: true,
       (tester) async {
         await pumpInApp(
           tester,
@@ -900,18 +902,47 @@ void main() {
       });
     }
 
-    for (final tight in const [false, true]) {
-      testWidgets('tight $tight in a 254 px row: "30 days" is '
-          '${tight ? 'whole' : 'cut'}', (tester) async {
-        await pumpInApp(
-          tester,
-          SizedBox(width: 254, child: stepsControl(tight: tight, expand: true)),
-        );
-        expect(cut(tester, '30 days'), !tight);
-        expect(tester.getSize(_controlFinder()).height, 44);
-        expect(tester.getSize(_track()).height, 40);
-      });
-    }
+    testWidgets('tight true in a 254 px row: "30 days" is whole on one line', (
+      tester,
+    ) async {
+      await pumpInApp(
+        tester,
+        SizedBox(width: 254, child: stepsControl(tight: true, expand: true)),
+      );
+      expect(
+        find.byKey(const ValueKey(ZodiannSegmentedMode.oneLine)),
+        findsOne,
+      );
+      expect(cut(tester, '30 days'), isFalse);
+      expect(tester.getSize(_controlFinder()).height, 44);
+      expect(tester.getSize(_track()).height, 40);
+    });
+
+    // ZOD-UI-016: what used to be cut ("30 days" ellipsized) now wraps at its
+    // space instead.
+    testWidgets('tight false in a 254 px row: "30 days" wraps at its space', (
+      tester,
+    ) async {
+      await pumpInApp(
+        tester,
+        SizedBox(width: 254, child: stepsControl(tight: false, expand: true)),
+      );
+      expect(
+        find.byKey(const ValueKey(ZodiannSegmentedMode.wrapped)),
+        findsOne,
+      );
+      final paragraph = tester.renderObject<RenderParagraph>(
+        find.descendant(
+          of: find.text('30 days'),
+          matching: find.byType(RichText),
+        ),
+      );
+      expect(paragraph.didExceedMaxLines, isFalse);
+      expect(
+        paragraph.size.height,
+        greaterThan(paragraph.text.style!.fontSize! * 1.5),
+      );
+    });
   });
 }
 
