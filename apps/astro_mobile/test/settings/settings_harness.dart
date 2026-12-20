@@ -18,6 +18,7 @@ Future<void> pumpAt(
   Locale locale = const Locale('en'),
   double textScale = 1,
   bool light = false,
+  bool scroll = true,
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = Size(width, height);
@@ -38,7 +39,9 @@ Future<void> pumpAt(
             .copyWith(textScaler: TextScaler.linear(textScale)),
         child: app!,
       ),
-      home: Scaffold(body: SingleChildScrollView(child: child)),
+      home: Scaffold(
+        body: scroll ? SingleChildScrollView(child: child) : child,
+      ),
     ),
   );
   await tester.pump();
