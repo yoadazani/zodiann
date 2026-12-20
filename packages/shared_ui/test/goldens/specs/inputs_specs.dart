@@ -142,6 +142,53 @@ Widget _segmented(GoldenCopy copy, String value, {bool enabled = true}) =>
       semanticLabel: copy.l10n.wheelTimeStep,
     );
 
+// ZOD-UI-016: the control at a narrow width and a large text scale. The cells
+// wrap the control in a MediaQuery, since GoldenCase has only a size.
+Widget _adaptive(double scale, List<Widget> children) => Builder(
+  builder: (context) => MediaQuery(
+    data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(scale)),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 12,
+      children: children,
+    ),
+  ),
+);
+
+Widget _stepControl(GoldenCopy copy) => ZodiannSegmentedControl<String>(
+  segments: [
+    ZodiannSegment(value: 'hour', label: copy.l10n.wheelTimeStepHour),
+    ZodiannSegment(value: 'day', label: copy.l10n.wheelTimeStepDay),
+    ZodiannSegment(value: 'week', label: copy.l10n.wheelTimeStepWeek),
+    ZodiannSegment(value: 'd30', label: copy.l10n.wheelTimeStepThirtyDays),
+  ],
+  value: 'day',
+  onChanged: (_) {},
+  tightSegments: true,
+);
+
+Widget _sizeControl(GoldenCopy copy) => ZodiannSegmentedControl<String>(
+  segments: [
+    for (final side in const [9, 13, 17, 21])
+      ZodiannSegment(value: '$side', label: '$side×$side'),
+    ZodiannSegment(value: 'custom', label: copy.l10n.squareSizeCustom),
+  ],
+  value: '13',
+  onChanged: (_) {},
+  tightSegments: true,
+);
+
+Widget _modeControl(GoldenCopy copy) => ZodiannSegmentedControl<String>(
+  segments: [
+    ZodiannSegment(value: 'numbers', label: copy.l10n.squareModeNumbers),
+    ZodiannSegment(value: 'dates', label: copy.l10n.squareModeDates),
+    ZodiannSegment(value: 'datetime', label: copy.l10n.squareModeDateTime),
+  ],
+  value: 'dates',
+  onChanged: (_) {},
+);
+
 final GoldenSpec segmentedControlSpec = GoldenSpec(
   component: 'ZodiannSegmentedControl',
   covers: const ['ZodiannSegmentedControl'],
@@ -167,6 +214,24 @@ final GoldenSpec segmentedControlSpec = GoldenSpec(
       size: const Size(360, 100),
       focusFirst: true,
       build: (combo, copy) => _segmented(copy, 'day'),
+    ),
+    // 320 dp at text scale 1.5: the labels wrap at their spaces.
+    GoldenCase(
+      id: 'wrapped',
+      size: const Size(320, 270),
+      build: (combo, copy) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: _adaptive(1.5, [_stepControl(copy), _modeControl(copy)]),
+      ),
+    ),
+    // 320 dp at text scale 2.0: a word does not fit, so the segments stack.
+    GoldenCase(
+      id: 'stacked',
+      size: const Size(320, 760),
+      build: (combo, copy) => Padding(
+        padding: const EdgeInsets.all(8),
+        child: _adaptive(2.0, [_sizeControl(copy), _modeControl(copy)]),
+      ),
     ),
   ],
 );

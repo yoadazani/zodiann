@@ -170,3 +170,17 @@ Changed:
 - `ZodiannIconButton/focus.light-en.png`
 - `ZodiannIconButton/focus.light-he.png`
 
+## 2026-12-20
+
+Reason: ZOD-UI-016: add the wrapped and stacked cases of the segmented control
+
+Added:
+- `ZodiannSegmentedControl/stacked.dark-en.png`
+- `ZodiannSegmentedControl/stacked.dark-he.png`
+- `ZodiannSegmentedControl/stacked.light-en.png`
+- `ZodiannSegmentedControl/stacked.light-he.png`
+- `ZodiannSegmentedControl/wrapped.dark-en.png`
+- `ZodiannSegmentedControl/wrapped.dark-he.png`
+- `ZodiannSegmentedControl/wrapped.light-en.png`
+- `ZodiannSegmentedControl/wrapped.light-he.png`
+
