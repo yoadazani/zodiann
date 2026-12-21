@@ -13,6 +13,7 @@ export 'src/details/square_cell_details.dart';
 export 'src/details/square_cell_details_parts.dart';
 export 'src/details/square_cell_details_text.dart';
 export 'src/details/square_cell_facts.dart';
+export 'src/state/square_defaults.dart';
 export 'src/state/square_derived.dart';
 export 'src/state/square_show_today.dart';
 export 'src/state/square_today.dart';

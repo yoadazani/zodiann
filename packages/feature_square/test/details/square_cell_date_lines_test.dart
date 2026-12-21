@@ -32,12 +32,14 @@ Future<ZodiannLocalizations> _english(WidgetTester tester) async {
   OffsetDateTime anchor,
   int n, [
   LocalTimeZone? zone,
+  int stepHours = 4,
 ]) {
   final lines = squareCellDateLines(
     l,
     mode: mode,
     anchor: anchor,
     n: n,
+    stepHours: stepHours,
     zone: zone ?? _zone,
   );
   return lines == null ? null : (lines.date, lines.distance);
@@ -60,6 +62,16 @@ void main() {
     expect(_lines(l, SquareMode.datetime, _day(2026, 11, 1), 52), (
       'Monday, 9 November 2026, 12:00',
       '204 hours after the anchor',
+    ));
+  });
+
+  testWidgets('a step of 6 hours moves the moment and the distance', (
+    tester,
+  ) async {
+    final l = await _english(tester);
+    expect(_lines(l, SquareMode.datetime, _day(2026, 11, 1), 52, null, 6), (
+      'Friday, 13 November 2026, 18:00',
+      '306 hours after the anchor',
     ));
   });
 
@@ -109,7 +121,7 @@ void main() {
       );
       expect(
         _lines(l, SquareMode.datetime, anchor, n)!.$2,
-        l.squareHoursAfter(hoursAfterAnchor(n, stepHours: squareStepHours)),
+        l.squareHoursAfter(hoursAfterAnchor(n, stepHours: 4)),
         reason: '$n',
       );
     }

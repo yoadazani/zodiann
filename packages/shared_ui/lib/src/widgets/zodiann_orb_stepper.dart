@@ -80,6 +80,7 @@ class ZodiannOrbStepper extends StatefulWidget {
     this.step = 1,
     this.semanticLabel,
     this.valueLabelFor,
+    this.valueTextDirection = TextDirection.ltr,
   }) : assert(min < max, 'min must be below max'),
        assert(value >= min && value <= max, 'value must be within min..max'),
        assert(step > 0, 'step must be positive'),
@@ -121,6 +122,12 @@ class ZodiannOrbStepper extends StatefulWidget {
   /// decrease action, so the group offers those actions to a screen reader
   /// only when this is given (the two buttons always work).
   final String Function(double value)? valueLabelFor;
+
+  /// The reading direction of the value text. Left to right by default: a
+  /// number such as "±8°" reads the same in both languages (L-7). Give the
+  /// language's direction for a phrase that has words in it ("4 שעות"), so its
+  /// digit and its word come in reading order.
+  final TextDirection valueTextDirection;
 
   @override
   State<ZodiannOrbStepper> createState() => _ZodiannOrbStepperState();
@@ -246,25 +253,36 @@ class _ZodiannOrbStepperState extends State<ZodiannOrbStepper> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       buttonArea,
-                      ConstrainedBox(
-                        constraints: const BoxConstraints(
-                          minWidth: ZodiannSize.stepperValueMinWidth,
-                        ),
-                        child: Center(
-                          heightFactor: 1,
-                          // Numbers read left to right in both languages.
-                          child: Directionality(
-                            textDirection: TextDirection.ltr,
-                            child: ExcludeSemantics(
-                              child: Text(
-                                widget.valueLabel,
-                                key: const ValueKey('zodiann-stepper-value'),
-                                maxLines: 1,
-                                softWrap: false,
-                                textAlign: TextAlign.center,
-                                style: styles.body.copyWith(
-                                  fontWeight: FontWeight.w500,
-                                  color: s.text,
+                      // Flexible: in a slot too narrow for the value at a large
+                      // text size, only the value text gives way (it scales
+                      // down); the buttons keep their 44 px slots. With room it
+                      // has its natural width, as before.
+                      Flexible(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(
+                            minWidth: ZodiannSize.stepperValueMinWidth,
+                          ),
+                          child: Center(
+                            widthFactor: 1,
+                            heightFactor: 1,
+                            child: Directionality(
+                              textDirection: widget.valueTextDirection,
+                              child: ExcludeSemantics(
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    widget.valueLabel,
+                                    key: const ValueKey(
+                                      'zodiann-stepper-value',
+                                    ),
+                                    maxLines: 1,
+                                    softWrap: false,
+                                    textAlign: TextAlign.center,
+                                    style: styles.body.copyWith(
+                                      fontWeight: FontWeight.w500,
+                                      color: s.text,
+                                    ),
+                                  ),
                                 ),
                               ),
                             ),

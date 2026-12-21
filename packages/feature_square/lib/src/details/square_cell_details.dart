@@ -31,9 +31,9 @@ class SquareCellDetails extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final (picked, mode, anchor, size) = ref.watch(
+    final (picked, mode, anchor, size, stepHours) = ref.watch(
       squareStateProvider.select(
-        (s) => (s.pickedCell, s.mode, s.anchor, s.size),
+        (s) => (s.pickedCell, s.mode, s.anchor, s.size, s.stepHours),
       ),
     );
     final zone = ref.watch(squareTimeZoneProvider);
@@ -44,6 +44,7 @@ class SquareCellDetails extends ConsumerWidget {
         cell: squareShownCell(picked: picked, today: today, size: size),
         mode: mode,
         anchor: anchor,
+        stepHours: stepHours,
         zone: zone,
       ),
     );
@@ -54,6 +55,7 @@ class SquareCellDetails extends ConsumerWidget {
     required int cell,
     required SquareMode mode,
     required OffsetDateTime anchor,
+    required int stepHours,
     required LocalTimeZone zone,
   }) {
     final facts = SquareCellFacts.of(cell);
@@ -66,6 +68,7 @@ class SquareCellDetails extends ConsumerWidget {
           facts: facts,
           mode: mode,
           anchor: anchor,
+          stepHours: stepHours,
           zone: zone,
           layout: layout,
         ),

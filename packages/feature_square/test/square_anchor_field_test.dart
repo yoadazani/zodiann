@@ -542,6 +542,7 @@ void main() {
       expect(find.byType(ProviderScope), findsOneWidget);
       expect(seen.toSet(), {
         squareStateProvider,
+        squareDefaultsProvider,
         squareClockProvider,
         squareTimeZoneProvider,
       });

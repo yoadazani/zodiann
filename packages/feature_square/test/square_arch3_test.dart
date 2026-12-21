@@ -14,16 +14,18 @@ final class _Counting extends ProviderObserver {
 }
 
 void main() {
-  testWidgets('ARCH-3: the field reads one provider and adds no scope', (
-    tester,
-  ) async {
-    final observer = _Counting();
-    await pumpSquare(tester, const SquareModeField(), observers: [observer]);
-    expect(observer.added.toSet(), {
-      squareStateProvider,
-      squareClockProvider,
-      squareTimeZoneProvider,
-    });
-    expect(find.byType(ProviderScope), findsOneWidget);
-  });
+  testWidgets(
+    'ARCH-3: the field reads one screen-state provider and adds no scope',
+    (tester) async {
+      final observer = _Counting();
+      await pumpSquare(tester, const SquareModeField(), observers: [observer]);
+      expect(observer.added.toSet(), {
+        squareStateProvider,
+        squareDefaultsProvider,
+        squareClockProvider,
+        squareTimeZoneProvider,
+      });
+      expect(find.byType(ProviderScope), findsOneWidget);
+    },
+  );
 }

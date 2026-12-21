@@ -74,7 +74,7 @@ class _SquareTodayHostState extends ConsumerState<SquareTodayHost> {
       onResume: _show,
     );
     ref.listenManual(
-      squareStateProvider.select((s) => (s.mode, s.anchor)),
+      squareStateProvider.select((s) => (s.mode, s.anchor, s.stepHours)),
       (_, _) => _refresh(),
     );
     _refresh();
@@ -118,6 +118,7 @@ class _SquareTodayHostState extends ConsumerState<SquareTodayHost> {
       anchor: s.anchor,
       nowUtc: now,
       zone: ref.read(squareTimeZoneProvider),
+      stepHours: s.stepHours,
     );
     if (!_hidden) _timer = Timer(squareDelayToNextMinute(now), _refresh);
   }

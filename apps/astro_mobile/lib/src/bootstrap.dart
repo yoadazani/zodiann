@@ -1,5 +1,6 @@
 import 'dart:collection';
 
+import 'package:feature_square/feature_square.dart' show squareDefaultsProvider;
 import 'package:feature_wheel/feature_wheel.dart' show deviceZoneNameProvider;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:material_ui/material_ui.dart';
@@ -10,6 +11,7 @@ import 'di/device_zone.dart';
 import 'di/ephemeris_wiring.dart';
 import 'localization/app_locale_provider.dart';
 import 'localization/language.dart';
+import 'settings/square_defaults_store.dart';
 import 'storage/settings_store_provider.dart';
 import 'storage/storage_failure.dart';
 import 'theme/theme_mode_provider.dart';
@@ -46,6 +48,7 @@ Future<List<Override>> bootstrapOverrides({
     deviceLocales: deviceLocales,
   );
   final themeMode = await loadThemeMode(store);
+  final squareDefaults = await loadSquareDefaults(store);
   String? zoneName;
   try {
     zoneName = await resolveDeviceZoneName();
@@ -60,6 +63,11 @@ Future<List<Override>> bootstrapOverrides({
     appLocaleProvider.overrideWithValue(locale),
     settingsStoreProvider.overrideWithValue(store),
     initialThemeModeProvider.overrideWithValue(themeMode),
+    initialSquareDefaultsProvider.overrideWithValue(squareDefaults),
+    // The Square screen reads these once, when it creates its state.
+    squareDefaultsProvider.overrideWith(
+      (ref) => ref.watch(squareDefaultsSettingProvider),
+    ),
     deviceZoneNameProvider.overrideWithValue(zoneName),
   ];
 }

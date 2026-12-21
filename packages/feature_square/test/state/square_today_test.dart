@@ -8,11 +8,28 @@ void main() {
   final april15 = anchorAtLocalMidnight(2026, 4, 15, plus2);
   final nov9 = DateTime.utc(2026, 11, 9, 12);
 
-  int? cell(SquareMode mode, OffsetDateTime anchor, DateTime now) =>
-      squareTodayCell(mode: mode, anchor: anchor, nowUtc: now, zone: plus2);
+  int? cell(
+    SquareMode mode,
+    OffsetDateTime anchor,
+    DateTime now, {
+    int stepHours = 4,
+  }) => squareTodayCell(
+    mode: mode,
+    anchor: anchor,
+    nowUtc: now,
+    zone: plus2,
+    stepHours: stepHours,
+  );
 
   test("dates mode: the design's anchor puts 9 Nov 2026 in cell 209", () {
     expect(cell(SquareMode.dates, april15, nov9), 209);
+  });
+
+  test('date and time mode counts blocks of the step', () {
+    final anchor = nowAnchor(DateTime.utc(2026, 12, 1, 6), plus2);
+    final now = anchor.instant.add(const Duration(hours: 13));
+    expect(cell(SquareMode.datetime, anchor, now), 4);
+    expect(cell(SquareMode.datetime, anchor, now, stepHours: 6), 3);
   });
 
   test('numbers mode has no today', () {

@@ -20,6 +20,7 @@ final class SquareCellLabels {
     required this.mode,
     required this.side,
     required this.anchor,
+    required this.stepHours,
     required this.zone,
     required this.zoneRevision,
   });
@@ -34,6 +35,9 @@ final class SquareCellLabels {
 
   /// The moment in the centre cell.
   final OffsetDateTime anchor;
+
+  /// The hours one cell spans in date and time mode.
+  final int stepHours;
 
   /// The zone date and time cells are shown in.
   final LocalTimeZone zone;
@@ -55,6 +59,7 @@ final class SquareCellLabels {
       mode: mode,
       anchor: anchor,
       n: n,
+      stepHours: stepHours,
       zone: zone,
     )?.date;
     return [
@@ -70,6 +75,7 @@ final class SquareCellLabels {
     required SquareMode mode,
     required int side,
     required OffsetDateTime anchor,
+    required int stepHours,
     required LocalTimeZone zone,
     required int zoneRevision,
     required String localeName,
@@ -78,6 +84,7 @@ final class SquareCellLabels {
       side == this.side &&
       anchor.instant == this.anchor.instant &&
       anchor.offsetMinutes == this.anchor.offsetMinutes &&
+      stepHours == this.stepHours &&
       zone == this.zone &&
       zoneRevision == this.zoneRevision &&
       localeName == _l.localeName;

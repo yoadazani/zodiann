@@ -5,15 +5,9 @@ import 'package:gann_core/gann_core.dart'
 
 import 'square_anchor.dart';
 import 'square_clock.dart';
+import 'square_defaults.dart';
 import 'square_derived.dart';
 import 'square_show_today.dart';
-
-/// The mode a fresh Square screen opens in (the reference screenshot's).
-/// ZOD-SET-004 later seeds a fresh screen from the saved defaults.
-const SquareMode defaultSquareMode = SquareMode.dates;
-
-/// The side a fresh Square screen opens with.
-const int defaultSquareSize = 17;
 
 bool _validSize(int size) =>
     size >= SquareConfig.minSize && size <= SquareConfig.maxSize && size.isOdd;
@@ -30,15 +24,19 @@ bool _validSize(int size) =>
 /// (`squareShownCell`), so the screen always has a selected cell.
 @immutable
 final class SquareState {
-  /// A state at [anchor]; the mode and size default to [defaultSquareMode] and
-  /// [defaultSquareSize] with no cell tapped.
+  /// A state at [anchor]; the mode, size and step default to
+  /// [defaultSquareMode], [defaultSquareSize] and [defaultSquareStepHours]
+  /// with no cell tapped. A fresh screen's state takes them from
+  /// `squareDefaultsProvider` instead.
   SquareState({
     required this.anchor,
     this.mode = defaultSquareMode,
     this.size = defaultSquareSize,
+    this.stepHours = defaultSquareStepHours,
     this.customSize = false,
     this.pickedCell,
   }) : assert(_validSize(size), 'size must be odd, between 3 and 61'),
+       assert(stepHours >= 1, 'stepHours must be at least 1'),
        assert(
          squareSelectionIsValid(size: size, selectedCell: pickedCell),
          'the picked cell must be in the square',
@@ -49,6 +47,10 @@ final class SquareState {
 
   /// The side length: odd, 3 to 61.
   final int size;
+
+  /// The hours one cell spans in date and time mode (SQ-4): a whole number,
+  /// at least 1. Seeded from the saved default; a saved square carries its own.
+  final int stepHours;
 
   /// Whether the user chose Custom in the size control (ZOD-SQR-003). The
   /// control also shows Custom for any side that is not a preset, so a loaded
@@ -69,6 +71,7 @@ final class SquareState {
   SquareState copyWith({
     SquareMode? mode,
     int? size,
+    int? stepHours,
     int? pickedCell,
     OffsetDateTime? anchor,
     bool? customSize,
@@ -77,6 +80,7 @@ final class SquareState {
     anchor: anchor ?? this.anchor,
     mode: mode ?? this.mode,
     size: size ?? this.size,
+    stepHours: stepHours ?? this.stepHours,
     customSize: customSize ?? this.customSize,
     pickedCell: clearPick ? null : (pickedCell ?? this.pickedCell),
   );
@@ -87,15 +91,18 @@ final class SquareState {
       other.mode == mode &&
       other.anchor == anchor &&
       other.size == size &&
+      other.stepHours == stepHours &&
       other.customSize == customSize &&
       other.pickedCell == pickedCell;
 
   @override
-  int get hashCode => Object.hash(mode, size, customSize, anchor, pickedCell);
+  int get hashCode =>
+      Object.hash(mode, size, stepHours, customSize, anchor, pickedCell);
 
   @override
   String toString() =>
-      'SquareState(mode: ${mode.name}, size: $size, customSize: $customSize, '
+      'SquareState(mode: ${mode.name}, size: $size, stepHours: $stepHours, '
+      'customSize: $customSize, '
       'anchor: $anchor, '
       'pickedCell: $pickedCell)';
 }
@@ -103,12 +110,20 @@ final class SquareState {
 /// Changes the Square screen's state (ZOD-SQR-001).
 class SquareController extends Notifier<SquareState> {
   @override
-  SquareState build() => SquareState(
-    anchor: todayAnchor(
-      ref.read(squareClockProvider)(),
-      ref.read(squareTimeZoneProvider),
-    ),
-  );
+  SquareState build() {
+    // Read, never watched: the defaults seed a new state, and a change to
+    // them must not rebuild (and so reset) one that exists (ZOD-SET-004).
+    final defaults = ref.read(squareDefaultsProvider);
+    return SquareState(
+      anchor: todayAnchor(
+        ref.read(squareClockProvider)(),
+        ref.read(squareTimeZoneProvider),
+      ),
+      mode: defaults.mode,
+      size: defaults.size,
+      stepHours: defaults.stepHours,
+    );
+  }
 
   /// Switches the mode. The size and a tapped cell are kept (SQ-1); an
   /// untapped selection follows today in the new mode.
@@ -202,6 +217,7 @@ class SquareController extends Notifier<SquareState> {
       anchor: state.anchor,
       nowUtc: ref.read(squareClockProvider)(),
       zone: ref.read(squareTimeZoneProvider),
+      stepHours: state.stepHours,
     );
     final SquareState next;
     switch (plan) {

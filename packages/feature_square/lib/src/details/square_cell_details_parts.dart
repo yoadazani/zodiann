@@ -178,6 +178,7 @@ class SquareCellDate extends StatelessWidget {
     required this.facts,
     required this.mode,
     required this.anchor,
+    required this.stepHours,
     required this.zone,
     this.layout = SquareCellDetailsLayout.column,
   });
@@ -194,6 +195,9 @@ class SquareCellDate extends StatelessWidget {
   /// The moment in the centre cell.
   final OffsetDateTime anchor;
 
+  /// The hours one cell spans in date and time mode.
+  final int stepHours;
+
   /// The zone date-and-time mode shows its moment in.
   final LocalTimeZone zone;
 
@@ -204,6 +208,7 @@ class SquareCellDate extends StatelessWidget {
       mode: mode,
       anchor: anchor,
       n: facts.n,
+      stepHours: stepHours,
       zone: zone,
     );
     if (lines == null) return const SizedBox.shrink();

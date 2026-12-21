@@ -191,7 +191,7 @@ void main() {
   });
 
   testWidgets(
-    'the empty panels lay out at 320 px and 2.0 text scale, EN and HE',
+    'the panels (the filled ones and the empty ones) lay out at 320 px and 2.0 text scale, EN and HE',
     (tester) async {
       for (final locale in const [Locale('en'), Locale('he')]) {
         await pumpAt(

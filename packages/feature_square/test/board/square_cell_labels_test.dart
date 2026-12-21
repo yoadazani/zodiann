@@ -29,11 +29,13 @@ Future<ZodiannLocalizations> _l10n(
 SquareCellLabels _labels(
   ZodiannLocalizations l, [
   SquareMode mode = SquareMode.numbers,
+  int stepHours = 4,
 ]) => SquareCellLabels(
   l,
   mode: mode,
   side: 13,
   anchor: _anchor,
+  stepHours: stepHours,
   zone: _zone,
   zoneRevision: 0,
 );
@@ -55,6 +57,13 @@ void main() {
     expect(labels[plain], 'Cell $plain');
   });
 
+  testWidgets('the step shows in a date and time label', (tester) async {
+    final l = await _l10n(tester);
+    final four = _labels(l, SquareMode.datetime)[2];
+    final six = _labels(l, SquareMode.datetime, 6)[2];
+    expect(six, isNot(four));
+  });
+
   testWidgets('date modes add the long date, and the time', (tester) async {
     final l = await _l10n(tester);
     for (final mode in [SquareMode.dates, SquareMode.datetime]) {
@@ -63,6 +72,7 @@ void main() {
         mode: mode,
         anchor: _anchor,
         n: 2,
+        stepHours: 4,
         zone: _zone,
       )!.date;
       expect(_labels(l, mode)[2], 'Cell 2, $date, Axis');
@@ -86,12 +96,14 @@ void main() {
       SquareMode mode = SquareMode.numbers,
       int side = 13,
       OffsetDateTime? anchor,
+      int stepHours = 4,
       int zoneRevision = 0,
       String localeName = 'en',
     }) => labels.isFor(
       mode: mode,
       side: side,
       anchor: anchor ?? _anchor,
+      stepHours: stepHours,
       zone: _zone,
       zoneRevision: zoneRevision,
       localeName: localeName,
@@ -100,6 +112,7 @@ void main() {
     expect(fits(mode: SquareMode.dates), isFalse);
     expect(fits(side: 11), isFalse);
     expect(fits(anchor: anchorAtLocalMidnight(2026, 4, 16, _zone)), isFalse);
+    expect(fits(stepHours: 6), isFalse);
     expect(fits(zoneRevision: 1), isFalse);
     expect(fits(localeName: 'he'), isFalse);
   });

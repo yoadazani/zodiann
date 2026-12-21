@@ -202,9 +202,9 @@ class _SquareBoardState extends ConsumerState<SquareBoard> {
   @override
   Widget build(BuildContext context) {
     // A state field that changes a label must be listed here too.
-    final (mode, size, anchor, pickedCell) = ref.watch(
+    final (mode, size, anchor, pickedCell, stepHours) = ref.watch(
       squareStateProvider.select(
-        (s) => (s.mode, s.size, s.anchor, s.pickedCell),
+        (s) => (s.mode, s.size, s.anchor, s.pickedCell, s.stepHours),
       ),
     );
     final zone = ref.watch(squareTimeZoneProvider);
@@ -239,6 +239,7 @@ class _SquareBoardState extends ConsumerState<SquareBoard> {
                     mode: mode,
                     side: size,
                     anchor: anchor,
+                    stepHours: stepHours,
                     zone: zone,
                     zoneRevision: zoneRevision,
                     localeName: l10n.localeName,
@@ -248,6 +249,7 @@ class _SquareBoardState extends ConsumerState<SquareBoard> {
                   mode: mode,
                   side: size,
                   anchor: anchor,
+                  stepHours: stepHours,
                   zone: zone,
                   zoneRevision: zoneRevision,
                 );
@@ -256,7 +258,7 @@ class _SquareBoardState extends ConsumerState<SquareBoard> {
                 mode: mode,
                 side: size,
                 anchor: anchor,
-                stepHours: squareStepHours,
+                stepHours: stepHours,
                 zone: zone,
                 zoneRevision: zoneRevision,
                 cellSize: widget.cellSize,
