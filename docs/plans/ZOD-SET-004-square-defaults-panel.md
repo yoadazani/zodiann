@@ -64,7 +64,7 @@ Sequential, native (`executing-plans`). No subagents: Tasks 1 to 3 change the sa
 | `packages/feature_square/lib/src/state/square_derived.dart` | remove `squareStepHours` |
 | `.../state/square_today.dart`, `square_show_today.dart` | take `stepHours` |
 | `.../details/square_cell_details_text.dart` | `squareCellDateLines` takes `stepHours` |
-| `.../details/square_cell_details_parts.dart` | `SquareCellDetailsDate` gets a `stepHours` field |
+| `.../details/square_cell_details_parts.dart` | `SquareCellDate` gets a `stepHours` field |
 | `.../board/square_cell_labels.dart`, `canvas/square_cell_semantics.dart` | `SquareCellLabels` gets a `stepHours` field compared in `isFor`; semantics pass it |
 | `.../board/square_board.dart`, `today/square_today_host.dart` | read `state.stepHours`; the host's `select` becomes `(s.mode, s.anchor, s.stepHours)` |
 | `packages/feature_square/lib/feature_square.dart` | export `square_defaults.dart` |
@@ -95,7 +95,7 @@ Sequential, native (`executing-plans`). No subagents: Tasks 1 to 3 change the sa
 
 ### Task 2: replace the `squareStepHours` constant (TDD)
 
-- [ ] Find every caller: `grep -rn "squareTodayCell(\|squareShowTodayPlan(\|squareCellDateLines(\|SquareCellLabels(\|SquareCellDetailsDate(\|squareStepHours" packages/*/test apps/*/test`. Failing tests first: change every test that calls them (at least `square_board_test`, `square_cell_semantics_test`, `square_cell_date_lines_test`, `square_show_today_test`, `square_today_summary_test`, and `board/square_cell_labels_test.dart` and `state/square_today_test.dart`, which do not name the constant but call the changed functions) to pass an explicit step, and add a case at step 6 for each: `squareTodayCell` (datetime, 6 h blocks), `squareShowTodayPlan` (side for a 6 h block), `squareCellDateLines` (date, time and "N hours after" at 6), the board's canvas label for cell 2 at 6 h, `SquareController.showUpToToday` with `stepHours: 6` (T-EX-3's UI counterpart); `SquareCellLabels.isFor` is false after only the step changes; the today host recomputes its cell when only `stepHours` changes; `SquareCellDetailsDate` shows the 6 h distance.
+- [ ] Find every caller: `grep -rn "squareTodayCell(\|squareShowTodayPlan(\|squareCellDateLines(\|SquareCellLabels(\|SquareCellDate(\|squareStepHours" packages/*/test apps/*/test`. Failing tests first: change every test that calls them (at least `square_board_test`, `square_cell_semantics_test`, `square_cell_date_lines_test`, `square_show_today_test`, `square_today_summary_test`, and `board/square_cell_labels_test.dart` and `state/square_today_test.dart`, which do not name the constant but call the changed functions) to pass an explicit step, and add a case at step 6 for each: `squareTodayCell` (datetime, 6 h blocks), `squareShowTodayPlan` (side for a 6 h block), `squareCellDateLines` (date, time and "N hours after" at 6), the board's canvas label for cell 2 at 6 h, `SquareController.showUpToToday` with `stepHours: 6` (T-EX-3's UI counterpart); `SquareCellLabels.isFor` is false after only the step changes; the today host recomputes its cell when only `stepHours` changes; `SquareCellDate` shows the 6 h distance.
 - [ ] Run each touched test file (`cd packages/feature_square; ../../.fvm/flutter_sdk/bin/flutter test <files>`). Expected: FAIL. Compile errors on the missing parameters are an accepted RED reason; for the behavioural cases, first add each new parameter with a temporary default of 4, watch the step-6 cases fail on the old behaviour, then remove the default (no git stash).
 - [ ] Implement: add `required int stepHours` to `squareTodayCell`, `squareShowTodayPlan`, `squareCellDateLines`; callers pass `state.stepHours` (board, today host, `showUpToToday`, details parts); `SquareCellLabels` stores it, compares it in `isFor` and `square_cell_semantics.dart` passes it (otherwise labels cached under an old step would be reused); the today host's `select` includes it. Delete `squareStepHours` and fix the doc comments that name it.
 - [ ] Add an architecture guard (`test/architecture/square_step_hours_state_test.dart`, repo-root `test/architecture/`, not in the package): no identifier `squareStepHours` in `feature_square/lib` and no integer literal `4` passed as `stepHours:`.
@@ -173,7 +173,7 @@ Verdict: approve after corrections. No Critical findings; no spec conflict or de
 |---|---|---|---|
 | I1 | Important | `square_arch3_test.dart` expects exactly three injection providers | Applied (Task 1) |
 | I2 | Important | Task 2's test list missed `square_cell_labels_test` and `square_today_test` | Applied (Task 2: grep-driven list) |
-| I3 | Important | Stale-input keys: `SquareCellLabels.isFor`, the today host's `select`, `SquareCellDetailsDate` | Applied (File Structure, Task 2, new tests) |
+| I3 | Important | Stale-input keys: `SquareCellLabels.isFor`, the today host's `select`, `SquareCellDate` | Applied (File Structure, Task 2, new tests) |
 | I4 | Important | No concrete run commands or expected results | Applied (every task) |
 | I5 | Important | The `squareInjectionProviders` allowlist change was under-specified | Applied (Task 1) |
 | I6 | Important | Provider names were inconsistent | Applied (`squareDefaultsSettingProvider`, `initialSquareDefaultsProvider`) |
@@ -197,3 +197,10 @@ Open items: O1 to O4 above (for the owner).
 ### Owner approval and revision (2026-12-21)
 
 The owner approved the plan with clarifications: O1 and O3 approved; O2 approved with the exact English and Hebrew stepper-button labels written into the plan (O2, Task 4); O4 decided: the specification now says `stepHours` × (n−1) with 4 as the default (edited in `assets/zodiann-specification.md`). These are text and documentation changes only: no scope, interface, test, command or behaviour change in the code plan, so no further review round was run (not a material revision under the workflow).
+
+## Implementation notes (2026-12-21)
+
+- The widget the plan called `SquareCellDetailsDate` is `SquareCellDate` in the code; the plan now uses the real name.
+- **Found in Task 5 (a change beyond the plan):** at 320 px and text scale 2.0 the orb stepper with the approved value text ("4 hours") was 12 px wider than its slot (the stepper was built for short values such as "±8°"). The placement fallback the plan named (`endBelowOnPhone`) is used for the step row but does not give enough room. Fix: in `zodiann_orb_stepper.dart` the value text is wrapped in a `Flexible` and a `FittedBox(scaleDown)`, so only the value text shrinks when the slot is too narrow; the 44 px button slots and the natural width with room are unchanged (the existing stepper tests and all shared_ui goldens pass; a new test pins the narrow case). Strictly this touches a shared component of ZOD-UI-007; it is recorded here so the reviewer and the owner see it.
+- `gann_core` moved from `dev_dependencies` to `dependencies` of `apps/astro_mobile` (the saved default mode is a `SquareMode`).
+- No golden for the panel: the golden harness lives in `packages/shared_ui/test/goldens` and covers its components only.
