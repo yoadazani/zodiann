@@ -114,7 +114,7 @@ Mode names reuse `squareModeNumbers`, `squareModeDates`, `squareModeDateTime`; t
 
 **Interfaces:** Produces `SavedSquareThumbnail({Key? key, required int size, required List<HighlightRule> highlights, double extent = 52})` and a pure `List<ThumbnailCell> thumbnailCells(int size, List<HighlightRule> highlights)` (row-major, `side = min(size, 13)`; `enum ThumbnailCell { plain, axis, diagonal, eighth, center }`).
 
-- [ ] Tests (red first), `thumbnailCells`: side is `min(size, 13)` (size 9 gives 81 cells, 43 gives 169); the middle cell is `center`; **literal pins that do not call `classifyHighlight`** (so a wrong order, offset or center cannot pass by repeating the implementation): size 3 is `[diagonal, axis, diagonal, axis, center, axis, diagonal, axis, diagonal]` row-major; size 5 has exactly 8 `axis` cells (the row and column through the center, minus the center) and 8 `diagonal` cells (the two diagonals, minus the center); the size 43 list has 169 cells and equals the size 13 list; the number of `axis` cells in size 9 is the count derived once by hand from the spiral (the four axes, four rings: 16) and pinned as a literal; plus one cross-check that every cell equals `classifyHighlight(spiralCell(spiralNumberAt(x, y)))`; with `highlights` missing the `eighths` rule (use `defaultHighlightRules` minus that id) no cell is `eighth`, and with an empty list no cell but the center is coloured. Widget test: it is `52 × 52` under both `TextDirection.ltr` and `rtl`, and its painter is given the same cell list in both (the painter exposes its `cells` for the assertion), so the pattern never mirrors; it adds no semantics node (`ExcludeSemantics`). Run `flutter test test/saved/saved_square_thumbnail_test.dart`: FAIL.
+- [ ] Tests (red first), `thumbnailCells`: side is `min(size, 13)` (size 9 gives 81 cells, 43 gives 169); the middle cell is `center`; **literal pins that do not call `classifyHighlight`, all using `defaultHighlightRules`** (so a wrong order, offset or center cannot pass by repeating the implementation): size 3 is `[diagonal, axis, diagonal, axis, center, axis, diagonal, axis, diagonal]` row-major; size 5 has exactly 8 `axis` cells (the row and column through the center, minus the center) and 8 `diagonal` cells (the two diagonals, minus the center); the size 43 list has 169 cells and equals the size 13 list; the number of `axis` cells in size 9 is the count derived once by hand from the spiral (the four axes, four rings: 16) and pinned as a literal; plus one cross-check that every cell equals `classifyHighlight(spiralCell(spiralNumberAt(x, y)))`; with `highlights` missing the `eighths` rule (use `defaultHighlightRules` minus that id) no cell is `eighth`, and with an empty list no cell but the center is coloured. Widget test: it is `52 × 52` under both `TextDirection.ltr` and `rtl`, and its painter is given the same cell list in both (the painter exposes its `cells` for the assertion), so the pattern never mirrors; it adds no semantics node (`ExcludeSemantics`). Run `flutter test test/saved/saved_square_thumbnail_test.dart`: FAIL.
 - [ ] Implement: a `CustomPaint` painter reading `Theme.of(context).extension<SquareColors>()` (cell fill `cellFill`, gap `cellLine` 1 px, border radius 3, 1 px border, `axis`, `diag`, `eighthFill`, `center`), size `extent` square, `Directionality(textDirection: TextDirection.ltr)` inside so cell order never mirrors, wrapped in `ExcludeSemantics`. Dimension constants (1 px gap, radius 3) come from existing tokens where one exists; if none fits, add them as named private constants (the dimension-literal guard lists the accepted places).
 - [ ] Re-run: PASS. Commit: `feat(ZOD-DAT-001): saved square thumbnail`.
 
@@ -188,3 +188,13 @@ Verdict: needs one product decision, then approve after corrections. No Critical
 | N1 | Needs user decision | Thumbnail has no "today" cell, unlike the mock | Decided: omit it (D4 stands; recorded in the task notes as a known difference from the mock) |
 
 Open items: none. D3 (size label rule over the mock's 43×43 row) is unchanged and flagged for the PR.
+
+### Round 2 (`plan-reviewer`, focused on the revision)
+
+Verdict: approve. No Critical or Important findings; I1 to I4, M1 to M5 and N1 confirmed resolved, thumbnail pins re-derived by hand from `spiralCell` and `classifyHighlight`, no stale wording.
+
+| ID | Severity | Finding | Done |
+|---|---|---|---|
+| M6 | Minor | Literal thumbnail pins hold only with `defaultHighlightRules`; the bullet did not say so | Applied (Task 3) |
+
+Open items: none.
