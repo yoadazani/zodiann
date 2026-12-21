@@ -60,7 +60,7 @@ Future<List<Override>> bootstrapOverrides({
     ...await ephemerisOverrides(ephemeris),
     storageFailureReporterProvider.overrideWithValue(failureReporter),
     earlyStorageFailuresProvider.overrideWithValue(UnmodifiableListView(heard)),
-    appLocaleProvider.overrideWithValue(locale),
+    initialAppLocaleProvider.overrideWithValue(locale),
     settingsStoreProvider.overrideWithValue(store),
     initialThemeModeProvider.overrideWithValue(themeMode),
     initialSquareDefaultsProvider.overrideWithValue(squareDefaults),

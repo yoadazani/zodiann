@@ -51,6 +51,8 @@ No direct design reference applies — behavioral persistence layered on already
   - **Stale values:** a stale or unknown value lands on the wheel (tested).
   - **Precedence:** a platform deep link (a `defaultRouteName` other than `/`) takes precedence over the restored `initialLocation` (go_router `_effectiveInitialLocation`).
 
+- **From ZOD-DAT-010 (2026-12-21):** "Delete all data" returns the app to first launch in place. Store the saved screen through `SettingsStore` so `clear()` removes it, **and write it through `settingsWriteQueueProvider`, never directly**, so the wipe can hold the write, and reset any in-memory copy of it in `delete_all_data.dart`, as the retained `squareStateProvider` and `wheelStateProvider` are now invalidated there (they are the examples of in-memory state the wipe must reset).
+
 ---
 
 *Part of the [Zodiann development task breakdown](../TASKS.md). Source category: "Settings & Persistence" — see [`../TASKS.md`](../TASKS.md) for the full index, execution order, and open decisions.*

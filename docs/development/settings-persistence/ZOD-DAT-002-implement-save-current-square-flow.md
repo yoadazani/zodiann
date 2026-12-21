@@ -46,6 +46,8 @@ Implement the primary action that captures the Square screen's current mode/anch
 
 - **iOS split (2026-11-24, owner decision):** the iOS side of the backup item above (`NSURLIsExcludedFromBackupKey`, iCloud) is [ZOD-IOS-003](../ios/tasks/ZOD-IOS-003-verify-local-storage-on-ios-and-exclude-it-from-icloud-backup.md). Android Auto Backup is already off (ZOD-L10-002), so this task is not held up by it on Android; the exclusion must be in place before an iOS production build wires the stores.
 
+- **From ZOD-DAT-010 (2026-12-21):** "Delete all data" already deletes saved squares through `squareStoreProvider` (`apps/astro_mobile/lib/src/storage/square_store_provider.dart`, `Provider<SquareStore?>`, `null` by default). **Bind it here:** `openSquareStore(file, reporter: <the app's StorageFailureReporter>)`, and pass the reporter so the store's own failures reach the storage banner. **When this task closes, run the in-app check** (save a square, then Settings, Delete all data, confirm, and confirm the saved list is empty), then tick ZOD-DAT-010 criterion 1 and set ZOD-DAT-010 Done.
+
 ---
 
 *Part of the [Zodiann development task breakdown](../TASKS.md). Source category: "Settings & Persistence" — see [`../TASKS.md`](../TASKS.md) for the full index, execution order, and open decisions.*

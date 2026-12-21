@@ -6,6 +6,7 @@ import 'package:gann_core/gann_core.dart' show SquareMode;
 import 'package:shared_storage/shared_storage.dart';
 
 import '../storage/settings_store_provider.dart';
+import '../storage/settings_write_queue.dart';
 
 /// Where the default mode is saved: `numbers`, `dates` or `datetime` (the
 /// [SquareMode] names, never display text).
@@ -84,11 +85,12 @@ final Provider<SquareDefaults> initialSquareDefaultsProvider =
 /// **App-level, not a feature contract:** `bootstrapOverrides` hands its value
 /// to `feature_square` through `squareDefaultsProvider`.
 final class SquareDefaultsController extends Notifier<SquareDefaults> {
-  // Writes run one after another, so the last choice is the last one stored.
-  Future<void> _pending = Future<void>.value();
-
   @override
   SquareDefaults build() => ref.read(initialSquareDefaultsProvider);
+
+  /// Back to the factory defaults without writing: a fresh install has no saved
+  /// defaults. Used after "Delete all data".
+  void reset() => state = squareFactoryDefaults;
 
   /// Sets the default mode and saves it. The current mode does nothing.
   void setMode(SquareMode mode) {
@@ -134,22 +136,8 @@ final class SquareDefaultsController extends Notifier<SquareDefaults> {
   void _save<T>(SettingsKey<T> key, T value) {
     final store = ref.read(settingsStoreProvider);
     if (store == null) return;
-    _pending = _pending.then((_) => _write(store, key, value));
-  }
-
-  Future<void> _write<T>(
-    SettingsStore store,
-    SettingsKey<T> key,
-    T value,
-  ) async {
-    try {
-      await store.write(key, value);
-    } on StorageException {
-      // Not saved; reported by the store. The new value stays for the session.
-    } catch (e, st) {
-      // A bug: surface it without breaking the chain of later writes.
-      Zone.current.handleUncaughtError(e, st);
-    }
+    // The shared queue keeps the order and lets "Delete all data" hold writes.
+    ref.read(settingsWriteQueueProvider).enqueue(() => store.write(key, value));
   }
 }
 
