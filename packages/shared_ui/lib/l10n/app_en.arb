@@ -200,6 +200,34 @@
   "@settingsPanelWheelComputation": {
     "description": "Title of the Wheel and computation panel on the Settings screen (kit.js wheelSettings)."
   },
+  "settingsThemeLabel": "Theme",
+  "@settingsThemeLabel": {
+    "description": "Label of the theme row in the Appearance panel; also the screen-reader name of its System, Dark, Light control (kit.js theme)."
+  },
+  "settingsThemeSystem": "System",
+  "@settingsThemeSystem": {
+    "description": "Theme option that follows the device's light or dark setting (kit.js system)."
+  },
+  "settingsThemeDark": "Dark",
+  "@settingsThemeDark": {
+    "description": "Theme option that always uses the dark theme (kit.js dark)."
+  },
+  "settingsThemeLight": "Light",
+  "@settingsThemeLight": {
+    "description": "Theme option that always uses the light theme (kit.js light)."
+  },
+  "settingsReducedMotionLabel": "Reduced motion",
+  "@settingsReducedMotionLabel": {
+    "description": "Label of the read-only reduced-motion row in the Appearance panel (kit.js motionPref)."
+  },
+  "settingsReducedMotionHint": "Playback and automatic rotation jump without animation",
+  "@settingsReducedMotionHint": {
+    "description": "Hint under the reduced-motion row: what reduced motion does (settings.html)."
+  },
+  "settingsReducedMotionValue": "Follows the system setting",
+  "@settingsReducedMotionValue": {
+    "description": "Read-only value of the reduced-motion row: the app does not override the device's accessibility setting (kit.js motionPrefV, NFR-X6)."
+  },
   "screenAboutTitle": "About and sources",
   "@screenAboutTitle": {
     "description": "Top-bar title of the About and sources screen (kit.js about)."

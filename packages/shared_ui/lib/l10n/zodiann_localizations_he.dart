@@ -162,6 +162,28 @@ class ZodiannLocalizationsHe extends ZodiannLocalizations {
   String get settingsPanelWheelComputation => 'גלגל וחישוב';
 
   @override
+  String get settingsThemeLabel => 'ערכת נושא';
+
+  @override
+  String get settingsThemeSystem => 'מערכת';
+
+  @override
+  String get settingsThemeDark => 'כהה';
+
+  @override
+  String get settingsThemeLight => 'בהירה';
+
+  @override
+  String get settingsReducedMotionLabel => 'תנועה מופחתת';
+
+  @override
+  String get settingsReducedMotionHint =>
+      'ניגון וסיבוב אוטומטי קופצים ללא אנימציה';
+
+  @override
+  String get settingsReducedMotionValue => 'לפי הגדרת המערכת';
+
+  @override
   String get screenAboutTitle => 'אודות ומקורות';
 
   @override
