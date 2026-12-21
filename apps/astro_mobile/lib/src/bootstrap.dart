@@ -19,8 +19,8 @@ import 'theme/theme_mode_provider.dart';
 /// source chosen from [ephemeris] (ZOD-EPH-002), the language the app starts
 /// in (ZOD-L10-002: saved, or detected from [deviceLocales] and saved on the
 /// first launch), the saved theme mode and the settings [store] itself
-/// (ZOD-SET-003), and the device's zone name ([resolveDeviceZoneName], null when
-/// unknown: ZOD-WHL-014).
+/// (ZOD-SET-003), and the device's zone name ([resolveDeviceZoneName], null
+/// when unknown: ZOD-WHL-014).
 ///
 /// [reporter] is the one the [store] reports failures on (ZOD-NFR-014). It is
 /// listened to before the first storage read, and that listener is kept for the

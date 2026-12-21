@@ -146,6 +146,7 @@ void main() {
         tester.getSemantics(value),
         isNot(isSemantics(hasTapAction: true)),
       );
+      expect(tester.getSemantics(value), isNot(isSemantics(isFocusable: true)));
       handle.dispose();
     });
   });
