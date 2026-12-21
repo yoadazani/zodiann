@@ -177,8 +177,9 @@ void main() {
     // and the device zone name (ZOD-WHL-014), its crossing search
     // (ZOD-WHL-021), its delta T forecast check (ZOD-NFR-017), the storage
     // failure reporter and the failures heard at startup (ZOD-NFR-014), and the
-    // language resolved before the first frame.
-    expect(overrides.length, appOverrides.length + 9);
+    // language resolved before the first frame, and the settings store with the
+    // saved theme mode (ZOD-SET-003).
+    expect(overrides.length, appOverrides.length + 11);
     expect(find.byType(ZodiannApp), findsOneWidget);
     await tester.pumpAndSettle();
     // The real wheel screen mounts under the real wiring (ZOD-WHL-025).
