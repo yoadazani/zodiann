@@ -402,6 +402,48 @@ abstract class ZodiannLocalizations {
   /// **'Wheel and computation'**
   String get settingsPanelWheelComputation;
 
+  /// Label of the theme row in the Appearance panel; also the screen-reader name of its System, Dark, Light control (kit.js theme).
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get settingsThemeLabel;
+
+  /// Theme option that follows the device's light or dark setting (kit.js system).
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get settingsThemeSystem;
+
+  /// Theme option that always uses the dark theme (kit.js dark).
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get settingsThemeDark;
+
+  /// Theme option that always uses the light theme (kit.js light).
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get settingsThemeLight;
+
+  /// Label of the read-only reduced-motion row in the Appearance panel (kit.js motionPref).
+  ///
+  /// In en, this message translates to:
+  /// **'Reduced motion'**
+  String get settingsReducedMotionLabel;
+
+  /// Hint under the reduced-motion row: what reduced motion does (settings.html).
+  ///
+  /// In en, this message translates to:
+  /// **'Playback and automatic rotation jump without animation'**
+  String get settingsReducedMotionHint;
+
+  /// Read-only value of the reduced-motion row: the app does not override the device's accessibility setting (kit.js motionPrefV, NFR-X6).
+  ///
+  /// In en, this message translates to:
+  /// **'Follows the system setting'**
+  String get settingsReducedMotionValue;
+
   /// Top-bar title of the About and sources screen (kit.js about).
   ///
   /// In en, this message translates to:

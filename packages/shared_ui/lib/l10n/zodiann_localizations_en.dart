@@ -162,6 +162,28 @@ class ZodiannLocalizationsEn extends ZodiannLocalizations {
   String get settingsPanelWheelComputation => 'Wheel and computation';
 
   @override
+  String get settingsThemeLabel => 'Theme';
+
+  @override
+  String get settingsThemeSystem => 'System';
+
+  @override
+  String get settingsThemeDark => 'Dark';
+
+  @override
+  String get settingsThemeLight => 'Light';
+
+  @override
+  String get settingsReducedMotionLabel => 'Reduced motion';
+
+  @override
+  String get settingsReducedMotionHint =>
+      'Playback and automatic rotation jump without animation';
+
+  @override
+  String get settingsReducedMotionValue => 'Follows the system setting';
+
+  @override
   String get screenAboutTitle => 'About and sources';
 
   @override

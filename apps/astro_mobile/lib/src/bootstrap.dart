@@ -10,14 +10,17 @@ import 'di/device_zone.dart';
 import 'di/ephemeris_wiring.dart';
 import 'localization/app_locale_provider.dart';
 import 'localization/language.dart';
+import 'storage/settings_store_provider.dart';
 import 'storage/storage_failure.dart';
+import 'theme/theme_mode_provider.dart';
 
 /// Everything `main()` resolves before the first frame, as the overrides for
 /// the root `ProviderScope`: the DI bindings ([appOverrides]), the position
 /// source chosen from [ephemeris] (ZOD-EPH-002), the language the app starts
 /// in (ZOD-L10-002: saved, or detected from [deviceLocales] and saved on the
-/// first launch) and the device's zone name ([resolveDeviceZoneName], null when
-/// unknown: ZOD-WHL-014).
+/// first launch), the saved theme mode and the settings [store] itself
+/// (ZOD-SET-003), and the device's zone name ([resolveDeviceZoneName], null
+/// when unknown: ZOD-WHL-014).
 ///
 /// [reporter] is the one the [store] reports failures on (ZOD-NFR-014). It is
 /// listened to before the first storage read, and that listener is kept for the
@@ -42,6 +45,7 @@ Future<List<Override>> bootstrapOverrides({
     store: store,
     deviceLocales: deviceLocales,
   );
+  final themeMode = await loadThemeMode(store);
   String? zoneName;
   try {
     zoneName = await resolveDeviceZoneName();
@@ -54,6 +58,8 @@ Future<List<Override>> bootstrapOverrides({
     storageFailureReporterProvider.overrideWithValue(failureReporter),
     earlyStorageFailuresProvider.overrideWithValue(UnmodifiableListView(heard)),
     appLocaleProvider.overrideWithValue(locale),
+    settingsStoreProvider.overrideWithValue(store),
+    initialThemeModeProvider.overrideWithValue(themeMode),
     deviceZoneNameProvider.overrideWithValue(zoneName),
   ];
 }

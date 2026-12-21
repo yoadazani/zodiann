@@ -6,7 +6,7 @@
 - **Category:** [Settings & Persistence](../README.md#settings-persistence) (`settings-persistence/`)
 - **Phase:** Phase 4
 - **Priority:** High
-- **Status:** Not Started
+- **Status:** Done (see task notes)
 - **Scope:** MVP
 
 ## Description
@@ -24,8 +24,8 @@ Build theme selection and the reduced-motion status row.
 
 ## Acceptance Criteria
 
-- [ ] Switching theme updates the whole app immediately, no restart.
-- [ ] Theme choice persists across app restarts (ZOD-FND-006).
+- [x] Switching theme updates the whole app immediately, no restart.
+- [x] Theme choice persists across app restarts (ZOD-FND-006).
 
 ## Dependencies
 
@@ -41,7 +41,10 @@ Build theme selection and the reduced-motion status row.
 
 ## Notes
 
-`themeModeProvider` (`apps/astro_mobile/lib/src/theme/theme_mode_provider.dart`, ZOD-FND-013) already switches the running app's theme mode (default: system). It is an app-level placeholder, not a contract for feature packages: this task decides where the picker's provider contract lives, and ZOD-SET-007 / ZOD-FND-006 persist the choice.
+- **Decided here (2026-12-21):** `themeModeProvider` (`apps/astro_mobile/lib/src/theme/theme_mode_provider.dart`) stays an app-level provider: only the app and the Settings screen (also in the app) read the theme, so no feature-accessible contract is needed. The choice is **persisted by this task** (acceptance criterion 2), not by ZOD-SET-007: `themeKey = SettingsKey<String>('theme')` with the value `system`, `dark` or `light`, read in `bootstrapOverrides` before the first frame and written on every change through the new app-level `settingsStoreProvider`. ZOD-SET-007 must include or migrate that key (see its Notes).
+- **Verified by tests, and by eye once:** the live switch, the saved choice and the restart (one store across two real startups) are proved by tests; the layout by geometry at 1100, 834, 390 and 320 px, English and Hebrew, text scale 1.0 and 2.0. The Appearance panel was rendered once on the host with the real fonts and compared by eye against the three reference screenshots (no pixel comparison). It was then verified on a physical phone (2026-12-21; see PROGRESS Verification).
+- The Reduced motion row states the task's text and adds no setting. The app follows the system preference where it animates (the wheel table and crossings panel, the square board and scroller, the drawer route, the body chip); verifying NFR-X6 across all motion belongs to the NFR tasks.
+- Plan: `docs/plans/ZOD-SET-003-appearance-panel.md`.
 
 ---
 
