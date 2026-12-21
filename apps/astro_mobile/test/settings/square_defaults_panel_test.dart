@@ -365,6 +365,19 @@ void main() {
                 textScale: scale,
               );
               expect(tester.takeException(), isNull);
+              // Both buttons sit inside the stepper's bordered box (the row
+              // must not stretch the stepper: its plus button follows the
+              // control's edge, not the box's).
+              final box = tester.getRect(
+                find.byKey(const ValueKey('zodiann-stepper-box')),
+              );
+              for (final key in const [
+                'zodiann-stepper-minus-area',
+                'zodiann-stepper-plus-area',
+              ]) {
+                final c = tester.getCenter(find.byKey(ValueKey(key)));
+                expect(box.inflate(1).contains(c), isTrue, reason: key);
+              }
               for (final finder in [_mode(), _size(), _stepper()]) {
                 final size = tester.getSize(finder);
                 expect(size.height, greaterThanOrEqualTo(minTarget - 0.5));

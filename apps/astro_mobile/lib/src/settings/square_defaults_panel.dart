@@ -67,18 +67,26 @@ class SquareDefaultsPanel extends ConsumerWidget {
         SettingsRow(
           label: l.settingsSquareStepLabel,
           placement: SettingsControlPlacement.endBelowOnPhone,
-          control: ZodiannOrbStepper(
-            semanticLabel: l.settingsSquareStepLabel,
-            value: defaults.stepHours.toDouble(),
-            min: minSquareStepHours.toDouble(),
-            max: maxSquareStepHours.toDouble(),
-            valueLabel: l.settingsSquareStepValue(defaults.stepHours),
-            valueLabelFor: (v) => l.settingsSquareStepValue(v.round()),
-            // "4 שעות" is a phrase: it takes the language's direction.
-            valueTextDirection: Directionality.of(context),
-            decrementLabel: l.settingsSquareStepDecrease,
-            incrementLabel: l.settingsSquareStepIncrease,
-            onChanged: (v) => controller.setStepHours(v.round()),
+          // Below the label the row gives its control the full width; the
+          // stepper keeps its own width at the end (its plus button follows
+          // the edge of the space it is given, not of its box).
+          control: Align(
+            alignment: AlignmentDirectional.centerEnd,
+            widthFactor: 1,
+            heightFactor: 1,
+            child: ZodiannOrbStepper(
+              semanticLabel: l.settingsSquareStepLabel,
+              value: defaults.stepHours.toDouble(),
+              min: minSquareStepHours.toDouble(),
+              max: maxSquareStepHours.toDouble(),
+              valueLabel: l.settingsSquareStepValue(defaults.stepHours),
+              valueLabelFor: (v) => l.settingsSquareStepValue(v.round()),
+              // "4 שעות" is a phrase: it takes the language's direction.
+              valueTextDirection: Directionality.of(context),
+              decrementLabel: l.settingsSquareStepDecrease,
+              incrementLabel: l.settingsSquareStepIncrease,
+              onChanged: (v) => controller.setStepHours(v.round()),
+            ),
           ),
         ),
       ],
