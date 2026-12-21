@@ -9,7 +9,6 @@ import 'package:astro_mobile/src/settings/appearance_panel.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:shared_ui/shared_ui.dart';
 
 import '../di/support/fake_ephemeris_dependencies.dart';
 import '../localization/support/memory_settings_store.dart';
