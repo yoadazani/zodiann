@@ -12,7 +12,8 @@ import 'your_data_panel.dart';
 /// Start column: Language and region, Appearance, Square defaults, Your data.
 /// End column: Wheel and computation. One column keeps the same order. The
 /// Language and region and Wheel and computation rows arrive with ZOD-SET-002
-/// and 006; until then each shows its head only. The screen draws no title: the top bar does (`screenSettingsTitle`).
+/// and 006; until then each shows its head only. The screen draws no title:
+/// the top bar does (`screenSettingsTitle`).
 class SettingsScreen extends StatelessWidget {
   /// The screen.
   const SettingsScreen({super.key});
