@@ -3,6 +3,7 @@ import 'package:shared_ui/shared_ui.dart';
 
 import 'appearance_panel.dart';
 import 'settings_panel.dart';
+import 'square_defaults_panel.dart';
 
 /// The Settings screen (ZOD-SET-001; MASTER §9, `screens/04-*`): five hairline
 /// panels, in two columns from desktop width and one below it.
@@ -33,10 +34,7 @@ class SettingsScreen extends StatelessWidget {
       children: const [],
     );
     const appearance = AppearancePanel();
-    final squareDefaults = SettingsPanel(
-      title: l.settingsPanelSquareDefaults,
-      children: const [],
-    );
+    const squareDefaults = SquareDefaultsPanel();
     final yourData = SettingsPanel(
       title: l.settingsPanelYourData,
       children: const [],

@@ -555,6 +555,41 @@ void main() {
       expect(text.softWrap, isFalse);
     });
 
+    testWidgets(
+      'in a narrow slot at text scale 2 the value shrinks, the buttons do not',
+      (tester) async {
+        // ZOD-SET-004: "24 hours" at twice the text size is wider than a
+        // 320 px phone leaves; only the value text may give way.
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: ZodiannTheme.graphite,
+            builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(context)
+                  .copyWith(textScaler: const TextScaler.linear(2)),
+              child: child!,
+            ),
+            home: Material(
+              child: Align(
+                alignment: Alignment.topLeft,
+                child: SizedBox(
+                  width: 200,
+                  child: _stepper(onChanged: (_) {}, valueLabel: '24 hours'),
+                ),
+              ),
+            ),
+          ),
+        );
+        expect(tester.takeException(), isNull);
+        expect(tester.getSize(find.byKey(_box)).width, lessThanOrEqualTo(200));
+        expect(find.byKey(_value), findsOneWidget);
+        for (final slot in [_minus, _plus]) {
+          final size = tester.getSize(slot);
+          expect(size.width, greaterThanOrEqualTo(44));
+          expect(size.height, greaterThanOrEqualTo(44));
+        }
+      },
+    );
+
     testWidgets('tabular figures: ±8° and ±6° are equally wide', (
       tester,
     ) async {

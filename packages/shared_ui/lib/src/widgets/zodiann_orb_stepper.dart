@@ -246,25 +246,37 @@ class _ZodiannOrbStepperState extends State<ZodiannOrbStepper> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       buttonArea,
-                      ConstrainedBox(
-                        constraints: const BoxConstraints(
-                          minWidth: ZodiannSize.stepperValueMinWidth,
-                        ),
-                        child: Center(
-                          heightFactor: 1,
-                          // Numbers read left to right in both languages.
-                          child: Directionality(
-                            textDirection: TextDirection.ltr,
-                            child: ExcludeSemantics(
-                              child: Text(
-                                widget.valueLabel,
-                                key: const ValueKey('zodiann-stepper-value'),
-                                maxLines: 1,
-                                softWrap: false,
-                                textAlign: TextAlign.center,
-                                style: styles.body.copyWith(
-                                  fontWeight: FontWeight.w500,
-                                  color: s.text,
+                      // Flexible: in a slot too narrow for the value at a large
+                      // text size, only the value text gives way (it scales
+                      // down); the buttons keep their 44 px slots. With room it
+                      // has its natural width, as before.
+                      Flexible(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(
+                            minWidth: ZodiannSize.stepperValueMinWidth,
+                          ),
+                          child: Center(
+                            widthFactor: 1,
+                            heightFactor: 1,
+                            // Numbers read left to right in both languages.
+                            child: Directionality(
+                              textDirection: TextDirection.ltr,
+                              child: ExcludeSemantics(
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    widget.valueLabel,
+                                    key: const ValueKey(
+                                      'zodiann-stepper-value',
+                                    ),
+                                    maxLines: 1,
+                                    softWrap: false,
+                                    textAlign: TextAlign.center,
+                                    style: styles.body.copyWith(
+                                      fontWeight: FontWeight.w500,
+                                      color: s.text,
+                                    ),
+                                  ),
                                 ),
                               ),
                             ),
