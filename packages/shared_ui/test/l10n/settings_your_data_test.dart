@@ -24,17 +24,16 @@ final _keys = <String, String Function(ZodiannLocalizations)>{
 
 void main() {
   test('the Export and Delete strings are the kit.js strings', () {
-    final kit = File(
-      '../../design-reference/zodiann/_source/kit.js',
-    ).readAsStringSync();
+    final kit = File('../../design-reference/zodiann/_source/kit.js')
+        .readAsStringSync();
     final heStart = RegExp(
       r'^  he: \{',
       multiLine: true,
     ).firstMatch(kit)!.start;
     for (final entry in _keys.entries) {
-      final matches = RegExp(
-        "[ ,{]${entry.key}: '([^']*)'",
-      ).allMatches(kit).toList();
+      final matches = RegExp("[ ,{]${entry.key}: '([^']*)'")
+          .allMatches(kit)
+          .toList();
       final en = matches.firstWhere((m) => m.start < heStart).group(1);
       final he = matches.firstWhere((m) => m.start > heStart).group(1);
       expect(entry.value(_en), en, reason: '${entry.key} (en)');
@@ -43,10 +42,14 @@ void main() {
   });
 
   test('the Import strings, dialog title and Cancel are the mock text', () {
-    expect(_en.settingsDataImportHint,
-        'Replaces settings and adds the squares from the file');
-    expect(_he.settingsDataImportHint,
-        'מחליף את ההגדרות ומוסיף את הריבועים מהקובץ');
+    expect(
+      _en.settingsDataImportHint,
+      'Replaces settings and adds the squares from the file',
+    );
+    expect(
+      _he.settingsDataImportHint,
+      'מחליף את ההגדרות ומוסיף את הריבועים מהקובץ',
+    );
     expect(_en.settingsDataImportButton, 'Import');
     expect(_he.settingsDataImportButton, 'ייבוא');
     expect(_en.settingsDataDeleteDialogTitle, 'Delete all data?');
