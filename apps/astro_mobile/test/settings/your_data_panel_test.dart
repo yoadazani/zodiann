@@ -5,7 +5,6 @@ import 'dart:async';
 import 'package:astro_mobile/src/settings/delete_all_data.dart';
 import 'package:astro_mobile/src/settings/your_data_panel.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';

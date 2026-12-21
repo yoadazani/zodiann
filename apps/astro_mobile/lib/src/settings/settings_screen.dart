@@ -4,14 +4,15 @@ import 'package:shared_ui/shared_ui.dart';
 import 'appearance_panel.dart';
 import 'settings_panel.dart';
 import 'square_defaults_panel.dart';
+import 'your_data_panel.dart';
 
 /// The Settings screen (ZOD-SET-001; MASTER §9, `screens/04-*`): five hairline
 /// panels, in two columns from desktop width and one below it.
 ///
 /// Start column: Language and region, Appearance, Square defaults, Your data.
 /// End column: Wheel and computation. One column keeps the same order. The
-/// panels' rows arrive with ZOD-SET-002 to 006; until then each shows its head
-/// only. The screen draws no title: the top bar does (`screenSettingsTitle`).
+/// Language and region and Wheel and computation rows arrive with ZOD-SET-002
+/// and 006; until then each shows its head only. The screen draws no title: the top bar does (`screenSettingsTitle`).
 class SettingsScreen extends StatelessWidget {
   /// The screen.
   const SettingsScreen({super.key});
@@ -35,10 +36,7 @@ class SettingsScreen extends StatelessWidget {
     );
     const appearance = AppearancePanel();
     const squareDefaults = SquareDefaultsPanel();
-    final yourData = SettingsPanel(
-      title: l.settingsPanelYourData,
-      children: const [],
-    );
+    const yourData = YourDataPanel();
     final wheel = SettingsPanel(
       title: l.settingsPanelWheelComputation,
       children: const [],
