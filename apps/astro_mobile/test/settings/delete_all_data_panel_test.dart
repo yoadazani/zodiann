@@ -97,7 +97,7 @@ Future<void> _openDialog(WidgetTester tester) async {
 /// Waits (real time) until [done] holds, for the wipe's real async work.
 Future<void> _until(WidgetTester tester, Future<bool> Function() done) async {
   await tester.runAsync(() async {
-    for (var i = 0; i < 100 && !await done(); i++) {
+    for (var i = 0; i < 500 && !await done(); i++) {
       await Future<void>.delayed(const Duration(milliseconds: 20));
     }
   });

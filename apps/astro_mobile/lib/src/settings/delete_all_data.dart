@@ -92,6 +92,9 @@ final deleteAllDataProvider = Provider<Future<void> Function()>((ref) {
       await theme.settled();
       await defaults.settled();
       // The language first: if it throws, nothing is half reset.
+      // Read again, not the first wipe's value: the phone's language can change
+      // while the app runs.
+      ref.invalidate(deviceLocalesProvider);
       final deviceLocales = ref.read(deviceLocalesProvider);
       final language = settingsStore == null
           ? resolveDeviceLanguage(

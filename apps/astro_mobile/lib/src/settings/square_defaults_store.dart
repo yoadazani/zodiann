@@ -90,7 +90,6 @@ final class SquareDefaultsController extends Notifier<SquareDefaults> {
   @override
   SquareDefaults build() => ref.read(initialSquareDefaultsProvider);
 
-  /// Sets the default mode and saves it. The current mode does nothing.
   /// Completes when every write queued so far has finished; never throws.
   /// ZOD-DAT-010 awaits it so a queued write cannot land after the clear.
   Future<void> settled() => _pending;
@@ -99,6 +98,7 @@ final class SquareDefaultsController extends Notifier<SquareDefaults> {
   /// defaults. Used after "Delete all data".
   void reset() => state = squareFactoryDefaults;
 
+  /// Sets the default mode and saves it. The current mode does nothing.
   void setMode(SquareMode mode) {
     if (mode == state.mode) return;
     state = SquareDefaults(

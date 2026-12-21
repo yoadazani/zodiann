@@ -1,7 +1,7 @@
-import 'dart:async';
-
 // Test only: an in-memory SettingsStore that counts reads and writes and can
 // be told to fail, so the language bootstrap is tested without a platform.
+import 'dart:async';
+
 import 'package:shared_storage/shared_storage.dart';
 
 class MemorySettingsStore implements SettingsStore {

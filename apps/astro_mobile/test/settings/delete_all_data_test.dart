@@ -76,6 +76,10 @@ class _Rig {
         wheelClockProvider.overrideWithValue(() => now),
         wheelEphemerisProvider.overrideWithValue(_Port()),
         wheelTimeZoneProvider.overrideWithValue(FixedOffsetTimeZone(0)),
+        // As bootstrap does: a rebuilt Square reads the live defaults setting.
+        squareDefaultsProvider.overrideWith(
+          (ref) => ref.watch(squareDefaultsSettingProvider),
+        ),
         squareClockProvider.overrideWithValue(() => now),
         squareTimeZoneProvider.overrideWithValue(FixedOffsetTimeZone(0)),
       ],
@@ -143,6 +147,7 @@ class _Rig {
 }
 
 void main() {
+  deviceLanguageChangesBetweenWipes();
   test('happy path: settings and a real saved square are wiped, the app is '
       'at first launch, and nothing is reported', () async {
     final dir = await Directory.systemTemp.createTemp('zodiann_wipe');
@@ -202,7 +207,7 @@ void main() {
   });
 
   test(
-    'a change made while the clear runs still ends reset in memory',
+    'a change made while the clear runs ends reset in memory (storage not guaranteed)',
     () async {
       final store = _GatedClear({'language': 'he'});
       final rig = _Rig(settings: store);
@@ -314,9 +319,11 @@ void main() {
         final squares = FakeSquareStore([])
           ..deleteAllError = ArgumentError('squares');
         final rig = _Rig(squares: squares);
+        await rig.makeDirty();
         rig.settings.clearError = StateError('settings');
         await expectLater(rig.wipe(), throwsStateError);
         expect(squares.deleteAllCalls, 1);
+        rig.expectDirty();
       },
     );
   });
@@ -341,7 +348,10 @@ void main() {
       await rig.makeDirty();
       await rig.wipe();
       rig.expectReset();
-      expect(rig.settings.writes, 0);
+      expect(rig.settings.values, {
+        'language': 'he',
+      }, reason: 'not bound: untouched');
+      expect(rig.settings.clears, 0);
       expect(rig.failures, isEmpty);
     },
   );
@@ -357,4 +367,24 @@ void main() {
       expect(rig.failures, isEmpty);
     },
   );
+}
+
+/// Review I1: the device languages are read at each wipe, not cached from the
+/// first one (the phone's language can change while the app runs).
+void deviceLanguageChangesBetweenWipes() {
+  testWidgets('the device language is read again at each wipe', (tester) async {
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+    final settings = MemorySettingsStore();
+    final container = ProviderContainer.test(
+      overrides: [settingsStoreProvider.overrideWithValue(settings)],
+    );
+    tester.platformDispatcher.localesTestValue = const [Locale('he')];
+    await container.read(deleteAllDataProvider)();
+    expect(settings.values['language'], 'he');
+
+    tester.platformDispatcher.localesTestValue = const [Locale('en')];
+    await container.read(deleteAllDataProvider)();
+    expect(settings.values['language'], 'en');
+    expect(container.read(appLocaleProvider), const Locale('en'));
+  });
 }
