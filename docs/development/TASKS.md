@@ -134,7 +134,7 @@ Every task in this section implements a component that is **already fully design
 | ZOD-UI-014 | [Implement the hairline panel component](shared-ui-design-system/ZOD-UI-014-implement-the-hairline-panel-component.md) | High | Done |
 | ZOD-UI-015 | [Build the automated light/dark, EN/HE visual regression harness](shared-ui-design-system/ZOD-UI-015-build-the-automated-light-dark-en-he-visual-regression-harness.md) | Medium | Done |
 | ZOD-UI-016 | [Make the segmented control adaptive at large text and narrow widths](shared-ui-design-system/ZOD-UI-016-make-the-segmented-control-adaptive-at-large-text-and-narrow-widths.md) | High | Done (see task notes) |
-| ZOD-UI-017 | [Keep the radio list badge from squeezing the option label](shared-ui-design-system/ZOD-UI-017-keep-the-radio-list-badge-from-squeezing-the-option-label.md) | High | Not Started |
+| ZOD-UI-017 | [Keep the radio list badge from squeezing the option label](shared-ui-design-system/ZOD-UI-017-keep-the-radio-list-badge-from-squeezing-the-option-label.md) | High | Done (see task notes) |
 
 ### Navigation & App Shell (`navigation/`)
 

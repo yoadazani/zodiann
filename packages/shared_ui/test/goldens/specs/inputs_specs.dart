@@ -359,6 +359,52 @@ final GoldenSpec radioListSpec = GoldenSpec(
       focusFirst: true,
       build: (combo, copy) => _radios(copy, 'b'),
     ),
+    // ZOD-UI-017: the Settings panel's list on a 320 dp phone (256 wide) at
+    // text scale 2.0. The badges drop below their labels, start-aligned; in
+    // Hebrew the short "Recommended" still fits beside its label.
+    GoldenCase(
+      id: 'badge_below',
+      size: const Size(272, 420),
+      build: (combo, copy) => Padding(
+        padding: const EdgeInsets.all(8),
+        child: Builder(
+          builder: (context) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: const TextScaler.linear(2)),
+            child: SizedBox(
+              width: 256,
+              child: ZodiannRadioList<String>(
+                options: [
+                  ZodiannRadioOption(
+                    value: 'files',
+                    label: copy.pick(
+                      'Swiss Ephemeris, data files',
+                      'Swiss Ephemeris, קובצי נתונים',
+                    ),
+                    badge: copy.pick('Recommended', 'מומלץ'),
+                  ),
+                  ZodiannRadioOption(
+                    value: 'moshier',
+                    label: copy.pick(
+                      'Swiss Ephemeris, built-in (Moshier)',
+                      'Swiss Ephemeris, מובנה (Moshier)',
+                    ),
+                  ),
+                  ZodiannRadioOption(
+                    value: 'engine',
+                    label: 'astronomy-engine',
+                    badge: copy.pick('Backup', 'גיבוי'),
+                  ),
+                ],
+                value: 'files',
+                onChanged: (_) {},
+                semanticLabel: copy.l10n.screenSettingsTitle,
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
   ],
 );
 

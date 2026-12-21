@@ -38,6 +38,19 @@ final class ZodiannRadioOption<T> {
 /// motion. Rows follow the reading direction: in Hebrew the dot is on the
 /// right and the badge on the left.
 ///
+/// **Badge placement (ZOD-UI-017):** the badge keeps its natural width and
+/// never squeezes the label. It sits beside the label (on the end edge) while
+/// the label's longest word, a 12 px gap and the badge fit in the room right of
+/// the dot; otherwise that row's badge moves below the label, on the label's
+/// start edge, 4 px under it. Each row decides alone, and a change of width or
+/// text scale re-chooses. A label then breaks only at spaces and hyphens. A
+/// hyphenated label counts as one word, so its badge may drop although a break
+/// at the hyphen would have fit. A single word wider than the whole row still
+/// breaks inside itself.
+///
+/// Not for intrinsic measurement (`IntrinsicHeight`, `IntrinsicWidth`): a row
+/// with a badge reads its width from its constraints.
+///
 /// A row is a `ZodiannPressable`: a 44 px minimum height (the rows touch, with
 /// no gap: the 8 px between targets of MASTER §14 is waived for these dense
 /// list rows, owner decision O1 of ZOD-UI-008), hover, press, a keyboard ring
@@ -139,7 +152,20 @@ class _ZodiannRadioListState<T> extends State<ZodiannRadioList<T>> {
   }
 
   @override
+  void initState() {
+    super.initState();
+    PaintingBinding.instance.systemFonts.addListener(_fontsChanged);
+  }
+
+  // New system fonts change the glyphs, so a badge may need to move; a row's
+  // layout builder only re-runs when its constraints or widget change.
+  void _fontsChanged() {
+    if (mounted) setState(() {});
+  }
+
+  @override
   void dispose() {
+    PaintingBinding.instance.systemFonts.removeListener(_fontsChanged);
     for (final node in _nodes.values) {
       node.dispose();
     }
@@ -193,6 +219,23 @@ class _ZodiannRadioListState<T> extends State<ZodiannRadioList<T>> {
       color: s.text3,
     );
 
+    Widget dot(int i, bool selected) => AnimatedContainer(
+      key: ValueKey('zodiann-radio-dot-$i'),
+      duration: duration,
+      curve: Curves.linear,
+      width: ZodiannSize.radioDot,
+      height: ZodiannSize.radioDot,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: Border.all(
+          color: selected ? s.accent : s.line,
+          width: selected
+              ? ZodiannSize.radioDotSelectedBorder
+              : ZodiannSize.radioDotBorder,
+        ),
+      ),
+    );
+
     Widget row(int i) {
       final option = widget.options[i];
       final selected = i == _selectedIndex;
@@ -216,32 +259,55 @@ class _ZodiannRadioListState<T> extends State<ZodiannRadioList<T>> {
           padding: const EdgeInsets.symmetric(
             vertical: ZodiannSize.radioRowPadding,
           ),
-          child: Row(
-            children: [
-              AnimatedContainer(
-                key: ValueKey('zodiann-radio-dot-$i'),
-                duration: duration,
-                curve: Curves.linear,
-                width: ZodiannSize.radioDot,
-                height: ZodiannSize.radioDot,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: selected ? s.accent : s.line,
-                    width: selected
-                        ? ZodiannSize.radioDotSelectedBorder
-                        : ZodiannSize.radioDotBorder,
-                  ),
+          child: badge == null
+              ? Row(
+                  children: [
+                    dot(i, selected),
+                    const SizedBox(width: ZodiannSpace.s3),
+                    Expanded(child: Text(option.label, style: labelStyle)),
+                  ],
+                )
+              : LayoutBuilder(
+                  builder: (context, constraints) {
+                    final text = Text(option.label, style: labelStyle);
+                    final badgeText = Text(badge, style: badgeStyle);
+                    if (_badgeBeside(
+                      context,
+                      constraints.maxWidth,
+                      option.label,
+                      labelStyle,
+                      badge,
+                      badgeStyle,
+                    )) {
+                      return Row(
+                        children: [
+                          dot(i, selected),
+                          const SizedBox(width: ZodiannSpace.s3),
+                          Expanded(child: text),
+                          const SizedBox(width: ZodiannSpace.s3),
+                          badgeText,
+                        ],
+                      );
+                    }
+                    return Row(
+                      children: [
+                        dot(i, selected),
+                        const SizedBox(width: ZodiannSpace.s3),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              text,
+                              const SizedBox(height: ZodiannSpace.s1),
+                              badgeText,
+                            ],
+                          ),
+                        ),
+                      ],
+                    );
+                  },
                 ),
-              ),
-              const SizedBox(width: ZodiannSpace.s3),
-              Expanded(child: Text(option.label, style: labelStyle)),
-              if (badge != null) ...[
-                const SizedBox(width: ZodiannSpace.s3),
-                Text(badge, style: badgeStyle),
-              ],
-            ],
-          ),
         ),
       );
     }
@@ -276,6 +342,57 @@ class _ZodiannRadioListState<T> extends State<ZodiannRadioList<T>> {
 }
 
 void _noop() {}
+
+/// Whether a row's badge sits beside its label (ZOD-UI-017): when the label's
+/// longest word, the gap and the badge's natural width fit in the room right
+/// of the dot. Otherwise the badge goes below the label.
+///
+/// Both texts are laid out **without a width limit**: in a room narrower than
+/// a word the engine reports the width of the pieces it broke the word into
+/// (on a Galaxy A51, 22.9 dp for a word 88.2 dp wide), which would make a word
+/// look as if it fitted. So no width is taken here, on purpose. The style,
+/// direction, text scale and locale are the ones the rendered `Text` uses.
+bool _badgeBeside(
+  BuildContext context,
+  double rowWidth,
+  String label,
+  TextStyle labelStyle,
+  String badge,
+  TextStyle badgeStyle,
+) {
+  final room = rowWidth - ZodiannSize.radioDot - ZodiannSpace.s3;
+  if (!room.isFinite) return true;
+  final word = _measure(context, label, labelStyle).minIntrinsicWidth;
+  final badgeWidth = _measure(context, badge, badgeStyle).width;
+  // 1e-6 only absorbs floating point error in the sum: the label's slot is
+  // never narrower than its longest word.
+  return word + ZodiannSpace.s3 + badgeWidth <= room + 1e-6;
+}
+
+({double width, double minIntrinsicWidth}) _measure(
+  BuildContext context,
+  String text,
+  TextStyle style,
+) {
+  // What `Text` does: merge into the ambient style, then bold under the
+  // system "Bold text" setting.
+  var effective = DefaultTextStyle.of(context).style.merge(style);
+  if (MediaQuery.boldTextOf(context)) {
+    effective = effective.merge(const TextStyle(fontWeight: FontWeight.bold));
+  }
+  final painter = TextPainter(
+    text: TextSpan(text: text, style: effective),
+    textDirection: Directionality.of(context),
+    textScaler: MediaQuery.textScalerOf(context),
+    locale: Localizations.maybeLocaleOf(context),
+  )..layout();
+  final result = (
+    width: painter.width,
+    minIntrinsicWidth: painter.minIntrinsicWidth,
+  );
+  painter.dispose();
+  return result;
+}
 
 /// Tab order inside the list: the row that holds focus while one does (after
 /// an arrow key a rejected change leaves focus off the stop, and one Tab or

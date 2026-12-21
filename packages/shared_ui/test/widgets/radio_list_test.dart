@@ -6,6 +6,7 @@
 import 'dart:ui' show SemanticsRole;
 
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -839,20 +840,45 @@ void main() {
       expect(rect(tester, find.text('Backup')).left, list.left);
     });
 
-    testWidgets('a long label wraps, the row grows, nothing overflows', (
-      tester,
-    ) async {
-      final p = _probes();
-      await _pump(
-        tester,
-        _Scene(before: p.before, after: p.after, initial: 'files', width: 170),
-      );
-      expect(tester.takeException(), isNull);
-      expect(rect(tester, _row(1)).height, greaterThan(44));
-      final badge = rect(tester, find.text('Recommended'));
-      final label = rect(tester, find.text(_options[0].label));
-      expect(label.right, lessThanOrEqualTo(badge.left));
-    });
+    testWidgets(
+      'a long label wraps at words, the row grows, nothing overflows; '
+      'the badge drops below the label when they do not fit (ZOD-UI-017)',
+      (tester) async {
+        final p = _probes();
+        await _pump(
+          tester,
+          _Scene(
+            before: p.before,
+            after: p.after,
+            initial: 'files',
+            width: 170,
+          ),
+        );
+        expect(tester.takeException(), isNull);
+        expect(rect(tester, _row(1)).height, greaterThan(44));
+        final badge = rect(tester, find.text('Recommended'));
+        final label = rect(tester, find.text(_options[0].label));
+        // "Ephemeris," (about 71) + 12 + "Recommended" (about 82) do not fit in
+        // the 140 left of the dot, so the badge sits under the label.
+        expect(badge.top, greaterThanOrEqualTo(label.bottom));
+        expect(badge.left, label.left);
+        // No word is broken: the label is at least as wide as its longest word,
+        // measured in an unbounded layout of the rendered style.
+        final scratch = TextPainter(
+          text: TextSpan(
+            text: _options[0].label,
+            style: tester.widget<Text>(find.text(_options[0].label)).style,
+          ),
+          textDirection: TextDirection.ltr,
+        )..layout();
+        final longestWord = scratch.minIntrinsicWidth;
+        scratch.dispose();
+        final paragraph = tester.renderObject<RenderParagraph>(
+          find.text(_options[0].label),
+        );
+        expect(paragraph.size.width, greaterThanOrEqualTo(longestWord - 0.5));
+      },
+    );
 
     testWidgets('text scale 2: rows grow, nothing clips, the dot stays 18', (
       tester,
