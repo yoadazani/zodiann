@@ -23,6 +23,7 @@ import 'package:material_ui/material_ui.dart' show Locale, ThemeMode;
 import 'package:shared_storage/shared_storage.dart';
 
 import '../localization/support/memory_settings_store.dart';
+import 'support/fake_square_store.dart';
 import 'support/saved_square.dart';
 
 class _Port implements EphemerisPort {
@@ -37,32 +38,6 @@ class _Port implements EphemerisPort {
   @override
   EclipticPosition meanAscendingNode(DateTime utc) =>
       throw UnimplementedError();
-}
-
-/// A saved-squares store that keeps its list and counts, and can fail.
-class _Squares implements SquareStore {
-  _Squares(Iterable<SquareConfig> initial) : items = [...initial];
-  final List<SquareConfig> items;
-  int deleteAllCalls = 0;
-  Object? deleteAllError;
-
-  @override
-  Future<void> deleteAll() async {
-    deleteAllCalls++;
-    if (deleteAllError != null) throw deleteAllError!;
-    items.clear();
-  }
-
-  @override
-  Future<List<SquareConfig>> list() async => [...items];
-  @override
-  Future<SquareConfig?> get(String id) async => null;
-  @override
-  Future<void> save(SquareConfig config) async => items.add(config);
-  @override
-  Future<void> delete(String id) async {}
-  @override
-  Future<void> close() async {}
 }
 
 /// A settings store whose clear waits until released.
@@ -245,7 +220,7 @@ void main() {
     test(
       'settings clear fails: squares still deleted, nothing reset',
       () async {
-        final squares = _Squares([savedSquare('a')]);
+        final squares = FakeSquareStore([savedSquare('a')]);
         final rig = _Rig(squares: squares);
         await rig.makeDirty();
         rig.settings.clearError = _unavailable();
@@ -262,7 +237,7 @@ void main() {
     test(
       'squares delete fails: settings cleared AND reset, square kept',
       () async {
-        final squares = _Squares([savedSquare('a')])
+        final squares = FakeSquareStore([savedSquare('a')])
           ..deleteAllError = _unavailable();
         final rig = _Rig(
           settings: MemorySettingsStore({'language': 'he', 'theme': 'dark'}),
@@ -280,7 +255,7 @@ void main() {
     );
 
     test('both fail: both attempted, two reports, nothing reset', () async {
-      final squares = _Squares([savedSquare('a')])
+      final squares = FakeSquareStore([savedSquare('a')])
         ..deleteAllError = _unavailable();
       final rig = _Rig(squares: squares);
       await rig.makeDirty();
@@ -299,7 +274,7 @@ void main() {
       () async {
         // The fake stores here never touch a reporter: only the wipe can.
         final rig = _Rig(
-          squares: _Squares([])..deleteAllError = _unavailable(),
+          squares: FakeSquareStore([])..deleteAllError = _unavailable(),
         );
         await rig.wipe();
         expect(rig.failures, hasLength(1));
@@ -308,7 +283,7 @@ void main() {
 
     test('a non-storage error from clear(): squares still attempted, the '
         'error propagates, nothing reset', () async {
-      final squares = _Squares([savedSquare('a')]);
+      final squares = FakeSquareStore([savedSquare('a')]);
       final rig = _Rig(squares: squares);
       await rig.makeDirty();
       rig.settings.clearError = StateError('bug');
@@ -323,7 +298,7 @@ void main() {
       test('a non-storage error from the squares delete: settings state is '
           'reset, then the error propagates (settings store '
           '${bound ? 'bound' : 'null'})', () async {
-        final squares = _Squares([savedSquare('a')])
+        final squares = FakeSquareStore([savedSquare('a')])
           ..deleteAllError = StateError('bug');
         final rig = _Rig(squares: squares, bindSettings: bound);
         await rig.makeDirty();
@@ -337,7 +312,8 @@ void main() {
     test(
       'both non-storage errors: the settings error is the one rethrown',
       () async {
-        final squares = _Squares([])..deleteAllError = ArgumentError('squares');
+        final squares = FakeSquareStore([])
+          ..deleteAllError = ArgumentError('squares');
         final rig = _Rig(squares: squares);
         rig.settings.clearError = StateError('settings');
         await expectLater(rig.wipe(), throwsStateError);
