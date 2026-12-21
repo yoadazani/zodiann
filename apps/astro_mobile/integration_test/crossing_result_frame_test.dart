@@ -49,7 +49,9 @@ void main() {
       );
       const forced = String.fromEnvironment('NFR001_LOCALE');
       if (forced.isNotEmpty) {
-        overrides.add(appLocaleProvider.overrideWithValue(Locale(forced)));
+        overrides.add(
+          initialAppLocaleProvider.overrideWithValue(Locale(forced)),
+        );
       }
       await tester.pumpWidget(
         ProviderScope(overrides: overrides, child: const ZodiannApp()),

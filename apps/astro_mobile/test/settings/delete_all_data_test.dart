@@ -17,8 +17,7 @@ import 'package:feature_square/feature_square.dart';
 import 'package:feature_wheel/feature_wheel.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gann_core/gann_core.dart'
-    show FixedOffsetTimeZone, SquareConfig;
+import 'package:gann_core/gann_core.dart' show FixedOffsetTimeZone;
 import 'package:material_ui/material_ui.dart' show Locale, ThemeMode;
 import 'package:shared_storage/shared_storage.dart';
 
