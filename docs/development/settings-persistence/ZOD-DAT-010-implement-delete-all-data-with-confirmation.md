@@ -39,7 +39,7 @@ Implement the destructive action that clears every setting and saved square from
 ## Notes
 
 - **From ZOD-UI-013 (2026-11-23):** open it with `showZodiannDialog<T>(context, builder: ...)` returning a `ZodiannDialog(title:, message:, actions:)`; the caller localizes every string and builds the `ZodiannButton`s. Escape, a scrim tap and the back button complete the future with `null` and run no callback, so treat only an explicit value (the confirm button pops `true`) as consent. Put `autofocus: true` on Cancel for a destructive confirmation. There is **no re-entry guard**: disable the trigger while the future is pending, or a second tap stacks a second dialog.
-- 2026-11-22 (ZOD-FND-006): the wipe primitives are `SettingsStore.clear()` and `SquareStore.deleteAll()`; the confirmation and the flow are this task's.
+- 2026-11-22 (ZOD-FND-006): the wipe primitives are `SettingsStore.clear()` and `SquareStore.deleteAll()`; the wipe itself is this task's. **From ZOD-SET-005:** the dialog, its trigger and the re-entry guard already exist (`YourDataPanel`), and cancelling leaving data untouched is already tested there (this task needs only an integration check). This task replaces the default of `deleteAllDataProvider` (`apps/astro_mobile/lib/src/settings/delete_all_data.dart`, a no-op today) with the wipe and the first-launch reset. The dialog text is count-free (no "7 saved squares") unless this task connects a count.
 
 ---
 

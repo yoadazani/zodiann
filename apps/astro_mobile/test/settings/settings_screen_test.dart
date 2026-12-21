@@ -72,6 +72,26 @@ void main() {
     }
   });
 
+  for (final width in [834.0, 1440.0]) {
+    testWidgets('at $width the Your data panel holds its three rows', (
+      tester,
+    ) async {
+      await _pump(tester, width);
+      final panel = find.byType(SettingsPanel).at(3);
+      for (final text in [
+        'Export backup',
+        'Import backup',
+        'Delete all data',
+      ]) {
+        expect(
+          find.descendant(of: panel, matching: find.text(text)),
+          findsOneWidget,
+          reason: text,
+        );
+      }
+    });
+  }
+
   group('desktop: two columns', () {
     for (final width in [1100.0, 1440.0]) {
       testWidgets('at $width the Wheel panel is alone in the end column', (

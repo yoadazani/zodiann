@@ -594,5 +594,18 @@
   "squareCellNotSelected": "לא נבחר",
   "@squareCellNotSelected": {
     "description": "Ends the screen-reader label of a square cell that is not selected; not kit.js copy (ZOD-SQR-011, product owner 2026-12-14)."
-  }
+  },
+  "settingsDataExportLabel": "ייצוא גיבוי",
+  "settingsDataExportHint": "קובץ JSON אחד עם ההגדרות והריבועים השמורים",
+  "settingsDataExportButton": "ייצוא",
+  "settingsDataImportLabel": "ייבוא גיבוי",
+  "settingsDataImportHint": "מחליף את ההגדרות ומוסיף את הריבועים מהקובץ",
+  "settingsDataImportButton": "ייבוא",
+  "settingsDataDeleteLabel": "מחיקת כל הנתונים",
+  "settingsDataDeleteHint": "מוחק מהמכשיר את ההגדרות ואת כל הריבועים השמורים",
+  "settingsDataDeleteButton": "מחיקה",
+  "settingsDataDeleteDialogTitle": "למחוק את כל הנתונים?",
+  "settingsDataDeleteDialogMessage": "ההגדרות וכל הריבועים השמורים יימחקו מהמכשיר. אי אפשר לבטל את הפעולה. כדאי לייצא גיבוי קודם.",
+  "settingsDataDeleteCancel": "ביטול",
+  "settingsDataDeleteConfirm": "מחיקת כל הנתונים"
 }
