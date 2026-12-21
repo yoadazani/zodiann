@@ -19,7 +19,9 @@ import 'package:shared_storage/shared_storage.dart';
 /// goes to the zone.
 ///
 /// **Every settings writer must use it** (ZOD-L10-003's language, ZOD-DAT-007's
-/// saved screen, ...); a write that bypasses it can land after a wipe.
+/// saved screen, ...); a write that bypasses it can land after a wipe. The one
+/// exception is `loadOrDetectLanguage`, which runs only before the app exists
+/// or while the wipe holds this queue.
 final class SettingsWriteQueue {
   Future<void> _tail = Future<void>.value();
   bool _holding = false;

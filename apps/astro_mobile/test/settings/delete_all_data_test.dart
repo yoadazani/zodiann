@@ -372,7 +372,8 @@ void main() {
     );
   });
 
-  test('a bug in the language step still resets the memory (device language) and then reports it', () async {
+  test('a bug in the language step still resets the memory '
+      '(device language) and then reports it', () async {
     final rig = _Rig(device: const [Locale('fr')]);
     await rig.makeDirty();
     rig.settings.readError = StateError('bug');
