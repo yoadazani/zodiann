@@ -78,6 +78,7 @@ Sequential, native (`executing-plans`). Tasks 1 to 3 touch different files but f
 | `apps/astro_mobile/lib/src/theme/theme_mode_provider.dart` | `ThemeModeController.settled()`, `.reset()`. |
 | `apps/astro_mobile/lib/src/settings/square_defaults_store.dart` | `SquareDefaultsController.settled()`, `.reset()`. |
 | `apps/astro_mobile/lib/src/storage/square_store_provider.dart` | **New.** `squareStoreProvider`. |
+| `apps/astro_mobile/lib/src/storage/settings_write_queue.dart` | **New.** `SettingsWriteQueue` and `settingsWriteQueueProvider` (see the last section). |
 | `apps/astro_mobile/lib/src/settings/delete_all_data.dart` | The wipe; `deleteAllDataProvider` default. |
 | `apps/astro_mobile/lib/src/bootstrap.dart` | `appLocaleProvider.overrideWithValue` becomes `initialAppLocaleProvider.overrideWithValue`. |
 | `apps/astro_mobile/test/localization/support/memory_settings_store.dart` | Add `int clears`, `Object? clearError`, `Completer<void>? writeGate` (awaited inside `write` before storing); existing tests unaffected. |
@@ -108,6 +109,8 @@ Sequential, native (`executing-plans`). Tasks 1 to 3 touch different files but f
 
 ### Task 2: Theme and square defaults can reset and settle
 
+> **Superseded in part:** the `settled()` methods and their tests below were replaced by the shared `SettingsWriteQueue` (see "Settings write queue" at the end). `reset()` is unchanged.
+
 **Files:**
 - Modify: `apps/astro_mobile/lib/src/theme/theme_mode_provider.dart`, `apps/astro_mobile/lib/src/settings/square_defaults_store.dart`
 - Test: new `apps/astro_mobile/test/settings/controllers_reset_test.dart`.
@@ -135,6 +138,8 @@ Sequential, native (`executing-plans`). Tasks 1 to 3 touch different files but f
 - [ ] **Step 3: Commit** `feat(ZOD-DAT-010): add the squareStoreProvider seam`.
 
 ### Task 4: The wipe
+
+> **Superseded in part:** algorithm steps 1 and 4 (`settled()`, "storage not guaranteed") were replaced by holding the `SettingsWriteQueue` around the clears and releasing it with discard when the settings clear succeeded, run when it failed; a language-step bug now resets with the device language before it is rethrown; a second wipe joins the running one; two bugs are both reported (see "Settings write queue" at the end).
 
 **Files:**
 - Modify: `apps/astro_mobile/lib/src/settings/delete_all_data.dart`
@@ -245,3 +250,5 @@ Algorithm (the decision this task makes; the implementer writes the body):
 **Language-step bug.** If `loadOrDetectLanguage` throws a non-storage error after a successful clear, the language falls back to `resolveDeviceLanguage` (nothing saved), the reset is applied, and the error is rethrown after it, so memory is never left stale after a successful clear.
 
 **Tests (test-first):** `settings_write_queue_test.dart` (order, hold, discard, run, failure handling, double hold); in `delete_all_data_test.dart`: a store whose clear has taken effect but not finished (`_GatedClear`) shows that a change made during the clear never reaches storage, that a change made during a failing clear is saved and kept, and that a language-step bug still resets memory; mutation checks (no hold; always discard) each fail a test.
+
+**Queue review (fresh reviewer, no Critical):** one Important (the rule was not where future writers would read it: now in the PROGRESS conventions, the class comment and the ZOD-L10-003 and ZOD-DAT-007 task notes) and minors, applied test-first: a second concurrent wipe joins the first; the device-locale read is inside the language fallback; when two bugs occur the first is rethrown and the others are reported to the zone; held writes are run when the wipe throws and discarded when the clear worked but the squares delete threw; the queue is always released; the `idle()` comment says held writes do not count.

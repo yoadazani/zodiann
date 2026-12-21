@@ -69,6 +69,7 @@ class _Rig {
     bool bindSettings = true,
     SquareStore? squares,
     List<Locale> device = const [Locale('en')],
+    Object? deviceError,
   }) : settings = settings ?? MemorySettingsStore({'language': 'he'}),
        reporter = StorageFailureReporter() {
     reporter.failures.listen(failures.add);
@@ -78,7 +79,10 @@ class _Rig {
           settingsStoreProvider.overrideWithValue(this.settings),
         if (squares != null) squareStoreProvider.overrideWithValue(squares),
         storageFailureReporterProvider.overrideWithValue(reporter),
-        deviceLocalesProvider.overrideWithValue(device),
+        if (deviceError != null)
+          deviceLocalesProvider.overrideWith((ref) => throw deviceError)
+        else
+          deviceLocalesProvider.overrideWithValue(device),
         initialAppLocaleProvider.overrideWithValue(const Locale('he')),
         wheelClockProvider.overrideWithValue(() => now),
         wheelEphemerisProvider.overrideWithValue(_Port()),
@@ -154,6 +158,7 @@ class _Rig {
 
 void main() {
   deviceLanguageChangesBetweenWipes();
+  wipeRobustness();
   test('happy path: settings and a real saved square are wiped, the app is '
       'at first launch, and nothing is reported', () async {
     final dir = await Directory.systemTemp.createTemp('zodiann_wipe');
@@ -348,14 +353,21 @@ void main() {
     test(
       'both non-storage errors: the settings error is the one rethrown',
       () async {
-        final squares = FakeSquareStore([])
-          ..deleteAllError = ArgumentError('squares');
-        final rig = _Rig(squares: squares);
-        await rig.makeDirty();
-        rig.settings.clearError = StateError('settings');
-        await expectLater(rig.wipe(), throwsStateError);
+        final reported = <Object>[];
+        late final _Rig rig;
+        late final FakeSquareStore squares;
+        await runZonedGuarded(() async {
+          squares = FakeSquareStore([])
+            ..deleteAllError = ArgumentError('squares');
+          rig = _Rig(squares: squares);
+          await rig.makeDirty();
+          rig.settings.clearError = StateError('settings');
+          await expectLater(rig.wipe(), throwsStateError);
+          await Future<void>.delayed(Duration.zero);
+        }, (e, _) => reported.add(e));
         expect(squares.deleteAllCalls, 1);
         rig.expectDirty();
+        expect(reported.whereType<ArgumentError>(), hasLength(1));
       },
     );
   });
@@ -367,6 +379,11 @@ void main() {
 
     await expectLater(rig.wipe(), throwsStateError);
 
+    expect(
+      rig.settings.values,
+      isEmpty,
+      reason: 'nothing saved after the clear',
+    );
     // The language could not be re-detected through the store, so the
     // device language is shown and nothing is half reset.
     rig.expectReset();
@@ -417,5 +434,85 @@ void deviceLanguageChangesBetweenWipes() {
     await container.read(deleteAllDataProvider)();
     expect(settings.values['language'], 'en');
     expect(container.read(appLocaleProvider), const Locale('en'));
+  });
+}
+
+/// Review follow-ups: the queue is always released, held writes follow the
+/// clear's result whatever else fails, two bugs are both reported, an
+/// unreadable device language still resets, and a second wipe joins the first.
+void wipeRobustness() {
+  test(
+    'after a wipe that throws, held writes are saved and later ones too',
+    () async {
+      final store = _GatedClear({'language': 'he'}, failure: StateError('bug'));
+      final rig = _Rig(settings: store);
+      final wipe = rig.wipe();
+      await store.clearStarted.future;
+      rig.container.read(themeModeProvider.notifier).set(ThemeMode.light);
+      store.clearGate.complete();
+      await expectLater(wipe, throwsStateError);
+      final queue = rig.container.read(settingsWriteQueueProvider);
+      await queue.idle();
+      expect(store.values['theme'], 'light', reason: 'held write was run');
+
+      rig.container.read(themeModeProvider.notifier).set(ThemeMode.dark);
+      await queue.idle();
+      expect(store.values['theme'], 'dark', reason: 'the queue was released');
+    },
+  );
+
+  test(
+    'held writes are discarded when the clear worked but the squares threw',
+    () async {
+      final store = _GatedClear({'language': 'he'});
+      final squares = FakeSquareStore([])..deleteAllError = StateError('bug');
+      final rig = _Rig(settings: store, squares: squares);
+      final wipe = rig.wipe();
+      await store.clearStarted.future;
+      rig.container.read(themeModeProvider.notifier).set(ThemeMode.light);
+      store.clearGate.complete();
+      await expectLater(wipe, throwsStateError);
+      await rig.container.read(settingsWriteQueueProvider).idle();
+      expect(store.values.containsKey('theme'), isFalse);
+      expect(rig.container.read(themeModeProvider), ThemeMode.system);
+    },
+  );
+
+  test(
+    'two bugs: the first is rethrown and the other is reported too',
+    () async {
+      final reported = <Object>[];
+      await runZonedGuarded(() async {
+        final squares = FakeSquareStore([])
+          ..deleteAllError = ArgumentError('squares');
+        final rig = _Rig(squares: squares, device: const [Locale('en')]);
+        await rig.makeDirty();
+        rig.settings.readError = StateError('language');
+        await expectLater(rig.wipe(), throwsStateError);
+        await Future<void>.delayed(Duration.zero);
+      }, (e, _) => reported.add(e));
+      expect(reported.whereType<ArgumentError>(), hasLength(1));
+    },
+  );
+
+  test('an unreadable device language still resets, then reports', () async {
+    final rig = _Rig(deviceError: StateError('no locales'));
+    await rig.makeDirty();
+    await expectLater(
+      rig.wipe(),
+      throwsA(predicate((e) => e.toString().contains('no locales'))),
+    );
+    rig.expectReset();
+  });
+
+  test('a second wipe while one runs joins it', () async {
+    final store = _GatedClear({'language': 'he'});
+    final rig = _Rig(settings: store);
+    final first = rig.wipe();
+    await store.clearStarted.future;
+    final second = rig.wipe();
+    store.clearGate.complete();
+    await Future.wait([first, second]);
+    expect(store.clears, 1);
   });
 }

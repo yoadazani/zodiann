@@ -34,7 +34,8 @@ final class SettingsWriteQueue {
     _run(write);
   }
 
-  /// Completes when every write queued so far has finished. Never throws.
+  /// Completes when every write that is not held has finished (writes parked by
+  /// a hold do not count). Never throws.
   Future<void> idle() => _tail;
 
   /// Holds the queue: writes made from now on wait for [release]. Completes

@@ -1,3 +1,5 @@
+import 'dart:async' show Zone;
+
 import 'package:feature_square/feature_square.dart' show squareStateProvider;
 import 'package:feature_wheel/feature_wheel.dart' show wheelStateProvider;
 import 'package:material_ui/material_ui.dart' show Locale;
@@ -51,7 +53,8 @@ import 'square_defaults_store.dart';
 /// Saved squares are reached through [squareStoreProvider], which nothing binds
 /// until ZOD-DAT-002; with none bound they are skipped.
 final deleteAllDataProvider = Provider<Future<void> Function()>((ref) {
-  return () async {
+  Future<void>? running;
+  Future<void> wipe() async {
     final theme = ref.read(themeModeProvider.notifier);
     final defaults = ref.read(squareDefaultsSettingProvider.notifier);
     final settingsStore = ref.read(settingsStoreProvider);
@@ -92,19 +95,23 @@ final deleteAllDataProvider = Provider<Future<void> Function()>((ref) {
 
       // The settings state is unknown: change nothing in memory.
       if (settingsBug != null) {
+        if (squaresBug != null) {
+          Zone.current.handleUncaughtError(squaresBug, squaresBugStack!);
+        }
         Error.throwWithStackTrace(settingsBug, settingsBugStack!);
       }
 
       Object? languageBug;
       StackTrace? languageBugStack;
       if (settingsCleared) {
-        // Read again, not the first wipe's value: the phone's language can
-        // change while the app runs.
-        ref.invalidate(deviceLocalesProvider);
-        final deviceLocales = ref.read(deviceLocalesProvider);
         // The language first, so the reset below is applied as one step.
+        var deviceLocales = const <Locale>[];
         Locale language;
         try {
+          // Read again, not the first wipe's value: the phone's language can
+          // change while the app runs.
+          ref.invalidate(deviceLocalesProvider);
+          deviceLocales = ref.read(deviceLocalesProvider);
           language = settingsStore == null
               ? resolveDeviceLanguage(
                   deviceLocales,
@@ -131,14 +138,24 @@ final deleteAllDataProvider = Provider<Future<void> Function()>((ref) {
         ref.invalidate(wheelStateProvider);
       }
 
-      if (languageBug != null) {
-        Error.throwWithStackTrace(languageBug, languageBugStack!);
+      // The first bug is rethrown (the panel reports it); any other is
+      // reported too, never lost.
+      final bugs = <(Object, StackTrace)>[
+        if (languageBug != null) (languageBug, languageBugStack!),
+        if (squaresBug != null) (squaresBug, squaresBugStack!),
+      ];
+      for (final other in bugs.skip(1)) {
+        Zone.current.handleUncaughtError(other.$1, other.$2);
       }
-      if (squaresBug != null) {
-        Error.throwWithStackTrace(squaresBug, squaresBugStack!);
+      if (bugs.isNotEmpty) {
+        Error.throwWithStackTrace(bugs.first.$1, bugs.first.$2);
       }
     } finally {
       queue.release(discard: settingsCleared);
     }
-  };
+  }
+
+  // A second call while a wipe runs joins it (the panel can be rebuilt, which
+  // clears its own re-entry guard, while the wipe is still going).
+  return () => running ??= wipe().whenComplete(() => running = null);
 });
