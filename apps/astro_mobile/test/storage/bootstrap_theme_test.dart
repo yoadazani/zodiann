@@ -94,7 +94,10 @@ void main() {
   });
 
   test('a wrong-typed theme starts on system with no banner', () async {
-    final store = _ThemeReadFailsStore(reporter, {'language': 'en', 'theme': 3});
+    final store = _ThemeReadFailsStore(reporter, {
+      'language': 'en',
+      'theme': 3,
+    });
     final container = await _bootstrap(store, reporter);
     expect(container.read(themeModeProvider), ThemeMode.system);
     expect(container.read(storageBannerProvider), isNull);

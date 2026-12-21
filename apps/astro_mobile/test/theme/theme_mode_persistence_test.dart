@@ -36,10 +36,7 @@ Future<void> _flush() async {
   }
 }
 
-ProviderContainer _container({
-  SettingsStore? store,
-  ThemeMode? initial,
-}) {
+ProviderContainer _container({SettingsStore? store, ThemeMode? initial}) {
   final container = ProviderContainer(
     overrides: [
       settingsStoreProvider.overrideWithValue(store),
