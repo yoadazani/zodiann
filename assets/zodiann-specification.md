@@ -8,7 +8,7 @@ The Zodiann app icon is a five-by-five Square of Nine grid whose lit cells trace
 
 ## Overview and goals
 
-The app combines two tools for analyzing time cycles: a zodiac wheel with real astronomical planet positions, and the Gann Square of Nine, where every cell is a number, a day, or a 4-hour block. Both tools live in one app with a side navigation drawer, and are built for Hebrew (right to left) and English (left to right).
+The app combines two tools for analyzing time cycles: a zodiac wheel with real astronomical planet positions, and the Gann Square of Nine, where every cell is a number, a day, or a block of hours (4 by default). Both tools live in one app with a side navigation drawer, and are built for Hebrew (right to left) and English (left to right).
 
 **Who it is for.** Analysts who combine astrology with Gann time cycles in their work and want a fast, accurate tool that is comfortable to use on a phone.
 
@@ -44,7 +44,7 @@ Development has not started: this whole document is a plan, and no part of it ex
 | UC2 | Find when a planet crosses a specific degree, for example 0° Taurus, within a date range | Zodiac wheel, degree table | Planned |
 | UC3 | See the state of the planets on a historical or future date the user enters | Zodiac wheel | Planned |
 | UC4 | Build a day square from an anchor date and see where today sits relative to the highlighted angles | Square of Nine, dates mode | Planned |
-| UC5 | Build a square in 4-hour steps from an anchor date and time | Square of Nine, date and time mode | Planned |
+| UC5 | Build a square in steps of hours (4 by default) from an anchor date and time | Square of Nine, date and time mode | Planned |
 | UC6 | Tap a cell and get its number, its square, its angle, its ring and highlight information | Square of Nine | Planned |
 | UC7 | Export the square to Excel and keep working with it elsewhere | Square of Nine | Planned |
 | UC8 | Rotate outer rings around the square and see how the angles in the cells update | Square of Nine | Planned |

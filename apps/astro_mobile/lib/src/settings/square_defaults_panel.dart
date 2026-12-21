@@ -74,6 +74,8 @@ class SquareDefaultsPanel extends ConsumerWidget {
             max: maxSquareStepHours.toDouble(),
             valueLabel: l.settingsSquareStepValue(defaults.stepHours),
             valueLabelFor: (v) => l.settingsSquareStepValue(v.round()),
+            // "4 שעות" is a phrase: it takes the language's direction.
+            valueTextDirection: Directionality.of(context),
             decrementLabel: l.settingsSquareStepDecrease,
             incrementLabel: l.settingsSquareStepIncrease,
             onChanged: (v) => controller.setStepHours(v.round()),

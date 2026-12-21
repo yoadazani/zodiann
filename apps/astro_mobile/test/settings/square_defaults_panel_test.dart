@@ -66,6 +66,18 @@ Finder _stepper() => find.byType(ZodiannOrbStepper);
 
 void main() {
   group('content', () {
+    testWidgets('English: the value keeps the left-to-right direction', (
+      tester,
+    ) async {
+      await _pump(tester);
+      expect(
+        Directionality.of(
+          tester.element(find.byKey(const ValueKey('zodiann-stepper-value'))),
+        ),
+        TextDirection.ltr,
+      );
+    });
+
     testWidgets('English: the three rows with the factory values', (
       tester,
     ) async {
@@ -160,6 +172,27 @@ void main() {
       ]) {
         expect(find.text(s), findsOneWidget, reason: s);
       }
+      // A Hebrew phrase with a number in it reads right to left: the value
+      // takes the language's direction, not the stepper's default.
+      expect(
+        Directionality.of(
+          tester.element(find.byKey(const ValueKey('zodiann-stepper-value'))),
+        ),
+        TextDirection.rtl,
+      );
+      // The minus button is on the start side: the right in Hebrew.
+      expect(
+        tester
+            .getCenter(find.byKey(const ValueKey('zodiann-stepper-minus-area')))
+            .dx,
+        greaterThan(
+          tester
+              .getCenter(
+                find.byKey(const ValueKey('zodiann-stepper-plus-area')),
+              )
+              .dx,
+        ),
+      );
       // The start side is the right: the label is right of its control.
       expect(
         tester.getTopLeft(find.text('צעד במצב תאריך ושעה')).dx,

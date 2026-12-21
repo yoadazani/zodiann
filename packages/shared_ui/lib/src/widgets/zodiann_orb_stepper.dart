@@ -80,6 +80,7 @@ class ZodiannOrbStepper extends StatefulWidget {
     this.step = 1,
     this.semanticLabel,
     this.valueLabelFor,
+    this.valueTextDirection = TextDirection.ltr,
   }) : assert(min < max, 'min must be below max'),
        assert(value >= min && value <= max, 'value must be within min..max'),
        assert(step > 0, 'step must be positive'),
@@ -121,6 +122,12 @@ class ZodiannOrbStepper extends StatefulWidget {
   /// decrease action, so the group offers those actions to a screen reader
   /// only when this is given (the two buttons always work).
   final String Function(double value)? valueLabelFor;
+
+  /// The reading direction of the value text. Left to right by default: a
+  /// number such as "±8°" reads the same in both languages (L-7). Give the
+  /// language's direction for a phrase that has words in it ("4 שעות"), so its
+  /// digit and its word come in reading order.
+  final TextDirection valueTextDirection;
 
   @override
   State<ZodiannOrbStepper> createState() => _ZodiannOrbStepperState();
@@ -258,9 +265,8 @@ class _ZodiannOrbStepperState extends State<ZodiannOrbStepper> {
                           child: Center(
                             widthFactor: 1,
                             heightFactor: 1,
-                            // Numbers read left to right in both languages.
                             child: Directionality(
-                              textDirection: TextDirection.ltr,
+                              textDirection: widget.valueTextDirection,
                               child: ExcludeSemantics(
                                 child: FittedBox(
                                   fit: BoxFit.scaleDown,

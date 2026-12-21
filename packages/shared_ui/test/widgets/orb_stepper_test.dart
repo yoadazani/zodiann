@@ -314,6 +314,38 @@ void main() {
     });
   });
 
+  group('value text direction', () {
+    TextDirection valueDirection(WidgetTester tester) =>
+        Directionality.of(tester.element(find.byKey(_value)));
+
+    testWidgets('left to right by default, in both languages', (tester) async {
+      await pumpInApp(tester, _stepper(onChanged: (_) {}), hebrew: true);
+      expect(valueDirection(tester), TextDirection.ltr);
+    });
+
+    testWidgets('the caller may give it the language direction', (
+      tester,
+    ) async {
+      // ZOD-SET-004: "4 שעות" is a Hebrew phrase with a number in it: the digit
+      // must come first in reading order, on the right.
+      await pumpInApp(
+        tester,
+        ZodiannOrbStepper(
+          value: 4,
+          min: 1,
+          max: 24,
+          onChanged: (_) {},
+          valueLabel: '4 שעות',
+          valueTextDirection: TextDirection.rtl,
+          decrementLabel: 'Decrease',
+          incrementLabel: 'Increase',
+        ),
+        hebrew: true,
+      );
+      expect(valueDirection(tester), TextDirection.rtl);
+    });
+  });
+
   group('RTL', () {
     testWidgets('the row mirrors, the value stays LTR, + still adds', (
       tester,
