@@ -52,7 +52,7 @@ Plan decisions (the owner may change them):
 - **P2. Memory follows the settings result.** Resolved by D3's revision: a succeeded settings clear always resets the settings-derived memory, so the disk and the screen never disagree about settings. (The earlier "leave memory unchanged on any failure" plan and its open item O1 are withdrawn.)
 - **P3. Language is re-detected through `loadOrDetectLanguage`** (not just the device language), so the detected language is saved exactly as on a first launch.
 - **P4. Non-storage errors propagate** to `YourDataPanel`'s existing `FlutterError.reportError`; the wipe does not swallow bugs.
-- **P5. Pending writes are settled first.** The two controllers expose `Future<void> settled()` and the wipe awaits both before clearing, so a write queued just before the confirm cannot land after the clear and resurrect a value.
+- **P5. (superseded by the settings write queue, below.)** The controllers no longer expose `settled()`; the wipe holds the shared `SettingsWriteQueue` instead.
 - **P7. Square and Wheel working state is reset (review C1).** On success the wipe invalidates `squareStateProvider` and `wheelStateProvider`. They follow the settings clear: untouched when it failed, reset when it succeeded, whatever the squares result (D3).
 - **P8. No success message.** The panel shows nothing on success today and adding one is out of scope; D3 holds because the wipe never reports success, it only returns. A failed language write after a successful clear is reported by the store to the banner and accepted (the next launch detects again).
 - **P6. The reset does not write what a fresh install does not have:** theme and defaults are set in memory only (their keys stay absent); only the language is written (by P3), as on a first launch.
@@ -230,8 +230,18 @@ Algorithm (the decision this task makes; the implementer writes the body):
 
 ## Implementation rulings
 
-- **Ruling 1 (review M2):** a theme or default change made in the few milliseconds while the clears run can land in storage after the clear, while memory ends reset. Accepted: the dialog has closed, the Delete button is disabled, and the window is a single storage write; removing the four keys after the second `settled()` would couple the wipe to the key list. Cost if wrong: the next launch shows that one setting. The plan text and the doc comment now say storage is not guaranteed; the test asserts memory only.
+- **Ruling 1 (superseded; see "Settings write queue"):** the first implementation accepted that a change made while the clears run could land in storage after the clear. That was rejected and replaced by the write queue below.
 - **Ruling 2 (review I1):** `deviceLocalesProvider` is a plain provider, so the wipe invalidates it before reading, giving the language of the phone at the time of each wipe. Test: `the device language is read again at each wipe`.
-- **Ruling 3 (review M9):** a bug (non-storage error) in the language step after a successful clear leaves the settings cleared on disk and the memory unreset; it is reported, and the next launch is a first launch. Accepted to keep the no-half-reset property.
+- **Ruling 3 (superseded; see "Settings write queue"):** a bug in the language re-detection after a successful clear no longer leaves memory unreset: the language falls back to the device language, the reset is applied, and the bug is rethrown afterwards.
 - **Ruling 4:** the SQLite probe (Step 0) passed: real drift on a temporary file runs under `flutter test` in `apps/astro_mobile` on the host; no blocker.
 - **Ruling 5:** `integration_test/crossing_result_frame_test.dart` overrode `appLocaleProvider` with a value; it now overrides the notifier's build (`overrideWithBuild`), which also avoids a second override of the bootstrap's `initialAppLocaleProvider`.
+
+## Settings write queue (after the implementation review)
+
+**Requirement:** a settings change must not be able to persist after a successful clear and leave deleted settings on disk while the screen shows defaults. This replaces the `settled()` design of Tasks 2 and 4 and Rulings 1 and 3.
+
+**Design.** `SettingsWriteQueue` (`apps/astro_mobile/lib/src/storage/settings_write_queue.dart`, provided by `settingsWriteQueueProvider`) is the one ordered queue for every settings write: `enqueue(write)`, `idle()`, `hold()` (waits for the writes in flight, then holds later ones; one hold at a time), `release({required bool discard})`. A `StorageException` in a write is swallowed (the store already reported it); any other error goes to the zone; neither breaks the chain. `ThemeModeController` and `SquareDefaultsController` write only through it. The wipe: `await queue.hold()`; clear the settings; delete the squares; reset memory when the settings were cleared; `release(discard: settingsCleared)` in a `finally`. So a change made during the wipe is **discarded** when the clear succeeded (memory is reset, disk holds none) and **run** when it failed (the settings are still saved and the screen keeps the user's choice). Every future settings writer (ZOD-L10-003, ZOD-DAT-007) must use the queue; the class comment says so.
+
+**Language-step bug.** If `loadOrDetectLanguage` throws a non-storage error after a successful clear, the language falls back to `resolveDeviceLanguage` (nothing saved), the reset is applied, and the error is rethrown after it, so memory is never left stale after a successful clear.
+
+**Tests (test-first):** `settings_write_queue_test.dart` (order, hold, discard, run, failure handling, double hold); in `delete_all_data_test.dart`: a store whose clear has taken effect but not finished (`_GatedClear`) shows that a change made during the clear never reaches storage, that a change made during a failing clear is saved and kept, and that a language-step bug still resets memory; mutation checks (no hold; always discard) each fail a test.
