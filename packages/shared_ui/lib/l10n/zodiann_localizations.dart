@@ -1463,6 +1463,84 @@ abstract class ZodiannLocalizations {
   /// In en, this message translates to:
   /// **'not selected'**
   String get squareCellNotSelected;
+
+  /// Label of the Export backup row in the Your data panel (kit.js backupExport).
+  ///
+  /// In en, this message translates to:
+  /// **'Export backup'**
+  String get settingsDataExportLabel;
+
+  /// Hint of the Export backup row (kit.js backupHint).
+  ///
+  /// In en, this message translates to:
+  /// **'One JSON file with your settings and saved squares'**
+  String get settingsDataExportHint;
+
+  /// Text of the Export button (kit.js export).
+  ///
+  /// In en, this message translates to:
+  /// **'Export'**
+  String get settingsDataExportButton;
+
+  /// Label of the Import backup row (kit.js backupImport).
+  ///
+  /// In en, this message translates to:
+  /// **'Import backup'**
+  String get settingsDataImportLabel;
+
+  /// Hint of the Import backup row (settings.html inline text).
+  ///
+  /// In en, this message translates to:
+  /// **'Replaces settings and adds the squares from the file'**
+  String get settingsDataImportHint;
+
+  /// Text of the Import button (settings.html inline text).
+  ///
+  /// In en, this message translates to:
+  /// **'Import'**
+  String get settingsDataImportButton;
+
+  /// Label of the Delete all data row (kit.js deleteAll).
+  ///
+  /// In en, this message translates to:
+  /// **'Delete all data'**
+  String get settingsDataDeleteLabel;
+
+  /// Hint of the Delete all data row (kit.js deleteAllHint).
+  ///
+  /// In en, this message translates to:
+  /// **'Removes settings and all saved squares from this device'**
+  String get settingsDataDeleteHint;
+
+  /// Text of the Delete button in the Your data panel (kit.js del).
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get settingsDataDeleteButton;
+
+  /// Title of the delete-all-data confirmation dialog (settings.html inline text).
+  ///
+  /// In en, this message translates to:
+  /// **'Delete all data?'**
+  String get settingsDataDeleteDialogTitle;
+
+  /// Message of the delete-all-data dialog; the mock's text without the saved-squares count (ZOD-SET-005).
+  ///
+  /// In en, this message translates to:
+  /// **'Your settings and all saved squares will be removed from this device. This cannot be undone. Export a backup first if you may need them.'**
+  String get settingsDataDeleteDialogMessage;
+
+  /// Cancel button of the delete-all-data dialog (settings.html inline text).
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get settingsDataDeleteCancel;
+
+  /// Confirm button of the delete-all-data dialog (kit.js deleteAll).
+  ///
+  /// In en, this message translates to:
+  /// **'Delete all data'**
+  String get settingsDataDeleteConfirm;
 }
 
 class _ZodiannLocalizationsDelegate

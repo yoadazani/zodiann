@@ -875,4 +875,47 @@ class ZodiannLocalizationsEn extends ZodiannLocalizations {
 
   @override
   String get squareCellNotSelected => 'not selected';
+
+  @override
+  String get settingsDataExportLabel => 'Export backup';
+
+  @override
+  String get settingsDataExportHint =>
+      'One JSON file with your settings and saved squares';
+
+  @override
+  String get settingsDataExportButton => 'Export';
+
+  @override
+  String get settingsDataImportLabel => 'Import backup';
+
+  @override
+  String get settingsDataImportHint =>
+      'Replaces settings and adds the squares from the file';
+
+  @override
+  String get settingsDataImportButton => 'Import';
+
+  @override
+  String get settingsDataDeleteLabel => 'Delete all data';
+
+  @override
+  String get settingsDataDeleteHint =>
+      'Removes settings and all saved squares from this device';
+
+  @override
+  String get settingsDataDeleteButton => 'Delete';
+
+  @override
+  String get settingsDataDeleteDialogTitle => 'Delete all data?';
+
+  @override
+  String get settingsDataDeleteDialogMessage =>
+      'Your settings and all saved squares will be removed from this device. This cannot be undone. Export a backup first if you may need them.';
+
+  @override
+  String get settingsDataDeleteCancel => 'Cancel';
+
+  @override
+  String get settingsDataDeleteConfirm => 'Delete all data';
 }

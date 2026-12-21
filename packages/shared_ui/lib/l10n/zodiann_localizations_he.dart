@@ -877,4 +877,47 @@ class ZodiannLocalizationsHe extends ZodiannLocalizations {
 
   @override
   String get squareCellNotSelected => 'לא נבחר';
+
+  @override
+  String get settingsDataExportLabel => 'ייצוא גיבוי';
+
+  @override
+  String get settingsDataExportHint =>
+      'קובץ JSON אחד עם ההגדרות והריבועים השמורים';
+
+  @override
+  String get settingsDataExportButton => 'ייצוא';
+
+  @override
+  String get settingsDataImportLabel => 'ייבוא גיבוי';
+
+  @override
+  String get settingsDataImportHint =>
+      'מחליף את ההגדרות ומוסיף את הריבועים מהקובץ';
+
+  @override
+  String get settingsDataImportButton => 'ייבוא';
+
+  @override
+  String get settingsDataDeleteLabel => 'מחיקת כל הנתונים';
+
+  @override
+  String get settingsDataDeleteHint =>
+      'מוחק מהמכשיר את ההגדרות ואת כל הריבועים השמורים';
+
+  @override
+  String get settingsDataDeleteButton => 'מחיקה';
+
+  @override
+  String get settingsDataDeleteDialogTitle => 'למחוק את כל הנתונים?';
+
+  @override
+  String get settingsDataDeleteDialogMessage =>
+      'ההגדרות וכל הריבועים השמורים יימחקו מהמכשיר. אי אפשר לבטל את הפעולה. כדאי לייצא גיבוי קודם.';
+
+  @override
+  String get settingsDataDeleteCancel => 'ביטול';
+
+  @override
+  String get settingsDataDeleteConfirm => 'מחיקת כל הנתונים';
 }

@@ -1192,5 +1192,57 @@
   "squareCellNotSelected": "not selected",
   "@squareCellNotSelected": {
     "description": "Ends the screen-reader label of a square cell that is not selected; not kit.js copy (ZOD-SQR-011, product owner 2026-12-14)."
+  },
+  "settingsDataExportLabel": "Export backup",
+  "@settingsDataExportLabel": {
+    "description": "Label of the Export backup row in the Your data panel (kit.js backupExport)."
+  },
+  "settingsDataExportHint": "One JSON file with your settings and saved squares",
+  "@settingsDataExportHint": {
+    "description": "Hint of the Export backup row (kit.js backupHint)."
+  },
+  "settingsDataExportButton": "Export",
+  "@settingsDataExportButton": {
+    "description": "Text of the Export button (kit.js export)."
+  },
+  "settingsDataImportLabel": "Import backup",
+  "@settingsDataImportLabel": {
+    "description": "Label of the Import backup row (kit.js backupImport)."
+  },
+  "settingsDataImportHint": "Replaces settings and adds the squares from the file",
+  "@settingsDataImportHint": {
+    "description": "Hint of the Import backup row (settings.html inline text)."
+  },
+  "settingsDataImportButton": "Import",
+  "@settingsDataImportButton": {
+    "description": "Text of the Import button (settings.html inline text)."
+  },
+  "settingsDataDeleteLabel": "Delete all data",
+  "@settingsDataDeleteLabel": {
+    "description": "Label of the Delete all data row (kit.js deleteAll)."
+  },
+  "settingsDataDeleteHint": "Removes settings and all saved squares from this device",
+  "@settingsDataDeleteHint": {
+    "description": "Hint of the Delete all data row (kit.js deleteAllHint)."
+  },
+  "settingsDataDeleteButton": "Delete",
+  "@settingsDataDeleteButton": {
+    "description": "Text of the Delete button in the Your data panel (kit.js del)."
+  },
+  "settingsDataDeleteDialogTitle": "Delete all data?",
+  "@settingsDataDeleteDialogTitle": {
+    "description": "Title of the delete-all-data confirmation dialog (settings.html inline text)."
+  },
+  "settingsDataDeleteDialogMessage": "Your settings and all saved squares will be removed from this device. This cannot be undone. Export a backup first if you may need them.",
+  "@settingsDataDeleteDialogMessage": {
+    "description": "Message of the delete-all-data dialog; the mock's text without the saved-squares count (ZOD-SET-005)."
+  },
+  "settingsDataDeleteCancel": "Cancel",
+  "@settingsDataDeleteCancel": {
+    "description": "Cancel button of the delete-all-data dialog (settings.html inline text)."
+  },
+  "settingsDataDeleteConfirm": "Delete all data",
+  "@settingsDataDeleteConfirm": {
+    "description": "Confirm button of the delete-all-data dialog (kit.js deleteAll)."
   }
 }
