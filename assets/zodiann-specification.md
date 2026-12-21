@@ -141,14 +141,14 @@ The wheel shows the tropical geocentric position of ten bodies and the lunar nod
 
 ## Gann Square of Nine screen
 
-The square arranges numbers in a spiral around the center, and every cell gets an angle that determines whether it is highlighted in blue, yellow or gray. In the date modes every number becomes a day or a 4-hour block.
+The square arranges numbers in a spiral around the center, and every cell gets an angle that determines whether it is highlighted in blue, yellow or gray. In the date modes every number becomes a day or a block of `stepHours` hours (default 4).
 
 ### Modes and anchor
 
-- **SQ-1.** Three modes: numbers, dates, and date and time in 4-hour steps. Switching mode preserves the size and the selected cell, if it is still in the square. A selection that was not chosen by a tap follows today in the new mode.
+- **SQ-1.** Three modes: numbers, dates, and date and time in steps of `stepHours` (default 4 hours). Switching mode preserves the size and the selected cell, if it is still in the square. A selection that was not chosen by a tap follows today in the new mode.
 - **SQ-2.** Numbers mode: cell n shows n, and the center holds the number 1.
 - **SQ-3.** Dates mode: cell n is the anchor date plus n−1 days, and the center is the anchor itself. The format in the cell is day.month.year with two digits and no leading zero, for example `4.1.22`.
-- **SQ-4.** Date and time mode: cell n is the anchor moment plus 4×(n−1) hours. The cell shows the date, and below it the time in HH:MM format.
+- **SQ-4.** Date and time mode: cell n is the anchor moment plus `stepHours` × (n−1) hours, where `stepHours` is the step of the square, a whole number of hours. The default is 4 hours; the user can change the default for new squares in Settings (1 to 24 hours), and a saved square keeps its own step. The cell shows the date, and below it the time in HH:MM format.
 - **SQ-5.** An anchor field according to the mode: a date, or a date and time to the minute. An "Anchor to today" or "Anchor to now" button sets the current moment. The default is today at 00:00.
 - **SQ-6.** A "Show up to today" button (in hour mode: "up to now") computes the cell number of today, sets a custom size that contains it, selects the cell and scrolls to it. If the anchor is after today, a message is shown instead. If today is further than 3,721 cells away, the size stops at the maximum and a message is shown.
 - **SQ-7.** In the date modes, the cell of today (or of the current moment) is marked with a turquoise border and a "Today" tag in the cell details. When the center is also today, it has one turquoise ring.
@@ -223,7 +223,7 @@ The generated file is not a fixed picture of the square but a sheet that compute
 - **EX-10.** Moving the anchor updates all cells at once: the values, the colors, the "today" mark, the cell list and the details, with no macro and without any additional manual action.
 - **EX-11.** The geometry of the spiral (the angle, the ring, the direction, the highlight type) is a property of the position in the square and not of the displayed value. Therefore it does not change when the anchor moves, and the values in the cells are counted from the new anchor onward. This is the definition of "recalculating according to the rules" in the sense the user asked for, and it is raised for approval in the open decisions section.
 - **EX-12.** In date and time mode the step in hours is a separate parameter cell (default 4), and changing it updates everything.
-- **EX-13.** The "today" mark is set by conditional formatting that compares the cell to the current date on the computer (by day in dates mode, by the 4-hour block in date and time mode). The mark moves with the anchor.
+- **EX-13.** The "today" mark is set by conditional formatting that compares the cell to the current date on the computer (by day in dates mode, by the `stepHours` block, default 4 hours, in date and time mode). The mark moves with the anchor.
 - **EX-14.** The cell list and the details hold the angle, the ring, the direction and the number squared in live formulas that point back to the cell in the square, and not fixed values.
 - **EX-15.** On generation, the computed result (a cached value) is also written in every cell, so the file displays correctly in a preview and in apps that do not calculate. The file is flagged for recalculation on open.
 - **EX-16.** Only basic functions that work in Excel, LibreOffice and Google Sheets (for example addition, multiplication, square root and modulo), without dynamic array functions or custom functions and without macros.
@@ -337,9 +337,9 @@ In the literature on Gann it is also customary to measure a continuous angle fro
 
 **Dates mode:** `date(n) = anchor + (n−1)` calendar days. It is computed by building a local date (year, month, day + n−1), so that daylight saving does not shift the date.
 
-**Hour mode:** `moment(n) = anchor + 4·(n−1)` hours in absolute time. When crossing a daylight-saving change, the displayed local hour jumps by one hour. The decision on whether to show local time, UTC or a chosen time zone is in the open questions.
+**Hour mode:** `moment(n) = anchor + stepHours·(n−1)` hours in absolute time (`stepHours` defaults to 4). When crossing a daylight-saving change, the displayed local hour jumps by one hour. The decision on whether to show local time, UTC or a chosen time zone is in the open questions.
 
-The cell of today: in dates mode, the number of calendar days between the anchor and today, plus 1. In hour mode, the number of 4-hour blocks that passed from the anchor until now (rounded down), plus 1.
+The cell of today: in dates mode, the number of calendar days between the anchor and today, plus 1. In hour mode, the number of `stepHours` blocks (default 4 hours) that passed from the anchor until now (rounded down), plus 1.
 
 **Display format:** day.month.year with two digits and no leading zero. Time in HH:MM format.
 

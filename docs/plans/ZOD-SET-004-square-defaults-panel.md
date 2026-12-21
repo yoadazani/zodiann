@@ -47,7 +47,7 @@ Plan defaults (the owner may change them):
 - **D3. Size default is a preset only** (9, 13, 17, 21): the row is the four-segment control of the mock, with no Custom segment. A saved size that is not a preset reads as the factory 17.
 - **D4. Persistence in this task, under three keys:** `squareDefaultMode` (`SettingsKey<String>`, the `SquareMode` names `numbers`, `dates`, `datetime`), `squareDefaultSize` (`SettingsKey<int>`), `squareDefaultStepHours` (`SettingsKey<int>`). The keys and the loader are owned by this task's constants; ZOD-SET-007 folds them into `UserSettings` by reusing them (note added to its task file in Task 7), as for the theme (D2 of ZOD-SET-003). A missing, wrong-typed, unknown or out-of-range value falls back **field by field** to the factory value and writes nothing; a `StorageException` for one key falls back for that key. One owner for the format: `squareDefaultsFromParts` / the key constants.
 - **D5. Write only the changed key; chain writes** (as `ThemeModeController`): state first, then an ordered write; `StorageException` caught (already reported to the banner), any other error rethrown into the zone. Choosing the current value does nothing.
-- **D6. Step display and copy.** Value label: "4 hours" / "4 שעות", one hour "1 hour" / "שעה אחת", two hours in Hebrew "שעתיים", via an ICU plural in both ARB files (the `squareHoursAfter` precedent); the singular and the dual are not in `kit.js`, so **they are an approved-copy exception needing owner approval** (open item O2). The stepper buttons need two screen-reader labels: "Decrease step hours" / "Increase step hours" (Hebrew in Task 5) (open item O2).
+- **D6. Step display and copy.** Value label: "4 hours" / "4 שעות", one hour "1 hour" / "שעה אחת", two hours in Hebrew "שעתיים", via an ICU plural in both ARB files (the `squareHoursAfter` precedent); the singular and the dual are not in `kit.js`, so they are an approved-copy exception (owner-approved, O2). The stepper buttons have two screen-reader labels, exact text in O2 and Task 4.
 - **D7. Mode and size rows reuse the same value types as the Square screen** (`SquareMode`, an int side) so no mapping layer is needed; the labels are this panel's own keys.
 - **D8. No change to the Square screen's controls.** The Square screen still has no step control; it shows what the state holds. Editing the step per square is a later task (saved squares / export).
 
@@ -75,6 +75,7 @@ Sequential, native (`executing-plans`). No subagents: Tasks 1 to 3 change the sa
 | `apps/astro_mobile/lib/src/bootstrap.dart` | load, bind, override `squareDefaultsProvider` |
 | `test/architecture/square_single_provider_test.dart` (repo root) and `test/architecture/square_step_hours_state_test.dart` (**new, repo root**) | guards (Tasks 1, 2) |
 | tests | see tasks |
+| `assets/zodiann-specification.md` | SQ-4 and the related lines say `stepHours` × (n−1), default 4 (done with the plan, O4) |
 | `docs/development/settings-persistence/ZOD-SET-007-*.md`, `ZOD-SET-004-*.md`, `docs/development/TASKS.md`, `docs/PROGRESS.md` | Task 7 |
 
 ## Tasks
@@ -114,9 +115,9 @@ Sequential, native (`executing-plans`). No subagents: Tasks 1 to 3 change the sa
 
 ### Task 4: the strings (both languages)
 
-- [ ] Add to `app_en.arb` and `app_he.arb`: `settingsSquareModeLabel` ("Default mode" / "מצב ברירת מחדל"), `settingsSquareModeNumbers`, `settingsSquareModeDates`, `settingsSquareModeDateTime` (kit `numbers`, `dates`, `datetime`), `settingsSquareSizeLabel` ("Default size" / "גודל ברירת מחדל"), `settingsSquareStepLabel` ("Step in date and time mode" / "צעד במצב תאריך ושעה"), `settingsSquareStepValue` (ICU plural `hours`: en `=1{1 hour} other{{hours} hours}`, he `=1{שעה אחת} =2{שעתיים} other{{hours} שעות}`), `settingsSquareStepDecrease`, `settingsSquareStepIncrease` (screen-reader labels). Each with a `description` naming the kit key, and the "not in the kit" note for the singular, dual and the two button labels.
+- [ ] Add to `app_en.arb` and `app_he.arb`: `settingsSquareModeLabel` ("Default mode" / "מצב ברירת מחדל"), `settingsSquareModeNumbers`, `settingsSquareModeDates`, `settingsSquareModeDateTime` (kit `numbers`, `dates`, `datetime`), `settingsSquareSizeLabel` ("Default size" / "גודל ברירת מחדל"), `settingsSquareStepLabel` ("Step in date and time mode" / "צעד במצב תאריך ושעה"), `settingsSquareStepValue` (ICU plural `hours`: en `=1{1 hour} other{{hours} hours}`, he `=1{שעה אחת} =2{שעתיים} other{{hours} שעות}`), `settingsSquareStepDecrease` ("Decrease step by one hour" / "הקטנת הצעד בשעה אחת"), `settingsSquareStepIncrease` ("Increase step by one hour" / "הגדלת הצעד בשעה אחת"). Each with a `description` naming the kit key, and the "not in the kit" note for the singular, dual and the two button labels.
 - [ ] Regenerate localizations (`cd packages/shared_ui; ../../.fvm/flutter_sdk/bin/flutter gen-l10n`, or the project's documented command), run the new test first (Expected: FAIL before the keys exist, then PASS), then the ARB parity and text-literal guards (`dart test test/architecture` from the root). Test (`shared_ui/test/l10n/settings_square_defaults_test.dart`) pins the kit strings in both languages (4 → "4 hours" / "4 שעות"; 1, 2 and 24) so the copy cannot drift.
-- [ ] Commit `feat(ZOD-SET-004): strings for the square defaults panel`. **Copy gate:** the non-kit strings (D6) are listed for the owner in the plan presentation; do not merge them without approval.
+- [ ] Commit `feat(ZOD-SET-004): strings for the square defaults panel`. **Copy gate:** the non-kit strings (D6, O2) are owner-approved with the exact text above.
 
 ### Task 5: the panel (TDD, widget tests)
 
@@ -140,7 +141,7 @@ Sequential, native (`executing-plans`). No subagents: Tasks 1 to 3 change the sa
 
 - [ ] One independent whole-branch review by a fresh reviewer (`requesting-code-review`); address Critical and Important findings test-first.
 - [ ] Device check on the physical phone (no emulator, never overwrite or remove the installed app, `-d <device id>`): change the three defaults in English and Hebrew, restart the app, open the Square screen; look at the stepper in both themes and at the large text scale. Record what was and was not checked.
-- [ ] Records: task file (status, criteria with evidence, notes), `docs/development/TASKS.md`, `docs/PROGRESS.md` (Current Task, Completed Tasks with commands, results and commit, Technical Decisions D1/D2/D4, Architecture Conventions: "the defaults provider contract", Git State); a note in `docs/development/settings-persistence/ZOD-SET-007-*.md` (glob the file name) that the three keys must be folded into `UserSettings` (through the loader and constants, with the controller stopping its own writes in the same change); a note in `docs/development/gann-square/ZOD-SQR-020-implement-responsive-square-screen-layout-desktop-tablet-portrait.md` and `docs/development/excel-export/ZOD-XLS-003-implement-the-square-sheet-with-the-live-anchor-input-cell.md` that `SquareState.stepHours` and the saved step are the source of the export's `StepHours` default. No approval history in the docs.
+- [ ] Records: confirm the specification edit of O4 is on the branch; task file (status, criteria with evidence, notes), `docs/development/TASKS.md`, `docs/PROGRESS.md` (Current Task, Completed Tasks with commands, results and commit, Technical Decisions D1/D2/D4, Architecture Conventions: "the defaults provider contract", Git State); a note in `docs/development/settings-persistence/ZOD-SET-007-*.md` (glob the file name) that the three keys must be folded into `UserSettings` (through the loader and constants, with the controller stopping its own writes in the same change); a note in `docs/development/gann-square/ZOD-SQR-020-implement-responsive-square-screen-layout-desktop-tablet-portrait.md` and `docs/development/excel-export/ZOD-XLS-003-implement-the-square-sheet-with-the-live-anchor-input-cell.md` that `SquareState.stepHours` and the saved step are the source of the export's `StepHours` default. No approval history in the docs.
 - [ ] Push the branch, open the PR, record the link; do not merge.
 
 ## Acceptance mapping
@@ -153,10 +154,10 @@ Sequential, native (`executing-plans`). No subagents: Tasks 1 to 3 change the sa
 
 ## Risks and open items for the owner
 
-- **O1 (design):** the editable step control has no mock; it is the orb stepper (− 4 hours +) in the row's end slot. Judge it on the device.
-- **O2 (copy):** the non-kit strings of D6 (the singular "1 hour" / "שעה אחת", the Hebrew dual "שעתיים", the two stepper button labels) need approval before merge.
-- **O3 (behaviour, D1):** a Square screen opened earlier in the same session keeps its values after a change in Settings; the change shows up when the state is next created. Confirm that is acceptable.
-- **O4 (specification wording):** SQ-4 reads "anchor moment plus 4×(n−1) hours"; with an editable step it describes the default. EX-12 and the task already make the step a parameter. Recommendation: leave SQ-4 as is and record the step in PROGRESS Technical Decisions; amending the spec is the owner's call.
+- **O1 (design): approved by the owner (2026-12-21).** The editable step reuses the existing orb stepper (− 4 hours +) in the row's end slot; its visual design is judged during the physical-device test (Task 7).
+- **O2 (copy): approved by the owner (2026-12-21), with the exact labels below.** Step value: en "4 hours", "1 hour"; he "4 שעות", "שעה אחת", "שעתיים". Stepper buttons (screen-reader labels, keys `settingsSquareStepDecrease` / `settingsSquareStepIncrease`): en **"Decrease step by one hour"** / **"Increase step by one hour"**; he **"הקטנת הצעד בשעה אחת"** / **"הגדלת הצעד בשעה אחת"**. The labels are not in `kit.js`; they are the approved exception.
+- **O3 (behaviour, D1): approved by the owner (2026-12-21).** Changing the defaults must not modify an already-created `SquareState`; the new defaults apply only when a new `SquareState` is created.
+- **O4 (specification wording): decided by the owner (2026-12-21).** SQ-4 must not stay "4×(n−1)": it is now `stepHours` × (n−1) with 4 hours as the default. Done in `assets/zodiann-specification.md` (SQ-1, SQ-4, the section intro, EX-13, the hour-mode formula and the today-cell rule), in the planning commit of this branch. The step range 1 to 24 in Settings is stated in SQ-4.
 - O3 note: ZOD-DAT-007 (resume of last-screen state) will take precedence over these defaults when it exists.
 - Risk: removing `squareStepHours` touches several files and tests in `feature_square`; Task 2 is mechanical but wide, and the architecture guard prevents a silent fallback to 4.
 - Risk: `ZodiannOrbStepper` is built for aspect orbs; if its 36 px box or value width does not fit a row end on a phone at large text, the row uses the `endBelowOnPhone` placement; Task 5 measures this.
@@ -192,3 +193,7 @@ Verdict: approve after corrections. Every round 1 correction was checked against
 | M1 | Minor | `apps/astro_mobile/test/golden` does not exist | Applied (Task 5 wording) |
 
 Open items: O1 to O4 above (for the owner).
+
+### Owner approval and revision (2026-12-21)
+
+The owner approved the plan with clarifications: O1 and O3 approved; O2 approved with the exact English and Hebrew stepper-button labels written into the plan (O2, Task 4); O4 decided: the specification now says `stepHours` × (n−1) with 4 as the default (edited in `assets/zodiann-specification.md`). These are text and documentation changes only: no scope, interface, test, command or behaviour change in the code plan, so no further review round was run (not a material revision under the workflow).
