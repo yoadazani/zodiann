@@ -1,4 +1,6 @@
 // ZOD-SET-001: shared helpers for the Settings layout tests.
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
@@ -19,28 +21,32 @@ Future<void> pumpAt(
   double textScale = 1,
   bool light = false,
   bool scroll = true,
+  List<Override> overrides = const [],
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = Size(width, height);
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
-      theme: ZodiannTheme.porcelain,
-      darkTheme: ZodiannTheme.graphite,
-      themeMode: light ? ThemeMode.light : ThemeMode.dark,
-      locale: locale,
-      localizationsDelegates: const [
-        ZodiannLocalizations.delegate,
-        ...GlobalMaterialLocalizations.delegates,
-      ],
-      supportedLocales: ZodiannLocalizations.supportedLocales,
-      builder: (context, app) => MediaQuery(
-        data: MediaQuery.of(context)
-            .copyWith(textScaler: TextScaler.linear(textScale)),
-        child: app!,
-      ),
-      home: Scaffold(
-        body: scroll ? SingleChildScrollView(child: child) : child,
+    ProviderScope(
+      overrides: overrides,
+      child: MaterialApp(
+        theme: ZodiannTheme.porcelain,
+        darkTheme: ZodiannTheme.graphite,
+        themeMode: light ? ThemeMode.light : ThemeMode.dark,
+        locale: locale,
+        localizationsDelegates: const [
+          ZodiannLocalizations.delegate,
+          ...GlobalMaterialLocalizations.delegates,
+        ],
+        supportedLocales: ZodiannLocalizations.supportedLocales,
+        builder: (context, app) => MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: TextScaler.linear(textScale)),
+          child: app!,
+        ),
+        home: Scaffold(
+          body: scroll ? SingleChildScrollView(child: child) : child,
+        ),
       ),
     ),
   );

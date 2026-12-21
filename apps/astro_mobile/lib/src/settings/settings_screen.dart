@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
 
+import 'appearance_panel.dart';
 import 'settings_panel.dart';
 
 /// The Settings screen (ZOD-SET-001; MASTER §9, `screens/04-*`): five hairline
@@ -31,10 +32,7 @@ class SettingsScreen extends StatelessWidget {
       title: l.settingsPanelLanguageRegion,
       children: const [],
     );
-    final appearance = SettingsPanel(
-      title: l.settingsPanelAppearance,
-      children: const [],
-    );
+    const appearance = AppearancePanel();
     final squareDefaults = SettingsPanel(
       title: l.settingsPanelSquareDefaults,
       children: const [],
