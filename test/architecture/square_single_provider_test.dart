@@ -10,11 +10,15 @@ import 'wheel_single_provider.dart';
 
 /// The dependency-injection providers `feature_square` may declare besides the
 /// one screen-state provider (ZOD-SQR-002, owner decision), each with its
-/// reason. They hold no screen state: the app or a test binds them.
+/// reason. They hold no screen state: they are inputs the state reads, which
+/// the app or a test may bind.
 const Map<String, String> squareInjectionProviders = {
   'squareClockProvider': 'the current instant, so tests fix the time (D3)',
   'squareTimeZoneProvider':
       'the device zone rule, so tests inject a fake zone (D3)',
+  'squareDefaultsProvider':
+      'the factory or saved defaults a fresh state is seeded from; a '
+      'read-only input, not screen state',
 };
 
 List<File> _dartFiles(String dir) => Directory(dir).existsSync()
