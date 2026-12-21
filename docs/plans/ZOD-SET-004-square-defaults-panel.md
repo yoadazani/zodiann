@@ -109,7 +109,8 @@ Sequential, native (`executing-plans`). No subagents: Tasks 1 to 3 change the sa
   - an invalid argument (size 10, step 0, step 25) throws `ArgumentError` and changes nothing.
 - [ ] Run `cd apps/astro_mobile; ../../.fvm/flutter_sdk/bin/flutter test test/settings/square_defaults_store_test.dart`. Expected: FAIL (missing library). Implement `square_defaults_store.dart` (D4, D5).
 - [ ] Bootstrap: load before the first frame and override `initialSquareDefaultsProvider` and, in `bootstrapOverrides`, `squareDefaultsProvider.overrideWith((ref) => ref.watch(squareDefaultsSettingProvider))` (and `initialSquareDefaultsProvider.overrideWithValue(loaded)`). Test in `test/storage/bootstrap_square_defaults_test.dart`: a saved `(numbers, 13, 8)` in the store makes the **real** `squareStateProvider` of a container built from `bootstrapOverrides` start as `numbers`, 13, step 8 (this pins the wiring, so a forgotten override cannot go unnoticed), and a defaults change after the state exists does not change it (D1).
-- [ ] Run `test/settings` and `test/storage` of `apps/astro_mobile` (same command form). Expected: PASS; commit `feat(ZOD-SET-004): save and load the square defaults`.
+- [ ] Update `apps/astro_mobile/test/app_shell_test.dart:182` from `appOverrides.length + 11` to `+ 13` (two new bindings) and add "the saved square defaults (ZOD-SET-004)" to the comment above it.
+- [ ] Run `test/settings`, `test/storage` and `test/app_shell_test.dart` of `apps/astro_mobile` (same command form). Expected: PASS; commit `feat(ZOD-SET-004): save and load the square defaults`.
 
 ### Task 4: the strings (both languages)
 
@@ -119,7 +120,7 @@ Sequential, native (`executing-plans`). No subagents: Tasks 1 to 3 change the sa
 
 ### Task 5: the panel (TDD, widget tests)
 
-- [ ] First check whether `test/golden` covers app-level widgets and record the outcome in the Task 7 records. Failing tests (`apps/astro_mobile/test/settings/square_defaults_panel_test.dart`, using `settings_harness.dart`):
+- [ ] First check where the golden harness lives (there is no `apps/astro_mobile/test/golden`) and whether it covers app-level widgets, and record the outcome in the Task 7 records. Failing tests (`apps/astro_mobile/test/settings/square_defaults_panel_test.dart`, using `settings_harness.dart`):
   - rows in order: mode, size, step; the panel title still reads "Square defaults";
   - the controls show the saved/loaded values (Dates, 17×17, 4 hours by default; mode and size segments marked selected through semantics);
   - tapping a mode segment, a size segment, and the stepper's + and − update the provider and write the right key; the stepper's − is inert at 1 and + at 24 (bounds);
@@ -180,3 +181,14 @@ Verdict: approve after corrections. No Critical findings; no spec conflict or de
 | N2 | Needs user decision | D1 as the reading of criterion 1 | Open item O3 (recommendation: as planned) |
 
 Open items: O1 to O4 above.
+
+### Round 2 (`plan-reviewer`, focused on the revision `a78be70..5e3208d`)
+
+Verdict: approve after corrections. Every round 1 correction was checked against the code and found right and complete; no stale wording.
+
+| ID | Severity | Finding | Done |
+|---|---|---|---|
+| I7 | Important | `app_shell_test.dart:182` asserts the override count (`+ 11`); two new bindings make it `+ 13` | Applied (Task 3) |
+| M1 | Minor | `apps/astro_mobile/test/golden` does not exist | Applied (Task 5 wording) |
+
+Open items: O1 to O4 above (for the owner).
