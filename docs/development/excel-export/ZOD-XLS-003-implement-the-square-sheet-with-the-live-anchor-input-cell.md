@@ -51,6 +51,7 @@ Build the visible Square sheet: the center cell as a validated, named `Anchor` i
 ## Notes
 
 - **From ZOD-SQR-018 (2026-12-14):** the sheet's legend can reuse the `squareLegend*` ARB keys and, for the Center, Today and Selected borders, `squareCellBorder` (`feature_square`).
+- **From ZOD-SET-004 (2026-12-21):** the step in date and time mode is now `SquareState.stepHours` (default from Settings, 1 to 24, factory 4); a saved square carries its own `SquareConfig.stepHours`. The sheet's `StepHours` cell takes the square's step, and the default for a new sheet is the saved default (`squareDefaultsProvider`), not a literal 4.
 
 ---
 
