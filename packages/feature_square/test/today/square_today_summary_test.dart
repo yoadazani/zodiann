@@ -116,7 +116,7 @@ void main() {
                 mode: SquareMode.dates,
                 side: 9,
                 anchor: anchor,
-                stepHours: squareStepHours,
+                stepHours: 4,
                 zone: _zone,
                 cellSize: 40,
                 todayCell: today,

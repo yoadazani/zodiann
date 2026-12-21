@@ -21,11 +21,8 @@ void main() {
         anchor: anchor,
         nowUtc: at ?? now,
         zone: plus2,
+        stepHours: 4,
       );
-
-  test('the step is four hours (SQ-4)', () {
-    expect(squareStepHours, 4);
-  });
 
   group('numbers mode', () {
     test('has no today', () {
@@ -34,6 +31,7 @@ void main() {
         anchor: daysBefore(10),
         nowUtc: now,
         zone: plus2,
+        stepHours: 4,
       );
       expect(plan, isA<SquareShowTodayNotApplicable>());
     });
@@ -120,12 +118,20 @@ void main() {
       DateTime t, {
       OffsetDateTime? a,
       LocalTimeZone? zone,
+      int stepHours = 4,
     }) => squareShowTodayPlan(
       mode: SquareMode.datetime,
       anchor: a ?? anchor,
       nowUtc: t,
       zone: zone ?? plus2,
+      stepHours: stepHours,
     );
+
+    test('a 6 hour step puts 30 hours after the anchor in cell 6', () {
+      final t = anchor.instant.add(const Duration(hours: 30));
+      expect((at(t) as SquareShowTodayFits).cell, 8);
+      expect((at(t, stepHours: 6) as SquareShowTodayFits).cell, 6);
+    });
 
     test('now on the anchor is cell 1', () {
       final fits = at(anchor.instant) as SquareShowTodayFits;

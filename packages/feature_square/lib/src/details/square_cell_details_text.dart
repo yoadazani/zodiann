@@ -27,7 +27,6 @@ import 'package:shared_ui/shared_ui.dart'
         ZodiannSurfaces,
         ZodiannTagVariant;
 
-import '../state/square_derived.dart' show squareStepHours;
 import 'square_cell_facts.dart';
 
 /// The head's highlight tag. The switch is exhaustive, so a new category does
@@ -146,6 +145,7 @@ Color squareCellAccent(
   required SquareMode mode,
   required OffsetDateTime anchor,
   required int n,
+  required int stepHours,
   required LocalTimeZone zone,
 }) {
   switch (mode) {
@@ -158,14 +158,12 @@ Color squareCellAccent(
       );
     case SquareMode.datetime:
       final wall = localWallClock(
-        cellMoment(anchor, n, stepHours: squareStepHours),
+        cellMoment(anchor, n, stepHours: stepHours),
         zone,
       );
       return (
         date: l.squareDetailsDateTime(l.longDate(wall), formatCellTime(wall)),
-        distance: l.squareHoursAfter(
-          hoursAfterAnchor(n, stepHours: squareStepHours),
-        ),
+        distance: l.squareHoursAfter(hoursAfterAnchor(n, stepHours: stepHours)),
       );
   }
 }

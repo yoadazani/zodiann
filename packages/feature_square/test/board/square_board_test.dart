@@ -16,6 +16,7 @@ Future<(SquareController, FakeClock)> _pump(
   WidgetTester tester, {
   Locale locale = const Locale('en'),
   List<ProviderObserver> observers = const [],
+  int stepHours = 4,
 }) async {
   final clock = FakeClock(DateTime.utc(2026, 11, 9, 12));
   await pumpSquare(
@@ -32,7 +33,12 @@ Future<(SquareController, FakeClock)> _pump(
     ),
     locale: locale,
     observers: observers,
-    overrides: squareOverrides(clock, zone: _zone),
+    overrides: [
+      ...squareOverrides(clock, zone: _zone),
+      squareDefaultsProvider.overrideWithValue(
+        SquareDefaults(mode: SquareMode.dates, size: 17, stepHours: stepHours),
+      ),
+    ],
   );
   final controller = ProviderScope.containerOf(
     tester.element(find.byType(SquareBoard)),
@@ -122,6 +128,20 @@ void main() {
     expect(_painter(tester).labels, same(before));
   });
 
+  testWidgets('the canvas and the details take the state\'s step', (
+    tester,
+  ) async {
+    final (controller, _) = await _pump(tester, stepHours: 6);
+    expect(_canvas(tester).stepHours, 6);
+    controller.setMode(SquareMode.datetime);
+    controller.setAnchor(anchorAtLocalMidnight(2026, 11, 1, _zone));
+    controller.select(52);
+    await tester.pump();
+    expect(_canvas(tester).stepHours, 6);
+    // 6 hours x 51 steps.
+    expect(find.text('306 hours after the anchor'), findsOneWidget);
+  });
+
   testWidgets('the canvas follows the state and today', (tester) async {
     final (controller, clock) = await _pump(tester);
     final anchor = anchorAtLocalMidnight(2026, 4, 15, _zone);
@@ -130,7 +150,7 @@ void main() {
     expect(_canvas(tester).mode, SquareMode.dates);
     expect(_canvas(tester).side, 17);
     expect(_canvas(tester).anchor, anchor);
-    expect(_canvas(tester).stepHours, squareStepHours);
+    expect(_canvas(tester).stepHours, 4);
     expect(_canvas(tester).todayCell, 209);
 
     // A new day with no state change: only the host's timer tells the board.
@@ -195,6 +215,7 @@ void main() {
     await _pump(tester, observers: [observer]);
     expect(observer.added.toSet(), {
       squareStateProvider,
+      squareDefaultsProvider,
       squareClockProvider,
       squareTimeZoneProvider,
     });

@@ -6,13 +6,11 @@ import 'package:gann_core/gann_core.dart'
         nowCellInDateTimeMode,
         todayCellInDatesMode;
 
-import 'square_derived.dart';
-
 // Today's cell (ZOD-SQR-009, SQ-7). Pure functions of plain values: no
 // riverpod, no widgets (ARCH-3).
 
 /// The cell that holds today (dates mode, read in [zone]) or the current block
-/// of `squareStepHours` hours (date and time mode).
+/// of [stepHours] hours (date and time mode).
 ///
 /// Null in numbers mode, which has no today, and while the anchor is after the
 /// current moment. The number is not limited to any square: it may be beyond
@@ -22,13 +20,14 @@ int? squareTodayCell({
   required OffsetDateTime anchor,
   required DateTime nowUtc,
   required LocalTimeZone zone,
+  required int stepHours,
 }) => switch (mode) {
   SquareMode.numbers => null,
   SquareMode.dates => todayCellInDatesMode(anchor, nowUtc, zone),
   SquareMode.datetime => nowCellInDateTimeMode(
     anchor,
     nowUtc,
-    stepHours: squareStepHours,
+    stepHours: stepHours,
   ),
 };
 

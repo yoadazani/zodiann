@@ -217,6 +217,7 @@ class SquareController extends Notifier<SquareState> {
       anchor: state.anchor,
       nowUtc: ref.read(squareClockProvider)(),
       zone: ref.read(squareTimeZoneProvider),
+      stepHours: state.stepHours,
     );
     final SquareState next;
     switch (plan) {

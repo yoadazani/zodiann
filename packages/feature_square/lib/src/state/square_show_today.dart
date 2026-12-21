@@ -50,7 +50,7 @@ final class SquareShowTodayTooFar extends SquareShowTodayPlan {
 /// Plans "Show up to today / now" for a square at [anchor] in [mode].
 ///
 /// Dates mode reads today's date in [zone]; date-and-time mode reads the
-/// block that holds [nowUtc] (`squareStepHours` hours each). The side is the
+/// block that holds [nowUtc] ([stepHours] hours each). The side is the
 /// smallest odd side whose square holds the cell, even when the current square
 /// is larger (SQ-6: "a custom size that contains it").
 SquareShowTodayPlan squareShowTodayPlan({
@@ -58,6 +58,7 @@ SquareShowTodayPlan squareShowTodayPlan({
   required OffsetDateTime anchor,
   required DateTime nowUtc,
   required LocalTimeZone zone,
+  required int stepHours,
 }) {
   if (mode == SquareMode.numbers) return const SquareShowTodayNotApplicable();
   final cell = squareTodayCell(
@@ -65,6 +66,7 @@ SquareShowTodayPlan squareShowTodayPlan({
     anchor: anchor,
     nowUtc: nowUtc,
     zone: zone,
+    stepHours: stepHours,
   );
   if (cell == null) return const SquareShowTodayAnchorAfter();
   if (cell > maxCustomCells) return SquareShowTodayTooFar(cell: cell);
