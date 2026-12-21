@@ -49,6 +49,10 @@ dependencies:
     path: ../../packages/shared_ui
   feature_square:
     path: ../../packages/feature_square
+  # ZOD-SET-004: the saved default square mode is a SquareMode. (ZOD-FND-006's
+  # storage persistence integration test also builds a SquareConfig.)
+  gann_core:
+    path: ../../packages/gann_core
   feature_wheel:
     path: ../../packages/feature_wheel
   flutter_timezone: ^5.1.1
@@ -57,9 +61,6 @@ dev_dependencies:
   flutter_lints: ^6.0.0
   flutter_test:
     sdk: flutter
-  # ZOD-FND-006: the storage persistence integration test builds a SquareConfig.
-  gann_core:
-    path: ../../packages/gann_core
   integration_test:
     sdk: flutter
   # ZOD-L10-002: the in-memory preferences platform the tests install.
