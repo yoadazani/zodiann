@@ -228,6 +228,49 @@
   "@settingsReducedMotionValue": {
     "description": "Read-only value of the reduced-motion row: the app does not override the device's accessibility setting (kit.js motionPrefV, NFR-X6)."
   },
+  "settingsSquareModeLabel": "Default mode",
+  "@settingsSquareModeLabel": {
+    "description": "Label of the default-mode row in the Square defaults panel (kit.js defMode)."
+  },
+  "settingsSquareModeNumbers": "Numbers",
+  "@settingsSquareModeNumbers": {
+    "description": "Default-mode option: numbers (kit.js numbers)."
+  },
+  "settingsSquareModeDates": "Dates",
+  "@settingsSquareModeDates": {
+    "description": "Default-mode option: dates (kit.js dates)."
+  },
+  "settingsSquareModeDateTime": "Date and time",
+  "@settingsSquareModeDateTime": {
+    "description": "Default-mode option: date and time (kit.js datetime)."
+  },
+  "settingsSquareSizeLabel": "Default size",
+  "@settingsSquareSizeLabel": {
+    "description": "Label of the default-size row in the Square defaults panel (kit.js defSize)."
+  },
+  "settingsSquareStepLabel": "Step in date and time mode",
+  "@settingsSquareStepLabel": {
+    "description": "Label of the step row in the Square defaults panel (kit.js stepHours)."
+  },
+  "settingsSquareStepValue": "{hours, plural, =1{1 hour} other{{hours} hours}}",
+  "@settingsSquareStepValue": {
+    "description": "The step row's value and the stepper's text: whole hours (kit.js stepHoursV is the 4 hours case; the singular are not in the kit, approved by the product owner 2026-12-21; ZOD-SET-004).",
+    "placeholders": {
+      "hours": {
+        "type": "int",
+        "format": "decimalPattern",
+        "example": "4"
+      }
+    }
+  },
+  "settingsSquareStepDecrease": "Decrease step by one hour",
+  "@settingsSquareStepDecrease": {
+    "description": "Screen-reader label of the step stepper's minus button; not kit.js copy (product owner 2026-12-21; ZOD-SET-004)."
+  },
+  "settingsSquareStepIncrease": "Increase step by one hour",
+  "@settingsSquareStepIncrease": {
+    "description": "Screen-reader label of the step stepper's plus button; not kit.js copy (product owner 2026-12-21; ZOD-SET-004)."
+  },
   "screenAboutTitle": "About and sources",
   "@screenAboutTitle": {
     "description": "Top-bar title of the About and sources screen (kit.js about)."

@@ -444,6 +444,60 @@ abstract class ZodiannLocalizations {
   /// **'Follows the system setting'**
   String get settingsReducedMotionValue;
 
+  /// Label of the default-mode row in the Square defaults panel (kit.js defMode).
+  ///
+  /// In en, this message translates to:
+  /// **'Default mode'**
+  String get settingsSquareModeLabel;
+
+  /// Default-mode option: numbers (kit.js numbers).
+  ///
+  /// In en, this message translates to:
+  /// **'Numbers'**
+  String get settingsSquareModeNumbers;
+
+  /// Default-mode option: dates (kit.js dates).
+  ///
+  /// In en, this message translates to:
+  /// **'Dates'**
+  String get settingsSquareModeDates;
+
+  /// Default-mode option: date and time (kit.js datetime).
+  ///
+  /// In en, this message translates to:
+  /// **'Date and time'**
+  String get settingsSquareModeDateTime;
+
+  /// Label of the default-size row in the Square defaults panel (kit.js defSize).
+  ///
+  /// In en, this message translates to:
+  /// **'Default size'**
+  String get settingsSquareSizeLabel;
+
+  /// Label of the step row in the Square defaults panel (kit.js stepHours).
+  ///
+  /// In en, this message translates to:
+  /// **'Step in date and time mode'**
+  String get settingsSquareStepLabel;
+
+  /// The step row's value and the stepper's text: whole hours (kit.js stepHoursV is the 4 hours case; the singular are not in the kit, approved by the product owner 2026-12-21; ZOD-SET-004).
+  ///
+  /// In en, this message translates to:
+  /// **'{hours, plural, =1{1 hour} other{{hours} hours}}'**
+  String settingsSquareStepValue(int hours);
+
+  /// Screen-reader label of the step stepper's minus button; not kit.js copy (product owner 2026-12-21; ZOD-SET-004).
+  ///
+  /// In en, this message translates to:
+  /// **'Decrease step by one hour'**
+  String get settingsSquareStepDecrease;
+
+  /// Screen-reader label of the step stepper's plus button; not kit.js copy (product owner 2026-12-21; ZOD-SET-004).
+  ///
+  /// In en, this message translates to:
+  /// **'Increase step by one hour'**
+  String get settingsSquareStepIncrease;
+
   /// Top-bar title of the About and sources screen (kit.js about).
   ///
   /// In en, this message translates to:

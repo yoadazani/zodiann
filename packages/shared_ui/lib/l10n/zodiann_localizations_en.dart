@@ -184,6 +184,45 @@ class ZodiannLocalizationsEn extends ZodiannLocalizations {
   String get settingsReducedMotionValue => 'Follows the system setting';
 
   @override
+  String get settingsSquareModeLabel => 'Default mode';
+
+  @override
+  String get settingsSquareModeNumbers => 'Numbers';
+
+  @override
+  String get settingsSquareModeDates => 'Dates';
+
+  @override
+  String get settingsSquareModeDateTime => 'Date and time';
+
+  @override
+  String get settingsSquareSizeLabel => 'Default size';
+
+  @override
+  String get settingsSquareStepLabel => 'Step in date and time mode';
+
+  @override
+  String settingsSquareStepValue(int hours) {
+    final intl.NumberFormat hoursNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String hoursString = hoursNumberFormat.format(hours);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: '$hoursString hours',
+      one: '1 hour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsSquareStepDecrease => 'Decrease step by one hour';
+
+  @override
+  String get settingsSquareStepIncrease => 'Increase step by one hour';
+
+  @override
   String get screenAboutTitle => 'About and sources';
 
   @override

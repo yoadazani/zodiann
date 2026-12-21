@@ -184,6 +184,46 @@ class ZodiannLocalizationsHe extends ZodiannLocalizations {
   String get settingsReducedMotionValue => 'לפי הגדרת המערכת';
 
   @override
+  String get settingsSquareModeLabel => 'מצב ברירת מחדל';
+
+  @override
+  String get settingsSquareModeNumbers => 'מספרים';
+
+  @override
+  String get settingsSquareModeDates => 'תאריכים';
+
+  @override
+  String get settingsSquareModeDateTime => 'תאריך ושעה';
+
+  @override
+  String get settingsSquareSizeLabel => 'גודל ברירת מחדל';
+
+  @override
+  String get settingsSquareStepLabel => 'צעד במצב תאריך ושעה';
+
+  @override
+  String settingsSquareStepValue(int hours) {
+    final intl.NumberFormat hoursNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String hoursString = hoursNumberFormat.format(hours);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: '$hoursString שעות',
+      two: 'שעתיים',
+      one: 'שעה אחת',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsSquareStepDecrease => 'הקטנת הצעד בשעה אחת';
+
+  @override
+  String get settingsSquareStepIncrease => 'הגדלת הצעד בשעה אחת';
+
+  @override
   String get screenAboutTitle => 'אודות ומקורות';
 
   @override

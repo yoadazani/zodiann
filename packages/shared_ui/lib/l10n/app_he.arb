@@ -57,6 +57,49 @@
   "settingsReducedMotionLabel": "תנועה מופחתת",
   "settingsReducedMotionHint": "ניגון וסיבוב אוטומטי קופצים ללא אנימציה",
   "settingsReducedMotionValue": "לפי הגדרת המערכת",
+  "settingsSquareModeLabel": "מצב ברירת מחדל",
+  "@settingsSquareModeLabel": {
+    "description": "Label of the default-mode row in the Square defaults panel (kit.js defMode)."
+  },
+  "settingsSquareModeNumbers": "מספרים",
+  "@settingsSquareModeNumbers": {
+    "description": "Default-mode option: numbers (kit.js numbers)."
+  },
+  "settingsSquareModeDates": "תאריכים",
+  "@settingsSquareModeDates": {
+    "description": "Default-mode option: dates (kit.js dates)."
+  },
+  "settingsSquareModeDateTime": "תאריך ושעה",
+  "@settingsSquareModeDateTime": {
+    "description": "Default-mode option: date and time (kit.js datetime)."
+  },
+  "settingsSquareSizeLabel": "גודל ברירת מחדל",
+  "@settingsSquareSizeLabel": {
+    "description": "Label of the default-size row in the Square defaults panel (kit.js defSize)."
+  },
+  "settingsSquareStepLabel": "צעד במצב תאריך ושעה",
+  "@settingsSquareStepLabel": {
+    "description": "Label of the step row in the Square defaults panel (kit.js stepHours)."
+  },
+  "settingsSquareStepValue": "{hours, plural, =1{שעה אחת} =2{שעתיים} other{{hours} שעות}}",
+  "@settingsSquareStepValue": {
+    "description": "The step row's value and the stepper's text: whole hours (kit.js stepHoursV is the 4 hours case; the singular and the Hebrew dual are not in the kit, approved by the product owner 2026-12-21; ZOD-SET-004).",
+    "placeholders": {
+      "hours": {
+        "type": "int",
+        "format": "decimalPattern",
+        "example": "4"
+      }
+    }
+  },
+  "settingsSquareStepDecrease": "הקטנת הצעד בשעה אחת",
+  "@settingsSquareStepDecrease": {
+    "description": "Screen-reader label of the step stepper's minus button; not kit.js copy (product owner 2026-12-21; ZOD-SET-004)."
+  },
+  "settingsSquareStepIncrease": "הגדלת הצעד בשעה אחת",
+  "@settingsSquareStepIncrease": {
+    "description": "Screen-reader label of the step stepper's plus button; not kit.js copy (product owner 2026-12-21; ZOD-SET-004)."
+  },
   "screenAboutTitle": "אודות ומקורות",
   "screenAboutSubtitle": "גרסה, מקורות ושיטה",
   "openMenu": "פתיחת תפריט",
