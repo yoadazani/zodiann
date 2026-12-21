@@ -4,7 +4,7 @@
 
 **Goal:** Make the confirmed "Delete all data" action real: clear every saved setting and every saved square, then return the running app to first-launch defaults (language re-detected per L-2, theme system, square defaults factory) without a restart.
 
-**Architecture:** `deleteAllDataProvider` (today a no-op, `apps/astro_mobile/lib/src/settings/delete_all_data.dart`) gets the wipe as its default. The wipe settles pending settings writes, attempts both `SettingsStore.clear()` and, when one is bound, `SquareStore.deleteAll()`, and only if both succeed resets the three live providers in place. Saved squares are reached through a new `squareStoreProvider` seam (`null` by default, like `settingsStoreProvider`); nothing binds it until ZOD-DAT-002.
+**Architecture:** `deleteAllDataProvider` (today a no-op, `apps/astro_mobile/lib/src/settings/delete_all_data.dart`) gets the wipe as its default. The wipe settles pending settings writes, attempts both `SettingsStore.clear()` and, when one is bound, `SquareStore.deleteAll()`, and only if both succeed resets the language, theme and square defaults in place and invalidates the retained Square and Wheel states. Saved squares are reached through a new `squareStoreProvider` seam (`null` by default, like `settingsStoreProvider`); nothing binds it until ZOD-DAT-002.
 
 **Tech Stack:** Flutter / Dart, Riverpod 3 (`flutter_riverpod ^3.5.0`), `shared_storage` (`SettingsStore`, `SquareStore`, `StorageFailureReporter`), `shared_ui` (dialog already wired by ZOD-SET-005).
 
@@ -159,7 +159,7 @@ Algorithm (the decision this task makes; the implementer writes the body):
   - **both throw:** both attempted (call counters), two failures reported, providers unchanged.
   - **store throws and is not given a reporter:** the wipe's own report still reaches `storageFailureReporterProvider` (P1).
   - **non-storage error from `clear()`** (`StateError`): the squares delete was still attempted and the `StateError` propagates (P4).
-  - **Square and Wheel state (review C1):** set `squareStateProvider` to a non-factory size and a picked cell; after a successful wipe `container.read(squareStateProvider)` has the factory size and mode and no picked cell; build `wheelStateProvider` once (with whatever overrides it needs, as the existing wheel provider tests do; if it needs a position source, assert instead that the provider was invalidated by reading a fresh build) and after the wipe it is rebuilt and not playing; after a **failed** wipe both states are unchanged.
+  - **Square and Wheel state (review C1):** set `squareStateProvider` to a non-factory size and a picked cell; after a successful wipe `container.read(squareStateProvider)` has the factory size and mode and no picked cell; build `wheelStateProvider` once (with whatever overrides it needs, as the existing wheel provider tests do; if it needs a position source, assert instead that the provider was invalidated by reading a fresh build) and build it with a fixed `wheelClockProvider`, a fake `EphemerisPort` bound to `wheelEphemerisProvider` and a fixed `wheelTimeZoneProvider` (the app test defines its own: `feature_wheel`'s test support is not importable), call `play()` and `setStep` to a non-default value; after a successful wipe assert `playing` is false, the step is the default and `moment` equals the new clock reading; after a failed wipe assert `playing` is still true, then pause before teardown. (This also exercises the `ref.onDispose` that cancels the playback timer.)  after a **failed** wipe both states are unchanged.
   - **change during the wipe (M1):** a theme change made while `clear()` is held open writes nothing after the clear and ends reset (the second `settled()`).
   - **language step throws a non-storage error (M2):** theme, defaults, locale and both retained states are unchanged.
   - **nothing bound:** `settingsStoreProvider` and `squareStoreProvider` null: no throw; theme/defaults reset; language re-detected without a write (Review Focus 4).
@@ -190,7 +190,7 @@ Algorithm (the decision this task makes; the implementer writes the body):
   - ZOD-DAT-010 task file: Notes line recording what shipped and the squares hand-off; criterion 2 ticked; criterion 1 **left unticked**; Status **In Progress**; acceptance criteria text unchanged.
   - ZOD-DAT-002 task file: add a note: bind `squareStoreProvider` with `openSquareStore(file, reporter: ...)` using the app's `StorageFailureReporter`; on closing, run the in-app check that Delete all data empties the saved list, then close ZOD-DAT-010 criterion 1 and set it Done.
   - ZOD-DAT-007 task file: add a note: its saved state must be stored through `SettingsStore` (so `clear()` covers it) and its in-memory copy must be reset by the wipe (`delete_all_data.dart`), as the retained `squareStateProvider` and `wheelStateProvider` are (examples of in-memory state the wipe invalidates).
-  - `docs/development/TASKS.md` (status In Progress) and `docs/PROGRESS.md` (Current Task, Verification, Technical Decisions D1 to D3 and P1 to P6, Git State).
+  - `docs/development/TASKS.md` (status In Progress) and `docs/PROGRESS.md` (Current Task, Verification, Technical Decisions D1 to D3 and P1 to P8, Git State).
 - [ ] **Step 5: Commit and push** per the project workflow (`docs(ZOD-DAT-010): ...`, then `git push -u origin task/ZOD-DAT-010-delete-all-data`, PR, then the PR-link follow-up commit). No merge without the owner.
 
 ## Risks and open items
@@ -217,4 +217,6 @@ Algorithm (the decision this task makes; the implementer writes the body):
 | M4 | Minor | Wrong reason given for reading `ref` up front. | Applied: reworded in Task 4. |
 | M5 | Minor | The success claim is satisfied only because the panel shows nothing. | Applied: P8. |
 
-**Open items:** O1 (above), for the owner. No round 2 is required (no round-1 correction changed an interface or a scope the owner decided; C1 adds two invalidations inside the wipe and tests for them).
+**Open items:** O1 (above), for the owner. None for the owner to decide.
+
+**Round 2 (focused, `plan-reviewer`, commit range `58557d6..bc463e4`): approve after corrections.** No Critical or Important finding; round 1's corrections are applied consistently, invalidating `squareStateProvider` and `wheelStateProvider` is safe (the wheel's `ref.onDispose` cancels its timers; `WheelPlaybackGuard` does not recreate the wheel), and no other retained root-scoped user state exists. Four Minor items, all applied: the Architecture paragraph now names the two invalidations; the Task 6 decision range reads P1 to P8; the wheel test now asserts a played wheel returns to `playing` false, the default step and a fresh `moment` (it could not fail before); this record no longer says round 2 was unnecessary.
