@@ -206,19 +206,16 @@ void main() {
     expect(rig.container.read(themeModeProvider), ThemeMode.system);
   });
 
-  test(
-    'a change made while the clear runs ends reset in memory (storage not guaranteed)',
-    () async {
-      final store = _GatedClear({'language': 'he'});
-      final rig = _Rig(settings: store);
-      final wipe = rig.wipe();
-      await store.clearStarted.future;
-      rig.container.read(themeModeProvider.notifier).set(ThemeMode.dark);
-      store.clearGate.complete();
-      await wipe;
-      expect(rig.container.read(themeModeProvider), ThemeMode.system);
-    },
-  );
+  test('a change made while the clear runs ends reset in memory (storage not guaranteed)', () async {
+    final store = _GatedClear({'language': 'he'});
+    final rig = _Rig(settings: store);
+    final wipe = rig.wipe();
+    await store.clearStarted.future;
+    rig.container.read(themeModeProvider.notifier).set(ThemeMode.dark);
+    store.clearGate.complete();
+    await wipe;
+    expect(rig.container.read(themeModeProvider), ThemeMode.system);
+  });
 
   group('partial failure: each state follows its own operation', () {
     test(
