@@ -34,7 +34,7 @@ Consequence for the task record: acceptance criterion 1 ("clears all settings an
 - `deleteAllDataProvider` is `Provider<Future<void> Function()>`; `YourDataPanel._confirmDelete` reads it before the first `await`, calls it only after an explicit `true`, reports any thrown error with `FlutterError.reportError`, and keeps the Delete button disabled while pending (no re-entry). Cancel/Escape/scrim already run nothing (tested in `test/settings/your_data_panel_test.dart`).
 - `PrefsSettingsStore.clear()` calls `SharedPreferencesAsync.clear()` and reports a failure on its `StorageFailureReporter` before rethrowing a `StorageException`. `DriftSquareStore.deleteAll()` does the same when constructed with a reporter (`openSquareStore(file, reporter:)`).
 - The three live in-memory pieces: `appLocaleProvider` (a plain `Provider<Locale?>` overridden with a value at bootstrap, so it cannot change), `themeModeProvider` (`ThemeModeController`, `set` also saves), `squareDefaultsSettingProvider` (`SquareDefaultsController`, setters also save). Both controllers serialize writes on a private `_pending` future.
-- The router is a `ShellRoute` (no retained screen state): the Square and Wheel screens re-create their state, and so re-read the defaults, each time they are visited. No live Square or Wheel state exists while Settings is open, so nothing else needs resetting. (Last-screen resume, ZOD-DAT-007, is not built; its note is added in Task 6.)
+- **The Square and Wheel states are retained.** `squareStateProvider` (`feature_square`, `NotifierProvider<SquareController, SquareState>`) and `wheelStateProvider` (`feature_wheel`) are root-scoped and not auto-disposed; they keep their values across navigation (`apps/astro_mobile/test/navigation/square_route_test.dart`, "leaving and returning keeps the screen state") and read `squareDefaultsProvider` only when first built (`SquareController.build`). So a user who has opened Square (size, mode, anchor, picked cell) and then wipes still has that state, and the app would not behave as a fresh install. The wipe therefore **invalidates both providers** on success; with no listener while Settings is open they rebuild lazily, from the reset defaults and a fresh "now", on the next visit. Both are exported by their barrels, and `apps/astro_mobile/lib` already imports both packages. (Last-screen resume, ZOD-DAT-007, is not built; its note is added in Task 6.)
 - `loadOrDetectLanguage({store, deviceLocales})` returns the saved language, or detects from the device locales (English fallback, L-2) **and saves it**, which is what a first launch does. `resolveDeviceLanguage(deviceLocales, supported)` is the no-write variant.
 - `bannerKindFor(StorageFailureKind.corrupt)` is `null`: a `corrupt` failure shows no banner (existing owner decision, NFR-014). A failed clear classifies as `unavailable` or `full` in practice; the corrupt case is accepted as is.
 
@@ -53,6 +53,8 @@ Plan decisions (the owner may change them):
 - **P3. Language is re-detected through `loadOrDetectLanguage`** (not just the device language), so the detected language is saved exactly as on a first launch.
 - **P4. Non-storage errors propagate** to `YourDataPanel`'s existing `FlutterError.reportError`; the wipe does not swallow bugs.
 - **P5. Pending writes are settled first.** The two controllers expose `Future<void> settled()` and the wipe awaits both before clearing, so a write queued just before the confirm cannot land after the clear and resurrect a value.
+- **P7. Square and Wheel working state is reset (review C1).** On success the wipe invalidates `squareStateProvider` and `wheelStateProvider`. A failed wipe leaves both untouched (D3).
+- **P8. No success message.** The panel shows nothing on success today and adding one is out of scope; D3 holds because the wipe never reports success, it only returns. A failed language write after a successful clear is reported by the store to the banner and accepted (the next launch detects again).
 - **P6. The reset does not write what a fresh install does not have:** theme and defaults are set in memory only (their keys stay absent); only the language is written (by P3), as on a first launch.
 
 ## Review Focus
@@ -78,8 +80,10 @@ Sequential, native (`executing-plans`). Tasks 1 to 3 touch different files but f
 | `apps/astro_mobile/lib/src/storage/square_store_provider.dart` | **New.** `squareStoreProvider`. |
 | `apps/astro_mobile/lib/src/settings/delete_all_data.dart` | The wipe; `deleteAllDataProvider` default. |
 | `apps/astro_mobile/lib/src/bootstrap.dart` | `appLocaleProvider.overrideWithValue` becomes `initialAppLocaleProvider.overrideWithValue`. |
+| `apps/astro_mobile/test/localization/support/memory_settings_store.dart` | Add `int clears`, `Object? clearError`, `Completer<void>? writeGate` (awaited inside `write` before storing); existing tests unaffected. |
+| `apps/astro_mobile/test/settings/controllers_reset_test.dart` | **New.** Task 2 tests. |
 | `apps/astro_mobile/test/settings/delete_all_data_test.dart` | **New.** Wipe unit tests. |
-| `apps/astro_mobile/test/settings/delete_all_data_panel_test.dart` | **New.** Panel-to-wipe integration. |
+| `apps/astro_mobile/test/settings/delete_all_data_panel_test.dart` | **New.** Panel-to-wipe integration (own harness, see Task 5). |
 | existing tests | Adjusted only where the locale provider change requires it (Task 1). |
 | `docs/development/settings-persistence/` ZOD-DAT-010, -002, -007 task files; `docs/development/TASKS.md`; `docs/PROGRESS.md` | Notes and status (Task 6). |
 
@@ -106,7 +110,7 @@ Sequential, native (`executing-plans`). Tasks 1 to 3 touch different files but f
 
 **Files:**
 - Modify: `apps/astro_mobile/lib/src/theme/theme_mode_provider.dart`, `apps/astro_mobile/lib/src/settings/square_defaults_store.dart`
-- Test: add to `test/settings/appearance_panel_test.dart`'s neighbour `test/theme/` controller test if one exists, else new `test/settings/controllers_reset_test.dart`.
+- Test: new `apps/astro_mobile/test/settings/controllers_reset_test.dart`.
 
 **Interfaces:**
 - Produces on both `ThemeModeController` and `SquareDefaultsController`: `Future<void> settled()` (completes when every write queued so far has finished; never throws, the writes already swallow `StorageException` and route bugs to the zone) and `void reset()` (sets state to `ThemeMode.system` / `squareFactoryDefaults`, writes **nothing**, queues nothing).
@@ -137,16 +141,17 @@ Sequential, native (`executing-plans`). Tasks 1 to 3 touch different files but f
 - Test: `apps/astro_mobile/test/settings/delete_all_data_test.dart` (new)
 
 **Interfaces:**
-- Consumes: `settingsStoreProvider` (`SettingsStore?`), `squareStoreProvider` (`SquareStore?`), `storageFailureReporterProvider`, `deviceLocalesProvider`, `appLocaleProvider.notifier`, `themeModeProvider.notifier`, `squareDefaultsSettingProvider.notifier`, `loadOrDetectLanguage`, `resolveDeviceLanguage`, `ZodiannLocalizations.supportedLocales`.
-- Produces: `final Provider<Future<void> Function()> deleteAllDataProvider` (type unchanged, so `your_data_panel_test.dart`'s override still works) whose default closure runs the algorithm below. The provider body reads every dependency with `ref.read` up front (the closure is called after the panel may have left the tree, so it must not use `ref` later).
+- Consumes: `settingsStoreProvider` (`SettingsStore?`), `squareStoreProvider` (`SquareStore?`), `storageFailureReporterProvider`, `deviceLocalesProvider`, `appLocaleProvider.notifier`, `themeModeProvider.notifier`, `squareDefaultsSettingProvider.notifier`, `squareStateProvider` and `wheelStateProvider` (to invalidate), `loadOrDetectLanguage`, `resolveDeviceLanguage`, `ZodiannLocalizations.supportedLocales`.
+- Produces: `final Provider<Future<void> Function()> deleteAllDataProvider` (type unchanged, so `your_data_panel_test.dart`'s override still works) whose default closure runs the algorithm below. The closure uses the provider's own `ref` (`ref.read`, `ref.invalidate`), which stays valid while the provider lives; the root container outlives the panel, so the panel leaving the tree is not a constraint on the wipe.
 
 Algorithm (the decision this task makes; the implementer writes the body):
 1. `await` `themeModeProvider.notifier.settled()` and `squareDefaultsSettingProvider.notifier.settled()`.
 2. `failed = false`. Attempt `settingsStore?.clear()`; on `StorageException e`: `reporter.report(e)`, `failed = true`. Then attempt `squareStore?.deleteAll()` the same way. Both are always attempted; any other exception type propagates (P4) after step 2 has attempted both (use a try/finally structure so the squares wipe still runs if the settings clear throws a non-storage error, then rethrow).
 3. If `failed`, return (no reset).
-4. Otherwise `theme.reset()`; `defaults.reset()`; language: `settingsStore == null ? resolveDeviceLanguage(deviceLocales, ZodiannLocalizations.supportedLocales) : await loadOrDetectLanguage(store: settingsStore, deviceLocales: deviceLocales)`; `appLocale.set(language)`.
+4. Otherwise `await` both `settled()` again (a theme or default change made while the clears ran must not write after them and then be reset in memory; a change made during the wipe is not otherwise guaranteed, say so in the doc comment). Then **compute the language first**: `settingsStore == null ? resolveDeviceLanguage(deviceLocales, ZodiannLocalizations.supportedLocales) : await loadOrDetectLanguage(store: settingsStore, deviceLocales: deviceLocales)`. Only then, with no `await` between them, apply: `theme.reset()`; `defaults.reset()`; `appLocale.set(language)`; `ref.invalidate(squareStateProvider)`; `ref.invalidate(wheelStateProvider)`. A non-storage error from the language step therefore leaves nothing half-reset.
 
-- [ ] **Step 1: Write failing tests** in `delete_all_data_test.dart`, a `ProviderContainer` with fakes (an in-memory `SettingsStore` fake with a `clearCalls` counter and an optional throw; a real `DriftSquareStore` via `openSquareStore(File(<temp dir>/squares.db))` for the squares tests, with one saved `SquareConfig` built as in `packages/shared_storage/test/drift_square_store_test.dart`; a `StorageFailureReporter` whose `failures` the test collects), each asserting:
+- [ ] **Step 0: Probe real SQLite under `flutter test` in `apps/astro_mobile`** (nothing in this package has opened a drift file before; the `shared_storage` tests use `NativeDatabase.memory`). One throwaway test: `openSquareStore(File('<temp dir>/probe.db'))`, `save` one config, `list` it, `await store.close()`, delete the directory with `recursive: true`. If the sqlite3 native library is not available there, stop and tell the owner before building tests on it. Keep the probe as the first case of `delete_all_data_test.dart` only if it is cheap; otherwise delete it.
+- [ ] **Step 1: Write failing tests** in `delete_all_data_test.dart`, a `ProviderContainer` with fakes: the shared `MemorySettingsStore` (extended per the File Structure table: `clears`, `clearError`, `writeGate`); a `SquareStore` fake with `deleteAllCalls` and `deleteAllError`; a real `DriftSquareStore` via `openSquareStore(File(<temp dir>/squares.db))` for the squares tests (the `_config` helper of `packages/shared_storage/test/drift_square_store_test.dart` is private, so copy it into this test; `gann_core` is already an app dependency; always `await store.close()` in `addTearDown` before the temp directory is deleted, a Windows file lock otherwise fails the teardown); a `StorageFailureReporter` whose `failures` the test collects. Tests that use the real store run their drift calls inside plain `test` (real async), never under fake async. Each asserts:
   - **happy path:** theme `dark`, defaults non-factory, language `he`, one saved square, device locales `[en]` → after `await container.read(deleteAllDataProvider)()`: `store` holds only `language: 'en'`, `squareStore.list()` is empty, theme `system`, defaults `squareFactoryDefaults`, `appLocaleProvider` is `en`, no failure reported. (This is Review Focus 1 with a device that asks for `fr`: device locales `[fr]` → `en`, saved `en`.)
   - **ordering / in flight:** `themeModeProvider.notifier.set(ThemeMode.dark)` with a held write; start the wipe; release the write; after the wipe the store has no `theme` key (Review Focus 2).
   - **settings clear throws `StorageException(unavailable)`:** squares still emptied; failure reported; theme/defaults/language **unchanged**; the call completes without throwing (Review Focus 3).
@@ -154,6 +159,9 @@ Algorithm (the decision this task makes; the implementer writes the body):
   - **both throw:** both attempted (call counters), two failures reported, providers unchanged.
   - **store throws and is not given a reporter:** the wipe's own report still reaches `storageFailureReporterProvider` (P1).
   - **non-storage error from `clear()`** (`StateError`): the squares delete was still attempted and the `StateError` propagates (P4).
+  - **Square and Wheel state (review C1):** set `squareStateProvider` to a non-factory size and a picked cell; after a successful wipe `container.read(squareStateProvider)` has the factory size and mode and no picked cell; build `wheelStateProvider` once (with whatever overrides it needs, as the existing wheel provider tests do; if it needs a position source, assert instead that the provider was invalidated by reading a fresh build) and after the wipe it is rebuilt and not playing; after a **failed** wipe both states are unchanged.
+  - **change during the wipe (M1):** a theme change made while `clear()` is held open writes nothing after the clear and ends reset (the second `settled()`).
+  - **language step throws a non-storage error (M2):** theme, defaults, locale and both retained states are unchanged.
   - **nothing bound:** `settingsStoreProvider` and `squareStoreProvider` null: no throw; theme/defaults reset; language re-detected without a write (Review Focus 4).
   - **fresh install, twice:** run the wipe twice on default state: no error, same end state (Review Focus 5).
 - [ ] **Step 2: Run; expect FAIL** (the default is a no-op, so the state assertions fail): `.fvm/flutter_sdk/bin/flutter test test/settings/delete_all_data_test.dart`.
@@ -167,21 +175,21 @@ Algorithm (the decision this task makes; the implementer writes the body):
 - Test: `apps/astro_mobile/test/settings/delete_all_data_panel_test.dart` (new); `test/settings/your_data_panel_test.dart` stays unchanged and green.
 
 **Interfaces:**
-- Consumes: `YourDataPanel`, the helpers in `test/settings/settings_harness.dart` (`pumpAt`), the real `deleteAllDataProvider`, an in-memory settings store, a temporary-file `DriftSquareStore` with one saved square.
+- Consumes: `YourDataPanel`, the real `deleteAllDataProvider`, `MemorySettingsStore`, a temporary-file `DriftSquareStore` with one saved square. **Own harness** (not `pumpAt`, which hard-codes `themeMode`): a `Consumer` building `MaterialApp(themeMode: ref.watch(themeModeProvider), locale: ref.watch(appLocaleProvider), ...)` with the Zodiann localizations and themes around `YourDataPanel`. Opening the store, saving, the confirm tap and the awaited wipe run inside `await tester.runAsync(...)` (real drift isolate), followed by `pumpAndSettle`, as `square_defaults_restart_test.dart` does for `bootstrapOverrides`; the store is closed in `addTearDown`.
 
-- [ ] **Step 1: Write the tests:** (a) open Delete, tap Cancel → store and squares untouched, theme/defaults/language unchanged (criterion 2); (b) Escape, then scrim tap → the same; (c) open Delete, tap the danger confirm button → store holds only the re-detected language, the square is gone, theme is `system`, the Delete button is enabled again, and the open Settings widget tree shows the reset theme/language (pump with the real `themeModeProvider` in a `MaterialApp`; assert `MaterialApp.themeMode`); (d) confirm with a failing settings clear → the storage banner provider reports `unavailable`, no exception reaches the test zone, the Delete button is enabled again.
+- [ ] **Step 1: Write the tests:** (a) open Delete, tap Cancel → store and squares untouched, theme/defaults/language unchanged (criterion 2); (b) Escape, then scrim tap → the same; (c) open Delete, tap the danger confirm button → store holds only the re-detected language, the square is gone, theme is `system`, the Delete button is enabled again, and the harness's `MaterialApp.themeMode` is `system` and its `locale` changed in place (start with theme `dark` and locale `he`, device locale `en`, end `system` and `en`); (d) confirm with a failing settings clear → the storage banner provider reports `unavailable`, no exception reaches the test zone, the Delete button is enabled again.
 - [ ] **Step 2: Run; expect PASS** for (a), (b) (behaviour from SET-005) and, with Task 4 done, (c), (d). Any FAIL is a real defect: fix test-first.
 - [ ] **Step 3: Commit** `test(ZOD-DAT-010): cover Delete all data through the confirmation dialog`.
 
 ### Task 6: Verification, device check, documentation
 
 - [ ] **Step 1: Full host verification,** one package at a time: `apps/astro_mobile` `flutter test` (record count); `flutter analyze` (clean); `dart format --set-exit-if-changed` on the changed files; `melos run lint` (exit 0, checked from the printed result); `dart test test/architecture` from the repo root. Record commands, results and the code head commit in PROGRESS.
-- [ ] **Step 2: Physical phone check** of the settings half only, on the separate `com.zodiann.app.devicetest` build, installed with `flutter run -d <device id>` style commands and never over `com.zodiann.app`: change the theme to Light and the square default size, open Settings, Delete all data, Cancel (nothing changes); Delete all data, confirm (theme returns to system, the defaults return to 17×17, 4 hours, Dates, the screen stays on Settings, the language is the phone's language). The language *change* cannot be seen on the device (no in-app language switch until ZOD-L10-003); its re-detection is covered by Task 4. Squares cannot be checked on the device (no store bound). Record results with no device identifier.
+- [ ] **Step 2: Physical phone check** of the settings half only, on the separate `com.zodiann.app.devicetest` build, installed with `flutter run -d <device id>` style commands and never over `com.zodiann.app`: change the theme to Light and the square default size, open Settings, Delete all data, Cancel (nothing changes); Open Square, pick a size and a cell, return to Settings; Delete all data, confirm (theme returns to system, the defaults return to 17×17, 4 hours, Dates, the screen stays on Settings, the language is the phone's language); open Square again: it shows 17×17 with no picked cell (review C1). The language *change* cannot be seen on the device (no in-app language switch until ZOD-L10-003); its re-detection is covered by Task 4. Squares cannot be checked on the device (no store bound). Record results with no device identifier.
 - [ ] **Step 3: Independent whole-branch review** by a fresh reviewer (`requesting-code-review`); resolve Critical and Important findings test-first.
 - [ ] **Step 4: Documentation after verification:**
   - ZOD-DAT-010 task file: Notes line recording what shipped and the squares hand-off; criterion 2 ticked; criterion 1 **left unticked**; Status **In Progress**; acceptance criteria text unchanged.
   - ZOD-DAT-002 task file: add a note: bind `squareStoreProvider` with `openSquareStore(file, reporter: ...)` using the app's `StorageFailureReporter`; on closing, run the in-app check that Delete all data empties the saved list, then close ZOD-DAT-010 criterion 1 and set it Done.
-  - ZOD-DAT-007 task file: add a note: its saved state must be stored through `SettingsStore` (so `clear()` covers it) and its in-memory copy must be reset by the wipe (`delete_all_data.dart`).
+  - ZOD-DAT-007 task file: add a note: its saved state must be stored through `SettingsStore` (so `clear()` covers it) and its in-memory copy must be reset by the wipe (`delete_all_data.dart`), as the retained `squareStateProvider` and `wheelStateProvider` are (examples of in-memory state the wipe invalidates).
   - `docs/development/TASKS.md` (status In Progress) and `docs/PROGRESS.md` (Current Task, Verification, Technical Decisions D1 to D3 and P1 to P6, Git State).
 - [ ] **Step 5: Commit and push** per the project workflow (`docs(ZOD-DAT-010): ...`, then `git push -u origin task/ZOD-DAT-010-delete-all-data`, PR, then the PR-link follow-up commit). No merge without the owner.
 
@@ -191,3 +199,22 @@ Algorithm (the decision this task makes; the implementer writes the body):
 - **R1:** `appLocaleProvider` changes from `Provider` to `NotifierProvider`; `app.dart` and two tests only read it, and bootstrap moves to `initialAppLocaleProvider` (Task 1 runs those tests).
 - **R2:** until ZOD-DAT-002, the real app has no squares to delete, so the squares half is exercised only by tests (stated above, not hidden).
 - **R3:** `corrupt` failures show no banner (existing NFR-014 decision); a corrupt clear is not expected.
+
+## Plan review
+
+**Round 1 (`plan-reviewer`, 2026-12-21, commit `58557d6`): approve after corrections.** One Critical, four Important, five Minor; no item needed a product-owner decision. All applied; the Critical was confirmed against the code first.
+
+| ID | Sev | Finding | Done |
+|---|---|---|---|
+| C1 | Critical | `squareStateProvider` and `wheelStateProvider` are root-scoped and survive navigation (`square_route_test.dart`), so the wipe would leave the old Square and Wheel state; the plan's "no retained state" fact was false. | Applied: fact replaced; the wipe invalidates both on success (P7); tests, Consumes list, file table, phone check and the DAT-007 note updated. |
+| I1 | Important | Real drift in a widget test needs `tester.runAsync` and a store close. | Applied (Task 5 harness paragraph; Task 4 Step 1). |
+| I2 | Important | Real SQLite has never run in `apps/astro_mobile` tests; the Windows temp-file lock; `_config` is private. | Applied: Task 4 Step 0 probe, close-before-delete, copy the helper. |
+| I3 | Important | Test fakes under-specified; Task 2 file location undecided. | Applied: `MemorySettingsStore` gets `clears`, `clearError`, `writeGate`; Task 2 file fixed; `SquareStore` fake counters named. |
+| I4 | Important | Task 5 could not observe `MaterialApp.themeMode`. | Applied: own `Consumer` harness; locale asserted too. |
+| M1 | Minor | A change between `settled()` and `reset()` could write after the clear. | Applied: second `settled()` and a test. |
+| M2 | Minor | Half-reset if the language step throws. | Applied: compute language first, then apply synchronously; test. |
+| M3 | Minor | A failed language write after a good clear. | Applied: recorded in P8. |
+| M4 | Minor | Wrong reason given for reading `ref` up front. | Applied: reworded in Task 4. |
+| M5 | Minor | The success claim is satisfied only because the panel shows nothing. | Applied: P8. |
+
+**Open items:** O1 (above), for the owner. No round 2 is required (no round-1 correction changed an interface or a scope the owner decided; C1 adds two invalidations inside the wipe and tests for them).
