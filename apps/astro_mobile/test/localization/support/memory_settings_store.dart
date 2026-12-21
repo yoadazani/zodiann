@@ -1,3 +1,5 @@
+import 'dart:async';
+
 // Test only: an in-memory SettingsStore that counts reads and writes and can
 // be told to fail, so the language bootstrap is tested without a platform.
 import 'package:shared_storage/shared_storage.dart';
@@ -8,6 +10,13 @@ class MemorySettingsStore implements SettingsStore {
   final Map<String, Object> values;
   int reads = 0;
   int writes = 0;
+  int clears = 0;
+
+  /// Thrown by [clear] when set.
+  Object? clearError;
+
+  /// When set, [write] waits for it before storing (a write held in flight).
+  Completer<void>? writeGate;
 
   /// Thrown by [read] when set (a `StorageException` or any other error).
   Object? readError;
@@ -33,6 +42,7 @@ class MemorySettingsStore implements SettingsStore {
   @override
   Future<void> write<T>(SettingsKey<T> key, T value) async {
     writes++;
+    if (writeGate != null) await writeGate!.future;
     if (writeError != null) throw writeError!;
     values[key.name] = value as Object;
   }
@@ -41,5 +51,9 @@ class MemorySettingsStore implements SettingsStore {
   Future<void> remove<T>(SettingsKey<T> key) async => values.remove(key.name);
 
   @override
-  Future<void> clear() async => values.clear();
+  Future<void> clear() async {
+    clears++;
+    if (clearError != null) throw clearError!;
+    values.clear();
+  }
 }

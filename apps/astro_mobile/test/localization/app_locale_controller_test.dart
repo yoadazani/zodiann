@@ -9,14 +9,18 @@ import 'package:astro_mobile/src/localization/device_locales_provider.dart';
 void main() {
   test('starts from the initial language', () {
     final container = ProviderContainer.test(
-      overrides: [initialAppLocaleProvider.overrideWithValue(const Locale('he'))],
+      overrides: [
+        initialAppLocaleProvider.overrideWithValue(const Locale('he')),
+      ],
     );
     expect(container.read(appLocaleProvider), const Locale('he'));
   });
 
   test('set changes the language in place', () {
     final container = ProviderContainer.test(
-      overrides: [initialAppLocaleProvider.overrideWithValue(const Locale('he'))],
+      overrides: [
+        initialAppLocaleProvider.overrideWithValue(const Locale('he')),
+      ],
     );
     container.read(appLocaleProvider.notifier).set(const Locale('en'));
     expect(container.read(appLocaleProvider), const Locale('en'));

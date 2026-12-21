@@ -65,6 +65,16 @@ final class ThemeModeController extends Notifier<ThemeMode> {
   /// Switches the app to [mode] and saves it. Choosing the current mode does
   /// nothing. A failed write keeps the new mode for the session: the store has
   /// already reported it to the banner.
+  /// Completes when every write queued so far has finished; never throws (the
+  /// writes swallow storage failures and route bugs to the zone). ZOD-DAT-010
+  /// awaits it so a write queued just before "Delete all data" cannot land
+  /// after the clear.
+  Future<void> settled() => _pending;
+
+  /// Back to the first-launch theme (follow the system) without writing: a
+  /// fresh install has no saved theme. Used after "Delete all data".
+  void reset() => state = ThemeMode.system;
+
   void set(ThemeMode mode) {
     if (mode == state) return;
     state = mode;
