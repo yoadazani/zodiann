@@ -6,7 +6,7 @@
 - **Category:** [Settings & Persistence](../README.md#settings-persistence) (`settings-persistence/`)
 - **Phase:** Phase 4
 - **Priority:** High
-- **Status:** Not Started
+- **Status:** Done (see Notes)
 - **Scope:** MVP
 
 ## Description
@@ -24,9 +24,9 @@ Build the "Your data" panel: its layout, the Export and Import controls (shown b
 
 ## Acceptance Criteria
 
-- [ ] The Export and Import rows are present in the panel and are disabled until ZOD-DAT-008 connects them; tapping them does nothing and no export or import code is required for this task to be complete.
-- [ ] The export and import behaviour (a single versioned JSON file; import replaces settings and adds, not replaces, saved squares) is **not** a criterion of this task: it is verified in ZOD-DAT-008, which also enables the controls.
-- [ ] Delete-all-data requires confirmation via the dialog before any data is removed.
+- [x] The Export and Import rows are present in the panel and are disabled until ZOD-DAT-008 connects them; tapping them does nothing and no export or import code is required for this task to be complete.
+- [x] The export and import behaviour (a single versioned JSON file; import replaces settings and adds, not replaces, saved squares) is **not** a criterion of this task: it is verified in ZOD-DAT-008, which also enables the controls.
+- [x] Delete-all-data requires confirmation via the dialog before any data is removed.
 
 ## Dependencies
 
@@ -41,6 +41,11 @@ Build the "Your data" panel: its layout, the Export and Import controls (shown b
 - MASTER.md §9
 
 ## Notes
+
+- Plan: [`docs/plans/ZOD-SET-005-your-data-panel.md`](../../plans/ZOD-SET-005-your-data-panel.md) (one plan-review round).
+- **Built:** `YourDataPanel` (`apps/astro_mobile/lib/src/settings/your_data_panel.dart`). Export and Import are plain disabled buttons (`onPressed: null`); ZOD-DAT-008 enables them by passing callbacks there. Delete all data is a danger row; only an explicit confirm calls `deleteAllDataProvider` (`delete_all_data.dart`), whose default does nothing, so **nothing is removed yet**: ZOD-DAT-010 replaces that default with the wipe. The Delete button is disabled while the dialog and the action are pending.
+- **Dialog copy differs from the mock in one string:** the message has no saved-squares count ("Your settings and all saved squares will be removed from this device. ..."), because no saved-squares store is connected to the app yet.
+- **Not checked:** the panel on a physical phone.
 
 - **From ZOD-UI-013 (2026-11-23):** open it with `showZodiannDialog<T>(context, builder: ...)` returning a `ZodiannDialog(title:, message:, actions:)`; the caller localizes every string and builds the `ZodiannButton`s. Escape, a scrim tap and the back button complete the future with `null` and run no callback, so treat only an explicit value (the confirm button pops `true`) as consent. Put `autofocus: true` on Cancel for a destructive confirmation. There is **no re-entry guard**: disable the trigger while the future is pending, or a second tap stacks a second dialog.
 - **Button touch target (ZOD-UI-004, D3 / U2):** `ZodiannButton` takes max(drawn, 44) layout height and max(drawn width, 44) width. A container sized by its content grows by 6 (small) / 2 (regular) px per side compared with the mockup unless its padding absorbs the margin (e.g. the crossings panel head 56 → 68). Very short labels (small "OK", "1") get transparent side margins.

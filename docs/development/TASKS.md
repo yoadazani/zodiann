@@ -239,7 +239,7 @@ Primary design reference: `design-reference/zodiann/screens/04-settings_{desktop
 | ZOD-SET-002 | [Build the Language and region panel](settings-persistence/ZOD-SET-002-build-the-language-and-region-panel.md) | Critical | Not Started |
 | ZOD-SET-003 | [Build the Appearance panel](settings-persistence/ZOD-SET-003-build-the-appearance-panel.md) | High | Done (see task notes) |
 | ZOD-SET-004 | [Build the Square defaults panel](settings-persistence/ZOD-SET-004-build-the-square-defaults-panel.md) | Medium | Done (see task notes) |
-| ZOD-SET-005 | [Build the "Your data" panel (export/import backup, delete all data)](settings-persistence/ZOD-SET-005-build-the-your-data-panel-export-import-backup-delete-all-data.md) | High | Not Started |
+| ZOD-SET-005 | [Build the "Your data" panel (export/import backup, delete all data)](settings-persistence/ZOD-SET-005-build-the-your-data-panel-export-import-backup-delete-all-data.md) | High | Done (see task notes) |
 | ZOD-SET-006 | [Build the "Wheel and computation" panel](settings-persistence/ZOD-SET-006-build-the-wheel-and-computation-panel.md) | Critical | Not Started |
 | ZOD-SET-007 | [Implement `UserSettings` persistence wiring](settings-persistence/ZOD-SET-007-implement-usersettings-persistence-wiring.md) | Critical | Not Started |
 | ZOD-SET-008 | [Implement reliability behavior for invalid settings input](settings-persistence/ZOD-SET-008-implement-reliability-behavior-for-invalid-settings-input.md) | Medium | Not Started |

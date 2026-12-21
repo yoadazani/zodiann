@@ -19,6 +19,8 @@ Implement the manual, user-initiated backup/restore flow as a single versioned J
 - Import: parse the file, validate its version field, **replace** settings and **add** (not overwrite) saved squares from the file — per DATA-9's "manual transfer and backup only" framing, this is explicitly a proposal awaiting approval, not a locked requirement.
 - Respect the 100-saved-squares cap ([ZOD-DAT-006](../settings-persistence/ZOD-DAT-006-implement-the-100-saved-squares-cap-and-live-counter.md)) during import; show a clear message if the import would exceed it.
 
+- **From ZOD-SET-005:** the Export and Import rows already exist in `YourDataPanel` (`apps/astro_mobile/lib/src/settings/your_data_panel.dart`) as disabled buttons (`onPressed: null`); this task enables them by passing callbacks there.
+
 ## Design Reference
 
 `design-reference/zodiann/screens/04-settings_desktop_en_dark.png` "Export"/"Import" buttons in "Your data" panel.
