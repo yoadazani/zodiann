@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_storage/shared_storage.dart';
 
 import '../storage/settings_store_provider.dart';
+import '../storage/settings_write_queue.dart';
 
 /// Where the theme choice is saved: `system`, `dark` or `light` (the
 /// [ThemeMode] names, never display text).
@@ -56,17 +57,8 @@ final Provider<ThemeMode> initialThemeModeProvider = Provider<ThemeMode>(
 /// app layer, and only the app and its Settings screen read the theme. It is
 /// app-wide state, not screen state (ARCH-3).
 final class ThemeModeController extends Notifier<ThemeMode> {
-  // Writes run one after another, so the last choice is the last one stored.
-  Future<void> _pending = Future<void>.value();
-
   @override
   ThemeMode build() => ref.read(initialThemeModeProvider);
-
-  /// Completes when every write queued so far has finished; never throws (the
-  /// writes swallow storage failures and route bugs to the zone). ZOD-DAT-010
-  /// awaits it so a write queued just before "Delete all data" cannot land
-  /// after the clear.
-  Future<void> settled() => _pending;
 
   /// Back to the first-launch theme (follow the system) without writing: a
   /// fresh install has no saved theme. Used after "Delete all data".
@@ -80,18 +72,10 @@ final class ThemeModeController extends Notifier<ThemeMode> {
     state = mode;
     final store = ref.read(settingsStoreProvider);
     if (store == null) return;
-    _pending = _pending.then((_) => _save(store, mode));
-  }
-
-  Future<void> _save(SettingsStore store, ThemeMode mode) async {
-    try {
-      await store.write(themeKey, themeModeName(mode));
-    } on StorageException {
-      // Not saved; reported by the store.
-    } catch (e, st) {
-      // A bug: surface it without breaking the chain of later writes.
-      Zone.current.handleUncaughtError(e, st);
-    }
+    // The shared queue keeps the order and lets "Delete all data" hold writes.
+    ref
+        .read(settingsWriteQueueProvider)
+        .enqueue(() => store.write(themeKey, themeModeName(mode)));
   }
 }
 

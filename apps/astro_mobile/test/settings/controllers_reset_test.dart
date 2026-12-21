@@ -1,9 +1,8 @@
-// ZOD-DAT-010: the theme and square-defaults controllers can settle their
-// queued writes and reset in place without writing.
-import 'dart:async';
-
+// ZOD-DAT-010: the theme and square-defaults controllers write through the
+// shared settings write queue, and can reset in place without writing.
 import 'package:astro_mobile/src/settings/square_defaults_store.dart';
 import 'package:astro_mobile/src/storage/settings_store_provider.dart';
+import 'package:astro_mobile/src/storage/settings_write_queue.dart';
 import 'package:astro_mobile/src/theme/theme_mode_provider.dart';
 import 'package:feature_square/feature_square.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -19,31 +18,39 @@ ProviderContainer _container(MemorySettingsStore store) =>
 
 void main() {
   group('ThemeModeController', () {
-    test('settled waits for a write in flight', () async {
-      final store = MemorySettingsStore()..writeGate = Completer<void>();
+    test('a change is written through the queue', () async {
+      final store = MemorySettingsStore();
       final container = _container(store);
-      final theme = container.read(themeModeProvider.notifier)
-        ..set(ThemeMode.dark);
-      var done = false;
-      unawaited(theme.settled().then((_) => done = true));
-      await Future<void>.delayed(Duration.zero);
-      expect(done, isFalse);
-      store.writeGate!.complete();
-      await theme.settled();
-      expect(done, isTrue);
+      container.read(themeModeProvider.notifier).set(ThemeMode.dark);
+      await container.read(settingsWriteQueueProvider).idle();
       expect(store.values['theme'], 'dark');
     });
+
+    test(
+      'a change made while the queue is held waits for the release',
+      () async {
+        final store = MemorySettingsStore();
+        final container = _container(store);
+        final queue = container.read(settingsWriteQueueProvider);
+        await queue.hold();
+        container.read(themeModeProvider.notifier).set(ThemeMode.dark);
+        await queue.idle();
+        expect(store.writes, 0);
+        queue.release(discard: false);
+        await queue.idle();
+        expect(store.values['theme'], 'dark');
+      },
+    );
 
     test('reset goes back to system and writes nothing', () async {
       final store = MemorySettingsStore();
       final container = _container(store);
-      final theme = container.read(themeModeProvider.notifier)
-        ..set(ThemeMode.dark);
-      await theme.settled();
+      container.read(themeModeProvider.notifier).set(ThemeMode.dark);
+      await container.read(settingsWriteQueueProvider).idle();
       final writes = store.writes;
-      theme.reset();
+      container.read(themeModeProvider.notifier).reset();
       expect(container.read(themeModeProvider), ThemeMode.system);
-      await theme.settled();
+      await container.read(settingsWriteQueueProvider).idle();
       expect(store.writes, writes);
     });
 
@@ -55,35 +62,38 @@ void main() {
   });
 
   group('SquareDefaultsController', () {
-    test('settled waits for a write in flight', () async {
-      final store = MemorySettingsStore()..writeGate = Completer<void>();
-      final container = _container(store);
-      final defaults = container.read(squareDefaultsSettingProvider.notifier)
-        ..setSize(squareSizePresets.last);
-      var done = false;
-      unawaited(defaults.settled().then((_) => done = true));
-      await Future<void>.delayed(Duration.zero);
-      expect(done, isFalse);
-      store.writeGate!.complete();
-      await defaults.settled();
-      expect(done, isTrue);
-    });
+    test(
+      'a change made while the queue is held is dropped on a discard',
+      () async {
+        final store = MemorySettingsStore();
+        final container = _container(store);
+        final queue = container.read(settingsWriteQueueProvider);
+        await queue.hold();
+        container
+            .read(squareDefaultsSettingProvider.notifier)
+            .setSize(squareSizePresets.last);
+        queue.release(discard: true);
+        await queue.idle();
+        expect(store.writes, 0);
+      },
+    );
 
     test(
       'reset goes back to the factory defaults and writes nothing',
       () async {
         final store = MemorySettingsStore();
         final container = _container(store);
-        final defaults = container.read(squareDefaultsSettingProvider.notifier)
-          ..setSize(squareSizePresets.last);
-        await defaults.settled();
+        container
+            .read(squareDefaultsSettingProvider.notifier)
+            .setSize(squareSizePresets.last);
+        await container.read(settingsWriteQueueProvider).idle();
         final writes = store.writes;
-        defaults.reset();
+        container.read(squareDefaultsSettingProvider.notifier).reset();
         expect(
           container.read(squareDefaultsSettingProvider),
           squareFactoryDefaults,
         );
-        await defaults.settled();
+        await container.read(settingsWriteQueueProvider).idle();
         expect(store.writes, writes);
       },
     );

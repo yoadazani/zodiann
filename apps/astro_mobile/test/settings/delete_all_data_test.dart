@@ -1,4 +1,4 @@
-// ZOD-DAT-010: "Delete all data" clears the settings and the saved squares and
+// ZOD-DAT-010: 'Delete all data' clears the settings and the saved squares and
 // returns the running app to its first-launch state, each in-memory state
 // following its own operation's actual result.
 import 'dart:async';
@@ -10,6 +10,7 @@ import 'package:astro_mobile/src/localization/device_locales_provider.dart';
 import 'package:astro_mobile/src/settings/delete_all_data.dart';
 import 'package:astro_mobile/src/settings/square_defaults_store.dart';
 import 'package:astro_mobile/src/storage/settings_store_provider.dart';
+import 'package:astro_mobile/src/storage/settings_write_queue.dart';
 import 'package:astro_mobile/src/storage/square_store_provider.dart';
 import 'package:astro_mobile/src/storage/storage_failure.dart';
 import 'package:astro_mobile/src/theme/theme_mode_provider.dart';
@@ -39,17 +40,23 @@ class _Port implements EphemerisPort {
       throw UnimplementedError();
 }
 
-/// A settings store whose clear waits until released.
+/// A settings store whose clear has taken effect but has not finished until the
+/// gate is released: a write made now lands after the clear, as it can on a
+/// real store. With [failure] set, the clear then fails (and nothing was
+/// cleared).
 class _GatedClear extends MemorySettingsStore {
-  _GatedClear(super.initial);
+  _GatedClear(super.initial, {this.failure});
+  final Object? failure;
   final Completer<void> clearGate = Completer<void>();
   final Completer<void> clearStarted = Completer<void>();
 
   @override
   Future<void> clear() async {
+    clears++;
     if (!clearStarted.isCompleted) clearStarted.complete();
+    if (failure == null) values.clear();
     await clearGate.future;
-    await super.clear();
+    if (failure != null) throw failure!;
   }
 }
 
@@ -104,8 +111,7 @@ class _Rig {
     container.read(wheelStateProvider.notifier)
       ..play()
       ..setStep(WheelStep.week);
-    await container.read(themeModeProvider.notifier).settled();
-    await container.read(squareDefaultsSettingProvider.notifier).settled();
+    await container.read(settingsWriteQueueProvider).idle();
     now = DateTime.utc(2026, 7, 1, 9);
   }
 
@@ -206,16 +212,45 @@ void main() {
     expect(rig.container.read(themeModeProvider), ThemeMode.system);
   });
 
-  test('a change made while the clear runs ends reset in memory (storage not guaranteed)', () async {
-    final store = _GatedClear({'language': 'he'});
-    final rig = _Rig(settings: store);
-    final wipe = rig.wipe();
-    await store.clearStarted.future;
-    rig.container.read(themeModeProvider.notifier).set(ThemeMode.dark);
-    store.clearGate.complete();
-    await wipe;
-    expect(rig.container.read(themeModeProvider), ThemeMode.system);
-  });
+  test(
+    'a change made while the clear runs never reaches storage (the reset wins)',
+    () async {
+      final store = _GatedClear({'language': 'he', 'theme': 'dark'});
+      final rig = _Rig(settings: store);
+      await rig.makeDirty();
+      final wipe = rig.wipe();
+      await store.clearStarted.future;
+      // The user changes the theme and a default while the clear is running.
+      rig.container.read(themeModeProvider.notifier).set(ThemeMode.light);
+      rig.container.read(squareDefaultsSettingProvider.notifier).setSize(13);
+      store.clearGate.complete();
+      await wipe;
+      await rig.container.read(settingsWriteQueueProvider).idle();
+
+      expect(store.values, {
+        'language': 'en',
+      }, reason: 'nothing after the clear');
+      rig.expectReset();
+    },
+  );
+
+  test(
+    'when the clear fails, a change made during it is saved and kept',
+    () async {
+      final store = _GatedClear({'language': 'he'}, failure: _unavailable());
+      final rig = _Rig(settings: store);
+      final wipe = rig.wipe();
+      await store.clearStarted.future;
+      rig.container.read(themeModeProvider.notifier).set(ThemeMode.light);
+      store.clearGate.complete();
+      await wipe;
+      await rig.container.read(settingsWriteQueueProvider).idle();
+
+      expect(store.values['theme'], 'light');
+      expect(rig.container.read(themeModeProvider), ThemeMode.light);
+      expect(rig.failures, hasLength(1));
+    },
+  );
 
   group('partial failure: each state follows its own operation', () {
     test(
@@ -325,18 +360,17 @@ void main() {
     );
   });
 
-  test(
-    'a bug in the language step leaves the memory unreset and reports it',
-    () async {
-      final rig = _Rig(device: const [Locale('en')]);
-      await rig.makeDirty();
-      rig.settings.readError = StateError('bug');
+  test('a bug in the language step still resets the memory (device language) and then reports it', () async {
+    final rig = _Rig(device: const [Locale('fr')]);
+    await rig.makeDirty();
+    rig.settings.readError = StateError('bug');
 
-      await expectLater(rig.wipe(), throwsStateError);
+    await expectLater(rig.wipe(), throwsStateError);
 
-      rig.expectDirty();
-    },
-  );
+    // The language could not be re-detected through the store, so the
+    // device language is shown and nothing is half reset.
+    rig.expectReset();
+  });
 
   test(
     'nothing bound: no error, memory reset, language detected without a write',
