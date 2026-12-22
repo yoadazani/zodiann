@@ -46,7 +46,7 @@ Implement the manual, user-initiated backup/restore flow as a single versioned J
 
 ## Notes
 
-_No additional notes._
+- **From ZOD-DAT-006 (2026-12-22):** `SquareStore.save` refuses a new square at 100 with `SavedSquaresFullException` (not a `StorageException`); `SquareStore.count()` includes damaged rows. Pre-check with `count()` for a clear all-or-nothing message; the import's own message is this task's job, and it closes ZOD-DAT-006 criterion 2 (left open by the owner until then).
 
 ---
 

@@ -53,7 +53,7 @@ Implement the primary action that captures the Square screen's current mode/anch
 
 ---
 
-- **Result (2026-12-22):** implemented as `docs/plans/ZOD-DAT-002-save-current-square-flow.md`. Criterion 2 is proved by tests (100 and 101 stored are blocked, 99 saves, the count is re-read after the dialog). **Criterion 1 is open:** the mapper `squareConfigFromState` and the store round trip are tested (anchor offset, size, step, highlights), but reopening a saved square in the app is ZOD-DAT-005; tick it there. The cap counts `list().length`, which skips unreadable rows (ZOD-DAT-006 owns the true count and the storage-layer cap). The anchor is saved with its own offset (DATA-4).
+- **Result (2026-12-22):** implemented as `docs/plans/ZOD-DAT-002-save-current-square-flow.md`.  _Update (ZOD-DAT-006, 2026-12-22): the cap now lives in the storage layer and the count is true; the caveat below about an unreadable row is resolved._ Criterion 2 is proved by tests (100 and 101 stored are blocked, 99 saves, the count is re-read after the dialog). **Criterion 1 is open:** the mapper `squareConfigFromState` and the store round trip are tested (anchor offset, size, step, highlights), but reopening a saved square in the app is ZOD-DAT-005; tick it there. The cap counts `list().length`, which skips unreadable rows (ZOD-DAT-006 owns the true count and the storage-layer cap). The anchor is saved with its own offset (DATA-4).
 
 ---
 
