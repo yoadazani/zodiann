@@ -6,7 +6,7 @@
 - **Category:** [Settings & Persistence](../README.md#settings-persistence) (`settings-persistence/`)
 - **Phase:** Phase 3
 - **Priority:** High
-- **Status:** In Progress (implemented and verified; criterion 1 stays open until ZOD-DAT-005 reopens a saved square in the app)
+- **Status:** Done (host and phone; see task notes)
 - **Scope:** MVP
 
 ## Description
@@ -24,7 +24,7 @@ Implement the primary action that captures the Square screen's current mode/anch
 
 ## Acceptance Criteria
 
-- [ ] Saving creates a `SquareConfig` that, when reopened, reproduces the exact same square (mode, anchor, size, highlights).
+- [x] Saving creates a `SquareConfig` that, when reopened, reproduces the exact same square (mode, anchor, size, highlights).
 - [x] Attempting to save a 101st square is blocked with a clear message.
 
 ## Dependencies
@@ -40,6 +40,8 @@ Implement the primary action that captures the Square screen's current mode/anch
 - UC10
 
 ## Notes
+
+- **Criterion 1 ticked by ZOD-DAT-005 (2026-12-22):** the round trip (save through the flow, change the screen, open the row, same mode, anchor with offset, size and step) is proved in `apps/astro_mobile/test/saved/open_saved_square_test.dart` and on a phone. "Highlights" holds because every saved config carries the default highlights today (the Square screen has no highlight state); see ZOD-DAT-005.
 
 - **From ZOD-DAT-001 (2026-12-22):** the Save button is `SavedSquaresScreen(onSave:)` (disabled while `null`); the screen's list is `savedSquaresProvider` (autoDispose; `ref.invalidate` it after a save so the list and counter update). Binding `squareStoreProvider` is what makes rows appear. `SquareConfig` accepts a whitespace-only name: this flow should trim the name and reject a blank one.
 - **From ZOD-UI-013 (2026-11-23):** open it with `showZodiannDialog<T>(context, builder: ...)` returning a `ZodiannDialog(title:, message:, actions:)`; the caller localizes every string and builds the `ZodiannButton`s. Escape, a scrim tap and the back button complete the future with `null` and run no callback, so treat only an explicit value (the confirm button pops `true`) as consent. Put `autofocus: true` on Cancel for a destructive confirmation. There is **no re-entry guard**: disable the trigger while the future is pending, or a second tap stacks a second dialog. For the naming dialog pass the field as `content` (a `ZodiannTextField`, label `Name`); it sits 16 below the message and 24 above the actions, Escape dismisses it while the field has focus, and the dialog rises above the keyboard. The saved name is the explicit result (`pop(name)`), `null` means cancelled.

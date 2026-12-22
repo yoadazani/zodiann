@@ -8,9 +8,11 @@
 /// **App-level placeholder, not a public contract.** Feature packages must
 /// never import the app layer. ZOD-NAV-001's top bar is route-independent
 /// (the app shell maps routes to its copy), and so is ZOD-NAV-002's drawer
-/// (it takes item data, not routes), so the decision on where a
-/// feature-accessible route contract lives passes to the first feature-side
-/// navigation (ZOD-DAT-005).
+/// (it takes item data, not routes). ZOD-DAT-005 settled the question of a
+/// feature-accessible route contract: none is needed while only the app layer
+/// navigates (Open on Saved squares sets the feature's state, then the app
+/// routes); the first navigation started from inside a feature package
+/// reopens it.
 enum AppRoute {
   wheel,
   square,
