@@ -36,7 +36,7 @@ Design decisions:
 
 - **D5. The screen owns the confirmation** (it has the context, the square and the guard); the provider owns the write. The screen's `onDelete` is `Future<void> Function(SquareConfig)?`; `null` (no store bound) shows every trash and the overflow Delete disabled, as today.
 - **D6. One delete at a time, no stacked dialogs.** The screen keeps `_confirming` (set before the dialog opens, cleared when the dialog and the write finish); while it is set every row's `onDelete` is `null`. The provider also refuses a second call while one is in flight.
-- **D7. Delete and rename never overlap** (the hazard noted in DAT-003: `SquareStore.save` is an upsert, so a rename that lands after a delete would recreate the square). The dialog is modal, so a rename cannot *start* while it is open; the remaining windows are closed in the flows: delete is refused while `renameInFlightProvider` is set, and the rename flow is refused while the delete flag is set (one added condition at the top of `_run` in `rename_saved_square.dart`). The route also passes `onDelete: null` while a rename is being written (the same `renaming` flag it already reads).
+- **D7. Delete and rename never overlap** (the hazard noted in DAT-003: `SquareStore.save` is an upsert, so a rename that lands after a delete would recreate the square). The dialog is modal, so a rename cannot *start* while it is open; the remaining windows are closed in the flows: delete is refused while `renameInFlightProvider` is set, and the rename flow is refused while the delete flag is set (one added condition at the top of `_run` in `rename_saved_square.dart`). The route also passes `onDelete: null` while a rename is being written (the same `renaming` flag it already reads). A rename Save refused because a delete is in flight returns `false`, so the edit stays open (the existing contract).
 - **D8. Deleting the row being edited** is allowed; once the list reloads without it the screen's existing rule ends the edit (`saved_squares_screen.dart`, the post-frame clear), so no extra code. The draft is lost, which the confirmation covers.
 - **D9. Deleting a square that is already gone** (the store's `delete` does nothing for an unknown id) is treated as success: the list is read again and the row disappears.
 - **D10. Opened squares are unaffected.** `load` copies the saved square into the Square screen's state, so deleting the saved copy does not change what is on the Square screen.
@@ -54,7 +54,9 @@ Design decisions:
 ## Tasks
 
 ### Task 1: Copy (ARB, EN and HE)
-- [ ] Add the four keys with descriptions and the `name` placeholder; run the l10n generation the repo uses; extend the l10n test (English and Hebrew strings, placeholder). Hebrew copy follows the existing Hebrew style (plural-addressed verbs, as `savedSaveCapMessage`); the translation decision of ZOD-L10-013 is respected (no square name translated).
+- [ ] Write the four keys in `app_en.arb` and `app_he.arb`, each English key with its `@key` description (`required-resource-attributes: true`; `savedDeleteDialogTitle` has the `name` placeholder). Extend `packages/shared_ui/test/l10n/saved_squares_test.dart` first (English and Hebrew strings; the Hebrew title asserts the name sits inside the quotes after placeholder substitution).
+- [ ] From `packages/shared_ui`: `.fvm/flutter_sdk/bin/flutter test test/l10n/saved_squares_test.dart`. Expected before generation: compile failure, the getters are undefined.
+- [ ] `.fvm/flutter_sdk/bin/flutter gen-l10n` (generated `zodiann_localizations*.dart` are tracked), then `fvm dart run melos run l10n:check`. Expected: exit 0; the test now passes. (The FVM launcher swallows exit codes, so check the output, not only `$?`.) Hebrew copy follows the existing Hebrew style (plural-addressed verbs, as `savedSaveCapMessage`); the translation decision of ZOD-L10-013 is respected (no square name translated).
 
 ### Task 2: The delete flow (TDD)
 - [ ] Fake store: implement `delete` (remove by id, record in `deleted`, honour `deleteGate`, `deleteError`, `deleteFailure`).
@@ -63,6 +65,7 @@ Design decisions:
 
 ### Task 3: The screen's confirmation (TDD)
 - [ ] Red tests in `saved_squares_screen_delete_test.dart`: tapping a trash opens the dialog with the square's name in the title and Cancel focused; Cancel, Escape, a scrim tap and the back button call nothing and the row stays; confirm calls `onDelete` with that square once; both the wide trash and the phone overflow Delete work; trashes and the overflow Delete are disabled while the dialog is open and while the delete is pending (no second dialog); `onDelete == null` shows them disabled; a delete whose callback throws re-enables the trash; deleting the row being edited ends the edit; English LTR, Hebrew RTL, text scale 2.
+- [ ] More red tests: a square named with about 80 characters and no spaces, in English and Hebrew, at text scale 2 on a phone-width surface: `tester.takeException()` is null, the title wraps, Cancel and Delete are reachable. If the shared dialog overflows, stop and ask the owner (changing the dialog is out of this plan's scope). The screen leaves the tree (a different widget is pumped) while the dialog is open and then the dialog is confirmed: no exception. The screen leaves the tree while `deleteGate` is pending: no `setState`-after-dispose error.
 - [ ] Implement in `saved_squares_screen.dart`: `onDelete`, `_confirming`, `_confirmDelete(square)` (reads nothing from `ref` after an await; checks `mounted`), `_row` passes `onDelete` (`null` while `_confirming`).
 
 ### Task 4: Route wiring and store-to-list test (TDD)
@@ -70,17 +73,17 @@ Design decisions:
 - [ ] Wire `onDelete` in `SavedSquaresRoute`.
 
 ### Task 5: Verification
-- [ ] Per package, one at a time: `flutter analyze`, `dart format --set-exit-if-changed`, the new and touched tests, then the existing `saved/` and `settings/` tests and the `shared_ui` l10n tests, the golden tests if the screen's goldens exist (they are text-free rows, so none should change).
+- [ ] Per package, one at a time, from the package directory with `.fvm/flutter_sdk/bin/flutter` (expected: exit 0 and no failures): in `apps/astro_mobile`: `flutter analyze`; `dart format --set-exit-if-changed lib test`; the three new test files plus `rename_saved_square_test.dart`, `rename_saved_square_flow_test.dart`, `saved_squares_screen_test.dart`; then `flutter test test/saved test/settings`. In `packages/shared_ui`: analyze, format, `flutter test test/l10n`. Then `fvm dart run melos run lint` (exit 0). Golden tests are run if the screen has goldens (the rows carry no new text, so none should change).
 - [ ] Visual check on the host: the dialog over the Saved squares screen, dark and light, EN and HE, phone width, compared with `04-settings_delete-dialog_desktop_en_dark.png`.
 - [ ] Phone (Galaxy A51, `-d <device id>`, physical device only): save a square, delete it from the trash (wide, landscape) and from the overflow (portrait); cancel leaves it; relaunch shows it gone; TalkBack reads the dialog and where focus lands after the row disappears.
 
 ### Task 6: Documentation
-- [ ] The task file (status, ticked criteria, completion notes), `docs/development/TASKS.md`, `docs/PROGRESS.md` (Current Task, Verification, Git State, Technical Decisions D1 to D9), a note in ZOD-DAT-006 if its text refers to delete.
+- [ ] Stage by explicit path only (the untracked `tool/ui016_preview.dart` and `tool/ui017_preview.dart` are not part of this task). The task file (status, ticked criteria, completion notes), `docs/development/TASKS.md`, `docs/PROGRESS.md` (Current Task, Verification, Git State, Technical Decisions D1 to D10), a note in ZOD-DAT-006 if its text refers to delete.
 
 ## Acceptance mapping
 
 - Criterion 1 (confirmation; cancel leaves the square): Task 3 tests (every dismissal path) and Task 4 cancel test.
-- Criterion 2 (removed from list and storage): Task 2 (store and list) and Task 4 (screen shows it gone, store empty), phone relaunch check.
+- Criterion 2 (removed from list and storage): Task 2 (store and list) and Task 4 (screen shows it gone, store empty) against the fake store; the real `DriftSquareStore.delete` is covered by `packages/shared_storage/test/drift_square_store_test.dart`; the phone relaunch is the end-to-end proof.
 
 ## Execution mode
 
@@ -95,3 +98,12 @@ Sequential, in this session (`executing-plans`). No subagent split: every task e
 ## Open items for the owner
 
 - Approve or change the dialog copy (D1) and the "no toast" choice (D3).
+
+## Plan review
+
+**Round 1 (verdict: approve after corrections; no Critical).**
+- I1 (Important): concrete l10n and verification commands. Applied (Task 1, Task 5).
+- I2 (Important): long unbroken name in the dialog title. Applied as a Task 3 test; a dialog overflow would go to the owner, not be fixed here.
+- I3 (Important): screen disposed during the dialog or a pending delete; refused rename returns `false`. Applied (Task 3, D7).
+- M1 (D1 to D10), M2 (real-store test named), M3 (Hebrew quotes assertion; owner reviews visual order), M4 (explicit staging). Applied.
+- Needs user decision: none beyond D1 and D3.
