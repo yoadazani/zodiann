@@ -25,7 +25,7 @@ Out: rename (DAT-003), delete (DAT-004), the storage-layer cap (DAT-006), last-s
 ## Decisions (proposed, to confirm at approval)
 
 - **D1. Where the route contract lives.** The ZOD-FND-014 note asks where a feature-accessible route contract lives. Decision: nowhere new. The only caller is the Saved squares screen, which is in the app layer and already uses `AppRoute`; the feature package exposes only state (`load`). `AppRoute`'s doc comment about the pending decision is updated to say it is settled. A later feature-side navigation reopens this.
-- **D2. What is restored.** `mode`, `anchor` (the saved `OffsetDateTime`, instant and offset, unchanged), `size`, `stepHours`. Numbers mode saves no anchor, so the state keeps its current anchor (it is hidden in numbers mode and used by the next date mode, as in SQR-001). `pickedCell` is cleared (selection follows today, as after a size change that drops it) and `customSize` is set to `false`: the size control derives Custom from any non-preset side (`squareSizeIsCustom`), so a saved side of 15 shows Custom with no flag. The Square screen has no highlight or spiral state yet, so a config's `highlights`, `spiralStart` and `spiralRotation` are not applied; every config the app can save today carries the defaults (D1 of DAT-002), so the loaded square is identical. When highlight or spiral state is added, `squareStateFromConfig` takes them from the config (noted in the doc comment and the task notes).
+- **D2. What is restored.** `mode`, `anchor` (the saved `OffsetDateTime`, instant and offset, unchanged), `size`, `stepHours`. Numbers mode saves no anchor, so the state keeps its current anchor (it is hidden in numbers mode and used by the next date mode, as in SQR-001). `pickedCell` is cleared (selection follows today, as after a size change that drops it) and `customSize` is set to `false`: the size control derives Custom from any non-preset side (`squareSizeIsCustom`), so a saved side of 15 shows Custom with no flag. The Square screen has no highlight or spiral state yet, so a config's `highlights`, `spiralStart` and `spiralRotation` are not applied; every config the app can save today carries the defaults (D1 of DAT-002), so the loaded square is identical until import (DATA-3) can bring configs with other rules. Task 3 asserts the saved config's highlights and spiral equal the defaults, which shows the omission is lossless today. When highlight or spiral state is added, `squareStateFromConfig` takes them from the config (noted in the doc comment and the task notes).
 - **D3. Order: load, then navigate.** `onOpen` assigns the state, then calls `context.go`. `go` replaces the Saved route, so the Square screen mounts fresh over the loaded state; the provider is not auto-disposed, so the state survives the route change. The state change before navigation cannot be seen half-applied because `load` is one assignment.
 - **D4. Time zone and DST (DATA-4).** The anchor is stored and restored as an `OffsetDateTime` (instant plus offset), so nothing is recomputed from the device zone at load. Dates mode shows the saved wall-clock dates regardless of the device zone. Date-and-time mode re-displays the saved instant in the device's current zone (task note, per the ZOD-GAN-003 decision); the anchor instant and offset are identical. The proof tests (Task 3) override `squareTimeZoneProvider` to a different zone and to a DST-shifted offset after saving and assert the state's anchor and the dates-mode cell labels are unchanged.
 - **D5. Open stays enabled while a save is in flight?** Open does not touch the store (it uses the row's already-read config), so it is not gated on the store or on `saveInFlightProvider`.
@@ -37,23 +37,28 @@ Out: rename (DAT-003), delete (DAT-004), the storage-layer cap (DAT-006), last-s
 
 - [ ] Failing tests: a dates config with a non-zero-offset anchor (`OffsetDateTime(..., 330)`), size 15, `stepHours` 6 maps to a state with the same mode, anchor (instant and offset), size, `stepHours`, `pickedCell == null`, `customSize == false`; a numbers config keeps `current.anchor`; a size-61 config is accepted; the round trip `squareStateFromConfig(squareConfigFromState(s, ...), current: s)` equals `s` with the pick and Custom flag cleared, for all three modes.
 - [ ] Controller test: `load(config)` replaces the whole state in one notification (a listener sees exactly one change); loading the same config twice notifies once; after `load`, `setMode` and `setSize` still behave as before (a tapped cell from before the load is gone).
-- [ ] Run `cd packages/feature_square; ../../.fvm/flutter_sdk/bin/flutter test test/state/square_state_from_config_test.dart`; expected RED: undefined name. Implement; run again; then the whole `feature_square` suite.
+- [ ] Run `cd packages/feature_square; ../../.fvm/flutter_sdk/bin/flutter test test/state/square_state_from_config_test.dart`; expected RED: undefined name `squareStateFromConfig` / no method `load`. Implement. `load` computes `next = squareStateFromConfig(config, current: state)` and assigns only `if (next != state)`, as `showUpToToday` does, so loading the same config twice notifies once without relying on Riverpod's update check. Run again; then the whole `feature_square` suite.
+- [ ] Commit: `test(ZOD-DAT-005): ...` and `feat(ZOD-DAT-005): load a saved square into the Square state`, each ending with the attribution lines the environment requires.
 
 ## Task 2: Wire Open on the rows (TDD)
 
 **Files:** modify `apps/astro_mobile/lib/src/saved/saved_squares_screen.dart` (take `onOpen: void Function(SquareConfig)?` and pass `() => onOpen(square)` to each `SavedSquareRow`; `null` keeps Open disabled, as the existing screen tests rely on) and `saved_squares_route.dart` (supply it); tests in `apps/astro_mobile/test/saved/`.
 
 - [ ] Failing widget tests, pumped under the real router with `appScreenFor`: tapping Open on a row loads that square into `squareStateProvider` and the Square screen is shown (`AppRoute.square`); on the phone width the overflow menu's Open does the same; with two rows, each Open loads its own square; the screen constructed without `onOpen` still shows Open disabled (existing tests unchanged).
-- [ ] Run `cd apps/astro_mobile; ../../.fvm/flutter_sdk/bin/flutter test test/saved`; RED, implement, GREEN.
+- [ ] Open is enabled when `squareStoreProvider` is null and while `saveInFlightProvider` is true (D5), so a change gating Open on Save's conditions fails a test. The Square screen mounted after `go` shows the loaded state (confirms D3's "not auto-disposed").
+- [ ] Run `cd apps/astro_mobile; ../../.fvm/flutter_sdk/bin/flutter test test/saved`; expected RED: the `onOpen` named parameter is not defined and Open stays disabled. Implement, GREEN.
+- [ ] Update the stale pending-decision text in `apps/astro_mobile/lib/src/navigation/app_route.dart` (D1).
+- [ ] Commit: `feat(ZOD-DAT-005): open a saved square from the Saved squares screen`, with the attribution lines.
 
 ## Task 3: Proof of identity and the DAT-002 criterion (TDD)
 
 **Files:** `apps/astro_mobile/test/saved/open_saved_square_test.dart`.
 
 - [ ] Round trip: change the Square screen (dates mode, anchor with offset +330, size 15, `stepHours` 6), save through the real save flow, change the screen to something else (numbers, size 9), open the saved row, and assert `squareStateProvider` has the saved mode, anchor (`==`, so instant and offset), size and `stepHours`; repeat for numbers and for date and time.
-- [ ] Time zone: after saving, override `squareTimeZoneProvider` with a different zone (a different offset) and with the same zone after a DST shift; open the row; the anchor is equal to the saved one, and in dates mode the visible anchor field text and the centre cell's label are the saved date. In date and time mode the anchor instant and offset are equal and the labels follow the device zone (documented behaviour).
+- [ ] Time zone: save an anchor that is **not today** (so a wrong implementation that recomputes with `todayAnchor(clock, zone)` at load fails), then override `squareTimeZoneProvider` with a fake `LocalTimeZone` (defined in the test file) whose offset differs from the saved one, and a second fake whose offset for the same instant differs (a DST shift). Open the row; assert the state's anchor `==` the saved one (instant and offset). Dates mode: the anchor field's text and `squareCellLabel` (from `square_cell_labels.dart`, called with the loaded state and the overridden zone; the board is canvas-painted, so no `Text` is findable) give the saved dates for the centre and a neighbouring cell. Date and time: the same anchor equality holds, and the labels follow the device zone (documented behaviour).
+- [ ] The saved config's `highlights`, `spiralStart` and `spiralRotation` equal the defaults (lossless omission, D2).
 - [ ] Fresh screen: the Square screen mounted after Open shows the loaded size in the size control (Custom for a non-preset side), the mode control, and the anchor field text.
-- [ ] Run `flutter test test/saved` and `test/navigation`.
+- [ ] Run `cd apps/astro_mobile; ../../.fvm/flutter_sdk/bin/flutter test test/saved test/navigation`, then commit: `test(ZOD-DAT-005): a saved square opens identical, across time zones`, with the attribution lines.
 
 ## Task 4: Visual and device checks
 
@@ -62,8 +67,8 @@ Out: rename (DAT-003), delete (DAT-004), the storage-layer cap (DAT-006), last-s
 
 ## Task 5: Verification and documentation
 
-- [ ] `flutter analyze` and `dart format --set-exit-if-changed` for `feature_square` and `astro_mobile`; the full `feature_square` suite; the `astro_mobile` suites for `saved`, `navigation`, `storage`, `l10n_test.dart`.
-- [ ] Tick ZOD-DAT-005's criterion and ZOD-DAT-002's criterion 1 only with the Task 3 evidence. Update the task file status and Notes (highlight and spiral restore deferred; D1 route decision), `docs/development/TASKS.md`, the `AppRoute` doc comment, and `docs/PROGRESS.md` (current task, plan path, decisions, verification with commands, results and head commit, git state, next task).
+- [ ] For `packages/feature_square` and `apps/astro_mobile`, one at a time: `cd <pkg>; ../../.fvm/flutter_sdk/bin/flutter analyze` (expected "No issues found") and `../../.fvm/flutter_sdk/bin/dart format --set-exit-if-changed lib test` (expected "0 changed"); the full `feature_square` suite; the `astro_mobile` suites for `saved`, `navigation`, `storage`, `l10n_test.dart`.
+- [ ] Tick ZOD-DAT-005's criterion and ZOD-DAT-002's criterion 1 only with the Task 3 evidence. Update the task file status and Notes (highlight and spiral restore deferred; D1 route decision), `docs/development/TASKS.md`, the `AppRoute` doc comment, and `docs/PROGRESS.md` (current task, plan path, decisions, verification with commands, results and head commit, git state, next task). Commit `docs(ZOD-DAT-005): record the implementation and verification`, push, open the PR, then a follow-up `docs(ZOD-DAT-005): record PR link`.
 
 ## Execution mode
 
@@ -77,4 +82,20 @@ Sequential, native (`executing-plans`). Task 2 depends on Task 1's `load`; no in
 
 ## Open items
 
-- Whether Open should confirm before replacing the current square when it differs from the last saved or opened one. The specification is silent; the plan does not add it. Needs the owner's decision.
+- **Highlight and spiral restore (U1).** The task file says Open restores spiral and highlight rules "exactly"; the Square screen has no such state, so D2 defers it. Options: (a) accept the deferral, record it in the task Notes and name a follow-up (SQR highlight tasks, EXT-008); (b) add the state fields now (out of scope, large). Recommended: (a). Needs the owner's decision; DAT-002 criterion 1 ("highlights") is ticked only on the lossless-defaults evidence if (a).
+- **Confirmation before replacing the square (U2).** Whether Open should confirm before replacing the current square when it differs from the last saved or opened one. The specification is silent; the plan does not add it. Needs the owner's decision.
+
+## Plan review
+
+### Round 1
+
+Verdict: needs user decision. No Critical findings.
+
+- **I1 (Important), no commit steps:** applied (commit steps with the message format in Tasks 1, 2, 3, 5).
+- **I2 (Important), `load` idempotence unspecified:** applied (`if (next != state)` guard, Task 1).
+- **I3 (Important), canvas labels unobservable, wrong-implementation case:** applied (`squareCellLabel` plus the anchor field text, fake zones, a not-today anchor, Task 3).
+- **I4 (Important), DAT-002 criterion 1 ticked on defaults only:** applied (default-equality assertion, Task 3; see U1).
+- **M1 (Minor), Open with no store or a save in flight:** applied (Task 2). **M2 (Minor), exact commands and expected output:** applied (Tasks 1, 2, 5). **M3 (Minor), wording on import and the mount test:** applied (D2, Task 2). **M4 (Minor), stale `AppRoute` comment:** applied (Task 2).
+- **Needs user decision:** U1 spiral and highlight restore; U2 confirmation before replacing the square (both under Open items). Neither is resolved by the orchestrator.
+
+Open items: U1, U2.
