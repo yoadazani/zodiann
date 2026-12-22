@@ -209,3 +209,29 @@ Differences from the plan, found while implementing or in the whole-branch revie
 - **No count beside a read error** (the review's I2): the counter is hidden while the read has failed, so "0 of 100 saved" never sits above "could not be read". While loading it still reads `0 of 100 saved` (D6).
 - **Thumbnail:** no `Directionality(ltr)` wrapper; the painter uses absolute coordinates and a test pins identical cells under LTR and RTL.
 - **Navigation tests changed:** `wheel_route_test.dart` and `settings_route_test.dart` (they asserted a stub on `/saved`); `app_router_test.dart` and `active_route_test.dart` use the stub router and needed no change.
+
+## Deferred minors and dropped assertions
+
+Found by the whole-branch review and deliberately left out of ZOD-DAT-001 (no scope expansion):
+
+- **Loading state:** no test pins it, and while the list loads the counter reads "0 of 100 saved" (D6). Owner: ZOD-DAT-002 (the first task that can make loading visible with a real store).
+- **Dropped test assertions** (the planned tests exist, these three checks do not): the hairline divider between rows; `isEnabled: false` in the semantics of a disabled action; the semantics order of the Hebrew size label.
+- **Whitespace-only names:** `SquareConfig` accepts them. Owners: ZOD-DAT-002 (save) and ZOD-DAT-003 (rename) must trim and reject a blank name; both task files carry the note.
+- **Thumbnail direction:** no `Directionality(ltr)` wrapper; the painter uses absolute coordinates and a test pins identical cells under LTR and RTL.
+- **Small inefficiencies:** compact rows watch `squareTimeZoneProvider` without using it; `ThumbnailPainter` allocates a `Paint` per cell; all rows (at most 100) are built eagerly rather than lazily.
+
+## Known differences from the design reference
+
+- No "today" cell in the thumbnail (a saved square has no live state).
+- The thumbnail draws at most 13 cells a side, as the mock does.
+- "(Custom)" follows the Size control's rule (any size except 9, 13, 17, 21), so the mock's 43×43 row, which shows no tag, is treated as a mock slip.
+- Row actions are 8 px apart (MASTER §14) where the mock has 4.
+- Error and Hebrew empty-state copy, and the row accessibility labels, are not in the mock and need owner confirmation.
+- Desktop and tablet row layouts have layout tests only, not a by-eye comparison with the screenshots.
+
+## Follow-ups for neighbouring tasks
+
+- **ZOD-DAT-002:** enable `SavedSquaresScreen(onSave:)`, bind `squareStoreProvider`, `ref.invalidate(savedSquaresProvider)` after a save, trim and reject a blank name.
+- **ZOD-DAT-003:** pass `onRename` to `SavedSquareRow`; trim and reject a blank name.
+- **ZOD-DAT-004:** pass `onDelete`; invalidate `savedSquaresProvider` afterwards.
+- **ZOD-DAT-005:** pass `onOpen`.
