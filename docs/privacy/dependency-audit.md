@@ -1,0 +1,177 @@
+# Dependency audit: no network, analytics or third-party data paths
+
+Zodiann does not send data off the device. This is the record that shows it and the checklist that keeps it true.
+
+- **DATA-5:** no personal information is collected and no data is sent off the device.
+- **DATA-6:** all saved data is stored only on the device.
+- **DATA-7:** the app works fully offline and requests no network permission.
+- **DATA-8:** no analytics, crash reporting or other external service; every third-party dependency is checked before it is added.
+- **NFR-R3:** no data goes to a third party. (Exact version pinning and the "no external scripts at runtime" audit belong to ZOD-NFR-016.)
+
+`test/architecture/dependency_audit_test.dart` enforces this file on every test run; `test/architecture/no_network_test.dart` (ZOD-FND-007) guards the manifests, the network package list and the app's own sources.
+
+## Checklist: adding or upgrading a dependency
+
+Do all of it before the dependency is merged.
+
+1. Read the package's README and `lib/` for network use: HTTP, sockets, WebSocket, telemetry, update checks, remote config, font or asset downloads.
+2. If it has native code (`android/`, `ios/`, `darwin/`, `src/`, `hook/`): read it and its `AndroidManifest.xml` and Gradle files for network APIs, permissions and Maven artifacts (Firebase, Play Services, OkHttp, crash reporting).
+3. Do the same for every package it brings in (`dart pub deps --json`).
+4. Check `pubspec.lock` for analytics, crash-reporting, advertising or attribution packages.
+5. Add or change its row in the table below: the audited version, where it comes from, its native code, the verdict and the basis (what you read, not "looks fine").
+6. If the scan reports a hit, read it. Add it to the allowlist in `dependency_audit_test.dart` with the reason, and to Findings below. If it is a real network use by a package the app ships, stop and ask the product owner.
+7. Run `dart test test/architecture` (never `flutter test`) and keep it green.
+
+## Runtime closure
+
+The packages `apps/astro_mobile` reaches through its declared dependencies (`dart pub deps --json`, direct dependencies of each node), 10 workspace members excluded (their sources are covered by `no_network_test.dart`). Platform bases: the Android build registers `android_file_picker`, `flutter_timezone`, `jni`, `jni_flutter`, `path_provider_android`, `share_plus`, `shared_preferences_android` (and `integration_test`, a dev dependency); the iOS build registers `file_picker_darwin`, `flutter_timezone`, `path_provider_foundation`, `share_plus`, `shared_preferences_foundation` (and `integration_test`) (`apps/astro_mobile/.flutter-plugins-dependencies`, 2026-12-22). A package that is not in those lists and is a Windows, Linux or web implementation is "not built into Android or iOS".
+
+Verdict "no network" means: no network use that sends data off the device in the shipped Android or iOS build, from the source read or scanned. The scans are tripwires (see Not covered); the proof is this table together with the release APK evidence and the traffic capture below.
+
+| Package | Version | Source | Native code | Verdict | Basis |
+|---|---|---|---|---|---|
+| android_file_picker | 2.4.1 | hosted | android | no network | Android file picker. Source read: `URLConnection` is used only for `guessContentTypeFromStream` (offline MIME sniffing of bytes); no connection is opened (`FileUtils.kt` lines 31, 337) |
+| args | 2.7.0 | hosted | none | no network | Pure Dart; scanned, no network API |
+| async | 2.13.1 | hosted | none | no network | `AsyncCache.fetch` is a memoising method, not a network call |
+| boolean_selector | 2.1.2 | hosted | none | no network | Pure Dart; scanned, no network API |
+| characters | 1.4.1 | hosted | none | no network | Pure Dart; scanned, no network API |
+| clock | 1.1.3 | hosted | none | no network | Pure Dart; scanned, no network API |
+| code_assets | 2.2.0 | hosted | none | no network | Pure Dart; scanned, no network API |
+| collection | 1.19.1 | hosted | none | no network | Pure Dart; scanned, no network API |
+| convert | 3.1.2 | hosted | none | no network | Pure Dart; scanned, no network API |
+| cross_file | 0.3.5+5 | hosted | none | no network | `XFile` type. `types/html.dart` is the web implementation (`XMLHttpRequest` for blob URLs), not built for Android or iOS |
+| crypto | 3.0.8 | hosted | none | no network | Pure Dart; scanned, no network API |
+| cupertino_ui | 1.1.6 | hosted | none | no network | Pure Dart; scanned, no network API |
+| dbus | 0.8.1 | hosted | none | no network | Linux D-Bus client (`RawSocket` over a unix socket). Linux only; not built for Android or iOS |
+| drift | 2.35.4 | hosted | web | no network | Local SQLite layer. `web/channel_legacy_dummy.dart` is a web stub; the web storage code is not built for Android or iOS |
+| equatable | 3.0.0 | hosted | none | no network | Pure Dart; scanned, no network API |
+| fake_async | 1.3.3 | hosted | none | no network | Pure Dart; scanned, no network API |
+| ffi | 2.2.0 | hosted | none | no network | Pure Dart; scanned, no network API |
+| ffi_leak_tracker | 0.1.2 | hosted | none | no network | Pure Dart; scanned, no network API |
+| file | 7.0.1 | hosted | none | no network | Pure Dart; scanned, no network API |
+| file_picker | 13.6.3 | hosted | none | no network | Picker front end; platform code is in `android_file_picker` and `file_picker_darwin`. The picker returns a local copy that the gateway clears afterwards (ZOD-DAT-008) |
+| file_picker_darwin | 2.7.1 | hosted | darwin | no network | Scanned: no network API, no network permission, no analytics or network Gradle artifact in its native sources |
+| file_picker_linux | 2.1.0 | hosted | none | no network | Not built into Android or iOS (Linux implementation); scanned, no network API |
+| file_picker_platform_interface | 4.5.0 | hosted | none | no network | Pure Dart; scanned, no network API |
+| file_picker_web | 4.4.0 | hosted | none | no network | Not built into Android or iOS (web implementation); scanned, no network API |
+| fixnum | 1.1.1 | hosted | none | no network | Pure Dart; scanned, no network API |
+| flutter | 0.0.0 | sdk | none | no network | Flutter SDK package: not scanned. App code is guarded by `no_network_test.dart`; the engine is trusted (Not covered) |
+| flutter_localizations | 0.0.0 | sdk | none | no network | Flutter SDK package: not scanned. App code is guarded by `no_network_test.dart`; the engine is trusted (Not covered) |
+| flutter_riverpod | 3.5.0 | hosted | none | no network | Pure Dart; scanned, no network API |
+| flutter_test | 0.0.0 | sdk | none | no network | Flutter SDK package: not scanned. App code is guarded by `no_network_test.dart`; the engine is trusted (Not covered) |
+| flutter_timezone | 5.1.1 | hosted | android, ios | no network | Reads the device time zone name from the OS. Scan clean; the `example_agp8` manifests that declare `INTERNET` are the package’s demo app, not part of the plugin |
+| flutter_web_plugins | 0.0.0 | sdk | none | no network | Flutter SDK package: not scanned. App code is guarded by `no_network_test.dart`; the engine is trusted (Not covered) |
+| glob | 2.2.0 | hosted | none | no network | Pure Dart; scanned, no network API |
+| go_router | 18.1.4 | hosted | none | no network | Pure Dart; scanned, no network API |
+| hooks | 2.2.0 | hosted | none | no network | Pure Dart; scanned, no network API |
+| intl | 0.20.3 | hosted | none | no network | Locale data and formatting. `http_request_data_reader.dart` and `web.dart` fetch locale data over http on the web only; the app bundles its locale data and imports neither |
+| jni | 1.2.1 | hosted | android, linux, windows, src | no network | Scanned: no network API, no network permission, no analytics or network Gradle artifact in its native sources |
+| jni_flutter | 1.1.0 | hosted | android | no network | JNI glue for Flutter. Scan clean; the `android_test_runner` manifests that declare `INTERNET` are the package’s test app, not part of the plugin |
+| jni_util | 1.0.0 | hosted | none | no network | Pure Dart; scanned, no network API |
+| leak_tracker | 11.0.2 | hosted | none | no network | Pure Dart; scanned, no network API |
+| leak_tracker_flutter_testing | 3.0.10 | hosted | none | no network | Pure Dart; scanned, no network API |
+| leak_tracker_testing | 3.0.2 | hosted | none | no network | Pure Dart; scanned, no network API |
+| listen | 1.0.1 | hosted | none | no network | Pure Dart; scanned, no network API |
+| logging | 1.3.0 | hosted | none | no network | Pure Dart; scanned, no network API |
+| matcher | 0.12.20 | hosted | none | no network | Pure Dart; scanned, no network API |
+| material_color_utilities | 0.13.0 | hosted | none | no network | Pure Dart; scanned, no network API |
+| material_ui | 1.11.0 | hosted | none | no network | Pure Dart; scanned, no network API |
+| meta | 1.19.0 | hosted | none | no network | Pure Dart; scanned, no network API |
+| mime | 2.1.0 | hosted | none | no network | Pure Dart; scanned, no network API |
+| native_toolchain_c | 0.19.6 | hosted | none | no network | Pure Dart; scanned, no network API |
+| objective_c | 9.6.4 | hosted | src, hook | no network | Scanned: no network API, no network permission, no analytics or network Gradle artifact in its native sources |
+| package_config | 3.0.0 | hosted | none | no network | Build tooling in the declared graph. `util_io.dart` can open an `HttpClient` to read a package config over http; no Zodiann code imports `package:package_config/` |
+| path | 1.9.1 | hosted | none | no network | Pure Dart; scanned, no network API |
+| path_provider | 2.1.6 | hosted | none | no network | Pure Dart; scanned, no network API |
+| path_provider_android | 2.3.1 | hosted | none | no network | Pure Dart; scanned, no network API |
+| path_provider_foundation | 2.6.0 | hosted | none | no network | Pure Dart; scanned, no network API |
+| path_provider_linux | 2.2.2 | hosted | none | no network | Not built into Android or iOS (Linux implementation); scanned, no network API |
+| path_provider_platform_interface | 2.1.3 | hosted | none | no network | Pure Dart; scanned, no network API |
+| path_provider_windows | 2.3.0 | hosted | none | no network | Not built into Android or iOS (Windows implementation); scanned, no network API |
+| petitparser | 7.1.0 | hosted | none | no network | Pure Dart; scanned, no network API |
+| platform | 3.1.6 | hosted | none | no network | Pure Dart; scanned, no network API |
+| plugin_platform_interface | 2.1.8 | hosted | none | no network | Pure Dart; scanned, no network API |
+| process | 5.0.6 | hosted | none | no network | Pure Dart; scanned, no network API |
+| pub_semver | 2.2.1 | hosted | none | no network | Pure Dart; scanned, no network API |
+| record_use | 1.1.1 | hosted | none | no network | Pure Dart; scanned, no network API |
+| riverpod | 3.5.0 | hosted | none | no network | Pure Dart; scanned, no network API |
+| share_plus | 13.3.1 | hosted | android, ios | no network | Share sheet. Native code read for network APIs: none (scan clean); the Dart side hands a local file to the platform share sheet |
+| share_plus_platform_interface | 7.2.0 | hosted | none | no network | Pure Dart; scanned, no network API |
+| shared_preferences | 2.5.6 | hosted | none | no network | Pure Dart; scanned, no network API |
+| shared_preferences_android | 2.5.5 | hosted | android | no network | Scanned: no network API, no network permission, no analytics or network Gradle artifact in its native sources |
+| shared_preferences_foundation | 2.6.2 | hosted | darwin | no network | Scanned: no network API, no network permission, no analytics or network Gradle artifact in its native sources |
+| shared_preferences_linux | 2.4.1 | hosted | none | no network | Not built into Android or iOS (Linux implementation); scanned, no network API |
+| shared_preferences_platform_interface | 2.4.2 | hosted | none | no network | Pure Dart; scanned, no network API |
+| shared_preferences_web | 2.4.3 | hosted | none | no network | Not built into Android or iOS (web implementation); scanned, no network API |
+| shared_preferences_windows | 2.4.1 | hosted | none | no network | Not built into Android or iOS (Windows implementation); scanned, no network API |
+| sky_engine | 0.0.0 | sdk | none | no network | Flutter SDK package: not scanned. App code is guarded by `no_network_test.dart`; the engine is trusted (Not covered) |
+| source_span | 1.10.2 | hosted | none | no network | Pure Dart; scanned, no network API |
+| sqlite3 | 3.9.1 | hosted | hook (build time) | no network | SQLite binding. Runtime code is local file access. Its build hook downloads a prebuilt SQLite library at **build time** (D5, Findings); the hook code in `lib/src/hook/` mentions `HttpClient`. The web code (`wasm/`) is not built for Android or iOS |
+| stack_trace | 1.12.2 | hosted | none | no network | Pure Dart; scanned, no network API |
+| state_notifier | 1.0.0 | hosted | none | no network | Pure Dart; scanned, no network API |
+| stream_channel | 2.1.4 | hosted | none | no network | Pure Dart; scanned, no network API |
+| string_scanner | 1.4.1 | hosted | none | no network | Pure Dart; scanned, no network API |
+| term_glyph | 1.2.2 | hosted | none | no network | Pure Dart; scanned, no network API |
+| test_api | 0.7.14 | hosted | none | no network | Pure Dart; scanned, no network API |
+| typed_data | 1.4.0 | hosted | none | no network | Pure Dart; scanned, no network API |
+| url_launcher_linux | 3.2.3 | hosted | linux | no network | Not built into Android or iOS (Linux implementation); scanned, no network API |
+| url_launcher_platform_interface | 2.3.2 | hosted | none | no network | Pure Dart; scanned, no network API |
+| url_launcher_web | 2.4.3 | hosted | none | no network | Not built into Android or iOS (web implementation); scanned, no network API |
+| url_launcher_windows | 3.1.7 | hosted | windows | no network | Not built into Android or iOS (Windows implementation); scanned, no network API |
+| uuid | 4.6.0 | hosted | none | no network | Pure Dart; scanned, no network API |
+| vector_math | 2.4.4 | hosted | none | no network | Pure Dart; scanned, no network API |
+| vm_service | 15.4.0 | hosted | none | no network | Debug and profiling client (`vm_service_io.dart` opens a `WebSocket` to the VM service). Dev dependency of `astro_mobile` for the profiling investigation (ZOD-NFR-005); imported only by `apps/astro_mobile/integration_test/`, never by any `lib/` |
+| web | 1.1.2 | hosted | none | no network | Browser bindings (`XMLHttpRequest`, `WebSocket`, `fetch`). Web only; no Zodiann code imports `package:web/` |
+| win32 | 6.4.0 | hosted | none | no network | Not built into Android or iOS (Windows implementation); scanned, no network API |
+| windows_file_picker | 2.2.0 | hosted | none | no network | Not built into Android or iOS (Windows implementation); scanned, no network API |
+| xdg_directories | 1.1.0 | hosted | none | no network | Not built into Android or iOS (Linux implementation); scanned, no network API |
+| xml | 7.1.0 | hosted | none | no network | Pure Dart; scanned, no network API |
+| yaml | 3.1.4 | hosted | none | no network | Pure Dart; scanned, no network API |
+
+## Findings
+
+Hits the scans reported and that were read. Each is an allowlist entry in `dependency_audit_test.dart`; none is a network use by a shipped package.
+
+| File | Pattern | Why it is harmless |
+|---|---|---|
+| `async/lib/src/async_cache.dart` | `\bfetch\(` | AsyncCache.fetch memoises a callback; not a network call |
+| `cross_file/lib/src/types/html.dart` | `\bXMLHttpRequest\b` | web implementation, not built for Android or iOS |
+| `dbus/lib/src/dbus_client.dart` | `\bRawSocket\b` | Linux D-Bus over a unix socket, not built for Android or iOS |
+| `dbus/lib/src/dbus_server.dart` | `\bRawSocket\b` | Linux D-Bus over a unix socket, not built for Android or iOS |
+| `drift/lib/src/web/channel_legacy_dummy.dart` | `dart:html` | web stub, not built for Android or iOS |
+| `intl/lib/src/http_request_data_reader.dart` | `\bfetch\(` | loads locale data over http on the web; the app imports neither |
+| `intl/lib/src/web.dart` | `\bfetch\(` | web locale data loader; the app does not import it |
+| `package_config/lib/src/util_io.dart` | `\bHttpClient\b` | build tooling reads a package config over http; no Zodiann code imports it |
+| `sqlite3/lib/src/hook/compile/description.dart` | `\bfetch\(` | build hook (D5): downloads the SQLite library at build time |
+| `sqlite3/lib/src/hook/compile/description.dart` | `\bHttpClient\b` | build hook (D5): downloads the SQLite library at build time |
+| `sqlite3/lib/src/wasm/js_interop/fetch.dart` | `\bfetch\(` | web (wasm) implementation, not built for Android or iOS |
+| `sqlite3/lib/src/wasm/sqlite3.dart` | `\bfetch\(` | web (wasm) implementation, not built for Android or iOS |
+| `vm_service/lib/vm_service_io.dart` | `\bWebSocket\b` | debug client; only integration tests import it, never lib/ |
+| `web/lib/src/dom/html.dart` | `\bfetch\(` | browser bindings, web only |
+| `web/lib/src/dom/websockets.dart` | `\bWebSocket\b` | browser bindings, web only |
+| `web/lib/src/dom/xhr.dart` | `\bXMLHttpRequest\b` | browser bindings, web only |
+| `web/lib/src/helpers/events/events.dart` | `\bXMLHttpRequest\b` | browser bindings, web only |
+| `web/lib/src/helpers/events/events.dart` | `\bWebSocket\b` | browser bindings, web only |
+| `web/lib/src/helpers/extensions.dart` | `\bXMLHttpRequest\b` | browser bindings, web only |
+| `web/lib/src/helpers/http.dart` | `\bXMLHttpRequest\b` | browser bindings, web only |
+
+No native source, manifest or Gradle file of a closure package matched: the only `INTERNET` declarations are in the `example/`-style demo apps of `flutter_timezone` (`example_agp8`) and `jni_flutter` (`android_test_runner`), which the scan skips and which are not part of the plugins.
+
+**D5. `sqlite3` fetches a library at build time.** `sqlite3` 3.9.1's build hook (`hook/build.dart`, `lib/src/hook/compile/description.dart`) downloads a precompiled SQLite library from `https://github.com/simolus3/sqlite3.dart/releases/download/$RELEASE_TAG/$FILENAME` with an `HttpClient` while the app is **built**, and checks it against the SHA-256 references shipped in the package (`asset_hashes.dart`). The request carries a fixed User-Agent with the release tag and no user data. This is not app runtime traffic. It is a supply-chain fact for ZOD-NFR-016 (the build needs the network and trusts that host plus the shipped hashes). It matches the `sqlite3` entry in `docs/licensing/third-party-inventory.md`.
+
+**`android_file_picker`.** `FileUtils.kt` imports `java.net.URLConnection` (line 31) and uses it once, for `URLConnection.guessContentTypeFromStream` on a byte stream (line 337): an offline magic-number sniff, no connection.
+
+## Analytics and crash reporting
+
+The denylist (Firebase, Sentry, Crashlytics, Bugsnag, AppsFlyer, Amplitude, Mixpanel, PostHog, Segment, Datadog, Instabug, App Center, Matomo, Countly, Adjust, Google Mobile Ads, Google Analytics, Facebook, Branch, OneSignal, Wiredash) matched none of the 158 entries in `pubspec.lock` (dev packages included). It is a tripwire for the future, not a finding. `http` and `web_socket` are in the lock only as dev tooling and are guarded by `no_network_test.dart`.
+
+## Runtime evidence
+
+_Filled in by the release APK check and the device capture._
+
+## Not covered
+
+- **iOS runtime.** Audited statically only; the traffic capture needs a Mac (iOS track in `docs/PROGRESS.md`).
+- **The Flutter engine and the Dart VM binaries** are trusted and covered only by the release permission check and the traffic capture. The `flutter`, `flutter_localizations`, `flutter_web_plugins`, `flutter_test` and `sky_engine` rows rest on that.
+- **Static scans miss** reflection, string-built class names and code fetched at run time. That is why the table is paired with the release APK check and the capture.
+- **Exact version pinning and runtime script loading** are ZOD-NFR-016's.

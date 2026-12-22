@@ -146,6 +146,7 @@ const _skipDirs = {
   'test',
   'androidTest',
   'integration_test',
+  'android_test_runner',
   'build',
   '.dart_tool',
   '.git',
@@ -224,7 +225,7 @@ Iterable<File> _files(
   for (final entity in root.listSync()) {
     final name = entity.uri.pathSegments.where((s) => s.isNotEmpty).last;
     if (entity is Directory) {
-      if (skip(name)) continue;
+      if (skip(name) || name.startsWith('example')) continue;
       yield* _files(entity, skip: skip);
     } else if (entity is File) {
       yield entity;
