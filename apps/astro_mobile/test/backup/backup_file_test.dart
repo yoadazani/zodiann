@@ -33,7 +33,7 @@ Map<String, Object?> _valid({
   Object? format = 'zodiann-backup',
 }) => {
   'format': format,
-  if (version != null) 'version': version,
+  'version': ?version,
   'settings': settings,
   'squares': squares,
 };
