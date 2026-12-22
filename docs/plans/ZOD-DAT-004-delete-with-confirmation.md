@@ -109,3 +109,14 @@ Sequential, in this session (`executing-plans`). No subagent split: every task e
 - Needs user decision: none beyond D1 and D3.
 
 **Round 2 (focused on `c1ea884..4e9ae84`; verdict: approve).** No Critical, Important or Minor findings; I1 to I3 and M1 to M4 confirmed resolved. Open items: the owner's decision on D1 (dialog copy, Hebrew) and D3 (no toast).
+
+## Implementation record
+
+Changes from the approved plan, all decided with the owner on 2026-12-22:
+
+- **Long names (plan risk I2 happened).** An 80-character unbroken name made the dialog about 1,295 px tall in a 900 px window (text scale 2, 360 px wide), with Cancel and Delete out of reach. The owner chose to shorten the name in the dialog title only: at most 28 code points and an ellipsis (32 and 40 still overflowed with the widest letters). The shared dialog is unchanged; the row shows the full name.
+- **Bidi isolates in the screen, not the ARB.** The name is wrapped in U+2068 and U+2069 by the screen (written as escapes). Putting them in the ARB made the generator write raw control characters into the generated Dart, which the analyzer flags. The ARB keeps a plain `{name}`; the Hebrew title was checked on the phone.
+- **Test counts:** the long-name group asserts the shortened title and that both buttons are inside the window in English and Hebrew; a 28-character name is shown whole and a 29-character one is cut.
+- The delete and rename flows import each other's in-flight provider (a Dart import cycle between two files in the same folder; it compiles and analyzes clean).
+
+Independent review: no Critical, no Important, five Minor; the reflow of the route's doc comment was applied, the rest accepted (see `docs/PROGRESS.md` Verification).

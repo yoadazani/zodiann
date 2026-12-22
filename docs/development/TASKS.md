@@ -246,7 +246,7 @@ Primary design reference: `design-reference/zodiann/screens/04-settings_{desktop
 | ZOD-DAT-001 | [Build the Saved squares list screen](settings-persistence/ZOD-DAT-001-build-the-saved-squares-list-screen.md) | High | Done (host; see task notes) |
 | ZOD-DAT-002 | [Implement "Save current square" flow](settings-persistence/ZOD-DAT-002-implement-save-current-square-flow.md) | High | Done (host and phone; see task notes) |
 | ZOD-DAT-003 | [Implement inline rename](settings-persistence/ZOD-DAT-003-implement-inline-rename.md) | Medium | Done (host and an Android phone; see task notes) |
-| ZOD-DAT-004 | [Implement delete (with confirmation)](settings-persistence/ZOD-DAT-004-implement-delete-with-confirmation.md) | Medium | Not Started |
+| ZOD-DAT-004 | [Implement delete (with confirmation)](settings-persistence/ZOD-DAT-004-implement-delete-with-confirmation.md) | Medium | Done (host and an Android phone; see task notes) |
 | ZOD-DAT-005 | [Implement "Open" (load a saved square into the Square screen)](settings-persistence/ZOD-DAT-005-implement-open-load-a-saved-square-into-the-square-screen.md) | High | Done (host and phone; see task notes) |
 | ZOD-DAT-006 | [Implement the 100-saved-squares cap and live counter](settings-persistence/ZOD-DAT-006-implement-the-100-saved-squares-cap-and-live-counter.md) | Low | Not Started |
 | ZOD-DAT-007 | [Implement last-screen-state persistence (resume on relaunch)](settings-persistence/ZOD-DAT-007-implement-last-screen-state-persistence-resume-on-relaunch.md) | Medium | Not Started |
