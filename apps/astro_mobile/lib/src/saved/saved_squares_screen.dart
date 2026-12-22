@@ -19,10 +19,14 @@ import 'saved_squares_provider.dart';
 class SavedSquaresScreen extends ConsumerWidget {
   /// The screen. [onSave] is the Save button's action (ZOD-DAT-002); `null`
   /// shows the button disabled.
-  const SavedSquaresScreen({super.key, this.onSave});
+  const SavedSquaresScreen({super.key, this.onSave, this.onOpen});
 
   /// Saves the current square.
   final VoidCallback? onSave;
+
+  /// Opens a saved square on the Square screen (ZOD-DAT-005); `null` shows
+  /// every Open action disabled.
+  final void Function(SquareConfig square)? onOpen;
 
   // `saved.html`: `.content { max-width: 1080px }`.
   static const double _maxWidth = 1080;
@@ -119,7 +123,11 @@ class SavedSquaresScreen extends ConsumerWidget {
             for (var i = 0; i < squares.length; i++) ...[
               if (i > 0)
                 Container(height: ZodiannSize.hairline, color: s.lineSoft),
-              SavedSquareRow(square: squares[i], compact: phone),
+              SavedSquareRow(
+                square: squares[i],
+                compact: phone,
+                onOpen: onOpen == null ? null : () => onOpen!(squares[i]),
+              ),
             ],
           ],
         ),
