@@ -96,6 +96,7 @@ void main() {
       'tableRow': (ZodiannSize.tableRow, 44),
       'iconButton': (ZodiannSize.iconButton, 46),
       'iconButtonSmall': (ZodiannSize.iconButtonSmall, 36),
+      'inlineField': (ZodiannSize.inlineField, 36),
       'playButton': (ZodiannSize.playButton, 48),
       'switchWidth': (ZodiannSize.switchWidth, 40),
       'switchHeight': (ZodiannSize.switchHeight, 24),

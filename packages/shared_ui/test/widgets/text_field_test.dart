@@ -35,6 +35,7 @@ Widget _field({
   double width = 320,
   VoidCallback? onLeadingIconTap,
   String? leadingIconSemanticLabel,
+  bool inline = false,
 }) => SizedBox(
   width: width,
   child: ZodiannTextField(
@@ -53,6 +54,7 @@ Widget _field({
     inputFormatters: inputFormatters,
     onChanged: onChanged,
     onSubmitted: onSubmitted,
+    inline: inline,
   ),
 );
 
@@ -1121,6 +1123,63 @@ void main() {
         expect(node.hasFocus, isTrue, reason: '$trailing');
         expect(state.textEditingValue.text, '12');
       }
+    });
+  });
+
+  group('inline (ZOD-DAT-003: the Saved squares rename input)', () {
+    testWidgets('hides the visible label, keeps it for the screen reader', (
+      tester,
+    ) async {
+      await pumpInApp(tester, _field(label: 'Name of Spring', inline: true));
+      expect(find.text('Name of Spring'), findsNothing);
+      expect(find.bySemanticsLabel('Name of Spring'), findsOneWidget);
+    });
+
+    testWidgets('the box is 36 high, and 40 without inline', (tester) async {
+      await pumpInApp(tester, _field(inline: true));
+      expect(tester.getSize(_box).height, ZodiannSize.inlineField);
+      expect(ZodiannSize.inlineField, 36);
+      // The field is only as tall as its box: no label row above it.
+      expect(tester.getSize(find.byType(ZodiannTextField)).height, 36);
+      await pumpInApp(tester, _field());
+      expect(tester.getSize(_box).height, 40);
+    });
+
+    testWidgets('focus shows the accent border and halo', (tester) async {
+      await pumpInApp(tester, _field(inline: true));
+      await tester.tap(_editable);
+      await tester.pump();
+      final s = _s(graphite);
+      expect(_border(tester), s.accent);
+      expect(_haloColor(tester), s.accentSoft);
+    });
+
+    testWidgets('an error still shows its message and the danger border', (
+      tester,
+    ) async {
+      await pumpInApp(tester, _field(inline: true, errorText: _message));
+      expect(find.text(_message), findsOneWidget);
+      expect(_border(tester), _s(graphite).danger);
+      expect(tester.getSize(_box).height, 36);
+    });
+
+    testWidgets('Hebrew RTL keeps the text at the start', (tester) async {
+      final c = TextEditingController(text: 'שלום');
+      addTearDown(c.dispose);
+      await pumpInApp(
+        tester,
+        Directionality(
+          textDirection: TextDirection.rtl,
+          child: _field(controller: c, inline: true),
+        ),
+      );
+      final box = tester.getRect(_box);
+      final render = tester.state<EditableTextState>(_editable).renderEditable;
+      final caret = render.localToGlobal(
+        render.getLocalRectForCaret(const TextPosition(offset: 0)).topLeft,
+      );
+      // The value starts at the right edge, inside the 12 px padding.
+      expect(caret.dx, greaterThan(box.center.dx));
     });
   });
 }
