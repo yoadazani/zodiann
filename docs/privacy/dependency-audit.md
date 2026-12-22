@@ -176,9 +176,37 @@ The denylist (Firebase, Sentry, Crashlytics, Bugsnag, AppsFlyer, Amplitude, Mixp
 - **Dex** (one `classes.dex`, 1035 classes, `dexdump -l plain`): packages are `io.flutter`, `androidx`, `kotlin`, `dev.fluttercommunity` (share_plus), `com.github.dart_lang` (jni), `com.zodiann` and R8-renamed classes. No class name matches firebase, gms, okhttp, sentry, crashlytics or analytics. R8 renames most classes, so this is supporting evidence; the Maven graph is the stronger one.
 - **Native libraries** (arm64-v8a, armeabi-v7a, x86_64): `libapp`, `libflutter`, `libastronomy`, `libswisseph`, `libsqlite3`, `libdartjni`, `libdatastore_shared_counter`. `libsqlite3.so` is now in the APK (the licensing inventory expected this once the saved-squares store was wired in by ZOD-DAT-002); it is the build-time download of D5, bundled and checked against its SHA-256. The other libraries are the app's own ephemeris code, Flutter, the JNI bridge and androidx DataStore.
 
-### Device capture
+### Device capture (2026-12-22)
 
-_Filled in by the on-device capture._
+**Setup.** One physical Android 13 phone. The side-by-side debug build `com.zodiann.app.devicetest` (`-PzodiannDeviceTest=true`; the package name was checked with `aapt2 dump badging` before `adb install`). A debug build declares `INTERNET`, so the measurement is of an app that is allowed to use the network; the release permission check above covers enforcement. No emulator. The production app `com.zodiann.app` was not installed on this phone and was never touched. Wi-Fi was on. The app was started with `adb shell am start` (no `flutter run`, so no tooling traffic).
+
+**Instrument.** `adb shell dumpsys netstats detail`, read for the test app's UID. Each call polls the kernel counters first. Two sources were read: the persisted `UID stats` history (per bucket `rb`/`tb` bytes, all interfaces, all tags) and the live eBPF map `mAppUidStatsMap` (cumulative bytes and packets per UID since boot). Loopback is not counted.
+
+**Controls.**
+1. *Other UID moves.* One page load in Chrome raised Chrome's UID from 4,332,612,047 to 4,332,979,211 bytes received and from 74,363,700 to 74,472,288 sent.
+2. *This UID moves.* After the walkthrough, `run-as com.zodiann.app.devicetest` (the app's own UID) ran a `toybox nc` request and a 2-packet ping. `mAppUidStatsMap` then showed the UID at 224 B received and 405 B sent after the first request and at **656 B received (8 packets) and 996 B sent (12 packets)** after the ping, and the UID appeared in `UID stats` and in the `wlan0` interface map. So this instrument registers traffic from exactly this UID.
+
+**Walkthrough** (driven over `adb` and `uiautomator`, app in Hebrew; 21:41Z to 22:05Z):
+- *Wheel:* both drag modes; drag in each; step sizes hour, day, week, 30 days; forward and back; play and stop; "now"; a planet row (rotate the wheel to it); the crossings list; a crossing row ("show on the wheel").
+- *Side drawer:* open and close, every destination.
+- *Square:* modes numbers, dates and date and time; sizes 9, 13, 17, 21 and custom; "show up to today"; select cells; the save button; the Excel export button (no visible action; the Excel export is a later task).
+- *Saved squares:* save the current square (name dialog), rename, open, delete with confirmation; the live counter.
+- *Settings:* theme (system, dark, light), reduced motion, square defaults (mode, size, step).
+- *Your data:* **export** (the app built the backup file and opened the Android share sheet; the sheet offered only messaging, Bluetooth and sharing apps and no local destination, so none was chosen and it was cancelled); **import** (the backup file was copied out of the app's cache with `run-as` to the phone's Download folder, picked through the system file picker, confirmed; "3 squares added, settings replaced", the list went from 3 to 6); **delete all data** (confirmed; the list went to 0).
+- *About:* opened (a placeholder screen at this point in the roadmap).
+- *Two cold restarts* (`am force-stop`, `am start`).
+
+**Result.** Before: no rows for the test app's UID in `UID stats` or `mAppUidStatsMap`, no counter set. After the walkthrough: **no byte rows** for the UID in either source (only a counter-set registration, which Android creates when an app is in the foreground). **Outbound and inbound bytes during the walkthrough: 0.** Nothing needed investigating; no app-owned traffic was seen.
+
+**What this covers.** All traffic of the test app's own UID on Wi-Fi during a walkthrough of every screen and action that exists in this build, including the import and export code paths, and including the app's own native libraries and plugins (they run in that UID).
+
+**What it does not cover.**
+- *Other UIDs.* The share sheet, the file picker, the keyboard and the browser run under their own UIDs and were not measured. The export file was not sent to any destination.
+- *Mobile data* was not tested (Wi-Fi only), and *loopback* is not counted.
+- *Debug build.* The capture used a debug build; the release build differs by having no `INTERNET` permission, which is the stronger guarantee (release APK evidence above).
+- *Screens not built yet* (the About content, the Excel export, the Square's share actions of later tasks) were not exercised because they do not exist yet. A task that adds a feature with data leaving the device must repeat this capture.
+- *iOS* was not measured (needs a Mac).
+- Counter granularity: byte counts are exact per UID, but `UID stats` history is bucketed; the live map was used to avoid that.
 
 ## Not covered
 
