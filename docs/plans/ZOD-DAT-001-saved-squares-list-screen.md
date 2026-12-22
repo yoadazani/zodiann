@@ -198,3 +198,14 @@ Verdict: approve. No Critical or Important findings; I1 to I4, M1 to M5 and N1 c
 | M6 | Minor | Literal thumbnail pins hold only with `defaultHighlightRules`; the bullet did not say so | Applied (Task 3) |
 
 Open items: none.
+
+## Implementation record
+
+Differences from the plan, found while implementing or in the whole-branch review:
+
+- **Overflow menu primitive:** `MenuAnchor` with `MenuItemButton`s (the primitive `ZodiannSelectField` uses), styled with the surface and hairline tokens. At text scale 2 the menu sits flush against the screen edge.
+- **Provider does not retry:** `savedSquaresProvider` passes `retry: (_, _) => null`. Riverpod 3 retries a failing provider by default, which kept the screen in loading and made D6 (the error state and "Try again") unreachable.
+- **Row actions are 8 px apart, not 4** (the review's I1: MASTER §14, measured between the 44 px boxes). Below 900 px the Updated column is flexible (a Hebrew row at 600 px and text scale 2 overflowed by 2 px without it).
+- **No count beside a read error** (the review's I2): the counter is hidden while the read has failed, so "0 of 100 saved" never sits above "could not be read". While loading it still reads `0 of 100 saved` (D6).
+- **Thumbnail:** no `Directionality(ltr)` wrapper; the painter uses absolute coordinates and a test pins identical cells under LTR and RTL.
+- **Navigation tests changed:** `wheel_route_test.dart` and `settings_route_test.dart` (they asserted a stub on `/saved`); `app_router_test.dart` and `active_route_test.dart` use the stub router and needed no change.
