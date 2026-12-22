@@ -38,6 +38,16 @@ final class _MemoryStore implements SettingsStore {
   Future<void> remove<T>(SettingsKey<T> key) async => _values.remove(key.name);
 
   @override
+  Future<Map<String, Object>> readAll() async => {..._values};
+
+  @override
+  Future<void> replaceAll(Map<String, Object> values) async {
+    _values
+      ..clear()
+      ..addAll(values);
+  }
+
+  @override
   Future<void> clear() async => _values.clear();
 }
 

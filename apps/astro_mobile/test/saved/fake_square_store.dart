@@ -117,6 +117,47 @@ class FakeSquareStore implements SquareStore {
     saved.add(config);
   }
 
+  /// Ids of rows that cannot be read: not listed, but they still clash.
+  final Set<String> unreadableIds = {};
+
+  /// Thrown by `addAll()` while set (a storage or other error).
+  Object? addAllError;
+
+  /// Thrown by `addAll()` once, before it checks anything (a race: another
+  /// writer filled the store between `pick` and `apply`).
+  Object? addAllErrorOnce;
+
+  /// While set, `addAll()` waits for it first.
+  Completer<void>? addAllGate;
+
+  /// Every list passed to a successful `addAll()`.
+  final List<List<SquareConfig>> added = [];
+
+  @override
+  Future<void> addAll(List<SquareConfig> configs) async {
+    final gate = addAllGate;
+    if (gate != null) await gate.future;
+    final once = addAllErrorOnce;
+    if (once != null) {
+      addAllErrorOnce = null;
+      throw once;
+    }
+    final e = addAllError;
+    if (e != null) throw e;
+    if (squares.length + unreadable + configs.length > maxSavedSquares) {
+      throw const SavedSquaresFullException();
+    }
+    final have = {...squares.map((s) => s.id), ...unreadableIds};
+    final seen = <String>{};
+    final clash = <String>{
+      for (final c in configs)
+        if (have.contains(c.id) || !seen.add(c.id)) c.id,
+    };
+    if (clash.isNotEmpty) throw DuplicateSquareIdException(clash);
+    squares.insertAll(0, configs);
+    added.add(configs);
+  }
+
   @override
   Future<void> delete(String id) async {
     final gate = deleteGate;

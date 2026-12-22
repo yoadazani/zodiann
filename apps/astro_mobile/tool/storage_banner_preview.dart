@@ -73,6 +73,20 @@ final class _SimulatedStore implements SettingsStore {
   }
 
   @override
+  Future<Map<String, Object>> readAll() async {
+    _failIf(write: false);
+    return {..._values};
+  }
+
+  @override
+  Future<void> replaceAll(Map<String, Object> values) async {
+    _failIf(write: true);
+    _values
+      ..clear()
+      ..addAll(values);
+  }
+
+  @override
   Future<void> clear() async {
     _failIf(write: true);
     _values.clear();

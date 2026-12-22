@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gann_core/gann_core.dart';
 import 'package:shared_storage/src/database/app_database.dart';
 import 'package:shared_storage/src/drift_square_store.dart';
+import 'package:shared_storage/src/duplicate_square_id_exception.dart';
 import 'package:shared_storage/src/saved_squares_full_exception.dart';
 import 'package:shared_storage/src/square_store.dart' show maxSavedSquares;
 import 'package:shared_storage/src/storage_exception.dart';
@@ -306,6 +307,113 @@ void main() {
       ]);
       expect(results.where((ok) => ok), hasLength(1));
       expect(await store.count(), maxSavedSquares);
+    });
+  });
+
+  group('addAll (ZOD-DAT-008)', () {
+    Future<void> fill(int n) async {
+      for (var i = 0; i < n; i++) {
+        await store.save(_config('s$i'));
+      }
+    }
+
+    Future<void> insertBad(String id) => db
+        .into(db.savedSquares)
+        .insert(
+          SavedSquaresCompanion.insert(
+            id: id,
+            name: 'bad',
+            configJson: '{not json',
+            createdAt: 1,
+            updatedAt: 99999,
+          ),
+        );
+
+    test('stores every square, as one step', () async {
+      await store.addAll([_config('a'), _config('b', name: 'עברית')]);
+      expect(await store.count(), 2);
+      expect((await store.get('b'))!.name, 'עברית');
+    });
+
+    test('an empty list does nothing', () async {
+      await store.addAll(const []);
+      expect(await store.count(), 0);
+    });
+
+    test('3 into 97 fits exactly; 4 into 97 stores none', () async {
+      await fill(97);
+      await expectLater(
+        store.addAll([
+          _config('x1'),
+          _config('x2'),
+          _config('x3'),
+          _config('x4'),
+        ]),
+        throwsA(isA<SavedSquaresFullException>()),
+      );
+      expect(await store.count(), 97);
+      await store.addAll([_config('y1'), _config('y2'), _config('y3')]);
+      expect(await store.count(), 100);
+      expect(reported, isEmpty);
+    });
+
+    test(
+      'an existing id is refused, naming it, and nothing is stored',
+      () async {
+        await store.save(_config('keep', name: 'Old'));
+        await expectLater(
+          store.addAll([_config('new'), _config('keep', name: 'New')]),
+          throwsA(
+            isA<DuplicateSquareIdException>().having((e) => e.ids, 'ids', {
+              'keep',
+            }),
+          ),
+        );
+        expect(await store.count(), 1);
+        expect((await store.get('keep'))!.name, 'Old');
+        expect(reported, isEmpty, reason: 'a clash is not a storage failure');
+      },
+    );
+
+    test('an id repeated in the list is refused', () async {
+      await expectLater(
+        store.addAll([_config('r'), _config('r')]),
+        throwsA(
+          isA<DuplicateSquareIdException>().having((e) => e.ids, 'ids', {'r'}),
+        ),
+      );
+      expect(await store.count(), 0);
+    });
+
+    test('the id of a row that cannot be read still clashes', () async {
+      await insertBad('bad1');
+      await expectLater(
+        store.addAll([_config('bad1')]),
+        throwsA(isA<DuplicateSquareIdException>()),
+      );
+      expect(await store.count(), 1);
+    });
+
+    test('a full cap wins over a clash', () async {
+      await fill(100);
+      await expectLater(
+        store.addAll([_config('s0')]),
+        throwsA(isA<SavedSquaresFullException>()),
+      );
+    });
+
+    test('a failing insert stores none and reports once', () async {
+      await db.customStatement(
+        'CREATE TRIGGER boom BEFORE INSERT ON saved_squares '
+        "WHEN NEW.id = 'z3' BEGIN SELECT RAISE(ABORT, 'injected'); END",
+      );
+      await expectLater(
+        store.addAll([_config('z1'), _config('z2'), _config('z3')]),
+        throwsA(isA<StorageException>()),
+      );
+      await Future<void>.delayed(Duration.zero);
+      expect(await store.count(), 0);
+      expect(reported, hasLength(1));
     });
   });
 

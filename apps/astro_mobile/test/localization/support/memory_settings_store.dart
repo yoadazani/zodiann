@@ -56,4 +56,29 @@ class MemorySettingsStore implements SettingsStore {
     if (clearError != null) throw clearError!;
     values.clear();
   }
+
+  /// Thrown by [replaceAll] when set; the stored values are then left as they
+  /// were (the real store restores them).
+  Object? replaceError;
+
+  /// While set, [replaceAll] waits for it before storing.
+  Completer<void>? replaceGate;
+
+  int replaces = 0;
+
+  @override
+  Future<Map<String, Object>> readAll() async {
+    if (readError != null) throw readError!;
+    return {...values};
+  }
+
+  @override
+  Future<void> replaceAll(Map<String, Object> next) async {
+    replaces++;
+    if (replaceGate != null) await replaceGate!.future;
+    if (replaceError != null) throw replaceError!;
+    values
+      ..clear()
+      ..addAll(next);
+  }
 }

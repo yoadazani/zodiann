@@ -8,3 +8,4 @@ export 'src/settings_store.dart' show SettingsKey, SettingsStore;
 export 'src/drift_square_store.dart' show openSquareStore;
 export 'src/saved_squares_full_exception.dart' show SavedSquaresFullException;
 export 'src/square_store.dart' show SquareStore, maxSavedSquares;
+export 'src/duplicate_square_id_exception.dart' show DuplicateSquareIdException;

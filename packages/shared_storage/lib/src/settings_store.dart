@@ -29,6 +29,19 @@ abstract interface class SettingsStore {
   /// Deletes [key]; does nothing if it was never written.
   Future<void> remove<T>(SettingsKey<T> key);
 
+  /// Every stored setting by key name. Values are `bool`, `int`, `double`,
+  /// `String` or `List<String>` (ZOD-DAT-008: the backup snapshot).
+  Future<Map<String, Object>> readAll();
+
+  /// Makes the stored settings exactly [values] (ZOD-DAT-008: import).
+  ///
+  /// Throws `ArgumentError` before touching anything if a key is empty or a
+  /// value is not one of the five supported types. Never calls [clear]: it
+  /// writes the new values, then removes the old keys that are not in
+  /// [values]. If a write fails it makes a best-effort restore of the previous
+  /// snapshot, then throws the `StorageException`.
+  Future<void> replaceAll(Map<String, Object> values);
+
   /// Deletes every setting.
   Future<void> clear();
 }
