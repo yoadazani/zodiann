@@ -633,5 +633,9 @@
   "savedSaveNameRequired": "הזינו שם.",
   "savedSaveCapTitle": "הריבועים השמורים מלאים",
   "savedSaveCapMessage": "שמרתם את המספר המרבי של ריבועים ({max}). מחקו ריבוע כדי לשמור אחר.",
-  "savedSaveCapOk": "אישור"
+  "savedSaveCapOk": "אישור",
+  "savedDeleteDialogTitle": "מחיקת ״{name}״?",
+  "savedDeleteDialogMessage": "הריבוע השמור הזה יוסר מהמכשיר. אי אפשר לבטל את הפעולה.",
+  "savedDeleteCancel": "ביטול",
+  "savedDeleteConfirm": "מחיקה"
 }

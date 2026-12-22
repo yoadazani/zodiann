@@ -1015,4 +1015,19 @@ class ZodiannLocalizationsHe extends ZodiannLocalizations {
 
   @override
   String get savedSaveCapOk => 'אישור';
+
+  @override
+  String savedDeleteDialogTitle(String name) {
+    return 'מחיקת ״$name״?';
+  }
+
+  @override
+  String get savedDeleteDialogMessage =>
+      'הריבוע השמור הזה יוסר מהמכשיר. אי אפשר לבטל את הפעולה.';
+
+  @override
+  String get savedDeleteCancel => 'ביטול';
+
+  @override
+  String get savedDeleteConfirm => 'מחיקה';
 }

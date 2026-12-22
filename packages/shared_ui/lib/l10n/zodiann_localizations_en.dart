@@ -1014,4 +1014,19 @@ class ZodiannLocalizationsEn extends ZodiannLocalizations {
 
   @override
   String get savedSaveCapOk => 'OK';
+
+  @override
+  String savedDeleteDialogTitle(String name) {
+    return 'Delete “$name”?';
+  }
+
+  @override
+  String get savedDeleteDialogMessage =>
+      'This saved square will be removed from this device. This cannot be undone.';
+
+  @override
+  String get savedDeleteCancel => 'Cancel';
+
+  @override
+  String get savedDeleteConfirm => 'Delete';
 }

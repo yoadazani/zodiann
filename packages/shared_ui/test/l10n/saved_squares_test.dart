@@ -59,4 +59,24 @@ void main() {
     expect(_en.drawerOffline, 'All data stays on this device');
     expect(_he.drawerOffline, 'כל הנתונים נשארים במכשיר');
   });
+
+  test('delete confirmation strings (ZOD-DAT-004)', () {
+    // The name sits inside the quotes, wrapped in first-strong isolates.
+    expect(_en.savedDeleteDialogTitle('A'), 'Delete “A”?');
+    expect(
+      _en.savedDeleteDialogMessage,
+      'This saved square will be removed from this device. '
+      'This cannot be undone.',
+    );
+    expect(_en.savedDeleteCancel, 'Cancel');
+    expect(_en.savedDeleteConfirm, 'Delete');
+    expect(_he.savedDeleteDialogTitle('A'), 'מחיקת ״A״?');
+    expect(_he.savedDeleteDialogTitle('שם'), 'מחיקת ״שם״?');
+    expect(
+      _he.savedDeleteDialogMessage,
+      'הריבוע השמור הזה יוסר מהמכשיר. אי אפשר לבטל את הפעולה.',
+    );
+    expect(_he.savedDeleteCancel, 'ביטול');
+    expect(_he.savedDeleteConfirm, 'מחיקה');
+  });
 }

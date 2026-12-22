@@ -1323,5 +1323,16 @@
     "placeholders": { "max": { "type": "int", "example": "100" } }
   },
   "savedSaveCapOk": "OK",
-  "@savedSaveCapOk": { "description": "Button that closes the cap message (ZOD-DAT-002)." }
+  "@savedSaveCapOk": { "description": "Button that closes the cap message (ZOD-DAT-002)." },
+  "savedDeleteDialogTitle": "Delete “{name}”?",
+  "@savedDeleteDialogTitle": {
+    "description": "Title of the confirmation shown before a saved square is deleted (ZOD-DAT-004; not in the mock).",
+    "placeholders": { "name": { "type": "String", "example": "Teaching example" } }
+  },
+  "savedDeleteDialogMessage": "This saved square will be removed from this device. This cannot be undone.",
+  "@savedDeleteDialogMessage": { "description": "Message of the saved-square delete confirmation (ZOD-DAT-004)." },
+  "savedDeleteCancel": "Cancel",
+  "@savedDeleteCancel": { "description": "Cancel button of the saved-square delete confirmation (ZOD-DAT-004)." },
+  "savedDeleteConfirm": "Delete",
+  "@savedDeleteConfirm": { "description": "Danger button that deletes the saved square (ZOD-DAT-004)." }
 }
