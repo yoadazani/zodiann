@@ -38,6 +38,7 @@ No new visual element — this reuses the already-specified Square screen (`gann
 
 ## Notes
 
+- **From ZOD-DAT-002 (2026-12-22):** `squareConfigFromState` (in `feature_square`) maps the Square screen state to a `SquareConfig`; this task adds the reverse (config to state; the screen has no highlight or spiral state, so only mode, anchor with its offset, size and step are restored). ZOD-DAT-002 criterion 1 ("reopened reproduces the exact same square") is left open for this task to prove and tick.
 - **From ZOD-DAT-001 (2026-12-22):** pass `onOpen` to `SavedSquareRow` (the Open button and the phone overflow's Open item are disabled while it is `null`); the screen builds the rows. The empty-state button already navigates with `context.go(AppRoute.square.path)`.
 - 2026-11-12 (per the [ZOD-GAN-003](../computation-engine/ZOD-GAN-003-implement-gann-date-number-mapping-per-mode.md) time-zone decision): "identical / same anchor moment" means the same instant **and** offset. In date-and-time mode, the loaded cells re-display in the device's current zone after travel; dates mode is unchanged.
 - **From ZOD-FND-014:** navigating to the Square screen from a feature package needs a feature-accessible route contract. `AppRoute` lives in the app layer, which feature packages never import, so this task (or an earlier NAV task) decides where that contract lives.

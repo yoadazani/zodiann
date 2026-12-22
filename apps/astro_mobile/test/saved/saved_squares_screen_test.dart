@@ -3,6 +3,7 @@ import 'package:astro_mobile/src/navigation/app_route.dart';
 import 'package:astro_mobile/src/navigation/app_router.dart';
 import 'package:astro_mobile/src/saved/saved_square_row.dart';
 import 'package:astro_mobile/src/saved/saved_square_thumbnail.dart';
+import 'package:astro_mobile/src/saved/saved_squares_route.dart';
 import 'package:astro_mobile/src/saved/saved_squares_screen.dart';
 import 'package:astro_mobile/src/storage/square_store_provider.dart';
 import 'package:feature_square/feature_square.dart' show squareTimeZoneProvider;
@@ -229,6 +230,6 @@ void main() {
   }
 
   testWidgets('the real /saved route builds the screen', (tester) async {
-    expect(appScreenFor(AppRoute.saved), isA<SavedSquaresScreen>());
+    expect(appScreenFor(AppRoute.saved), isA<SavedSquaresRoute>());
   });
 }

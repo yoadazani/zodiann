@@ -6,7 +6,7 @@
 - **Category:** [Settings & Persistence](../README.md#settings-persistence) (`settings-persistence/`)
 - **Phase:** Phase 4
 - **Priority:** Medium
-- **Status:** In Progress
+- **Status:** Done
 - **Scope:** MVP
 
 ## Description
@@ -23,7 +23,7 @@ Implement the destructive action that clears every setting and saved square from
 
 ## Acceptance Criteria
 
-- [ ] Confirmed deletion clears all settings and saved squares; the app behaves as a fresh install afterward.
+- [x] Confirmed deletion clears all settings and saved squares; the app behaves as a fresh install afterward.
 - [x] Canceling the dialog leaves all data untouched.
 
 ## Dependencies

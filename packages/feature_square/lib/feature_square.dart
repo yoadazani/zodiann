@@ -19,6 +19,7 @@ export 'src/state/square_show_today.dart';
 export 'src/state/square_today.dart';
 export 'src/today/square_today_host.dart';
 export 'src/today/square_today_summary.dart';
+export 'src/state/square_config_from_state.dart';
 export 'src/state/square_state.dart';
 export 'src/controls/square_mode_field.dart';
 export 'src/state/square_anchor.dart';

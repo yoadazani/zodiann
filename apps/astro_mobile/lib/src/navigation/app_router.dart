@@ -4,7 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../saved/saved_squares_screen.dart';
+import '../saved/saved_squares_route.dart';
 import '../settings/settings_screen.dart';
 import 'app_route.dart';
 import 'app_shell.dart';
@@ -69,7 +69,7 @@ Widget appScreenFor(AppRoute route) => switch (route) {
   AppRoute.wheel => const WheelScreen(),
   AppRoute.square => const SquareScreen(),
   AppRoute.settings => const SettingsScreen(),
-  AppRoute.saved => const SavedSquaresScreen(),
+  AppRoute.saved => const SavedSquaresRoute(),
   AppRoute.about => ScreenStub(route: route),
 };
 

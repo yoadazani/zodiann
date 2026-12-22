@@ -38,7 +38,7 @@ Keep the "N of 100 saved" counter accurate and enforce the cap at the storage la
 
 ## Notes
 
-_No additional notes._
+- **From ZOD-DAT-002 (2026-12-22):** the save flow checks the cap itself (`list().length >= savedSquaresCap`, before the dialog and again before the write), so a save is blocked with a message. `SquareStore.list()` skips unreadable rows, so the count can read low. Move the cap into the storage layer (`SquareStore.save` and the import in ZOD-DAT-008) and add a true count; then the flow can rely on it.
 
 ---
 

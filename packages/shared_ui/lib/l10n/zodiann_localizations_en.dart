@@ -984,4 +984,34 @@ class ZodiannLocalizationsEn extends ZodiannLocalizations {
 
   @override
   String get savedLoadRetry => 'Try again';
+
+  @override
+  String get savedSaveDialogTitle => 'Save square';
+
+  @override
+  String get savedSaveDialogMessage =>
+      'Saves the mode, anchor, size and highlights.';
+
+  @override
+  String get savedSaveNameLabel => 'Name';
+
+  @override
+  String get savedSaveCancel => 'Cancel';
+
+  @override
+  String get savedSaveConfirm => 'Save';
+
+  @override
+  String get savedSaveNameRequired => 'Enter a name.';
+
+  @override
+  String get savedSaveCapTitle => 'Saved squares are full';
+
+  @override
+  String savedSaveCapMessage(int max) {
+    return 'You have saved the most squares allowed ($max). Delete one to save another.';
+  }
+
+  @override
+  String get savedSaveCapOk => 'OK';
 }

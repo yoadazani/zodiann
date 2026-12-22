@@ -624,5 +624,14 @@
   "savedEmptyBody": "בנו ריבוע ואז שמרו אותו כדי לשמור כאן את המצב, העוגן והגודל שלו.",
   "savedEmptyAction": "פתיחת ריבוע התשע",
   "savedLoadError": "לא ניתן היה לקרוא את הריבועים השמורים.",
-  "savedLoadRetry": "נסו שוב"
+  "savedLoadRetry": "נסו שוב",
+  "savedSaveDialogTitle": "שמירת ריבוע",
+  "savedSaveDialogMessage": "שומר את המצב, העוגן, הגודל וההדגשות.",
+  "savedSaveNameLabel": "שם",
+  "savedSaveCancel": "ביטול",
+  "savedSaveConfirm": "שמירה",
+  "savedSaveNameRequired": "הזינו שם.",
+  "savedSaveCapTitle": "הריבועים השמורים מלאים",
+  "savedSaveCapMessage": "שמרתם את המספר המרבי של ריבועים ({max}). מחקו ריבוע כדי לשמור אחר.",
+  "savedSaveCapOk": "אישור"
 }
