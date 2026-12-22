@@ -18,7 +18,7 @@ Out: delete (DAT-004), the storage-layer cap (DAT-006), a name length limit (the
 
 ## Global Constraints
 
-- No literal text, colour or size in widgets. **No new ARB key:** the editor reuses `savedSaveConfirm` ("Save" / "שמירה"), `savedSaveCancel`, `savedSaveNameLabel` ("Name", the hidden label) and `savedSaveNameRequired` (the blank-name error). Update those four keys' `@description`s in `app_en.arb` to say they are shared with rename.
+- No literal text, colour or size in widgets. **No new ARB key:** the editor reuses `savedSaveConfirm` ("Save" / "שמירה"), `savedSaveCancel`, `savedSaveNameLabel` ("Name", the hidden label) and `savedSaveNameRequired` (the blank-name error). Update those four keys' `@description`s in `packages/shared_ui/lib/l10n/app_en.arb` to say they are shared with rename, regenerate the committed `zodiann_localizations*.dart` (`cd packages/shared_ui && ../../.fvm/flutter_sdk/bin/flutter gen-l10n`), check that only dartdoc lines changed, and run `test/l10n/` (Task 4).
 - Feature packages never import the app layer; the flow and widgets live in `apps/astro_mobile/lib/src/saved/`.
 - Every interactive element works in English LTR and Hebrew RTL, dark and light, at text scale 1 and 2.
 - Tests: low-memory machine, one package at a time, the pinned SDK by path (`.fvm/flutter_sdk/bin/flutter`, run from the package directory), run only unrun tests after an interruption. Device: physical phone only, never overwrite or remove the installed app, `-d <device id>`.
@@ -33,8 +33,8 @@ Owner decisions (2026-12-22):
 
 Plan decisions (to confirm at approval):
 
-- **D4. Editing state is the screen's.** `SavedSquaresScreen` becomes a `ConsumerStatefulWidget` holding `String? _editingId`; at most one row edits at a time. Pressing another row's pencil moves the edit there (the first draft is discarded). The row is `editing` when `square.id == _editingId`; if a list refresh drops that id, the state is cleared.
-- **D5. Starting and leaving.** Wide: the pencil starts the edit; while editing it cancels (toggle). Escape cancels in both layouts; Enter in the field saves. Cancel restores the stored name (no write). Focus is requested on entering edit mode and the whole name is selected.
+- **D4. Editing state is the screen's.** `SavedSquaresScreen` becomes a `ConsumerStatefulWidget` holding `String? _editingId`; at most one row edits at a time. Pressing another row's pencil moves the edit there (the first draft is discarded). The row is `editing` when `square.id == _editingId`; every row is keyed `ValueKey(square.id)` so edit state follows the square when a refresh reorders the list; `editing` is computed as `_editingId == square.id`, and a stale id (not in the list) is cleared by a post-frame callback, never by `setState` in `build`.
+- **D5. Starting and leaving.** Wide: the pencil starts the edit; while editing it cancels (toggle). The pencil and trash stay while editing, as in the reference (`saved.html:53-55`); the task text's "in place of the row's usual Open/rename/delete icons" is read as Open being replaced (open item N1). Escape cancels in both layouts, wherever focus is inside the editing row (field, Save, Cancel); Enter in the field saves. Cancel restores the stored name (no write). Focus is requested on entering edit mode and the whole name is selected.
 - **D6. Validation.** The trimmed name is saved. Blank (empty or spaces) keeps the editor open with `savedSaveNameRequired` under the field; typing clears the error. A trimmed name equal to the stored one leaves edit mode with **no write** and no `updatedAt` change.
 - **D7. Failure.** A `StorageException` leaves edit mode open with the typed text (the store has already reported to the storage banner and changed nothing). Any other error is reported like the save flow's (`FlutterError.reportError`) and also leaves the editor open.
 - **D8. One save at a time.** While a rename write is in flight the Save button is disabled and a second Enter does nothing (per-flow guard like `saveInFlightProvider`).
@@ -46,13 +46,13 @@ Plan decisions (to confirm at approval):
 
 **Interfaces:** Produces `SquareConfig renamed(String name, DateTime updatedAt)`: a new config equal to this one in every field except `name` and `updatedAt`; validates through the constructor (so a blank name or non-UTC time throws `ArgumentError`, as today).
 
-- [ ] Tests (red first): `renamed('New', t)` keeps `id`, `mode`, `anchor` (instant and offset), `stepHours`, `size`, `spiralStart`, `spiralRotation`, `highlights` (equal list), `createdAt`; changes `name` and `updatedAt`; the original is untouched; `renamed('', t)` throws `ArgumentError`; a non-UTC `updatedAt` throws; a Numbers square (no anchor) and a Dates square both work. Run `cd packages/gann_core && ../../.fvm/flutter_sdk/bin/dart test test/model/square_config_test.dart`: FAIL (no method).
+- [ ] Tests (red first): `renamed('New', t)` keeps `id`, `mode`, `anchor` (instant and offset), `stepHours`, `size`, `spiralStart`, `spiralRotation`, `highlights` (equal list), `createdAt`; changes `name` and `updatedAt`; the original is untouched; `renamed('', t)` throws `ArgumentError`; a non-UTC `updatedAt` throws; `renamed('   ', t)` is accepted by the model (it rejects only an empty name), which is why the flow validates; a Numbers square (no anchor) and a Dates square both work. Run `cd packages/gann_core && ../../.fvm/flutter_sdk/bin/dart test test/model/square_config_test.dart`: FAIL (no method).
 - [ ] Implement by calling the constructor with the current fields. Run again: PASS.
 - [ ] Commit `feat(ZOD-DAT-003): add SquareConfig.renamed`.
 
 ## Task 2: `ZodiannTextField.inline` (TDD)
 
-**Files:** Modify `packages/shared_ui/lib/src/widgets/zodiann_text_field.dart`, `packages/shared_ui/lib/src/theme/tokens/zodiann_dimensions.dart` (new `ZodiannSize.inlineField = 36.0`, doc: the in-row rename input, `saved.html` `.item .input.focus`); Test `packages/shared_ui/test/widgets/text_field_test.dart`.
+**Files:** Modify `packages/shared_ui/lib/src/widgets/zodiann_text_field.dart`, `packages/shared_ui/lib/src/theme/tokens/zodiann_dimensions.dart` (new `ZodiannSize.inlineField = 36.0`, doc: the in-row rename input, `saved.html` `.item .input.focus`); Test `packages/shared_ui/test/widgets/text_field_test.dart` and the token table in `packages/shared_ui/test/theme/dimensions_test.dart` (add `inlineField` = 36). The label of an inline field is the caller's to make specific (callers pass a label that names the subject).
 
 **Interfaces:** Produces the named parameter `bool inline = false` (docs on the field). When `true`: the visible label and the gap under it are not built; the box's minimum height is `ZodiannSize.inlineField`; the semantics node still carries `label`; a tap on nothing else changes. Focus, error, halo, RTL and the surrogate sanitizer are unchanged. The error row, when present, still shows under the box.
 
@@ -62,7 +62,7 @@ Plan decisions (to confirm at approval):
 
 ## Task 3: The rename flow (TDD)
 
-**Files:** Create `apps/astro_mobile/lib/src/saved/rename_saved_square.dart`; Test `apps/astro_mobile/test/saved/rename_saved_square_test.dart`; extend `test/saved/fake_square_store.dart` only if `save()` does not already replace by id (check it; the fake must mirror the real store's upsert).
+**Files:** Create `apps/astro_mobile/lib/src/saved/rename_saved_square.dart`; Test `apps/astro_mobile/test/saved/rename_saved_square_test.dart`; Modify `test/saved/fake_square_store.dart`: add `Object? saveError` (any object thrown by `save()`) and `Completer<void>? saveGate` (awaited inside `save()` before it writes). The fake already upserts by id and inserts at index 0; keep that, and make `list()` sort `updatedAt` descending then `id` ascending like the real store (`drift_square_store.dart:28`).
 
 **Interfaces:** Consumes `squareStoreProvider`, `squareClockProvider` (`feature_square`), `savedSquaresProvider`, `SquareConfig.renamed`. Produces `final Provider<Future<bool> Function(SquareConfig square, String name)> renameSavedSquareProvider` and `final NotifierProvider<RenameInFlight, bool> renameInFlightProvider`. The function returns `true` when the edit should close (saved, or unchanged) and `false` when it should stay open (blank name, no store, a write already in flight, a failure).
 
@@ -72,29 +72,29 @@ Plan decisions (to confirm at approval):
 
 ## Task 4: The editor and the row's edit mode (TDD)
 
-**Files:** Create `apps/astro_mobile/lib/src/saved/saved_square_name_editor.dart`; Modify `saved_square_row.dart`; Test `test/saved/saved_square_name_editor_test.dart`, extend `test/saved/saved_square_row_test.dart`.
+**Files:** Create `apps/astro_mobile/lib/src/saved/saved_square_name_editor.dart`; Modify `saved_square_row.dart`; Test `test/saved/saved_square_name_editor_test.dart`, extend `test/saved/saved_square_row_test.dart`; run `packages/shared_ui/test/l10n/` for the ARB description change.
 
-**Interfaces:** Produces `SavedSquareNameEditor({Key? key, required String initialName, required bool saving, required Future<void> Function(String name) onSubmit, required VoidCallback onCancel, required TextStyle style})`: a stateful widget owning the controller, the blank-error flag and the focus; an `inline` `ZodiannTextField` (label `savedSaveNameLabel`, `autofocus`, all text selected, `textInputAction.done`), width limited to 380 (`saved.html`), Escape cancels (`CallbackShortcuts`), Enter submits. `SavedSquareRow` gains `bool editing = false`, `Future<bool> Function(String name)? onRenameSubmit`, `VoidCallback? onRenameCancel`; `onRename` keeps its meaning (start, and toggle-cancel while editing on the wide row).
+**Interfaces (the row owns the edit state, because its Save buttons sit outside the name column):** `SavedSquareRow` becomes a `ConsumerStatefulWidget`. When `editing` turns true its state creates a `TextEditingController` (text = the name, fully selected), a `FocusNode` and a blank-error flag, and disposes them when `editing` turns false or the row is disposed; a cancelled draft is therefore never kept. One method `_submit()` does everything: it reads the text, shows `savedSaveNameRequired` and returns when blank, otherwise awaits `onRenameSubmit(text)`. Enter in the field, the wide Save button and the phone Save button all call it. New props: `bool editing = false`, `bool saving = false`, `Future<bool> Function(String name)? onRenameSubmit`, `VoidCallback? onRenameCancel`; `onRename` keeps its meaning (start, and toggle-cancel on the wide pencil while editing). `SavedSquareNameEditor({Key? key, required TextEditingController controller, required FocusNode focusNode, required String label, String? errorText, ValueChanged<String>? onChanged, required VoidCallback onSubmit})` is a stateless view: an `inline` `ZodiannTextField` (`label` is the localized "Name" with the square's name appended for the screen reader, `autofocus`, `textInputAction.done`), width limited to 380 (`saved.html`). The editing part of the row (field, Save, Cancel) sits in one `CallbackShortcuts` for Escape (`onRenameCancel`), so Escape works wherever focus is in it.
 
-Row behaviour: **wide, editing:** the name text is the editor; the Open button is replaced by the primary small `ZodiannButton` (`ZodiannIcons.check`, `savedSaveConfirm`); pencil and trash stay; the Updated column is unchanged. **Phone, editing:** the ⋮ button is replaced by nothing; a trailing row under the meta holds Cancel (quiet) and Save (primary), full width. Not editing: unchanged.
+Row behaviour: **wide, editing:** the name text is the editor; the Open button is replaced by the primary small `ZodiannButton` (`ZodiannIcons.check`, `savedSaveConfirm`, disabled while `saving`); pencil and trash stay; Updated is unchanged. **Phone, editing:** the ⋮ button is not shown; under the meta a full-width row holds Cancel (quiet, `savedSaveCancel`) and Save (primary). Not editing: unchanged.
 
-- [ ] Tests (red first): (1) wide editing shows the editor with the stored name selected and focused, a Save button (check icon) and no Open button, pencil and trash still present; (2) typing then Save calls `onRenameSubmit` with the typed text; a `true` result is the screen's to handle (the row calls nothing else); (3) a blank value shows `Enter a name.` and does not call `onRenameSubmit`; typing clears it; (4) Enter submits; Escape calls `onRenameCancel`; (5) while `saving` the Save button is disabled (`onPressed == null`); (6) the pencil, while editing, calls `onRename` (the screen toggles); (7) phone editing shows Cancel and Save under the meta and no ⋮; Cancel calls `onRenameCancel`; (8) Hebrew: the editor text aligns to the start, the Save button is on the mirrored side, no overflow; (9) layout: no overflow and the Save, Cancel and pencil targets are at least 36 px (the design's small-button size, MASTER §Controls) at widths 360 and 1200, English and Hebrew, text scale 1 and 2, with a 60-character name; (10) after the editor leaves and re-enters, it starts from the stored name again (a cancelled draft is not kept). Run the two files: FAIL.
-- [ ] Implement. Run the two files: PASS, then the rest of `test/saved/`: PASS.
+- [ ] Tests (red first): (1) wide editing shows the editor with the stored name selected and focused, a Save button (check icon) and no Open button, pencil and trash still present; (2) typing then Save calls `onRenameSubmit` with the typed text; (3) a blank value shows `Enter a name.` and does not call `onRenameSubmit`; typing clears it; (4) Enter submits; Escape calls `onRenameCancel` with focus in the field **and with focus on the Save button** (and, on the phone, on Cancel); (5) while `saving` Save is disabled (`onPressed == null`); (6) the wide pencil, while editing, calls `onRename`; (7) phone editing shows Cancel and Save under the meta and no ⋮; Cancel calls `onRenameCancel`; (8) Hebrew: the editor text aligns to the start, the Save button is on the mirrored side, no overflow; (9) layout: no overflow, and the Save, Cancel and pencil hit targets are at least `ZodiannSize.minTouchTarget` (44) at widths 360 and 1200, English and Hebrew, text scale 1 and 2, with a 60-character name; the drawn input is 36 and the drawn small Save 32 high (the design's `btn sm`); (10) leaving and re-entering edit mode starts from the stored name again; (11) the field's semantics label contains the square's name. Run the two files: FAIL.
+- [ ] Implement. Run the two files: PASS; then `test/saved/` and `packages/shared_ui/test/l10n/`: PASS.
 - [ ] Commit `feat(ZOD-DAT-003): inline name editor on the saved square row`.
 
 ## Task 5: Screen state and route wiring (TDD)
 
 **Files:** Modify `saved_squares_screen.dart`, `saved_squares_route.dart`; Test extend `saved_squares_screen_test.dart`; Create `test/saved/rename_saved_square_flow_test.dart` (through the app, like `open_saved_square_test.dart`).
 
-**Interfaces:** `SavedSquaresScreen` gains `Future<bool> Function(SquareConfig square, String name)? onRename` (null disables every pencil and the phone's Rename item, D9) and keeps `_editingId` (D4). For the editing row it passes `editing: true`, `onRename: () => setState(() => _editingId = null)`, `onRenameCancel` the same, and `onRenameSubmit: (name) async { if (await onRename!(square, name) && mounted) setState(() => _editingId = null); return ...; }`. Other rows' `onRename` sets `_editingId` to their id. `SavedSquaresRoute` passes `onRename: hasStore ? ref.read(renameSavedSquareProvider) : null` and watches `renameInFlightProvider` for the Save button's `saving`.
+**Interfaces:** `SavedSquaresScreen` gains `Future<bool> Function(SquareConfig square, String name)? onRename` (null disables every pencil and the phone's Rename item, D9) and `bool renaming = false` (passed to the editing row as `saving`), and keeps `_editingId` (D4). Every row is keyed `ValueKey(square.id)`. For the editing row it passes `editing: true`, `saving: renaming`, `onRename: () => setState(() => _editingId = null)`, `onRenameCancel` the same, and `onRenameSubmit: (name) async { final ok = await onRename!(square, name); if (ok && mounted) setState(() => _editingId = null); return ok; }`. Other rows' `onRename` sets `_editingId` to their id. `SavedSquaresRoute` passes `onRename: hasStore ? ref.read(renameSavedSquareProvider) : null` and `renaming: ref.watch(renameInFlightProvider)`.
 
-- [ ] Tests (red first): (1) pencil on a row shows the editor on that row only; pencil on a second row moves the editor and drops the first draft; (2) Save with a new name calls `onRename` with that row's `SquareConfig` and the name, closes the editor on `true`, keeps it open on `false`; (3) Escape closes it; (4) a list refresh without the editing id clears the state (no crash); (5) `onRename: null`: pencils and the phone's Rename item are disabled. **Through the app** with `FakeSquareStore`: rename "Teaching example", then the list shows the new name at the top with "Updated" = the fake clock's date, the store holds the new name and an unchanged `createdAt`, `mode`, `anchor`, `size`, `highlights`; then Open on that row loads the Square screen with the same mode, size and anchor as before the rename; Hebrew run: same flow, no overflow. Run the two files: FAIL.
+- [ ] Tests (red first): (1) pencil on a row shows the editor on that row only; pencil on a second row moves the editor and drops the first draft; (2) Save with a new name calls `onRename` with that row's `SquareConfig` and the name, closes the editor on `true`, keeps it open on `false`; (3) Escape closes it; (4) a list refresh without the editing id clears the state with no `setState`-in-build error; after the renamed row moves to the top the editor is closed and no other row shows one (keys); (5) `onRename: null`: pencils and the phone's Rename item are disabled. **Through the app** with `FakeSquareStore`: rename "Teaching example", then the list shows the new name at the top (the fake clock is later than every fixture's `updatedAt`, asserted) with "Updated" = the fake clock's date, the store holds the new name and an unchanged `createdAt`, `mode`, `anchor`, `size`, `highlights`; then Open on that row loads the Square screen with the same mode, size and anchor as before the rename; Hebrew run: same flow, no overflow. Run the two files: FAIL.
 - [ ] Implement. Run the two files, then all of `test/saved/` and `test/settings/`: PASS.
 - [ ] Commit `feat(ZOD-DAT-003): rename a saved square inline`.
 
 ## Task 6: Visual and device checks
 
-- [ ] Render the editing row with the preview tool pattern (`apps/astro_mobile/tool/ui0NN_preview.dart`, do not commit the tool) at 1440 px, English dark, and compare with the third row of `03-saved-squares_desktop_en_dark.png`: input 36 px, max 380, white (accent) border with halo, Save with check, pencil and trash after it, Updated unchanged. Also Hebrew dark, English light, and the phone layout. Record the differences.
+- [ ] Render the editing row with the preview tool pattern (`apps/astro_mobile/tool/ui0NN_preview.dart` with a number not already used; never stage it, and leave the untracked `ui016` and `ui017` files alone) at 1440 px, English dark, and compare with the third row of `03-saved-squares_desktop_en_dark.png`: input 36 px, max 380, white (accent) border with halo, Save with check, pencil and trash after it, Updated unchanged. Also Hebrew dark, English light, and the phone layout. Record the differences.
 - [ ] On the physical phone (installed app untouched; run with `-d <device id>`; never uninstall): save a square, rename it from ⋮, confirm the row moves to the top with the new name, relaunch the app and confirm the name persisted, rename again to a blank name and see the error, then cancel. Record the result.
 
 ## Task 7: Verification and documentation
@@ -111,14 +111,31 @@ Sequential, native (`executing-plans`). Task 4 depends on Task 2's `inline` and 
 ## Risks
 
 - `inline` is a change to a shared component (UI-005): its default rendering must not change (the existing field and sheet tests guard it).
-- The 36 px input and the 36 px Save are smaller than 44; this follows the design (small icon buttons are 36, MASTER §Controls) and the existing small buttons, but it is below the NFR touch target on the phone. The phone's Cancel and Save are full-size buttons for that reason.
+- The drawn input (36) and small Save (32) are below 44 high, as in the design; every `ZodiannPressable` has a 44 px hit slot, so touch targets still meet the minimum (tested in Task 4). The phone's full-width Cancel and Save are for layout, not touch size.
 - Renaming moves the row to the top (D1): a user editing the third row sees it jump after Save. That is the owner's choice.
 - `save()` is an upsert: a rename of a square deleted in the meantime would recreate it. Not reachable today (one UI, the list is reloaded per visit); DAT-004 must keep it that way or add a `get` check.
 
 ## Open items
 
-- None blocking. Confirm D4 to D9 at approval.
+- **N1 (needs the owner).** The task text says Save replaces "the row's usual Open/rename/delete icons"; the reference screenshot and `saved.html:53-55` replace only Open and keep the pencil and trash. The plan follows the design and makes the wide pencil cancel the edit. Alternatives: the pencil inert while editing (Escape the only cancel), or hiding pencil and trash while editing (departs from the reference). Recommended: as planned.
+- Confirm D4 to D9 at approval. Task 7 also records D1 to D3 and N1's answer in the task file's Notes.
 
 ## Plan review
 
-(pending: the plan-reviewer round 1 follows)
+### Round 1
+
+Verdict: needs user decision (one item, N1). No Critical findings.
+
+| ID | Severity | Finding | Done |
+|----|----------|---------|------|
+| I1 | Important | Save buttons could not read the editor's text or show the blank error | Applied: the row owns controller, focus and error; the editor is a stateless view; one `_submit()` |
+| I2 | Important | The 36 px touch-target claim was wrong (hit slots are 44; drawn Save is 32) | Applied: test (9) asserts 44; Risks rewritten |
+| I3 | Important | `FakeSquareStore` could not throw other errors or hold a save open | Applied: `saveError`, `saveGate`, real-store ordering |
+| I4 | Important | The in-flight flag never reached the row; submit closure unfinished | Applied: `renaming` prop and the full closure |
+| I5 | Important | Rows unkeyed; stale-id clearing unspecified | Applied: `ValueKey(square.id)`, post-frame clearing, test (4) |
+| I6 | Important | Wrong ARB path; generated files not regenerated | Applied: full path, `gen-l10n`, l10n tests |
+| I7 | Important | Escape only caught inside the field | Applied: one `CallbackShortcuts` over the editing row, test with focus on Save |
+| M1 to M6 | Minor | Dimensions test table; task-file Notes; `renamed('   ')` test; preview file naming; per-row label; commands fine | Applied (M5: label names the square; M6: no change) |
+| N1 | Needs user decision | Pencil as cancel versus the task text | Open item N1 |
+
+Round 2 is not needed unless N1's answer changes the plan materially.
