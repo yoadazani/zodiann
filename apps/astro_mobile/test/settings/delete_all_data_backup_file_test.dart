@@ -54,4 +54,17 @@ void main() {
     await make(() async => throw const FileSystemException('no temp dir'))
         .read(deleteAllDataProvider)();
   });
+
+  test('share_plus keeps its own copy of a shared file: it goes too', () async {
+    final folder = Directory('${temp.path}/zodiann-backup')..createSync();
+    final shareCache = Directory('${temp.path}/share_plus')..createSync();
+    final copy = File('${shareCache.path}/zodiann-backup-2026-12-22.json')
+      ..writeAsStringSync('x');
+    final other = File('${shareCache.path}/zodiann-export.xlsx')
+      ..writeAsStringSync('y');
+    await make(() async => folder).read(deleteAllDataProvider)();
+    await _until(() => !copy.existsSync());
+    expect(copy.existsSync(), isFalse);
+    expect(other.existsSync(), isTrue, reason: 'only our backup files go');
+  });
 }

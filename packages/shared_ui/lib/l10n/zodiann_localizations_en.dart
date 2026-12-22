@@ -1093,7 +1093,7 @@ class ZodiannLocalizationsEn extends ZodiannLocalizations {
 
   @override
   String settingsDataImportTooManySquares(int max) {
-    return 'This backup holds more than $max squares, which is more than Zodiann can keep. Nothing was imported.';
+    return 'This backup holds more than the $max squares Zodiann can keep. Nothing was imported.';
   }
 
   @override

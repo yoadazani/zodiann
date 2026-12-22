@@ -649,10 +649,10 @@
   "settingsDataImportNoVersion": "בגיבוי אין מספר גרסה, ולכן אי אפשר לקרוא אותו בבטחה. לא יובא דבר.",
   "settingsDataImportNewerVersion": "הגיבוי נוצר בגרסה חדשה יותר של Zodiann. עדכנו את האפליקציה ונסו שוב. לא יובא דבר.",
   "settingsDataImportInvalid": "הגיבוי פגום או חסר. לא יובא דבר.",
-  "settingsDataImportTooLarge": "הקובץ גדול מדי לגיבוי (המגבלה היא {mb}MB). לא יובא דבר.",
+  "settingsDataImportTooLarge": "הקובץ גדול מדי לגיבוי (המגבלה היא {mb} MB). לא יובא דבר.",
   "settingsDataImportTooManySquares": "בגיבוי יש יותר מ-{max} ריבועים, יותר ממה ש-Zodiann יכולה לשמור. לא יובא דבר.",
   "settingsDataImportCapTitle": "אין מספיק מקום",
-  "settingsDataImportCapMessage": "בגיבוי יש {inFile, plural, =1{ריבוע אחד} =2{שני ריבועים} other{{inFile} ריבועים}}, ושמורים אצלכם כבר {stored}. זה יעבור את המגבלה של {max}. לא יובא דבר. מחקו כמה ריבועים שמורים ונסו שוב.",
+  "settingsDataImportCapMessage": "בגיבוי יש {inFile, plural, =1{ריבוע אחד} =2{שני ריבועים} other{{inFile} ריבועים}}, ושמורים אצלכם כבר {stored}. זה יחרוג מהמגבלה של {max}. לא יובא דבר. מחקו כמה ריבועים שמורים ונסו שוב.",
   "settingsDataImportFullMessage": "הריבועים השמורים התמלאו לפני שהייבוא הסתיים. לא יובא דבר. מחקו כמה ריבועים שמורים ונסו שוב.",
   "settingsDataImportPartialTitle": "הייבוא לא הושלם",
   "settingsDataImportPartialMessage": "הריבועים נוספו, אבל אי אפשר היה להחליף את ההגדרות.",
@@ -661,6 +661,6 @@
   "settingsDataExportFailedTitle": "הייצוא נכשל",
   "settingsDataExportFailedMessage": "אי אפשר היה ליצור את הגיבוי. נסו שוב.",
   "settingsDataExportSkippedTitle": "חלק מהריבועים חסרים",
-  "settingsDataExportSkippedMessage": "{skipped, plural, =1{ריבוע שמור אחד לא נקרא ואינו} =2{שני ריבועים שמורים לא נקראו ואינם} other{{skipped} ריבועים שמורים לא נקראו ואינם}} בגיבוי.",
+  "settingsDataExportSkippedMessage": "{skipped, plural, =1{לא ניתן היה לקרוא ריבוע שמור אחד, והוא אינו} =2{לא ניתן היה לקרוא שני ריבועים שמורים, והם אינם} other{לא ניתן היה לקרוא {skipped} ריבועים שמורים, והם אינם}} בגיבוי.",
   "settingsDataResultOk": "אישור"
 }

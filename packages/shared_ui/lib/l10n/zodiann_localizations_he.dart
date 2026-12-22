@@ -1090,7 +1090,7 @@ class ZodiannLocalizationsHe extends ZodiannLocalizations {
 
   @override
   String settingsDataImportTooLarge(int mb) {
-    return 'הקובץ גדול מדי לגיבוי (המגבלה היא ${mb}MB). לא יובא דבר.';
+    return 'הקובץ גדול מדי לגיבוי (המגבלה היא $mb MB). לא יובא דבר.';
   }
 
   @override
@@ -1110,7 +1110,7 @@ class ZodiannLocalizationsHe extends ZodiannLocalizations {
       two: 'שני ריבועים',
       one: 'ריבוע אחד',
     );
-    return 'בגיבוי יש $_temp0, ושמורים אצלכם כבר $stored. זה יעבור את המגבלה של $max. לא יובא דבר. מחקו כמה ריבועים שמורים ונסו שוב.';
+    return 'בגיבוי יש $_temp0, ושמורים אצלכם כבר $stored. זה יחרוג מהמגבלה של $max. לא יובא דבר. מחקו כמה ריבועים שמורים ונסו שוב.';
   }
 
   @override
@@ -1145,9 +1145,9 @@ class ZodiannLocalizationsHe extends ZodiannLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       skipped,
       locale: localeName,
-      other: '$skipped ריבועים שמורים לא נקראו ואינם',
-      two: 'שני ריבועים שמורים לא נקראו ואינם',
-      one: 'ריבוע שמור אחד לא נקרא ואינו',
+      other: 'לא ניתן היה לקרוא $skipped ריבועים שמורים, והם אינם',
+      two: 'לא ניתן היה לקרוא שני ריבועים שמורים, והם אינם',
+      one: 'לא ניתן היה לקרוא ריבוע שמור אחד, והוא אינו',
     );
     return '$_temp0 בגיבוי.';
   }

@@ -171,7 +171,7 @@ Future<void> _removeExportLeftover(
   Future<Directory> Function() directory,
 ) async {
   try {
-    await deleteBackupDirectory(await directory());
+    await deleteBackupLeftovers(await directory());
   } on Object {
     // No temporary directory to look in: nothing to delete.
   }

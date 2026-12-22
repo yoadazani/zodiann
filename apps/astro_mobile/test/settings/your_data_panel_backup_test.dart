@@ -8,7 +8,6 @@ import 'package:astro_mobile/src/backup/export_backup.dart';
 import 'package:astro_mobile/src/backup/import_backup.dart';
 import 'package:astro_mobile/src/settings/delete_all_data.dart';
 import 'package:astro_mobile/src/settings/your_data_panel.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -142,7 +141,7 @@ void main() {
       await _tap(tester, 'ייצוא');
       expect(_dialogText('חלק מהריבועים חסרים'), findsOneWidget);
       expect(
-        _dialogText('שני ריבועים שמורים לא נקראו ואינם בגיבוי.'),
+        _dialogText('לא ניתן היה לקרוא שני ריבועים שמורים, והם אינם בגיבוי.'),
         findsOneWidget,
       );
     });
@@ -229,7 +228,10 @@ void main() {
       (BackupProblem.newerVersion, 'This backup was made by a newer version'),
       (BackupProblem.invalid, 'This backup is damaged or incomplete.'),
       (BackupProblem.tooLarge, 'This file is too large to be a backup'),
-      (BackupProblem.tooManySquares, 'This backup holds more than 100 squares'),
+      (
+        BackupProblem.tooManySquares,
+        'This backup holds more than the 100 squares',
+      ),
     ]) {
       testWidgets('a ${problem.name} file is refused with its message', (
         tester,
@@ -318,6 +320,18 @@ void main() {
         );
       });
     }
+
+    testWidgets('an unexpected error while picking is reported and told', (
+      tester,
+    ) async {
+      final session = _Session(pickError: StateError('picker crashed'));
+      await _pump(tester, _Rig(session: session));
+      await _tap(tester, 'Import');
+      expect(_dialogText('Import failed'), findsOneWidget);
+      await _ok(tester);
+      expect(tester.takeException(), isA<StateError>());
+      expect(_enabled(tester, 'Import'), isTrue);
+    });
 
     testWidgets('a storage failure while picking says it failed', (
       tester,

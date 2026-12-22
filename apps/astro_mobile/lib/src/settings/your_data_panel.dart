@@ -134,6 +134,14 @@ class _YourDataPanelState extends ConsumerState<YourDataPanel> {
         l.settingsDataImportFailedMessage,
       );
       return;
+    } on Object {
+      // A picker or file-read failure (a revoked or cloud-only file): the user
+      // is told, and the bug is reported by `_run`.
+      await _notice(
+        l.settingsDataImportFailedTitle,
+        l.settingsDataImportFailedMessage,
+      );
+      rethrow;
     }
     if (preview == null || !mounted) return;
 

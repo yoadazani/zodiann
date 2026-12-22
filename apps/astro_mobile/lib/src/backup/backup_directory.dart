@@ -30,3 +30,28 @@ Future<void> deleteBackupDirectory(Directory directory) async {
     // A leftover file is not worth failing for.
   }
 }
+
+/// Deletes the export folder and the copy `share_plus` keeps of a shared file
+/// (Android copies it into the `share_plus` folder of the same temporary
+/// directory and empties that folder only at the next share). Only files named
+/// like a backup go, so other exports sharing that folder (ZOD-XLS-011) are
+/// not touched. Best effort: never throws.
+Future<void> deleteBackupLeftovers(Directory directory) async {
+  await deleteBackupDirectory(directory);
+  try {
+    final shareCache = Directory(
+      '${directory.parent.path}${Platform.pathSeparator}share_plus',
+    );
+    if (!await shareCache.exists()) return;
+    await for (final entry in shareCache.list()) {
+      final name = entry.uri.pathSegments.where((s) => s.isNotEmpty).last;
+      if (entry is File &&
+          name.startsWith('zodiann-backup-') &&
+          name.endsWith('.json')) {
+        await entry.delete();
+      }
+    }
+  } on Object {
+    // A leftover file is not worth failing for.
+  }
+}

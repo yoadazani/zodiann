@@ -1797,7 +1797,7 @@ abstract class ZodiannLocalizations {
   /// The backup holds more squares than the cap, so it could never fit (DATA-2; ZOD-DAT-008).
   ///
   /// In en, this message translates to:
-  /// **'This backup holds more than {max} squares, which is more than Zodiann can keep. Nothing was imported.'**
+  /// **'This backup holds more than the {max} squares Zodiann can keep. Nothing was imported.'**
   String settingsDataImportTooManySquares(int max);
 
   /// Title of the message shown when the backup's squares would pass the saved-squares cap (DATA-2; ZOD-DAT-008).

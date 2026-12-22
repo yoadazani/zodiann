@@ -76,7 +76,7 @@ final Provider<Future<ExportResult> Function()> exportBackupProvider =
           settings: settings,
           squares: squares,
         ).encode();
-        await deleteBackupDirectory(directory);
+        await deleteBackupLeftovers(directory);
         await directory.create(recursive: true);
         final date = now.toIso8601String().substring(0, 10);
         final file = File(

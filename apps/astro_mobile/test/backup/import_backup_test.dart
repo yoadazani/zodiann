@@ -383,7 +383,9 @@ void main() {
 
   group('the write queue', () {
     test('a setting changed during a successful import is discarded', () async {
-      rig = _Rig(pickText: _backup(settings: {'theme': 'light'}));
+      rig = _Rig(
+        pickText: _backup(settings: {'theme': 'light', 'language': 'en'}),
+      );
       rig.settings.replaceGate = Completer<void>();
       final session = rig.session();
       await session.pick();
@@ -394,6 +396,11 @@ void main() {
       expect(await done, ImportResult.done);
       await rig.container.read(settingsWriteQueueProvider).idle();
       expect(rig.settings.values['theme'], 'light');
+      expect(
+        rig.settings.writes,
+        0,
+        reason: 'the held write was dropped, not run',
+      );
     });
 
     test('a setting changed during a failed import still lands', () async {

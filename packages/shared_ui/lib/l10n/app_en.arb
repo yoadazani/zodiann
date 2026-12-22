@@ -1368,7 +1368,7 @@
     "description": "The file is larger than the size limit (ZOD-DAT-008).",
     "placeholders": { "mb": { "type": "int", "example": "5" } }
   },
-  "settingsDataImportTooManySquares": "This backup holds more than {max} squares, which is more than Zodiann can keep. Nothing was imported.",
+  "settingsDataImportTooManySquares": "This backup holds more than the {max} squares Zodiann can keep. Nothing was imported.",
   "@settingsDataImportTooManySquares": {
     "description": "The backup holds more squares than the cap, so it could never fit (DATA-2; ZOD-DAT-008).",
     "placeholders": { "max": { "type": "int", "example": "100" } }
