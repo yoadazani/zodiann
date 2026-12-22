@@ -207,6 +207,21 @@ void main() {
     }
   }
 
+  testWidgets("tablet width: the actions stay at the row end, as when wide", (
+    tester,
+  ) async {
+    Future<double> endGap(double width) async {
+      await _pump(tester, _square(), width: width);
+      final end = tester.getRect(_iconButton("Delete Eclipse window")).right;
+      return width - end;
+    }
+
+    expect(
+      await endGap(600),
+      moreOrLessEquals(await endGap(1200), epsilon: 0.5),
+    );
+  });
+
   testWidgets('the rename and delete labels carry the full name', (
     tester,
   ) async {

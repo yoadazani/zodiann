@@ -143,6 +143,7 @@ void main() {
         ..failure = StorageException(StorageFailureKind.unavailable, 'x');
       await _pump(tester, store);
       expect(_text('Saved squares could not be read.'), findsOneWidget);
+      expect(find.textContaining('of 100 saved'), findsNothing);
       expect(_text('No saved squares yet'), findsNothing);
       store.failure = null;
       await tester.tap(find.widgetWithText(ZodiannButton, 'Try again'));

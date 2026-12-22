@@ -169,12 +169,12 @@ class SavedSquareRow extends ConsumerWidget {
                 ),
               ),
               const SizedBox(width: ZodiannSpace.s5),
-              Expanded(child: text),
+              Expanded(flex: wide ? 1 : 3, child: text),
               const SizedBox(width: ZodiannSpace.s5),
               if (wide)
                 SizedBox(width: _updatedWidth, child: updated)
               else
-                Flexible(child: updated),
+                Expanded(flex: 2, child: updated),
               const SizedBox(width: ZodiannSpace.s5),
               ZodiannButton(
                 label: l.savedOpen,
