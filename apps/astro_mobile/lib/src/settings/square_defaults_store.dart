@@ -92,6 +92,10 @@ final class SquareDefaultsController extends Notifier<SquareDefaults> {
   /// defaults. Used after "Delete all data".
   void reset() => state = squareFactoryDefaults;
 
+  /// Shows [defaults] without writing (ZOD-DAT-008): the import has just
+  /// written them to the store, so the screen only has to follow the disk.
+  void replaceWith(SquareDefaults defaults) => state = defaults;
+
   /// Sets the default mode and saves it. The current mode does nothing.
   void setMode(SquareMode mode) {
     if (mode == state.mode) return;
