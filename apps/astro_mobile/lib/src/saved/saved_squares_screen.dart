@@ -16,10 +16,19 @@ import 'saved_squares_provider.dart';
 /// The Save button and every row action are disabled until their tasks pass
 /// callbacks (ZOD-DAT-002 to 005). The screen draws a heading under the top
 /// bar's title, as the design does.
-class SavedSquaresScreen extends ConsumerWidget {
+///
+/// It also owns which row is being renamed (ZOD-DAT-003): at most one, and a
+/// row that leaves the list ends its edit.
+class SavedSquaresScreen extends ConsumerStatefulWidget {
   /// The screen. [onSave] is the Save button's action (ZOD-DAT-002); `null`
   /// shows the button disabled.
-  const SavedSquaresScreen({super.key, this.onSave, this.onOpen});
+  const SavedSquaresScreen({
+    super.key,
+    this.onSave,
+    this.onOpen,
+    this.onRename,
+    this.renaming = false,
+  });
 
   /// Saves the current square.
   final VoidCallback? onSave;
@@ -28,14 +37,29 @@ class SavedSquaresScreen extends ConsumerWidget {
   /// every Open action disabled.
   final void Function(SquareConfig square)? onOpen;
 
+  /// Saves [square] under a new name (ZOD-DAT-003) and returns whether the
+  /// edit should close. `null` shows every rename action disabled.
+  final Future<bool> Function(SquareConfig square, String name)? onRename;
+
+  /// Whether a rename is being written (disables the editing row's Save).
+  final bool renaming;
+
+  @override
+  ConsumerState<SavedSquaresScreen> createState() => _SavedSquaresScreenState();
+}
+
+class _SavedSquaresScreenState extends ConsumerState<SavedSquaresScreen> {
   // `saved.html`: `.content { max-width: 1080px }`.
   static const double _maxWidth = 1080;
   // `.empty p { max-width: 40ch }`, in logical pixels at the body size.
   static const double _emptyBodyWidth = 320;
   static const double _emptyThumb = 64;
 
+  String? _editingId;
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
+    final onSave = widget.onSave;
     final l = ZodiannLocalizations.of(context);
     final theme = Theme.of(context);
     final s = theme.extension<ZodiannSurfaces>()!;
@@ -47,6 +71,19 @@ class SavedSquaresScreen extends ConsumerWidget {
         ZodiannBreakpoint.phone;
     final saved = ref.watch(savedSquaresProvider);
     final squares = saved.value ?? const <SquareConfig>[];
+    // A row that is no longer listed ends its edit (not in `build`: no
+    // `setState` here).
+    final editingId = _editingId;
+    // (Only once a list has loaded: an error must not drop a draft.)
+    if (editingId != null &&
+        saved.hasValue &&
+        !squares.any((q) => q.id == editingId)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _editingId == editingId) {
+          setState(() => _editingId = null);
+        }
+      });
+    }
 
     final saveButton = ZodiannButton(
       label: l.savedSave,
@@ -123,11 +160,7 @@ class SavedSquaresScreen extends ConsumerWidget {
             for (var i = 0; i < squares.length; i++) ...[
               if (i > 0)
                 Container(height: ZodiannSize.hairline, color: s.lineSoft),
-              SavedSquareRow(
-                square: squares[i],
-                compact: phone,
-                onOpen: onOpen == null ? null : () => onOpen!(squares[i]),
-              ),
+              _row(squares[i], phone),
             ],
           ],
         ),
@@ -192,6 +225,42 @@ class SavedSquaresScreen extends ConsumerWidget {
           ),
         ),
       ),
+    );
+  }
+
+  /// One row, keyed by the square so its edit state follows it when a refresh
+  /// reorders the list.
+  Widget _row(SquareConfig square, bool phone) {
+    final onOpen = widget.onOpen;
+    final onRename = widget.onRename;
+    final editing = _editingId == square.id;
+    // Cancelling is refused while the name is being written (the write would
+    // still land), and a finished save closes only its own edit.
+    void cancel() {
+      if (!widget.renaming) setState(() => _editingId = null);
+    }
+
+    return SavedSquareRow(
+      key: ValueKey(square.id),
+      square: square,
+      compact: phone,
+      onOpen: onOpen == null ? null : () => onOpen(square),
+      editing: editing,
+      saving: widget.renaming,
+      // The pencil starts the edit, or cancels it on the row being edited.
+      onRename: onRename == null
+          ? null
+          : editing
+          ? cancel
+          : () => setState(() => _editingId = square.id),
+      onRenameCancel: cancel,
+      onRenameSubmit: (name) async {
+        final ok = await onRename!(square, name);
+        if (ok && mounted && _editingId == square.id) {
+          setState(() => _editingId = null);
+        }
+        return ok;
+      },
     );
   }
 

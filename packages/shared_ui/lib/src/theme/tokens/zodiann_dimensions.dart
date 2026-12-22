@@ -98,6 +98,10 @@ abstract final class ZodiannSize {
   /// Buttons and inputs: height.
   static const double control = 40.0;
 
+  /// The input inside a Saved squares row while renaming (`saved.html`
+  /// `.item .input.focus { height: 36px }`).
+  static const double inlineField = 36.0;
+
   /// Small buttons and inputs: height.
   static const double controlSmall = 32.0;
 

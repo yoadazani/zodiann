@@ -57,9 +57,14 @@ class ZodiannTextField extends StatefulWidget {
     this.onChanged,
     this.onSubmitted,
     this.autofocus = false,
+    this.inline = false,
   }) : assert(
          errorText == null || errorText.trim().isNotEmpty,
          'errorText must not be blank: an error always explains itself',
+       ),
+       assert(
+         !inline || trailing == null,
+         'an inline field has no control beside it',
        ),
        assert(
          onLeadingIconTap == null || leadingIcon != null,
@@ -148,7 +153,14 @@ class ZodiannTextField extends StatefulWidget {
   /// Focus the field when first built.
   final bool autofocus;
 
-  /// Identifies the drawn 40 px input box in tests.
+  /// An input that sits inside a row (the Saved squares rename, kit.css
+  /// `.item .input`): the visible label and its gap are not drawn and the box
+  /// is [ZodiannSize.inlineField] high. [label] is still the field's semantics
+  /// label, so the caller passes one that names the subject. Not for use with
+  /// [trailing].
+  final bool inline;
+
+  /// Identifies the drawn input box in tests (40 px; 36 when [inline]).
   @visibleForTesting
   static const Key inputBoxKey = ValueKey<String>('zodiann-text-field-box');
 
@@ -352,7 +364,11 @@ class _ZodiannTextFieldState extends State<ZodiannTextField>
         border: Border.all(color: borderColor, width: ZodiannSize.hairline),
       ),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: ZodiannSize.control),
+        constraints: BoxConstraints(
+          minHeight: widget.inline
+              ? ZodiannSize.inlineField
+              : ZodiannSize.control,
+        ),
         child: Center(
           child: Padding(
             padding: EdgeInsetsDirectional.only(
@@ -429,27 +445,29 @@ class _ZodiannTextFieldState extends State<ZodiannTextField>
     // Only as wide as the box and the control, when both have a width.
     final fitted =
         trailing != null && widget.inputWidth != null && error == null;
-    final label = GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      // Outside the field's node, this would be a tappable node of its own.
-      excludeFromSemantics: trailing != null,
-      onTap: _focusField,
-      child: Padding(
-        padding: EdgeInsets.only(
-          // Beside a control the row is that much taller above the box.
-          bottom: trailing == null
-              ? ZodiannSize.fieldGap
-              : ZodiannSize.fieldGap - ZodiannSize.fieldSlotInset,
-        ),
-        child: ExcludeSemantics(
-          child: Align(
-            alignment: AlignmentDirectional.centerStart,
-            widthFactor: fitted ? 1 : null,
-            child: Text(widget.label, style: labelStyle),
-          ),
-        ),
-      ),
-    );
+    final Widget label = widget.inline
+        ? const SizedBox.shrink()
+        : GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            // Outside the field's node, this would be a tappable node of its own.
+            excludeFromSemantics: trailing != null,
+            onTap: _focusField,
+            child: Padding(
+              padding: EdgeInsets.only(
+                // Beside a control the row is that much taller above the box.
+                bottom: trailing == null
+                    ? ZodiannSize.fieldGap
+                    : ZodiannSize.fieldGap - ZodiannSize.fieldSlotInset,
+              ),
+              child: ExcludeSemantics(
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  widthFactor: fitted ? 1 : null,
+                  child: Text(widget.label, style: labelStyle),
+                ),
+              ),
+            ),
+          );
 
     final Widget? errorBlock = error == null
         ? null

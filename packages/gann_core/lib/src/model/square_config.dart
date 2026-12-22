@@ -161,6 +161,25 @@ final class SquareConfig {
   final DateTime createdAt;
   final DateTime updatedAt;
 
+  /// A copy with [name] and [updatedAt] replaced and every other field kept.
+  ///
+  /// Validated by the constructor: an empty [name], a non-UTC [updatedAt] or
+  /// one before [createdAt] throws [ArgumentError]. A whitespace-only [name] is
+  /// accepted here; the caller trims and rejects it.
+  SquareConfig renamed(String name, DateTime updatedAt) => SquareConfig(
+    id: id,
+    name: name,
+    mode: mode,
+    anchor: anchor,
+    stepHours: stepHours,
+    size: size,
+    spiralStart: spiralStart,
+    spiralRotation: spiralRotation,
+    highlights: highlights,
+    createdAt: createdAt,
+    updatedAt: updatedAt,
+  );
+
   Map<String, Object?> toJson() => {
     'id': id,
     'name': name,

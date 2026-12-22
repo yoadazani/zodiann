@@ -1,4 +1,6 @@
 // ZOD-DAT-001: an in-memory SquareStore for the Saved squares tests.
+import 'dart:async';
+
 import 'package:gann_core/gann_core.dart';
 import 'package:shared_storage/shared_storage.dart';
 
@@ -21,7 +23,11 @@ SquareConfig fakeSquare(
 );
 
 class FakeSquareStore implements SquareStore {
-  FakeSquareStore(this.squares);
+  /// [orderLikeStore] makes `list()` sort like the real store (newest
+  /// `updatedAt` first, then by id) instead of returning the list as held.
+  FakeSquareStore(this.squares, {this.orderLikeStore = false});
+
+  final bool orderLikeStore;
 
   final List<SquareConfig> squares;
 
@@ -30,6 +36,12 @@ class FakeSquareStore implements SquareStore {
 
   /// Thrown by `save()` while set.
   StorageException? saveFailure;
+
+  /// Thrown by `save()` while set, whatever it is (a non-storage error).
+  Object? saveError;
+
+  /// While set, `save()` waits for it before writing.
+  Completer<void>? saveGate;
 
   /// Every config passed to a successful `save()`, in order.
   final List<SquareConfig> saved = [];
@@ -41,7 +53,14 @@ class FakeSquareStore implements SquareStore {
     listCalls++;
     final f = failure;
     if (f != null) throw f;
-    return List.of(squares);
+    final out = List.of(squares);
+    if (orderLikeStore) {
+      out.sort((a, b) {
+        final byTime = b.updatedAt.compareTo(a.updatedAt);
+        return byTime != 0 ? byTime : a.id.compareTo(b.id);
+      });
+    }
+    return out;
   }
 
   @override
@@ -49,6 +68,10 @@ class FakeSquareStore implements SquareStore {
 
   @override
   Future<void> save(SquareConfig config) async {
+    final gate = saveGate;
+    if (gate != null) await gate.future;
+    final e = saveError;
+    if (e != null) throw e;
     final f = saveFailure;
     if (f != null) throw f;
     squares.removeWhere((s) => s.id == config.id);
