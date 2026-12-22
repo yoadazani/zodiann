@@ -3,19 +3,16 @@ import 'package:astro_mobile/src/saved/saved_square_text.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gann_core/gann_core.dart';
 
-SquareConfig _config(
-  SquareMode mode, {
-  OffsetDateTime? anchor,
-  int size = 9,
-}) => SquareConfig(
-  id: 'a',
-  name: 'A',
-  mode: mode,
-  anchor: anchor,
-  size: size,
-  createdAt: DateTime.utc(2026),
-  updatedAt: DateTime.utc(2026),
-);
+SquareConfig _config(SquareMode mode, {OffsetDateTime? anchor, int size = 9}) =>
+    SquareConfig(
+      id: 'a',
+      name: 'A',
+      mode: mode,
+      anchor: anchor,
+      size: size,
+      createdAt: DateTime.utc(2026),
+      updatedAt: DateTime.utc(2026),
+    );
 
 void main() {
   test('isPresetSize is true only for 9, 13, 17 and 21', () {
