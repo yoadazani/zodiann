@@ -102,15 +102,17 @@ class ImportSession {
   /// returned a preview and the user confirmed. A second call while one runs
   /// joins it.
   ///
-  /// The settings write queue is held for the whole import, like the wipe: a
-  /// setting changed meanwhile is discarded after a successful replace and kept
-  /// in every other outcome (when the replace failed the kept writes run
-  /// before the screen is refreshed from the disk, so it shows them). Another
-  /// import or a wipe holding the queue gives [ImportResult.failed] without
-  /// writing. Any other error is a bug: rethrown after the queue is released
-  /// while nothing was stored, and reported (not thrown) once the squares are
-  /// stored, so the result still says what was added and the saved list is
-  /// refreshed either way.
+  /// The settings write queue is held for the whole import, like the wipe. A
+  /// setting changed meanwhile is dropped after a successful replace (the
+  /// screen shows the file's settings). After a failed replace the changes made
+  /// up to that moment run first, then the screen is read back from the disk
+  /// (still held, so a change made during that read is dropped with it); a
+  /// failed read-back keeps them. Another import or a wipe holding the queue
+  /// gives [ImportResult.failed] without writing. Any other error is a bug:
+  /// rethrown after the queue is released when nothing was stored or when the
+  /// squares may or may not have been stored (the saved list is refreshed
+  /// either way), and reported, not thrown, once they are known to be stored,
+  /// so the result still says what was added.
   Future<ImportResult> apply() async {
     final file = _file;
     if (file == null) throw StateError('apply() needs a successful pick()');
