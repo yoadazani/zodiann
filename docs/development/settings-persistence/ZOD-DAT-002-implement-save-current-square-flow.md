@@ -6,7 +6,7 @@
 - **Category:** [Settings & Persistence](../README.md#settings-persistence) (`settings-persistence/`)
 - **Phase:** Phase 3
 - **Priority:** High
-- **Status:** Not Started
+- **Status:** In Progress (implemented and verified; criterion 1 stays open until ZOD-DAT-005 reopens a saved square in the app)
 - **Scope:** MVP
 
 ## Description
@@ -25,7 +25,7 @@ Implement the primary action that captures the Square screen's current mode/anch
 ## Acceptance Criteria
 
 - [ ] Saving creates a `SquareConfig` that, when reopened, reproduces the exact same square (mode, anchor, size, highlights).
-- [ ] Attempting to save a 101st square is blocked with a clear message.
+- [x] Attempting to save a 101st square is blocked with a clear message.
 
 ## Dependencies
 
@@ -48,6 +48,10 @@ Implement the primary action that captures the Square screen's current mode/anch
 - **iOS split (2026-11-24, owner decision):** the iOS side of the backup item above (`NSURLIsExcludedFromBackupKey`, iCloud) is [ZOD-IOS-003](../ios/tasks/ZOD-IOS-003-verify-local-storage-on-ios-and-exclude-it-from-icloud-backup.md). Android Auto Backup is already off (ZOD-L10-002), so this task is not held up by it on Android; the exclusion must be in place before an iOS production build wires the stores.
 
 - **From ZOD-DAT-010 (2026-12-21):** "Delete all data" already deletes saved squares through `squareStoreProvider` (`apps/astro_mobile/lib/src/storage/square_store_provider.dart`, `Provider<SquareStore?>`, `null` by default). **Bind it here:** `openSquareStore(file, reporter: <the app's StorageFailureReporter>)`, and pass the reporter so the store's own failures reach the storage banner. **When this task closes, run the in-app check** (save a square, then Settings, Delete all data, confirm, and confirm the saved list is empty), then tick ZOD-DAT-010 criterion 1 and set ZOD-DAT-010 Done.
+
+---
+
+- **Result (2026-12-22):** implemented as `docs/plans/ZOD-DAT-002-save-current-square-flow.md`. Criterion 2 is proved by tests (100 and 101 stored are blocked, 99 saves, the count is re-read after the dialog). **Criterion 1 is open:** the mapper `squareConfigFromState` and the store round trip are tested (anchor offset, size, step, highlights), but reopening a saved square in the app is ZOD-DAT-005; tick it there. The cap counts `list().length`, which skips unreadable rows (ZOD-DAT-006 owns the true count and the storage-layer cap). The anchor is saved with its own offset (DATA-4).
 
 ---
 

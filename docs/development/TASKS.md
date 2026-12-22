@@ -244,7 +244,7 @@ Primary design reference: `design-reference/zodiann/screens/04-settings_{desktop
 | ZOD-SET-007 | [Implement `UserSettings` persistence wiring](settings-persistence/ZOD-SET-007-implement-usersettings-persistence-wiring.md) | Critical | Not Started |
 | ZOD-SET-008 | [Implement reliability behavior for invalid settings input](settings-persistence/ZOD-SET-008-implement-reliability-behavior-for-invalid-settings-input.md) | Medium | Not Started |
 | ZOD-DAT-001 | [Build the Saved squares list screen](settings-persistence/ZOD-DAT-001-build-the-saved-squares-list-screen.md) | High | Done (host; see task notes) |
-| ZOD-DAT-002 | [Implement "Save current square" flow](settings-persistence/ZOD-DAT-002-implement-save-current-square-flow.md) | High | Not Started |
+| ZOD-DAT-002 | [Implement "Save current square" flow](settings-persistence/ZOD-DAT-002-implement-save-current-square-flow.md) | High | In Progress |
 | ZOD-DAT-003 | [Implement inline rename](settings-persistence/ZOD-DAT-003-implement-inline-rename.md) | Medium | Not Started |
 | ZOD-DAT-004 | [Implement delete (with confirmation)](settings-persistence/ZOD-DAT-004-implement-delete-with-confirmation.md) | Medium | Not Started |
 | ZOD-DAT-005 | [Implement "Open" (load a saved square into the Square screen)](settings-persistence/ZOD-DAT-005-implement-open-load-a-saved-square-into-the-square-screen.md) | High | Not Started |
@@ -252,7 +252,7 @@ Primary design reference: `design-reference/zodiann/screens/04-settings_{desktop
 | ZOD-DAT-007 | [Implement last-screen-state persistence (resume on relaunch)](settings-persistence/ZOD-DAT-007-implement-last-screen-state-persistence-resume-on-relaunch.md) | Medium | Not Started |
 | ZOD-DAT-008 | [Implement backup export/import (single JSON file)](settings-persistence/ZOD-DAT-008-implement-backup-export-import-single-json-file.md) | Medium | Not Started |
 | ZOD-DAT-009 | [Persist anchor dates with time-zone offset](settings-persistence/ZOD-DAT-009-persist-anchor-dates-with-time-zone-offset.md) | Medium | Not Started |
-| ZOD-DAT-010 | [Implement "Delete all data" with confirmation](settings-persistence/ZOD-DAT-010-implement-delete-all-data-with-confirmation.md) | Medium | In Progress |
+| ZOD-DAT-010 | [Implement "Delete all data" with confirmation](settings-persistence/ZOD-DAT-010-implement-delete-all-data-with-confirmation.md) | Medium | Done |
 | ZOD-DAT-011 | [Verify no network/analytics/third-party data paths exist](settings-persistence/ZOD-DAT-011-verify-no-network-analytics-third-party-data-paths-exist.md) | High | Not Started |
 | ZOD-DAT-012 | [Implement the drift schema migration framework](settings-persistence/ZOD-DAT-012-implement-the-drift-schema-migration-framework.md) | Medium | Completed |
 

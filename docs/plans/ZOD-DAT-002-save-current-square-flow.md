@@ -135,3 +135,15 @@ Verdict: approve after corrections (all applied).
 - **M1:** applied (Task 7 re-runs the two startup test files). **M2:** applied (round 1 record names the final mechanism).
 
 Open items: none.
+
+## Implementation record
+
+Rulings taken while implementing (each satisfies the plan's intent with the smaller change):
+
+- The save flow reads the time from the existing `squareClockProvider` (feature_square) instead of a new `savedClockProvider`; tests already override it.
+- The default name is built in Dart from the existing mode labels, `savedSizeMeta` and `formatAnchorDate` / `formatAnchorDateTime` with the active language's `hebrew` flag (owner: date formatting follows the active locale), so no `savedDefaultName*` ARB keys were added.
+- The route behaviour (Save disabled with no store, or while a save runs) is covered in `save_current_square_test.dart`; there is no separate `saved_squares_route_test.dart`.
+- `bootstrapOverrides` adds the `squareStoreProvider` override only when a store is given, so the override count the shell test pins is unchanged.
+- `openAppSquareStore` reports a missing storage directory to the banner as `unavailable` (review finding), except a missing platform plugin, which is a test run.
+
+Whole-branch review (fresh reviewer): no Critical. Important: the missing-directory case was not reported (fixed, test first); the cap counts readable rows only (documented, ZOD-DAT-006); the startup open has no timeout (ruled out: SQLite `busy_timeout` is 5 s, and the open is one `SELECT 1`). Deferred minors: the dialog message says "highlights" though only the default rules exist yet (it matches the components sheet); no test for a `StorageException` from the re-check after the dialog, for a non-storage error, or a Hebrew confirm; no name length limit (the spec sets none).
