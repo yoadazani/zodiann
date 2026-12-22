@@ -102,8 +102,18 @@ void main() {
     tester,
   ) async {
     await _pump(tester, _row(_square(), _Calls()));
-    expect(find.bySemanticsLabel('Rename Spring equinox 2026'), findsWidgets);
-    expect(field(tester).label, 'Rename Spring equinox 2026');
+    // Not the pencil's "Rename <name>": two nodes would announce the same.
+    expect(field(tester).label, 'Name Spring equinox 2026');
+    expect(find.bySemanticsLabel('Rename Spring equinox 2026'), findsOneWidget);
+  });
+
+  testWidgets('Escape does nothing while the name is being saved', (
+    tester,
+  ) async {
+    final calls = _Calls();
+    await _pump(tester, _row(_square(), calls, saving: true));
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    expect(calls.cancel, 0);
   });
 
   testWidgets('typing then Save submits the typed text', (tester) async {

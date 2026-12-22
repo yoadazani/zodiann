@@ -74,7 +74,10 @@ class _SavedSquaresScreenState extends ConsumerState<SavedSquaresScreen> {
     // A row that is no longer listed ends its edit (not in `build`: no
     // `setState` here).
     final editingId = _editingId;
-    if (editingId != null && !squares.any((q) => q.id == editingId)) {
+    // (Only once a list has loaded: an error must not drop a draft.)
+    if (editingId != null &&
+        saved.hasValue &&
+        !squares.any((q) => q.id == editingId)) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted && _editingId == editingId) {
           setState(() => _editingId = null);
@@ -231,7 +234,12 @@ class _SavedSquaresScreenState extends ConsumerState<SavedSquaresScreen> {
     final onOpen = widget.onOpen;
     final onRename = widget.onRename;
     final editing = _editingId == square.id;
-    void stop() => setState(() => _editingId = null);
+    // Cancelling is refused while the name is being written (the write would
+    // still land), and a finished save closes only its own edit.
+    void cancel() {
+      if (!widget.renaming) setState(() => _editingId = null);
+    }
+
     return SavedSquareRow(
       key: ValueKey(square.id),
       square: square,
@@ -243,12 +251,14 @@ class _SavedSquaresScreenState extends ConsumerState<SavedSquaresScreen> {
       onRename: onRename == null
           ? null
           : editing
-          ? stop
+          ? cancel
           : () => setState(() => _editingId = square.id),
-      onRenameCancel: stop,
+      onRenameCancel: cancel,
       onRenameSubmit: (name) async {
         final ok = await onRename!(square, name);
-        if (ok && mounted) stop();
+        if (ok && mounted && _editingId == square.id) {
+          setState(() => _editingId = null);
+        }
         return ok;
       },
     );

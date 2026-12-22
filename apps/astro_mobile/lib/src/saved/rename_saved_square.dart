@@ -25,7 +25,8 @@ class RenameInFlight extends Notifier<bool> {
 /// What the Save button of an inline rename does (ZOD-DAT-003; UC10).
 ///
 /// Saves [square] under the trimmed name with `updatedAt` set to now (never
-/// earlier than its current `updatedAt`), then reads the saved list again.
+/// earlier than its current `updatedAt`), then reads the saved list again and
+/// waits for it.
 /// Returns `true` when the edit should close: the name was saved, or it is the
 /// stored name already (nothing is written). Returns `false` when it should
 /// stay open: a blank name, no store bound, a rename already in flight, or a
@@ -53,7 +54,16 @@ Future<bool> _run(Ref ref, SquareConfig square, String name) async {
     final now = ref.read(squareClockProvider)();
     final updatedAt = now.isBefore(square.updatedAt) ? square.updatedAt : now;
     await store.save(square.renamed(trimmed, updatedAt));
-    if (ref.mounted) ref.invalidate(savedSquaresProvider);
+    if (ref.mounted) {
+      ref.invalidate(savedSquaresProvider);
+      // Wait for the new list, so the row never shows the old name after the
+      // editor closes. A failed reload is the list's own error state.
+      try {
+        await ref.read(savedSquaresProvider.future);
+      } on Object {
+        // Shown by the screen as its load error.
+      }
+    }
     return true;
   } on StorageException {
     // Reported to the banner by the store; nothing was changed.

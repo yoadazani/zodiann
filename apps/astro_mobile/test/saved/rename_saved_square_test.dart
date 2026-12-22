@@ -50,7 +50,7 @@ void main() {
       expect(store.saved.single, square.renamed('Spring', _now));
       expect(store.saved.single.id, square.id);
       expect(store.saved.single.createdAt, square.createdAt);
-      await c.read(savedSquaresProvider.future);
+      // The flow waited for the reload: the list is already read again.
       expect(store.listCalls, greaterThan(reads));
       sub.close();
     },

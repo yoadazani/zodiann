@@ -171,7 +171,8 @@ class _SavedSquareRowState extends ConsumerState<SavedSquareRow> {
           SavedSquareNameEditor(
             controller: _controller!,
             focusNode: _focus!,
-            label: l.savedRename(square.name),
+            // Not the pencil's "Rename <name>": two nodes would announce the same.
+            label: '${l.savedSaveNameLabel} ${square.name}',
             errorText: _blank ? l.savedSaveNameRequired : null,
             onChanged: (_) {
               if (_blank) setState(() => _blank = false);
@@ -260,8 +261,10 @@ class _SavedSquareRowState extends ConsumerState<SavedSquareRow> {
     if (!editing) return row;
     return CallbackShortcuts(
       bindings: {
-        const SingleActivator(LogicalKeyboardKey.escape): () =>
-            widget.onRenameCancel?.call(),
+        // Not while the name is being written: the write would still land.
+        const SingleActivator(LogicalKeyboardKey.escape): () {
+          if (!widget.saving) widget.onRenameCancel?.call();
+        },
       },
       child: row,
     );

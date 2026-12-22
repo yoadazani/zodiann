@@ -1,4 +1,6 @@
 // ZOD-DAT-003: the Saved squares screen's edit mode (one row at a time).
+import 'dart:async';
+
 import 'package:astro_mobile/src/saved/saved_square_row.dart';
 import 'package:astro_mobile/src/saved/saved_squares_provider.dart';
 import 'package:astro_mobile/src/saved/saved_squares_screen.dart';
@@ -164,5 +166,61 @@ void main() {
     await tester.pumpAndSettle();
     expect(_editing(tester, 'Alpha'), isTrue);
     expect(find.widgetWithText(ZodiannButton, 'Cancel'), findsOneWidget);
+  });
+
+  testWidgets('a slow save finishing does not close another editor', (
+    tester,
+  ) async {
+    final gate = Completer<bool>();
+    await pumpAt(
+      tester,
+      SavedSquaresScreen(onRename: (_, _) => gate.future, onOpen: (_) {}),
+      width: 1200,
+      scroll: false,
+      overrides: [
+        squareStoreProvider.overrideWithValue(_store()),
+        squareTimeZoneProvider.overrideWithValue(FixedOffsetTimeZone(0)),
+      ],
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(_pencil('Alpha'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ZodiannButton, 'Save'));
+    await tester.pump();
+    // The edit moves to Beta while Alpha write is still running.
+    await tester.tap(_pencil('Beta'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(EditableText), 'Draft');
+    gate.complete(true);
+    await tester.pumpAndSettle();
+    expect(_editing(tester, 'Beta'), isTrue);
+    expect(find.text('Draft'), findsOneWidget);
+  });
+
+  testWidgets('the pencil and Escape do not cancel while renaming', (
+    tester,
+  ) async {
+    await pumpAt(
+      tester,
+      SavedSquaresScreen(
+        onRename: (_, _) async => true,
+        renaming: true,
+        onOpen: (_) {},
+      ),
+      width: 1200,
+      scroll: false,
+      overrides: [
+        squareStoreProvider.overrideWithValue(_store()),
+        squareTimeZoneProvider.overrideWithValue(FixedOffsetTimeZone(0)),
+      ],
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(_pencil('Alpha'));
+    await tester.pumpAndSettle();
+    await tester.tap(_pencil('Alpha'));
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(_editing(tester, 'Alpha'), isTrue);
   });
 }
