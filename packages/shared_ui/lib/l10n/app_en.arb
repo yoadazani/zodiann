@@ -1244,5 +1244,63 @@
   "settingsDataDeleteConfirm": "Delete all data",
   "@settingsDataDeleteConfirm": {
     "description": "Confirm button of the delete-all-data dialog (kit.js deleteAll)."
-  }
+  },
+  "savedCount": "{count} of {max} saved",
+  "@savedCount": {
+    "description": "Saved squares head: how many squares are saved out of the cap (kit.js savedCount).",
+    "placeholders": {
+      "count": { "type": "int", "example": "7" },
+      "max": { "type": "int", "example": "100" }
+    }
+  },
+  "savedSave": "Save current square",
+  "@savedSave": { "description": "Primary button in the Saved squares head (kit.js saveCurrent)." },
+  "savedOpen": "Open",
+  "@savedOpen": { "description": "A saved square row's Open button (kit.js open)." },
+  "savedUpdated": "Updated",
+  "@savedUpdated": { "description": "Label over a saved square's last-updated date (kit.js updated)." },
+  "savedRename": "Rename {name}",
+  "@savedRename": {
+    "description": "Accessibility label of a row's rename icon button.",
+    "placeholders": { "name": { "type": "String", "example": "Teaching example" } }
+  },
+  "savedDelete": "Delete {name}",
+  "@savedDelete": {
+    "description": "Accessibility label of a row's delete icon button.",
+    "placeholders": { "name": { "type": "String", "example": "Teaching example" } }
+  },
+  "savedMore": "More actions for {name}",
+  "@savedMore": {
+    "description": "Accessibility label of a row's overflow button on a phone.",
+    "placeholders": { "name": { "type": "String", "example": "Teaching example" } }
+  },
+  "savedMenuRename": "Rename",
+  "@savedMenuRename": { "description": "Overflow menu item: rename a saved square (kit.js rename)." },
+  "savedMenuDelete": "Delete",
+  "@savedMenuDelete": { "description": "Overflow menu item: delete a saved square (kit.js del)." },
+  "savedSizeMeta": "{side}×{side}",
+  "@savedSizeMeta": {
+    "description": "A saved square's size in its meta line.",
+    "placeholders": { "side": { "type": "int", "example": "9" } }
+  },
+  "savedSizeMetaCustom": "{side}×{side} (Custom)",
+  "@savedSizeMetaCustom": {
+    "description": "A saved square's size when it is not one of the presets (kit.js custom).",
+    "placeholders": { "side": { "type": "int", "example": "25" } }
+  },
+  "savedAnchorMeta": "Anchor {anchor}",
+  "@savedAnchorMeta": {
+    "description": "A saved square's anchor in its meta line (kit.js anchor); the date text comes from the app.",
+    "placeholders": { "anchor": { "type": "String", "example": "04/01/2022" } }
+  },
+  "savedEmptyTitle": "No saved squares yet",
+  "@savedEmptyTitle": { "description": "Empty state title (components sheet)." },
+  "savedEmptyBody": "Build a square, then use Save to keep its mode, anchor and size here.",
+  "@savedEmptyBody": { "description": "Empty state body (components sheet)." },
+  "savedEmptyAction": "Open the Square of Nine",
+  "@savedEmptyAction": { "description": "Empty state button that opens the Square screen (components sheet)." },
+  "savedLoadError": "Saved squares could not be read.",
+  "@savedLoadError": { "description": "Shown instead of the list when reading the saved squares failed (ZOD-DAT-001, not in the mock)." },
+  "savedLoadRetry": "Try again",
+  "@savedLoadRetry": { "description": "Button that reads the saved squares again after a failure (ZOD-DAT-001, not in the mock)." }
 }
