@@ -28,7 +28,7 @@ Out: rename (DAT-003), delete (DAT-004), open / load into the Square screen (DAT
 ## Decisions (proposed, to confirm at approval)
 
 - **D1. What is captured.** `mode`, `anchor` (null in numbers mode, as `SquareConfig` requires), `size`, `stepHours`, and the highlight rules. The Square screen has no highlight state yet (rules are fixed), so `highlights` is `defaultHighlightRules`, and spiral start / rotation are the `SquareConfig` defaults (SQ-8). `pickedCell` and `customSize` are screen-only and not saved. When EXT-008 adds editable highlights, the mapper takes them from state.
-- **D2. Store binding at startup (owner accepted).** `startZodiann` gains an injectable `Future<SquareStore?> Function(StorageFailureReporter) openSquareStore`, like `EphemerisDependencies`; production opens `<application support>/zodiann.db` after the reporter exists, and the result goes to `bootstrapOverrides(squareStore:)`, which overrides `squareStoreProvider`. The whole open (directory lookup included) is wrapped in `try/catch (Object)`: any failure gives `null`, the app still starts and the Save button is disabled (NFR-R1); a `StorageException` is already reported to the banner by `openSquareStore`. The three existing tests that run the real `startZodiann` (`test/app_shell_test.dart`, `test/localization/first_launch_test.dart`, `test/storage/storage_failure_nfr_r1_test.dart`) must keep passing; Task 2 gives them a no-store opener by the smallest change (their existing ephemeris-fake setup) and states which. The store lives for the process (no `close`). Gate: an iOS production build waits for ZOD-IOS-003 (owner decision). This supersedes the DAT-010 plan's "no database startup", which applied to that task only.
+- **D2. Store binding at startup (owner accepted).** `startZodiann` gains an **optional** named parameter `openSquareStore` (`Future<SquareStore?> Function(StorageFailureReporter)`) that defaults to the production opener `openProductionSquareStore`; `main()` keeps the exact text `startZodiann(ephemeris: productionEphemerisDependencies())` (`first_launch_test.dart:139` pins it). Production opens `<application support>/zodiann.db` after the reporter exists, and the result goes to `bootstrapOverrides(squareStore:)`, which overrides `squareStoreProvider`. The whole open (directory lookup included) is wrapped in `try/catch (Object)`: any failure gives `null`, the app still starts and the Save button is disabled (NFR-R1); a `StorageException` is already reported to the banner by `openSquareStore`. The three existing tests that run the real `startZodiann` (`test/app_shell_test.dart`, `test/localization/first_launch_test.dart`, `test/storage/storage_failure_nfr_r1_test.dart`) must keep passing; they are not edited: under `flutter test` the default opener's `getApplicationSupportDirectory()` throws `MissingPluginException`, `openAppSquareStore` catches it and returns `null`, so they run with no store. A test that injects its own opener must not create a real `zodiann.db`. The store lives for the process (no `close`). Gate: an iOS production build waits for ZOD-IOS-003 (owner decision). This supersedes the DAT-010 plan's "no database startup", which applied to that task only.
 - **D3. Cap check.** Pressing Save first reads `SquareStore.list()`; with 100 or more it shows a clear modal message ("You've saved the most squares allowed (100). Delete one to save another.") with one OK button and does not open the naming dialog. The count is re-read after the name is confirmed, immediately before the write. The count is `list().length` (the same source as the screen's counter). `list()` skips unreadable rows, so with an unreadable row among 100 the count reads 99 and a save is allowed; the `saveCurrentSquare` doc comment says so and the task does not claim the cap is airtight (DAT-006 owns the true count and the storage-layer cap). A `StorageException` from the pre-check `list()` ends the flow with no dialog and no second message (the banner shows it).
 - **D4. Default name.** Pre-filled and fully selected so typing replaces it: numbers mode `"Numbers 9×9"`; dates `"Dates 15/04/2026"`; date and time `"Date and time 15/04/2026 00:00"`. Built from the ARB mode labels (`squareModeNumbers`, `squareModeDates`, `squareModeDateTime`) and, for date modes, `formatAnchorDate` / `formatAnchorDateTime` (exported by `feature_square`; `square_anchor_field.dart` uses them) applied to the state's `anchor.wallClock` with the language's `hebrew` flag; the size uses `savedSizeMeta`. The `savedDefaultName*` keys carry `@` placeholder metadata. Duplicate names are allowed (ids are unique); `Spring equinox 2026` in the mock is an example of a typed name.
 - **D5. Name rules.** The name is trimmed; an empty result keeps the dialog open with an error under the field ("Enter a name."), does not save. No length limit is invented; the row already truncates long names (verified in Task 5).
@@ -49,6 +49,7 @@ Out: rename (DAT-003), delete (DAT-004), open / load into the Square screen (DAT
 
 - [ ] Failing tests in `test/storage/open_app_square_store_test.dart`: `bootstrapOverrides(squareStore: fake)` makes `squareStoreProvider` return it; with no store it stays `null`; `openAppSquareStore` returns `null` and reports on the reporter when the file cannot be opened (a directory path), returns a working store on a temp file, and returns `null` (the app still starts) when the directory provider throws (`MissingPluginException`, `FileSystemException`).
 - [ ] Implement `openAppSquareStore({required Future<File> Function() file, required StorageFailureReporter reporter})` returning `Future<SquareStore?>`, catching `Object`. `startZodiann` takes the injectable opener (D2); production passes `getApplicationSupportDirectory()` + `zodiann.db`.
+- [ ] Add tests (in `test/storage/start_zodiann_store_test.dart`): `startZodiann(ephemeris: fake, openSquareStore: (_) async => fakeStore)` leaves `squareStoreProvider` bound to `fakeStore` in the running `ProviderScope`; the opener receives the same `StorageFailureReporter` as `storageFailureReporterProvider` (so store failures reach the banner); the default opener under test gives `null` and the app still starts.
 - [ ] Run `cd apps/astro_mobile; ../../.fvm/flutter_sdk/bin/flutter test test/storage test/settings test/app_shell_test.dart test/localization/first_launch_test.dart`; the three existing `startZodiann` tests pass.
 - [ ] Update the stale doc comments in `square_store_provider.dart`, `saved_squares_provider.dart` and `savedSquaresCap`.
 
@@ -62,7 +63,7 @@ Out: rename (DAT-003), delete (DAT-004), open / load into the Square screen (DAT
 
 **Files:** create `apps/astro_mobile/lib/src/saved/save_current_square.dart` (flow + `saveCurrentSquareProvider`, `squareIdGeneratorProvider`, `savedClockProvider`, `saveInFlightProvider` (a `Notifier<bool>`, the re-entry guard)), `save_square_dialog.dart` (the dialog body, stateful, owns the controller and error text) and `saved_squares_route.dart` (`SavedSquaresRoute`, a `ConsumerWidget` passing `onSave: store == null || busy ? null : () => ref.read(saveCurrentSquareProvider)(context)`); modify `app_router.dart` so `appScreenFor` returns `const SavedSquaresRoute()`. `SavedSquaresScreen` is unchanged (its tests still hold). Tests: `test/saved/save_current_square_test.dart`, `test/saved/save_square_dialog_test.dart`, `test/saved/saved_squares_route_test.dart`. Extend only `test/saved/fake_square_store.dart`: `save` appends or replaces in `squares` and records the config; a separate `saveFailure` field (the existing `failure` makes `list()` throw).
 
-- [ ] Failing widget tests with `FakeSquareStore` (extend it: records `save`, optional `failure`), pumped under the app shell with overrides:
+- [ ] Failing widget tests with `FakeSquareStore` (extend it: `save` appends or replaces and records; `saveFailure` makes `save` throw; the existing `failure` still makes `list()` throw), pumped under the app shell with overrides:
   1. Save opens the dialog with the default name (D4) selected; Cancel, Escape and a scrim tap save nothing.
   2. Confirm saves one `SquareConfig` equal to the Square screen's state, with a non-zero-offset anchor (offset kept), `stepHours` 6, and a numbers-mode case with `anchor == null`; then the list shows the row and the counter reads "1 of 100 saved". An untouched default name saves as that name (Enter and the Save button both).
   3. A whitespace-only name shows the error and saves nothing; `"  Spring  "` saves `Spring`.
@@ -86,7 +87,7 @@ Out: rename (DAT-003), delete (DAT-004), open / load into the Square screen (DAT
 
 ## Task 7: Verification and documentation
 
-- [ ] `flutter analyze` and `dart format --set-exit-if-changed` for `feature_square` and `astro_mobile`; the full `feature_square` suite; the `astro_mobile` suites for `saved`, `storage`, `settings`, `navigation`, `l10n_test.dart`, one package at a time; report exit codes and counts only.
+- [ ] `flutter analyze` and `dart format --set-exit-if-changed` for `feature_square` and `astro_mobile`; the full `feature_square` suite; the `astro_mobile` suites for `saved`, `storage`, `settings`, `navigation`, `l10n_test.dart`, `test/app_shell_test.dart`, `test/localization/first_launch_test.dart`, one package at a time; report exit codes and counts only.
 - [ ] Criterion 2 (101st square blocked) is ticked when proved. **Criterion 1 stays open** (owner decision): this task proves the mapper and the store round trip; DAT-005 ticks it once a saved square is reopened in the app. The task Notes say so.
 - [ ] Update the task file status and Notes, `docs/development/TASKS.md`, `docs/PROGRESS.md` (current task, plan path, decisions D1 to D7, verification with commands, results and head commit, git state, next task). Add one-line Notes to ZOD-DAT-005 (use `squareConfigFromState`'s counterpart) and ZOD-DAT-006 (the cap check lives in the flow today; move it into the store).
 
@@ -110,7 +111,7 @@ Sequential, native (`executing-plans`). No independent parallel work: Tasks 2 to
 
 Verdict: needs user decision. Findings and what was done:
 
-- **C1 (Critical), startup change would break the three tests that run the real `startZodiann`:** applied (D2 and Task 2: injectable opener, catch `Object`, the three tests kept green).
+- **C1 (Critical), startup change would break the three tests that run the real `startZodiann`:** applied (D2 and Task 2: injectable opener, catch `Object`, optional opener parameter defaulting to production, `main()` call text unchanged, the three tests not edited).
 - **I1 (Important), the shared `saved` toast needs a Share action:** resolved by the owner: no toast (D6).
 - **I2, router wiring undefined:** applied (`SavedSquaresRoute`, `saveInFlightProvider`, Task 4).
 - **I3, no commands or file names:** applied (commands and test files in Tasks 1 to 4).
@@ -121,5 +122,16 @@ Verdict: needs user decision. Findings and what was done:
 - **I8, store lifecycle and delete-all interaction:** applied (lives for the process; Save after a wipe in Task 6).
 - **Minor M1 to M4:** applied (non-UTC test, mounted guards, literal `-d <device id>`, stale doc comments).
 - **U1 toast:** owner chose no toast. **U2 criterion 1:** owner chose to leave it open until DAT-005. **U3 startup database:** owner accepted it; an iOS production build waits for ZOD-IOS-003.
+
+Open items: none.
+
+### Round 2
+
+Verdict: approve after corrections (all applied).
+
+- **C1 (Critical), `main()` text pinned by `first_launch_test.dart`:** applied (D2: optional parameter, `main()` call text unchanged).
+- **I1 (Important), D2 mechanism not executable:** applied (default opener fails safe to `null` under test; new `startZodiann` store-binding tests in Task 2).
+- **I2 (Important), fake store failure fields contradicted:** applied (Task 4).
+- **M1:** applied (Task 7 re-runs the two startup test files). **M2:** applied (round 1 record names the final mechanism).
 
 Open items: none.
