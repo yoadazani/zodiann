@@ -226,6 +226,31 @@ void main() {
       });
     }
 
+    testWidgets('99 listed and 1 damaged row: the message, no dialog', (
+      tester,
+    ) async {
+      final store = FakeSquareStore(_full(99))..unreadable = 1;
+      await _pump(tester, store);
+      await tester.tap(_saveButton);
+      await tester.pumpAndSettle();
+      expect(find.text('Saved squares are full'), findsOneWidget);
+      expect(find.text('Save square'), findsNothing);
+      expect(store.saved, isEmpty);
+    });
+
+    testWidgets('the check before the dialog reads the count, not the list', (
+      tester,
+    ) async {
+      final store = FakeSquareStore(_full(5));
+      await _pump(tester, store);
+      final lists = store.listCalls;
+      final counts = store.countCalls;
+      await _openDialog(tester);
+      expect(find.text('Save square'), findsOneWidget);
+      expect(store.countCalls, greaterThan(counts));
+      expect(store.listCalls, lists);
+    });
+
     testWidgets('99 stored: the save succeeds and reaches 100', (tester) async {
       final store = FakeSquareStore(_full(99));
       await _pump(tester, store);
@@ -262,12 +287,12 @@ void main() {
       expect(tester.widget<ZodiannButton>(_saveButton).onPressed, isNotNull);
     });
 
-    testWidgets('a failed read before the dialog shows nothing and ends', (
+    testWidgets('a failed count before the dialog shows nothing and ends', (
       tester,
     ) async {
       final store = FakeSquareStore([]);
       await _pump(tester, store);
-      store.failure = failure;
+      store.countFailure = failure;
       await tester.tap(_saveButton);
       await tester.pumpAndSettle();
       expect(find.text('Save square'), findsNothing);

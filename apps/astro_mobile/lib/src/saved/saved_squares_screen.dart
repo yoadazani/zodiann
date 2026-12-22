@@ -147,6 +147,7 @@ class _SavedSquaresScreenState extends ConsumerState<SavedSquaresScreen> {
         ZodiannBreakpoint.forWidth(MediaQuery.sizeOf(context).width) ==
         ZodiannBreakpoint.phone;
     final saved = ref.watch(savedSquaresProvider);
+    final count = ref.watch(savedSquaresCountProvider);
     final squares = saved.value ?? const <SquareConfig>[];
     // A row that is no longer listed ends its edit (not in `build`: no
     // `setState` here).
@@ -175,11 +176,13 @@ class _SavedSquaresScreenState extends ConsumerState<SavedSquaresScreen> {
           l.screenSavedTitle,
           style: styles.sectionTitle.copyWith(color: s.text),
         ),
-        // A failed read shows no count: "0 of 100" would read as "nothing saved".
-        if (!saved.hasError) ...[
+        // The true stored count (it includes a damaged row the list skips).
+        // Nothing while it is unknown or its read failed: "0 of 100" would read
+        // as "nothing saved".
+        if (!saved.hasError && !count.hasError && count.hasValue) ...[
           const SizedBox(height: ZodiannSpace.s1),
           Text(
-            l.savedCount(squares.length, savedSquaresCap),
+            l.savedCount(count.requireValue, savedSquaresCap),
             style: styles.body.copyWith(color: s.text2),
           ),
         ],

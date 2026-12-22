@@ -33,6 +33,9 @@ class RenameInFlight extends Notifier<bool> {
 /// stay open: a blank name, no store bound, a rename already in flight, or a
 /// failure.
 ///
+/// A `SavedSquaresFullException` (the row was deleted meanwhile and 100 other
+/// squares are stored) also returns `false`, quietly.
+///
 /// A `StorageException` is not rethrown: the store has already reported it to
 /// the storage banner and changed nothing. Any other error is a bug and is
 /// reported like any framework error.
@@ -71,6 +74,10 @@ Future<bool> _run(Ref ref, SquareConfig square, String name) async {
       }
     }
     return true;
+  } on SavedSquaresFullException {
+    // The row was deleted meanwhile and the store is full, so this save would
+    // be a new square: refused (ZOD-DAT-006). Nothing was written.
+    return false;
   } on StorageException {
     // Reported to the banner by the store; nothing was changed.
     return false;
