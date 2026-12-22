@@ -1,4 +1,5 @@
-import 'dart:async' show Zone;
+import 'dart:async' show Zone, unawaited;
+import 'dart:io' show Directory;
 
 import 'package:feature_square/feature_square.dart' show squareStateProvider;
 import 'package:feature_wheel/feature_wheel.dart' show wheelStateProvider;
@@ -7,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_storage/shared_storage.dart';
 import 'package:shared_ui/shared_ui.dart';
 
+import '../backup/backup_directory.dart';
 import '../localization/app_locale_provider.dart';
 import '../localization/device_locales_provider.dart';
 import '../localization/language.dart';
@@ -61,6 +63,11 @@ final deleteAllDataProvider = Provider<Future<void> Function()>((ref) {
     final squareStore = ref.read(squareStoreProvider);
     final reporter = ref.read(storageFailureReporterProvider);
     final queue = ref.read(settingsWriteQueueProvider);
+    // ZOD-DAT-008: the app's own temporary export file goes too (a copy the
+    // user saved elsewhere is theirs and is never touched). Not awaited and it
+    // never fails the wipe: it is best effort and must not change the timing of
+    // the reset below.
+    unawaited(_removeExportLeftover(ref.read(backupDirectoryProvider)));
 
     // Nothing is in flight after this, and later writes wait for the release.
     await queue.hold();
@@ -159,3 +166,13 @@ final deleteAllDataProvider = Provider<Future<void> Function()>((ref) {
   // clears its own re-entry guard, while the wipe is still going).
   return () => running ??= wipe().whenComplete(() => running = null);
 });
+
+Future<void> _removeExportLeftover(
+  Future<Directory> Function() directory,
+) async {
+  try {
+    await deleteBackupDirectory(await directory());
+  } on Object {
+    // No temporary directory to look in: nothing to delete.
+  }
+}

@@ -66,7 +66,7 @@ enum ImportResult {
 
 /// One import: [pick] a file and validate it, then [apply] it after the user
 /// confirmed.
-final class ImportSession {
+class ImportSession {
   ImportSession._(this._ref, this._shared);
 
   final Ref _ref;

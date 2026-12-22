@@ -1,5 +1,5 @@
-// ZOD-SET-005: the Your data panel: Export and Import shown but disabled, and
-// Delete all data behind a confirmation dialog whose confirm calls a hook.
+// ZOD-SET-005: the Your data panel: Export, Import and Delete all data behind a
+// confirmation dialog whose confirm calls a hook (Export and Import: ZOD-DAT-008).
 import 'dart:async';
 
 import 'package:astro_mobile/src/settings/delete_all_data.dart';
@@ -85,17 +85,14 @@ void main() {
     expect(find.text('מחיקה'), findsOneWidget);
   });
 
-  testWidgets('Export and Import are disabled and do nothing', (tester) async {
+  testWidgets('Export and Import are enabled (ZOD-DAT-008)', (tester) async {
     final semantics = tester.ensureSemantics();
     await _pump(tester, _Hook());
     for (final label in ['Export', 'Import']) {
-      expect(_enabled(tester, _button(label)), isFalse, reason: label);
-      await tester.tap(_button(label), warnIfMissed: false);
-      await tester.pumpAndSettle();
-      expect(_dialog(), findsNothing);
+      expect(_enabled(tester, _button(label)), isTrue, reason: label);
       expect(
         tester.getSemantics(_button(label)),
-        isSemantics(isButton: true, hasEnabledState: true, isEnabled: false),
+        isSemantics(isButton: true, hasEnabledState: true, isEnabled: true),
         reason: label,
       );
     }

@@ -1030,4 +1030,128 @@ class ZodiannLocalizationsHe extends ZodiannLocalizations {
 
   @override
   String get savedDeleteConfirm => 'מחיקה';
+
+  @override
+  String get settingsDataImportConfirmTitle => 'לייבא את הגיבוי?';
+
+  @override
+  String settingsDataImportConfirmMessage(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ריבועים יתווספו',
+      two: 'שני ריבועים יתווספו',
+      one: 'ריבוע אחד יתווסף',
+      zero: 'לא יתווספו ריבועים',
+    );
+    return '$_temp0, וההגדרות הנוכחיות שלכם יוחלפו. הריבועים השמורים שלכם יישארו.';
+  }
+
+  @override
+  String get settingsDataImportCancel => 'ביטול';
+
+  @override
+  String get settingsDataImportDoneTitle => 'הגיבוי יובא';
+
+  @override
+  String settingsDataImportDoneMessage(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'נוספו $count ריבועים',
+      two: 'נוספו שני ריבועים',
+      one: 'נוסף ריבוע אחד',
+      zero: 'לא נוספו ריבועים',
+    );
+    return '$_temp0, וההגדרות הוחלפו.';
+  }
+
+  @override
+  String get settingsDataImportRejectedTitle => 'אי אפשר לייבא את הקובץ';
+
+  @override
+  String get settingsDataImportNotJson =>
+      'אי אפשר לקרוא את הקובץ כגיבוי. לא יובא דבר.';
+
+  @override
+  String get settingsDataImportNotABackup =>
+      'הקובץ אינו גיבוי של Zodiann. לא יובא דבר.';
+
+  @override
+  String get settingsDataImportNoVersion =>
+      'בגיבוי אין מספר גרסה, ולכן אי אפשר לקרוא אותו בבטחה. לא יובא דבר.';
+
+  @override
+  String get settingsDataImportNewerVersion =>
+      'הגיבוי נוצר בגרסה חדשה יותר של Zodiann. עדכנו את האפליקציה ונסו שוב. לא יובא דבר.';
+
+  @override
+  String get settingsDataImportInvalid => 'הגיבוי פגום או חסר. לא יובא דבר.';
+
+  @override
+  String settingsDataImportTooLarge(int mb) {
+    return 'הקובץ גדול מדי לגיבוי (המגבלה היא ${mb}MB). לא יובא דבר.';
+  }
+
+  @override
+  String settingsDataImportTooManySquares(int max) {
+    return 'בגיבוי יש יותר מ-$max ריבועים, יותר ממה ש-Zodiann יכולה לשמור. לא יובא דבר.';
+  }
+
+  @override
+  String get settingsDataImportCapTitle => 'אין מספיק מקום';
+
+  @override
+  String settingsDataImportCapMessage(int inFile, int stored, int max) {
+    String _temp0 = intl.Intl.pluralLogic(
+      inFile,
+      locale: localeName,
+      other: '$inFile ריבועים',
+      two: 'שני ריבועים',
+      one: 'ריבוע אחד',
+    );
+    return 'בגיבוי יש $_temp0, ושמורים אצלכם כבר $stored. זה יעבור את המגבלה של $max. לא יובא דבר. מחקו כמה ריבועים שמורים ונסו שוב.';
+  }
+
+  @override
+  String get settingsDataImportFullMessage =>
+      'הריבועים השמורים התמלאו לפני שהייבוא הסתיים. לא יובא דבר. מחקו כמה ריבועים שמורים ונסו שוב.';
+
+  @override
+  String get settingsDataImportPartialTitle => 'הייבוא לא הושלם';
+
+  @override
+  String get settingsDataImportPartialMessage =>
+      'הריבועים נוספו, אבל אי אפשר היה להחליף את ההגדרות.';
+
+  @override
+  String get settingsDataImportFailedTitle => 'הייבוא נכשל';
+
+  @override
+  String get settingsDataImportFailedMessage => 'לא יובא דבר. נסו שוב.';
+
+  @override
+  String get settingsDataExportFailedTitle => 'הייצוא נכשל';
+
+  @override
+  String get settingsDataExportFailedMessage =>
+      'אי אפשר היה ליצור את הגיבוי. נסו שוב.';
+
+  @override
+  String get settingsDataExportSkippedTitle => 'חלק מהריבועים חסרים';
+
+  @override
+  String settingsDataExportSkippedMessage(int skipped) {
+    String _temp0 = intl.Intl.pluralLogic(
+      skipped,
+      locale: localeName,
+      other: '$skipped ריבועים שמורים לא נקראו ואינם',
+      two: 'שני ריבועים שמורים לא נקראו ואינם',
+      one: 'ריבוע שמור אחד לא נקרא ואינו',
+    );
+    return '$_temp0 בגיבוי.';
+  }
+
+  @override
+  String get settingsDataResultOk => 'אישור';
 }

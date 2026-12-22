@@ -1334,5 +1334,77 @@
   "savedDeleteCancel": "Cancel",
   "@savedDeleteCancel": { "description": "Cancel button of the saved-square delete confirmation (ZOD-DAT-004)." },
   "savedDeleteConfirm": "Delete",
-  "@savedDeleteConfirm": { "description": "Danger button that deletes the saved square (ZOD-DAT-004)." }
+  "@savedDeleteConfirm": { "description": "Danger button that deletes the saved square (ZOD-DAT-004)." },
+  "settingsDataImportConfirmTitle": "Import this backup?",
+  "@settingsDataImportConfirmTitle": { "description": "Title of the confirmation shown after a backup file was checked and before anything is imported (ZOD-DAT-008; not in the mock)." },
+  "settingsDataImportConfirmMessage": "{count, plural, =0{No squares will be added} =1{1 square will be added} other{{count} squares will be added}}, and your current settings will be replaced. Your saved squares are kept.",
+  "@settingsDataImportConfirmMessage": {
+    "description": "Body of the import confirmation: how many squares the file adds and that the settings are replaced (ZOD-DAT-008).",
+    "placeholders": { "count": { "type": "int", "example": "12" } }
+  },
+  "settingsDataImportCancel": "Cancel",
+  "@settingsDataImportCancel": { "description": "Cancel button of the import confirmation (ZOD-DAT-008)." },
+  "settingsDataImportDoneTitle": "Backup imported",
+  "@settingsDataImportDoneTitle": { "description": "Title of the message shown after a successful import (ZOD-DAT-008)." },
+  "settingsDataImportDoneMessage": "{count, plural, =0{No squares were added} =1{1 square was added} other{{count} squares were added}}, and your settings were replaced.",
+  "@settingsDataImportDoneMessage": {
+    "description": "Body of the message shown after a successful import (ZOD-DAT-008).",
+    "placeholders": { "count": { "type": "int", "example": "12" } }
+  },
+  "settingsDataImportRejectedTitle": "This file can't be imported",
+  "@settingsDataImportRejectedTitle": { "description": "Title of the message shown when the chosen file is not a usable backup (ZOD-DAT-008)." },
+  "settingsDataImportNotJson": "This file can't be read as a backup. Nothing was imported.",
+  "@settingsDataImportNotJson": { "description": "The file is not readable JSON text (ZOD-DAT-008)." },
+  "settingsDataImportNotABackup": "This file is not a Zodiann backup. Nothing was imported.",
+  "@settingsDataImportNotABackup": { "description": "The file is JSON but not a Zodiann backup (ZOD-DAT-008)." },
+  "settingsDataImportNoVersion": "This backup has no version number, so it can't be read safely. Nothing was imported.",
+  "@settingsDataImportNoVersion": { "description": "The backup's version field is missing or not a whole number (ZOD-DAT-008)." },
+  "settingsDataImportNewerVersion": "This backup was made by a newer version of Zodiann. Update the app and try again. Nothing was imported.",
+  "@settingsDataImportNewerVersion": { "description": "The backup's version is newer than this app understands (ZOD-DAT-008)." },
+  "settingsDataImportInvalid": "This backup is damaged or incomplete. Nothing was imported.",
+  "@settingsDataImportInvalid": { "description": "A setting or square in the backup is malformed (ZOD-DAT-008)." },
+  "settingsDataImportTooLarge": "This file is too large to be a backup (the limit is {mb} MB). Nothing was imported.",
+  "@settingsDataImportTooLarge": {
+    "description": "The file is larger than the size limit (ZOD-DAT-008).",
+    "placeholders": { "mb": { "type": "int", "example": "5" } }
+  },
+  "settingsDataImportTooManySquares": "This backup holds more than {max} squares, which is more than Zodiann can keep. Nothing was imported.",
+  "@settingsDataImportTooManySquares": {
+    "description": "The backup holds more squares than the cap, so it could never fit (DATA-2; ZOD-DAT-008).",
+    "placeholders": { "max": { "type": "int", "example": "100" } }
+  },
+  "settingsDataImportCapTitle": "Not enough room",
+  "@settingsDataImportCapTitle": { "description": "Title of the message shown when the backup's squares would pass the saved-squares cap (DATA-2; ZOD-DAT-008)." },
+  "settingsDataImportCapMessage": "The backup has {inFile, plural, =1{1 square} other{{inFile} squares}} and you already have {stored} saved. That would pass the limit of {max}. Nothing was imported. Delete some saved squares and try again.",
+  "@settingsDataImportCapMessage": {
+    "description": "Body of the cap message: the backup's squares plus the stored ones would pass the cap (DATA-2; ZOD-DAT-008).",
+    "placeholders": {
+      "inFile": { "type": "int", "example": "30" },
+      "stored": { "type": "int", "example": "80" },
+      "max": { "type": "int", "example": "100" }
+    }
+  },
+  "settingsDataImportFullMessage": "Your saved squares filled up before the import finished. Nothing was imported. Delete some saved squares and try again.",
+  "@settingsDataImportFullMessage": { "description": "The store became full between checking the file and importing it (DATA-2; ZOD-DAT-008)." },
+  "settingsDataImportPartialTitle": "Import incomplete",
+  "@settingsDataImportPartialTitle": { "description": "Title of the message shown when the squares were added but the settings could not be replaced (ZOD-DAT-008)." },
+  "settingsDataImportPartialMessage": "The squares were added, but your settings could not be replaced.",
+  "@settingsDataImportPartialMessage": { "description": "Body of the incomplete-import message (ZOD-DAT-008)." },
+  "settingsDataImportFailedTitle": "Import failed",
+  "@settingsDataImportFailedTitle": { "description": "Title of the message shown when the import failed and nothing was imported (ZOD-DAT-008)." },
+  "settingsDataImportFailedMessage": "Nothing was imported. Please try again.",
+  "@settingsDataImportFailedMessage": { "description": "Body of the failed-import message (ZOD-DAT-008)." },
+  "settingsDataExportFailedTitle": "Export failed",
+  "@settingsDataExportFailedTitle": { "description": "Title of the message shown when the backup could not be made (ZOD-DAT-008)." },
+  "settingsDataExportFailedMessage": "The backup could not be made. Please try again.",
+  "@settingsDataExportFailedMessage": { "description": "Body of the failed-export message (ZOD-DAT-008)." },
+  "settingsDataExportSkippedTitle": "Some squares are missing",
+  "@settingsDataExportSkippedTitle": { "description": "Title of the note shown after an export that left out squares that could not be read (ZOD-DAT-008)." },
+  "settingsDataExportSkippedMessage": "{skipped, plural, =1{1 saved square could not be read and is} other{{skipped} saved squares could not be read and are}} not in the backup.",
+  "@settingsDataExportSkippedMessage": {
+    "description": "Body of the note about unreadable squares left out of the backup (ZOD-DAT-008).",
+    "placeholders": { "skipped": { "type": "int", "example": "2" } }
+  },
+  "settingsDataResultOk": "OK",
+  "@settingsDataResultOk": { "description": "Button that closes the export and import messages (ZOD-DAT-008)." }
 }
