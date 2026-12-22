@@ -55,7 +55,7 @@ Out: rename (DAT-003), delete (DAT-004), the storage-layer cap (DAT-006), last-s
 **Files:** `apps/astro_mobile/test/saved/open_saved_square_test.dart`.
 
 - [ ] Round trip: change the Square screen (dates mode, anchor with offset +330, size 15, `stepHours` 6), save through the real save flow, change the screen to something else (numbers, size 9), open the saved row, and assert `squareStateProvider` has the saved mode, anchor (`==`, so instant and offset), size and `stepHours`; repeat for numbers and for date and time.
-- [ ] Time zone: save an anchor that is **not today** (so a wrong implementation that recomputes with `todayAnchor(clock, zone)` at load fails), then override `squareTimeZoneProvider` with a fake `LocalTimeZone` (defined in the test file) whose offset differs from the saved one, and a second fake whose offset for the same instant differs (a DST shift). Open the row; assert the state's anchor `==` the saved one (instant and offset). Dates mode: the anchor field's text and `squareCellLabel` (from `square_cell_labels.dart`, called with the loaded state and the overridden zone; the board is canvas-painted, so no `Text` is findable) give the saved dates for the centre and a neighbouring cell. Date and time: the same anchor equality holds, and the labels follow the device zone (documented behaviour).
+- [ ] Time zone: save an anchor that is **not today** (so a wrong implementation that recomputes with `todayAnchor(clock, zone)` at load fails), then override `squareTimeZoneProvider` with a fake `LocalTimeZone` (defined in the test file) whose offset differs from the saved one, and a second fake whose offset for the same instant differs (a DST shift). Open the row; assert the state's anchor `==` the saved one (instant and offset). Dates mode: the anchor field's text and `squareCellLabel` (from `package:feature_square/feature_square.dart`, defined in `canvas/square_cell_label.dart`; named args `mode`, `anchor`, `n`, `stepHours`, `zone`; returns a `SquareCellLabel` with `primary` and `secondary` and `==`; called with the loaded state and the overridden zone; the board is canvas-painted, so no `Text` is findable) give the saved dates for the centre and a neighbouring cell (compare the labels). `FixedOffsetTimeZone` from `gann_core` can serve as the fake zone for the offset change. Date and time: the same anchor equality holds, and the labels follow the device zone (documented behaviour).
 - [ ] The saved config's `highlights`, `spiralStart` and `spiralRotation` equal the defaults (lossless omission, D2).
 - [ ] Fresh screen: the Square screen mounted after Open shows the loaded size in the size control (Custom for a non-preset side), the mode control, and the anchor field text.
 - [ ] Run `cd apps/astro_mobile; ../../.fvm/flutter_sdk/bin/flutter test test/saved test/navigation`, then commit: `test(ZOD-DAT-005): a saved square opens identical, across time zones`, with the attribution lines.
@@ -97,5 +97,14 @@ Verdict: needs user decision. No Critical findings.
 - **I4 (Important), DAT-002 criterion 1 ticked on defaults only:** applied (default-equality assertion, Task 3; see U1).
 - **M1 (Minor), Open with no store or a save in flight:** applied (Task 2). **M2 (Minor), exact commands and expected output:** applied (Tasks 1, 2, 5). **M3 (Minor), wording on import and the mount test:** applied (D2, Task 2). **M4 (Minor), stale `AppRoute` comment:** applied (Task 2).
 - **Needs user decision:** U1 spiral and highlight restore; U2 confirmation before replacing the square (both under Open items). Neither is resolved by the orchestrator.
+
+Open items: U1, U2.
+
+### Round 2
+
+Verdict: needs user decision (U1, U2 only). No Critical or Important findings; all round 1 corrections verified.
+
+- **M5 (Minor), wrong file for `squareCellLabel`:** applied (Task 3 names `canvas/square_cell_label.dart`, its arguments and the `FixedOffsetTimeZone` fake).
+- If U1 option (a) is chosen, the DAT-005 and DAT-002 criterion ticks state in the task Notes that highlights and spiral are lossless only because they are defaults today.
 
 Open items: U1, U2.
