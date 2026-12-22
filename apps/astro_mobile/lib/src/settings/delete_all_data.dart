@@ -50,8 +50,8 @@ import 'square_defaults_store.dart';
 /// the language re-detection does not stop the reset (the language then falls
 /// back to the device language, without saving it).
 ///
-/// Saved squares are reached through [squareStoreProvider], which nothing binds
-/// until ZOD-DAT-002; with none bound they are skipped.
+/// Saved squares are reached through [squareStoreProvider], which startup binds
+/// (ZOD-DAT-002); with none bound (it could not be opened) they are skipped.
 final deleteAllDataProvider = Provider<Future<void> Function()>((ref) {
   Future<void>? running;
   Future<void> wipe() async {
