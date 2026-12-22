@@ -190,4 +190,60 @@ void main() {
       expect(config(), isNot(config(highlights: [customRule])));
     });
   });
+
+  group('SquareConfig.renamed', () {
+    final later = DateTime.utc(2026, 12, 1, 10);
+
+    test('changes only the name and updatedAt', () {
+      final original = SquareConfig(
+        id: 'sq-9',
+        name: 'Old',
+        mode: SquareMode.datetime,
+        anchor: anchorIndia,
+        stepHours: 6,
+        size: 15,
+        spiralStart: SpiralStart.right,
+        spiralRotation: SpiralRotation.ccw,
+        highlights: [customRule],
+        createdAt: created,
+        updatedAt: updated,
+      );
+
+      final r = original.renamed('New', later);
+
+      expect(r.name, 'New');
+      expect(r.updatedAt, later);
+      expect(r.id, original.id);
+      expect(r.mode, original.mode);
+      expect(r.anchor, original.anchor);
+      expect(r.anchor!.offsetMinutes, 330);
+      expect(r.stepHours, 6);
+      expect(r.size, 15);
+      expect(r.spiralStart, SpiralStart.right);
+      expect(r.spiralRotation, SpiralRotation.ccw);
+      expect(r.highlights, [customRule]);
+      expect(r.createdAt, created);
+      expect(original.name, 'Old');
+      expect(original.updatedAt, updated);
+    });
+
+    test('works for a numbers square without an anchor', () {
+      final r = config().renamed('N', later);
+
+      expect(r.anchor, isNull);
+      expect(r.name, 'N');
+    });
+
+    test('rejects an empty name and a non-UTC time', () {
+      expect(() => config().renamed('', later), throwsArgumentError);
+      expect(
+        () => config().renamed('x', DateTime(2026, 12, 1)),
+        throwsArgumentError,
+      );
+    });
+
+    test('accepts a whitespace-only name: the caller must validate', () {
+      expect(config().renamed('   ', later).name, '   ');
+    });
+  });
 }
