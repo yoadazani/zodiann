@@ -268,6 +268,11 @@ void main() {
       await _confirm(tester);
       expect(find.text('Saved squares are full'), findsOneWidget);
       expect(store.saved, isEmpty);
+      expect(tester.widget<ZodiannButton>(_saveButton).onPressed, isNull);
+      await tester.tap(find.widgetWithText(ZodiannButton, 'OK'));
+      await tester.pumpAndSettle();
+      // The flow ended: Save works again.
+      expect(tester.widget<ZodiannButton>(_saveButton).onPressed, isNotNull);
     });
   });
 
