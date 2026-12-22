@@ -68,7 +68,10 @@ class _Rig {
       return exportResult;
     }),
     if (session != null) importBackupProvider.overrideWithValue(() => session!),
-    deleteAllDataProvider.overrideWithValue(() async => deletes++),
+    deleteAllDataProvider.overrideWithValue(() async {
+      deletes++;
+      return DeleteAllResult.done;
+    }),
   ];
 }
 

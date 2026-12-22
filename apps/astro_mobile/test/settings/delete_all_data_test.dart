@@ -121,9 +121,9 @@ class _Rig {
 
   /// Runs the wipe, then lets the reporter's stream deliver (a broadcast
   /// stream delivers after the event is added).
-  Future<void> wipe() async {
+  Future<DeleteAllResult> wipe() async {
     try {
-      await container.read(deleteAllDataProvider)();
+      return await container.read(deleteAllDataProvider)();
     } finally {
       await Future<void>.delayed(Duration.zero);
     }
@@ -256,6 +256,45 @@ void main() {
       expect(rig.failures, hasLength(1));
     },
   );
+
+  group('another operation holds the settings queue (M2)', () {
+    test('the wipe says busy, touches nothing, and works once it is free', () async {
+      final squares = FakeSquareStore([savedSquare('a')]);
+      final rig = _Rig(
+        settings: MemorySettingsStore({'language': 'he', 'theme': 'light'}),
+        squares: squares,
+      );
+      rig.container
+          .read(themeModeProvider.notifier)
+          .replaceWith(ThemeMode.light);
+      final queue = rig.container.read(settingsWriteQueueProvider);
+      await queue.hold();
+
+      expect(await rig.wipe(), DeleteAllResult.busy);
+      expect(rig.settings.clears, 0);
+      expect(squares.deleteAllCalls, 0);
+      expect(rig.settings.values, {'language': 'he', 'theme': 'light'});
+      expect(rig.container.read(themeModeProvider), ThemeMode.light);
+      expect(rig.failures, isEmpty);
+
+      // The holder is unaffected: it can still release, and a wipe then works.
+      queue.release(discard: false);
+      expect(await rig.wipe(), DeleteAllResult.done);
+      expect(squares.deleteAllCalls, 1);
+      expect(rig.container.read(themeModeProvider), ThemeMode.system);
+    });
+
+    test('a busy wipe does not leave a joined call stuck', () async {
+      final rig = _Rig(squares: FakeSquareStore([]));
+      final queue = rig.container.read(settingsWriteQueueProvider);
+      await queue.hold();
+      final wipe = rig.container.read(deleteAllDataProvider);
+      final results = await Future.wait([wipe(), wipe()]);
+      expect(results, [DeleteAllResult.busy, DeleteAllResult.busy]);
+      queue.release(discard: false);
+      expect(await rig.wipe(), DeleteAllResult.done);
+    });
+  });
 
   group('partial failure: each state follows its own operation', () {
     test(

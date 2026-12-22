@@ -15,10 +15,12 @@ import 'settings_harness.dart';
 class _Hook {
   int calls = 0;
   Future<void> Function()? body;
+  DeleteAllResult result = DeleteAllResult.done;
 
-  Future<void> call() async {
+  Future<DeleteAllResult> call() async {
     calls++;
     await body?.call();
+    return result;
   }
 }
 
@@ -187,6 +189,47 @@ void main() {
     await tester.tap(_cancel());
     await tester.pumpAndSettle();
     expect(_enabled(tester, _button('Delete')), isTrue);
+  });
+
+  testWidgets('a busy wipe says so and frees the button (en)', (tester) async {
+    final hook = _Hook()..result = DeleteAllResult.busy;
+    await _pump(tester, hook);
+    await _openDialog(tester);
+    await tester.tap(_confirm());
+    await tester.pumpAndSettle();
+    expect(find.text('Another operation is running'), findsOneWidget);
+    expect(
+      find.text(
+        'Nothing was deleted, because an import is still running. '
+        'Wait for it to finish and try again.',
+      ),
+      findsOneWidget,
+    );
+    await tester.tap(find.widgetWithText(ZodiannButton, 'OK'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ZodiannDialog), findsNothing);
+    expect(_enabled(tester, _button('Delete')), isTrue);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a busy wipe says so (he)', (tester) async {
+    final hook = _Hook()..result = DeleteAllResult.busy;
+    await _pump(tester, hook, locale: const Locale('he'));
+    await tester.tap(_button('מחיקה'));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: _dialog(),
+        matching: find.widgetWithText(ZodiannButton, 'מחיקת כל הנתונים'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('פעולה אחרת מתבצעת'), findsOneWidget);
+    expect(
+      find.text('לא נמחק דבר, כי ייבוא עדיין מתבצע. המתינו לסיומו ונסו שוב.'),
+      findsOneWidget,
+    );
+    expect(find.widgetWithText(ZodiannButton, 'אישור'), findsOneWidget);
   });
 
   testWidgets('a hook that throws still frees the button', (tester) async {

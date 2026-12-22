@@ -61,6 +61,10 @@ class MemorySettingsStore implements SettingsStore {
   /// were (the real store restores them).
   Object? replaceError;
 
+  /// With [replaceError] set: values left in the store when the replace fails,
+  /// as when the real store's restore of the old snapshot failed too.
+  Map<String, Object>? replacePartial;
+
   /// While set, [replaceAll] waits for it before storing.
   Completer<void>? replaceGate;
 
@@ -76,7 +80,10 @@ class MemorySettingsStore implements SettingsStore {
   Future<void> replaceAll(Map<String, Object> next) async {
     replaces++;
     if (replaceGate != null) await replaceGate!.future;
-    if (replaceError != null) throw replaceError!;
+    if (replaceError != null) {
+      if (replacePartial != null) values.addAll(replacePartial!);
+      throw replaceError!;
+    }
     values
       ..clear()
       ..addAll(next);

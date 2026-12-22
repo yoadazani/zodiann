@@ -1406,5 +1406,9 @@
     "placeholders": { "skipped": { "type": "int", "example": "2" } }
   },
   "settingsDataResultOk": "OK",
-  "@settingsDataResultOk": { "description": "Button that closes the export and import messages (ZOD-DAT-008)." }
+  "@settingsDataResultOk": { "description": "Button that closes the export and import messages (ZOD-DAT-008)." },
+  "settingsDataDeleteBusyTitle": "Another operation is running",
+  "@settingsDataDeleteBusyTitle": { "description": "Title of the message shown when Delete all data is confirmed while an import is still running (ZOD-DAT-008)." },
+  "settingsDataDeleteBusyMessage": "Nothing was deleted, because an import is still running. Wait for it to finish and try again.",
+  "@settingsDataDeleteBusyMessage": { "description": "Message shown when Delete all data is confirmed while an import is still running; nothing was deleted (ZOD-DAT-008)." }
 }

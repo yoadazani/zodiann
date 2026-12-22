@@ -19,6 +19,17 @@ import '../storage/storage_failure.dart';
 import '../theme/theme_mode_provider.dart';
 import 'square_defaults_store.dart';
 
+/// How "Delete all data" ended (ZOD-DAT-008).
+enum DeleteAllResult {
+  /// The wipe ran (a storage failure in it is reported to the banner and still
+  /// counts as run).
+  done,
+
+  /// Another operation (an import) holds the settings write queue, so nothing
+  /// was touched: the user can try again once it has finished.
+  busy,
+}
+
 /// What confirming "Delete all data" does (ZOD-DAT-010; DATA-10, L-2).
 ///
 /// The Your data panel owns the button, the confirmation dialog and the
@@ -54,23 +65,34 @@ import 'square_defaults_store.dart';
 ///
 /// Saved squares are reached through [squareStoreProvider], which startup binds
 /// (ZOD-DAT-002); with none bound (it could not be opened) they are skipped.
-final deleteAllDataProvider = Provider<Future<void> Function()>((ref) {
-  Future<void>? running;
-  Future<void> wipe() async {
+///
+/// When an import already holds the settings queue the wipe does nothing and
+/// returns [DeleteAllResult.busy] (the import and the wipe must not interleave).
+final deleteAllDataProvider = Provider<Future<DeleteAllResult> Function()>((
+  ref,
+) {
+  Future<DeleteAllResult>? running;
+  Future<DeleteAllResult> wipe() async {
     final theme = ref.read(themeModeProvider.notifier);
     final defaults = ref.read(squareDefaultsSettingProvider.notifier);
     final settingsStore = ref.read(settingsStoreProvider);
     final squareStore = ref.read(squareStoreProvider);
     final reporter = ref.read(storageFailureReporterProvider);
     final queue = ref.read(settingsWriteQueueProvider);
+
+    // Nothing is in flight after this, and later writes wait for the release.
+    // An import holds the queue too: then nothing is touched (not even the
+    // export leftovers below) and the caller is told.
+    try {
+      await queue.hold();
+    } on StateError {
+      return DeleteAllResult.busy;
+    }
     // ZOD-DAT-008: the app's own temporary export file goes too (a copy the
     // user saved elsewhere is theirs and is never touched). Not awaited and it
     // never fails the wipe: it is best effort and must not change the timing of
     // the reset below.
     unawaited(_removeExportLeftover(ref.read(backupDirectoryProvider)));
-
-    // Nothing is in flight after this, and later writes wait for the release.
-    await queue.hold();
     var settingsCleared = settingsStore == null;
     try {
       Object? settingsBug;
@@ -160,6 +182,7 @@ final deleteAllDataProvider = Provider<Future<void> Function()>((ref) {
     } finally {
       queue.release(discard: settingsCleared);
     }
+    return DeleteAllResult.done;
   }
 
   // A second call while a wipe runs joins it (the panel can be rebuilt, which

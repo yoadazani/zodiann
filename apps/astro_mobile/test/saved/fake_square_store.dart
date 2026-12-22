@@ -127,8 +127,15 @@ class FakeSquareStore implements SquareStore {
   /// writer filled the store between `pick` and `apply`).
   Object? addAllErrorOnce;
 
+  /// Thrown by `addAll()` after the squares were stored: the outcome a caller
+  /// cannot tell from a failure before them (a commit followed by an error).
+  Object? addAllErrorAfterStoring;
+
   /// While set, `addAll()` waits for it first.
   Completer<void>? addAllGate;
+
+  /// How many times `deleteAll()` ran.
+  int deleteAllCalls = 0;
 
   /// Every list passed to a successful `addAll()`.
   final List<List<SquareConfig>> added = [];
@@ -156,6 +163,8 @@ class FakeSquareStore implements SquareStore {
     if (clash.isNotEmpty) throw DuplicateSquareIdException(clash);
     squares.insertAll(0, configs);
     added.add(configs);
+    final after = addAllErrorAfterStoring;
+    if (after != null) throw after;
   }
 
   @override
@@ -171,7 +180,10 @@ class FakeSquareStore implements SquareStore {
   }
 
   @override
-  Future<void> deleteAll() async {}
+  Future<void> deleteAll() async {
+    deleteAllCalls++;
+    squares.clear();
+  }
 
   @override
   Future<void> close() async {}

@@ -256,7 +256,15 @@ class _YourDataPanelState extends ConsumerState<YourDataPanel> {
       },
     );
     // Only an explicit `true` is consent; a dismissal gives null.
-    if (confirmed == true) await deleteAll();
+    if (confirmed != true) return;
+    final result = await deleteAll();
+    if (result == DeleteAllResult.busy && mounted) {
+      final l = ZodiannLocalizations.of(context);
+      await _notice(
+        l.settingsDataDeleteBusyTitle,
+        l.settingsDataDeleteBusyMessage,
+      );
+    }
   }, 'while deleting all data');
 
   @override

@@ -1154,4 +1154,11 @@ class ZodiannLocalizationsHe extends ZodiannLocalizations {
 
   @override
   String get settingsDataResultOk => 'אישור';
+
+  @override
+  String get settingsDataDeleteBusyTitle => 'פעולה אחרת מתבצעת';
+
+  @override
+  String get settingsDataDeleteBusyMessage =>
+      'לא נמחק דבר, כי ייבוא עדיין מתבצע. המתינו לסיומו ונסו שוב.';
 }

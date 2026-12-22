@@ -6,6 +6,8 @@ import 'package:astro_mobile/src/backup/import_backup.dart';
 import 'package:astro_mobile/src/localization/app_locale_provider.dart';
 import 'package:astro_mobile/src/localization/device_locales_provider.dart';
 import 'package:astro_mobile/src/saved/save_current_square.dart';
+import 'package:astro_mobile/src/saved/saved_squares_provider.dart';
+import 'package:astro_mobile/src/settings/delete_all_data.dart';
 import 'package:astro_mobile/src/settings/square_defaults_store.dart';
 import 'package:astro_mobile/src/storage/settings_store_provider.dart';
 import 'package:astro_mobile/src/storage/settings_write_queue.dart';
@@ -72,6 +74,14 @@ String _backup({
   settings: settings,
   squares: squares,
 ).encode();
+
+/// Runs [body] and returns the bugs it reported to the zone (a bug is reported,
+/// not thrown, when the user must still be told what did happen).
+Future<List<Object>> _bugsReportedBy(Future<void> Function() body) async {
+  final bugs = <Object>[];
+  await runZonedGuarded(body, (error, _) => bugs.add(error));
+  return bugs;
+}
 
 void main() {
   late _Rig rig;
@@ -381,6 +391,172 @@ void main() {
     });
   });
 
+  group('a failed settings replace (M1)', () {
+    Future<ImportSession> start(Map<String, Object> disk) async {
+      rig = _Rig(
+        settings: disk,
+        pickText: _backup(
+          settings: {'theme': 'light', 'language': 'he'},
+          squares: [fakeSquare('a')],
+        ),
+      );
+      rig.settings
+        ..replaceError = _down
+        ..replaceGate = Completer<void>();
+      final session = rig.session();
+      await session.pick();
+      return session;
+    }
+
+    test(
+      'a setting changed meanwhile stays on screen and reaches disk',
+      () async {
+        final session = await start({'theme': 'dark', 'language': 'en'});
+        final done = session.apply();
+        await Future<void>.delayed(Duration.zero);
+        rig.container.read(themeModeProvider.notifier).set(ThemeMode.light);
+        rig.settings.replaceGate!.complete();
+        expect(await done, ImportResult.squaresAddedSettingsFailed);
+        final queue = rig.container.read(settingsWriteQueueProvider);
+        await queue.idle();
+        expect(rig.settings.values['theme'], 'light');
+        expect(
+          rig.theme,
+          ThemeMode.light,
+          reason: 'the tap is not overwritten',
+        );
+        expect(rig.locale, const Locale('en'));
+        // Released exactly once: the queue is free for the next operation.
+        await queue.hold();
+        queue.release(discard: false);
+      },
+    );
+
+    test(
+      'the same when the old settings could not be restored either',
+      () async {
+        final session = await start({'theme': 'dark', 'language': 'en'});
+        rig.settings.replacePartial = {'language': 'he'};
+        final done = session.apply();
+        await Future<void>.delayed(Duration.zero);
+        rig.container.read(themeModeProvider.notifier).set(ThemeMode.light);
+        rig.settings.replaceGate!.complete();
+        expect(await done, ImportResult.squaresAddedSettingsFailed);
+        await rig.container.read(settingsWriteQueueProvider).idle();
+        expect(rig.settings.values, {'theme': 'light', 'language': 'he'});
+        expect(rig.theme, ThemeMode.light);
+        expect(
+          rig.locale,
+          const Locale('he'),
+          reason: 'the screen follows the disk',
+        );
+      },
+    );
+
+    test(
+      'a held write that fails to save leaves the screen on the disk',
+      () async {
+        final session = await start({'theme': 'dark', 'language': 'en'});
+        final done = session.apply();
+        await Future<void>.delayed(Duration.zero);
+        rig.settings.writeError = _down;
+        rig.container.read(themeModeProvider.notifier).set(ThemeMode.light);
+        rig.settings.replaceGate!.complete();
+        expect(await done, ImportResult.squaresAddedSettingsFailed);
+        await rig.container.read(settingsWriteQueueProvider).idle();
+        expect(rig.settings.values['theme'], 'dark');
+        expect(rig.theme, ThemeMode.dark);
+      },
+    );
+  });
+
+  group('a bug after the squares were added (M3)', () {
+    Future<void> watchSaved() async {
+      final keep = rig.container.listen(savedSquaresProvider, (_, _) {});
+      addTearDown(keep.close);
+      expect(await rig.container.read(savedSquaresProvider.future), isEmpty);
+    }
+
+    Future<List<String>> savedIds() async => [
+      for (final s in await rig.container.read(savedSquaresProvider.future))
+        s.id,
+    ];
+
+    test(
+      'a bug replacing the settings still says the squares were added',
+      () async {
+        rig = _Rig(
+          pickText: _backup(
+            settings: {'theme': 'light'},
+            squares: [fakeSquare('a')],
+          ),
+        );
+        rig.settings.replaceError = StateError('bug');
+        await watchSaved();
+        final session = rig.session();
+        await session.pick();
+        late ImportResult result;
+        final bugs = await _bugsReportedBy(
+          () async => result = await session.apply(),
+        );
+        expect(result, ImportResult.squaresAddedSettingsFailed);
+        expect(bugs.single, isA<StateError>(), reason: 'the bug is not lost');
+        expect(await savedIds(), [
+          'a',
+        ], reason: 'the list shows what was added');
+        expect(rig.theme, ThemeMode.dark);
+        await rig.container.read(settingsWriteQueueProvider).hold();
+      },
+    );
+
+    test(
+      'a bug replacing the settings with no squares is still rethrown',
+      () async {
+        rig = _Rig(pickText: _backup(settings: {'theme': 'light'}));
+        rig.settings.replaceError = StateError('bug');
+        final session = rig.session();
+        await session.pick();
+        await expectLater(session.apply(), throwsStateError);
+        await rig.container.read(settingsWriteQueueProvider).hold();
+      },
+    );
+
+    test(
+      'a bug after the squares were stored still refreshes the list',
+      () async {
+        rig = _Rig(pickText: _backup(squares: [fakeSquare('a')]));
+        rig.squares.addAllErrorAfterStoring = StateError('bug');
+        await watchSaved();
+        final session = rig.session();
+        await session.pick();
+        await expectLater(session.apply(), throwsStateError);
+        expect(await savedIds(), ['a']);
+        await rig.container.read(settingsWriteQueueProvider).hold();
+      },
+    );
+
+    test('a bug showing the new settings does not hide the result', () async {
+      rig = _Rig(
+        pickText: _backup(
+          settings: {'theme': 'light'},
+          squares: [fakeSquare('a')],
+        ),
+      );
+      await watchSaved();
+      final session = rig.session();
+      await session.pick();
+      rig.settings.readError = StateError('show');
+      late ImportResult result;
+      final bugs = await _bugsReportedBy(
+        () async => result = await session.apply(),
+      );
+      expect(result, ImportResult.done, reason: 'the settings were replaced');
+      expect(bugs.single, isA<StateError>());
+      expect(rig.settings.values['theme'], 'light');
+      expect(await savedIds(), ['a']);
+    });
+  });
+
   group('the write queue', () {
     test('a setting changed during a successful import is discarded', () async {
       rig = _Rig(
@@ -440,6 +616,36 @@ void main() {
         expect(rig.squares.added, isEmpty);
         expect(rig.settings.replaces, 0);
         queue.release(discard: false);
+      },
+    );
+
+    test(
+      'a wipe started during an import is busy and the import finishes',
+      () async {
+        rig = _Rig(
+          pickText: _backup(
+            settings: {'theme': 'light'},
+            squares: [fakeSquare('a')],
+          ),
+        );
+        rig.settings.replaceGate = Completer<void>();
+        final session = rig.session();
+        await session.pick();
+        final done = session.apply();
+        await Future<void>.delayed(Duration.zero);
+
+        final wipe = rig.container.read(deleteAllDataProvider);
+        expect(await wipe(), DeleteAllResult.busy);
+        expect(rig.squares.deleteAllCalls, 0);
+        expect(rig.settings.clears, 0);
+
+        rig.settings.replaceGate!.complete();
+        expect(await done, ImportResult.done);
+        expect(rig.squares.squares.map((s) => s.id), ['a']);
+        expect(rig.settings.values['theme'], 'light');
+
+        expect(await wipe(), DeleteAllResult.done);
+        expect(rig.squares.squares, isEmpty);
       },
     );
 

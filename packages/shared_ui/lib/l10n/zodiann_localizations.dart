@@ -1871,6 +1871,18 @@ abstract class ZodiannLocalizations {
   /// In en, this message translates to:
   /// **'OK'**
   String get settingsDataResultOk;
+
+  /// Title of the message shown when Delete all data is confirmed while an import is still running (ZOD-DAT-008).
+  ///
+  /// In en, this message translates to:
+  /// **'Another operation is running'**
+  String get settingsDataDeleteBusyTitle;
+
+  /// Message shown when Delete all data is confirmed while an import is still running; nothing was deleted (ZOD-DAT-008).
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was deleted, because an import is still running. Wait for it to finish and try again.'**
+  String get settingsDataDeleteBusyMessage;
 }
 
 class _ZodiannLocalizationsDelegate

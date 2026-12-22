@@ -1,3 +1,5 @@
+import 'dart:async' show Zone;
+
 import 'package:feature_square/feature_square.dart' show squareStateProvider;
 import 'package:feature_wheel/feature_wheel.dart' show wheelStateProvider;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -102,9 +104,13 @@ class ImportSession {
   ///
   /// The settings write queue is held for the whole import, like the wipe: a
   /// setting changed meanwhile is discarded after a successful replace and kept
-  /// in every other outcome. Another import or a wipe holding the queue gives
-  /// [ImportResult.failed] without writing. Any other error is a bug, rethrown
-  /// after the queue is released.
+  /// in every other outcome (when the replace failed the kept writes run
+  /// before the screen is refreshed from the disk, so it shows them). Another
+  /// import or a wipe holding the queue gives [ImportResult.failed] without
+  /// writing. Any other error is a bug: rethrown after the queue is released
+  /// while nothing was stored, and reported (not thrown) once the squares are
+  /// stored, so the result still says what was added and the saved list is
+  /// refreshed either way.
   Future<ImportResult> apply() async {
     final file = _file;
     if (file == null) throw StateError('apply() needs a successful pick()');
@@ -124,7 +130,14 @@ class ImportSession {
     } on StateError {
       return ImportResult.failed;
     }
-    var discard = false;
+    // Released exactly once, whichever way the import ends.
+    var released = false;
+    void release({required bool discard}) {
+      if (released) return;
+      released = true;
+      queue.release(discard: discard);
+    }
+
     try {
       var added = 0;
       if (file.squares.isNotEmpty) {
@@ -147,24 +160,51 @@ class ImportSession {
         } on StorageException catch (failure) {
           reporter.report(failure);
           return ImportResult.failed;
+        } on Object {
+          // A bug: whether the squares were stored is unknown, so the list
+          // must read the store again before the error goes up.
+          _refreshSaved();
+          rethrow;
         }
+        // What was stored is shown whatever happens to the settings next.
+        _refreshSaved();
       }
 
       var settingsFailed = false;
       if (settingsStore != null) {
+        var replaced = false;
         try {
           await settingsStore.replaceAll(file.settings);
-          discard = true;
+          replaced = true;
         } on StorageException catch (failure) {
           reporter.report(failure);
           settingsFailed = true;
+        } on Object catch (error, stack) {
+          // A bug. With nothing added it is the import's own failure; with the
+          // squares already stored the user must still be told what happened.
+          if (added == 0) rethrow;
+          Zone.current.handleUncaughtError(error, stack);
+          settingsFailed = true;
         }
-        await _showSettings(settingsStore, replaced: !settingsFailed);
-      }
-      if (added > 0) {
-        _ref
-          ..invalidate(savedSquaresProvider)
-          ..invalidate(savedSquaresCountProvider);
+        if (!replaced) {
+          // The settings on disk are the old ones (or a partial mix when the
+          // restore failed too). Let the writes made meanwhile run first, so
+          // the screen then shows the disk and the disk holds the user's latest
+          // choice instead of the screen losing it.
+          release(discard: false);
+          await queue.idle();
+        }
+        try {
+          await _showSettings(settingsStore, replaced: replaced);
+        } on Object catch (error, stack) {
+          // The settings are on disk but the screen could not be updated: a
+          // bug, reported, and the result still says what was stored.
+          Zone.current.handleUncaughtError(error, stack);
+        }
+        // Still held until here, so a setting changed while the screen was
+        // being refreshed is dropped with the rest: the screen shows the
+        // file's settings, so the disk must hold exactly them.
+        if (replaced) release(discard: true);
       }
       if (settingsFailed) {
         return added > 0
@@ -173,8 +213,14 @@ class ImportSession {
       }
       return ImportResult.done;
     } finally {
-      queue.release(discard: discard);
+      release(discard: false);
     }
+  }
+
+  void _refreshSaved() {
+    _ref
+      ..invalidate(savedSquaresProvider)
+      ..invalidate(savedSquaresCountProvider);
   }
 
   /// Shows what is on disk now: the theme, the square defaults and the

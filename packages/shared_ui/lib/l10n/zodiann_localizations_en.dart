@@ -1151,4 +1151,11 @@ class ZodiannLocalizationsEn extends ZodiannLocalizations {
 
   @override
   String get settingsDataResultOk => 'OK';
+
+  @override
+  String get settingsDataDeleteBusyTitle => 'Another operation is running';
+
+  @override
+  String get settingsDataDeleteBusyMessage =>
+      'Nothing was deleted, because an import is still running. Wait for it to finish and try again.';
 }
