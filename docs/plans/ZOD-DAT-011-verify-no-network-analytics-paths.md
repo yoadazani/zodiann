@@ -103,7 +103,7 @@ Sequential, native (`executing-plans`). No subagents: the tasks share the ledger
 - [ ] **Step 1:** Build the release APK (`flutter build apk --release` with the pinned SDK called by path). Confirm the build output name and that it is **not** installed anywhere.
 - [ ] **Step 2:** `aapt2 dump permissions <apk>` (`/c/Users/user/AppData/Local/Android/Sdk/build-tools/36.0.0/aapt2.exe`, as in the ZOD-FND-007 plan). Expected: no `android.permission.INTERNET` or other network permission; androidx's `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` is acceptable. List every permission found; any other permission (for example from `file_picker`) is judged against DATA-7 and reported.
 - [ ] **Step 3:** `aapt2 dump badging <apk>` to confirm the package is `com.zodiann.app` (a record of what was audited, not an install).
-- [ ] **Step 3b: Shipped dependency graph.** From `apps/astro_mobile/android`, run `gradlew :app:dependencies --configuration releaseRuntimeClasspath` (a build step, not an install) and list the Maven artifacts. List the APK's dex package prefixes and `lib/*/*.so` names. Confirm none of `com/google/firebase`, `com/google/android/gms`, `okhttp3`, `io/sentry`, and no unexpected `.so`. Re-check `libsqlite3.so` (D5).
+- [ ] **Step 3b: Shipped dependency graph.** From `apps/astro_mobile/android`, run `./gradlew.bat :app:dependencies --configuration releaseRuntimeClasspath` with the JDK the Flutter build uses (a build step, not an install) and list the Maven artifacts. List the APK's dex package prefixes and `lib/*/*.so` names (`unzip -l <apk>` for the `.so` names and the `classes*.dex` files; `build-tools/36.0.0/dexdump.exe -l plain` on each dex for the package prefixes). Confirm none of `com/google/firebase`, `com/google/android/gms`, `okhttp3`, `io/sentry`, and no unexpected `.so`. Re-check `libsqlite3.so` (D5).
 - [ ] **Step 4:** Record commands, output summary and the commit in the ledger's Runtime evidence and PROGRESS. If the build is not possible on this machine, say so; do not claim the check.
 
 ### Task 5: On-device capture (owner at the phone)
@@ -141,3 +141,22 @@ Sequential, native (`executing-plans`). No subagents: the tasks share the ledger
 - **The scan reads the pub cache**, which CI has after `pub get`; the test fails loudly if a package root is missing rather than skipping.
 - **Static scan misses** reflection or obfuscated calls. Stated in D2; the capture and the permission check are the proof.
 - **iOS** is audited statically only.
+
+## Plan review
+
+Independent review by the `plan-reviewer` agent, two rounds.
+
+**Round 1: approve after corrections.** No Critical findings.
+
+| ID | Severity | Finding | Done |
+|---|---|---|---|
+| I1 | Important | Dart sources of dependencies were not scanned | Applied: `scanDart` in Tasks 1 to 3 |
+| I2 | Important | Platform scope of the closure undefined | Applied: D6 and Task 2 step 2c |
+| I3 | Important | Shipped Gradle and dex graph checked only as text | Applied: Task 4 step 3b and an acceptance row |
+| I4 | Important | Walkthrough could generate traffic under other UIDs | Applied: local-only export target, caveat, zero-delta wording |
+| I5 | Important | D5 re-derived instead of starting from the inventory entry | Applied: D5 rewritten |
+| M1 to M7 | Minor | Approval wording, aapt2, pinned dart path and RED reasons, package-root resolution, tripwire proof, engine and denylist wording | All applied |
+
+**Round 2: approve.** No Critical or Important findings; every round 1 finding confirmed resolved. Two Minor tooling points, both applied: the dex and `.so` listing tools, and `gradlew.bat`.
+
+**Open items:** none. Unverified by the reviewer: that `dumpsys netstats` gives usable per-UID counters on the phone (the plan's stated risk, with a control step and fallback).
