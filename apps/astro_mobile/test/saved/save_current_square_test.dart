@@ -104,6 +104,7 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pumpAndSettle();
     expect(find.text('Save square'), findsNothing);
+    expect(tester.widget<ZodiannButton>(_saveButton).onPressed, isNotNull);
     expect(store.saved, isEmpty);
   });
 

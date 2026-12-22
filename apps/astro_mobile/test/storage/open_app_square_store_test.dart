@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:astro_mobile/src/bootstrap.dart';
 import 'package:astro_mobile/src/storage/open_app_square_store.dart';
 import 'package:astro_mobile/src/storage/square_store_provider.dart';
+import 'package:flutter/services.dart' show MissingPluginException;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -70,12 +71,30 @@ void main() {
       expect(heard, isNotEmpty);
     });
 
-    test('a directory lookup that throws gives null, not a crash', () async {
+    test('a directory lookup that throws gives null and is reported', () async {
+      final reporter = StorageFailureReporter();
+      final heard = <StorageException>[];
+      reporter.failures.listen(heard.add);
       final store = await openAppSquareStore(
         file: () async => throw const FileSystemException('no directory'),
-        reporter: StorageFailureReporter(),
+        reporter: reporter,
       );
+      await Future<void>.delayed(Duration.zero);
       expect(store, isNull);
+      expect(heard.single.kind, StorageFailureKind.unavailable);
+    });
+
+    test('no platform plugin (a test run) gives null and no report', () async {
+      final reporter = StorageFailureReporter();
+      final heard = <StorageException>[];
+      reporter.failures.listen(heard.add);
+      final store = await openAppSquareStore(
+        file: () async => throw MissingPluginException('no path_provider'),
+        reporter: reporter,
+      );
+      await Future<void>.delayed(Duration.zero);
+      expect(store, isNull);
+      expect(heard, isEmpty);
     });
   });
 }
