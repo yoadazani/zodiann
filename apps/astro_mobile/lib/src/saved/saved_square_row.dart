@@ -174,20 +174,20 @@ class SavedSquareRow extends ConsumerWidget {
               if (wide)
                 SizedBox(width: _updatedWidth, child: updated)
               else
-                updated,
+                Flexible(child: updated),
               const SizedBox(width: ZodiannSpace.s5),
               ZodiannButton(
                 label: l.savedOpen,
                 size: ZodiannButtonSize.small,
                 onPressed: onOpen,
               ),
-              const SizedBox(width: ZodiannSpace.s1),
+              const SizedBox(width: ZodiannSpace.s2),
               ZodiannIconButton(
                 icon: const ZodiannIcon(ZodiannIcons.pencil),
                 semanticLabel: l.savedRename(square.name),
                 onPressed: onRename,
               ),
-              const SizedBox(width: ZodiannSpace.s1),
+              const SizedBox(width: ZodiannSpace.s2),
               ZodiannIconButton(
                 icon: const ZodiannIcon(ZodiannIcons.trash),
                 semanticLabel: l.savedDelete(square.name),

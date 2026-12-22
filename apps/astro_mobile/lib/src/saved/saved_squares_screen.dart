@@ -57,11 +57,14 @@ class SavedSquaresScreen extends ConsumerWidget {
           l.screenSavedTitle,
           style: styles.sectionTitle.copyWith(color: s.text),
         ),
-        const SizedBox(height: ZodiannSpace.s1),
-        Text(
-          l.savedCount(squares.length, savedSquaresCap),
-          style: styles.body.copyWith(color: s.text2),
-        ),
+        // A failed read shows no count: "0 of 100" would read as "nothing saved".
+        if (!saved.hasError) ...[
+          const SizedBox(height: ZodiannSpace.s1),
+          Text(
+            l.savedCount(squares.length, savedSquaresCap),
+            style: styles.body.copyWith(color: s.text2),
+          ),
+        ],
       ],
     );
     final head = phone

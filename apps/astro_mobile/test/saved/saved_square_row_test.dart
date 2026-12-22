@@ -199,7 +199,7 @@ void main() {
           for (var i = 1; i < rects.length; i++) {
             expect(
               rects[i].left - rects[i - 1].right,
-              greaterThanOrEqualTo(ZodiannSpace.s1),
+              greaterThanOrEqualTo(minTargetGap),
             );
           }
         });
