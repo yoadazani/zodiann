@@ -1697,6 +1697,30 @@ abstract class ZodiannLocalizations {
   /// In en, this message translates to:
   /// **'OK'**
   String get savedSaveCapOk;
+
+  /// Title of the confirmation shown before a saved square is deleted (ZOD-DAT-004; not in the mock).
+  ///
+  /// In en, this message translates to:
+  /// **'Delete “{name}”?'**
+  String savedDeleteDialogTitle(String name);
+
+  /// Message of the saved-square delete confirmation (ZOD-DAT-004).
+  ///
+  /// In en, this message translates to:
+  /// **'This saved square will be removed from this device. This cannot be undone.'**
+  String get savedDeleteDialogMessage;
+
+  /// Cancel button of the saved-square delete confirmation (ZOD-DAT-004).
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get savedDeleteCancel;
+
+  /// Danger button that deletes the saved square (ZOD-DAT-004).
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get savedDeleteConfirm;
 }
 
 class _ZodiannLocalizationsDelegate

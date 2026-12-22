@@ -27,6 +27,7 @@ class SavedSquaresScreen extends ConsumerStatefulWidget {
     this.onSave,
     this.onOpen,
     this.onRename,
+    this.onDelete,
     this.renaming = false,
   });
 
@@ -40,6 +41,11 @@ class SavedSquaresScreen extends ConsumerStatefulWidget {
   /// Saves [square] under a new name (ZOD-DAT-003) and returns whether the
   /// edit should close. `null` shows every rename action disabled.
   final Future<bool> Function(SquareConfig square, String name)? onRename;
+
+  /// Deletes [square] (ZOD-DAT-004). The screen calls it only after the user
+  /// confirms in the dialog it shows; `null` shows every delete action
+  /// disabled.
+  final Future<void> Function(SquareConfig square)? onDelete;
 
   /// Whether a rename is being written (disables the editing row's Save).
   final bool renaming;
@@ -56,6 +62,77 @@ class _SavedSquaresScreenState extends ConsumerState<SavedSquaresScreen> {
   static const double _emptyThumb = 64;
 
   String? _editingId;
+
+  // A delete is being confirmed or written: every delete action is disabled,
+  // so a second tap cannot stack a second dialog.
+  bool _confirming = false;
+
+  /// The most characters of a name the delete dialog's title shows. Names have
+  /// no length limit, and a long unbroken one would make the dialog taller
+  /// than the window, with Cancel and Delete out of reach (ZOD-DAT-004, owner
+  /// decision). The row still shows the full name.
+  static const int _titleNameMax = 28;
+
+  /// [name] for the dialog title: cut to [_titleNameMax] characters with an
+  /// ellipsis when longer, and wrapped in first-strong isolates (U+2068 and
+  /// U+2069) so a name of either direction cannot reorder the quotes around
+  /// it in the title (a Hebrew title with a Latin name, or the reverse).
+  static String _titleName(String name) {
+    final runes = name.runes.toList();
+    final shown = runes.length <= _titleNameMax
+        ? name
+        : '${String.fromCharCodes(runes.take(_titleNameMax))}…';
+    return '\u2068$shown\u2069';
+  }
+
+  /// Asks before deleting [square]; only an explicit confirm calls
+  /// `onDelete` (Escape, a scrim tap, the back button and Cancel give `null`
+  /// or `false`).
+  Future<void> _confirmDelete(SquareConfig square) async {
+    // Read before the first await: the screen may leave the tree while the
+    // dialog is open, and a delete the user confirmed still runs.
+    final onDelete = widget.onDelete;
+    if (onDelete == null || _confirming) return;
+    setState(() => _confirming = true);
+    try {
+      final confirmed = await showZodiannDialog<bool>(
+        context,
+        builder: (dialogContext) {
+          final l = ZodiannLocalizations.of(dialogContext);
+          return ZodiannDialog(
+            title: l.savedDeleteDialogTitle(_titleName(square.name)),
+            message: l.savedDeleteDialogMessage,
+            actions: [
+              ZodiannButton(
+                label: l.savedDeleteCancel,
+                autofocus: true,
+                onPressed: () => Navigator.of(dialogContext).pop(false),
+              ),
+              ZodiannButton(
+                label: l.savedDeleteConfirm,
+                variant: ZodiannButtonVariant.dangerSolid,
+                onPressed: () => Navigator.of(dialogContext).pop(true),
+              ),
+            ],
+          );
+        },
+      );
+      if (confirmed == true) await onDelete(square);
+    } on Object catch (error, stack) {
+      // A failed action must not leave the trash disabled or escape into the
+      // zone; it is reported like any framework error.
+      FlutterError.reportError(
+        FlutterErrorDetails(
+          exception: error,
+          stack: stack,
+          library: 'Zodiann saved squares',
+          context: ErrorDescription('while deleting a saved square'),
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _confirming = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -253,6 +330,9 @@ class _SavedSquaresScreenState extends ConsumerState<SavedSquaresScreen> {
           : editing
           ? cancel
           : () => setState(() => _editingId = square.id),
+      onDelete: widget.onDelete == null || _confirming
+          ? null
+          : () => _confirmDelete(square),
       onRenameCancel: cancel,
       onRenameSubmit: (name) async {
         final ok = await onRename!(square, name);

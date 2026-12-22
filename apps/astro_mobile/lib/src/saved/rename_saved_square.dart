@@ -6,6 +6,7 @@ import 'package:gann_core/gann_core.dart' show SquareConfig;
 import 'package:shared_storage/shared_storage.dart';
 
 import '../storage/square_store_provider.dart';
+import 'delete_saved_square.dart';
 import 'saved_squares_provider.dart';
 
 /// Whether a rename is being written. The row's Save button is disabled
@@ -45,7 +46,12 @@ renameSavedSquareProvider =
 Future<bool> _run(Ref ref, SquareConfig square, String name) async {
   final store = ref.read(squareStoreProvider);
   final inFlight = ref.read(renameInFlightProvider.notifier);
-  if (store == null || ref.read(renameInFlightProvider)) return false;
+  // A delete in flight is refused too: this save would recreate the square.
+  if (store == null ||
+      ref.read(renameInFlightProvider) ||
+      ref.read(deleteInFlightProvider)) {
+    return false;
+  }
   final trimmed = name.trim();
   if (trimmed.isEmpty) return false;
   if (trimmed == square.name) return true;

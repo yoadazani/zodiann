@@ -43,6 +43,18 @@ class FakeSquareStore implements SquareStore {
   /// While set, `save()` waits for it before writing.
   Completer<void>? saveGate;
 
+  /// Thrown by `delete()` while set.
+  StorageException? deleteFailure;
+
+  /// Thrown by `delete()` while set, whatever it is (a non-storage error).
+  Object? deleteError;
+
+  /// While set, `delete()` waits for it before removing.
+  Completer<void>? deleteGate;
+
+  /// Every id passed to a successful `delete()`, in order.
+  final List<String> deleted = [];
+
   /// Every config passed to a successful `save()`, in order.
   final List<SquareConfig> saved = [];
 
@@ -80,7 +92,16 @@ class FakeSquareStore implements SquareStore {
   }
 
   @override
-  Future<void> delete(String id) async {}
+  Future<void> delete(String id) async {
+    final gate = deleteGate;
+    if (gate != null) await gate.future;
+    final e = deleteError;
+    if (e != null) throw e;
+    final f = deleteFailure;
+    if (f != null) throw f;
+    squares.removeWhere((s) => s.id == id);
+    deleted.add(id);
+  }
 
   @override
   Future<void> deleteAll() async {}
