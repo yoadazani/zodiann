@@ -168,6 +168,20 @@ void main() {
     expect(store.saved.single.name, 'Spring equinox');
   });
 
+  testWidgets('a 200-character name saves and its row does not overflow', (
+    tester,
+  ) async {
+    final store = FakeSquareStore([]);
+    await _pump(tester, store, width: 400);
+    await _openDialog(tester);
+    final long = 'N' * 200;
+    await tester.enterText(_field, long);
+    await _confirm(tester);
+    expect(store.saved.single.name, long);
+    expect(tester.takeException(), isNull);
+    expect(find.text('1 of 100 saved'), findsOneWidget);
+  });
+
   testWidgets('a blank name shows an error and saves nothing', (tester) async {
     final store = FakeSquareStore([]);
     await _pump(tester, store);
