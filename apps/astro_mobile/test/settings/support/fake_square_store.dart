@@ -25,6 +25,9 @@ class FakeSquareStore implements SquareStore {
   @override
   Future<void> save(SquareConfig config) async => items.add(config);
   @override
+  Future<void> addAll(List<SquareConfig> configs) async =>
+      items.addAll(configs);
+  @override
   Future<void> delete(String id) async {}
   @override
   Future<void> close() async {}

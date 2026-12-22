@@ -1,5 +1,5 @@
-// ZOD-SET-005: the Your data panel: Export and Import shown but disabled, and
-// Delete all data behind a confirmation dialog whose confirm calls a hook.
+// ZOD-SET-005: the Your data panel: Export, Import and Delete all data behind a
+// confirmation dialog whose confirm calls a hook (Export and Import: ZOD-DAT-008).
 import 'dart:async';
 
 import 'package:astro_mobile/src/settings/delete_all_data.dart';
@@ -15,10 +15,12 @@ import 'settings_harness.dart';
 class _Hook {
   int calls = 0;
   Future<void> Function()? body;
+  DeleteAllResult result = DeleteAllResult.done;
 
-  Future<void> call() async {
+  Future<DeleteAllResult> call() async {
     calls++;
     await body?.call();
+    return result;
   }
 }
 
@@ -85,17 +87,14 @@ void main() {
     expect(find.text('מחיקה'), findsOneWidget);
   });
 
-  testWidgets('Export and Import are disabled and do nothing', (tester) async {
+  testWidgets('Export and Import are enabled (ZOD-DAT-008)', (tester) async {
     final semantics = tester.ensureSemantics();
     await _pump(tester, _Hook());
     for (final label in ['Export', 'Import']) {
-      expect(_enabled(tester, _button(label)), isFalse, reason: label);
-      await tester.tap(_button(label), warnIfMissed: false);
-      await tester.pumpAndSettle();
-      expect(_dialog(), findsNothing);
+      expect(_enabled(tester, _button(label)), isTrue, reason: label);
       expect(
         tester.getSemantics(_button(label)),
-        isSemantics(isButton: true, hasEnabledState: true, isEnabled: false),
+        isSemantics(isButton: true, hasEnabledState: true, isEnabled: true),
         reason: label,
       );
     }
@@ -190,6 +189,47 @@ void main() {
     await tester.tap(_cancel());
     await tester.pumpAndSettle();
     expect(_enabled(tester, _button('Delete')), isTrue);
+  });
+
+  testWidgets('a busy wipe says so and frees the button (en)', (tester) async {
+    final hook = _Hook()..result = DeleteAllResult.busy;
+    await _pump(tester, hook);
+    await _openDialog(tester);
+    await tester.tap(_confirm());
+    await tester.pumpAndSettle();
+    expect(find.text('Another operation is running'), findsOneWidget);
+    expect(
+      find.text(
+        'Nothing was deleted, because an import is still running. '
+        'Wait for it to finish and try again.',
+      ),
+      findsOneWidget,
+    );
+    await tester.tap(find.widgetWithText(ZodiannButton, 'OK'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ZodiannDialog), findsNothing);
+    expect(_enabled(tester, _button('Delete')), isTrue);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a busy wipe says so (he)', (tester) async {
+    final hook = _Hook()..result = DeleteAllResult.busy;
+    await _pump(tester, hook, locale: const Locale('he'));
+    await tester.tap(_button('מחיקה'));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: _dialog(),
+        matching: find.widgetWithText(ZodiannButton, 'מחיקת כל הנתונים'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('פעולה אחרת מתבצעת'), findsOneWidget);
+    expect(
+      find.text('לא נמחק דבר, כי ייבוא עדיין מתבצע. המתינו לסיומו ונסו שוב.'),
+      findsOneWidget,
+    );
+    expect(find.widgetWithText(ZodiannButton, 'אישור'), findsOneWidget);
   });
 
   testWidgets('a hook that throws still frees the button', (tester) async {

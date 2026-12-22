@@ -6,7 +6,7 @@
 - **Category:** [Settings & Persistence](../README.md#settings-persistence) (`settings-persistence/`)
 - **Phase:** Phase 4
 - **Priority:** Medium
-- **Status:** Not Started
+- **Status:** Completed (host and Android phone; the iOS share sheet and picker are checked in ZOD-IOS-003)
 - **Scope:** MVP
 
 ## Description
@@ -27,11 +27,11 @@ Implement the manual, user-initiated backup/restore flow as a single versioned J
 
 ## Acceptance Criteria
 
-- [ ] Export produces a single versioned JSON file, and import replaces settings and adds (not replaces) saved squares from the file.
-- [ ] The disabled Export and Import controls built by [ZOD-SET-005](ZOD-SET-005-build-the-your-data-panel-export-import-backup-delete-all-data.md) are enabled and connected to this flow, and verified in both languages.
-- [ ] Exported JSON round-trips through import on the same or a different device, reproducing identical settings and squares.
-- [ ] Import never silently exceeds the 100-square cap.
-- [ ] Importing a file with an incompatible/missing version field is rejected with a clear message, not a crash.
+- [x] Export produces a single versioned JSON file, and import replaces settings and adds (not replaces) saved squares from the file.
+- [x] The disabled Export and Import controls built by [ZOD-SET-005](ZOD-SET-005-build-the-your-data-panel-export-import-backup-delete-all-data.md) are enabled and connected to this flow, and verified in both languages.
+- [x] Exported JSON round-trips through import on the same or a different device, reproducing identical settings and squares.
+- [x] Import never silently exceeds the 100-square cap.
+- [x] Importing a file with an incompatible/missing version field is rejected with a clear message, not a crash.
 
 ## Dependencies
 
@@ -47,6 +47,9 @@ Implement the manual, user-initiated backup/restore flow as a single versioned J
 ## Notes
 
 - **From ZOD-DAT-006 (2026-12-22):** `SquareStore.save` refuses a new square at 100 with `SavedSquaresFullException` (not a `StorageException`); `SquareStore.count()` includes damaged rows. Pre-check with `count()` for a clear all-or-nothing message; the import's own message is this task's job, and it closes ZOD-DAT-006 criterion 2 (left open by the owner until then).
+- **Done (2026-12-22):** format `{"format":"zodiann-backup","version":1,"exportedAt","settings","squares"}`; settings are the key-value snapshot of the settings store. Import adds squares all-or-nothing (a square keeps its id unless it clashes with a saved one, then it gets a fresh id), replaces the settings, and refuses at the 100-square cap with the counts in the message. Code: `apps/astro_mobile/lib/src/backup/`, `YourDataPanel`, `SquareStore.addAll`, `SettingsStore.readAll/replaceAll`. Plan: `docs/plans/ZOD-DAT-008-backup-export-import.md`.
+- **Criterion 3 evidence:** the round trip into an empty app reproduces the settings and squares in host tests (`backup_file_test.dart`, `import_backup_test.dart`); on the phone an export and a re-import of the same file adds copies with fresh ids and keeps the originals. A second physical device was not used.
+- **Owned settings keys:** `BackupFile` type-checks `theme`, `language`, `squareDefaultMode`, `squareDefaultSize` and `squareDefaultStepHours`; a task that adds a settings key must add it to that map (see ZOD-SET-002, ZOD-SET-006 and ZOD-SET-007).
 
 ---
 

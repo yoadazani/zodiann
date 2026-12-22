@@ -6,6 +6,7 @@ import 'package:drift/native.dart';
 import 'package:gann_core/gann_core.dart';
 
 import 'database/app_database.dart';
+import 'duplicate_square_id_exception.dart';
 import 'saved_squares_full_exception.dart';
 import 'square_store.dart';
 import 'storage_exception.dart';
@@ -90,6 +91,48 @@ final class DriftSquareStore implements SquareStore {
   });
 
   @override
+  Future<void> addAll(List<SquareConfig> configs) => _guard(() async {
+    if (configs.isEmpty) return;
+    // Same shape as `save`: decide inside one transaction, return the refusal,
+    // throw it outside so drift cannot wrap it.
+    final clash = <String>{};
+    final seen = <String>{};
+    for (final config in configs) {
+      if (!seen.add(config.id)) clash.add(config.id);
+    }
+    var full = false;
+    await _db.transaction(() async {
+      if (await _countRows() + configs.length > maxSavedSquares) {
+        full = true;
+        return;
+      }
+      final stored =
+          await (_db.selectOnly(_db.savedSquares)
+                ..addColumns([_db.savedSquares.id])
+                ..where(_db.savedSquares.id.isIn(seen)))
+              .map((row) => row.read(_db.savedSquares.id)!)
+              .get();
+      clash.addAll(stored);
+      if (clash.isNotEmpty) return;
+      for (final config in configs) {
+        await _db
+            .into(_db.savedSquares)
+            .insert(
+              SavedSquaresCompanion.insert(
+                id: config.id,
+                name: config.name,
+                configJson: jsonEncode(config.toJson()),
+                createdAt: config.createdAt.millisecondsSinceEpoch,
+                updatedAt: config.updatedAt.millisecondsSinceEpoch,
+              ),
+            );
+      }
+    });
+    if (full) throw const SavedSquaresFullException();
+    if (clash.isNotEmpty) throw DuplicateSquareIdException(clash);
+  });
+
+  @override
   Future<void> delete(String id) => _guard(() async {
     await (_db.delete(_db.savedSquares)..where((t) => t.id.equals(id))).go();
   });
@@ -119,6 +162,8 @@ final class DriftSquareStore implements SquareStore {
       return await body();
     } on SavedSquaresFullException {
       // Not a storage failure: not classified, not reported.
+      rethrow;
+    } on DuplicateSquareIdException {
       rethrow;
     } on Object catch (error) {
       final failure = classifyStorageError(error);

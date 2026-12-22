@@ -90,6 +90,24 @@ void main() {
     expect(log, ['next']);
   });
 
+  test('flushHeld runs what was held but keeps the hold', () async {
+    final queue = SettingsWriteQueue();
+    final log = <String>[];
+    await queue.hold();
+    queue.enqueue(() async => log.add('first'));
+    queue.flushHeld();
+    await queue.idle();
+    expect(log, ['first']);
+    // Still held: a later write waits, and a second hold is still a bug.
+    queue.enqueue(() async => log.add('later'));
+    await queue.idle();
+    expect(log, ['first']);
+    expect(queue.hold, throwsStateError);
+    queue.release(discard: true);
+    await queue.idle();
+    expect(log, ['first'], reason: 'the later write was discarded');
+  });
+
   test('hold twice is a bug', () async {
     final queue = SettingsWriteQueue();
     await queue.hold();

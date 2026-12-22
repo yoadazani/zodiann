@@ -248,9 +248,9 @@ Primary design reference: `design-reference/zodiann/screens/04-settings_{desktop
 | ZOD-DAT-003 | [Implement inline rename](settings-persistence/ZOD-DAT-003-implement-inline-rename.md) | Medium | Done (host and an Android phone; see task notes) |
 | ZOD-DAT-004 | [Implement delete (with confirmation)](settings-persistence/ZOD-DAT-004-implement-delete-with-confirmation.md) | Medium | Done (host and an Android phone; see task notes) |
 | ZOD-DAT-005 | [Implement "Open" (load a saved square into the Square screen)](settings-persistence/ZOD-DAT-005-implement-open-load-a-saved-square-into-the-square-screen.md) | High | Done (host and phone; see task notes) |
-| ZOD-DAT-006 | [Implement the 100-saved-squares cap and live counter](settings-persistence/ZOD-DAT-006-implement-the-100-saved-squares-cap-and-live-counter.md) | Low | In Progress (host; criterion 2 open until ZOD-DAT-008) |
+| ZOD-DAT-006 | [Implement the 100-saved-squares cap and live counter](settings-persistence/ZOD-DAT-006-implement-the-100-saved-squares-cap-and-live-counter.md) | Low | Completed |
 | ZOD-DAT-007 | [Implement last-screen-state persistence (resume on relaunch)](settings-persistence/ZOD-DAT-007-implement-last-screen-state-persistence-resume-on-relaunch.md) | Medium | Not Started |
-| ZOD-DAT-008 | [Implement backup export/import (single JSON file)](settings-persistence/ZOD-DAT-008-implement-backup-export-import-single-json-file.md) | Medium | Not Started |
+| ZOD-DAT-008 | [Implement backup export/import (single JSON file)](settings-persistence/ZOD-DAT-008-implement-backup-export-import-single-json-file.md) | Medium | Completed (Android and host; iOS in ZOD-IOS-003) |
 | ZOD-DAT-009 | [Persist anchor dates with time-zone offset](settings-persistence/ZOD-DAT-009-persist-anchor-dates-with-time-zone-offset.md) | Medium | Not Started |
 | ZOD-DAT-010 | [Implement "Delete all data" with confirmation](settings-persistence/ZOD-DAT-010-implement-delete-all-data-with-confirmation.md) | Medium | Done |
 | ZOD-DAT-011 | [Verify no network/analytics/third-party data paths exist](settings-persistence/ZOD-DAT-011-verify-no-network-analytics-third-party-data-paths-exist.md) | High | Not Started |

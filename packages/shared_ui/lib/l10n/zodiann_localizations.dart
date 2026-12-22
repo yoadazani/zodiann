@@ -1721,6 +1721,168 @@ abstract class ZodiannLocalizations {
   /// In en, this message translates to:
   /// **'Delete'**
   String get savedDeleteConfirm;
+
+  /// Title of the confirmation shown after a backup file was checked and before anything is imported (ZOD-DAT-008; not in the mock).
+  ///
+  /// In en, this message translates to:
+  /// **'Import this backup?'**
+  String get settingsDataImportConfirmTitle;
+
+  /// Body of the import confirmation: how many squares the file adds and that the settings are replaced (ZOD-DAT-008).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No squares will be added} =1{1 square will be added} other{{count} squares will be added}}, and your current settings will be replaced. Your saved squares are kept.'**
+  String settingsDataImportConfirmMessage(int count);
+
+  /// Cancel button of the import confirmation (ZOD-DAT-008).
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get settingsDataImportCancel;
+
+  /// Title of the message shown after a successful import (ZOD-DAT-008).
+  ///
+  /// In en, this message translates to:
+  /// **'Backup imported'**
+  String get settingsDataImportDoneTitle;
+
+  /// Body of the message shown after a successful import (ZOD-DAT-008).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No squares were added} =1{1 square was added} other{{count} squares were added}}, and your settings were replaced.'**
+  String settingsDataImportDoneMessage(int count);
+
+  /// Title of the message shown when the chosen file is not a usable backup (ZOD-DAT-008).
+  ///
+  /// In en, this message translates to:
+  /// **'This file can\'t be imported'**
+  String get settingsDataImportRejectedTitle;
+
+  /// The file is not readable JSON text (ZOD-DAT-008).
+  ///
+  /// In en, this message translates to:
+  /// **'This file can\'t be read as a backup. Nothing was imported.'**
+  String get settingsDataImportNotJson;
+
+  /// The file is JSON but not a Zodiann backup (ZOD-DAT-008).
+  ///
+  /// In en, this message translates to:
+  /// **'This file is not a Zodiann backup. Nothing was imported.'**
+  String get settingsDataImportNotABackup;
+
+  /// The backup's version field is missing or not a whole number (ZOD-DAT-008).
+  ///
+  /// In en, this message translates to:
+  /// **'This backup has no version number, so it can\'t be read safely. Nothing was imported.'**
+  String get settingsDataImportNoVersion;
+
+  /// The backup's version is newer than this app understands (ZOD-DAT-008).
+  ///
+  /// In en, this message translates to:
+  /// **'This backup was made by a newer version of Zodiann. Update the app and try again. Nothing was imported.'**
+  String get settingsDataImportNewerVersion;
+
+  /// A setting or square in the backup is malformed (ZOD-DAT-008).
+  ///
+  /// In en, this message translates to:
+  /// **'This backup is damaged or incomplete. Nothing was imported.'**
+  String get settingsDataImportInvalid;
+
+  /// The file is larger than the size limit (ZOD-DAT-008).
+  ///
+  /// In en, this message translates to:
+  /// **'This file is too large to be a backup (the limit is {mb} MB). Nothing was imported.'**
+  String settingsDataImportTooLarge(int mb);
+
+  /// The backup holds more squares than the cap, so it could never fit (DATA-2; ZOD-DAT-008).
+  ///
+  /// In en, this message translates to:
+  /// **'This backup holds more than the {max} squares Zodiann can keep. Nothing was imported.'**
+  String settingsDataImportTooManySquares(int max);
+
+  /// Title of the message shown when the backup's squares would pass the saved-squares cap (DATA-2; ZOD-DAT-008).
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough room'**
+  String get settingsDataImportCapTitle;
+
+  /// Body of the cap message: the backup's squares plus the stored ones would pass the cap (DATA-2; ZOD-DAT-008).
+  ///
+  /// In en, this message translates to:
+  /// **'The backup has {inFile, plural, =1{1 square} other{{inFile} squares}} and you already have {stored} saved. That would pass the limit of {max}. Nothing was imported. Delete some saved squares and try again.'**
+  String settingsDataImportCapMessage(int inFile, int stored, int max);
+
+  /// The store became full between checking the file and importing it (DATA-2; ZOD-DAT-008).
+  ///
+  /// In en, this message translates to:
+  /// **'Your saved squares filled up before the import finished. Nothing was imported. Delete some saved squares and try again.'**
+  String get settingsDataImportFullMessage;
+
+  /// Title of the message shown when the squares were added but the settings could not be replaced (ZOD-DAT-008).
+  ///
+  /// In en, this message translates to:
+  /// **'Import incomplete'**
+  String get settingsDataImportPartialTitle;
+
+  /// Body of the incomplete-import message (ZOD-DAT-008).
+  ///
+  /// In en, this message translates to:
+  /// **'The squares were added, but your settings could not be replaced.'**
+  String get settingsDataImportPartialMessage;
+
+  /// Title of the message shown when the import failed and nothing was imported (ZOD-DAT-008).
+  ///
+  /// In en, this message translates to:
+  /// **'Import failed'**
+  String get settingsDataImportFailedTitle;
+
+  /// Body of the failed-import message (ZOD-DAT-008).
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was imported. Please try again.'**
+  String get settingsDataImportFailedMessage;
+
+  /// Title of the message shown when the backup could not be made (ZOD-DAT-008).
+  ///
+  /// In en, this message translates to:
+  /// **'Export failed'**
+  String get settingsDataExportFailedTitle;
+
+  /// Body of the failed-export message (ZOD-DAT-008).
+  ///
+  /// In en, this message translates to:
+  /// **'The backup could not be made. Please try again.'**
+  String get settingsDataExportFailedMessage;
+
+  /// Title of the note shown after an export that left out squares that could not be read (ZOD-DAT-008).
+  ///
+  /// In en, this message translates to:
+  /// **'Some squares are missing'**
+  String get settingsDataExportSkippedTitle;
+
+  /// Body of the note about unreadable squares left out of the backup (ZOD-DAT-008).
+  ///
+  /// In en, this message translates to:
+  /// **'{skipped, plural, =1{1 saved square could not be read and is} other{{skipped} saved squares could not be read and are}} not in the backup.'**
+  String settingsDataExportSkippedMessage(int skipped);
+
+  /// Button that closes the export and import messages (ZOD-DAT-008).
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get settingsDataResultOk;
+
+  /// Title of the message shown when Delete all data is confirmed while an import is still running (ZOD-DAT-008).
+  ///
+  /// In en, this message translates to:
+  /// **'Another operation is running'**
+  String get settingsDataDeleteBusyTitle;
+
+  /// Message shown when Delete all data is confirmed while an import is still running; nothing was deleted (ZOD-DAT-008).
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was deleted, because an import is still running. Wait for it to finish and try again.'**
+  String get settingsDataDeleteBusyMessage;
 }
 
 class _ZodiannLocalizationsDelegate

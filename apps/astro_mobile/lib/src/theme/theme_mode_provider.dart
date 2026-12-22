@@ -64,6 +64,10 @@ final class ThemeModeController extends Notifier<ThemeMode> {
   /// fresh install has no saved theme. Used after "Delete all data".
   void reset() => state = ThemeMode.system;
 
+  /// Shows [mode] without writing (ZOD-DAT-008): the import has just written
+  /// it to the store, so the screen only has to follow the disk.
+  void replaceWith(ThemeMode mode) => state = mode;
+
   /// Switches the app to [mode] and saves it. Choosing the current mode does
   /// nothing. A failed write keeps the new mode for the session: the store has
   /// already reported it to the banner.

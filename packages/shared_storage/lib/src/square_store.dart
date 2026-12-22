@@ -31,6 +31,17 @@ abstract interface class SquareStore {
   /// and the write are one atomic step. Nothing is changed if the write fails.
   Future<void> save(SquareConfig config);
 
+  /// Adds every square of [configs], or none, in one atomic step (ZOD-DAT-008).
+  ///
+  /// Inside the step the cap is checked first: if the stored count plus
+  /// `configs.length` would pass [maxSavedSquares] it throws
+  /// `SavedSquaresFullException`. Then the ids: if any id is already stored in
+  /// any row (even one that cannot be read) or repeats in [configs] it throws
+  /// `DuplicateSquareIdException` naming them. Neither is a storage failure.
+  /// Nothing is changed when it throws, and an existing square is never
+  /// replaced.
+  Future<void> addAll(List<SquareConfig> configs);
+
   /// Deletes the square with [id]; does nothing if there is none.
   Future<void> delete(String id);
 

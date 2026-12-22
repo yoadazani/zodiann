@@ -117,6 +117,56 @@ class FakeSquareStore implements SquareStore {
     saved.add(config);
   }
 
+  /// Ids of rows that cannot be read: not listed, but they still clash.
+  final Set<String> unreadableIds = {};
+
+  /// Thrown by `addAll()` while set (a storage or other error).
+  Object? addAllError;
+
+  /// Thrown by `addAll()` once, before it checks anything (a race: another
+  /// writer filled the store between `pick` and `apply`).
+  Object? addAllErrorOnce;
+
+  /// Thrown by `addAll()` after the squares were stored: the outcome a caller
+  /// cannot tell from a failure before them (a commit followed by an error).
+  Object? addAllErrorAfterStoring;
+
+  /// While set, `addAll()` waits for it first.
+  Completer<void>? addAllGate;
+
+  /// How many times `deleteAll()` ran.
+  int deleteAllCalls = 0;
+
+  /// Every list passed to a successful `addAll()`.
+  final List<List<SquareConfig>> added = [];
+
+  @override
+  Future<void> addAll(List<SquareConfig> configs) async {
+    final gate = addAllGate;
+    if (gate != null) await gate.future;
+    final once = addAllErrorOnce;
+    if (once != null) {
+      addAllErrorOnce = null;
+      throw once;
+    }
+    final e = addAllError;
+    if (e != null) throw e;
+    if (squares.length + unreadable + configs.length > maxSavedSquares) {
+      throw const SavedSquaresFullException();
+    }
+    final have = {...squares.map((s) => s.id), ...unreadableIds};
+    final seen = <String>{};
+    final clash = <String>{
+      for (final c in configs)
+        if (have.contains(c.id) || !seen.add(c.id)) c.id,
+    };
+    if (clash.isNotEmpty) throw DuplicateSquareIdException(clash);
+    squares.insertAll(0, configs);
+    added.add(configs);
+    final after = addAllErrorAfterStoring;
+    if (after != null) throw after;
+  }
+
   @override
   Future<void> delete(String id) async {
     final gate = deleteGate;
@@ -130,7 +180,10 @@ class FakeSquareStore implements SquareStore {
   }
 
   @override
-  Future<void> deleteAll() async {}
+  Future<void> deleteAll() async {
+    deleteAllCalls++;
+    squares.clear();
+  }
 
   @override
   Future<void> close() async {}

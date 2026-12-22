@@ -1029,4 +1029,133 @@ class ZodiannLocalizationsEn extends ZodiannLocalizations {
 
   @override
   String get savedDeleteConfirm => 'Delete';
+
+  @override
+  String get settingsDataImportConfirmTitle => 'Import this backup?';
+
+  @override
+  String settingsDataImportConfirmMessage(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count squares will be added',
+      one: '1 square will be added',
+      zero: 'No squares will be added',
+    );
+    return '$_temp0, and your current settings will be replaced. Your saved squares are kept.';
+  }
+
+  @override
+  String get settingsDataImportCancel => 'Cancel';
+
+  @override
+  String get settingsDataImportDoneTitle => 'Backup imported';
+
+  @override
+  String settingsDataImportDoneMessage(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count squares were added',
+      one: '1 square was added',
+      zero: 'No squares were added',
+    );
+    return '$_temp0, and your settings were replaced.';
+  }
+
+  @override
+  String get settingsDataImportRejectedTitle => 'This file can\'t be imported';
+
+  @override
+  String get settingsDataImportNotJson =>
+      'This file can\'t be read as a backup. Nothing was imported.';
+
+  @override
+  String get settingsDataImportNotABackup =>
+      'This file is not a Zodiann backup. Nothing was imported.';
+
+  @override
+  String get settingsDataImportNoVersion =>
+      'This backup has no version number, so it can\'t be read safely. Nothing was imported.';
+
+  @override
+  String get settingsDataImportNewerVersion =>
+      'This backup was made by a newer version of Zodiann. Update the app and try again. Nothing was imported.';
+
+  @override
+  String get settingsDataImportInvalid =>
+      'This backup is damaged or incomplete. Nothing was imported.';
+
+  @override
+  String settingsDataImportTooLarge(int mb) {
+    return 'This file is too large to be a backup (the limit is $mb MB). Nothing was imported.';
+  }
+
+  @override
+  String settingsDataImportTooManySquares(int max) {
+    return 'This backup holds more than the $max squares Zodiann can keep. Nothing was imported.';
+  }
+
+  @override
+  String get settingsDataImportCapTitle => 'Not enough room';
+
+  @override
+  String settingsDataImportCapMessage(int inFile, int stored, int max) {
+    String _temp0 = intl.Intl.pluralLogic(
+      inFile,
+      locale: localeName,
+      other: '$inFile squares',
+      one: '1 square',
+    );
+    return 'The backup has $_temp0 and you already have $stored saved. That would pass the limit of $max. Nothing was imported. Delete some saved squares and try again.';
+  }
+
+  @override
+  String get settingsDataImportFullMessage =>
+      'Your saved squares filled up before the import finished. Nothing was imported. Delete some saved squares and try again.';
+
+  @override
+  String get settingsDataImportPartialTitle => 'Import incomplete';
+
+  @override
+  String get settingsDataImportPartialMessage =>
+      'The squares were added, but your settings could not be replaced.';
+
+  @override
+  String get settingsDataImportFailedTitle => 'Import failed';
+
+  @override
+  String get settingsDataImportFailedMessage =>
+      'Nothing was imported. Please try again.';
+
+  @override
+  String get settingsDataExportFailedTitle => 'Export failed';
+
+  @override
+  String get settingsDataExportFailedMessage =>
+      'The backup could not be made. Please try again.';
+
+  @override
+  String get settingsDataExportSkippedTitle => 'Some squares are missing';
+
+  @override
+  String settingsDataExportSkippedMessage(int skipped) {
+    String _temp0 = intl.Intl.pluralLogic(
+      skipped,
+      locale: localeName,
+      other: '$skipped saved squares could not be read and are',
+      one: '1 saved square could not be read and is',
+    );
+    return '$_temp0 not in the backup.';
+  }
+
+  @override
+  String get settingsDataResultOk => 'OK';
+
+  @override
+  String get settingsDataDeleteBusyTitle => 'Another operation is running';
+
+  @override
+  String get settingsDataDeleteBusyMessage =>
+      'Nothing was deleted, because an import is still running. Wait for it to finish and try again.';
 }
