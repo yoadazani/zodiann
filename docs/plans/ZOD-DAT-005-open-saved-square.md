@@ -108,3 +108,9 @@ Verdict: needs user decision (U1, U2 only). No Critical or Important findings; a
 - If U1 option (a) is chosen, the DAT-005 and DAT-002 criterion ticks state in the task Notes that highlights and spiral are lossless only because they are defaults today.
 
 Open items: U1, U2.
+
+## Implementation record
+
+- Code head `444dd9a`: `squareStateFromConfig` and `SquareController.load` (`4a52371`), Open wired on every row (`444dd9a`). The tests and the phone check followed the plan; the DST fake is a `_ShiftingZone` in the test and `FixedOffsetTimeZone` covers the fixed-zone case.
+- Independent whole-branch review (fresh reviewer): no Critical or Important findings. Minor: task documents (done); a circular import between `square_state.dart` and `square_state_from_config.dart` (accepted, Dart allows it, analyze is clean); no direct unit test for a date-and-time config whose offset differs from the current anchor's (covered by the widget tests).
+- Verification results are in `docs/PROGRESS.md` (Verification, ZOD-DAT-005).

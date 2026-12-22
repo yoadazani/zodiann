@@ -6,7 +6,7 @@
 - **Category:** [Settings & Persistence](../README.md#settings-persistence) (`settings-persistence/`)
 - **Phase:** Phase 3
 - **Priority:** High
-- **Status:** Not Started
+- **Status:** Done (host and phone; see task notes)
 - **Scope:** MVP
 
 ## Description
@@ -23,7 +23,7 @@ No new visual element — this reuses the already-specified Square screen (`gann
 
 ## Acceptance Criteria
 
-- [ ] Opening a saved square reproduces an identical square to what was saved, including after a time-zone or DST change since saving (DATA-4).
+- [x] Opening a saved square reproduces an identical square to what was saved, including after a time-zone or DST change since saving (DATA-4).
 
 ## Dependencies
 
@@ -38,6 +38,7 @@ No new visual element — this reuses the already-specified Square screen (`gann
 
 ## Notes
 
+- **ZOD-DAT-005 done (2026-12-22):** `squareStateFromConfig` and `SquareController.load` (in `feature_square`) restore mode, the anchor with its saved offset, size and step, clear the tapped cell and the Custom flag; `SavedSquaresRoute` passes `onOpen` to every row (the Open button and the phone overflow's Open item), which calls `load` and then `context.go(AppRoute.square.path)`. Open replaces the current Square state with no confirmation (owner decision). No feature-accessible route contract was needed (only the app layer navigates); the `AppRoute` comment records it. **Not restored: spiral direction/rotation and highlight rules**, because the Square screen has no state for them yet. Opening is exact today only because every saved configuration carries the defaults (asserted in `open_saved_square_test.dart`). **Future requirement:** when these become configurable (the highlight tasks, EXT-008) or backup import (DATA-3) can bring other values, they must be persisted and restored by `squareStateFromConfig`, and the round-trip tests extended. Date-and-time mode re-displays the same instant in the device zone after travel (checked on a phone in New York time); dates mode keeps the saved dates. Closes ZOD-DAT-002 criterion 1.
 - **From ZOD-DAT-002 (2026-12-22):** `squareConfigFromState` (in `feature_square`) maps the Square screen state to a `SquareConfig`; this task adds the reverse (config to state; the screen has no highlight or spiral state, so only mode, anchor with its offset, size and step are restored). ZOD-DAT-002 criterion 1 ("reopened reproduces the exact same square") is left open for this task to prove and tick.
 - **From ZOD-DAT-001 (2026-12-22):** pass `onOpen` to `SavedSquareRow` (the Open button and the phone overflow's Open item are disabled while it is `null`); the screen builds the rows. The empty-state button already navigates with `context.go(AppRoute.square.path)`.
 - 2026-11-12 (per the [ZOD-GAN-003](../computation-engine/ZOD-GAN-003-implement-gann-date-number-mapping-per-mode.md) time-zone decision): "identical / same anchor moment" means the same instant **and** offset. In date-and-time mode, the loaded cells re-display in the device's current zone after travel; dates mode is unchanged.
