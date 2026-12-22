@@ -4,6 +4,7 @@ import 'package:astro_mobile/src/navigation/active_route.dart';
 import 'package:astro_mobile/src/navigation/app_route.dart';
 import 'package:astro_mobile/src/navigation/app_router.dart';
 import 'package:astro_mobile/src/navigation/screen_stub.dart';
+import 'package:astro_mobile/src/saved/saved_squares_screen.dart';
 import 'package:astro_mobile/src/settings/settings_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -75,11 +76,16 @@ void main() {
     expect(panel, greaterThan(bar));
   });
 
-  testWidgets('Saved and About still show their stubs', (tester) async {
+  testWidgets('About still shows its stub; Saved shows its screen', (
+    tester,
+  ) async {
     final container = await _pump(tester, initialLocation: '/settings');
     container.read(appRouterProvider).go('/saved');
     await tester.pumpAndSettle();
     expect(find.byType(SettingsScreen), findsNothing);
+    expect(find.byType(SavedSquaresScreen), findsOneWidget);
+    container.read(appRouterProvider).go('/about');
+    await tester.pumpAndSettle();
     expect(find.byType(ScreenStub), findsOneWidget);
   });
 }

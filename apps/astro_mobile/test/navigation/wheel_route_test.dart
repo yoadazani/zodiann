@@ -73,9 +73,9 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('the other routes still show their stubs', (tester) async {
+  testWidgets('About still shows its stub', (tester) async {
     final container = await _pump(tester);
-    container.read(appRouterProvider).go('/saved');
+    container.read(appRouterProvider).go('/about');
     await tester.pumpAndSettle();
     expect(find.byType(WheelScreen), findsNothing);
     expect(find.byType(ScreenStub), findsOneWidget);
