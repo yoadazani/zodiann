@@ -1662,19 +1662,19 @@ abstract class ZodiannLocalizations {
   /// **'Name'**
   String get savedSaveNameLabel;
 
-  /// Cancel button of the save dialog.
+  /// Cancel button of the save dialog and of the phone's inline rename (ZOD-DAT-003).
   ///
   /// In en, this message translates to:
   /// **'Cancel'**
   String get savedSaveCancel;
 
-  /// Save button of the save dialog.
+  /// Save button of the save dialog and of the inline rename on the Saved squares row (ZOD-DAT-003).
   ///
   /// In en, this message translates to:
   /// **'Save'**
   String get savedSaveConfirm;
 
-  /// Error under the name field when the name is empty or only spaces (ZOD-DAT-002, not in the mock).
+  /// Error under the name field when the name is empty or only spaces (the save dialog, ZOD-DAT-002, and the inline rename, ZOD-DAT-003; not in the mock).
   ///
   /// In en, this message translates to:
   /// **'Enter a name.'**
