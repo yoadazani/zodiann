@@ -107,3 +107,5 @@ Sequential, in this session (`executing-plans`). No subagent split: every task e
 - I3 (Important): screen disposed during the dialog or a pending delete; refused rename returns `false`. Applied (Task 3, D7).
 - M1 (D1 to D10), M2 (real-store test named), M3 (Hebrew quotes assertion; owner reviews visual order), M4 (explicit staging). Applied.
 - Needs user decision: none beyond D1 and D3.
+
+**Round 2 (focused on `c1ea884..4e9ae84`; verdict: approve).** No Critical, Important or Minor findings; I1 to I3 and M1 to M4 confirmed resolved. Open items: the owner's decision on D1 (dialog copy, Hebrew) and D3 (no toast).
