@@ -454,6 +454,28 @@ void main() {
     );
 
     test(
+      'a tap while the screen is refreshed cannot split screen and disk',
+      () async {
+        final session = await start({'theme': 'dark', 'language': 'en'});
+        final done = session.apply();
+        await Future<void>.delayed(Duration.zero);
+        rig.settings.readGate = Completer<void>();
+        rig.settings.replaceGate!.complete();
+        await Future<void>.delayed(Duration.zero);
+        // The import is now reading the settings back to show them.
+        rig.container.read(themeModeProvider.notifier).set(ThemeMode.light);
+        rig.settings.readGate!.complete();
+        expect(await done, ImportResult.squaresAddedSettingsFailed);
+        await rig.container.read(settingsWriteQueueProvider).idle();
+        expect(
+          rig.theme.name,
+          rig.settings.values['theme'],
+          reason: 'one truth',
+        );
+      },
+    );
+
+    test(
       'a held write that fails to save leaves the screen on the disk',
       () async {
         final session = await start({'theme': 'dark', 'language': 'en'});
@@ -532,6 +554,37 @@ void main() {
         await expectLater(session.apply(), throwsStateError);
         expect(await savedIds(), ['a']);
         await rig.container.read(settingsWriteQueueProvider).hold();
+      },
+    );
+
+    test(
+      'a bug showing the new settings keeps screen and disk together',
+      () async {
+        rig = _Rig(
+          pickText: _backup(
+            settings: {'theme': 'dark'},
+            squares: [fakeSquare('a')],
+          ),
+        );
+        rig.settings.replaceGate = Completer<void>();
+        final session = rig.session();
+        await session.pick();
+        late ImportResult result;
+        final bugs = await _bugsReportedBy(() async {
+          final done = session.apply();
+          await Future<void>.delayed(Duration.zero);
+          rig.container.read(themeModeProvider.notifier).set(ThemeMode.light);
+          rig.settings.readError = StateError('show');
+          rig.settings.replaceGate!.complete();
+          result = await done;
+        });
+        expect(result, ImportResult.done);
+        expect(bugs, hasLength(1));
+        await rig.container.read(settingsWriteQueueProvider).idle();
+        // The screen was never refreshed, so it still shows the tap: the disk
+        // must hold it too.
+        expect(rig.theme, ThemeMode.light);
+        expect(rig.settings.values['theme'], 'light');
       },
     );
 

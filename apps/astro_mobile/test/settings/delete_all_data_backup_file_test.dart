@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:astro_mobile/src/backup/backup_directory.dart';
 import 'package:astro_mobile/src/localization/device_locales_provider.dart';
 import 'package:astro_mobile/src/settings/delete_all_data.dart';
+import 'package:astro_mobile/src/storage/settings_write_queue.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show Locale;
@@ -67,4 +68,23 @@ void main() {
     expect(copy.existsSync(), isFalse);
     expect(other.existsSync(), isTrue, reason: 'only our backup files go');
   });
+
+  test(
+    'a wipe that is busy (an import holds the queue) deletes nothing',
+    () async {
+      final folder = Directory('${temp.path}/zodiann-backup')..createSync();
+      final file = File('${folder.path}/zodiann-backup-2026-12-22.json')
+        ..writeAsStringSync('x');
+      final container = make(() async => folder);
+      final queue = container.read(settingsWriteQueueProvider);
+      await queue.hold();
+      expect(
+        await container.read(deleteAllDataProvider)(),
+        DeleteAllResult.busy,
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      expect(file.existsSync(), isTrue);
+      queue.release(discard: false);
+    },
+  );
 }

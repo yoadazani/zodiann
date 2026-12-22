@@ -49,6 +49,17 @@ final class SettingsWriteQueue {
     return _tail;
   }
 
+  /// Runs what is held so far, in order, and keeps holding: writes made after
+  /// this still wait for [release]. For an operation whose own step failed, so
+  /// the writes made meanwhile must reach the disk before it reads the settings
+  /// back, while nothing may slip in between that read and its release.
+  void flushHeld() {
+    if (!_holding) throw StateError('The settings write queue is not held.');
+    final held = [..._held];
+    _held.clear();
+    held.forEach(_run);
+  }
+
   /// Ends the hold: [discard] drops what was held, otherwise it runs in order.
   void release({required bool discard}) {
     if (!_holding) throw StateError('The settings write queue is not held.');

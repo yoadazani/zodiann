@@ -190,21 +190,27 @@ class ImportSession {
           // The settings on disk are the old ones (or a partial mix when the
           // restore failed too). Let the writes made meanwhile run first, so
           // the screen then shows the disk and the disk holds the user's latest
-          // choice instead of the screen losing it.
-          release(discard: false);
+          // choice instead of the screen losing it. The queue stays held, so a
+          // write made while the screen is being read back is dropped with the
+          // refresh, not split from it.
+          queue.flushHeld();
           await queue.idle();
         }
+        var shown = true;
         try {
           await _showSettings(settingsStore, replaced: replaced);
         } on Object catch (error, stack) {
           // The settings are on disk but the screen could not be updated: a
-          // bug, reported, and the result still says what was stored.
+          // bug, reported, and the result still says what was stored. The
+          // screen still shows what the user chose meanwhile, so those writes
+          // are kept, not dropped.
+          shown = false;
           Zone.current.handleUncaughtError(error, stack);
         }
         // Still held until here, so a setting changed while the screen was
-        // being refreshed is dropped with the rest: the screen shows the
-        // file's settings, so the disk must hold exactly them.
-        if (replaced) release(discard: true);
+        // being refreshed is dropped with the rest: the screen shows what is
+        // on disk, so the disk must hold exactly that.
+        release(discard: shown);
       }
       if (settingsFailed) {
         return added > 0

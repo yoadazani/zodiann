@@ -27,8 +27,11 @@ class MemorySettingsStore implements SettingsStore {
   @override
   Future<T?> read<T>(SettingsKey<T> key) async {
     reads++;
-    if (readError != null) throw readError!;
+    // The value is taken before the wait, as a slow real read would: a write
+    // made while it waits is not seen by it.
     final v = values[key.name];
+    if (readGate != null) await readGate!.future;
+    if (readError != null) throw readError!;
     if (v == null) return null;
     if (v is! T) {
       throw StorageException(
@@ -64,6 +67,9 @@ class MemorySettingsStore implements SettingsStore {
   /// With [replaceError] set: values left in the store when the replace fails,
   /// as when the real store's restore of the old snapshot failed too.
   Map<String, Object>? replacePartial;
+
+  /// While set, [read] waits for it first.
+  Completer<void>? readGate;
 
   /// While set, [replaceAll] waits for it before storing.
   Completer<void>? replaceGate;
