@@ -8,6 +8,7 @@ import 'package:astro_mobile/src/backup/export_backup.dart';
 import 'package:astro_mobile/src/backup/import_backup.dart';
 import 'package:astro_mobile/src/settings/delete_all_data.dart';
 import 'package:astro_mobile/src/settings/your_data_panel.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -27,6 +28,7 @@ class _Session implements ImportSession {
   Object? applyError;
   Completer<void>? applyGate;
   Completer<void>? pickGate;
+  void Function()? onApply;
   int applies = 0;
 
   @override
@@ -39,6 +41,7 @@ class _Session implements ImportSession {
   @override
   Future<ImportResult> apply() async {
     applies++;
+    onApply?.call();
     await applyGate?.future;
     if (applyError != null) throw applyError!;
     return result;
@@ -197,6 +200,43 @@ void main() {
       );
       await _ok(tester, 'ייבוא');
       expect(_dialogText('הגיבוי יובא'), findsOneWidget);
+    });
+
+    testWidgets('the result speaks the language the import switched to', (
+      tester,
+    ) async {
+      final locale = ValueNotifier(const Locale('en'));
+      addTearDown(locale.dispose);
+      final session = _Session(preview: _preview)
+        ..onApply = () => locale.value = const Locale('he');
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(1200, 900);
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: _Rig(session: session).overrides,
+          child: ValueListenableBuilder<Locale>(
+            valueListenable: locale,
+            builder: (context, value, _) => MaterialApp(
+              theme: ZodiannTheme.porcelain,
+              locale: value,
+              localizationsDelegates: const [
+                ZodiannLocalizations.delegate,
+                ...GlobalMaterialLocalizations.delegates,
+              ],
+              supportedLocales: ZodiannLocalizations.supportedLocales,
+              home: const Scaffold(
+                body: SingleChildScrollView(child: YourDataPanel()),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      await _tap(tester, 'Import');
+      await _ok(tester, 'Import');
+      expect(_dialogText('הגיבוי יובא'), findsOneWidget);
+      expect(_dialogText('Backup imported'), findsNothing);
     });
 
     testWidgets('Cancel and Escape import nothing', (tester) async {

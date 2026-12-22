@@ -180,29 +180,39 @@ class _YourDataPanelState extends ConsumerState<YourDataPanel> {
       );
       rethrow;
     }
+    // A backup can switch the language: speak the one that is on screen now.
+    final after = await _current(l);
     switch (result) {
       case ImportResult.done:
         await _notice(
-          l.settingsDataImportDoneTitle,
-          l.settingsDataImportDoneMessage(preview.squaresToAdd),
+          after.settingsDataImportDoneTitle,
+          after.settingsDataImportDoneMessage(preview.squaresToAdd),
         );
       case ImportResult.squaresAddedSettingsFailed:
         await _notice(
-          l.settingsDataImportPartialTitle,
-          l.settingsDataImportPartialMessage,
+          after.settingsDataImportPartialTitle,
+          after.settingsDataImportPartialMessage,
         );
       case ImportResult.full:
         await _notice(
-          l.settingsDataImportCapTitle,
-          l.settingsDataImportFullMessage,
+          after.settingsDataImportCapTitle,
+          after.settingsDataImportFullMessage,
         );
       case ImportResult.failed:
         await _notice(
-          l.settingsDataImportFailedTitle,
-          l.settingsDataImportFailedMessage,
+          after.settingsDataImportFailedTitle,
+          after.settingsDataImportFailedMessage,
         );
     }
   }, 'while importing a backup');
+
+  /// The strings for the language now on screen. A new language reaches the
+  /// tree on the next frame, so wait for it; the panel's own if it left.
+  Future<ZodiannLocalizations> _current(ZodiannLocalizations fallback) async {
+    if (!mounted) return fallback;
+    await WidgetsBinding.instance.endOfFrame;
+    return mounted ? ZodiannLocalizations.of(context) : fallback;
+  }
 
   String _rejection(ZodiannLocalizations l, BackupProblem problem) =>
       switch (problem) {
