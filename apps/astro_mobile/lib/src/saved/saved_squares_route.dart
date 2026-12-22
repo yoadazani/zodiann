@@ -11,12 +11,13 @@ import 'save_current_square.dart';
 import 'saved_squares_screen.dart';
 
 /// The Saved squares route: the screen with its Save button wired to the save
-/// flow (ZOD-DAT-002), each row's Open to the Square screen (ZOD-DAT-005) and
-/// the inline rename to the rename flow (ZOD-DAT-003) and each row's delete to
-/// the delete flow (ZOD-DAT-004). Save, rename and delete are
-/// disabled while no store is bound (Save also while a save is in progress,
-/// delete also while a rename is written);
-/// Open needs neither, since it uses the row's own square.
+/// flow (ZOD-DAT-002), each row's Open to the Square screen (ZOD-DAT-005), the
+/// inline rename to the rename flow (ZOD-DAT-003) and each row's delete to the
+/// delete flow (ZOD-DAT-004).
+///
+/// Save, rename and delete are disabled while no store is bound. Save is also
+/// disabled while a save is in progress and delete while a rename is being
+/// written. Open needs no store, since it uses the row's own square.
 class SavedSquaresRoute extends ConsumerWidget {
   /// Creates the route's screen.
   const SavedSquaresRoute({super.key});
