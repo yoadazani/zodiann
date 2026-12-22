@@ -55,8 +55,12 @@ const _dartAllow = <String, String>{
       'browser bindings, web only',
 };
 
-/// Native hits in closure packages: none are expected.
-const _nativeAllow = <String, String>{};
+/// Native hits in closure packages that were read and are harmless.
+const _nativeAllow = <String, String>{
+  'file_picker_darwin/darwin/file_picker_darwin/Sources/file_picker_darwin/PickerTemporaryFiles.swift|URL(':
+      'URL(fileURLWithPath: NSTemporaryDirectory()) wrapped across two lines: '
+      'a local temp path; the plugin has no URLSession, NSURLConnection or CFNetwork',
+};
 
 /// Packages with network-capable code that the app must never import
 /// directly (the ledger explains each).
@@ -240,6 +244,44 @@ Some prose | with a pipe
         expect(scanNative(root, label: 'p').unexpected, hasLength(1));
       });
 
+      test('flags a permission written across several lines', () {
+        _write(
+          root,
+          'android/src/main/AndroidManifest.xml',
+          '<manifest>\n  <uses-permission\n      android:name="android.permission.INTERNET"\n  />\n</manifest>',
+        );
+        final result = scanNative(root, label: 'p');
+        expect(result.unexpected, hasLength(1));
+        expect(result.unexpected.single, contains('AndroidManifest.xml:2'));
+      });
+
+      test('ignores a permission inside an XML comment', () {
+        _write(
+          root,
+          'android/src/main/AndroidManifest.xml',
+          '<manifest>\n<!-- <uses-permission android:name="android.permission.INTERNET"/> -->\n</manifest>',
+        );
+        expect(scanNative(root, label: 'p').unexpected, isEmpty);
+      });
+
+      test('flags the extra network APIs', () {
+        const lines = {
+          'a.kt': 'val t = URL(x).readText()',
+          'b.java': 'in = url.openStream();',
+          'c.java': 'HttpsURLConnection c;',
+          'd.swift': 'let n = NWConnection(host: h, port: p, using: .tcp)',
+          'e.swift': 'let c = URLSessionConfiguration.default',
+        };
+        for (final e in lines.entries) {
+          _write(root, 'android/${e.key}', '${e.value}\n');
+        }
+        final files = scanNative(
+          root,
+          label: 'p',
+        ).unexpected.map((h) => h.split(':').first).toSet();
+        expect(files, hasLength(lines.length));
+      });
+
       test('flags analytics and network artifacts in Gradle files', () {
         _write(
           root,
@@ -280,7 +322,7 @@ Some prose | with a pipe
       setUp(() => root = _scratch());
       tearDown(() => root.deleteSync(recursive: true));
 
-      test('flags network use in lib/ only', () {
+      test('flags network use in lib/ and hook/ only', () {
         _write(root, 'lib/a.dart', 'final c = HttpClient();\n');
         _write(root, 'lib/b.dart', "import 'dart:html';\n");
         _write(root, 'lib/c.dart', "import 'package:http/http.dart';\n");
@@ -288,11 +330,16 @@ Some prose | with a pipe
         _write(root, 'lib/e.dart', 'final w = WebSocket(u);\n');
         _write(root, 'lib/f.dart', 'final r = XMLHttpRequest();\n');
         _write(root, 'lib/g.dart', 'await window.fetch(u);\n');
+        _write(root, 'lib/i.dart', 'final s = SecureSocket.connect(h, 1);\n');
+        _write(root, 'lib/j.dart', 'final d = RawDatagramSocket.bind(a, 1);\n');
+        _write(root, 'lib/k.dart', 'final h = HttpServer.bind(a, 1);\n');
+        _write(root, 'lib/l.dart', "import 'package:dio/dio.dart';\n");
+        _write(root, 'hook/build.dart', 'final c = HttpClient();\n');
         _write(root, 'lib/h.dart', '// HttpClient is mentioned\n');
         _write(root, 'test/t.dart', 'HttpClient();\n');
         _write(root, 'example/lib/e.dart', 'HttpClient();\n');
         final result = scanDart(root, label: 'p');
-        expect(result.unexpected, hasLength(7));
+        expect(result.unexpected, hasLength(12));
         expect(result.unexpected.join('\n'), isNot(contains('h.dart')));
       });
 

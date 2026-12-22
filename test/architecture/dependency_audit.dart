@@ -173,6 +173,13 @@ final _nativeApis = {
   'NSURLConnection': RegExp(r'\bNSURLConnection\b'),
   'CFNetwork': RegExp(r'\bCFNetwork\b'),
   'openConnection': RegExp(r'\bopenConnection\b'),
+  'HttpsURLConnection': RegExp(r'\bHttpsURLConnection\b'),
+  'openStream': RegExp(r'\bopenStream\b'),
+  // A URL value (Kotlin, Java, Swift). File URLs are local paths, not a
+  // connection, so `URL(fileURLWithPath:)` and `URL(filePath:)` do not count.
+  'URL(': RegExp(r'(^|[^A-Za-z0-9_.])URL\((?!fileURLWithPath|filePath)'),
+  'NWConnection': RegExp(r'\bNWConnection\b'),
+  'URLSessionConfiguration': RegExp(r'\bURLSessionConfiguration\b'),
 };
 
 final _gradleArtifacts = {
@@ -193,6 +200,11 @@ final _dartApis = {
     r'\bHttpClient\b',
     r'\bSocket\.connect\b',
     r'\bRawSocket\b',
+    r'\bRawSecureSocket\b',
+    r'\bSecureSocket\b',
+    r'\bRawDatagramSocket\b',
+    r'\bHttpServer\b',
+    r'package:dio/',
     r'\bServerSocket\b',
     r'\bWebSocket\b',
     r'\bXMLHttpRequest\b',
@@ -276,16 +288,38 @@ ScanResult scanNative(
   final files = _files(
     root,
     skip: (name) => _skipDirs.contains(name) || name == 'lib',
-  );
+  ).toList();
   bool ext(File f) => _nativeExtensions.any(f.path.endsWith);
   bool gradle(File f) =>
       f.path.endsWith('.gradle') || f.path.endsWith('.gradle.kts');
-  bool manifest(File f) => f.path.endsWith('AndroidManifest.xml');
-  return _scan(files, root, label, allow, [
+  final result = _scan(files, root, label, allow, [
     (ext, _nativeApis),
     (gradle, _gradleArtifacts),
-    (manifest, {for (final p in _permissionNames) p: _permissionRegex(p)}),
   ]);
+  final unexpected = [...result.unexpected];
+  final used = {...result.used};
+  for (final file in files.where(
+    (f) => f.path.endsWith('AndroidManifest.xml'),
+  )) {
+    // Whole-file match: a tag and its attributes may span several lines.
+    final text = file.readAsStringSync().replaceAllMapped(
+      RegExp(r'<!--.*?-->', dotAll: true),
+      (m) => m[0]!.replaceAll(RegExp(r'[^\n]'), ' '),
+    );
+    final rel = _rel(file.path, root.path);
+    for (final name in _permissionNames) {
+      for (final m in _permissionRegex(name).allMatches(text)) {
+        final key = '$label/$rel|$name';
+        if (allow.containsKey(key)) {
+          used.add(key);
+        } else {
+          final line = '\n'.allMatches(text.substring(0, m.start)).length + 1;
+          unexpected.add('$label/$rel:$line: $name');
+        }
+      }
+    }
+  }
+  return ScanResult(unexpected, used);
 }
 
 const _permissionNames = [
@@ -300,18 +334,22 @@ RegExp _permissionRegex(String name) {
   return RegExp('uses-permission[^>]*${RegExp.escape(name)}');
 }
 
-/// Scans `lib/` of the package at [root] for network use in Dart. See
+/// Scans `lib/` and `hook/` of the package at [root] for network use in Dart. See
 /// [scanNative] for [label] and [allow]; a key's token is the regex source.
 ScanResult scanDart(
   Directory root, {
   required String label,
   Map<String, String> allow = const {},
 }) {
-  final lib = Directory('${root.path}/lib');
-  if (!lib.existsSync()) return const ScanResult([], {});
-  final files = _files(
-    lib,
-    skip: (_) => false,
-  ).where((f) => f.path.endsWith('.dart'));
+  // lib/ is the package's code; hook/ is its build hook (it runs at build
+  // time, not in the app, but a download there is still worth reporting).
+  final files = [
+    for (final dir in ['lib', 'hook'])
+      if (Directory('${root.path}/$dir').existsSync())
+        ..._files(
+          Directory('${root.path}/$dir'),
+          skip: (_) => false,
+        ).where((f) => f.path.endsWith('.dart')),
+  ];
   return _scan(files, root, label, allow, [((File _) => true, _dartApis)]);
 }

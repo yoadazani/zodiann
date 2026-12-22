@@ -155,7 +155,11 @@ Hits the scans reported and that were read. Each is an allowlist entry in `depen
 | `web/lib/src/helpers/extensions.dart` | `\bXMLHttpRequest\b` | browser bindings, web only |
 | `web/lib/src/helpers/http.dart` | `\bXMLHttpRequest\b` | browser bindings, web only |
 
-No native source, manifest or Gradle file of a closure package matched: the only `INTERNET` declarations are in the `example/`-style demo apps of `flutter_timezone` (`example_agp8`) and `jni_flutter` (`android_test_runner`), which the scan skips and which are not part of the plugins.
+One native hit, read: `file_picker_darwin/darwin/file_picker_darwin/Sources/file_picker_darwin/PickerTemporaryFiles.swift` (`URL(` at lines 7, 17, 38 and 56). It is `URL(fileURLWithPath: NSTemporaryDirectory(), isDirectory: true)` wrapped across two lines, a local temporary path. The plugin's Swift sources contain no `URLSession`, `NSURLConnection` or `CFNetwork`. It is allowlisted per file and token.
+
+No other native source, manifest or Gradle file of a closure package matched. The only `INTERNET` declarations are in demo and test apps inside packages: `flutter_timezone/example_agp8`, `jni_flutter/example` and `jni_flutter/android_test_runner`. The scan skips `example*` and `android_test_runner` directories, and they are not part of the plugins.
+
+Allowlist entries are per file and token, not per line: a new hit of an allowlisted token in an allowlisted file is accepted until the package version changes, which forces a re-read through the ledger version check.
 
 **D5. `sqlite3` fetches a library at build time.** `sqlite3` 3.9.1's build hook (`hook/build.dart`, `lib/src/hook/compile/description.dart`) downloads a precompiled SQLite library from `https://github.com/simolus3/sqlite3.dart/releases/download/$RELEASE_TAG/$FILENAME` with an `HttpClient` while the app is **built**, and checks it against the SHA-256 references shipped in the package (`asset_hashes.dart`). The request carries a fixed User-Agent with the release tag and no user data. This is not app runtime traffic. It is a supply-chain fact for ZOD-NFR-016 (the build needs the network and trusts that host plus the shipped hashes). It matches the `sqlite3` entry in `docs/licensing/third-party-inventory.md`.
 
@@ -163,7 +167,7 @@ No native source, manifest or Gradle file of a closure package matched: the only
 
 ## Analytics and crash reporting
 
-The denylist (Firebase, Sentry, Crashlytics, Bugsnag, AppsFlyer, Amplitude, Mixpanel, PostHog, Segment, Datadog, Instabug, App Center, Matomo, Countly, Adjust, Google Mobile Ads, Google Analytics, Facebook, Branch, OneSignal, Wiredash) matched none of the 158 entries in `pubspec.lock` (dev packages included). It is a tripwire for the future, not a finding. `http` and `web_socket` are in the lock only as dev tooling and are guarded by `no_network_test.dart`.
+The denylist (Firebase, Sentry, Crashlytics, Bugsnag, AppsFlyer, Amplitude, Mixpanel, PostHog, Segment, Datadog, Instabug, App Center, Matomo, Countly, Adjust, Google Mobile Ads, Google Analytics, Facebook, Branch, OneSignal, Wiredash) matched none of the 158 entries in `pubspec.lock` (dev packages included). It is a tripwire for the future, not a finding. `http` and `web_socket` are in the lock only as dev tooling; `no_network_test.dart` fails if either enters a workspace member's runtime closure.
 
 ## Runtime evidence
 
@@ -178,7 +182,7 @@ The denylist (Firebase, Sentry, Crashlytics, Bugsnag, AppsFlyer, Amplitude, Mixp
 
 ### Device capture (2026-12-22)
 
-**Setup.** One physical Android 13 phone. The side-by-side debug build `com.zodiann.app.devicetest` (`-PzodiannDeviceTest=true`; the package name was checked with `aapt2 dump badging` before `adb install`). A debug build declares `INTERNET`, so the measurement is of an app that is allowed to use the network; the release permission check above covers enforcement. No emulator. The production app `com.zodiann.app` was not installed on this phone and was never touched. Wi-Fi was on. The app was started with `adb shell am start` (no `flutter run`, so no tooling traffic).
+**Setup.** One physical Android 13 phone. The side-by-side debug build `com.zodiann.app.devicetest` (`-PzodiannDeviceTest=true`; the package name was checked with `aapt2 dump badging` before `adb install`). A debug build declares `INTERNET`, so the measurement is of an app that is allowed to use the network; the release permission check above covers enforcement. No emulator. `pm list packages` showed the production app `com.zodiann.app` was **not installed** on this phone (only an earlier copy of the test app was), so there was no production app or data to touch; none was installed, modified or read. Wi-Fi was on. The app was started with `adb shell am start` (no `flutter run`, so no tooling traffic).
 
 **Instrument.** `adb shell dumpsys netstats detail`, read for the test app's UID. Each call polls the kernel counters first. Two sources were read: the persisted `UID stats` history (per bucket `rb`/`tb` bytes, all interfaces, all tags) and the live eBPF map `mAppUidStatsMap` (cumulative bytes and packets per UID since boot). Loopback is not counted.
 
@@ -212,5 +216,5 @@ The denylist (Firebase, Sentry, Crashlytics, Bugsnag, AppsFlyer, Amplitude, Mixp
 
 - **iOS runtime.** Audited statically only; the traffic capture needs a Mac (iOS track in `docs/PROGRESS.md`).
 - **The Flutter engine and the Dart VM binaries** are trusted and covered only by the release permission check and the traffic capture. The `flutter`, `flutter_localizations`, `flutter_web_plugins`, `flutter_test` and `sky_engine` rows rest on that.
-- **Static scans miss** reflection, string-built class names and code fetched at run time. That is why the table is paired with the release APK check and the capture.
+- **Static scans are tripwires.** They read the sources of the packages in the closure, including build hooks (`hook/`) for Dart, but they miss reflection, string-built class names and code fetched at run time. That is why the table is paired with the release APK check and the capture.
 - **Exact version pinning and runtime script loading** are ZOD-NFR-016's.
