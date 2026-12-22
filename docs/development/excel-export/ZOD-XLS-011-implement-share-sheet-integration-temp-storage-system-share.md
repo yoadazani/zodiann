@@ -37,7 +37,7 @@ No direct design reference applies — this is OS-level integration; the trigger
 
 ## Notes
 
-_No additional notes._
+- **From ZOD-DAT-008 (2026-12-22):** `share_plus` 13.3.1 is already a dependency, behind `shareBackupProvider` (`apps/astro_mobile/lib/src/backup/backup_gateways.dart`; `SharePlus.instance.share` with an `XFile`, MIME type, and a share-sheet anchor from the window centre). Reuse the pattern. On Android the plugin copies the shared file into `cache/share_plus`, so the temporary-storage cleanup must remove that copy too (`deleteBackupLeftovers` in `backup_directory.dart` does it for backups; delete-all-data calls it).
 
 ---
 

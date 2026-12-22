@@ -6,7 +6,7 @@
 - **Category:** [Settings & Persistence](../README.md#settings-persistence) (`settings-persistence/`)
 - **Phase:** Phase 3
 - **Priority:** Low
-- **Status:** In Progress (host; criterion 2 stays open until ZOD-DAT-008; see task notes)
+- **Status:** Completed (host; criterion 2 closed by ZOD-DAT-008, checked on an Android phone)
 - **Scope:** MVP
 
 ## Description
@@ -25,7 +25,7 @@ Keep the "N of 100 saved" counter accurate and enforce the cap at the storage la
 ## Acceptance Criteria
 
 - [x] Counter always reflects the true stored count.
-- [ ] No code path (including import, ZOD-DAT-008) can push the stored count above 100 without a clear message. _Open by the owner's decision (2026-12-22): the storage layer refuses and the save flow shows the message; tick it when ZOD-DAT-008 verifies the import shows its own clear message._
+- [x] No code path (including import, ZOD-DAT-008) can push the stored count above 100 without a clear message. _Open by the owner's decision (2026-12-22): the storage layer refuses and the save flow shows the message; tick it when ZOD-DAT-008 verifies the import shows its own clear message._
 
 ## Dependencies
 

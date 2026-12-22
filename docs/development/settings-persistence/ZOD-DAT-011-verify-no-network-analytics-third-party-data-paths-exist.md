@@ -43,7 +43,7 @@ No direct design reference applies.
 
 ## Notes
 
-_No additional notes._
+- **From ZOD-DAT-008 (2026-12-22):** two packages were added to `apps/astro_mobile`: `share_plus` 13.3.1 and `file_picker` 13.6.3 (136 lines in the root `pubspec.lock`, no downgrades), each behind a thin gateway in `lib/src/backup/backup_gateways.dart`. Include both and their transitive packages in the network, analytics and permission audit; the backup flow itself makes no network call and the picker returns a local copy that the gateway clears afterwards.
 
 ---
 
