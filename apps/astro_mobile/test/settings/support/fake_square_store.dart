@@ -19,6 +19,8 @@ class FakeSquareStore implements SquareStore {
   @override
   Future<List<SquareConfig>> list() async => [...items];
   @override
+  Future<int> count() async => items.length;
+  @override
   Future<SquareConfig?> get(String id) async => null;
   @override
   Future<void> save(SquareConfig config) async => items.add(config);

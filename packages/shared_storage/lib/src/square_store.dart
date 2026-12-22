@@ -1,22 +1,34 @@
 import 'package:gann_core/gann_core.dart';
 
+/// The most squares that can be stored (DATA-2). The store enforces it, so no
+/// caller (the save flow, the import of ZOD-DAT-008) can exceed it.
+const int maxSavedSquares = 100;
+
 /// Storage for saved squares (DATA-1, DATA-2). Feature code depends on this
 /// interface, never on drift.
 ///
-/// Every method throws a `StorageException` when storage fails. The 100-square
-/// limit (DATA-2) is the save flow's rule (ZOD-DAT-002), not this store's.
+/// Every method throws a `StorageException` when storage fails, except that
+/// [save] throws a `SavedSquaresFullException` (not a storage failure) when it
+/// would add a square beyond [maxSavedSquares].
 abstract interface class SquareStore {
   /// Every readable saved square, newest `updatedAt` first, then by id. A row
   /// that cannot be read is skipped and reported, so one bad row never hides
   /// the others.
   Future<List<SquareConfig>> list();
 
+  /// How many squares are stored, **including a row that cannot be read** (it
+  /// still takes one of the [maxSavedSquares] slots), so it can exceed
+  /// `list().length`.
+  Future<int> count();
+
   /// The square with [id], `null` if none, or `StorageException(corrupt)` if
   /// its row cannot be read.
   Future<SquareConfig?> get(String id);
 
-  /// Inserts [config], or replaces the square with the same id. Nothing is
-  /// changed if the write fails.
+  /// Inserts [config], or replaces the square with the same id (always allowed,
+  /// even at the cap). Throws `SavedSquaresFullException` and changes nothing
+  /// if [config] is a new id and [maxSavedSquares] squares are stored. The check
+  /// and the write are one atomic step. Nothing is changed if the write fails.
   Future<void> save(SquareConfig config);
 
   /// Deletes the square with [id]; does nothing if there is none.

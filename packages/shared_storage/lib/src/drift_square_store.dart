@@ -6,6 +6,7 @@ import 'package:drift/native.dart';
 import 'package:gann_core/gann_core.dart';
 
 import 'database/app_database.dart';
+import 'saved_squares_full_exception.dart';
 import 'square_store.dart';
 import 'storage_exception.dart';
 import 'storage_failure_reporter.dart';
@@ -50,18 +51,42 @@ final class DriftSquareStore implements SquareStore {
   });
 
   @override
+  Future<int> count() => _guard(_countRows);
+
+  Future<int> _countRows() async {
+    final total = _db.savedSquares.id.count();
+    final row = await (_db.selectOnly(
+      _db.savedSquares,
+    )..addColumns([total])).getSingle();
+    return row.read(total) ?? 0;
+  }
+
+  @override
   Future<void> save(SquareConfig config) => _guard(() async {
-    await _db
-        .into(_db.savedSquares)
-        .insertOnConflictUpdate(
-          SavedSquaresCompanion.insert(
-            id: config.id,
-            name: config.name,
-            configJson: jsonEncode(config.toJson()),
-            createdAt: config.createdAt.millisecondsSinceEpoch,
-            updatedAt: config.updatedAt.millisecondsSinceEpoch,
-          ),
-        );
+    // One transaction: look up the id, count, write. drift runs transactions on
+    // one database one at a time, so two saves cannot both take the last slot.
+    // The refusal is returned, not thrown, so drift cannot wrap it.
+    final stored = await _db.transaction(() async {
+      final exists =
+          await (_db.select(
+            _db.savedSquares,
+          )..where((t) => t.id.equals(config.id))).getSingleOrNull() !=
+          null;
+      if (!exists && await _countRows() >= maxSavedSquares) return false;
+      await _db
+          .into(_db.savedSquares)
+          .insertOnConflictUpdate(
+            SavedSquaresCompanion.insert(
+              id: config.id,
+              name: config.name,
+              configJson: jsonEncode(config.toJson()),
+              createdAt: config.createdAt.millisecondsSinceEpoch,
+              updatedAt: config.updatedAt.millisecondsSinceEpoch,
+            ),
+          );
+      return true;
+    });
+    if (!stored) throw const SavedSquaresFullException();
   });
 
   @override
@@ -92,6 +117,9 @@ final class DriftSquareStore implements SquareStore {
   Future<T> _guard<T>(Future<T> Function() body) async {
     try {
       return await body();
+    } on SavedSquaresFullException {
+      // Not a storage failure: not classified, not reported.
+      rethrow;
     } on Object catch (error) {
       final failure = classifyStorageError(error);
       reporter?.report(failure);

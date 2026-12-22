@@ -1,4 +1,6 @@
 // ZOD-DAT-001: the Saved squares screen.
+import 'dart:async';
+
 import 'package:astro_mobile/src/navigation/app_route.dart';
 import 'package:astro_mobile/src/navigation/app_router.dart';
 import 'package:astro_mobile/src/saved/saved_square_row.dart';
@@ -231,5 +233,46 @@ void main() {
 
   testWidgets('the real /saved route builds the screen', (tester) async {
     expect(appScreenFor(AppRoute.saved), isA<SavedSquaresRoute>());
+  });
+
+  group('the counter is the true stored count (ZOD-DAT-006)', () {
+    testWidgets('a damaged row takes a slot: 100 of 100 over 99 rows', (
+      tester,
+    ) async {
+      final store = _store(99)..unreadable = 1;
+      await _pump(tester, store);
+      expect(_text('100 of 100 saved'), findsOneWidget);
+      expect(_text('Square 98'), findsOneWidget);
+    });
+
+    testWidgets('a count failure hides the counter, the list still shows', (
+      tester,
+    ) async {
+      final store = _store(2)
+        ..countFailure = StorageException(StorageFailureKind.unavailable, 'x');
+      await _pump(tester, store);
+      expect(find.textContaining('of 100 saved'), findsNothing);
+      expect(_text('Square 1'), findsOneWidget);
+    });
+
+    testWidgets('while the count is loading nothing is shown, never 0', (
+      tester,
+    ) async {
+      final gate = Completer<void>();
+      final store = _store(2)..countGate = gate;
+      await pumpAt(
+        tester,
+        const SavedSquaresScreen(),
+        width: 1200,
+        scroll: false,
+        overrides: _overrides(store),
+      );
+      await tester.pump();
+      await tester.pump();
+      expect(find.textContaining('of 100 saved'), findsNothing);
+      gate.complete();
+      await tester.pumpAndSettle();
+      expect(_text('2 of 100 saved'), findsOneWidget);
+    });
   });
 }

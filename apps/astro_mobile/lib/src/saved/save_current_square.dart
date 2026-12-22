@@ -63,16 +63,16 @@ String defaultSquareName(
 
 /// What pressing "Save current square" does (ZOD-DAT-002; DATA-2, UC10).
 ///
-/// Reads the saved squares; with [savedSquaresCap] or more it shows a message and
-/// stops. Otherwise it asks for a name (pre-filled by [defaultSquareName]),
-/// reads the count again (the dialog may have been open a while), and saves the
-/// Square screen's state as a new square. The list and its counter then read the
-/// store again.
+/// Reads the stored count; with [savedSquaresCap] or more it shows a message and
+/// stops. Otherwise it asks for a name (pre-filled by [defaultSquareName]) and
+/// saves the Square screen's state as a new square. The list and its counter then
+/// read the store again.
 ///
-/// **The cap is only as good as the count:** `SquareStore.list()` skips a row it
-/// cannot read, so with an unreadable row among 100 the count reads 99 and a
-/// save is allowed. The true count and a cap inside the storage layer are
-/// ZOD-DAT-006.
+/// **The cap is the store's** (ZOD-DAT-006): the count includes a damaged row the
+/// list skips, and `SquareStore.save` refuses a new square at the cap. The
+/// check before the dialog only saves the user from naming a square that cannot
+/// be saved; if the store refuses after the dialog (the dialog may have been
+/// open a while) the same message is shown.
 ///
 /// A `StorageException` ends the flow with nothing more shown: the store has
 /// already reported it to the storage banner and changed nothing. Any other
@@ -90,7 +90,7 @@ Future<void> _run(Ref ref, BuildContext context) async {
   inFlight.set(true);
   try {
     final state = ref.read(squareStateProvider);
-    if (await _full(store)) {
+    if (await store.count() >= savedSquaresCap) {
       if (context.mounted) await _showCap(context);
       return;
     }
@@ -104,10 +104,6 @@ Future<void> _run(Ref ref, BuildContext context) async {
       ),
     );
     if (name == null) return;
-    if (await _full(store)) {
-      if (context.mounted) await _showCap(context);
-      return;
-    }
     await store.save(
       squareConfigFromState(
         state,
@@ -117,6 +113,10 @@ Future<void> _run(Ref ref, BuildContext context) async {
       ),
     );
     if (ref.mounted) ref.invalidate(savedSquaresProvider);
+  } on SavedSquaresFullException {
+    // The store refused: the last slot went to something else while the dialog
+    // was open. Nothing was written.
+    if (context.mounted) await _showCap(context);
   } on StorageException {
     // Reported to the banner by the store; nothing was changed.
   } on Object catch (error, stack) {
@@ -132,9 +132,6 @@ Future<void> _run(Ref ref, BuildContext context) async {
     if (ref.mounted) inFlight.set(false);
   }
 }
-
-Future<bool> _full(SquareStore store) async =>
-    (await store.list()).length >= savedSquaresCap;
 
 Future<void> _showCap(BuildContext context) => showZodiannDialog<void>(
   context,

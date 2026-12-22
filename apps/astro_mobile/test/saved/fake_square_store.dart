@@ -60,6 +60,18 @@ class FakeSquareStore implements SquareStore {
 
   int listCalls = 0;
 
+  /// How many rows `list()` cannot read (damaged): they count toward `count()`
+  /// and the cap but are not listed.
+  int unreadable = 0;
+
+  /// Thrown by `count()` while set (and by nothing else).
+  StorageException? countFailure;
+
+  int countCalls = 0;
+
+  /// While set, `count()` waits for it before answering.
+  Completer<void>? countGate;
+
   @override
   Future<List<SquareConfig>> list() async {
     listCalls++;
@@ -76,6 +88,16 @@ class FakeSquareStore implements SquareStore {
   }
 
   @override
+  Future<int> count() async {
+    countCalls++;
+    final gate = countGate;
+    if (gate != null) await gate.future;
+    final f = countFailure;
+    if (f != null) throw f;
+    return squares.length + unreadable;
+  }
+
+  @override
   Future<SquareConfig?> get(String id) async => null;
 
   @override
@@ -86,6 +108,10 @@ class FakeSquareStore implements SquareStore {
     if (e != null) throw e;
     final f = saveFailure;
     if (f != null) throw f;
+    final isNew = !squares.any((s) => s.id == config.id);
+    if (isNew && squares.length + unreadable >= maxSavedSquares) {
+      throw const SavedSquaresFullException();
+    }
     squares.removeWhere((s) => s.id == config.id);
     squares.insert(0, config);
     saved.add(config);

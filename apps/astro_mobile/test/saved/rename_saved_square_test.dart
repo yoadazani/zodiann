@@ -66,6 +66,26 @@ void main() {
     },
   );
 
+  test('a rename refused at the cap (the row was deleted meanwhile) stays '
+      'open, is not reported and writes nothing', () async {
+    // 100 other squares are stored and `square` is no longer one of them.
+    final full = FakeSquareStore([
+      for (var i = 0; i < maxSavedSquares; i++) fakeSquare('Other $i'),
+    ]);
+    final reported = <FlutterErrorDetails>[];
+    final previous = FlutterError.onError;
+    FlutterError.onError = reported.add;
+    addTearDown(() => FlutterError.onError = previous);
+
+    final c = _container(full);
+    final ok = await c.read(renameSavedSquareProvider)(square, 'Spring');
+
+    expect(ok, isFalse);
+    expect(reported, isEmpty);
+    expect(full.saved, isEmpty);
+    expect(c.read(renameInFlightProvider), isFalse);
+  });
+
   test('a blank name stays open and writes nothing', () async {
     final c = _container(store);
     final rename = c.read(renameSavedSquareProvider);
