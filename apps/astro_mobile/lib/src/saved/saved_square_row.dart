@@ -166,7 +166,8 @@ class _SavedSquareRowState extends ConsumerState<SavedSquareRow> {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (editing) ...[
+        // The input's own 4 px bottom margin (`saved.html`) is the gap below it.
+        if (editing)
           SavedSquareNameEditor(
             controller: _controller!,
             focusNode: _focus!,
@@ -176,9 +177,8 @@ class _SavedSquareRowState extends ConsumerState<SavedSquareRow> {
               if (_blank) setState(() => _blank = false);
             },
             onSubmit: _submit,
-          ),
-          const SizedBox(height: ZodiannSpace.s1),
-        ] else
+          )
+        else
           Text(
             square.name,
             style: nameStyle,
