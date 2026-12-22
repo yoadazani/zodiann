@@ -103,3 +103,23 @@ Sequential, native (`executing-plans`). No independent parallel work: Tasks 2 to
 
 - D4 (default name format) and D6 (toast, stay on screen) are design choices not fixed by the mock; the owner may change them.
 - Whether acceptance criterion 1 is ticked now or after DAT-005 (see Task 7).
+
+## Plan review
+
+### Round 1
+
+Verdict: needs user decision. Findings and what was done:
+
+- **C1 (Critical), startup change would break the three tests that run the real `startZodiann`:** applied (D2 and Task 2: injectable opener, catch `Object`, the three tests kept green).
+- **I1 (Important), the shared `saved` toast needs a Share action:** resolved by the owner: no toast (D6).
+- **I2, router wiring undefined:** applied (`SavedSquaresRoute`, `saveInFlightProvider`, Task 4).
+- **I3, no commands or file names:** applied (commands and test files in Tasks 1 to 4).
+- **I4, two `FakeSquareStore` copies:** applied (extend `test/saved/` only, `saveFailure` field).
+- **I5, weak round-trip test:** applied (non-zero offset, `stepHours` 6, numbers mode with an anchor in state).
+- **I6, cap gaps:** applied (101 stored; `list()` failure; unreadable-row limit stated, not claimed airtight).
+- **I7, default-name helpers:** applied (D4 names the real helpers; Hebrew test).
+- **I8, store lifecycle and delete-all interaction:** applied (lives for the process; Save after a wipe in Task 6).
+- **Minor M1 to M4:** applied (non-UTC test, mounted guards, literal `-d <device id>`, stale doc comments).
+- **U1 toast:** owner chose no toast. **U2 criterion 1:** owner chose to leave it open until DAT-005. **U3 startup database:** owner accepted it; an iOS production build waits for ZOD-IOS-003.
+
+Open items: none.
