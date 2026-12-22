@@ -6,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gann_core/gann_core.dart';
 import 'package:shared_storage/src/database/app_database.dart';
 import 'package:shared_storage/src/drift_square_store.dart';
+import 'package:shared_storage/src/saved_squares_full_exception.dart';
+import 'package:shared_storage/src/square_store.dart' show maxSavedSquares;
 import 'package:shared_storage/src/storage_exception.dart';
 import 'package:shared_storage/src/storage_failure_reporter.dart';
 
@@ -205,6 +207,108 @@ void main() {
     });
   });
 
+  group('cap and count (ZOD-DAT-006)', () {
+    Future<void> fill(int n) async {
+      for (var i = 0; i < n; i++) {
+        await store.save(_config('s$i'));
+      }
+    }
+
+    Future<void> insertBad(String id) => db
+        .into(db.savedSquares)
+        .insert(
+          SavedSquaresCompanion.insert(
+            id: id,
+            name: 'bad',
+            configJson: '{not json',
+            createdAt: 1,
+            updatedAt: 99999,
+          ),
+        );
+
+    final full = throwsA(isA<SavedSquaresFullException>());
+
+    test('the cap is 100', () => expect(maxSavedSquares, 100));
+
+    test('count follows save, replace, delete and deleteAll', () async {
+      expect(await store.count(), 0);
+      await store.save(_config('a'));
+      await store.save(_config('b'));
+      expect(await store.count(), 2);
+      await store.save(_config('a', name: 'Renamed'));
+      expect(await store.count(), 2);
+      await store.delete('a');
+      expect(await store.count(), 1);
+      await store.deleteAll();
+      expect(await store.count(), 0);
+    });
+
+    test('count includes a row that list skips', () async {
+      await store.save(_config('good'));
+      await insertBad('bad');
+      expect(await store.list(), hasLength(1));
+      expect(await store.count(), 2);
+    });
+
+    test(
+      '100 new squares save, the 101st is refused and nothing changes',
+      () async {
+        await fill(maxSavedSquares);
+        expect(await store.count(), maxSavedSquares);
+        await expectLater(store.save(_config('extra')), full);
+        expect(await store.count(), maxSavedSquares);
+        expect(await store.get('extra'), isNull);
+      },
+    );
+
+    test('a refusal is not a StorageException and is not reported', () async {
+      await fill(maxSavedSquares);
+      Object? error;
+      try {
+        await store.save(_config('extra'));
+      } on Object catch (e) {
+        error = e;
+      }
+      expect(error, isA<SavedSquaresFullException>());
+      expect(error, isNot(isA<StorageException>()));
+      await Future<void>.delayed(Duration.zero);
+      expect(reported, isEmpty);
+    });
+
+    test('at 100 an existing id can still be replaced', () async {
+      await fill(maxSavedSquares);
+      await store.save(_config('s7', name: 'Renamed', updated: 9000));
+      expect(await store.count(), maxSavedSquares);
+      expect((await store.get('s7'))!.name, 'Renamed');
+    });
+
+    test('a damaged row takes a slot but can be replaced', () async {
+      await fill(maxSavedSquares - 1);
+      await insertBad('bad');
+      await expectLater(store.save(_config('extra')), full);
+      await store.save(_config('bad', name: 'Fixed'));
+      expect(await store.count(), maxSavedSquares);
+      expect((await store.get('bad'))!.name, 'Fixed');
+    });
+
+    test('after a delete a new square fits again', () async {
+      await fill(maxSavedSquares);
+      await store.delete('s0');
+      await store.save(_config('extra'));
+      expect(await store.count(), maxSavedSquares);
+    });
+
+    test('two concurrent saves at 99 leave exactly 100', () async {
+      await fill(maxSavedSquares - 1);
+      final results = await Future.wait([
+        store.save(_config('x')).then((_) => true, onError: (_) => false),
+        store.save(_config('y')).then((_) => true, onError: (_) => false),
+      ]);
+      expect(results.where((ok) => ok), hasLength(1));
+      expect(await store.count(), maxSavedSquares);
+    });
+  });
+
   group('corrupt rows', () {
     Future<void> insertBad(String id) => db
         .into(db.savedSquares)
@@ -315,6 +419,28 @@ void main() {
       await second.save(_config('more'));
       expect(await second.list(), hasLength(2));
     });
+
+    test(
+      'two concurrent saves at 99 leave exactly 100 (background isolate)',
+      () async {
+        final file = File('${dir.path}/cap.sqlite');
+        final s = await openSquareStore(file);
+        addTearDown(s.close);
+        for (var i = 0; i < maxSavedSquares - 1; i++) {
+          await s.save(_config('s$i'));
+        }
+        final results = await Future.wait([
+          s.save(_config('x')).then((_) => true, onError: (_) => false),
+          s.save(_config('y')).then((_) => true, onError: (_) => false),
+        ]);
+        expect(results.where((ok) => ok), hasLength(1));
+        expect(await s.count(), maxSavedSquares);
+        await expectLater(
+          s.save(_config('z')),
+          throwsA(isA<SavedSquaresFullException>()),
+        );
+      },
+    );
 
     test('a file of garbage bytes throws StorageException corrupt', () async {
       final file = File('${dir.path}/garbage.sqlite')
