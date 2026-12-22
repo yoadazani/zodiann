@@ -23,7 +23,11 @@ SquareConfig fakeSquare(
 );
 
 class FakeSquareStore implements SquareStore {
-  FakeSquareStore(this.squares);
+  /// [orderLikeStore] makes `list()` sort like the real store (newest
+  /// `updatedAt` first, then by id) instead of returning the list as held.
+  FakeSquareStore(this.squares, {this.orderLikeStore = false});
+
+  final bool orderLikeStore;
 
   final List<SquareConfig> squares;
 
@@ -49,11 +53,14 @@ class FakeSquareStore implements SquareStore {
     listCalls++;
     final f = failure;
     if (f != null) throw f;
-    // The real store's order: newest `updatedAt` first, then by id.
-    return List.of(squares)..sort((a, b) {
-      final byTime = b.updatedAt.compareTo(a.updatedAt);
-      return byTime != 0 ? byTime : a.id.compareTo(b.id);
-    });
+    final out = List.of(squares);
+    if (orderLikeStore) {
+      out.sort((a, b) {
+        final byTime = b.updatedAt.compareTo(a.updatedAt);
+        return byTime != 0 ? byTime : a.id.compareTo(b.id);
+      });
+    }
+    return out;
   }
 
   @override
