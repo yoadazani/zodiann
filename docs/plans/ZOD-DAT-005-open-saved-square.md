@@ -82,8 +82,8 @@ Sequential, native (`executing-plans`). Task 2 depends on Task 1's `load`; no in
 
 ## Open items
 
-- **Highlight and spiral restore (U1).** The task file says Open restores spiral and highlight rules "exactly"; the Square screen has no such state, so D2 defers it. Options: (a) accept the deferral, record it in the task Notes and name a follow-up (SQR highlight tasks, EXT-008); (b) add the state fields now (out of scope, large). Recommended: (a). Needs the owner's decision; DAT-002 criterion 1 ("highlights") is ticked only on the lossless-defaults evidence if (a).
-- **Confirmation before replacing the square (U2).** Whether Open should confirm before replacing the current square when it differs from the last saved or opened one. The specification is silent; the plan does not add it. Needs the owner's decision.
+- **Highlight and spiral restore (U1), decided: defer.** Open restores mode, anchor, size and step. Spiral direction/rotation and highlight rules are not restored because the Square screen has no state for them; exact restoration holds today only because every saved configuration uses the defaults. Future requirement: when these become configurable (SQR highlight tasks, EXT-008, backup import DATA-3), they must be persisted and restored on Open, and `squareStateFromConfig` and the round-trip tests must be extended. Recorded in the task Notes.
+- **Confirmation before replacing the square (U2), decided: none.** Open replaces the current Square state without a confirmation dialog.
 
 ## Plan review
 

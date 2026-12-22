@@ -8,6 +8,7 @@ import 'square_clock.dart';
 import 'square_defaults.dart';
 import 'square_derived.dart';
 import 'square_show_today.dart';
+import 'square_state_from_config.dart';
 
 bool _validSize(int size) =>
     size >= SquareConfig.minSize && size <= SquareConfig.maxSize && size.isOdd;
@@ -230,6 +231,14 @@ class SquareController extends Notifier<SquareState> {
     }
     if (next != state) state = next;
     return SquareShowTodayResult(plan);
+  }
+
+  /// Replaces the whole state with the saved square [config] (ZOD-DAT-005),
+  /// in one change; loading what is already shown changes nothing. See
+  /// `squareStateFromConfig` for what is restored.
+  void load(SquareConfig config) {
+    final next = squareStateFromConfig(config, current: state);
+    if (next != state) state = next;
   }
 
   /// Selects cell [cell], which stays selected while the square holds it.
