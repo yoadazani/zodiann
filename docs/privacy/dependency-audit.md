@@ -167,7 +167,18 @@ The denylist (Firebase, Sentry, Crashlytics, Bugsnag, AppsFlyer, Amplitude, Mixp
 
 ## Runtime evidence
 
-_Filled in by the release APK check and the device capture._
+### Release APK (2026-12-22, tree `69528ba`)
+
+`flutter build apk --release` (pinned SDK, `apps/astro_mobile`), built, not installed anywhere. Package `com.zodiann.app`.
+
+- **`aapt2 dump permissions`:** the only permission is `com.zodiann.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` (androidx's own signature-level permission). No `INTERNET`, `ACCESS_NETWORK_STATE`, `ACCESS_WIFI_STATE` or `CHANGE_NETWORK_STATE`. Android denies socket creation to an app without `INTERNET`.
+- **Maven graph** (`./gradlew.bat :app:dependencies --configuration releaseRuntimeClasspath`, 97 artifacts): androidx, Kotlin and kotlinx, `io.flutter`, `com.squareup.okio` (an I/O library that DataStore uses, not a network client), Guava and `relinker`. No Firebase, Play Services, OkHttp, Sentry, Crashlytics, analytics or advertising artifact.
+- **Dex** (one `classes.dex`, 1035 classes, `dexdump -l plain`): packages are `io.flutter`, `androidx`, `kotlin`, `dev.fluttercommunity` (share_plus), `com.github.dart_lang` (jni), `com.zodiann` and R8-renamed classes. No class name matches firebase, gms, okhttp, sentry, crashlytics or analytics. R8 renames most classes, so this is supporting evidence; the Maven graph is the stronger one.
+- **Native libraries** (arm64-v8a, armeabi-v7a, x86_64): `libapp`, `libflutter`, `libastronomy`, `libswisseph`, `libsqlite3`, `libdartjni`, `libdatastore_shared_counter`. `libsqlite3.so` is now in the APK (the licensing inventory expected this once the saved-squares store was wired in by ZOD-DAT-002); it is the build-time download of D5, bundled and checked against its SHA-256. The other libraries are the app's own ephemeris code, Flutter, the JNI bridge and androidx DataStore.
+
+### Device capture
+
+_Filled in by the on-device capture._
 
 ## Not covered
 
