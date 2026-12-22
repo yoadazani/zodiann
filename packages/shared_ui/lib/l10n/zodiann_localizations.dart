@@ -1643,6 +1643,60 @@ abstract class ZodiannLocalizations {
   /// In en, this message translates to:
   /// **'Try again'**
   String get savedLoadRetry;
+
+  /// Title of the dialog that names and saves the current square (components sheet "Save square"; ZOD-DAT-002).
+  ///
+  /// In en, this message translates to:
+  /// **'Save square'**
+  String get savedSaveDialogTitle;
+
+  /// Message under the save dialog title (components sheet).
+  ///
+  /// In en, this message translates to:
+  /// **'Saves the mode, anchor, size and highlights.'**
+  String get savedSaveDialogMessage;
+
+  /// Label of the name field in the save dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get savedSaveNameLabel;
+
+  /// Cancel button of the save dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get savedSaveCancel;
+
+  /// Save button of the save dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get savedSaveConfirm;
+
+  /// Error under the name field when the name is empty or only spaces (ZOD-DAT-002, not in the mock).
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name.'**
+  String get savedSaveNameRequired;
+
+  /// Title of the message shown instead of the save dialog when 100 squares are saved (DATA-2; ZOD-DAT-002, not in the mock).
+  ///
+  /// In en, this message translates to:
+  /// **'Saved squares are full'**
+  String get savedSaveCapTitle;
+
+  /// Message shown when the saved-squares cap is reached (DATA-2; ZOD-DAT-002, not in the mock).
+  ///
+  /// In en, this message translates to:
+  /// **'You have saved the most squares allowed ({max}). Delete one to save another.'**
+  String savedSaveCapMessage(int max);
+
+  /// Button that closes the cap message (ZOD-DAT-002).
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get savedSaveCapOk;
 }
 
 class _ZodiannLocalizationsDelegate

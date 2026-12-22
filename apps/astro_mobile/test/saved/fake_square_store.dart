@@ -28,6 +28,12 @@ class FakeSquareStore implements SquareStore {
   /// Thrown by `list()` while set.
   StorageException? failure;
 
+  /// Thrown by `save()` while set.
+  StorageException? saveFailure;
+
+  /// Every config passed to a successful `save()`, in order.
+  final List<SquareConfig> saved = [];
+
   int listCalls = 0;
 
   @override
@@ -42,7 +48,13 @@ class FakeSquareStore implements SquareStore {
   Future<SquareConfig?> get(String id) async => null;
 
   @override
-  Future<void> save(SquareConfig config) async {}
+  Future<void> save(SquareConfig config) async {
+    final f = saveFailure;
+    if (f != null) throw f;
+    squares.removeWhere((s) => s.id == config.id);
+    squares.insert(0, config);
+    saved.add(config);
+  }
 
   @override
   Future<void> delete(String id) async {}

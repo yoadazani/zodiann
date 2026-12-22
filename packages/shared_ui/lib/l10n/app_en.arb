@@ -1302,5 +1302,26 @@
   "savedLoadError": "Saved squares could not be read.",
   "@savedLoadError": { "description": "Shown instead of the list when reading the saved squares failed (ZOD-DAT-001, not in the mock)." },
   "savedLoadRetry": "Try again",
-  "@savedLoadRetry": { "description": "Button that reads the saved squares again after a failure (ZOD-DAT-001, not in the mock)." }
+  "@savedLoadRetry": { "description": "Button that reads the saved squares again after a failure (ZOD-DAT-001, not in the mock)." },
+  "savedSaveDialogTitle": "Save square",
+  "@savedSaveDialogTitle": { "description": "Title of the dialog that names and saves the current square (components sheet \"Save square\"; ZOD-DAT-002)." },
+  "savedSaveDialogMessage": "Saves the mode, anchor, size and highlights.",
+  "@savedSaveDialogMessage": { "description": "Message under the save dialog title (components sheet)." },
+  "savedSaveNameLabel": "Name",
+  "@savedSaveNameLabel": { "description": "Label of the name field in the save dialog." },
+  "savedSaveCancel": "Cancel",
+  "@savedSaveCancel": { "description": "Cancel button of the save dialog." },
+  "savedSaveConfirm": "Save",
+  "@savedSaveConfirm": { "description": "Save button of the save dialog." },
+  "savedSaveNameRequired": "Enter a name.",
+  "@savedSaveNameRequired": { "description": "Error under the name field when the name is empty or only spaces (ZOD-DAT-002, not in the mock)." },
+  "savedSaveCapTitle": "Saved squares are full",
+  "@savedSaveCapTitle": { "description": "Title of the message shown instead of the save dialog when 100 squares are saved (DATA-2; ZOD-DAT-002, not in the mock)." },
+  "savedSaveCapMessage": "You have saved the most squares allowed ({max}). Delete one to save another.",
+  "@savedSaveCapMessage": {
+    "description": "Message shown when the saved-squares cap is reached (DATA-2; ZOD-DAT-002, not in the mock).",
+    "placeholders": { "max": { "type": "int", "example": "100" } }
+  },
+  "savedSaveCapOk": "OK",
+  "@savedSaveCapOk": { "description": "Button that closes the cap message (ZOD-DAT-002)." }
 }

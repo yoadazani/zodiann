@@ -986,4 +986,33 @@ class ZodiannLocalizationsHe extends ZodiannLocalizations {
 
   @override
   String get savedLoadRetry => 'נסו שוב';
+
+  @override
+  String get savedSaveDialogTitle => 'שמירת ריבוע';
+
+  @override
+  String get savedSaveDialogMessage => 'שומר את המצב, העוגן, הגודל וההדגשות.';
+
+  @override
+  String get savedSaveNameLabel => 'שם';
+
+  @override
+  String get savedSaveCancel => 'ביטול';
+
+  @override
+  String get savedSaveConfirm => 'שמירה';
+
+  @override
+  String get savedSaveNameRequired => 'הזינו שם.';
+
+  @override
+  String get savedSaveCapTitle => 'הריבועים השמורים מלאים';
+
+  @override
+  String savedSaveCapMessage(int max) {
+    return 'שמרתם את המספר המרבי של ריבועים ($max). מחקו ריבוע כדי לשמור אחר.';
+  }
+
+  @override
+  String get savedSaveCapOk => 'אישור';
 }

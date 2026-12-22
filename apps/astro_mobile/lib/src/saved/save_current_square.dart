@@ -1,0 +1,156 @@
+import 'dart:math' show Random;
+
+import 'package:feature_square/feature_square.dart'
+    show
+        SquareState,
+        formatAnchorDate,
+        formatAnchorDateTime,
+        squareClockProvider,
+        squareConfigFromState,
+        squareStateProvider;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gann_core/gann_core.dart' show SquareMode;
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_storage/shared_storage.dart';
+import 'package:shared_ui/shared_ui.dart';
+
+import '../storage/square_store_provider.dart';
+import 'save_square_dialog.dart';
+import 'saved_squares_provider.dart';
+
+/// Whether a save is in progress, from the press of "Save current square" to
+/// the end of the flow. The button is disabled meanwhile, so a second press
+/// cannot stack a second dialog (the dialog has no re-entry guard).
+final NotifierProvider<SaveInFlight, bool> saveInFlightProvider =
+    NotifierProvider<SaveInFlight, bool>(SaveInFlight.new);
+
+/// The state of [saveInFlightProvider].
+class SaveInFlight extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  /// Sets whether a save is in progress.
+  void set(bool value) => state = value;
+}
+
+/// A new square id: 128 random bits in hex. Tests override it.
+final Provider<String Function()> squareIdGeneratorProvider =
+    Provider<String Function()>((ref) => _randomId);
+
+String _randomId() {
+  final random = Random.secure();
+  final buffer = StringBuffer();
+  for (var i = 0; i < 16; i++) {
+    buffer.write(random.nextInt(256).toRadixString(16).padLeft(2, '0'));
+  }
+  return buffer.toString();
+}
+
+/// The suggested name for [state]: the mode, then the anchor's date (Dates) or
+/// date and time (Date and time) on its own wall clock, or the size (Numbers).
+/// The date follows the app's language, as the Square screen's anchor field does.
+String defaultSquareName(
+  SquareState state,
+  ZodiannLocalizations l, {
+  required bool hebrew,
+}) => switch (state.mode) {
+  SquareMode.numbers => '${l.squareModeNumbers} ${l.savedSizeMeta(state.size)}',
+  SquareMode.dates =>
+    '${l.squareModeDates} ${formatAnchorDate(state.anchor.wallClock, hebrew: hebrew)}',
+  SquareMode.datetime =>
+    '${l.squareModeDateTime} ${formatAnchorDateTime(state.anchor.wallClock, hebrew: hebrew)}',
+};
+
+/// What pressing "Save current square" does (ZOD-DAT-002; DATA-2, UC10).
+///
+/// Reads the saved squares; with [savedSquaresCap] or more it shows a message and
+/// stops. Otherwise it asks for a name (pre-filled by [defaultSquareName]),
+/// reads the count again (the dialog may have been open a while), and saves the
+/// Square screen's state as a new square. The list and its counter then read the
+/// store again.
+///
+/// **The cap is only as good as the count:** `SquareStore.list()` skips a row it
+/// cannot read, so with an unreadable row among 100 the count reads 99 and a
+/// save is allowed. The true count and a cap inside the storage layer are
+/// ZOD-DAT-006.
+///
+/// A `StorageException` ends the flow with nothing more shown: the store has
+/// already reported it to the storage banner and changed nothing. Any other
+/// error is a bug and is reported like any framework error.
+final Provider<Future<void> Function(BuildContext)> saveCurrentSquareProvider =
+    Provider<Future<void> Function(BuildContext)>(
+      (ref) =>
+          (context) => _run(ref, context),
+    );
+
+Future<void> _run(Ref ref, BuildContext context) async {
+  final store = ref.read(squareStoreProvider);
+  final inFlight = ref.read(saveInFlightProvider.notifier);
+  if (store == null || ref.read(saveInFlightProvider)) return;
+  inFlight.set(true);
+  try {
+    final state = ref.read(squareStateProvider);
+    if (await _full(store)) {
+      if (context.mounted) await _showCap(context);
+      return;
+    }
+    if (!context.mounted) return;
+    final l = ZodiannLocalizations.of(context);
+    final hebrew = Localizations.localeOf(context).languageCode == 'he';
+    final name = await showZodiannDialog<String>(
+      context,
+      builder: (_) => SaveSquareDialog(
+        initialName: defaultSquareName(state, l, hebrew: hebrew),
+      ),
+    );
+    if (name == null) return;
+    if (await _full(store)) {
+      if (context.mounted) await _showCap(context);
+      return;
+    }
+    await store.save(
+      squareConfigFromState(
+        state,
+        id: ref.read(squareIdGeneratorProvider)(),
+        name: name,
+        nowUtc: ref.read(squareClockProvider)(),
+      ),
+    );
+    if (ref.mounted) ref.invalidate(savedSquaresProvider);
+  } on StorageException {
+    // Reported to the banner by the store; nothing was changed.
+  } on Object catch (error, stack) {
+    FlutterError.reportError(
+      FlutterErrorDetails(
+        exception: error,
+        stack: stack,
+        library: 'Zodiann saved squares',
+        context: ErrorDescription('while saving the current square'),
+      ),
+    );
+  } finally {
+    if (ref.mounted) inFlight.set(false);
+  }
+}
+
+Future<bool> _full(SquareStore store) async =>
+    (await store.list()).length >= savedSquaresCap;
+
+Future<void> _showCap(BuildContext context) => showZodiannDialog<void>(
+  context,
+  builder: (dialogContext) {
+    final l = ZodiannLocalizations.of(dialogContext);
+    return ZodiannDialog(
+      title: l.savedSaveCapTitle,
+      message: l.savedSaveCapMessage(savedSquaresCap),
+      actions: [
+        ZodiannButton(
+          label: l.savedSaveCapOk,
+          variant: ZodiannButtonVariant.primary,
+          autofocus: true,
+          onPressed: () => Navigator.of(dialogContext).pop(),
+        ),
+      ],
+    );
+  },
+);
