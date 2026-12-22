@@ -39,7 +39,7 @@ Implement the inline rename interaction: the name becomes a focused input with a
 
 ## Notes
 
-_No additional notes._
+- **From ZOD-DAT-001 (2026-12-22):** pass `onRename` to `SavedSquareRow` (the pencil button and the phone overflow's Rename item are disabled while it is `null`); the screen builds the rows, so add the callback where `SavedSquaresScreen` creates them. `SquareConfig` accepts a whitespace-only name: trim it and reject a blank one.
 
 ---
 

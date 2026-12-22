@@ -920,4 +920,70 @@ class ZodiannLocalizationsHe extends ZodiannLocalizations {
 
   @override
   String get settingsDataDeleteConfirm => 'מחיקת כל הנתונים';
+
+  @override
+  String savedCount(int count, int max) {
+    return '$count מתוך $max שמורים';
+  }
+
+  @override
+  String get savedSave => 'שמירת הריבוע הנוכחי';
+
+  @override
+  String get savedOpen => 'פתיחה';
+
+  @override
+  String get savedUpdated => 'עודכן';
+
+  @override
+  String savedRename(String name) {
+    return 'שינוי שם: $name';
+  }
+
+  @override
+  String savedDelete(String name) {
+    return 'מחיקה: $name';
+  }
+
+  @override
+  String savedMore(String name) {
+    return 'פעולות נוספות עבור $name';
+  }
+
+  @override
+  String get savedMenuRename => 'שינוי שם';
+
+  @override
+  String get savedMenuDelete => 'מחיקה';
+
+  @override
+  String savedSizeMeta(int side) {
+    return '$side×$side';
+  }
+
+  @override
+  String savedSizeMetaCustom(int side) {
+    return '$side×$side (מותאם)';
+  }
+
+  @override
+  String savedAnchorMeta(String anchor) {
+    return 'עוגן $anchor';
+  }
+
+  @override
+  String get savedEmptyTitle => 'אין עדיין ריבועים שמורים';
+
+  @override
+  String get savedEmptyBody =>
+      'בנו ריבוע ואז שמרו אותו כדי לשמור כאן את המצב, העוגן והגודל שלו.';
+
+  @override
+  String get savedEmptyAction => 'פתיחת ריבוע התשע';
+
+  @override
+  String get savedLoadError => 'לא ניתן היה לקרוא את הריבועים השמורים.';
+
+  @override
+  String get savedLoadRetry => 'נסו שוב';
 }

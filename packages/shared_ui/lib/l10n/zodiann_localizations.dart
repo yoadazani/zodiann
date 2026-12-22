@@ -1541,6 +1541,108 @@ abstract class ZodiannLocalizations {
   /// In en, this message translates to:
   /// **'Delete all data'**
   String get settingsDataDeleteConfirm;
+
+  /// Saved squares head: how many squares are saved out of the cap (kit.js savedCount).
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {max} saved'**
+  String savedCount(int count, int max);
+
+  /// Primary button in the Saved squares head (kit.js saveCurrent).
+  ///
+  /// In en, this message translates to:
+  /// **'Save current square'**
+  String get savedSave;
+
+  /// A saved square row's Open button (kit.js open).
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get savedOpen;
+
+  /// Label over a saved square's last-updated date (kit.js updated).
+  ///
+  /// In en, this message translates to:
+  /// **'Updated'**
+  String get savedUpdated;
+
+  /// Accessibility label of a row's rename icon button.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename {name}'**
+  String savedRename(String name);
+
+  /// Accessibility label of a row's delete icon button.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}'**
+  String savedDelete(String name);
+
+  /// Accessibility label of a row's overflow button on a phone.
+  ///
+  /// In en, this message translates to:
+  /// **'More actions for {name}'**
+  String savedMore(String name);
+
+  /// Overflow menu item: rename a saved square (kit.js rename).
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get savedMenuRename;
+
+  /// Overflow menu item: delete a saved square (kit.js del).
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get savedMenuDelete;
+
+  /// A saved square's size in its meta line.
+  ///
+  /// In en, this message translates to:
+  /// **'{side}×{side}'**
+  String savedSizeMeta(int side);
+
+  /// A saved square's size when it is not one of the presets (kit.js custom).
+  ///
+  /// In en, this message translates to:
+  /// **'{side}×{side} (Custom)'**
+  String savedSizeMetaCustom(int side);
+
+  /// A saved square's anchor in its meta line (kit.js anchor); the date text comes from the app.
+  ///
+  /// In en, this message translates to:
+  /// **'Anchor {anchor}'**
+  String savedAnchorMeta(String anchor);
+
+  /// Empty state title (components sheet).
+  ///
+  /// In en, this message translates to:
+  /// **'No saved squares yet'**
+  String get savedEmptyTitle;
+
+  /// Empty state body (components sheet).
+  ///
+  /// In en, this message translates to:
+  /// **'Build a square, then use Save to keep its mode, anchor and size here.'**
+  String get savedEmptyBody;
+
+  /// Empty state button that opens the Square screen (components sheet).
+  ///
+  /// In en, this message translates to:
+  /// **'Open the Square of Nine'**
+  String get savedEmptyAction;
+
+  /// Shown instead of the list when reading the saved squares failed (ZOD-DAT-001, not in the mock).
+  ///
+  /// In en, this message translates to:
+  /// **'Saved squares could not be read.'**
+  String get savedLoadError;
+
+  /// Button that reads the saved squares again after a failure (ZOD-DAT-001, not in the mock).
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get savedLoadRetry;
 }
 
 class _ZodiannLocalizationsDelegate

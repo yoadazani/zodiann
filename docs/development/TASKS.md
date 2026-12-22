@@ -243,7 +243,7 @@ Primary design reference: `design-reference/zodiann/screens/04-settings_{desktop
 | ZOD-SET-006 | [Build the "Wheel and computation" panel](settings-persistence/ZOD-SET-006-build-the-wheel-and-computation-panel.md) | Critical | Not Started |
 | ZOD-SET-007 | [Implement `UserSettings` persistence wiring](settings-persistence/ZOD-SET-007-implement-usersettings-persistence-wiring.md) | Critical | Not Started |
 | ZOD-SET-008 | [Implement reliability behavior for invalid settings input](settings-persistence/ZOD-SET-008-implement-reliability-behavior-for-invalid-settings-input.md) | Medium | Not Started |
-| ZOD-DAT-001 | [Build the Saved squares list screen](settings-persistence/ZOD-DAT-001-build-the-saved-squares-list-screen.md) | High | Not Started |
+| ZOD-DAT-001 | [Build the Saved squares list screen](settings-persistence/ZOD-DAT-001-build-the-saved-squares-list-screen.md) | High | Done (host; see task notes) |
 | ZOD-DAT-002 | [Implement "Save current square" flow](settings-persistence/ZOD-DAT-002-implement-save-current-square-flow.md) | High | Not Started |
 | ZOD-DAT-003 | [Implement inline rename](settings-persistence/ZOD-DAT-003-implement-inline-rename.md) | Medium | Not Started |
 | ZOD-DAT-004 | [Implement delete (with confirmation)](settings-persistence/ZOD-DAT-004-implement-delete-with-confirmation.md) | Medium | Not Started |

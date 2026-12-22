@@ -607,5 +607,22 @@
   "settingsDataDeleteDialogTitle": "למחוק את כל הנתונים?",
   "settingsDataDeleteDialogMessage": "ההגדרות וכל הריבועים השמורים יימחקו מהמכשיר. אי אפשר לבטל את הפעולה. כדאי לייצא גיבוי קודם.",
   "settingsDataDeleteCancel": "ביטול",
-  "settingsDataDeleteConfirm": "מחיקת כל הנתונים"
+  "settingsDataDeleteConfirm": "מחיקת כל הנתונים",
+  "savedCount": "{count} מתוך {max} שמורים",
+  "savedSave": "שמירת הריבוע הנוכחי",
+  "savedOpen": "פתיחה",
+  "savedUpdated": "עודכן",
+  "savedRename": "שינוי שם: {name}",
+  "savedDelete": "מחיקה: {name}",
+  "savedMore": "פעולות נוספות עבור {name}",
+  "savedMenuRename": "שינוי שם",
+  "savedMenuDelete": "מחיקה",
+  "savedSizeMeta": "{side}×{side}",
+  "savedSizeMetaCustom": "{side}×{side} (מותאם)",
+  "savedAnchorMeta": "עוגן {anchor}",
+  "savedEmptyTitle": "אין עדיין ריבועים שמורים",
+  "savedEmptyBody": "בנו ריבוע ואז שמרו אותו כדי לשמור כאן את המצב, העוגן והגודל שלו.",
+  "savedEmptyAction": "פתיחת ריבוע התשע",
+  "savedLoadError": "לא ניתן היה לקרוא את הריבועים השמורים.",
+  "savedLoadRetry": "נסו שוב"
 }

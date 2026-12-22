@@ -918,4 +918,70 @@ class ZodiannLocalizationsEn extends ZodiannLocalizations {
 
   @override
   String get settingsDataDeleteConfirm => 'Delete all data';
+
+  @override
+  String savedCount(int count, int max) {
+    return '$count of $max saved';
+  }
+
+  @override
+  String get savedSave => 'Save current square';
+
+  @override
+  String get savedOpen => 'Open';
+
+  @override
+  String get savedUpdated => 'Updated';
+
+  @override
+  String savedRename(String name) {
+    return 'Rename $name';
+  }
+
+  @override
+  String savedDelete(String name) {
+    return 'Delete $name';
+  }
+
+  @override
+  String savedMore(String name) {
+    return 'More actions for $name';
+  }
+
+  @override
+  String get savedMenuRename => 'Rename';
+
+  @override
+  String get savedMenuDelete => 'Delete';
+
+  @override
+  String savedSizeMeta(int side) {
+    return '$side×$side';
+  }
+
+  @override
+  String savedSizeMetaCustom(int side) {
+    return '$side×$side (Custom)';
+  }
+
+  @override
+  String savedAnchorMeta(String anchor) {
+    return 'Anchor $anchor';
+  }
+
+  @override
+  String get savedEmptyTitle => 'No saved squares yet';
+
+  @override
+  String get savedEmptyBody =>
+      'Build a square, then use Save to keep its mode, anchor and size here.';
+
+  @override
+  String get savedEmptyAction => 'Open the Square of Nine';
+
+  @override
+  String get savedLoadError => 'Saved squares could not be read.';
+
+  @override
+  String get savedLoadRetry => 'Try again';
 }
