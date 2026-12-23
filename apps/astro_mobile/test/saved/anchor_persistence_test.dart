@@ -8,7 +8,6 @@ import 'package:astro_mobile/src/navigation/app_router.dart';
 import 'package:astro_mobile/src/saved/save_current_square.dart';
 import 'package:astro_mobile/src/storage/square_store_provider.dart';
 import 'package:feature_square/feature_square.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gann_core/gann_core.dart';
