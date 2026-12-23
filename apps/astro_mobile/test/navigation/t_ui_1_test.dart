@@ -3,18 +3,24 @@
 // the requested screen."
 //
 // ZOD-TST-014 consolidates the T-UI suite; this group is NAV-003's share.
-// The relaunch clause is split out (product-owner decision P3): restoring the
-// last screen is ZOD-DAT-007's. Its case pins only the seam DAT-007 will use,
-// a router started at an injected location through `appRouterProvider`.
+// The relaunch clause was split out (product-owner decision P3) and closed by
+// ZOD-DAT-007: the group "reopening the app returns to the last screen" starts
+// the app through the real startup path with a saved screen. The seam it uses,
+// a router started at an injected location through `appRouterProvider`, keeps
+// its own cases.
 import 'package:astro_mobile/src/app.dart';
 import 'package:astro_mobile/src/navigation/app_route.dart';
 import 'package:astro_mobile/src/navigation/app_router.dart';
 import 'package:astro_mobile/src/navigation/app_shell.dart';
+import 'package:astro_mobile/src/restore/last_state_codec.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
+
+import '../localization/support/memory_settings_store.dart';
+import '../restore/support/relaunch_support.dart';
 
 final _en = lookupZodiannLocalizations(const Locale('en'));
 
@@ -103,7 +109,20 @@ void main() {
       });
     });
 
-    group('relaunch (the seam only; the restore is ZOD-DAT-007)', () {
+    group('reopening the app returns to the last screen (ZOD-DAT-007)', () {
+      for (final route in AppRoute.values) {
+        testWidgets(route.name, (tester) async {
+          final c = await startApp(
+            tester,
+            MemorySettingsStore({lastScreenKey.name: route.name}),
+          );
+          expect(locationOf(c), route.path);
+          expect(_title(tester), route.title(_en));
+        });
+      }
+    });
+
+    group('the injected location seam', () {
       testWidgets(
         'a router started at an injected location opens that screen',
         (tester) async {

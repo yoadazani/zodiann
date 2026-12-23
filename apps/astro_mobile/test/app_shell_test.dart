@@ -4,6 +4,7 @@ import 'package:astro_mobile/src/app.dart';
 import 'package:astro_mobile/src/di/app_overrides.dart';
 import 'package:astro_mobile/src/di/ephemeris_providers.dart';
 import 'package:astro_mobile/src/navigation/app_route.dart';
+import 'package:astro_mobile/src/navigation/app_router.dart';
 import 'package:astro_mobile/src/navigation/screen_stub.dart';
 import 'package:feature_wheel/feature_wheel.dart'
     show WheelScreen, wheelEphemerisProvider;
@@ -155,6 +156,35 @@ void main() {
     expect(container.read(ephemerisPortProvider), same(fake));
   });
 
+  testWidgets('startup with a saved screen also overrides the router and opens '
+      'it (ZOD-DAT-007)', (tester) async {
+    SharedPreferencesAsyncPlatform.instance =
+        InMemorySharedPreferencesAsync.withData({'lastScreen': 'settings'});
+    await tester.runAsync(
+      () =>
+          app.startZodiann(ephemeris: FakeEphemerisDependencies().dependencies),
+    );
+    await tester.pump();
+    final overrides = tester
+        .widget<ProviderScope>(find.byType(ProviderScope))
+        .overrides;
+    expect(overrides.length, appOverrides.length + 17);
+    await tester.pumpAndSettle();
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(ZodiannApp)),
+      listen: false,
+    );
+    expect(
+      container
+          .read(appRouterProvider)
+          .routerDelegate
+          .currentConfiguration
+          .uri
+          .path,
+      '/settings',
+    );
+  });
+
   testWidgets('startup mounts ZodiannApp under a ProviderScope wired to the DI '
       'bindings, the position source and the launch language', (tester) async {
     // Startup builds the real settings store over the preferences
@@ -179,8 +209,10 @@ void main() {
     // failure reporter and the failures heard at startup (ZOD-NFR-014), the
     // language resolved before the first frame, the settings store with the
     // saved theme mode (ZOD-SET-003), and the saved square defaults and their
-    // hand-over to the Square screen (ZOD-SET-004).
-    expect(overrides.length, appOverrides.length + 13);
+    // hand-over to the Square screen (ZOD-SET-004), and the restore seams of
+    // the last screen state: the holder and the wheel's and square's seams
+    // (ZOD-DAT-007). With nothing saved there is no router override.
+    expect(overrides.length, appOverrides.length + 16);
     expect(find.byType(ZodiannApp), findsOneWidget);
     await tester.pumpAndSettle();
     // The real wheel screen mounts under the real wiring (ZOD-WHL-025).
