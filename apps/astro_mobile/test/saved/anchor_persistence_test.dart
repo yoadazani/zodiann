@@ -149,7 +149,14 @@ void main() {
     final r = _Rig(tester, dir);
     addTearDown(() {
       tester.view.reset();
-      dir.deleteSync(recursive: true);
+      // A failed test may leave the store open (Windows then refuses the
+      // delete); the system cleans the temp directory, and the delete must
+      // not hide the test's own failure.
+      try {
+        dir.deleteSync(recursive: true);
+      } on FileSystemException {
+        // Left to the system.
+      }
     });
     return r;
   }
@@ -205,16 +212,36 @@ void main() {
     // 2026-04-15 03:30 at +05:30.
     final anchor = OffsetDateTime(DateTime.utc(2026, 4, 14, 22), 330);
     final home = FixedOffsetTimeZone(330);
-    final zones = <String, ({LocalTimeZone zone, String datetimeField})>{
-      'UTC-5': (
-        zone: FixedOffsetTimeZone(-300),
-        datetimeField: '14/04/2026 17:00',
-      ),
-      'a DST zone (+3 in April)': (
-        zone: _dst,
-        datetimeField: '15/04/2026 01:00',
-      ),
-    };
+    final zones =
+        <
+          String,
+          ({
+            LocalTimeZone zone,
+            String datetimeField,
+            List<SquareCellLabel> cells,
+          })
+        >{
+          'UTC-5': (
+            zone: FixedOffsetTimeZone(-300),
+            datetimeField: '14/04/2026 17:00',
+            // 2026-04-14T22:00Z, then 4 and 896 hours later, at UTC-5.
+            cells: [
+              SquareCellLabel('14.4.26', '17:00'),
+              SquareCellLabel('14.4.26', '21:00'),
+              SquareCellLabel('22.5.26', '01:00'),
+            ],
+          ),
+          'a DST zone (+3 in April)': (
+            zone: _dst,
+            datetimeField: '15/04/2026 01:00',
+            // The same instants at +03:00.
+            cells: [
+              SquareCellLabel('15.4.26', '01:00'),
+              SquareCellLabel('15.4.26', '05:00'),
+              SquareCellLabel('22.5.26', '09:00'),
+            ],
+          ),
+        };
     for (final entry in zones.entries) {
       testWidgets('dates mode keeps the date, in ${entry.key}', (tester) async {
         final r = await rig(tester);
@@ -255,22 +282,8 @@ void main() {
         expect(r.state.anchor.offsetMinutes, 330);
         // The same instant, shown in the new zone (ZOD-GAN-003).
         expect(r.fieldText, entry.value.datetimeField);
-        for (var i = 0; i < 3; i++) {
-          final n = [1, 2, 225][i];
-          final instant = cellMoment(anchor, n, stepHours: r.state.stepHours);
-          final wall = localWallClock(instant, entry.value.zone);
-          expect(
-            r.cells(entry.value.zone)[i],
-            squareCellLabel(
-              mode: SquareMode.datetime,
-              anchor: anchor,
-              n: n,
-              stepHours: r.state.stepHours,
-              zone: entry.value.zone,
-            ),
-            reason: 'cell $n at $wall',
-          );
-        }
+        expect(r.state.stepHours, 4);
+        expect(r.cells(entry.value.zone), entry.value.cells);
         await r.close();
       });
     }
