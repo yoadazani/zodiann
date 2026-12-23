@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:drift/drift.dart' hide isNotNull, isNull;
@@ -450,6 +451,86 @@ void main() {
       await store.list();
       await Future<void>.delayed(Duration.zero);
       expect(reported, hasLength(1));
+    });
+  });
+
+  group('anchor offset (ZOD-DAT-009, DATA-4)', () {
+    SquareConfig at(String id, OffsetDateTime anchor) => SquareConfig(
+      id: id,
+      name: id,
+      mode: SquareMode.datetime,
+      anchor: anchor,
+      size: 9,
+      createdAt: _utc(1),
+      updatedAt: _utc(2),
+    );
+
+    Future<String> storedAnchor(String id) async {
+      final row = await (db.select(
+        db.savedSquares,
+      )..where((t) => t.id.equals(id))).getSingle();
+      return (jsonDecode(row.configJson) as Map<String, Object?>)['anchor']!
+          as String;
+    }
+
+    test('the stored anchor is text with an explicit offset', () async {
+      await store.save(
+        at('ist', OffsetDateTime(DateTime.utc(2026, 4, 14, 22), 330)),
+      );
+      await store.save(at('utc', OffsetDateTime(DateTime.utc(2026, 4, 14), 0)));
+      expect(await storedAnchor('ist'), endsWith('+05:30'));
+      expect(await storedAnchor('ist'), startsWith('2026-04-15T03:30:00'));
+      expect(await storedAnchor('utc'), endsWith('Z'));
+    });
+
+    test('the repeated hour keeps its two moments apart', () async {
+      // 23:30 happens twice when the clock goes back: at +180, then at +120.
+      final first = OffsetDateTime(DateTime.utc(2026, 10, 24, 20, 30), 180);
+      final second = OffsetDateTime(DateTime.utc(2026, 10, 24, 21, 30), 120);
+      expect(first.wallClock, second.wallClock);
+      await store.save(at('first', first));
+      await store.save(at('second', second));
+      final a = (await store.get('first'))!.anchor!;
+      final b = (await store.get('second'))!.anchor!;
+      expect(a, first);
+      expect(b, second);
+      expect(b.instant.difference(a.instant), const Duration(hours: 1));
+      expect([a.offsetMinutes, b.offsetMinutes], [180, 120]);
+    });
+
+    test('extreme and 45-minute offsets round-trip', () async {
+      for (final minutes in [-1080, 1080, 345, -210]) {
+        final anchor = OffsetDateTime(DateTime.utc(2026, 6, 1, 12), minutes);
+        await store.save(at('o$minutes', anchor));
+        final read = (await store.get('o$minutes'))!.anchor!;
+        expect(read, anchor, reason: 'offset $minutes');
+        expect(read.offsetMinutes, minutes);
+      }
+    });
+
+    test('a stored anchor without an offset is refused, not guessed', () async {
+      final map = at(
+        'x',
+        OffsetDateTime(DateTime.utc(2026, 4, 14, 22), 330),
+      ).toJson();
+      map['anchor'] = '2026-04-15T03:30:00';
+      await store.save(_config('good'));
+      await db
+          .into(db.savedSquares)
+          .insert(
+            SavedSquaresCompanion.insert(
+              id: 'x',
+              name: 'x',
+              configJson: jsonEncode(map),
+              createdAt: 1,
+              updatedAt: 99999,
+            ),
+          );
+      await expectLater(store.get('x'), _kind(StorageFailureKind.corrupt));
+      expect([for (final s in await store.list()) s.id], ['good']);
+      await Future<void>.delayed(Duration.zero);
+      expect(reported, isNotEmpty);
+      expect(reported.map((e) => e.kind).toSet(), {StorageFailureKind.corrupt});
     });
   });
 
