@@ -43,12 +43,27 @@ final Provider<void> lastStateSaverProvider = Provider<void>((ref) {
 
 /// One screen's pending save.
 final class _Slot<S> {
-  _Slot({required this.key, required this.encode, required this.listen});
+  _Slot({
+    required this.key,
+    required this.encode,
+    required this.listen,
+    required this.exists,
+  });
+
+  /// Whether the screen's state has been built (so someone else built it when
+  /// the saver starts listening).
+  final bool Function() exists;
 
   final SettingsKey<String> key;
   final String Function(S) encode;
   final ProviderSubscription<S> Function(void Function(S) onChange) listen;
   ProviderSubscription<S>? subscription;
+
+  /// What a relaunch would show for this screen, as far as the saver knows:
+  /// the last text written, or the state the screen started from. Null when
+  /// unknown. Reset when "Delete all data" or an import resets the screens.
+  String? onDisk;
+  int generation = 0;
   Timer? timer;
   String? pending;
   String? lastSeen;
@@ -68,12 +83,14 @@ final class _Saver {
     _wheel = _Slot<WheelState>(
       key: lastWheelStateKey,
       encode: encodeWheel,
+      exists: () => _ref.exists(wheelStateProvider),
       listen: (onChange) =>
           _ref.listen(wheelStateProvider, (_, next) => onChange(next)),
     );
     _square = _Slot<SquareState>(
       key: lastSquareStateKey,
       encode: encodeSquare,
+      exists: () => _ref.exists(squareStateProvider),
       listen: (onChange) =>
           _ref.listen(squareStateProvider, (_, next) => onChange(next)),
     );
@@ -118,12 +135,30 @@ final class _Saver {
   }
 
   void _enter<S>(_Slot<S> slot) {
-    // The state as it is now is the baseline: only a change in the saved form
-    // is written.
+    // A state built before this visit was changed while the screen was not
+    // shown (Open on Saved squares loads the square, then goes to it).
+    final builtBefore = slot.exists();
+    final generation = _ref.read(lastStateRestoreProvider).generation;
+    if (slot.generation != generation) {
+      // The screens were reset since: whatever was written no longer counts.
+      slot.generation = generation;
+      slot.onDisk = null;
+    }
     late final ProviderSubscription<S> subscription;
     subscription = slot.listen((state) => _changed(slot, slot.encode(state)));
     slot.subscription = subscription;
-    slot.lastSeen = slot.encode(subscription.read());
+    final current = slot.encode(subscription.read());
+    slot.lastSeen = current;
+    if (builtBefore && current != slot.onDisk) {
+      // What is shown is not what a relaunch would show: save it.
+      slot.pending = current;
+      slot.timer?.cancel();
+      slot.timer = Timer(lastStateSaveDelay, () => _flush(slot));
+    } else {
+      // A state this visit built starts as it is: a first launch writes
+      // nothing, and an unchanged state is not pinned.
+      slot.onDisk ??= current;
+    }
   }
 
   void _leave<S>(_Slot<S> slot) {
@@ -147,6 +182,7 @@ final class _Saver {
     final text = slot.pending;
     if (text == null) return;
     slot.pending = null;
+    slot.onDisk = text;
     _write(slot.key, text);
   }
 

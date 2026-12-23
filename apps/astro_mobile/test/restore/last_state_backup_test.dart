@@ -147,8 +147,10 @@ void main() {
         expect(await session.apply(), ImportResult.done);
         expect(store.values['theme'], 'light');
         expect(store.values[lastScreenKey.name], 'settings');
-        expect(store.values[lastWheelStateKey.name], _wheelRecord());
-        expect(store.values[lastSquareStateKey.name], _squareRecord());
+        // The import resets the screens, so their saved state goes with it;
+        // the last screen stays.
+        expect(store.values.containsKey(lastWheelStateKey.name), isFalse);
+        expect(store.values.containsKey(lastSquareStateKey.name), isFalse);
       },
     );
 

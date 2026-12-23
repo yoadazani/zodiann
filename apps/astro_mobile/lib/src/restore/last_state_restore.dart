@@ -79,8 +79,14 @@ final class LastStateRestore {
     return taken;
   }
 
+  /// How many times the screens were reset ([discard]); the saver compares it
+  /// to forget what it believes is on disk.
+  int get generation => _generation;
+  int _generation = 0;
+
   /// Drops both, taken or not.
   void discard() {
+    _generation++;
     _wheel = null;
     _square = null;
   }

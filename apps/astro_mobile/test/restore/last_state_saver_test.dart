@@ -10,7 +10,7 @@ import 'package:feature_wheel/feature_wheel.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gann_core/gann_core.dart' show SquareMode;
+import 'package:gann_core/gann_core.dart' show OffsetDateTime, SquareMode;
 import 'package:shared_storage/shared_storage.dart';
 
 import '../localization/support/memory_settings_store.dart';
@@ -39,6 +39,7 @@ Future<void> _go(WidgetTester t, ProviderContainer c, AppRoute route) async {
 }
 
 void main() {
+  _changedElsewhereTests();
   testWidgets('a first launch writes no screen; a change writes it', (t) async {
     final store = _Recording();
     final c = await startApp(t, store);
@@ -214,5 +215,58 @@ void main() {
     c.read(wheelStateProvider.notifier).setStep(WheelStep.week);
     await t.pumpWidget(const SizedBox());
     c.dispose();
+  });
+}
+
+// A state changed while its screen was not shown (Open on Saved squares loads
+// the square, then goes to it) is saved when the screen is entered.
+void _changedElsewhereTests() {
+  testWidgets('a square loaded while on another screen is saved on entering '
+      'the square', (t) async {
+    final store = _Recording({
+      lastScreenKey.name: 'saved',
+      lastSquareStateKey.name: encodeSquare(
+        SquareState(
+          anchor: OffsetDateTime(DateTime.utc(2025, 1, 1), 0),
+          size: 9,
+        ),
+      ),
+    });
+    final c = await startApp(t, store);
+    final opened = SquareState(
+      anchor: OffsetDateTime(DateTime.utc(2026, 5, 6, 7), 120),
+      mode: SquareMode.datetime,
+      size: 25,
+      stepHours: 3,
+    );
+    // What Open does: set the state, then go to the screen.
+    c
+        .read(squareStateProvider.notifier)
+        .load(
+          squareConfigFromState(
+            opened,
+            id: 'x',
+            name: 'x',
+            nowUtc: DateTime.utc(2026),
+          ),
+        );
+    await _go(t, c, AppRoute.square);
+    await _settle(t);
+    final saved = decodeSquare(
+      store.values[lastSquareStateKey.name] as String,
+    )!;
+    expect(saved.size, 25);
+    expect(saved.anchor, opened.anchor);
+  });
+
+  testWidgets('entering a screen whose state is unchanged writes nothing', (
+    t,
+  ) async {
+    final store = _Recording();
+    final c = await startApp(t, store);
+    await _go(t, c, AppRoute.settings);
+    await _go(t, c, AppRoute.wheel);
+    await _settle(t);
+    expect(store.writesOf[lastWheelStateKey.name], isNull);
   });
 }

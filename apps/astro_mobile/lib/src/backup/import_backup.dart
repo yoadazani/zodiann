@@ -11,7 +11,7 @@ import '../localization/device_locales_provider.dart';
 import '../localization/language.dart';
 import '../saved/save_current_square.dart' show squareIdGeneratorProvider;
 import '../saved/saved_squares_provider.dart';
-import '../restore/last_state_codec.dart' show lastStateKeyNames;
+import '../restore/last_state_codec.dart' show lastScreenKey, lastStateKeyNames;
 import '../restore/last_state_restore.dart';
 import '../settings/square_defaults_store.dart';
 import '../storage/settings_store_provider.dart';
@@ -181,19 +181,21 @@ class ImportSession {
         var replaced = false;
         try {
           // The saved screen state is not part of a backup (ZOD-DAT-007, D2):
-          // the file's copy is ignored and the one on disk is kept, so
-          // replacing the settings leaves the last screen state alone. (The
-          // screens themselves are reset below, so the disk keeps the
-          // pre-import records until those screens are used again.) A failed
+          // the file's copy is ignored. The last screen on disk is kept; the
+          // wheel's and the square's saved state are dropped with the reset of
+          // those screens (below), so a relaunch shows what they show. A failed
           // read takes the failed-replace path: the file's settings are not
-          // written without the local state.
+          // written without the local last screen.
           final local = await settingsStore.readAll();
           await settingsStore.replaceAll({
             for (final entry in file.settings.entries)
               if (!lastStateKeyNames.contains(entry.key))
                 entry.key: entry.value,
-            for (final name in lastStateKeyNames)
-              if (local[name] case final String value) name: value,
+            // Only the last screen is kept. The wheel's and the square's saved
+            // state go: the import resets both screens (below), and the disk
+            // must hold what they show.
+            if (local[lastScreenKey.name] case final String value)
+              lastScreenKey.name: value,
           });
           replaced = true;
         } on StorageException catch (failure) {
