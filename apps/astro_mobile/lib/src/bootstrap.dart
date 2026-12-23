@@ -1,7 +1,9 @@
 import 'dart:collection';
 
-import 'package:feature_square/feature_square.dart' show squareDefaultsProvider;
-import 'package:feature_wheel/feature_wheel.dart' show deviceZoneNameProvider;
+import 'package:feature_square/feature_square.dart'
+    show squareDefaultsProvider, squareRestoreProvider;
+import 'package:feature_wheel/feature_wheel.dart'
+    show deviceZoneNameProvider, wheelRestoreProvider;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_storage/shared_storage.dart';
@@ -11,6 +13,8 @@ import 'di/device_zone.dart';
 import 'di/ephemeris_wiring.dart';
 import 'localization/app_locale_provider.dart';
 import 'localization/language.dart';
+import 'navigation/app_router.dart';
+import 'restore/last_state_restore.dart';
 import 'settings/square_defaults_store.dart';
 import 'storage/settings_store_provider.dart';
 import 'storage/square_store_provider.dart';
@@ -54,6 +58,9 @@ Future<List<Override>> bootstrapOverrides({
   );
   final themeMode = await loadThemeMode(store);
   final squareDefaults = await loadSquareDefaults(store);
+  final lastState = await loadLastState(store);
+  final restore = LastStateRestore(lastState);
+  final lastRoute = lastState.route;
   String? zoneName;
   try {
     zoneName = await resolveDeviceZoneName();
@@ -75,5 +82,19 @@ Future<List<Override>> bootstrapOverrides({
       (ref) => ref.watch(squareDefaultsSettingProvider),
     ),
     deviceZoneNameProvider.overrideWithValue(zoneName),
+    // The last screen and what each screen shows (ZOD-DAT-007). A cold-start
+    // link still wins over the restored screen (go_router).
+    if (lastRoute != null)
+      appRouterProvider.overrideWith((ref) {
+        final router = buildAppRouter(
+          initialLocation: lastRoute.path,
+          screenBuilder: appScreenFor,
+        );
+        ref.onDispose(router.dispose);
+        return router;
+      }),
+    lastStateRestoreProvider.overrideWithValue(restore),
+    wheelRestoreProvider.overrideWithValue(restore.takeWheel),
+    squareRestoreProvider.overrideWithValue(restore.takeSquare),
   ];
 }

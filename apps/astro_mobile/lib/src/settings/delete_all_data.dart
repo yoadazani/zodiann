@@ -12,6 +12,7 @@ import '../backup/backup_directory.dart';
 import '../localization/app_locale_provider.dart';
 import '../localization/device_locales_provider.dart';
 import '../localization/language.dart';
+import '../restore/last_state_restore.dart';
 import '../storage/settings_store_provider.dart';
 import '../storage/settings_write_queue.dart';
 import '../storage/square_store_provider.dart';
@@ -62,6 +63,11 @@ enum DeleteAllResult {
 /// their state unknown, so nothing is reset; a bug in the squares delete or in
 /// the language re-detection does not stop the reset (the language then falls
 /// back to the device language, without saving it).
+///
+/// The saved last screen and screen states (ZOD-DAT-007) are cleared with the
+/// settings and the holder of the startup records is discarded; the app stays
+/// on the current screen, and no screen is written again until the next
+/// navigation.
 ///
 /// Saved squares are reached through [squareStoreProvider], which startup binds
 /// (ZOD-DAT-002); with none bound (it could not be opened) they are skipped.
@@ -163,6 +169,9 @@ final deleteAllDataProvider = Provider<Future<DeleteAllResult> Function()>((
         theme.reset();
         defaults.reset();
         ref.read(appLocaleProvider.notifier).set(language);
+        // Dropped first: invalidating a screen state that was never built does
+        // not take its startup record (ZOD-DAT-007, D4).
+        ref.read(lastStateRestoreProvider).discard();
         ref.invalidate(squareStateProvider);
         ref.invalidate(wheelStateProvider);
       }

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gann_core/gann_core.dart' show SquareConfig;
 import 'package:shared_storage/shared_storage.dart';
 
+import '../restore/last_state_codec.dart' show lastStateKeyNames;
 import '../storage/settings_store_provider.dart';
 import '../storage/settings_write_queue.dart';
 import '../storage/square_store_provider.dart';
@@ -62,7 +63,13 @@ final Provider<Future<ExportResult> Function()> exportBackupProvider =
         final List<SquareConfig> squares;
         var skipped = 0;
         try {
-          settings = await settingsStore?.readAll() ?? const {};
+          // The saved screen state is view state, not data (ZOD-DAT-007, D2).
+          settings = {
+            for (final entry
+                in (await settingsStore?.readAll() ?? const {}).entries)
+              if (!lastStateKeyNames.contains(entry.key))
+                entry.key: entry.value,
+          };
           squares = await squareStore?.list() ?? const [];
           final stored = await squareStore?.count() ?? 0;
           if (stored > squares.length) skipped = stored - squares.length;

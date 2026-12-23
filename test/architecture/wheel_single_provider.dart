@@ -54,6 +54,10 @@ const Map<String, String> injectionProviders = {
   'wheelToastControllerProvider':
       'where the progress toast of a crossing search is shown, bound by the app '
       'to its toast controller (ZOD-NFR-001, D7)',
+  'wheelRestoreProvider':
+      'the saved moment, drag mode and step the app restores on relaunch, '
+      'read once per build; a read-only input, not screen state '
+      '(ZOD-DAT-007, D7)',
   'wheelDeltaTForecastProvider':
       'the delta T forecast check for the moment, bound by the app from '
       'EphemerisStatus (ZOD-NFR-017, D8)',

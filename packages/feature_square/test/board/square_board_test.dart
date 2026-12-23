@@ -216,6 +216,7 @@ void main() {
     expect(observer.added.toSet(), {
       squareStateProvider,
       squareDefaultsProvider,
+      squareRestoreProvider,
       squareClockProvider,
       squareTimeZoneProvider,
     });

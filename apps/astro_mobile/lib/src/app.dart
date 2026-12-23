@@ -5,6 +5,7 @@ import 'package:shared_ui/shared_ui.dart';
 import 'localization/app_locale_provider.dart';
 import 'navigation/app_router.dart';
 import 'navigation/warm_link.dart';
+import 'restore/last_state_saver.dart';
 import 'theme/theme_mode_provider.dart';
 import 'wheel/wheel_playback_guard.dart';
 
@@ -21,6 +22,8 @@ class ZodiannApp extends ConsumerWidget {
     // notifies observers in registration order until one returns true, and
     // go_router's provider returns true. See WarmLinkEvents.
     ref.watch(warmLinkProvider);
+    // Saves the last screen and its state (ZOD-DAT-007).
+    ref.watch(lastStateSaverProvider);
     return WheelPlaybackGuard(
       child: MaterialApp.router(
         routerConfig: ref.watch(appRouterProvider),

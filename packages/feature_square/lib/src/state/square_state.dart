@@ -108,10 +108,29 @@ final class SquareState {
       'pickedCell: $pickedCell)';
 }
 
+/// Where the app hands the square the state to restore on relaunch
+/// (ZOD-DAT-007): a function, asked on every build of the screen's state, that
+/// returns the restored state or null for a fresh one. The app binds it to a
+/// one-shot source, so a rebuild after "Delete all data" or an import starts
+/// fresh.
+///
+/// A read-only injection seam holding no screen state (ARCH-3); feature code
+/// never touches storage.
+final Provider<SquareRestoreSource> squareRestoreProvider =
+    Provider<SquareRestoreSource>(
+      (ref) =>
+          () => null,
+    );
+
+/// What [squareRestoreProvider] holds: the state to restore, or null.
+typedef SquareRestoreSource = SquareState? Function();
+
 /// Changes the Square screen's state (ZOD-SQR-001).
 class SquareController extends Notifier<SquareState> {
   @override
   SquareState build() {
+    final restored = ref.read(squareRestoreProvider)();
+    if (restored != null) return restored;
     // Read, never watched: the defaults seed a new state, and a change to
     // them must not rebuild (and so reset) one that exists (ZOD-SET-004).
     final defaults = ref.read(squareDefaultsProvider);

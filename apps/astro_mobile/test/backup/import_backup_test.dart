@@ -598,11 +598,17 @@ void main() {
       await watchSaved();
       final session = rig.session();
       await session.pick();
-      rig.settings.readError = StateError('show');
+      // Armed after the import has read the saved screen state it keeps
+      // (ZOD-DAT-007) and before the settings are shown again.
+      rig.settings.replaceGate = Completer<void>();
       late ImportResult result;
-      final bugs = await _bugsReportedBy(
-        () async => result = await session.apply(),
-      );
+      final bugs = await _bugsReportedBy(() async {
+        final done = session.apply();
+        await Future<void>.delayed(Duration.zero);
+        rig.settings.readError = StateError('show');
+        rig.settings.replaceGate!.complete();
+        result = await done;
+      });
       expect(result, ImportResult.done, reason: 'the settings were replaced');
       expect(bugs.single, isA<StateError>());
       expect(rig.settings.values['theme'], 'light');
