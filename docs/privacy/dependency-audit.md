@@ -184,7 +184,7 @@ The denylist (Firebase, Sentry, Crashlytics, Bugsnag, AppsFlyer, Amplitude, Mixp
 
 ### Release APK (2026-12-22, tree `69528ba`)
 
-`flutter build apk --release` (pinned SDK, `apps/astro_mobile`), built, not installed anywhere. Package `com.zodiann.app`.
+`dart run apps/astro_mobile/tool/build_release.dart apk --release` (pinned SDK; the wrapper adds the build date that an Android release build now requires, ZOD-ABT-001), built, not installed anywhere. Package `com.zodiann.app`.
 
 - **`aapt2 dump permissions`:** the only permission is `com.zodiann.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` (androidx's own signature-level permission). No `INTERNET`, `ACCESS_NETWORK_STATE`, `ACCESS_WIFI_STATE` or `CHANGE_NETWORK_STATE`. Android denies socket creation to an app without `INTERNET`.
 - **Maven graph** (`./gradlew.bat :app:dependencies --configuration releaseRuntimeClasspath`, 97 artifacts): androidx, Kotlin and kotlinx, `io.flutter`, `com.squareup.okio` (an I/O library that DataStore uses, not a network client), Guava and `relinker`. No Firebase, Play Services, OkHttp, Sentry, Crashlytics, analytics or advertising artifact.

@@ -1,3 +1,7 @@
+import java.time.LocalDate
+import java.time.format.DateTimeParseException
+import java.util.Base64
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
@@ -58,6 +62,46 @@ androidComponents {
         if (providers.gradleProperty("zodiannDeviceTest").isPresent) {
             variant.applicationId.set("com.zodiann.app.devicetest")
         }
+    }
+}
+
+// ZOD-ABT-001: a release build must carry its build date, which the About
+// screen shows. The date arrives as a compile-time Dart define that
+// `tool/build_release.dart` sets; Flutter passes the defines to Gradle as the
+// `dart-defines` property (each `KEY=value` base64-encoded, joined by commas).
+// A release assemble or bundle without a valid ISO `ZODIANN_BUILD_DATE` fails
+// here, with the way to build it. Checked once the task graph is known, so
+// IDE sync, `dependencies`, and every non-release build are left alone.
+gradle.taskGraph.whenReady {
+    val releaseTask = Regex("^(assemble|bundle)(.*)Release$")
+    if (allTasks.none { releaseTask.matches(it.name) }) return@whenReady
+    val defines = (project.findProperty("dart-defines") as String?)
+        ?.split(",")
+        .orEmpty()
+        .mapNotNull { entry ->
+            try {
+                String(Base64.getDecoder().decode(entry), Charsets.UTF_8)
+            } catch (e: IllegalArgumentException) {
+                null
+            }
+        }
+    // The last one wins, as in `String.fromEnvironment`.
+    val date = defines
+        .lastOrNull { it.startsWith("ZODIANN_BUILD_DATE=") }
+        ?.substringAfter("=")
+    val valid = date != null && Regex("^\\d{4}-\\d{2}-\\d{2}$").matches(date) &&
+        try {
+            LocalDate.parse(date)
+            true
+        } catch (e: DateTimeParseException) {
+            false
+        }
+    if (!valid) {
+        throw GradleException(
+            "A release build needs its build date (ZODIANN_BUILD_DATE, an ISO " +
+                "date). Build it with: dart run apps/astro_mobile/tool/build_release.dart " +
+                "apk --release (or appbundle --release)"
+        )
     }
 }
 
