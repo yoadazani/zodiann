@@ -1883,6 +1883,24 @@ abstract class ZodiannLocalizations {
   /// In en, this message translates to:
   /// **'Nothing was deleted, because an import is still running. Wait for it to finish and try again.'**
   String get settingsDataDeleteBusyMessage;
+
+  /// About hero: the app version (kit.js version). The app supplies the number (MAJOR.MINOR.PATCH, Western digits); the build number is never shown (ZOD-ABT-001).
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version}'**
+  String aboutVersion(String version);
+
+  /// About hero: the date the app was built (kit.js build). The date arrives already formatted YYYY.MM.DD in Western digits; it is the build date, not a build number (ZOD-ABT-001).
+  ///
+  /// In en, this message translates to:
+  /// **'Build {date}'**
+  String aboutBuildDate(String date);
+
+  /// About hero: the one-sentence purpose (kit.js aboutLead), without a serial comma as in the reference screenshot (ZOD-ABT-001).
+  ///
+  /// In en, this message translates to:
+  /// **'A precise instrument for time cycles: real planet positions on a zodiac wheel, and the Gann Square of Nine where every cell is a number, a day or a 4-hour block.'**
+  String get aboutPurpose;
 }
 
 class _ZodiannLocalizationsDelegate

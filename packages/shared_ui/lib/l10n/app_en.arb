@@ -1410,5 +1410,27 @@
   "settingsDataDeleteBusyTitle": "Another operation is running",
   "@settingsDataDeleteBusyTitle": { "description": "Title of the message shown when Delete all data is confirmed while an import is still running (ZOD-DAT-008)." },
   "settingsDataDeleteBusyMessage": "Nothing was deleted, because an import is still running. Wait for it to finish and try again.",
-  "@settingsDataDeleteBusyMessage": { "description": "Message shown when Delete all data is confirmed while an import is still running; nothing was deleted (ZOD-DAT-008)." }
+  "@settingsDataDeleteBusyMessage": { "description": "Message shown when Delete all data is confirmed while an import is still running; nothing was deleted (ZOD-DAT-008)." },
+  "aboutVersion": "Version {version}",
+  "@aboutVersion": {
+    "description": "About hero: the app version (kit.js version). The app supplies the number (MAJOR.MINOR.PATCH, Western digits); the build number is never shown (ZOD-ABT-001).",
+    "placeholders": {
+      "version": {
+        "type": "String",
+        "example": "1.0.0"
+      }
+    }
+  },
+  "aboutBuildDate": "Build {date}",
+  "@aboutBuildDate": {
+    "description": "About hero: the date the app was built (kit.js build). The date arrives already formatted YYYY.MM.DD in Western digits; it is the build date, not a build number (ZOD-ABT-001).",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "2026.12.23"
+      }
+    }
+  },
+  "aboutPurpose": "A precise instrument for time cycles: real planet positions on a zodiac wheel, and the Gann Square of Nine where every cell is a number, a day or a 4-hour block.",
+  "@aboutPurpose": { "description": "About hero: the one-sentence purpose (kit.js aboutLead), without a serial comma as in the reference screenshot (ZOD-ABT-001)." }
 }
