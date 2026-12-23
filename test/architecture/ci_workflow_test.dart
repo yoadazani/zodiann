@@ -26,6 +26,9 @@ List<Map<String, Object?>> _steps(Map<String, Object?> job) => [
 String _commands(Map<String, Object?> job) =>
     _steps(job).map((step) => (step['run'] as String?) ?? '').join('\n');
 
+/// The dependency step: the committed pubspec.lock is the pin (ZOD-NFR-016).
+const _pubGet = 'flutter pub get --enforce-lockfile';
+
 void main() {
   late Map<String, Object?> workflow;
   late Map<String, Object?> jobs;
@@ -145,9 +148,18 @@ void main() {
         final commands = _commands(_asMap(entry.value));
 
         expect(commands, isNot(contains('dart pub get')), reason: entry.key);
-        expect(commands, contains('flutter pub get'), reason: entry.key);
+        expect(commands, contains(_pubGet), reason: entry.key);
+        // ZOD-NFR-016: CI refuses a pubspec.lock that would change.
         expect(
-          commands.indexOf('flutter pub get'),
+          RegExp(
+            r'^\s*flutter pub get\s*$',
+            multiLine: true,
+          ).hasMatch(commands),
+          isFalse,
+          reason: '${entry.key}: every pub get must enforce the lockfile',
+        );
+        expect(
+          commands.indexOf(_pubGet),
           lessThan(
             commands.indexOf('git checkout -- packages/shared_ui/lib/l10n'),
           ),
@@ -228,7 +240,7 @@ void main() {
         'restore-keys': r'sqlite3-${{ runner.os }}-',
       });
       final at = steps.indexOf(cache);
-      expect(at, greaterThan(indexWhere((s) => runs(s, 'flutter pub get'))));
+      expect(at, greaterThan(indexWhere((s) => runs(s, _pubGet))));
       expect(at, lessThan(indexWhere((s) => runs(s, 'melos run test'))));
     });
 
