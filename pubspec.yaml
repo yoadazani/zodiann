@@ -65,15 +65,19 @@ melos:
     launcher:check:
       description: Fail if the launcher icons are stale (ZOD-FND-008).
       run: dart run tool/launcher/gen_launcher_icons.dart --check
+    version:check:
+      description: Fail if lib/src/app_version.dart is stale against the app pubspec version (ZOD-ABT-001).
+      run: dart run apps/astro_mobile/tool/sync_app_version.dart --check
     format:check:
       description: Fail if any package is not formatted.
       run: dart run melos exec "dart format --output=none --set-exit-if-changed ."
     lint:
-      description: l10n:check + icons:check + launcher:check + analyze + format:check.
+      description: l10n:check + icons:check + launcher:check + version:check + analyze + format:check.
       steps:
         - l10n:check
         - icons:check
         - launcher:check
+        - version:check
         - analyze
         - format:check
     test:prepare:

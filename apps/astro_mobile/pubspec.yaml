@@ -1,6 +1,7 @@
 name: astro_mobile
 description: "Zodiann Flutter app: navigation and dependency injection."
 publish_to: none
+version: 1.0.0+1
 resolution: workspace
 
 environment:
