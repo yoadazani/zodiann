@@ -11,6 +11,8 @@ import '../localization/device_locales_provider.dart';
 import '../localization/language.dart';
 import '../saved/save_current_square.dart' show squareIdGeneratorProvider;
 import '../saved/saved_squares_provider.dart';
+import '../restore/last_state_codec.dart' show lastStateKeyNames;
+import '../restore/last_state_restore.dart';
 import '../settings/square_defaults_store.dart';
 import '../storage/settings_store_provider.dart';
 import '../storage/settings_write_queue.dart';
@@ -92,7 +94,9 @@ class ImportSession {
     return ImportPreview(
       squaresToAdd: file.squares.length,
       stored: stored,
-      settingCount: file.settings.length,
+      settingCount: file.settings.keys
+          .where((key) => !lastStateKeyNames.contains(key))
+          .length,
     );
   }
 
@@ -176,7 +180,20 @@ class ImportSession {
       if (settingsStore != null) {
         var replaced = false;
         try {
-          await settingsStore.replaceAll(file.settings);
+          // The saved screen state is not part of a backup (ZOD-DAT-007, D2):
+          // the file's copy is ignored and the one on disk is kept, so
+          // replacing the settings leaves the last screen state alone. (The
+          // screens themselves are reset below, so the disk keeps the
+          // pre-import records until those screens are used again.) A failed
+          // read takes the failed-replace path: the file's settings are not
+          // written without the local state.
+          final local = await settingsStore.readAll();
+          await settingsStore.replaceAll({
+            for (final entry in file.settings.entries)
+              if (!lastStateKeyNames.contains(entry.key)) entry.key: entry.value,
+            for (final name in lastStateKeyNames)
+              if (local[name] case final String value) name: value,
+          });
           replaced = true;
         } on StorageException catch (failure) {
           reporter.report(failure);
@@ -250,6 +267,9 @@ class ImportSession {
     _ref.read(squareDefaultsSettingProvider.notifier).replaceWith(defaults);
     _ref.read(appLocaleProvider.notifier).set(language);
     if (replaced) {
+      // Dropped first: invalidating a screen state that was never built does
+      // not take its startup record (ZOD-DAT-007, D4).
+      _ref.read(lastStateRestoreProvider).discard();
       _ref
         ..invalidate(squareStateProvider)
         ..invalidate(wheelStateProvider);
