@@ -27,7 +27,7 @@ Out: the tapped square cell (`pickedCell`), the wheel's pointer longitude (it is
 ## Decisions
 
 - **D1 (owner, 2026-12-23): the wheel restores its saved moment.** WH-14 ("on open, the time is the current moment, Sun under the pointer") now applies to a first launch, to "Delete all data" and to a saved moment that is invalid. After a restore, the pointer is the Sun at the restored moment (WH-14's second half), computed by the existing `sunLongitudeAt`. The crossing filter is the default one for the restored moment. Record in PROGRESS Technical Decisions.
-- **D2 (owner, 2026-12-23): the saved screen state stays out of the DATA-3 backup.** Export omits the three keys; import ignores them if a file carries them and keeps the ones on disk.
+- **D2 (owner, 2026-12-23): the saved screen state stays out of the DATA-3 backup.** (Consequence, stated for the import's doc comment: an import resets the screens but leaves the old records on disk, so a relaunch without touching those screens restores the pre-import state.) Export omits the three keys; import ignores them if a file carries them and keeps the ones on disk.
 - **D3. Storage format.** Three `SettingsKey<String>`: `lastScreen` (an `AppRoute.name`), `lastWheelState` and `lastSquareState` (JSON objects with `"v": 1`). Never a path or a translated title. A record is used whole or not at all: unset, wrong type, unparsable, unknown `v`, or any invalid field makes it null, so the screen starts as on a first launch. An unknown route name is the wheel (NAV-5). Writes never throw to the UI (queue swallows `StorageException`).
   - Wheel record: `moment` (ISO-8601 with `Z` or an offset, parsed strictly by `OffsetDateTime.parse(text).instant`, so a text without an offset is refused and an offset is normalised to UTC; encoded with `toIso8601String()` on the UTC moment; must be inside `SupportedDateRange`), `dragMode` (enum name), `step` (enum name).
   - Square record: `mode` (enum name), `size` (odd, 3 to 61), `stepHours` (`minSquareStepHours` to `maxSquareStepHours`, 1 to 24, the constants of `feature_square`; a larger hand-edited value would make the date-and-time board throw), `customSize` (bool), `anchor` (ISO-8601 with offset, parsed by `OffsetDateTime.parse`, DATA-4).
@@ -46,7 +46,8 @@ Out: the tapped square cell (`pickedCell`), the wheel's pointer longitude (it is
 - Modify `bootstrap.dart` (load, override router and seams), `app.dart` (watch the saver), `settings/delete_all_data.dart` (call `discard()`; note in its doc comment that no route is written again until the next navigation), `backup/export_backup.dart`, `backup/import_backup.dart` (preserve step and preview count, Task 5).
 - Modify `test/architecture/wheel_single_provider.dart` and `test/architecture/square_single_provider_test.dart` (D7 allowlist entries).
 - Modify, if they assert on all writes or all values: `test/localization/first_launch_test.dart` (line 106 `expect(store.writes, 0)`), `test/settings/appearance_panel_test.dart`, `test/settings/theme_restart_test.dart`, `test/settings/square_defaults_restart_test.dart`.
-- Create `test/restore/support/` (shared relaunch helpers: a memory store, a pump through `bootstrapOverrides`).
+- Modify `test/app_shell_test.dart` (line 183 asserts `overrides.length == appOverrides.length + 13`).
+- Create `test/restore/support/` (only the pump-through-`bootstrapOverrides` helper; reuse `MemorySettingsStore` from `test/localization/support/memory_settings_store.dart`, which counts writes and throws `corrupt` on a wrong-typed value).
 - Tests: `packages/feature_wheel/test/`, `packages/feature_square/test/`, `apps/astro_mobile/test/restore/` (codec, saver, relaunch), `test/navigation/t_ui_1_test.dart`, `test/backup/`, `test/settings/`.
 - Records: the task file, `docs/development/TASKS.md`, `docs/PROGRESS.md`.
 
@@ -112,7 +113,7 @@ Out: the tapped square cell (`pickedCell`), the wheel's pointer longitude (it is
   - `restores the wheel record when the wheel is first visited after starting on Settings` (the record is used on the first visit, not at startup); the same for the square.
   - `t_ui_1_test.dart` gets a group `reopening the app returns to the last screen` with one case per `AppRoute`, through the real startup path (`bootstrapOverrides` and the memory store from `test/restore/support/`); update that file's header comment (the relaunch clause is no longer split out).
 - [ ] **Step 5: Implement** `last_state_restore.dart` and the `bootstrap.dart` changes. Load the three records after the existing loaders, before the first frame.
-- [ ] **Step 6: Run** the new tests, then `flutter test test/navigation test/restore`. Expect PASS.
+- [ ] **Step 6: Run** the new tests, then `flutter test test/navigation test/restore`. Expect PASS. Also run `flutter test test/app_shell_test.dart`: change the count at line 183 to `+ 16` (empty store, so no router override; three restore overrides added) and extend the comment above it to name the restore seams (ZOD-DAT-007); add a second case with a saved `lastScreen` that expects `+ 17`, so the conditional router override is pinned.
 - [ ] **Step 7: Commit** `feat(ZOD-DAT-007): restore the last screen and its state at startup`.
 
 ### Task 4: The saver
@@ -143,12 +144,12 @@ Out: the tapped square cell (`pickedCell`), the wheel's pointer longitude (it is
 **Files:** modify `backup/export_backup.dart`, `backup/import_backup.dart`, `settings/delete_all_data.dart` (comment only unless a test fails); tests in `test/settings/` (delete all) and `test/backup/`.
 
 - [ ] **Step 1: Tests (fail first).**
-  - `delete all data clears the three keys and the screens return to first launch`: a store holding the three records, a restored wheel at a past moment, run the wipe from Settings, then visit the wheel: its moment is the clock's, the store has none of the keys, and no state write follows (Review Focus 4).
+  - `delete all data clears the three keys and the screens return to first launch`: a store holding the three records, a restored wheel at a past moment, run the wipe from Settings and assert the store has none of the three keys right after it; then navigate to the wheel: its moment is the clock's, and after the debounce the store holds `lastScreen == 'wheel'` but no `lastWheelState` carrying the old record (Review Focus 4).
   - `export leaves the three keys out` (store holds them plus the theme: the file's `settings` has only the theme).
   - `import keeps the three keys on disk and ignores a file's own` (Review Focus 5): the file carries other values for the three keys and a different theme; after the import the theme is the file's, and the three keys on disk equal what they were before.
   - `import that replaced the settings does not bring the startup record back`, and `delete all data`, each started on Settings with the screen state never built and a record at startup: after the action, the first visit to the wheel and to the square shows first-launch values, not the record (Review Focus 4; this is the case that needs `discard()`).
   - `import with a wrong-typed local view-state value`: the local key is not copied (the file's import still succeeds); `the import preview counts the file's settings without the three keys`.
-- [ ] **Step 2: Run, expect FAIL** for export and import (the wipe test should already pass through the queue and the one-shot holder; if it does not, fix the cause, not the test).
+- [ ] **Step 2: Run, expect FAIL** for export and import (the wipe and import tests whose screens were never built also fail until `discard()` is added; a wipe test with built screens should already pass; if it does not, fix the cause, not the test).
 - [ ] **Step 3: Implement.** Add `discard()` calls in `delete_all_data.dart` (inside `if (settingsCleared)`, beside the two `invalidate` calls) and in `import_backup.dart` `_showSettings` under `if (replaced)`. Export: drop `lastStateKeyNames` from the snapshot. Import: in `_run`, write `{...file.settings without lastStateKeyNames, ...the three names from await settingsStore.readAll() when present and a String}`, reading inside the held section before `replaceAll`; a `StorageException` from that read takes the failed-replace path (the file's settings are not written without the local state). In `pick()`, compute `settingCount` without `lastStateKeyNames`.
 - [ ] **Step 4: Run, expect PASS.**
 - [ ] **Step 5: Commit** `feat(ZOD-DAT-007): keep the saved screen state out of backups and wipe it with all data`.
@@ -159,7 +160,7 @@ Out: the tapped square cell (`pickedCell`), the wheel's pointer longitude (it is
 - [ ] **Step 2: Mutation check.** Each must make at least one new test fail, then revert: restore the seam's value on every build (not once); skip the debounce; skip the leave-flush; drop the `discard()` calls; stop filtering the keys in export; stop preserving them in import; ignore the moment range check.
 - [ ] **Step 3: Independent whole-branch review** by a fresh reviewer (`requesting-code-review`); fix important findings test-first.
 - [ ] **Step 4: Phone check (owner's device, a physical phone only, no data loss; do not replace or remove the installed app, use the existing `.devicetest` build path):** open the square, change mode and size, press Home, kill the app, reopen: it returns to the square with the same mode and size. Repeat on the wheel with a moment changed by a step and drag mode set to change date. PROGRESS records it as "pending on the owner's device" until the owner reports, never as verified.
-- [ ] **Step 5: Records.** Tick both criteria in the task file with a result note; `TASKS.md` status; `PROGRESS.md` (Current Task, Completed, Technical Decisions D1 to D6, Verification with commands and the head commit, Git State, Next Recommended); note for ZOD-SET-007 listing the three keys as view state that must stay out of `UserSettings`. Then commit, push and open the PR per Section 8.
+- [ ] **Step 5: Records.** Tick both criteria in the task file with a result note; `TASKS.md` status; `PROGRESS.md` (Current Task, Completed, Technical Decisions D1 to D7, Verification with commands and the head commit, Git State, Next Recommended); note for ZOD-SET-007 listing the three keys as view state that must stay out of `UserSettings`. Then commit, push and open the PR per Section 8.
 
 ## Execution mode
 
@@ -190,4 +191,7 @@ All findings applied; no needs-user-decision items.
 
 ### Round 2
 
-Pending.
+Approve after corrections; no Critical. All applied; no needs-user-decision items (D7 awaits owner approval with the plan).
+
+- **I1 Important (applied):** `test/app_shell_test.dart:183` asserts the override count; Task 3 now updates it (+16, and a +17 case with a saved screen).
+- **M1 (applied):** stale wipe-test sentence in Task 5 Step 2. **M2 (applied):** D1 to D7 in Task 6. **M3 (applied):** the wipe test asserts the keys right after the wipe, then the navigation write. **M4 (applied):** reuse `MemorySettingsStore`. **M5 (applied):** the import consequence of D2 is stated.
