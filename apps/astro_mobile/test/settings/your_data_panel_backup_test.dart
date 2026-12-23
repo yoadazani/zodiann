@@ -16,7 +16,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_storage/shared_storage.dart';
 import 'package:shared_ui/shared_ui.dart';
 
-import 'settings_harness.dart';
+import '../support/page_harness.dart';
 
 /// An import the test scripts.
 class _Session implements ImportSession {

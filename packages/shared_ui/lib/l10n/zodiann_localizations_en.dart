@@ -1158,4 +1158,18 @@ class ZodiannLocalizationsEn extends ZodiannLocalizations {
   @override
   String get settingsDataDeleteBusyMessage =>
       'Nothing was deleted, because an import is still running. Wait for it to finish and try again.';
+
+  @override
+  String aboutVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String aboutBuildDate(String date) {
+    return 'Build $date';
+  }
+
+  @override
+  String get aboutPurpose =>
+      'A precise instrument for time cycles: real planet positions on a zodiac wheel, and the Gann Square of Nine where every cell is a number, a day or a 4-hour block.';
 }

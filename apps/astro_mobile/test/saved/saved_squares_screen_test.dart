@@ -18,7 +18,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_storage/shared_storage.dart';
 import 'package:shared_ui/shared_ui.dart';
 
-import '../settings/settings_harness.dart';
+import '../support/page_harness.dart';
 import 'fake_square_store.dart';
 
 List<Override> _overrides(SquareStore? store) => [

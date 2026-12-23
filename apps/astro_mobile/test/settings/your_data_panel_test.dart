@@ -9,7 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
 
-import 'settings_harness.dart';
+import '../support/page_harness.dart';
 
 /// A counting hook; [body] runs after the count.
 class _Hook {

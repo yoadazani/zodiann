@@ -664,5 +664,8 @@
   "settingsDataExportSkippedMessage": "{skipped, plural, =1{לא ניתן היה לקרוא ריבוע שמור אחד, והוא אינו} =2{לא ניתן היה לקרוא שני ריבועים שמורים, והם אינם} other{לא ניתן היה לקרוא {skipped} ריבועים שמורים, והם אינם}} בגיבוי.",
   "settingsDataResultOk": "אישור",
   "settingsDataDeleteBusyTitle": "פעולה אחרת מתבצעת",
-  "settingsDataDeleteBusyMessage": "לא נמחק דבר, כי ייבוא עדיין מתבצע. המתינו לסיומו ונסו שוב."
+  "settingsDataDeleteBusyMessage": "לא נמחק דבר, כי ייבוא עדיין מתבצע. המתינו לסיומו ונסו שוב.",
+  "aboutVersion": "גרסה {version}",
+  "aboutBuildDate": "בנייה {date}",
+  "aboutPurpose": "כלי מדויק למחזורי זמן: מיקומי כוכבים אמיתיים על גלגל המזלות, וריבוע התשע של גאן שבו כל תא הוא מספר, יום או בלוק של 4 שעות."
 }

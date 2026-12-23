@@ -1161,4 +1161,18 @@ class ZodiannLocalizationsHe extends ZodiannLocalizations {
   @override
   String get settingsDataDeleteBusyMessage =>
       'לא נמחק דבר, כי ייבוא עדיין מתבצע. המתינו לסיומו ונסו שוב.';
+
+  @override
+  String aboutVersion(String version) {
+    return 'גרסה $version';
+  }
+
+  @override
+  String aboutBuildDate(String date) {
+    return 'בנייה $date';
+  }
+
+  @override
+  String get aboutPurpose =>
+      'כלי מדויק למחזורי זמן: מיקומי כוכבים אמיתיים על גלגל המזלות, וריבוע התשע של גאן שבו כל תא הוא מספר, יום או בלוק של 4 שעות.';
 }

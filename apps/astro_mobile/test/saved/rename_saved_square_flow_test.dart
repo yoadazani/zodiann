@@ -13,7 +13,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
 
 import '../../../../packages/feature_square/test/support/load_cell_fonts.dart';
-import '../settings/settings_harness.dart';
+import '../support/page_harness.dart';
 import 'fake_square_store.dart';
 
 final DateTime _now = DateTime.utc(2026, 12, 22, 8, 30);

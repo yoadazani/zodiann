@@ -1,11 +1,12 @@
 // ZOD-NAV-002: the app shell opens the navigation drawer from the hamburger
 // (NAV-2, NAV-3, NAV-7): the two groups in AppRoute order with the kit's copy
-// in en and he, the active item following the route, the temporary app-owned
+// in en and he, the active item following the route, the app version (generated from the pubspec)
 // version, every close path (item taps navigate and close it since ZOD-NAV-003,
 // see drawer_navigation_test.dart), its width min(320, 86 %) and its overlay
 // behaviour at every breakpoint, in both languages and across resizes while
 // open (ZOD-NAV-005), and the review-focus cases.
 import 'package:astro_mobile/src/app.dart';
+import 'package:astro_mobile/src/app_version.dart';
 import 'package:astro_mobile/src/navigation/app_route.dart';
 import 'package:astro_mobile/src/navigation/app_router.dart';
 import 'package:astro_mobile/src/navigation/screen_stub.dart';
@@ -157,8 +158,8 @@ void main() {
         'settings',
         'about',
       ]);
-      // The footer: the temporary app-provided version, and the privacy line.
-      expect(_t(hebrew ? 'גרסה 1.0.0' : 'Version 1.0.0'), findsOneWidget);
+      // The footer: the app version (from the pubspec), and the privacy line.
+      expect(_t(l.drawerVersion(appVersion)), findsOneWidget);
       expect(_t(l.drawerOffline), findsOneWidget);
     });
   }
@@ -286,7 +287,13 @@ void main() {
       expect(find.byType(ZodiannDrawer), findsOneWidget);
       expect(_t(_enNames[0]), findsNothing);
       expect(_t(_heNames[0]), findsOneWidget);
-      expect(_t('גרסה 1.0.0'), findsOneWidget);
+      expect(
+        _t(
+          lookupZodiannLocalizations(const Locale('he'))
+              .drawerVersion(appVersion),
+        ),
+        findsOneWidget,
+      );
       // Mirrored: the panel is on the right now.
       expect(tester.getRect(find.byType(ZodiannDrawer)).right, 1440);
     });

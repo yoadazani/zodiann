@@ -1,4 +1,5 @@
 // ZOD-SET-001: the app's router shows the real Settings screen at /settings.
+import 'package:astro_mobile/src/about/about_screen.dart';
 import 'package:astro_mobile/src/app.dart';
 import 'package:astro_mobile/src/navigation/active_route.dart';
 import 'package:astro_mobile/src/navigation/app_route.dart';
@@ -76,9 +77,7 @@ void main() {
     expect(panel, greaterThan(bar));
   });
 
-  testWidgets('About still shows its stub; Saved shows its screen', (
-    tester,
-  ) async {
+  testWidgets('Saved and About show their screens', (tester) async {
     final container = await _pump(tester, initialLocation: '/settings');
     container.read(appRouterProvider).go('/saved');
     await tester.pumpAndSettle();
@@ -86,6 +85,7 @@ void main() {
     expect(find.byType(SavedSquaresScreen), findsOneWidget);
     container.read(appRouterProvider).go('/about');
     await tester.pumpAndSettle();
-    expect(find.byType(ScreenStub), findsOneWidget);
+    expect(find.byType(AboutScreen), findsOneWidget);
+    expect(find.byType(ScreenStub), findsNothing);
   });
 }

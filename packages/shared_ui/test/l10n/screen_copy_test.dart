@@ -49,6 +49,8 @@ final _keys = <String, String Function(ZodiannLocalizations)>{
   'localDateTime': (l) => l.crossingsColumnDateTime,
   'crossings': (l) => l.crossingsTitle,
   'crossingsCount': (l) => l.crossingsCount(43),
+  // The About hero (ZOD-ABT-001): the purpose sentence, verbatim from the kit.
+  'aboutLead': (l) => l.aboutPurpose,
 };
 
 void main() {
@@ -144,5 +146,22 @@ void main() {
           .wheelTimeZoneDevice('Asia/Jerusalem', 'UTC+2'),
       he,
     );
+  });
+
+  // ZOD-ABT-001: the About hero's version line. The kit has "Version 1.0.0" as
+  // one string and "Build" as a label before a date; the app takes the version
+  // and the date as values, so the templates must reproduce the kit's words
+  // with them. The date arrives already formatted YYYY.MM.DD.
+  test('the About version line reproduces the kit words', () {
+    final kit = File('../../design-reference/zodiann/_source/kit.js')
+        .readAsStringSync();
+    final versions = RegExp("version: '([^']*)'").allMatches(kit).toList();
+    final builds = RegExp("build: '([^']*)'").allMatches(kit).toList();
+    final en = lookupZodiannLocalizations(const Locale('en'));
+    final he = lookupZodiannLocalizations(const Locale('he'));
+    expect(en.aboutVersion('1.0.0'), versions[0].group(1));
+    expect(he.aboutVersion('1.0.0'), versions[1].group(1));
+    expect(en.aboutBuildDate('2026.11.09'), '${builds[0].group(1)} 2026.11.09');
+    expect(he.aboutBuildDate('2026.11.09'), '${builds[1].group(1)} 2026.11.09');
   });
 }
