@@ -6,7 +6,7 @@
 - **Category:** [Performance, Accessibility & Reliability](../README.md#performance-accessibility-reliability) (`performance-accessibility-reliability/`)
 - **Phase:** Phase 1, ongoing
 - **Priority:** High
-- **Status:** Not Started
+- **Status:** Completed (host; iOS runtime not measured, see the audit record)
 - **Scope:** MVP
 
 ## Description
@@ -24,8 +24,8 @@ No direct design reference applies.
 
 ## Acceptance Criteria
 
-- [ ] NFR-R3 passes: no network data transmission, all dependencies pinned, no runtime external script loading.
-- [ ] `pubspec.yaml` contains no unpinned (`^`-only) version constraint for a production dependency.
+- [x] NFR-R3 passes: no network data transmission, all dependencies pinned, no runtime external script loading.
+- [x] `pubspec.yaml` contains no unpinned (`^`-only) version constraint for a production dependency.
 
 ## Dependencies
 
