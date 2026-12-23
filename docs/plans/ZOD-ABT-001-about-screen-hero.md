@@ -2,9 +2,9 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans (sequential, native; no independent work here, see "Execution"). Steps use checkbox (`- [ ]`) syntax.
 
-**Goal:** Replace the blank About stub with `AboutScreen`, whose first block is the hero: the 132 px logo, the "Zodiann" wordmark (56/300, phone 40), a "Version X · Build Y" line that reflects the real app build, and the one-sentence purpose, in both themes and both languages. The later About tasks (ABT-002 to 007) add their blocks below it.
+**Goal:** Replace the blank About stub with `AboutScreen`, whose first block is the hero: the 132 px logo, the "Zodiann" wordmark (56/300, phone 40), a "Version X · Build YYYY.MM.DD" line (the real version and the date the app was built, D6), and the one-sentence purpose, in both themes and both languages. The later About tasks (ABT-002 to 007) add their blocks below it.
 
-**Architecture:** App layer only (`apps/astro_mobile`); `shared_ui` is untouched (it already owns `ZodiannLogo`, `ZodiannSize.logoAbout`, `ZodiannTextStyles.heroWordmark/heroWordmarkPhone`, and the localizations). The version has one source, the app's `pubspec.yaml` `version:` line; a small tool writes `lib/src/app_version.dart` from it and a check fails on drift.
+**Architecture:** App layer only (`apps/astro_mobile`); `shared_ui` is untouched (it already owns `ZodiannLogo`, `ZodiannSize.logoAbout`, `ZodiannTextStyles.heroWordmark/heroWordmarkPhone`, and the localizations). The version has one source, the app's `pubspec.yaml` `version:` line; a small tool writes `lib/src/app_version.dart` from it and a check fails on drift. The build date shown to users has a different source, the build itself: a release build wrapper passes it as a compile-time `--dart-define` (D6). The sequential build number is internal to Android versioning and is never shown.
 
 **Tech Stack:** Flutter 3.50 / Dart 3.14 (FVM), `flutter_riverpod`, `go_router`, `flutter_test`, melos.
 
@@ -12,24 +12,28 @@
 
 ## Decisions
 
-- **D1 (product owner, 2026-12-23; revised the same day): version source.** `version: 1.0.0+1` in `apps/astro_mobile/pubspec.yaml` is the single source: `1.0.0` is the user-facing version and `1` is the build number, a plain sequential integer (`1`, `2`, `3`, ...) that the owner increments for each release. It encodes no date and is never derived from one. Flutter feeds the line to Android `versionName`/`versionCode` (`flutter.versionName/versionCode` in `build.gradle.kts`), so the installed app and the About screen cannot disagree. A tool generates the Dart constants; a check fails on drift. No new dependency (no `package_info_plus`), fully offline.
+- **D1 (product owner, 2026-12-23; revised the same day): version source.** `version: 1.0.0+1` in `apps/astro_mobile/pubspec.yaml` is the single source: `1.0.0` is the user-facing version and `1` is the build number, a plain sequential integer (`1`, `2`, `3`, ...) that the owner increments for each release. It encodes no date and is never derived from one. Flutter feeds the line to Android `versionName`/`versionCode` (`flutter.versionName/versionCode` in `build.gradle.kts`), so the installed app and the About screen cannot disagree on the version. A tool generates the Dart version constant; a check fails on drift. No new dependency (no `package_info_plus`), fully offline.
   - Initial value `1.0.0+1`. `versionCode` 1 equals what Flutter's Gradle plugin falls back to today (`FlutterPlugin.kt`: code `1`, name `1.0`, because the pubspec has no `version:` line), so the upgrade path is unaffected; only `versionName` changes, from the fallback `1.0` to `1.0.0`.
   - The check validates the shape: `MAJOR.MINOR.PATCH+BUILD`, where `BUILD` is a positive decimal integer without leading zeros (so `0`, `-1`, `01` and `1.5` are rejected) and at most 2100000000 (below the Android `versionCode` limit of 2147483647, leaving room for the ABI-split offset `abi * 1000` that Flutter's plugin adds). Android requires `versionCode` to increase with every release; the check cannot see the previous release, so the increment is the owner's release step (stated here and recorded in PROGRESS Technical Decisions).
-  - The About screen shows the build number as is ("Build 1"); there is no date and no formatting function.
-  - The design shows "Build 2026.11.09" because it is a mock; the real value is the build number. This is an owner decision (2026-12-23) and the only intended difference from the reference screenshot's hero (acceptance criterion 1).
+  - **The About screen never shows the sequential build number** (owner decision, 2026-12-23). The number stays internal to the pubspec and Android's `versionCode`; the tool validates it but does not emit it into Dart (no unused constant).
   - `lib/src/app_version.dart` keeps its path and the `appVersion` name, so the drawer footer (`app_shell.dart:210`) now shows the real version with no change there. Its "temporary constant" doc is replaced.
 - **D2: this task creates `AboutScreen` and wires the route.** `AppRoute.about` moves from `ScreenStub` to `AboutScreen` in `app_router.dart`. The screen is the page frame (scroll, 1180 max width, gutters, top inset) plus the hero. It exposes no placeholder for later blocks; ABT-002 to 007 append children to its column. The page frame copies `SettingsScreen`'s (same 1180 cap, same insets: kit `.content`).
 - **D3: layout from `kit.css`/`about.html`.**
   - Wide (not phone): a row, logo then text, gap 32 (`s8`), centred vertically, padding 32 / 16 / 32. The text block is wordmark (56/300, −0.035 em, height 1.0), then the version line (`text-2`, margin 8 above and 16 below), then the purpose (16 px, `text`, line height 1.6, max width 62 characters).
   - Phone: a column, logo above the text, gap 16, padding 20 / 4; wordmark 40, purpose 14.
-  - The version line: "Version 1.0.0", then "Build 1" (the integer build number) in the faint colour (`text-3`) with 12 px between them at the start side. The build number uses the numeric (tabular) style the app already uses for numbers.
+  - The version line: "Version 1.0.0", then "Build 2026.12.23" (the build date, D6) in the faint colour (`text-3`) with 12 px between them at the start side. The date uses the numeric (tabular) style the app already uses for numbers. When the build carries no date (D6), the line is "Version 1.0.0" alone: no placeholder text, no dash.
   - In Hebrew the whole hero mirrors by direction alone (logo at the start side, as in the Hebrew screenshots); no per-locale code.
   - The breakpoint is `ZodiannBreakpoint` (`ZodiannBreakpoints.tablet` = 700, the kit's 700 px rule; verified in plan review). Phone is below 700; tablet (700 to 1099) and desktop use the wide row.
-- **Text styles (no new token; `shared_ui` stays untouched).** `ZodiannTextStyles` has no 16 px / 1.6 regular role, so the purpose is a documented local derivation of the kit rule: wide `textStyles.body.copyWith(fontSize: 16, height: 1.6)`, phone `textStyles.body.copyWith(height: 1.6)` (14 px). The version line is `body` (14) with `text-2` for the version and `text-3` for the build, read through the same colour extension `SettingsScreen`'s rows use. Task 3 first checks that the guards under `test/` do not forbid a literal `fontSize` in `copyWith`; if one does, ask for a new token instead of working around it.
+- **Text styles (no new token; `shared_ui` stays untouched).** `ZodiannTextStyles` has no 16 px / 1.6 regular role, so the purpose is a documented local derivation of the kit rule: wide `textStyles.body.copyWith(fontSize: 16, height: 1.6)`, phone `textStyles.body.copyWith(height: 1.6)` (14 px). The version line is `body` (14) with `text-2` for the version and `text-3` for the build, read through the same colour extension `SettingsScreen`'s rows use. Task 4 first checks that the guards under `test/` do not forbid a literal `fontSize` in `copyWith`; if one does, ask for a new token instead of working around it.
 - **Max width of the purpose.** CSS `62ch` is 62 times the advance of "0" in the purpose style: `maxWidth = 62 * TextPainter("0", purposeStyle).width`, about 595 px at 16 px (the screenshot wraps near 580 px).
 - **Version line** is a `Wrap` (spacing 12 at the start side, run spacing 4), not a `Row`, so it can wrap at large text scales.
 - **D4: logo is decorative** (`ZodiannLogo` with no `semanticLabel`): the wordmark beside it names the app.
-- **D5: copy.** **Product-owner decision (2026-12-23):** English is the screenshot and kit text, without a serial comma: "A precise instrument for time cycles: real planet positions on a zodiac wheel, and the Gann Square of Nine where every cell is a number, a day or a 4-hour block." (`design-reference/zodiann/_source/kit.js:75`). The task file quotes "a day, or a" (a transcription slip; acceptance criterion 1 says "matches the reference screenshot"); the task file is not edited, the decision is recorded in PROGRESS. Hebrew is the sentence in the Hebrew screenshots. New keys in `packages/shared_ui/lib/l10n/app_{en,he}.arb`: `aboutVersion` ("Version {version}" / "גרסה {version}"), `aboutBuild` ("Build {build}" / "בנייה {build}"; the `build` placeholder is a String holding the integer in Western digits, which the ARB description states), `aboutPurpose`. `aboutVersion` is separate from `drawerVersion` on purpose (different surfaces, they may diverge). Wordmark "Zodiann" is the brand name, not localized. The build number is shown in Western digits in both languages (as the version is).
+- **D5: copy.** **Product-owner decision (2026-12-23):** English is the screenshot and kit text, without a serial comma: "A precise instrument for time cycles: real planet positions on a zodiac wheel, and the Gann Square of Nine where every cell is a number, a day or a 4-hour block." (`design-reference/zodiann/_source/kit.js:75`). The task file quotes "a day, or a" (a transcription slip; acceptance criterion 1 says "matches the reference screenshot"); the task file is not edited, the decision is recorded in PROGRESS. Hebrew is the sentence in the Hebrew screenshots. New keys in `packages/shared_ui/lib/l10n/app_{en,he}.arb`: `aboutVersion` ("Version {version}" / "גרסה {version}"), `aboutBuildDate` ("Build {date}" / "בנייה {date}"; the `date` placeholder is a String already formatted `YYYY.MM.DD` in Western digits, which the ARB description states), `aboutPurpose`. `aboutVersion` is separate from `drawerVersion` on purpose (different surfaces, they may diverge). Wordmark "Zodiann" is the brand name, not localized. The build date is shown as `YYYY.MM.DD` in Western digits in both languages, as in the screenshots.
+- **D6 (product owner, 2026-12-23): the build date.** The About screen shows the date the app was built, "Build YYYY.MM.DD" (for example "Build 2026.12.23"), not the build number.
+  - **Source:** a compile-time `--dart-define=ZODIANN_BUILD_DATE=YYYY-MM-DD` (ISO, validated), read in Dart with `String.fromEnvironment`. It is fixed into the binary when it is built, so a user who installs the app months later still sees the build date. It is never derived from the build number and never from the runtime clock (`DateTime.now` is not used for it; a test guards that).
+  - **Who sets it:** a release build wrapper, `apps/astro_mobile/tool/build.dart`, run as `dart run apps/astro_mobile/tool/build.dart <flutter build arguments>`. It computes the date, appends the define and runs the pinned SDK's `flutter build ...` (by path, propagating the exit code; see Global Constraints). The date is the UTC calendar date of the build, taken from `SOURCE_DATE_EPOCH` when that variable is set (reproducible builds) and otherwise from the build machine's clock at build start. UTC keeps the date identical for the same build wherever it is built; a build late in the evening local time can therefore show the next day.
+  - **When it is absent** (`flutter run`, `flutter test`, a plain `flutter build`): the hero shows "Version 1.0.0" without the build segment; it does not invent a date. An invalid value (not an ISO calendar date) is treated as absent; the wrapper validates before building, so this is only a guard.
+  - **Alternatives considered:** (a) stamping the date into the generated constant when the owner runs the generator: deterministic and impossible to forget, but it is the date the version was prepared, not the date the app was built, so a later build would show a stale date; rejected because the requirement is the build date. (b) Reading it in Gradle or the platform: a native build-config field plus a channel or a new plugin; more moving parts and no iOS parity; rejected. (c) Git commit date: not available to a build outside a clone; rejected.
 
 ## Global Constraints
 
@@ -46,13 +50,15 @@
 |---|---|
 | `apps/astro_mobile/pubspec.yaml` | add `version: 1.0.0+1` |
 | `apps/astro_mobile/tool/sync_app_version.dart` | new: imports only `dart:io`; resolves the pubspec and `lib/src/app_version.dart` relative to `Platform.script`, never the cwd (so it and its test work from the root or the app); validates the version; writes `lib/src/app_version.dart` with `\n` endings; `--check` exits 1 with a regenerate hint when the file is stale or missing |
-| `apps/astro_mobile/lib/src/app_version.dart` | becomes generated: `appVersion`, `appBuildNumber` (strings) |
-| `apps/astro_mobile/lib/src/about/about_hero.dart` | new: the hero widget |
+| `apps/astro_mobile/lib/src/app_version.dart` | becomes generated: `appVersion` (string) only; the build number is not emitted |
+| `apps/astro_mobile/tool/build.dart` | new: the release build wrapper (D6); imports only `dart:io`; exports `buildDateFor`, `buildArguments` and the epoch parsing for the test; resolves paths script-relative; runs the pinned SDK's `flutter build` by path and returns its exit code |
+| `apps/astro_mobile/lib/src/about/build_date.dart` | new: `parseBuildDate(String iso) -> String?` (`2026-12-23` to `2026.12.23`, null when empty or not a real calendar date) and `final String? appBuildDate` from `String.fromEnvironment('ZODIANN_BUILD_DATE')`; never reads the clock |
+| `apps/astro_mobile/lib/src/about/about_hero.dart` | new: the hero widget; takes `buildDate` (String?, default `appBuildDate`) so tests can inject it |
 | `apps/astro_mobile/lib/src/about/about_screen.dart` | new: page frame + hero |
 | `apps/astro_mobile/lib/src/navigation/app_router.dart` | `AppRoute.about => const AboutScreen()`; update the stub comment |
 | `packages/shared_ui/lib/l10n/app_{en,he}.arb` + generated localizations | the three keys |
 | root `pubspec.yaml` (melos) | `version:check` script (`run: dart run apps/astro_mobile/tool/sync_app_version.dart --check`; a root-level script like `l10n:check`, no `packageFilters`), added to `lint` |
-| `apps/astro_mobile/test/about/*`, `test/version/*` | tests below |
+| `apps/astro_mobile/test/about/*`, `test/version/*`, `test/build/*` | tests below |
 | `docs/development/about/ZOD-ABT-001-*.md`, `docs/development/TASKS.md`, `docs/PROGRESS.md` | status and results, after verification |
 
 ## Tasks
@@ -64,44 +70,57 @@
   - rejected: no `+`; build `0`; build `-1`; build `01` (leading zero); build `1.5`; build `abc`; an empty build; build `2100000001` (above the bound); a pre-release suffix (`1.0.0-beta+1`); a leading-zero version (`01.0.0`); a non-semver version;
   - the generator output is stable (twice gives the same bytes, `\n` endings);
   - `--check` exits 1 and prints a regenerate hint for a stale or missing file (run against a temp copy), exit 0 for a fresh one;
+  - the generated file contains `appVersion` and no build number;
   - **drift guard:** the committed `app_version.dart` equals what the tool generates from the committed pubspec.
 - [ ] Add `version: 1.0.0+1` to the app pubspec; write the tool; generate `app_version.dart` (header "GENERATED by tool/sync_app_version.dart; do not edit"). Run: passes.
 - [ ] Add the melos script `version:check` (see Files) and add it to `lint` next to `l10n:check`; run it, and run it once against a deliberately edited constant to see it exit 1 (then restore).
 - [ ] Replace the hard-coded "Version 1.0.0" assertions in `drawer_shell_test.dart` (lines 161 and 289) with `drawerVersion(appVersion)` (line 289 is the Hebrew literal: use the Hebrew localizations' `drawerVersion(appVersion)`, obtained the way that file already does), so a later version bump does not break them.
-- [ ] `build.gradle.kts:29-30` already uses `flutter.versionCode`/`flutter.versionName` (verified in plan review); the evidence that the pubspec reaches the installed app is the Task 5 `aapt dump badging` check.
+- [ ] `build.gradle.kts:29-30` already uses `flutter.versionCode`/`flutter.versionName` (verified in plan review); the evidence that the pubspec reaches the installed app is the Task 6 `aapt dump badging` check.
 
-### Task 2: Localized copy (l10n)
+### Task 2: The build date source (TDD)
 
-- [ ] Add `aboutVersion`, `aboutBuild`, `aboutPurpose` with `@` descriptions and placeholders to both ARBs; regenerate; `melos run l10n:check` green.
+- [ ] Tests `test/about/build_date_test.dart` and `test/build/build_wrapper_test.dart`. RED expectation: they fail to compile (no code). Cases:
+  - `parseBuildDate`: `2026-12-23` gives `2026.12.23`; `2028-02-29` (leap day) is valid; `2026-02-29`, `2026-13-01`, `2026-00-10`, `2026-12-00`, `2026-1-5`, `20261223`, `2026.12.23`, ` 2026-12-23` and the empty string give null;
+  - `buildDateFor`: the UTC calendar date (`2026-12-23T23:59:59Z` gives `2026-12-23`; `2026-12-24T00:00:00Z` gives `2026-12-24`; a non-UTC `DateTime` is converted to UTC first, so `2026-12-24T01:00:00+02:00` gives `2026-12-23`);
+  - `SOURCE_DATE_EPOCH` wins over the clock when it is a valid integer (for example `1798070400` gives `2026-12-24`); a non-integer or negative value is an error with a clear message, not a silent fallback;
+  - `buildArguments(['apk', '--release', '--split-per-abi'], date)` returns the arguments with `--dart-define=ZODIANN_BUILD_DATE=<date>` appended after the user's own arguments; a caller who already passes a `ZODIANN_BUILD_DATE` define is refused (two values would be ambiguous);
+  - the wrapper returns the child's exit code (exercised with a stub executable);
+  - **guard:** no file under `lib/src/about/` contains `DateTime.now` (the build date must never come from the runtime clock).
+- [ ] Implement `build_date.dart` and `tool/build.dart` (D6). Run: pass.
+- [ ] Document the one release command in the plan's Task 7 results and PROGRESS (there is no release script or CI build step today, so the wrapper is the new documented path for any release or distributed build).
+
+### Task 3: Localized copy (l10n)
+
+- [ ] Add `aboutVersion`, `aboutBuildDate`, `aboutPurpose` with `@` descriptions and placeholders to both ARBs; regenerate; `melos run l10n:check` green.
 - [ ] Extend the l10n test pattern (`test/l10n_test.dart` style, as the existing keys are covered) so both languages resolve the keys, `aboutPurpose` equals the screenshot sentence in English (no serial comma, D5), and Hebrew placeholders substitute.
 
-### Task 3: `AboutHero` widget (TDD)
+### Task 4: `AboutHero` widget (TDD)
 
 Tests first in `test/about/about_hero_test.dart`. First move `pumpAt` from `test/settings/settings_harness.dart` to `test/support` (a mechanical rename; the Settings importers are updated) so About does not import another feature's test helper. Then:
 
-- [ ] Wide, en, dark: logo at 132 square; "Zodiann" shown with the `heroWordmark` style (size 56, weight 300); the version and build texts are built from `appVersion` and `appBuildNumber` through the localized `aboutVersion` and `aboutBuild` (no literals; literals live only in the parse unit tests), in that order, build in the faint colour; the purpose matches the exact string and wraps to two lines at 1440, as in the screenshot; row layout (logo left of text, gap 32).
+- [ ] Wide, en, dark: logo at 132 square; "Zodiann" shown with the `heroWordmark` style (size 56, weight 300); the version text is built from `appVersion` through `aboutVersion`, and with an injected `buildDate` of `2026.12.23` the second text is the localized `aboutBuildDate` ("Build 2026.12.23"), in that order, the date in the faint colour (literals live only in the parse unit tests); with no `buildDate` the version stands alone and no "Build" text, dash or placeholder is present; the purpose matches the exact string and wraps to two lines at 1440, as in the screenshot; row layout (logo left of text, gap 32).
 - [ ] Phone (390 wide): column layout, logo above text, wordmark size 40 (`heroWordmarkPhone`), purpose 14.
-- [ ] Hebrew (rtl): logo at the right (start) of the text, strings localized (`גרסה` and `בנייה`), the version and build number in Western digits.
+- [ ] Hebrew (rtl): logo at the right (start) of the text, strings localized (`גרסה` and `בנייה`), the version and the date in Western digits, the date `2026.12.23` unchanged in format.
 - [ ] Light theme: pumps with no overflow, the `Image.asset` name is the on-light path (dark theme: the on-dark path), so the test fails if the wrong asset is chosen.
 - [ ] Text scale 2.0 at 390 and 1440: no overflow, nothing clipped (the purpose wraps; the version `Wrap` breaks onto a second line).
-- [ ] Criterion 2 evidence: the screen reads the generated constants (this test is only a wiring check, tautological alone); the real evidence is the Task 1 drift guard (constant equals pubspec) plus the Task 5 `aapt dump badging` check (pubspec equals the installed app).
+- [ ] Criterion 2 evidence: the screen reads the generated version constant and the compile-time build date (this test is only a wiring check, tautological alone); the real evidence is the Task 1 drift guard (version constant equals pubspec), the Task 2 wrapper tests (the date comes from the build), plus the Task 6 `aapt dump badging` check (pubspec equals the installed app) and the on-device date check.
 - [ ] The purpose's rendered width at 1440 is at most `62 * width of "0"` in its style (D3).
 - [ ] Run: fail. Implement `AboutHero` from D3 with tokens only. Run: pass.
 
-### Task 4: `AboutScreen` and the route
+### Task 5: `AboutScreen` and the route
 
 - [ ] Tests (`test/about/about_screen_test.dart`, `about_route_test.dart`): content is capped at 1180 and centred at 1440; side/bottom insets kept clear and the top inset (the top bar) inside the box, mirroring `settings_screen_test.dart`; the router shows `AboutScreen` at `/about` and the `zodiann://about` deep link lands on it (follow `settings_route_test.dart`); the screen scrolls; the top bar still shows "About and sources" / "Version, sources and method".
 - [ ] Implement `AboutScreen` (page frame + `AboutHero`); wire `AppRoute.about`. Run: pass.
 - [ ] Test impact (checked in plan review): `app_router_test.dart:176-178` uses the default `buildAppRouter` (still stubs) and is unaffected; `screen_switch_test.dart` pumps About through the real `appRouterProvider` and will now build `AboutScreen`, so run it green (including its `wheelStateProvider.exists` and scroll-offset tests on About).
 
-### Task 5: Visual and device verification
+### Task 6: Visual and device verification
 
 - [ ] Add a throwaway preview under `tool/` only if needed (the existing `tool/*_preview.dart` pattern); do not commit it.
 - [ ] Compare the host render with the design for desktop en dark, he dark, he light and phone en light, he dark: positions of logo, wordmark, version line and purpose (rectangles, not pixels).
-- [ ] On the physical Android phone (no emulator; install nothing over the user's installed app without approval: use the `com.zodiann.app.devicetest` build as the DAT tasks did): open About; confirm the version line, the hero on the phone, the logo crispness and Hebrew. Build the devicetest APK with the project's existing device-test build command (`-PzodiannDeviceTest`) and run `aapt dump badging` from the Android SDK `build-tools` folder (not on PATH): it must show versionName `1.0.0` and versionCode `1` (the pubspec build number).
+- [ ] On the physical Android phone (no emulator; install nothing over the user's installed app without approval: use the `com.zodiann.app.devicetest` build as the DAT tasks did): open About; confirm the version line, the hero on the phone, the logo crispness and Hebrew. Build the devicetest APK through the wrapper (`dart run apps/astro_mobile/tool/build.dart apk --profile --target-platform android-arm64 -PzodiannDeviceTest=true`) so it carries the build date; the About screen must show "Build" followed by today's UTC date, and the same date must still show if the phone's own date differs from the build date (it is compiled in; the check is that the value equals the wrapper's date, not that it follows the phone's clock). Run `aapt dump badging` from the Android SDK `build-tools` folder (not on PATH): it must show versionName `1.0.0` and versionCode `1` (the pubspec build number).
 - [ ] Record the commands and results; if the device is unavailable, record the criterion as host-verified and say so.
 
-### Task 6: Verification and documentation
+### Task 7: Verification and documentation
 
 - [ ] `dart analyze --fatal-warnings --fatal-infos`, `dart format` check, `melos run lint` (includes `l10n:check`, `version:check`), then the app package tests one package at a time, then `shared_ui` tests (the ARBs changed), recording exit codes and counts.
 - [ ] Update the task file's status and result, `TASKS.md` (Done), `PROGRESS.md` (Current Task, Next Recommended Task, Technical Decisions D1, Verification with commands and the head commit, Git State). Do not edit the acceptance criteria.
@@ -115,11 +134,18 @@ Sequential, native (`executing-plans`). No subagent-driven work: the tasks share
 
 - **Build number is a manual release step.** The owner increments `+N` in the app pubspec for every release and then runs the generator (`version:check` fails until they do); Android requires `versionCode` to rise with each release. The check validates the shape and the bound, not monotonicity (it cannot see the previous release). Recorded in PROGRESS Technical Decisions.
 - **Hebrew purpose sentence** is taken from the screenshots; the l10n test pins it. If the translation is to be reviewed by a native speaker, that is a product follow-up, not blocking.
-- **The hero differs from the reference screenshot in one value:** "Build 1" where the mock shows a date (D1, owner decision).
-- **Adding `version:` to the pubspec** keeps `versionCode` at the default `1` and changes `versionName` from the Flutter default `1.0` to `1.0.0`; both are checked in Task 5 `aapt dump badging`. iOS reads the same pubspec value through Flutter's generated build settings; not verifiable without a Mac, recorded as outstanding as in the other iOS items.
+- **A build made without the wrapper has no build date.** `flutter run`, `flutter test` and a plain `flutter build` show "Version 1.0.0" only. A release or distributed build made by a plain `flutter build` would silently ship without the date; nothing in Flutter can refuse that. Mitigation: the wrapper is the documented release path (Task 2 and PROGRESS), the Task 6 build uses it, and any future CI release job must call it. If you want a hard guarantee, a later task can add a release-mode check; not in this scope.
+- **The build date is the UTC date and the build machine's clock** (or `SOURCE_DATE_EPOCH`). A wrong machine clock gives a wrong date; a late-evening local build can show the next UTC day. Accepted (D6).
+- **The date is not tied to the commit.** The same commit built on two days shows two dates; that is what "build date" means. Reproducible builds set `SOURCE_DATE_EPOCH`.
+- **The reference screenshot** shows "Build 2026.11.09" (a mock date); the real hero shows the real build date in the same format, so criterion 1 is met with a different value. A build without the date shows the version alone, which the screenshots do not cover (a deliberate, documented state, tested).
+- **Adding `version:` to the pubspec** keeps `versionCode` at the default `1` and changes `versionName` from the Flutter default `1.0` to `1.0.0`; both are checked in Task 6 `aapt dump badging`. iOS reads the same pubspec value through Flutter's generated build settings; not verifiable without a Mac, recorded as outstanding as in the other iOS items.
 - Later About tasks own their blocks; this task must not pre-build them.
 
 ## Plan review
+
+### Revision 2 (2026-12-23, product owner): show the build date, not the build number
+
+The owner does not want users to see "Build 1", "Build 2". The sequential build number stays internal (pubspec and Android `versionCode`); the About screen shows "Build YYYY.MM.DD", the date the app was built, from a reliable build-time source, never derived from the build number and never from the runtime clock. Changes: D1 (the build number is never shown, not emitted into Dart), D3 and D5 (the line is "Build 2026.12.23"; `aboutBuildDate` replaces `aboutBuild`), new D6 (the source: a `--dart-define` set by a release build wrapper; alternatives considered; absence behaviour), the Files table (`build.dart`, `build_date.dart`), a new Task 2 for the date source (the tasks are renumbered 1 to 7), Task 4 and Task 6 expectations, and the Risks (builds without the wrapper carry no date; UTC and machine-clock limits). Revision 1 below is historical where it describes the number being shown; its task numbers and the earlier rounds' are superseded. A review round on this revision is recorded below.
 
 ### Revision 1 (2026-12-23, product owner): sequential build number
 
