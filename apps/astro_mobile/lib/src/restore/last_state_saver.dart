@@ -83,14 +83,14 @@ final class _Saver {
     _wheel = _Slot<WheelState>(
       key: lastWheelStateKey,
       encode: encodeWheel,
-      exists: () => _ref.exists(wheelStateProvider),
+      exists: () => _ref.read(wheelStateProvider.exists),
       listen: (onChange) =>
           _ref.listen(wheelStateProvider, (_, next) => onChange(next)),
     );
     _square = _Slot<SquareState>(
       key: lastSquareStateKey,
       encode: encodeSquare,
-      exists: () => _ref.exists(squareStateProvider),
+      exists: () => _ref.read(squareStateProvider.exists),
       listen: (onChange) =>
           _ref.listen(squareStateProvider, (_, next) => onChange(next)),
     );
