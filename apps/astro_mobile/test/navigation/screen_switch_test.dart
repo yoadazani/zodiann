@@ -12,6 +12,7 @@ import 'package:astro_core/astro_core.dart'
         UtcRange;
 import 'package:astro_mobile/src/app.dart';
 import 'package:astro_mobile/src/navigation/app_route.dart';
+import 'package:astro_mobile/src/restore/last_state_saver.dart';
 import 'package:astro_mobile/src/navigation/app_router.dart';
 import 'package:astro_mobile/src/navigation/app_shell.dart';
 import 'package:feature_wheel/feature_wheel.dart';
@@ -62,6 +63,10 @@ Future<ProviderContainer> _pump(
       wheelClockProvider.overrideWithValue(() => _now),
       wheelTimeZoneProvider.overrideWithValue(FixedOffsetTimeZone(0)),
       wheelEphemerisProvider.overrideWithValue(_FixedPort()),
+      // These screens are stubs, so nothing else builds the wheel's state; the
+      // saver (ZOD-DAT-007) listens to it on the wheel route and would. The
+      // tests here are about the playback guard, not the saver.
+      lastStateSaverProvider.overrideWith((ref) {}),
       appRouterProvider.overrideWith((ref) {
         final router = buildAppRouter(screenBuilder: _longScreen);
         ref.onDispose(router.dispose);
