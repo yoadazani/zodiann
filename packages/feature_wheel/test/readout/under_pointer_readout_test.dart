@@ -453,7 +453,8 @@ void main() {
         (p) =>
             p != wheelClockProvider &&
             p != wheelTimeZoneProvider &&
-            p != wheelEphemerisProvider,
+            p != wheelEphemerisProvider &&
+            p != wheelRestoreProvider,
       ),
       [wheelStateProvider],
       reason: 'one state provider, plus the injected clock, zone and ephemeris source',

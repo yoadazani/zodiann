@@ -73,10 +73,11 @@ void main() {
         (p) =>
             p != wheelClockProvider &&
             p != wheelTimeZoneProvider &&
-            p != wheelEphemerisProvider,
+            p != wheelEphemerisProvider &&
+            p != wheelRestoreProvider,
       ),
       [wheelStateProvider],
-      reason: 'one state provider, plus the injected clock, zone and port',
+      reason: 'one state provider, plus the injected clock, zone, port and restore seam',
     );
     expect(find.byType(ProviderScope), findsOneWidget);
   });

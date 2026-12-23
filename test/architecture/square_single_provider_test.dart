@@ -16,6 +16,9 @@ const Map<String, String> squareInjectionProviders = {
   'squareClockProvider': 'the current instant, so tests fix the time (D3)',
   'squareTimeZoneProvider':
       'the device zone rule, so tests inject a fake zone (D3)',
+  'squareRestoreProvider':
+      'the saved state the app restores on relaunch, read once per build; a '
+      'read-only input, not screen state (ZOD-DAT-007, D7)',
   'squareDefaultsProvider':
       'the factory or saved defaults a fresh state is seeded from; a '
       'read-only input, not screen state',

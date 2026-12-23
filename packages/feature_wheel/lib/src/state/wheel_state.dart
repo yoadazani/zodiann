@@ -51,6 +51,41 @@ enum WheelStep {
   final Duration length;
 }
 
+/// What the wheel is restored to on relaunch (ZOD-DAT-007): the last-viewed
+/// moment, the drag mode and the step. The pointer is not part of it: it is
+/// the Sun at [moment] (WH-14), and `playing` is never restored.
+@immutable
+final class WheelRestore {
+  /// A restore to [moment] (UTC), [dragMode] and [step].
+  WheelRestore({
+    required this.moment,
+    required this.dragMode,
+    required this.step,
+  }) : assert(moment.isUtc, 'the moment must be UTC');
+
+  /// The moment to show, a UTC instant.
+  final DateTime moment;
+
+  /// The drag mode to start in.
+  final WheelDragMode dragMode;
+
+  /// The step size to start with.
+  final WheelStep step;
+}
+
+/// Where the app hands the wheel what to restore (ZOD-DAT-007): a function,
+/// asked on every build of the screen's state, that returns the restored
+/// state or null for a fresh one. The app binds it to a one-shot source, so a
+/// rebuild after "Delete all data" or an import starts fresh.
+///
+/// A read-only injection seam holding no screen state (ARCH-3); feature code
+/// never touches storage.
+final Provider<WheelRestoreSource> wheelRestoreProvider =
+    Provider<WheelRestoreSource>((ref) => () => null);
+
+/// What [wheelRestoreProvider] holds: the restore to apply, or null.
+typedef WheelRestoreSource = WheelRestore? Function();
+
 /// The zodiac wheel screen's state (ZOD-WHL-001).
 ///
 /// The longitude under the fixed pointer, the drag mode, the displayed moment
@@ -171,12 +206,15 @@ class WheelController extends Notifier<WheelState> {
       _timer?.cancel();
       cancelSnap();
     });
-    final now = ref.read(wheelClockProvider)().toUtc();
+    final restore = ref.read(wheelRestoreProvider)();
+    final now = restore?.moment ?? ref.read(wheelClockProvider)().toUtc();
     // The wheel opens with the Sun under the pointer (WH-14, ZOD-WHL-023), in
     // place on the first frame: no snap. A Sun without a position leaves 0.
     final sun = sunLongitudeAt(ref.read(wheelEphemerisProvider), now);
     return WheelState(
       moment: now,
+      dragMode: restore?.dragMode ?? WheelDragMode.rotateWheel,
+      step: restore?.step ?? WheelStep.day,
       pointerLongitude: sun == null ? 0 : normalizeDegrees(sun),
       crossingFilter: defaultCrossingFilter(
         now,
