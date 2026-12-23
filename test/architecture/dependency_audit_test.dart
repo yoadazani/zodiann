@@ -105,7 +105,9 @@ sdks:
       expect(entries.keys, unorderedEquals(['async', 'flutter']));
       expect(entries['async']!.version, '2.13.0');
       expect(entries['async']!.source, 'hosted');
+      expect(entries['async']!.url, 'https://pub.dev');
       expect(entries['flutter']!.source, 'sdk');
+      expect(entries['flutter']!.url, '');
     });
 
     test('analyticsHits flags every listed analytics or crash family', () {

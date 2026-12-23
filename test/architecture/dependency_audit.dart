@@ -12,9 +12,12 @@ import 'dart:io';
 
 /// One `pubspec.lock` entry.
 class LockEntry {
-  const LockEntry(this.version, this.source);
+  const LockEntry(this.version, this.source, {this.url = ''});
   final String version;
   final String source;
+
+  /// The `description.url` of a hosted entry; empty for an sdk entry.
+  final String url;
 }
 
 /// The packages of a `pubspec.lock` text: name to version and source.
@@ -23,9 +26,12 @@ Map<String, LockEntry> parseLock(String lock) {
   String? name;
   String? version;
   String? source;
+  String? url;
   void flush() {
-    if (name != null) entries[name!] = LockEntry(version ?? '', source ?? '');
-    name = version = source = null;
+    if (name != null) {
+      entries[name!] = LockEntry(version ?? '', source ?? '', url: url ?? '');
+    }
+    name = version = source = url = null;
   }
 
   var inPackages = false;
@@ -41,6 +47,11 @@ Map<String, LockEntry> parseLock(String lock) {
     if (header != null) {
       flush();
       name = header.group(1);
+      continue;
+    }
+    final urlField = RegExp(r'^      url: "?([^"]*)"?$').firstMatch(text);
+    if (urlField != null) {
+      url = urlField.group(1);
       continue;
     }
     final field = RegExp(r'^    (version|source): "?([^"]*)"?$')

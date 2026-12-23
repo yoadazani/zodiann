@@ -31,16 +31,16 @@ dependencies:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
-  flutter_riverpod: ^3.5.0
-  go_router: ^18.1.4
-  intl: ^0.20.3
-  material_ui: ^1.11.0
+  flutter_riverpod: 3.5.0
+  go_router: 18.1.4
+  intl: 0.20.3
+  material_ui: 1.11.0
   # ZOD-EPH-002: the application support directory the Swiss Ephemeris data
   # files are installed into at startup.
-  path_provider: ^2.1.6
+  path_provider: 2.1.6
   # ZOD-L10-002: main() builds the settings store over the async preferences
   # API (SharedPreferencesAsync), which shared_storage does not re-export.
-  shared_preferences: ^2.5.6
+  shared_preferences: 2.5.6
   # ZOD-L10-002: the first production use of local storage: the saved language
   # (SettingsStore). No SquareStore code runs yet (ZOD-DAT-002 wires it).
   shared_storage:
@@ -55,20 +55,20 @@ dependencies:
     path: ../../packages/gann_core
   feature_wheel:
     path: ../../packages/feature_wheel
-  flutter_timezone: ^5.1.1
-  share_plus: ^13.3.1
-  file_picker: ^13.6.3
+  flutter_timezone: 5.1.1
+  share_plus: 13.3.1
+  file_picker: 13.6.3
 
 dev_dependencies:
-  flutter_lints: ^6.0.0
+  flutter_lints: 6.0.0
   flutter_test:
     sdk: flutter
   integration_test:
     sdk: flutter
   # ZOD-L10-002: the in-memory preferences platform the tests install.
-  shared_preferences_platform_interface: ^2.4.2
+  shared_preferences_platform_interface: 2.4.2
   # ZOD-NFR-005: the profiling investigation reads the app's own VM service.
-  vm_service: ^15.4.0
+  vm_service: 15.4.0
 
 flutter:
   # The Material icon font: the date picker's edit, month and year buttons draw

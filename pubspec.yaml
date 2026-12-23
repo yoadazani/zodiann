@@ -19,23 +19,23 @@ workspace:
 
 dev_dependencies:
   # ZOD-FND-009: tool/icons/render_icon_references.dart hashes the icon SVGs.
-  crypto: ^3.0.8
+  crypto: 3.0.8
   # ZOD-FND-008: tool/launcher/gen_launcher_icons.dart re-encodes the iOS icons
   # as RGB, and the launcher tests read pixels. Dev-only, root only: never in
   # a member's runtime closure.
-  image: ^4.13.1
-  lints: ^6.1.0
-  melos: ^8.10.1
+  image: 4.13.1
+  lints: 6.1.0
+  melos: 8.10.1
   # Held below the latest (1.33.0): it pins test_api 0.7.15, while Flutter
   # 3.50.0's flutter_test pins test_api 0.7.14 in the shared workspace
   # resolution. See docs/PROGRESS.md → Technical Decisions.
-  test: ^1.32.0
+  test: 1.32.0
   # ZOD-FND-009: tool/gen_icons.dart parses the icon SVGs. Dev-only, root
   # only: never in a member's runtime closure.
-  xml: ^7.1.0
+  xml: 7.1.0
   # ZOD-FND-004: test/architecture/ci_workflow_test.dart parses the workflow.
   # Dev-only, root only: never in a member's runtime closure.
-  yaml: ^3.1.4
+  yaml: 3.1.4
 
 melos:
   sdkPath: .fvm/flutter_sdk
