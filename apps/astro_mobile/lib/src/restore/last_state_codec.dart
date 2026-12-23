@@ -108,6 +108,10 @@ SquareState? decodeSquare(String? text) {
     if (size < 3 || size > 61 || size.isEven) return null;
     if (step < minSquareStepHours || step > maxSquareStepHours) return null;
     final anchor = OffsetDateTime.parse(json['anchor']! as String);
+    // The anchor field's own years (1 to 9999, on the wall clock): a record
+    // near the end of DateTime's range makes the board throw while painting,
+    // on every launch while the square is the last screen.
+    if (anchor.wallClock.year < 1 || anchor.wallClock.year > 9999) return null;
     return SquareState(
       anchor: anchor,
       mode: mode,

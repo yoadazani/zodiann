@@ -4,7 +4,9 @@ import 'package:astro_mobile/src/navigation/app_route.dart';
 import 'package:astro_mobile/src/navigation/app_router.dart';
 import 'package:astro_mobile/src/restore/last_state_codec.dart';
 import 'package:astro_mobile/src/restore/last_state_saver.dart';
+import 'package:astro_mobile/src/settings/delete_all_data.dart';
 import 'package:astro_mobile/src/storage/settings_store_provider.dart';
+import 'package:astro_mobile/src/storage/settings_write_queue.dart';
 import 'package:feature_square/feature_square.dart';
 import 'package:feature_wheel/feature_wheel.dart';
 import 'package:flutter/widgets.dart';
@@ -40,6 +42,7 @@ Future<void> _go(WidgetTester t, ProviderContainer c, AppRoute route) async {
 
 void main() {
   _changedElsewhereTests();
+  _routeDuringHoldTests();
   testWidgets('a first launch writes no screen; a change writes it', (t) async {
     final store = _Recording();
     final c = await startApp(t, store);
@@ -104,8 +107,14 @@ void main() {
     final store = _Recording();
     final c = await startApp(t, store);
     final wheel = c.read(wheelStateProvider.notifier);
-    wheel.stepBy(3);
-    await t.pump(const Duration(milliseconds: 50));
+    final start = c.read(wheelStateProvider).moment;
+    wheel.play();
+    // A few playback steps, each restarting the save delay.
+    for (var i = 0; i < 4; i++) {
+      await t.pump(const Duration(milliseconds: 110));
+    }
+    expect(c.read(wheelStateProvider).moment, isNot(start));
+    expect(store.writesOf[lastWheelStateKey.name], isNull);
     t.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
     await t.pump();
     final saved = decodeWheel(store.values[lastWheelStateKey.name] as String)!;
@@ -215,6 +224,88 @@ void main() {
     c.read(wheelStateProvider.notifier).setStep(WheelStep.week);
     await t.pumpWidget(const SizedBox());
     c.dispose();
+  });
+}
+
+// A route change made while a wipe or an import holds the settings write queue
+// is held, and a successful one drops what it held: the saver writes the
+// screen it is on again, so the disk holds where the user is.
+void _routeDuringHoldTests() {
+  testWidgets('a screen change during a held queue that is discarded is '
+      'written again', (t) async {
+    final store = _Recording();
+    final c = await startApp(t, store);
+    await _go(t, c, AppRoute.settings);
+    await t.pump();
+    expect(store.values[lastScreenKey.name], 'settings');
+    final queue = c.read(settingsWriteQueueProvider);
+    await queue.hold();
+    await _go(t, c, AppRoute.about);
+    await t.pump();
+    queue.release(discard: true);
+    await t.pump();
+    await t.pump();
+    expect(store.values[lastScreenKey.name], 'about');
+  });
+
+  testWidgets('a wipe that clears the store while the user changes screen '
+      'leaves the screen they are on', (t) async {
+    final store = _Recording({lastScreenKey.name: 'settings', 'theme': 'dark'});
+    final c = await startApp(t, store);
+    final queue = c.read(settingsWriteQueueProvider);
+    await queue.hold();
+    await _go(t, c, AppRoute.about);
+    await store.clear();
+    queue.release(discard: true);
+    await t.pump();
+    await t.pump();
+    expect(store.values[lastScreenKey.name], 'about');
+  });
+
+  testWidgets('a discarded write that is not the screen does not write the '
+      'screen', (t) async {
+    final store = _Recording();
+    final c = await startApp(t, store);
+    final queue = c.read(settingsWriteQueueProvider);
+    await queue.hold();
+    queue.enqueue(() => store.write(const SettingsKey<String>('x'), 'y'));
+    queue.release(discard: true);
+    await t.pump();
+    expect(store.values.containsKey(lastScreenKey.name), isFalse);
+  });
+
+  testWidgets('after Delete all data the saver writes only what changes next', (
+    t,
+  ) async {
+    final moment = DateTime.utc(2024, 3, 9, 14, 30);
+    final store = _Recording({
+      lastScreenKey.name: 'settings',
+      lastWheelStateKey.name: encodeWheel(WheelState(moment: moment)),
+    });
+    final c = await startApp(t, store);
+    await c.read(deleteAllDataProvider)();
+    await t.pump();
+    expect(store.values.keys.toSet().intersection(lastStateKeyNames), isEmpty);
+    await _go(t, c, AppRoute.wheel);
+    await _settle(t);
+    // The wheel is fresh, not the saved moment, and it is not pinned.
+    expect(c.read(wheelStateProvider).moment.isAfter(moment), isTrue);
+    expect(store.values[lastScreenKey.name], 'wheel');
+    expect(store.values.containsKey(lastWheelStateKey.name), isFalse);
+  });
+
+  testWidgets('a held queue that is released with its writes kept needs no '
+      'second write', (t) async {
+    final store = _Recording();
+    final c = await startApp(t, store);
+    final queue = c.read(settingsWriteQueueProvider);
+    await queue.hold();
+    await _go(t, c, AppRoute.about);
+    queue.release(discard: false);
+    await t.pump();
+    await t.pump();
+    expect(store.values[lastScreenKey.name], 'about');
+    expect(store.writesOf[lastScreenKey.name], 1);
   });
 }
 

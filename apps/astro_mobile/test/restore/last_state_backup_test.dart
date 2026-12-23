@@ -208,6 +208,7 @@ void main() {
         await session.pick();
         expect(await session.apply(), ImportResult.done);
         expect(store.values['theme'], 'light');
+        expect(store.values.containsKey(lastScreenKey.name), isFalse);
       },
     );
   });

@@ -132,6 +132,22 @@ void main() {
       }
     });
 
+    test('an anchor whose wall-clock year is 1 to 9999 is accepted', () {
+      final json = _squareJson();
+      for (final text in [
+        '0001-01-01T00:00:00Z',
+        '0001-01-01T00:00:00+05:00',
+        '9999-12-31T23:59:00Z',
+        '9999-12-31T23:00:00-05:00',
+      ]) {
+        expect(
+          decodeSquare(_with(json, 'anchor', text)),
+          isNotNull,
+          reason: text,
+        );
+      }
+    });
+
     test('anything invalid is null', () {
       final json = _squareJson();
       final bad = <String?>[
@@ -159,6 +175,12 @@ void main() {
         _with(json, 'anchor', '2026-12-23T00:00:00'),
         _with(json, 'anchor', '2026-12-23T00:00:00Z '),
         _with(json, 'anchor', 5),
+        // Outside the anchor field's years 1 to 9999: the board would throw.
+        _with(json, 'anchor', '+275000-01-01T00:00:00Z'),
+        _with(json, 'anchor', '-000001-06-01T00:00:00Z'),
+        _with(json, 'anchor', '+010000-01-01T00:00:00Z'),
+        _with(json, 'anchor', '+275760-09-01T00:00:00Z'),
+        _with(json, 'anchor', '+010000-12-31T23:00:00-05:00'),
       ];
       for (final text in bad) {
         expect(decodeSquare(text), isNull, reason: '$text');

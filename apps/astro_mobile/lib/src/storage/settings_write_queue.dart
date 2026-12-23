@@ -61,12 +61,36 @@ final class SettingsWriteQueue {
   }
 
   /// Ends the hold: [discard] drops what was held, otherwise it runs in order.
+  /// When a discard drops at least one write, the listeners added with
+  /// [onDropped] are told, after the queue is open again.
   void release({required bool discard}) {
     if (!_holding) throw StateError('The settings write queue is not held.');
     _holding = false;
     final held = [..._held];
     _held.clear();
-    if (!discard) held.forEach(_run);
+    if (!discard) {
+      held.forEach(_run);
+      return;
+    }
+    if (held.isNotEmpty) {
+      for (final listener in [..._droppedListeners]) {
+        listener();
+      }
+    }
+  }
+
+  /// Whether the queue is held now.
+  bool get isHolding => _holding;
+
+  final List<void Function()> _droppedListeners = [];
+
+  /// Calls [listener] after a [release] with `discard: true` dropped writes
+  /// that were made during the hold, so a writer that is still current (the
+  /// screen the user is on, ZOD-DAT-007) can write again. Returns the function
+  /// that removes it.
+  void Function() onDropped(void Function() listener) {
+    _droppedListeners.add(listener);
+    return () => _droppedListeners.remove(listener);
   }
 
   void _run(Future<void> Function() write) {

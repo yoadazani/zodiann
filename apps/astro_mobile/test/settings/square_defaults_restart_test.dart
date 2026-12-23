@@ -3,6 +3,7 @@
 // keeps its own values. One store stands in for the device's storage across
 // real startups (`bootstrapOverrides`, then the app).
 import 'package:astro_mobile/src/app.dart';
+import 'package:astro_mobile/src/restore/last_state_codec.dart';
 import 'package:astro_mobile/src/bootstrap.dart';
 import 'package:astro_mobile/src/navigation/app_route.dart';
 import 'package:astro_mobile/src/navigation/app_router.dart';
@@ -22,6 +23,9 @@ Future<ProviderContainer> _start(
   MemorySettingsStore store,
   AppRoute route,
 ) async {
+  // The screen the app starts on is the saved one (ZOD-DAT-007), as on a
+  // relaunch.
+  store.values[lastScreenKey.name] = route.name;
   final overrides = await tester.runAsync(
     () => bootstrapOverrides(
       store: store,
@@ -30,24 +34,7 @@ Future<ProviderContainer> _start(
     ),
   );
   await tester.pumpWidget(
-    ProviderScope(
-      overrides: overrides!,
-      // A nested scope: the startup already binds the router to the saved
-      // screen (ZOD-DAT-007), and a scope cannot override a provider twice.
-      child: ProviderScope(
-        overrides: [
-          appRouterProvider.overrideWith((ref) {
-            final router = buildAppRouter(
-              initialLocation: route.path,
-              screenBuilder: appScreenFor,
-            );
-            ref.onDispose(router.dispose);
-            return router;
-          }),
-        ],
-        child: const ZodiannApp(),
-      ),
-    ),
+    ProviderScope(overrides: overrides!, child: const ZodiannApp()),
   );
   await tester.pumpAndSettle();
   return ProviderScope.containerOf(

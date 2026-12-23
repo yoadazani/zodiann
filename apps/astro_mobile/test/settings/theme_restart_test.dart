@@ -2,9 +2,9 @@
 // store stands in for the device's storage across two real startups
 // (`bootstrapOverrides`, then the app).
 import 'package:astro_mobile/src/app.dart';
+import 'package:astro_mobile/src/restore/last_state_codec.dart';
 import 'package:astro_mobile/src/bootstrap.dart';
 import 'package:astro_mobile/src/navigation/app_route.dart';
-import 'package:astro_mobile/src/navigation/app_router.dart';
 import 'package:astro_mobile/src/settings/appearance_panel.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,6 +15,9 @@ import '../localization/support/memory_settings_store.dart';
 
 /// Starts the app the way `main()` does, on the Settings screen, over [store].
 Future<void> _start(WidgetTester tester, MemorySettingsStore store) async {
+  // The screen the app starts on is the saved one (ZOD-DAT-007), as on a
+  // relaunch.
+  store.values[lastScreenKey.name] = AppRoute.settings.name;
   final overrides = await tester.runAsync(
     () => bootstrapOverrides(
       store: store,
@@ -23,24 +26,7 @@ Future<void> _start(WidgetTester tester, MemorySettingsStore store) async {
     ),
   );
   await tester.pumpWidget(
-    ProviderScope(
-      overrides: overrides!,
-      // A nested scope: the startup already binds the router to the saved
-      // screen (ZOD-DAT-007), and a scope cannot override a provider twice.
-      child: ProviderScope(
-        overrides: [
-          appRouterProvider.overrideWith((ref) {
-            final router = buildAppRouter(
-              initialLocation: AppRoute.settings.path,
-              screenBuilder: appScreenFor,
-            );
-            ref.onDispose(router.dispose);
-            return router;
-          }),
-        ],
-        child: const ZodiannApp(),
-      ),
-    ),
+    ProviderScope(overrides: overrides!, child: const ZodiannApp()),
   );
   await tester.pumpAndSettle();
 }

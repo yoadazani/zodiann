@@ -99,6 +99,17 @@ final class _Saver {
       onHide: _flushAll,
       onPause: _flushAll,
     );
+    // A wipe or an import that succeeded drops the writes made while it held
+    // the queue, which can include this screen's: write where the user is now.
+    _removeDroppedListener = _ref.read(settingsWriteQueueProvider).onDropped(
+      () {
+        final route = _active;
+        if (route == null || !_routeChangedWhileHeld) return;
+        _routeChangedWhileHeld = false;
+        _savedRoute = route;
+        _write(lastScreenKey, route.name);
+      },
+    );
     _ref.listen(
       activeRouteProvider,
       (_, route) => _onRoute(route),
@@ -106,7 +117,14 @@ final class _Saver {
     );
   }
 
+  void Function()? _removeDroppedListener;
+
+  /// Whether the last screen was written while the queue was held, so a
+  /// discard may have dropped it.
+  bool _routeChangedWhileHeld = false;
+
   void dispose() {
+    _removeDroppedListener?.call();
     _lifecycle.dispose();
     for (final slot in [_wheel, _square]) {
       slot.timer?.cancel();
@@ -122,6 +140,9 @@ final class _Saver {
     _leave(_square);
     if (route != _savedRoute) {
       _savedRoute = route;
+      if (_ref.read(settingsWriteQueueProvider).isHolding) {
+        _routeChangedWhileHeld = true;
+      }
       _write(lastScreenKey, route.name);
     }
     switch (route) {

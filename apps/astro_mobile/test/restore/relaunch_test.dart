@@ -157,6 +157,28 @@ void main() {
       expect(c.read(squareStateProvider).size, 17);
     });
 
+    testWidgets(
+      'a record with an anchor far outside the supported years starts the '
+      'screen on the defaults and does not throw',
+      (t) async {
+        final record = _squareRecord().replaceFirst(
+          RegExp(r'"anchor":"[^"]*"'),
+          '"anchor":"+275760-09-01T00:00:00Z"',
+        );
+        expect(record, contains("+275760"));
+        final c = await startApp(
+          t,
+          MemorySettingsStore({
+            lastScreenKey.name: 'square',
+            lastSquareStateKey.name: record,
+          }),
+        );
+        expect(t.takeException(), isNull);
+        expect(c.read(squareStateProvider).size, 17);
+        expect(c.read(squareStateProvider).anchor.instant.year, lessThan(3000));
+      },
+    );
+
     testWidgets('is used on the first visit after starting elsewhere', (
       t,
     ) async {
