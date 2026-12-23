@@ -106,6 +106,39 @@ void main() {
     );
   });
 
+  test('the repeated hour and a 45-minute offset survive a backup file', () {
+    SquareConfig at(String id, OffsetDateTime anchor) => SquareConfig(
+      id: id,
+      name: id,
+      mode: SquareMode.datetime,
+      anchor: anchor,
+      size: 9,
+      createdAt: DateTime.utc(2026),
+      updatedAt: DateTime.utc(2026, 1, 2),
+    );
+    // 23:30 twice when the clock goes back: at +180, then at +120.
+    final first = OffsetDateTime(DateTime.utc(2026, 10, 24, 20, 30), 180);
+    final second = OffsetDateTime(DateTime.utc(2026, 10, 24, 21, 30), 120);
+    final nepal = OffsetDateTime(DateTime.utc(2026, 6, 1, 6, 15), 345);
+    final back = BackupFile.decode(
+      BackupFile(
+        exportedAt: null,
+        settings: const {},
+        squares: [at('a', first), at('b', second), at('c', nepal)],
+      ).encode(),
+    );
+    expect([for (final s in back.squares) s.anchor], [first, second, nepal]);
+    expect(
+      [for (final s in back.squares) s.anchor!.offsetMinutes],
+      [180, 120, 345],
+    );
+  });
+
+  test('an anchor without an offset is an invalid file, not a guess', () {
+    final square = _square('x').toJson()..['anchor'] = '2026-03-29T03:30:00';
+    expect(_problemOf(_valid(squares: [square])), BackupProblem.invalid);
+  });
+
   group('rejections', () {
     test('not JSON', () => expect(_problem('nope'), BackupProblem.notJson));
     test('empty text', () => expect(_problem(''), BackupProblem.notJson));
