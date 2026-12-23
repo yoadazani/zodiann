@@ -2,6 +2,7 @@
 // offset after a clock change and in another time zone, through the real
 // storage file and a restart.
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:astro_mobile/src/app.dart';
 import 'package:astro_mobile/src/navigation/app_router.dart';
@@ -20,16 +21,54 @@ import 'support/dst_zone.dart';
 
 const LocalTimeZone _dst = DstTestZone();
 
+/// A store whose answers take [delay] of REAL time, as a busy CI runner makes
+/// the storage isolate's. `Future.delayed` would run on the test's fake clock,
+/// which `pumpAndSettle` fast-forwards, so the wait is a real sleep on another
+/// isolate, like the real storage's.
+class _DelayedStore implements SquareStore {
+  _DelayedStore(this._inner, this._delay);
+
+  final SquareStore _inner;
+  final Duration _delay;
+
+  Future<T> _slow<T>(Future<T> Function() op) async {
+    final delay = _delay;
+    await Isolate.run(() => sleep(delay));
+    return op();
+  }
+
+  @override
+  Future<List<SquareConfig>> list() => _slow(_inner.list);
+  @override
+  Future<int> count() => _slow(_inner.count);
+  @override
+  Future<SquareConfig?> get(String id) => _slow(() => _inner.get(id));
+  @override
+  Future<void> save(SquareConfig config) => _slow(() => _inner.save(config));
+  @override
+  Future<void> addAll(List<SquareConfig> configs) =>
+      _slow(() => _inner.addAll(configs));
+  @override
+  Future<void> delete(String id) => _slow(() => _inner.delete(id));
+  @override
+  Future<void> deleteAll() => _slow(_inner.deleteAll);
+  @override
+  Future<void> close() => _inner.close();
+}
+
 /// What the Square screen shows for an anchor: the field text and some cells.
 typedef _Shown = ({String field, List<SquareCellLabel> cells});
 
 /// The saved-squares screen over a real storage file; [restart] closes and
 /// reopens the file under a fresh `ProviderScope`, as a relaunch does.
 class _Rig {
-  _Rig(this.tester, this.dir);
+  _Rig(this.tester, this.dir, {this.storageDelay = Duration.zero});
 
   final WidgetTester tester;
   final Directory dir;
+
+  /// Real time every store call takes; zero uses the store as it is.
+  final Duration storageDelay;
   late SquareStore store;
   late ProviderContainer container;
   var _ids = 0;
@@ -51,7 +90,11 @@ class _Rig {
             ref.onDispose(router.dispose);
             return router;
           }),
-          squareStoreProvider.overrideWithValue(store),
+          squareStoreProvider.overrideWithValue(
+            storageDelay == Duration.zero
+                ? store
+                : _DelayedStore(store, storageDelay),
+          ),
           squareClockProvider.overrideWithValue(() => now),
           squareTimeZoneProvider.overrideWithValue(zone),
           squareIdGeneratorProvider.overrideWithValue(() => 'id-${_ids++}'),
@@ -76,6 +119,25 @@ class _Rig {
     }
   }
 
+  /// Pumps, sleeping in real time between frames, until [done] holds. The
+  /// storage isolate answers in real time, so a fixed wait is a guess about
+  /// the machine; this waits for the thing itself and says what it waited for.
+  Future<void> pumpUntil(bool Function() done, String what) async {
+    final clock = Stopwatch()..start();
+    while (!done()) {
+      if (clock.elapsed > const Duration(seconds: 30)) {
+        fail('Timed out after 30 s waiting for $what');
+      }
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 10)),
+      );
+      await tester.pump();
+    }
+  }
+
+  bool _shows(String label) =>
+      find.widgetWithText(ZodiannButton, label).evaluate().isNotEmpty;
+
   Future<void> restart(LocalTimeZone zone, DateTime now) async {
     await tester.pumpWidget(const SizedBox());
     await tester.runAsync(store.close);
@@ -99,13 +161,22 @@ class _Rig {
   Future<void> save() async {
     await go('/saved');
     await tester.tap(find.widgetWithText(ZodiannButton, 'Save current square'));
-    await settle();
+    // The name dialog opens once the store has answered the cap check.
+    await pumpUntil(() => _shows('Save'), 'the save dialog');
     await tester.tap(find.widgetWithText(ZodiannButton, 'Save'));
+    // The write is on the storage isolate: restarting (closing the store)
+    // before it ends would drop it. Then the list reads the store again.
+    await pumpUntil(
+      () => !container.read(saveInFlightProvider),
+      'the save to finish',
+    );
+    await pumpUntil(() => _shows('Open'), 'the saved square in the list');
     await settle();
   }
 
   /// Opens the only saved square; the app shows the Square screen.
   Future<void> open() async {
+    await pumpUntil(() => _shows('Open'), 'the saved square in the list');
     await tester.tap(find.widgetWithText(ZodiannButton, 'Open'));
     await settle();
   }
@@ -144,9 +215,12 @@ class _Rig {
 void main() {
   setUpAll(loadCellFonts);
 
-  Future<_Rig> rig(WidgetTester tester) async {
+  Future<_Rig> rig(
+    WidgetTester tester, {
+    Duration storageDelay = Duration.zero,
+  }) async {
     final dir = Directory.systemTemp.createTempSync('zod_dat009_');
-    final r = _Rig(tester, dir);
+    final r = _Rig(tester, dir, storageDelay: storageDelay);
     addTearDown(() {
       tester.view.reset();
       // A failed test may leave the store open (Windows then refuses the
@@ -287,6 +361,36 @@ void main() {
         await r.close();
       });
     }
+  });
+
+  // The storage answers on a background isolate in real time, so how long a
+  // save or a read takes depends on the machine. A busy CI runner made the
+  // tests above fail at random with no "Open" button, because they waited a
+  // fixed 240 ms and then closed the store under a save still in flight. The
+  // rig now waits for the save and for the listed row, whatever the delay.
+  group('storage slower than a fixed wait', () {
+    testWidgets('a slow save and a slow list still reopen the saved square', (
+      tester,
+    ) async {
+      final r = await rig(tester, storageDelay: const Duration(seconds: 1));
+      final anchor = OffsetDateTime(DateTime.utc(2026, 3, 25, 10), 120);
+      await r.start(_dst, DateTime.utc(2026, 3, 20, 12));
+      r.square
+        ..setMode(SquareMode.dates)
+        ..setSize(15)
+        ..setAnchor(anchor);
+      await r.save();
+
+      await r.restart(_dst, DateTime.utc(2026, 4, 2, 12));
+      await r.open();
+      expect(r.state.anchor, anchor);
+      expect(r.state.mode, SquareMode.dates);
+      await r.close();
+      expect(
+        r.storedText(),
+        contains('"anchor":"${anchor.toIso8601String()}"'),
+      );
+    });
   });
 
   group('the repeated hour and the skipped hour', () {

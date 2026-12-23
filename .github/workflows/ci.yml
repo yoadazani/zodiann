@@ -47,7 +47,7 @@ jobs:
           echo "MELOS_SDK_PATH=$(cygpath -m "$sdk" 2>/dev/null || echo "$sdk")" >> "$GITHUB_ENV"
       - name: Resolve the workspace
         run: |
-          flutter pub get
+          flutter pub get --enforce-lockfile
           git checkout -- packages/shared_ui/lib/l10n
           test -z "$(git status --porcelain)" || { git status --short; exit 1; }
       - name: Analyze the core packages
@@ -92,7 +92,7 @@ jobs:
           echo "MELOS_SDK_PATH=$(cygpath -m "$sdk" 2>/dev/null || echo "$sdk")" >> "$GITHUB_ENV"
       - name: Resolve the workspace
         run: |
-          flutter pub get
+          flutter pub get --enforce-lockfile
           git checkout -- packages/shared_ui/lib/l10n
           test -z "$(git status --porcelain)" || { git status --short; exit 1; }
       - name: Lint
@@ -126,7 +126,7 @@ jobs:
           echo "MELOS_SDK_PATH=$(cygpath -m "$sdk" 2>/dev/null || echo "$sdk")" >> "$GITHUB_ENV"
       - name: Resolve the workspace
         run: |
-          flutter pub get
+          flutter pub get --enforce-lockfile
           git checkout -- packages/shared_ui/lib/l10n
           test -z "$(git status --porcelain)" || { git status --short; exit 1; }
       # ZOD-FND-016: keeps only the folder where the sqlite3 build hook stores its

@@ -29,6 +29,7 @@ const networkPackages = {
   'sentry_flutter',
   'cached_network_image',
   'flutter_cache_manager',
+  'webview_flutter',
 };
 
 const _networkPermissions = [
@@ -54,7 +55,7 @@ final _networkApis = [
   RegExp(r'\bNetworkImage\('),
   RegExp(r'\bImage\.network\('),
   RegExp(r'\bNetworkAssetBundle\('),
-  RegExp(r'''['"]package:(http|google_fonts)/'''),
+  RegExp(r'''['"]package:(http|google_fonts|webview_flutter)/'''),
 ];
 
 Iterable<File> _dartFiles(String dir) =>
@@ -64,6 +65,11 @@ Iterable<File> _dartFiles(String dir) =>
         .where((f) => f.path.endsWith('.dart'));
 
 void main() {
+  test('the import scan catches a webview import (ZOD-NFR-016)', () {
+    const sample = "import 'package:webview_flutter/webview_flutter.dart';";
+    expect(_networkApis.any((api) => api.hasMatch(sample)), isTrue);
+  });
+
   test(
     'DATA-7: the release Android manifest declares no network permission',
     () {

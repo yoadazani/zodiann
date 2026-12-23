@@ -6,7 +6,7 @@ Zodiann does not send data off the device. This is the record that shows it and 
 - **DATA-6:** all saved data is stored only on the device.
 - **DATA-7:** the app works fully offline and requests no network permission.
 - **DATA-8:** no analytics, crash reporting or other external service; every third-party dependency is checked before it is added.
-- **NFR-R3:** no data goes to a third party. (Exact version pinning and the "no external scripts at runtime" audit belong to ZOD-NFR-016.)
+- **NFR-R3:** no data goes to a third party; every library is pinned to a fixed version; nothing loads an external script or resource at runtime. The pinning and runtime-loading parts are in "Version pinning and runtime loading" below.
 
 `test/architecture/dependency_audit_test.dart` enforces this file on every test run; `test/architecture/no_network_test.dart` (ZOD-FND-007) guards the manifests, the network package list and the app's own sources.
 
@@ -20,7 +20,8 @@ Do all of it before the dependency is merged.
 4. Check `pubspec.lock` for analytics, crash-reporting, advertising or attribution packages.
 5. Add or change its row in the table below: the audited version, where it comes from, its native code, the verdict and the basis (what you read, not "looks fine").
 6. If the scan reports a hit, read it. Add it to the allowlist in `dependency_audit_test.dart` with the reason, and to Findings below. If it is a real network use by a package the app ships, stop and ask the product owner.
-7. Run `dart test test/architecture` (never `flutter test`) and keep it green.
+7. Pin it: write the exact version into the `pubspec.yaml` that declares it (no `^`, no range), run `flutter pub get` with the pinned SDK, and commit the resulting `pubspec.lock`. Dev dependencies are pinned the same way.
+8. Run `dart test test/architecture` (never `flutter test`) and keep it green.
 
 ## Runtime closure
 
@@ -165,6 +166,16 @@ Allowlist entries are per file and token, not per line: a new hit of an allowlis
 
 **`android_file_picker`.** `FileUtils.kt` imports `java.net.URLConnection` (line 31) and uses it once, for `URLConnection.guessContentTypeFromStream` on a byte stream (line 337): an offline magic-number sniff, no connection.
 
+## Version pinning and runtime loading
+
+ZOD-NFR-016 (NFR-R3). Verified at the commit named in `docs/PROGRESS.md`.
+
+**Pinning.** Every package dependency in the root and the ten workspace member pubspecs (`dependencies` and `dev_dependencies`, build tools and build hooks included) is an exact version equal to the one in `pubspec.lock`: 56 constraints were changed from `^x.y.z` and the lock did not change. `test/architecture/pinned_versions_test.dart` fails on a range, a pin that differs from the lock, a missing lock entry, a `git:` or non-pub.dev dependency, a `dependency_overrides` entry, a `path:` outside the workspace, and a lock entry that is not hosted at https://pub.dev or the SDK. Out of scope by design: the `environment:` constraints (the Dart and Flutter toolchains are pinned by `.fvmrc`, 3.50.0, and by CI reading it) and transitive packages (the lock). CI runs `flutter pub get --enforce-lockfile` in all three jobs, and `ci_workflow_test.dart` requires it; the GitHub Actions are pinned to commit SHAs (also asserted there). To upgrade a dependency, edit the exact version, run `pub get`, then follow the checklist above.
+
+**Runtime loading.** `test/architecture/no_runtime_loading_test.dart` fails on `dart:mirrors`, `Isolate.spawnUri`, deferred imports and `loadLibrary`, `DynamicLibrary.open`/`process`/`executable`, and any `http(s)`/`ws(s)` URL in code (comments are ignored, strings are not) in the production sources of the app and packages; on a pubspec asset or font that is not a relative path to a file in the repo; on a dynamic dependency version (`+`, `latest.release`) in the Android Gradle files; on `usesCleartextTraffic` or `networkSecurityConfig` in an Android manifest; and on `UIBackgroundModes` in `Info.plist`. The allowlist is empty: no production source uses any of these. The FND-007 guards in `no_network_test.dart` cover `NetworkImage`, `Image.network`, `NetworkAssetBundle`, `package:http`, `package:google_fonts` and `package:webview_flutter` imports, the iOS `NSAppTransportSecurity` key, and the `http`/`dio`/`google_fonts` closure check. Fonts are bundled (`packages/shared_ui/assets/fonts`, ZOD-FND-007).
+
+**Build-time trust points** (not app runtime traffic; see D5 in Findings): the `sqlite3` build hook downloads a precompiled SQLite library from GitHub releases while the app is built and checks it against SHA-256 values shipped in the package; the build also resolves packages from pub.dev and plugin Maven artifacts through Gradle. The release app contains no code fetched after install.
+
 ## Analytics and crash reporting
 
 The denylist (Firebase, Sentry, Crashlytics, Bugsnag, AppsFlyer, Amplitude, Mixpanel, PostHog, Segment, Datadog, Instabug, App Center, Matomo, Countly, Adjust, Google Mobile Ads, Google Analytics, Facebook, Branch, OneSignal, Wiredash) matched none of the 158 entries in `pubspec.lock` (dev packages included). It is a tripwire for the future, not a finding. `http` and `web_socket` are in the lock only as dev tooling; `no_network_test.dart` fails if either enters a workspace member's runtime closure.
@@ -217,4 +228,5 @@ The denylist (Firebase, Sentry, Crashlytics, Bugsnag, AppsFlyer, Amplitude, Mixp
 - **iOS runtime.** Audited statically only; the traffic capture needs a Mac (iOS track in `docs/PROGRESS.md`).
 - **The Flutter engine and the Dart VM binaries** are trusted and covered only by the release permission check and the traffic capture. The `flutter`, `flutter_localizations`, `flutter_web_plugins`, `flutter_test` and `sky_engine` rows rest on that.
 - **Static scans are tripwires.** They read the sources of the packages in the closure, including build hooks (`hook/`) for Dart, but they miss reflection, string-built class names and code fetched at run time. That is why the table is paired with the release APK check and the capture.
-- **Exact version pinning and runtime script loading** are ZOD-NFR-016's.
+- **Reflection, string-built names and the Flutter engine for runtime loading.** `no_runtime_loading_test.dart` reads the production Dart sources; it cannot see code built from strings at run time, and the engine and Dart VM are trusted as above.
+- **Transitive packages are pinned by `pubspec.lock`, not by a pubspec.** Only direct dependencies are written as exact versions; the committed lock fixes the rest, and CI refuses a lock that would change (`flutter pub get --enforce-lockfile`).

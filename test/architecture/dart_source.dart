@@ -24,13 +24,20 @@
 }
 
 /// [source] with comments removed and string contents blanked, same length.
-String cleanDartSource(String source) {
+String cleanDartSource(String source) => _scan(source, keepStrings: false);
+
+/// [source] with comments removed (`//`, `///`, `/* */`, trailing and
+/// multi-line) and string contents kept, same length. Quotes and raw strings
+/// are respected, so `'http://x//y'` is not cut at `//`.
+String stripDartComments(String source) => _scan(source, keepStrings: true);
+
+String _scan(String source, {required bool keepStrings}) {
   final out = StringBuffer();
   var i = 0;
   final n = source.length;
-  void blank(int count) {
+  void blank(int count, {bool keep = false}) {
     for (var k = 0; k < count && i < n; k++, i++) {
-      out.write(source[i] == '\n' ? '\n' : ' ');
+      out.write(keep || source[i] == '\n' ? source[i] : ' ');
     }
   }
 
@@ -50,11 +57,11 @@ String cleanDartSource(String source) {
       i += quote.length;
       while (i < n && !source.startsWith(quote, i)) {
         if (!raw && source[i] == r'\') {
-          blank(2);
+          blank(2, keep: keepStrings);
         } else if (!triple && source[i] == '\n') {
           break;
         } else {
-          blank(1);
+          blank(1, keep: keepStrings);
         }
       }
       if (source.startsWith(quote, i)) {
