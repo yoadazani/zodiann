@@ -282,7 +282,7 @@ Design reference for this whole section: `design-reference/zodiann/screens/05-ab
 
 | ID | Task | Priority | Status |
 |---|---|---|---|
-| ZOD-ABT-001 | [Build the About screen hero](about/ZOD-ABT-001-build-the-about-screen-hero.md) | Medium | Not Started |
+| ZOD-ABT-001 | [Build the About screen hero](about/ZOD-ABT-001-build-the-about-screen-hero.md) | Medium | Done (see task notes) |
 | ZOD-ABT-002 | [Build the Computation sources table](about/ZOD-ABT-002-build-the-computation-sources-table.md) | Medium | Not Started |
 | ZOD-ABT-003 | [Build the Method settings table](about/ZOD-ABT-003-build-the-method-settings-table.md) | Medium | Not Started |
 | ZOD-ABT-004 | [Build the Gann method explanation block](about/ZOD-ABT-004-build-the-gann-method-explanation-block.md) | Low | Not Started |
