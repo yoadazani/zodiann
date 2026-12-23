@@ -7,7 +7,7 @@ import 'package:gann_core/gann_core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
 
-import '../settings/settings_harness.dart';
+import '../support/page_harness.dart';
 
 SquareConfig _square({String name = 'Spring equinox 2026'}) => SquareConfig(
   id: 'a',

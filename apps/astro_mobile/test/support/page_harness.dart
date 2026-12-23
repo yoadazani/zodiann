@@ -1,4 +1,6 @@
-// ZOD-SET-001: shared helpers for the Settings layout tests.
+// ZOD-SET-001: shared helpers for the page layout tests (Settings, Saved
+// squares; moved from test/settings by ZOD-ABT-001 so About does not import
+// another feature's test helper).
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';

@@ -14,7 +14,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
 
 import '../localization/support/memory_settings_store.dart';
-import 'settings_harness.dart';
+import '../support/page_harness.dart';
 
 List<Override> _overrides(
   MemorySettingsStore store, [
