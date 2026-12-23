@@ -43,11 +43,7 @@ final Provider<void> lastStateSaverProvider = Provider<void>((ref) {
 
 /// One screen's pending save.
 final class _Slot<S> {
-  _Slot({
-    required this.key,
-    required this.encode,
-    required this.listen,
-  });
+  _Slot({required this.key, required this.encode, required this.listen});
 
   final SettingsKey<String> key;
   final String Function(S) encode;
@@ -72,18 +68,14 @@ final class _Saver {
     _wheel = _Slot<WheelState>(
       key: lastWheelStateKey,
       encode: encodeWheel,
-      listen: (onChange) => _ref.listen(
-        wheelStateProvider,
-        (_, next) => onChange(next),
-      ),
+      listen: (onChange) =>
+          _ref.listen(wheelStateProvider, (_, next) => onChange(next)),
     );
     _square = _Slot<SquareState>(
       key: lastSquareStateKey,
       encode: encodeSquare,
-      listen: (onChange) => _ref.listen(
-        squareStateProvider,
-        (_, next) => onChange(next),
-      ),
+      listen: (onChange) =>
+          _ref.listen(squareStateProvider, (_, next) => onChange(next)),
     );
     _lifecycle = AppLifecycleListener(
       onInactive: _flushAll,
@@ -167,8 +159,6 @@ final class _Saver {
     final store = _ref.read(settingsStoreProvider);
     if (store == null) return;
     // The shared queue keeps the order and lets "Delete all data" hold writes.
-    _ref
-        .read(settingsWriteQueueProvider)
-        .enqueue(() => store.write(key, text));
+    _ref.read(settingsWriteQueueProvider).enqueue(() => store.write(key, text));
   }
 }

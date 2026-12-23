@@ -190,7 +190,8 @@ class ImportSession {
           final local = await settingsStore.readAll();
           await settingsStore.replaceAll({
             for (final entry in file.settings.entries)
-              if (!lastStateKeyNames.contains(entry.key)) entry.key: entry.value,
+              if (!lastStateKeyNames.contains(entry.key))
+                entry.key: entry.value,
             for (final name in lastStateKeyNames)
               if (local[name] case final String value) name: value,
           });

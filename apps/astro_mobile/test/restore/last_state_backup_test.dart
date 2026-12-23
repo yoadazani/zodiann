@@ -11,14 +11,12 @@ import 'package:astro_mobile/src/backup/import_backup.dart';
 import 'package:astro_mobile/src/bootstrap.dart';
 import 'package:astro_mobile/src/restore/last_state_codec.dart';
 import 'package:astro_mobile/src/settings/delete_all_data.dart';
-import 'package:astro_mobile/src/storage/settings_store_provider.dart';
 import 'package:feature_square/feature_square.dart';
 import 'package:feature_wheel/feature_wheel.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gann_core/gann_core.dart' show OffsetDateTime, SquareMode;
 import 'package:material_ui/material_ui.dart' show Locale;
-import 'package:shared_storage/shared_storage.dart';
 
 import '../di/support/fake_ephemeris_dependencies.dart';
 import '../localization/support/memory_settings_store.dart';
@@ -73,26 +71,35 @@ Future<ProviderContainer> _start(
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   group('Delete all data', () {
-    test('clears the three keys and the screens return to first launch', () async {
-      final store = MemorySettingsStore(_saved());
-      final c = await _start(store);
-      // The wheel was built (the restore was taken), the square was not.
-      expect(c.read(wheelStateProvider).moment, _moment);
-      await c.read(deleteAllDataProvider)();
-      expect(store.values.keys.toSet().intersection(lastStateKeyNames), isEmpty);
-      expect(c.read(wheelStateProvider).moment.isAfter(_moment), isTrue);
-      expect(c.read(squareStateProvider).size, 17);
-    });
+    test(
+      'clears the three keys and the screens return to first launch',
+      () async {
+        final store = MemorySettingsStore(_saved());
+        final c = await _start(store);
+        // The wheel was built (the restore was taken), the square was not.
+        expect(c.read(wheelStateProvider).moment, _moment);
+        await c.read(deleteAllDataProvider)();
+        expect(
+          store.values.keys.toSet().intersection(lastStateKeyNames),
+          isEmpty,
+        );
+        expect(c.read(wheelStateProvider).moment.isAfter(_moment), isTrue);
+        expect(c.read(squareStateProvider).size, 17);
+      },
+    );
 
-    test('started with the screens never built, a first visit is fresh', () async {
-      final store = MemorySettingsStore(_saved());
-      final c = await _start(store);
-      await c.read(deleteAllDataProvider)();
-      expect(c.read(wheelStateProvider).moment.isAfter(_moment), isTrue);
-      expect(c.read(wheelStateProvider).dragMode, WheelDragMode.rotateWheel);
-      expect(c.read(squareStateProvider).size, 17);
-      expect(c.read(squareStateProvider).mode, isNot(SquareMode.datetime));
-    });
+    test(
+      'started with the screens never built, a first visit is fresh',
+      () async {
+        final store = MemorySettingsStore(_saved());
+        final c = await _start(store);
+        await c.read(deleteAllDataProvider)();
+        expect(c.read(wheelStateProvider).moment.isAfter(_moment), isTrue);
+        expect(c.read(wheelStateProvider).dragMode, WheelDragMode.rotateWheel);
+        expect(c.read(squareStateProvider).size, 17);
+        expect(c.read(squareStateProvider).mode, isNot(SquareMode.datetime));
+      },
+    );
   });
 
   group('backup', () {
@@ -109,31 +116,41 @@ void main() {
       await c.read(exportBackupProvider)();
       final file = BackupFile.decode(text!);
       expect(file.settings.keys, contains('theme'));
-      expect(file.settings.keys.toSet().intersection(lastStateKeyNames), isEmpty);
+      expect(
+        file.settings.keys.toSet().intersection(lastStateKeyNames),
+        isEmpty,
+      );
     });
 
-    test('import keeps the three keys on disk and ignores the file\'s', () async {
-      final store = MemorySettingsStore(_saved());
-      final file = BackupFile(
-        exportedAt: DateTime.utc(2026),
-        settings: {
-          'theme': 'light',
-          lastScreenKey.name: 'about',
-          lastWheelStateKey.name: 'other',
-          lastSquareStateKey.name: 'other',
-        },
-        squares: const [],
-      ).encode();
-      final c = await _start(store, pick: file);
-      final session = c.read(importBackupProvider)();
-      final preview = (await session.pick())!;
-      expect(preview.settingCount, 1, reason: 'the three keys are not counted');
-      expect(await session.apply(), ImportResult.done);
-      expect(store.values['theme'], 'light');
-      expect(store.values[lastScreenKey.name], 'settings');
-      expect(store.values[lastWheelStateKey.name], _wheelRecord());
-      expect(store.values[lastSquareStateKey.name], _squareRecord());
-    });
+    test(
+      'import keeps the three keys on disk and ignores the file\'s',
+      () async {
+        final store = MemorySettingsStore(_saved());
+        final file = BackupFile(
+          exportedAt: DateTime.utc(2026),
+          settings: {
+            'theme': 'light',
+            lastScreenKey.name: 'about',
+            lastWheelStateKey.name: 'other',
+            lastSquareStateKey.name: 'other',
+          },
+          squares: const [],
+        ).encode();
+        final c = await _start(store, pick: file);
+        final session = c.read(importBackupProvider)();
+        final preview = (await session.pick())!;
+        expect(
+          preview.settingCount,
+          1,
+          reason: 'the three keys are not counted',
+        );
+        expect(await session.apply(), ImportResult.done);
+        expect(store.values['theme'], 'light');
+        expect(store.values[lastScreenKey.name], 'settings');
+        expect(store.values[lastWheelStateKey.name], _wheelRecord());
+        expect(store.values[lastSquareStateKey.name], _squareRecord());
+      },
+    );
 
     test('an import that replaced the settings does not bring the startup '
         'record back', () async {
@@ -151,19 +168,21 @@ void main() {
       expect(c.read(squareStateProvider).size, 17);
     });
 
-    test('a wrong-typed local value is not copied; the import still works', () async {
-      final store = MemorySettingsStore({..._saved(), lastScreenKey.name: 7});
-      final file = BackupFile(
-        exportedAt: DateTime.utc(2026),
-        settings: {'theme': 'light'},
-        squares: const [],
-      ).encode();
-      final c = await _start(store, pick: file);
-      final session = c.read(importBackupProvider)();
-      await session.pick();
-      expect(await session.apply(), ImportResult.done);
-      expect(store.values['theme'], 'light');
-    });
+    test(
+      'a wrong-typed local value is not copied; the import still works',
+      () async {
+        final store = MemorySettingsStore({..._saved(), lastScreenKey.name: 7});
+        final file = BackupFile(
+          exportedAt: DateTime.utc(2026),
+          settings: {'theme': 'light'},
+          squares: const [],
+        ).encode();
+        final c = await _start(store, pick: file);
+        final session = c.read(importBackupProvider)();
+        await session.pick();
+        expect(await session.apply(), ImportResult.done);
+        expect(store.values['theme'], 'light');
+      },
+    );
   });
 }
-

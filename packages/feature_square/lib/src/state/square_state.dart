@@ -117,7 +117,10 @@ final class SquareState {
 /// A read-only injection seam holding no screen state (ARCH-3); feature code
 /// never touches storage.
 final Provider<SquareRestoreSource> squareRestoreProvider =
-    Provider<SquareRestoreSource>((ref) => () => null);
+    Provider<SquareRestoreSource>(
+      (ref) =>
+          () => null,
+    );
 
 /// What [squareRestoreProvider] holds: the state to restore, or null.
 typedef SquareRestoreSource = SquareState? Function();

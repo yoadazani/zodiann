@@ -67,7 +67,8 @@ final Provider<Future<ExportResult> Function()> exportBackupProvider =
           settings = {
             for (final entry
                 in (await settingsStore?.readAll() ?? const {}).entries)
-              if (!lastStateKeyNames.contains(entry.key)) entry.key: entry.value,
+              if (!lastStateKeyNames.contains(entry.key))
+                entry.key: entry.value,
           };
           squares = await squareStore?.list() ?? const [];
           final stored = await squareStore?.count() ?? 0;

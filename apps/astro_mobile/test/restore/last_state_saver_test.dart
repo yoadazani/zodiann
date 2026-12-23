@@ -127,7 +127,9 @@ void main() {
     await _go(t, c, AppRoute.square);
     c.read(squareStateProvider.notifier).setSize(21);
     await _settle(t);
-    final saved = decodeSquare(store.values[lastSquareStateKey.name] as String)!;
+    final saved = decodeSquare(
+      store.values[lastSquareStateKey.name] as String,
+    )!;
     expect(saved.size, 21);
     expect(saved.mode, SquareMode.numbers);
     // On another screen again: not listened to.
@@ -164,10 +166,7 @@ void main() {
   testWidgets('a failed write does not stop later ones', (t) async {
     final store = _Recording();
     final c = await startApp(t, store);
-    store.writeError = StorageException(
-      StorageFailureKind.unavailable,
-      'down',
-    );
+    store.writeError = StorageException(StorageFailureKind.unavailable, 'down');
     c.read(wheelStateProvider.notifier).setStep(WheelStep.week);
     await _settle(t);
     store.writeError = null;

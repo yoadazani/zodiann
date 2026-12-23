@@ -81,7 +81,10 @@ final class WheelRestore {
 /// A read-only injection seam holding no screen state (ARCH-3); feature code
 /// never touches storage.
 final Provider<WheelRestoreSource> wheelRestoreProvider =
-    Provider<WheelRestoreSource>((ref) => () => null);
+    Provider<WheelRestoreSource>(
+      (ref) =>
+          () => null,
+    );
 
 /// What [wheelRestoreProvider] holds: the restore to apply, or null.
 typedef WheelRestoreSource = WheelRestore? Function();

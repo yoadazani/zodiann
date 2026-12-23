@@ -3,10 +3,7 @@ import 'dart:convert';
 import 'package:astro_core/astro_core.dart'
     show SupportedDateRange, SupportedRangeSide;
 import 'package:feature_square/feature_square.dart'
-    show
-        SquareState,
-        maxSquareStepHours,
-        minSquareStepHours;
+    show SquareState, maxSquareStepHours, minSquareStepHours;
 import 'package:feature_wheel/feature_wheel.dart'
     show WheelDragMode, WheelRestore, WheelState, WheelStep;
 import 'package:gann_core/gann_core.dart' show OffsetDateTime, SquareMode;
