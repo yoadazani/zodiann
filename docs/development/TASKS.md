@@ -251,7 +251,7 @@ Primary design reference: `design-reference/zodiann/screens/04-settings_{desktop
 | ZOD-DAT-006 | [Implement the 100-saved-squares cap and live counter](settings-persistence/ZOD-DAT-006-implement-the-100-saved-squares-cap-and-live-counter.md) | Low | Completed |
 | ZOD-DAT-007 | [Implement last-screen-state persistence (resume on relaunch)](settings-persistence/ZOD-DAT-007-implement-last-screen-state-persistence-resume-on-relaunch.md) | Medium | Not Started |
 | ZOD-DAT-008 | [Implement backup export/import (single JSON file)](settings-persistence/ZOD-DAT-008-implement-backup-export-import-single-json-file.md) | Medium | Completed (Android and host; iOS in ZOD-IOS-003) |
-| ZOD-DAT-009 | [Persist anchor dates with time-zone offset](settings-persistence/ZOD-DAT-009-persist-anchor-dates-with-time-zone-offset.md) | Medium | Not Started |
+| ZOD-DAT-009 | [Persist anchor dates with time-zone offset](settings-persistence/ZOD-DAT-009-persist-anchor-dates-with-time-zone-offset.md) | Medium | Completed (host) |
 | ZOD-DAT-010 | [Implement "Delete all data" with confirmation](settings-persistence/ZOD-DAT-010-implement-delete-all-data-with-confirmation.md) | Medium | Done |
 | ZOD-DAT-011 | [Verify no network/analytics/third-party data paths exist](settings-persistence/ZOD-DAT-011-verify-no-network-analytics-third-party-data-paths-exist.md) | High | Completed (Android and host; iOS static only) |
 | ZOD-DAT-012 | [Implement the drift schema migration framework](settings-persistence/ZOD-DAT-012-implement-the-drift-schema-migration-framework.md) | Medium | Completed |
