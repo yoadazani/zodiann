@@ -6,7 +6,7 @@
 - **Category:** [Settings & Persistence](../README.md#settings-persistence) (`settings-persistence/`)
 - **Phase:** Phase 4
 - **Priority:** Medium
-- **Status:** Not Started
+- **Status:** Completed (host and phone)
 - **Scope:** MVP
 
 ## Description
@@ -25,8 +25,8 @@ No direct design reference applies — behavioral persistence layered on already
 
 ## Acceptance Criteria
 
-- [ ] T-UI-1's "reopening the app returns to the last screen" portion passes.
-- [ ] The wheel/square's last-viewed state (not just the route) is restored, not reset to defaults.
+- [x] T-UI-1's "reopening the app returns to the last screen" portion passes.
+- [x] The wheel/square's last-viewed state (not just the route) is restored, not reset to defaults.
 
 ## Dependencies
 
@@ -52,6 +52,8 @@ No direct design reference applies — behavioral persistence layered on already
   - **Precedence:** a platform deep link (a `defaultRouteName` other than `/`) takes precedence over the restored `initialLocation` (go_router `_effectiveInitialLocation`).
 
 - **From ZOD-DAT-010 (2026-12-21):** "Delete all data" returns the app to first launch in place. Store the saved screen through `SettingsStore` so `clear()` removes it, **and write it through `settingsWriteQueueProvider`, never directly**, so the wipe can hold the write, and reset any in-memory copy of it in `delete_all_data.dart`, as the retained `squareStateProvider` and `wheelStateProvider` are now invalidated there (they are the examples of in-memory state the wipe must reset).
+
+- **Result (2026-12-23):** implemented and verified on the host and on a Galaxy A51 through `com.zodiann.app.devicetest`. Plan: `docs/plans/ZOD-DAT-007-last-screen-state-persistence.md`. The last screen is saved as `lastScreen` (an `AppRoute.name`), the wheel as `lastWheelState` (moment, drag mode, step) and the square as `lastSquareState` (mode, anchor with its offset, size, step hours, Custom flag), each a versioned JSON string, used whole or not at all. A cold-start deep link still wins. The wheel opens at its saved moment with the Sun at that moment under the pointer (WH-14 now applies to a first launch, to "Delete all data" and to an invalid record). The saved screen state is not in the DATA-3 backup, and "Delete all data" and an import reset the screens' saved state. `ZOD-SET-007` must not fold the three keys into `UserSettings`: they are view state.
 
 ---
 

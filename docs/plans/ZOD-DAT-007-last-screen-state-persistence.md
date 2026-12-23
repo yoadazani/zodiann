@@ -1,5 +1,7 @@
 # ZOD-DAT-007 Last-Screen-State Persistence Implementation Plan
 
+**Status:** Implemented and verified on the host and on a phone (2026-12-23).
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans (sequential, native; see "Execution mode"). Steps use checkbox (`- [ ]`) syntax.
 
 **Goal:** Relaunching the app returns the user to the last screen and restores that screen's last state: the wheel's moment, drag mode and step; the square's mode, anchor, size, step and Custom flag.
@@ -27,13 +29,13 @@ Out: the tapped square cell (`pickedCell`), the wheel's pointer longitude (it is
 ## Decisions
 
 - **D1 (owner, 2026-12-23): the wheel restores its saved moment.** WH-14 ("on open, the time is the current moment, Sun under the pointer") now applies to a first launch, to "Delete all data" and to a saved moment that is invalid. After a restore, the pointer is the Sun at the restored moment (WH-14's second half), computed by the existing `sunLongitudeAt`. The crossing filter is the default one for the restored moment. Record in PROGRESS Technical Decisions.
-- **D2 (owner, 2026-12-23): the saved screen state stays out of the DATA-3 backup.** (Consequence, stated for the import's doc comment: an import resets the screens but leaves the old records on disk, so a relaunch without touching those screens restores the pre-import state.) Export omits the three keys; import ignores them if a file carries them and keeps the ones on disk.
+- **D2 (owner, 2026-12-23): the saved screen state stays out of the DATA-3 backup.** (As built: an import keeps `lastScreen` and drops the saved wheel and square state, because it resets those screens and the disk must hold what they show; see Implementation notes.) Export omits the three keys; import ignores them if a file carries them and keeps the ones on disk.
 - **D3. Storage format.** Three `SettingsKey<String>`: `lastScreen` (an `AppRoute.name`), `lastWheelState` and `lastSquareState` (JSON objects with `"v": 1`). Never a path or a translated title. A record is used whole or not at all: unset, wrong type, unparsable, unknown `v`, or any invalid field makes it null, so the screen starts as on a first launch. An unknown route name is the wheel (NAV-5). Writes never throw to the UI (queue swallows `StorageException`).
   - Wheel record: `moment` (ISO-8601 with `Z` or an offset, parsed strictly by `OffsetDateTime.parse(text).instant`, so a text without an offset is refused and an offset is normalised to UTC; encoded with `toIso8601String()` on the UTC moment; must be inside `SupportedDateRange`), `dragMode` (enum name), `step` (enum name).
   - Square record: `mode` (enum name), `size` (odd, 3 to 61), `stepHours` (`minSquareStepHours` to `maxSquareStepHours`, 1 to 24, the constants of `feature_square`; a larger hand-edited value would make the date-and-time board throw), `customSize` (bool), `anchor` (ISO-8601 with offset, parsed by `OffsetDateTime.parse`, DATA-4).
 - **D4. Read once, and discarded by a wipe or an import.** The restore seam is a *function* provider, `X? Function()`. The app binds it to a holder (`lastStateRestoreProvider`) that returns the startup value on the first call and null afterwards. The holder also has `discard()`, which nulls both values; "Delete all data" and an import that replaced the settings call it next to their `invalidate` calls, because invalidating a provider that was never built does not call the seam (the app can start on Settings with the wheel never built). So the screens rebuild to defaults, never to the startup record.
 - **D5. Saving.** The saver listens to `activeRouteProvider`. The route is saved as soon as it changes (and at startup, from the first value). While the active route is the wheel or the square, it listens to that screen's state and saves it after 500 ms without a change (a trailing debounce: wheel playback changes the moment every 110 ms and must not write each tick). Leaving the screen, and the app going inactive, hidden or paused, flush a pending save immediately. During continuous playback the 110 ms ticks keep restarting the timer, so nothing is written until playback stops, the user leaves the screen or the app is backgrounded; the flushes cover that. The saver keeps the last encoded text per screen and skips a write when the new text is equal (a pointer drag or snap frame does not change the record). Listening only while on a screen keeps the screen state lazy (it is still created on the first visit, not at startup) and means the wipe and import, which run from Settings, never rebuild a state that the saver then writes.
-- **D7. Two new injection providers in the feature packages (needs the owner's approval with this plan).** `wheelRestoreProvider` and `squareRestoreProvider` are read-only injection seams bound by the app, holding no screen state, so the one-state-provider rule (ARCH-3) holds. The architecture guards (`test/architecture/wheel_single_provider.dart` `injectionProviders`, `test/architecture/square_single_provider_test.dart` `squareInjectionProviders`) get a named allowlist entry each, with that reason.
+- **D7. Two new injection providers in the feature packages.** `wheelRestoreProvider` and `squareRestoreProvider` are read-only injection seams bound by the app, holding no screen state, so the one-state-provider rule (ARCH-3) holds. The architecture guards (`test/architecture/wheel_single_provider.dart` `injectionProviders`, `test/architecture/square_single_provider_test.dart` `squareInjectionProviders`) get a named allowlist entry each, with that reason.
 - **D6. A deep link wins.** A cold-start `defaultRouteName` overrides the restored `initialLocation` (go_router; tested in `t_ui_1_test.dart`). The route shown is then what gets saved.
 
 ## Files
@@ -179,7 +181,7 @@ Sequential and native (`executing-plans`). Tasks 1 and 2 touch disjoint packages
 All findings applied; no needs-user-decision items.
 
 - **C1 Critical (applied):** the one-shot holder was not consumed when a screen was never built, so a wipe or an import brought the old record back. Added `LastStateRestore.discard()`, `lastStateRestoreProvider`, the calls in the wipe and the import, and tests that start on Settings with the screens unbuilt (D4, Tasks 3 and 5).
-- **I1 Important (applied):** the two seam providers need architecture-guard allowlist entries. New D7 (for the owner to approve with the plan), allowlist steps in Tasks 1 and 2, the architecture test and melos lint in Task 6.
+- **I1 Important (applied):** the two seam providers need architecture-guard allowlist entries. New D7, allowlist steps in Tasks 1 and 2, the architecture test and melos lint in Task 6.
 - **I2 Important (applied):** the startup `lastScreen` write breaks `first_launch_test.dart:106`. Task 4 now runs the existing app-pumping tests and fixes the assertion to the language key.
 - **I3 Important (applied):** `stepHours` limited to 1 to 24 (D3, codec tests).
 - **I4 Important (applied):** the moment is parsed strictly with `OffsetDateTime.parse(...).instant` (D3, codec tests).
@@ -191,7 +193,23 @@ All findings applied; no needs-user-decision items.
 
 ### Round 2
 
-Approve after corrections; no Critical. All applied; no needs-user-decision items (D7 awaits owner approval with the plan).
+Approve after corrections; no Critical. All applied; no needs-user-decision items.
 
 - **I1 Important (applied):** `test/app_shell_test.dart:183` asserts the override count; Task 3 now updates it (+16, and a +17 case with a saved screen).
 - **M1 (applied):** stale wipe-test sentence in Task 5 Step 2. **M2 (applied):** D1 to D7 in Task 6. **M3 (applied):** the wipe test asserts the keys right after the wipe, then the navigation write. **M4 (applied):** reuse `MemorySettingsStore`. **M5 (applied):** the import consequence of D2 is stated.
+
+## Implementation notes
+
+Deviations from this plan, each decided during the work:
+
+- **First route.** The saver writes the first route only when it differs from the screen the app started from (`LastStateRestore.savedRoute`, the wheel when nothing is saved), not always. A first launch writes nothing, and tests that bind their own router no longer collide with a restored one. Cost if wrong: none (an absent record means the wheel).
+- **Import.** The plan kept all three keys on disk. The independent review showed that left the pre-import wheel and square records behind while the screens were reset, so a relaunch restored an older state than the one shown. The import now keeps `lastScreen` only and drops the other two (D2 above).
+- **State built elsewhere.** The saver also saves a screen's state when it enters a screen whose state was built before the visit and differs from what it believes is on disk (Open on Saved squares loads the square, then goes to it). `LastStateRestore.generation` makes it forget what it believed after a wipe or an import. Found by the independent review (Important), fixed test-first.
+- **Saver and the playback guard tests.** The saver listens to the wheel's state on the wheel route, which creates it; `screen_switch_test.dart` (stub screens, about the playback guard) turns the saver off.
+- **Restore seam types.** Each seam has a `typedef` (`WheelRestoreSource`, `SquareRestoreSource`) because the architecture guard's declaration scan cannot read a function type with parentheses inside the generic.
+- **Existing tests changed** (kept their intent): `app_shell_test.dart` (override counts +16 and +17), `theme_restart_test.dart` and `square_defaults_restart_test.dart` (nested scope for their own router), `import_backup_test.dart` (the read-back error is armed after the import's read), `screen_switch_test.dart`, and the four provider-count tests in `feature_square` and `feature_wheel`.
+
+### Independent branch review (2026-12-23, fresh reviewer): no Critical, one Important
+
+- **I1 Important (fixed, test-first):** a state changed while its screen was not shown was never saved, and an import left the pre-import records. See the notes above.
+- **Deferred minors:** M1 the two restart tests follow two routers (the root's and the nested one); M2 the wrong-typed import test should also assert the key is absent; M3 no widget-level test of the wipe with the saver running; M4 the lifecycle-pause test steps the wheel but does not run playback; M5 the codec does not limit the anchor's year to 1 to 9999; M6 a route change made while a wipe or an import holds the queue is not written again until the next navigation.
