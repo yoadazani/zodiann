@@ -181,6 +181,25 @@ void main() {
       }
     });
 
+    test('no pubspec.yaml in the repo escapes the workspace check', () {
+      const skipped = [
+        '/build/',
+        '/.dart_tool/',
+        '/.git/',
+        '/.fvm/',
+        '/ios/Pods/',
+      ];
+      final found = [
+        for (final f in Directory(
+          '.',
+        ).listSync(recursive: true, followLinks: false))
+          if (f is File &&
+              f.path.replaceAll(r'\', '/').endsWith('/pubspec.yaml'))
+            f.path.replaceAll(r'\', '/').substring(2),
+      ].where((p) => !skipped.any((s) => '/$p'.contains(s))).toList();
+      expect(found, unorderedEquals(pubspecs));
+    });
+
     test('every package dependency is exact and equals pubspec.lock', () {
       final violations = [
         for (final path in pubspecs)
