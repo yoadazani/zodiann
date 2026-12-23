@@ -152,6 +152,30 @@ void main() {
       },
     );
 
+    test('a file carrying the three keys writes none of them when none is '
+        'saved', () async {
+      final store = MemorySettingsStore({'theme': 'dark'});
+      final file = BackupFile(
+        exportedAt: DateTime.utc(2026),
+        settings: {
+          'theme': 'light',
+          lastScreenKey.name: 'about',
+          lastWheelStateKey.name: _wheelRecord(),
+          lastSquareStateKey.name: _squareRecord(),
+        },
+        squares: const [],
+      ).encode();
+      final c = await _start(store, pick: file);
+      final session = c.read(importBackupProvider)();
+      await session.pick();
+      await session.apply();
+      expect(store.values['theme'], 'light');
+      expect(
+        store.values.keys.toSet().intersection(lastStateKeyNames),
+        isEmpty,
+      );
+    });
+
     test('an import that replaced the settings does not bring the startup '
         'record back', () async {
       final store = MemorySettingsStore(_saved());

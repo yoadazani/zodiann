@@ -88,8 +88,9 @@ void main() {
     c.read(wheelStateProvider.notifier).setStep(WheelStep.week);
     await t.pump(const Duration(milliseconds: 50));
     expect(store.values.containsKey(lastWheelStateKey.name), isFalse);
-    await _go(t, c, AppRoute.settings);
-    await t.pump();
+    // Not settled: the 500 ms delay must not be what saves it.
+    c.read(appRouterProvider).go(AppRoute.settings.path);
+    await t.pump(const Duration(milliseconds: 10));
     expect(
       decodeWheel(store.values[lastWheelStateKey.name] as String)!.step,
       WheelStep.week,
