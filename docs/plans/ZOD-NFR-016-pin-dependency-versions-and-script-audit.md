@@ -97,3 +97,16 @@ Sequential, native (`executing-plans`). The tasks share the pubspecs and the tes
 ## Open items
 
 - D1 needs the owner's confirmation (pin dev dependencies too).
+
+## Plan review
+
+**Round 1 (plan-reviewer, commit 9576e10): needs user decision (D1 only).** Applied:
+- I1 (bare `dart`/`melos` commands): applied; D6 states every command with the pinned SDK by path.
+- I2 (lock source rule; `parseLock` has no URL): applied; `LockEntry.url`, the rule is hosted at pub.dev or sdk, helper samples added.
+- I3 (`ci_workflow_test` asserts the exact `flutter pub get`): applied in Task 4.
+- I4 (overlap with `no_network_test.dart`): applied; Task 3 Step 0 states what is referenced and what is new.
+- I5 (URL scanner and comment rule): applied in Task 3 Step 1.
+- I6 (`path:` workspace form, missing lock entry, non-pub.dev samples): applied; D3 reworded.
+- M1 to M5: applied (order of runs, empty allowlist expectation, `no_network_test` in the acceptance mapping, vacuous fonts rule, `test` pin note).
+
+**Open:** D1 (pin dev dependencies too) awaits the owner.
