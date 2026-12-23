@@ -1,0 +1,202 @@
+// ZOD-DAT-007: the last screen and its state are saved as they change (D5).
+import 'package:astro_mobile/src/app.dart';
+import 'package:astro_mobile/src/navigation/app_route.dart';
+import 'package:astro_mobile/src/navigation/app_router.dart';
+import 'package:astro_mobile/src/restore/last_state_codec.dart';
+import 'package:astro_mobile/src/restore/last_state_saver.dart';
+import 'package:astro_mobile/src/storage/settings_store_provider.dart';
+import 'package:feature_square/feature_square.dart';
+import 'package:feature_wheel/feature_wheel.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:gann_core/gann_core.dart' show SquareMode;
+import 'package:shared_storage/shared_storage.dart';
+
+import '../localization/support/memory_settings_store.dart';
+import 'support/relaunch_support.dart';
+
+/// Counts the writes of one key.
+final class _Recording extends MemorySettingsStore {
+  _Recording([super.initial]);
+  final Map<String, int> writesOf = {};
+
+  @override
+  Future<void> write<T>(SettingsKey<T> key, T value) {
+    writesOf[key.name] = (writesOf[key.name] ?? 0) + 1;
+    return super.write(key, value);
+  }
+}
+
+Future<void> _settle(WidgetTester t, [Duration d = lastStateSaveDelay]) async {
+  await t.pump(d + const Duration(milliseconds: 1));
+  await t.pump();
+}
+
+Future<void> _go(WidgetTester t, ProviderContainer c, AppRoute route) async {
+  c.read(appRouterProvider).go(route.path);
+  await t.pumpAndSettle();
+}
+
+void main() {
+  testWidgets('saves the screen at startup and when it changes', (t) async {
+    final store = _Recording();
+    final c = await startApp(t, store);
+    await t.pump();
+    expect(store.values[lastScreenKey.name], 'wheel');
+    await _go(t, c, AppRoute.settings);
+    await t.pump();
+    expect(store.values[lastScreenKey.name], 'settings');
+  });
+
+  testWidgets('a burst of wheel changes writes once with the last value', (
+    t,
+  ) async {
+    final store = _Recording();
+    final c = await startApp(t, store);
+    final wheel = c.read(wheelStateProvider.notifier);
+    for (var i = 0; i < 20; i++) {
+      wheel.stepBy(1);
+      await t.pump(const Duration(milliseconds: 110));
+    }
+    expect(store.writesOf[lastWheelStateKey.name], isNull);
+    await _settle(t);
+    expect(store.writesOf[lastWheelStateKey.name], 1);
+    final saved = decodeWheel(store.values[lastWheelStateKey.name] as String)!;
+    expect(saved.moment, c.read(wheelStateProvider).moment);
+  });
+
+  testWidgets('leaving the wheel flushes a pending write at once', (t) async {
+    final store = _Recording();
+    final c = await startApp(t, store);
+    c.read(wheelStateProvider.notifier).setStep(WheelStep.week);
+    await t.pump(const Duration(milliseconds: 50));
+    expect(store.values.containsKey(lastWheelStateKey.name), isFalse);
+    await _go(t, c, AppRoute.settings);
+    await t.pump();
+    expect(
+      decodeWheel(store.values[lastWheelStateKey.name] as String)!.step,
+      WheelStep.week,
+    );
+  });
+
+  testWidgets('a lifecycle pause during playback flushes the latest moment', (
+    t,
+  ) async {
+    final store = _Recording();
+    final c = await startApp(t, store);
+    final wheel = c.read(wheelStateProvider.notifier);
+    wheel.stepBy(3);
+    await t.pump(const Duration(milliseconds: 50));
+    t.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    await t.pump();
+    final saved = decodeWheel(store.values[lastWheelStateKey.name] as String)!;
+    expect(saved.moment, c.read(wheelStateProvider).moment);
+    for (final s in [
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      t.binding.handleAppLifecycleStateChanged(s);
+    }
+  });
+
+  testWidgets('the square is saved while on the square screen only', (t) async {
+    final store = _Recording();
+    final c = await startApp(t, store);
+    // Not listened to while on the wheel: nothing is written.
+    c.read(squareStateProvider.notifier).setMode(SquareMode.numbers);
+    await _settle(t);
+    expect(store.values.containsKey(lastSquareStateKey.name), isFalse);
+    await _go(t, c, AppRoute.square);
+    c.read(squareStateProvider.notifier).setSize(21);
+    await _settle(t);
+    final saved = decodeSquare(store.values[lastSquareStateKey.name] as String)!;
+    expect(saved.size, 21);
+    expect(saved.mode, SquareMode.numbers);
+    // On another screen again: not listened to.
+    await _go(t, c, AppRoute.settings);
+    c.read(squareStateProvider.notifier).setSize(25);
+    await _settle(t);
+    expect(
+      decodeSquare(store.values[lastSquareStateKey.name] as String)!.size,
+      21,
+    );
+  });
+
+  testWidgets('the wheel record has no playing flag and restores paused', (
+    t,
+  ) async {
+    final store = _Recording();
+    final c = await startApp(t, store);
+    c.read(wheelStateProvider.notifier).play();
+    await t.pump(const Duration(milliseconds: 300));
+    c.read(wheelStateProvider.notifier).setStep(WheelStep.week);
+    await _go(t, c, AppRoute.settings);
+    await t.pump();
+    expect(store.values[lastWheelStateKey.name], isNot(contains('playing')));
+  });
+
+  testWidgets('a pointer-only change writes nothing', (t) async {
+    final store = _Recording();
+    final c = await startApp(t, store);
+    c.read(wheelStateProvider.notifier).setPointerLongitude(77);
+    await _settle(t);
+    expect(store.writesOf[lastWheelStateKey.name], isNull);
+  });
+
+  testWidgets('a failed write does not stop later ones', (t) async {
+    final store = _Recording();
+    final c = await startApp(t, store);
+    store.writeError = StorageException(
+      StorageFailureKind.unavailable,
+      'down',
+    );
+    c.read(wheelStateProvider.notifier).setStep(WheelStep.week);
+    await _settle(t);
+    store.writeError = null;
+    c.read(wheelStateProvider.notifier).setStep(WheelStep.thirtyDays);
+    await _settle(t);
+    expect(
+      decodeWheel(store.values[lastWheelStateKey.name] as String)!.step,
+      WheelStep.thirtyDays,
+    );
+  });
+
+  testWidgets('with no store bound nothing is written and nothing throws', (
+    t,
+  ) async {
+    final container = ProviderContainer(
+      overrides: [
+        settingsStoreProvider.overrideWithValue(null),
+        appRouterProvider.overrideWith(
+          (ref) => buildAppRouter(
+            initialLocation: AppRoute.settings.path,
+            screenBuilder: appScreenFor,
+          ),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    await t.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const ZodiannApp(),
+      ),
+    );
+    await t.pumpAndSettle();
+    await _go(t, container, AppRoute.square);
+    container.read(squareStateProvider.notifier).setSize(21);
+    await _go(t, container, AppRoute.settings);
+    await _settle(t);
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('disposing the app leaves no pending timer', (t) async {
+    final store = _Recording();
+    final c = await startApp(t, store);
+    c.read(wheelStateProvider.notifier).setStep(WheelStep.week);
+    await t.pumpWidget(const SizedBox());
+    c.dispose();
+  });
+}

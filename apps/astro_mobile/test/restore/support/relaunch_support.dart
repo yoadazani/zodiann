@@ -28,8 +28,13 @@ Future<ProviderContainer> startApp(
       resolveDeviceZoneName: () async => null,
     ),
   );
-  final container = ProviderContainer(overrides: [...overrides!, ...extra]);
-  addTearDown(container.dispose);
+  final base = ProviderContainer(overrides: overrides!);
+  addTearDown(base.dispose);
+  // [extra] replaces a startup binding, which one container cannot do twice.
+  final container = extra.isEmpty
+      ? base
+      : ProviderContainer(parent: base, overrides: extra);
+  if (extra.isNotEmpty) addTearDown(container.dispose);
   await tester.pumpWidget(
     UncontrolledProviderScope(container: container, child: const ZodiannApp()),
   );
