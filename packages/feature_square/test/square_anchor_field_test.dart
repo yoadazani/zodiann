@@ -543,6 +543,7 @@ void main() {
       expect(seen.toSet(), {
         squareStateProvider,
         squareDefaultsProvider,
+        squareRestoreProvider,
         squareClockProvider,
         squareTimeZoneProvider,
       });
