@@ -24,7 +24,7 @@
   - *No account, no analytics:* the dependency ledger's denylist and `dependency_audit_test.dart` (ZOD-DAT-011).
   - *No network access:* `no_network_test.dart` and `platform_links_test.dart` guard the manifests; the release and main manifests declare no `INTERNET` permission (only `debug` and `profile` do, for the tooling), and the ZOD-DAT-011 device capture showed no traffic.
   - *Settings and saved squares stay on this device:* local SQLite storage (DATA-6); export and import are user-initiated file moves (DATA-9), not sync, so the claim stays true.
-  - Task 5 runs `test/architecture/no_network_test.dart`, `test/architecture/dependency_audit_test.dart` and `apps/astro_mobile/test/platform_links_test.dart` (the main manifest has no `INTERNET`, line 57) and records the results. Mutation check: temporarily add `INTERNET` to the main manifest; `platform_links_test` and `no_network_test` must fail; revert and record. The verification record also cites the ZOD-DAT-011 evidence at its commit.
+  - Task 5 runs `test/architecture/no_network_test.dart` and `test/architecture/dependency_audit_test.dart` (repo root) and `apps/astro_mobile/test/platform_links_test.dart` (the main manifest has no `INTERNET`, line 57) and records the results. Mutation check: temporarily add `INTERNET` to the main manifest; at least `platform_links_test` must fail (the executor confirms whether `no_network_test` reads the manifest and records whether it fails too); revert and record. The verification record also cites the ZOD-DAT-011 evidence at its commit.
 - **D6: the title is not a heading panel head.** The kit has no `.panel-head` here; do not use `ZodiannPanelHead`.
 - **D7: accessibility.** The shield icon is decorative (no semantic label); the title and text read in order as one block; `MergeSemantics` is not used so a screen reader still gets the two text nodes. Contrast: `text-2` on `surface` is already covered by the token contrast tests (ZOD-NFR-009); `accentStrong` on `surface` is checked in Task 4 against 3:1 for the icon (non-text), both themes.
 
@@ -55,7 +55,7 @@ Tests first in `test/about/about_note_test.dart`, using `pumpAt` from `test/supp
 - [ ] The icon has no semantics label (decorative); the title and text are found as separate text nodes.
 - [ ] Run: fail. Implement `AboutNote({required ZodiannIconData icon, required String title, required String text})` from D2 with tokens only. Run: pass.
 
-### Task 3: The Privacy block on the screen, and the truth test
+### Task 3: The Privacy block on the screen
 
 - [ ] `about_screen_test.dart`: the screen shows the hero and then the Privacy block, in that order, with the exact English sentence at 1440 and in Hebrew; content stays capped at 1180 and centred; the gap between hero and block is `ZodiannSpace.s5`; at phone width the block is full width with no overflow. Run: fail.
 - [ ] Implement: `AboutScreen` keeps the `about-page` key and the page frame; only its child becomes a `Column` (`crossAxisAlignment: stretch`) of the hero and `AboutNote(icon: ZodiannIcons.shield, title: l.aboutPrivacyTitle, text: l.aboutPrivacyText)`. Run: pass.
@@ -91,4 +91,6 @@ Tests first in `test/about/about_note_test.dart`, using `pumpAt` from `test/supp
 
 ### Round 2
 
-_Pending._
+- Verdict: approve. No Critical or Important findings; I1, I2 and M1 to M4 verified resolved; no stale wording.
+- M5 applied: the mutation check expects at least `platform_links_test` to fail, with repo-root and app paths given; the Task 3 heading no longer mentions a truth test.
+- Open items: none.

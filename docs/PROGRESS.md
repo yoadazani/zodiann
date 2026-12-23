@@ -131,6 +131,7 @@ Verified record of actual development state. See `docs/development/TASKS.md` for
 | ZOD-SQR-011 | Implement keyboard cell-selection navigation | Done | Code head `360b449`: lint, architecture 347, `shared_ui` 1093, `feature_square` 649, `astro_mobile` 389; independent review; TalkBack confirmed on an Android phone |
 
 ## Current Task
+- **ZOD-ABT-006 (Privacy statement block): planned, plan reviewed (two rounds), awaiting approval.** Plan: `docs/plans/ZOD-ABT-006-privacy-statement-block.md`. Branch `task/ZOD-ABT-006-build-the-privacy-statement-block` (from `main` @ `6674fcf`). Owner decision: "this device" is plain text, as the mockup. Nothing implemented.
 
 - **ZOD-ABT-001 (About screen hero): implemented, independently reviewed and verified (host and phone); PR link in Git State.** Plan: `docs/plans/ZOD-ABT-001-about-screen-hero.md`. Branch `task/ZOD-ABT-001-build-the-about-screen-hero`. Delivered: the version from the app pubspec (`1.0.0+1`) with a generated constant and `version:check`; the compile-time UTC build date via `tool/build_release.dart` with an Android Gradle release guard; `AboutHero`, `AboutScreen` and the `/about` route; the three l10n keys. Known limits: no iOS guard (no macOS access), the build number is incremented by hand.
 
