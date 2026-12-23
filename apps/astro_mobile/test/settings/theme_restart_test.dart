@@ -24,18 +24,22 @@ Future<void> _start(WidgetTester tester, MemorySettingsStore store) async {
   );
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [
-        ...overrides!,
-        appRouterProvider.overrideWith((ref) {
-          final router = buildAppRouter(
-            initialLocation: AppRoute.settings.path,
-            screenBuilder: appScreenFor,
-          );
-          ref.onDispose(router.dispose);
-          return router;
-        }),
-      ],
-      child: const ZodiannApp(),
+      overrides: overrides!,
+      // A nested scope: the startup already binds the router to the saved
+      // screen (ZOD-DAT-007), and a scope cannot override a provider twice.
+      child: ProviderScope(
+        overrides: [
+          appRouterProvider.overrideWith((ref) {
+            final router = buildAppRouter(
+              initialLocation: AppRoute.settings.path,
+              screenBuilder: appScreenFor,
+            );
+            ref.onDispose(router.dispose);
+            return router;
+          }),
+        ],
+        child: const ZodiannApp(),
+      ),
     ),
   );
   await tester.pumpAndSettle();

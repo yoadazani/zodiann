@@ -39,14 +39,30 @@ Future<void> _go(WidgetTester t, ProviderContainer c, AppRoute route) async {
 }
 
 void main() {
-  testWidgets('saves the screen at startup and when it changes', (t) async {
+  testWidgets('a first launch writes no screen; a change writes it', (t) async {
     final store = _Recording();
     final c = await startApp(t, store);
     await t.pump();
-    expect(store.values[lastScreenKey.name], 'wheel');
+    expect(store.values.containsKey(lastScreenKey.name), isFalse);
     await _go(t, c, AppRoute.settings);
     await t.pump();
     expect(store.values[lastScreenKey.name], 'settings');
+  });
+
+  testWidgets('starting from a deep link saves that screen', (t) async {
+    addTearDown(t.platformDispatcher.clearDefaultRouteNameTestValue);
+    t.platformDispatcher.defaultRouteNameTestValue = 'zodiann://about';
+    final store = _Recording({lastScreenKey.name: 'settings'});
+    await startApp(t, store);
+    await t.pump();
+    expect(store.values[lastScreenKey.name], 'about');
+  });
+
+  testWidgets('the screen it started on is not written again', (t) async {
+    final store = _Recording({lastScreenKey.name: 'settings'});
+    await startApp(t, store);
+    await t.pump();
+    expect(store.writesOf[lastScreenKey.name], isNull);
   });
 
   testWidgets('a burst of wheel changes writes once with the last value', (

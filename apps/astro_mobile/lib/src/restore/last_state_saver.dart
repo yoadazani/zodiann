@@ -13,6 +13,7 @@ import '../navigation/app_route.dart';
 import '../storage/settings_store_provider.dart';
 import '../storage/settings_write_queue.dart';
 import 'last_state_codec.dart';
+import 'last_state_restore.dart';
 
 /// How long a screen's state must stay unchanged before it is saved (D5): wheel
 /// playback changes the moment every 110 ms and must not write each tick.
@@ -64,7 +65,7 @@ final class _Saver {
   late final AppLifecycleListener _lifecycle;
   late final _Slot<WheelState> _wheel;
   late final _Slot<SquareState> _square;
-  AppRoute? _savedRoute;
+  late AppRoute _savedRoute = _ref.read(lastStateRestoreProvider).savedRoute;
   AppRoute? _active;
 
   void start() {

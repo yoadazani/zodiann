@@ -53,8 +53,14 @@ Future<LastState> loadLastState(SettingsStore store) async => LastState(
 final class LastStateRestore {
   /// A holder for [state].
   LastStateRestore(LastState state)
-    : _wheel = state.wheel,
+    : savedRoute = state.route ?? AppRoute.wheel,
+      _wheel = state.wheel,
       _square = state.square;
+
+  /// The screen the app started from: the saved one, or the wheel (no saved
+  /// screen means the wheel, NAV-5). The saver writes the first screen only
+  /// when it differs (a deep link), so a first launch writes nothing.
+  final AppRoute savedRoute;
 
   WheelRestore? _wheel;
   SquareState? _square;
