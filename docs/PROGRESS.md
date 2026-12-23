@@ -670,6 +670,7 @@ Shared and Android work is tracked in the sections above. **All iOS-specific wor
 
 ## Architecture Conventions
 
+- A widget test that waits for the storage isolate waits for a condition (`pumpUntil` in `apps/astro_mobile/test/saved/anchor_persistence_test.dart`), never for a fixed time: the isolate answers in real time, so how long a save or a read takes depends on the machine. A fixed 240 ms wait there made the Full suite fail at random on CI (the save was still in flight when the store was closed, so the saved square never reached the reopened list); `storageDelay` in that rig reproduces it on any machine.
 Every task follows these infrastructure conventions (established in ZOD-FND-001). Changing one requires an explicit decision recorded below.
 
 - **Pure-Dart tests (ZOD-FND-016):** run them with `melos run test` (it compiles the shared test runner first and runs `ephemeris_astronomy` after the other pure-Dart packages). On Windows, concurrent `dart test` processes race on a cold test runner, and packages with build hooks race on `native_assets.yaml`; a third pure-Dart package that runs hooks must run apart from the other two.
