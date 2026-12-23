@@ -4,7 +4,6 @@
 // from kit.css / about.html, not from pixels.
 import 'package:astro_mobile/src/about/about_hero.dart';
 import 'package:astro_mobile/src/app_version.dart';
-import 'package:flutter/painting.dart' show ResizeImage;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';

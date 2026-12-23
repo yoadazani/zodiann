@@ -1,6 +1,7 @@
 // ZOD-WHL-025: the app's router shows the real wheel screen at /wheel.
 import 'package:astro_core/astro_core.dart';
 import 'package:astro_mobile/src/app.dart';
+import 'package:astro_mobile/src/about/about_screen.dart';
 import 'package:astro_mobile/src/navigation/app_router.dart';
 import 'package:astro_mobile/src/navigation/screen_stub.dart';
 import 'package:feature_wheel/feature_wheel.dart';
@@ -73,12 +74,13 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('About still shows its stub', (tester) async {
+  testWidgets('About shows the About screen (ZOD-ABT-001)', (tester) async {
     final container = await _pump(tester);
     container.read(appRouterProvider).go('/about');
     await tester.pumpAndSettle();
     expect(find.byType(WheelScreen), findsNothing);
-    expect(find.byType(ScreenStub), findsOneWidget);
+    expect(find.byType(AboutScreen), findsOneWidget);
+    expect(find.byType(ScreenStub), findsNothing);
   });
 
   testWidgets('the first panel starts below the top bar', (tester) async {

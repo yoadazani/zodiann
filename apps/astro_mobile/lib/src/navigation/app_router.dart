@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../about/about_screen.dart';
 import '../saved/saved_squares_route.dart';
 import '../settings/settings_screen.dart';
 import 'app_route.dart';
@@ -63,14 +64,14 @@ GoRouter buildAppRouter({
 /// The screens the app has built so far: the wheel (ZOD-WHL-025), the square
 /// (ZOD-SQR-020), Saved squares (ZOD-DAT-001) and Settings (ZOD-SET-001: the
 /// panel heads only, until
-/// ZOD-SET-002 to 006 fill them). About shows the blank
-/// [ScreenStub] until its task replaces it.
+/// ZOD-SET-002 to 006 fill them) and About (ZOD-ABT-001: the hero only, until
+/// the sources and method sections arrive).
 Widget appScreenFor(AppRoute route) => switch (route) {
   AppRoute.wheel => const WheelScreen(),
   AppRoute.square => const SquareScreen(),
   AppRoute.settings => const SettingsScreen(),
   AppRoute.saved => const SavedSquaresRoute(),
-  AppRoute.about => ScreenStub(route: route),
+  AppRoute.about => const AboutScreen(),
 };
 
 /// The one router for the app's lifetime, so rebuilding `ZodiannApp` (on a

@@ -1,0 +1,58 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_ui/shared_ui.dart';
+
+import 'about_hero.dart';
+import 'build_date.dart';
+
+/// The About screen (ZOD-ABT-001; MASTER §9, `screens/05-*`).
+///
+/// For now it holds the [AboutHero]; the Computation sources and Method
+/// sections arrive with the About tasks that follow. The screen draws no
+/// title: the top bar does (`screenAboutTitle`). The page frame is the
+/// Settings screen's: content at most 1180 wide, centred, with the layout's
+/// gutter, below the top bar.
+class AboutScreen extends StatelessWidget {
+  /// The screen.
+  const AboutScreen({super.key});
+
+  // The kit's `.content { max-width: 1180px }` for this page, as Settings.
+  static const double _maxWidth = 1180;
+
+  @override
+  Widget build(BuildContext context) {
+    final padding = MediaQuery.paddingOf(context);
+    final layout = ZodiannLayout.of(context);
+    final phone = layout == ZodiannLayout.phone;
+
+    // The system's side and bottom insets stay clear outside the content box;
+    // the top inset is the top bar's height, kept inside it so the page
+    // starts below the bar (as Settings does).
+    return SizedBox.expand(
+      child: SingleChildScrollView(
+        child: Padding(
+          key: const ValueKey('about-page'),
+          padding: EdgeInsets.fromLTRB(
+            padding.left,
+            0,
+            padding.right,
+            padding.bottom,
+          ),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: _maxWidth),
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(
+                  layout.gutter,
+                  padding.top + (phone ? ZodiannSpace.s3 : ZodiannSpace.s6),
+                  layout.gutter,
+                  ZodiannSpace.s6,
+                ),
+                child: AboutHero(buildDate: appBuildDate),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
