@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans (sequential, native; see "Execution mode"). Steps use checkbox (`- [ ]`) syntax.
 
-**Goal:** Prove DATA-4 end to end: a square saved with its anchor reopens with the same anchor instant and offset after a daylight-saving (DST) change and in a different device time zone, through the real storage and the real screen. Change production code only if a test finds a defect.
+**Status:** Implemented and verified on the host (2026-12-23). **Goal:** Prove DATA-4 end to end: a square saved with its anchor reopens with the same anchor instant and offset after a daylight-saving (DST) change and in a different device time zone, through the real storage and the real screen. Change production code only if a test finds a defect.
 
 **Architecture:** The offset is already carried: `SquareConfig.anchor` is an `OffsetDateTime` (UTC instant + offset minutes, ISO-8601 with offset in JSON, ZOD-FND-012); `squareConfigFromState` saves it; `squareStateFromConfig` restores it without touching the device zone (ZOD-DAT-002, ZOD-DAT-005); the cells and the anchor field read the device zone at display time (ZOD-GAN-003, ZOD-SQR-002). This task adds tests across those layers and records the result. No new dependency.
 
@@ -122,3 +122,7 @@ Sequential, native (`executing-plans`). No independent work worth a subagent: Ta
 - **M1 to M4 (Minor)** applied: `loadCellFonts()` and a concrete size; Dart literals for negative numbers; a commit step; one hard-coded literal so the field-text check is not circular.
 
 **Round 2 (focused on `b773820..7f5b501`): approve after corrections.** C1, I2, I3 and M1 to M4 verified resolved; the literals and the spring-gap trace re-derived. New: **I1 (Important)** mutation 1b was said to fail the ambiguous-hour test, but it gives +120 there, the saved offset; only mutation 4 catches it: applied. **M1 (Minor)** how the literal anchor is created (date-and-time mode, not a typed date): applied. No open items beyond the two for the owner above.
+
+## Implementation review
+
+One independent whole-branch review (fresh reviewer): no Critical finding. **Important (fixed):** the date-and-time cell-label loop in the criterion 2 test compared `squareCellLabel` with itself; it now asserts hand-derived labels for cells 1, 2 and 225 in each zone. **Minor:** the teardown no longer lets a failed directory delete hide the test's failure (applied); the test zone maps the instant only, so "after the change" is carried by the anchors and by mutation 1b (recorded in the task file result); `settle()` uses short fixed waits on a real SQLite isolate and `storedText()` reads the database bytes (both accepted). No production defect was found. Mutation results: see the task file result and `docs/PROGRESS.md` Verification.
