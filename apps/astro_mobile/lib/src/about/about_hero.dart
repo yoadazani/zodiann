@@ -27,6 +27,9 @@ class AboutHero extends StatelessWidget {
   // The kit's `.hero p { max-width: 62ch }`: CSS `ch` is the advance of "0".
   static const int _purposeCharacters = 62;
 
+  // The glyph whose advance is CSS `ch`; a measuring probe, never shown.
+  static const String _zero = '0';
+
   @override
   Widget build(BuildContext context) {
     final l = ZodiannLocalizations.of(context);
@@ -43,17 +46,19 @@ class AboutHero extends StatelessWidget {
       height: 1.6,
     );
     final zero = TextPainter(
-      text: TextSpan(text: '0', style: purposeStyle),
+      text: TextSpan(text: _zero, style: purposeStyle),
       textDirection: Directionality.of(context),
       textScaler: MediaQuery.textScalerOf(context),
     )..layout();
+    final purposeMaxWidth = _purposeCharacters * zero.width;
+    zero.dispose();
 
     final text = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
-          'Zodiann',
+          l.appTitle,
           style: phone ? styles.heroWordmarkPhone : styles.heroWordmark,
         ),
         const SizedBox(height: ZodiannSpace.s2),
@@ -74,9 +79,7 @@ class AboutHero extends StatelessWidget {
         ),
         const SizedBox(height: ZodiannSpace.s4),
         ConstrainedBox(
-          constraints: BoxConstraints(
-            maxWidth: _purposeCharacters * zero.width,
-          ),
+          constraints: BoxConstraints(maxWidth: purposeMaxWidth),
           child: Text(l.aboutPurpose, style: purposeStyle),
         ),
       ],
