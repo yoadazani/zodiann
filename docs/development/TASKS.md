@@ -287,7 +287,7 @@ Design reference for this whole section: `design-reference/zodiann/screens/05-ab
 | ZOD-ABT-003 | [Build the Method settings table](about/ZOD-ABT-003-build-the-method-settings-table.md) | Medium | Not Started |
 | ZOD-ABT-004 | [Build the Gann method explanation block](about/ZOD-ABT-004-build-the-gann-method-explanation-block.md) | Low | Not Started |
 | ZOD-ABT-005 | [Build the "Not advice" notice](about/ZOD-ABT-005-build-the-not-advice-notice.md) | High | Not Started |
-| ZOD-ABT-006 | [Build the Privacy statement block](about/ZOD-ABT-006-build-the-privacy-statement-block.md) | Medium | Not Started |
+| ZOD-ABT-006 | [Build the Privacy statement block](about/ZOD-ABT-006-build-the-privacy-statement-block.md) | Medium | Done (host; phone check pending, see task notes) |
 | ZOD-ABT-007 | [Build the Open-source licenses list](about/ZOD-ABT-007-build-the-open-source-licenses-list.md) | Low | Not Started |
 
 ### Testing & QA (`testing-qa/`)

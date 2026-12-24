@@ -6,7 +6,7 @@
 - **Category:** [About & Sources](../README.md#about) (`about/`)
 - **Phase:** Phase 4
 - **Priority:** Medium
-- **Status:** Not Started
+- **Status:** Done (host; phone check pending, see Notes)
 - **Scope:** MVP
 
 ## Description
@@ -23,7 +23,7 @@ Build the privacy block confirming no account, no network access, no analytics, 
 
 ## Acceptance Criteria
 
-- [ ] Copy matches the reference exactly and is factually true of the shipped build (verified jointly with ZOD-DAT-011's audit).
+- [x] Copy matches the reference exactly and is factually true of the shipped build (verified jointly with ZOD-DAT-011's audit).
 
 ## Dependencies
 
@@ -40,7 +40,11 @@ Build the privacy block confirming no account, no network access, no analytics, 
 
 ## Notes
 
-_No additional notes._
+- **Done on the host (2026-12-24; plan `docs/plans/ZOD-ABT-006-privacy-statement-block.md`).** The block is `AboutNote` (`lib/src/about/about_note.dart`, the kit `.panel.note`) with the shield icon, shown by `AboutScreen` under the hero; the strings are `aboutPrivacyTitle` and `aboutPrivacyText` in both ARBs, the kit text exactly.
+- **Design discrepancy.** The task text asks for "this device" as an inline emphasis or link, but the kit source and all screenshots show the sentence as plain text. The product owner decided (2026-12-24): plain text, as the mockup.
+- **Truth of the copy.** Rests on the existing guards: `platform_links_test` and `no_network_test` (the main manifest has no `INTERNET`; adding it made both fail), `dependency_audit_test`, and the ZOD-DAT-011 record (release APK without `INTERNET`, device capture with no traffic). A feature that sends data off the device must revisit this copy.
+- **For ZOD-ABT-005:** reuse `AboutNote` with the alert icon. Padding is 20 on every width (the kit has no phone override); the title is the body role at w600 (IBM Plex has no 700).
+- **Open:** the check on a phone (Hebrew, dark) is not done; it needs the owner's approval to replace the installed `com.zodiann.app.devicetest`.
 
 ---
 
