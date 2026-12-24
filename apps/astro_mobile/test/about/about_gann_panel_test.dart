@@ -112,7 +112,24 @@ void main() {
             findsOneWidget,
             reason: '${c.name} row holds its condition',
           );
+          // The swatch sits inside its own row.
+          expect(
+            find.descendant(of: row, matching: _swatch(c)),
+            findsOneWidget,
+            reason: '${c.name} swatch is in its row',
+          );
+          // The colours, pinned apart from the style functions.
+          final pinned = {
+            HighlightCategory.axis: colors.axisFill,
+            HighlightCategory.diagonal: colors.diagFill,
+            HighlightCategory.eighth: colors.eighthFill,
+          };
           final box = tester.widget<DecoratedBox>(_swatch(c));
+          expect(
+            (box.decoration as BoxDecoration).color,
+            pinned[c],
+            reason: '${c.name} fill token',
+          );
           final decoration = box.decoration as BoxDecoration;
           expect(
             decoration.color,
@@ -134,6 +151,7 @@ void main() {
             expect(text.data, marks[c], reason: c.name);
             expect(text.style!.color, squareHighlightInk(c, colors));
             expect(text.style!.fontWeight, FontWeight.w600);
+            expect(text.style!.fontSize, 11);
           }
         }
         expect(fills.toSet().length, 3, reason: 'three different fills');
