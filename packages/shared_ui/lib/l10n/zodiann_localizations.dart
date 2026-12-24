@@ -2021,6 +2021,108 @@ abstract class ZodiannLocalizations {
   /// In en, this message translates to:
   /// **'The reference'**
   String get aboutSourceHorizonsAccuracy;
+
+  /// About: title of the Method settings panel (kit.js method; ZOD-ABT-003).
+  ///
+  /// In en, this message translates to:
+  /// **'Method settings'**
+  String get aboutMethodTitle;
+
+  /// About: Method settings column header (kit.js param; ZOD-ABT-003).
+  ///
+  /// In en, this message translates to:
+  /// **'Parameter'**
+  String get aboutMethodColParameter;
+
+  /// About: Method settings column header (kit.js value; ZOD-ABT-003).
+  ///
+  /// In en, this message translates to:
+  /// **'Value'**
+  String get aboutMethodColValue;
+
+  /// About method row 1, parameter (about.html meth; specification: Computation settings that must be fixed and documented).
+  ///
+  /// In en, this message translates to:
+  /// **'Viewpoint'**
+  String get aboutMethodViewpointName;
+
+  /// About method row 1, value.
+  ///
+  /// In en, this message translates to:
+  /// **'Geocentric'**
+  String get aboutMethodViewpointValue;
+
+  /// About method row 2, parameter.
+  ///
+  /// In en, this message translates to:
+  /// **'Position type'**
+  String get aboutMethodPositionTypeName;
+
+  /// About method row 2, value.
+  ///
+  /// In en, this message translates to:
+  /// **'Apparent: light time, aberration, light deflection and nutation'**
+  String get aboutMethodPositionTypeValue;
+
+  /// About method row 3, parameter.
+  ///
+  /// In en, this message translates to:
+  /// **'Reference frame'**
+  String get aboutMethodReferenceFrameName;
+
+  /// About method row 3, value.
+  ///
+  /// In en, this message translates to:
+  /// **'Ecliptic and equinox of date (tropical), no extra precession correction'**
+  String get aboutMethodReferenceFrameValue;
+
+  /// About method row 4, parameter (the specification calls it Ascending node).
+  ///
+  /// In en, this message translates to:
+  /// **'Lunar node'**
+  String get aboutMethodLunarNodeName;
+
+  /// About method row 4, value: the mean node, the only node the app computes until ZOD-SET-006 adds the true-node setting.
+  ///
+  /// In en, this message translates to:
+  /// **'Mean'**
+  String get aboutMethodLunarNodeValue;
+
+  /// About method row 5, parameter.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get aboutMethodTimeName;
+
+  /// About method row 5, value.
+  ///
+  /// In en, this message translates to:
+  /// **'Local time converted to UTC, then to terrestrial time (ΔT)'**
+  String get aboutMethodTimeValue;
+
+  /// About method row 6, parameter.
+  ///
+  /// In en, this message translates to:
+  /// **'Date range'**
+  String get aboutMethodDateRangeName;
+
+  /// About method row 6, value. The specification's phrasing, with no year (D22): the range lives in SupportedDateRange only.
+  ///
+  /// In en, this message translates to:
+  /// **'The coverage of the packaged data files. Outside it, a message replaces the result'**
+  String get aboutMethodDateRangeValue;
+
+  /// About method row 7, parameter.
+  ///
+  /// In en, this message translates to:
+  /// **'Retrograde'**
+  String get aboutMethodRetrogradeName;
+
+  /// About method row 7, value.
+  ///
+  /// In en, this message translates to:
+  /// **'By the sign of the speed from the ephemeris'**
+  String get aboutMethodRetrogradeValue;
 }
 
 class _ZodiannLocalizationsDelegate

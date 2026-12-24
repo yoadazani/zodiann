@@ -1237,4 +1237,58 @@ class ZodiannLocalizationsHe extends ZodiannLocalizations {
 
   @override
   String get aboutSourceHorizonsAccuracy => 'מקור הייחוס';
+
+  @override
+  String get aboutMethodTitle => 'הגדרות השיטה';
+
+  @override
+  String get aboutMethodColParameter => 'פרמטר';
+
+  @override
+  String get aboutMethodColValue => 'ערך';
+
+  @override
+  String get aboutMethodViewpointName => 'נקודת מבט';
+
+  @override
+  String get aboutMethodViewpointValue => 'גאוצנטרית';
+
+  @override
+  String get aboutMethodPositionTypeName => 'סוג מיקום';
+
+  @override
+  String get aboutMethodPositionTypeValue =>
+      'מיקום נראה: זמן אור, אברציה, הסטת אור ונוטציה';
+
+  @override
+  String get aboutMethodReferenceFrameName => 'מערכת ייחוס';
+
+  @override
+  String get aboutMethodReferenceFrameValue =>
+      'אקליפטיקה ושוויון של התאריך (טרופי), ללא תיקון פרצסיה נוסף';
+
+  @override
+  String get aboutMethodLunarNodeName => 'ראש הדרקון';
+
+  @override
+  String get aboutMethodLunarNodeValue => 'ממוצע';
+
+  @override
+  String get aboutMethodTimeName => 'זמן';
+
+  @override
+  String get aboutMethodTimeValue => 'זמן מקומי מומר ל-UTC ומשם לזמן ארצי (ΔT)';
+
+  @override
+  String get aboutMethodDateRangeName => 'טווח תאריכים';
+
+  @override
+  String get aboutMethodDateRangeValue =>
+      'לפי כיסוי קובצי הנתונים הארוזים. מחוץ לטווח מוצגת הודעה במקום תוצאה';
+
+  @override
+  String get aboutMethodRetrogradeName => 'נסיגה';
+
+  @override
+  String get aboutMethodRetrogradeValue => 'לפי סימן המהירות מהאפמריס';
 }

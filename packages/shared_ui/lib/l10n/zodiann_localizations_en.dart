@@ -1235,4 +1235,60 @@ class ZodiannLocalizationsEn extends ZodiannLocalizations {
 
   @override
   String get aboutSourceHorizonsAccuracy => 'The reference';
+
+  @override
+  String get aboutMethodTitle => 'Method settings';
+
+  @override
+  String get aboutMethodColParameter => 'Parameter';
+
+  @override
+  String get aboutMethodColValue => 'Value';
+
+  @override
+  String get aboutMethodViewpointName => 'Viewpoint';
+
+  @override
+  String get aboutMethodViewpointValue => 'Geocentric';
+
+  @override
+  String get aboutMethodPositionTypeName => 'Position type';
+
+  @override
+  String get aboutMethodPositionTypeValue =>
+      'Apparent: light time, aberration, light deflection and nutation';
+
+  @override
+  String get aboutMethodReferenceFrameName => 'Reference frame';
+
+  @override
+  String get aboutMethodReferenceFrameValue =>
+      'Ecliptic and equinox of date (tropical), no extra precession correction';
+
+  @override
+  String get aboutMethodLunarNodeName => 'Lunar node';
+
+  @override
+  String get aboutMethodLunarNodeValue => 'Mean';
+
+  @override
+  String get aboutMethodTimeName => 'Time';
+
+  @override
+  String get aboutMethodTimeValue =>
+      'Local time converted to UTC, then to terrestrial time (ΔT)';
+
+  @override
+  String get aboutMethodDateRangeName => 'Date range';
+
+  @override
+  String get aboutMethodDateRangeValue =>
+      'The coverage of the packaged data files. Outside it, a message replaces the result';
+
+  @override
+  String get aboutMethodRetrogradeName => 'Retrograde';
+
+  @override
+  String get aboutMethodRetrogradeValue =>
+      'By the sign of the speed from the ephemeris';
 }
