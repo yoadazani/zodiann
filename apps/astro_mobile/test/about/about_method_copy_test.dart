@@ -79,7 +79,11 @@ void main() {
     for (final lang in ['en', 'he']) {
       final c = _cells(_l(lang));
       for (var i = 1; i < c.length; i += 2) {
-        expect(c[i], isNot(contains(RegExp(r'[0-9]'))), reason: '$lang: ${c[i]}');
+        expect(
+          c[i],
+          isNot(contains(RegExp(r'[0-9]'))),
+          reason: '$lang: ${c[i]}',
+        );
       }
     }
   });
