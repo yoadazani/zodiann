@@ -1,0 +1,94 @@
+# ZOD-ABT-007 Build the Open-source licenses list: Implementation Plan
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans (sequential, native; no independent work, see "Execution"). Steps use checkbox (`- [ ]`) syntax.
+
+**Goal:** Add the last About block, "Open-source licenses": a panel head over a wrapping row of neutral tags, one per open-source component the app ships with an attribution duty. The Swiss Ephemeris tag states the AGPL path chosen in ZOD-FND-010. A guard test keeps the list in step with the declared dependencies, so a dependency added later cannot be forgotten.
+
+**Architecture:** App layer only (`apps/astro_mobile/lib/src/about/`). One data file (`about_licenses.dart`, the list), one widget (`AboutLicensesPanel`, built from `ZodiannPanel`, `ZodiannPanelHead` and `ZodiannTag`), the panel placed last on `AboutScreen`. Two ARB strings for the title and the Swiss Ephemeris source line. The chip texts are proper names and licence identifiers, so they are not translated (kit: `<span class="tag neutral ltr">`).
+
+**Tech Stack:** Flutter 3.50 / Dart 3.14 (FVM), `flutter_test`, melos, gen-l10n.
+
+**Spec / sources:** Specification Appendix F; `design-reference/zodiann/MASTER.md` §9 (line 286: "…and licenses"); `design-reference/zodiann/_source/about.html` lines 20 (`.lic`: flex, wrap, gap `s2`, padding `s5`) and 78 to 79 (the panel); `kit.js` `licenses` (en "Open-source licenses", he "רישיונות קוד פתוח"); `screens/05-about-sources_desktop_en_dark.png`; task notes from ZOD-FND-007, ZOD-FND-010, ZOD-FND-015 and ZOD-UI-009; `docs/decisions/ZOD-FND-010-swiss-ephemeris-license.md`; `docs/licensing/third-party-inventory.md` and `source-availability-policy.md`.
+
+## Facts found while planning
+
+- **The task's baseline list is out of date.** The baseline (the mockup and the task text) names Swiss Ephemeris, astronomy-engine, Flutter, Riverpod, go_router, drift, IBM Plex, Noto Sans Symbols. The app's declared runtime dependencies also include `sqlite3`, `shared_preferences`, `path_provider`, `share_plus`, `file_picker`, `flutter_timezone`, `intl` and `material_ui`; the bundled fonts are five families (IBM Plex Sans, IBM Plex Sans Hebrew, Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2), not two (ZOD-FND-007 note).
+- **The licence inventory is stale.** `third-party-inventory.md` has 119 lock rows read on 2026-11-20 to 2026-11-26; `pubspec.lock` now has 158 entries. `share_plus`, `file_picker` and `flutter_timezone` (all direct runtime dependencies of the app) have no row. The standing process note says each added dependency must be added to the inventory. ZOD-FND-015 says not to re-derive licences, so rows already read are reused; rows that do not exist yet must be read once, with the inventory's own method, before a chip may name their licence.
+- The verified licences for the chips already in the inventory: Flutter BSD-3-Clause, `flutter_riverpod` and `riverpod` MIT, `go_router` BSD-3-Clause, `drift` MIT, `sqlite3` MIT, `shared_preferences` BSD-3-Clause, astronomy-engine MIT (vendored, `native/astronomy_c/upstream/LICENSE`), the five fonts SIL OFL 1.1, Swiss Ephemeris AGPL (the FND-010 record). The native SQLite library that `sqlite3` loads is not in the inventory (`Unverified`).
+- The app declares no network access, so the source line is plain text, not a link (no `url_launcher`).
+
+## Decisions
+
+- **D1: what a chip says.** Each chip reads `Name · LICENSE-ID` (for example `Riverpod · MIT`, `Swiss Ephemeris · AGPL-3.0`, `IBM Plex Sans · OFL-1.1`), not the name alone. Reason: criterion 2 ("the listed license matches the decision") and the FND-010 note ("the chip shows AGPL attribution") can only be checked if the licence is on the chip; a name-only chip cannot be wrong or right. The kit shows names only; this is the one deliberate departure from the mockup. Both parts are in one `ZodiannTag` (neutral variant, in an LTR `Directionality`, ZOD-UI-009 note), never translated. The separator is the middle dot.
+- **D2: the list is direct runtime dependencies plus bundled non-package components.** Chips: Swiss Ephemeris (AGPL-3.0), astronomy-engine (MIT), Flutter (BSD-3-Clause), Riverpod (MIT), go_router (BSD-3-Clause), drift (MIT), sqlite3 (MIT), shared_preferences, path_provider, intl, material_ui, share_plus, file_picker, flutter_timezone (each with the licence read from its `LICENSE`), and the five fonts (OFL-1.1). Transitive packages (about 80 in the runtime closure) are not chips; they stay in the inventory. Whether that satisfies "every runtime dependency with a license obligation" is open decision O1.
+- **D3: Swiss Ephemeris line.** Under the chips, one translated sentence (en: "Swiss Ephemeris is used under the GNU Affero General Public License. The source of each build is published in the Zodiann repository, under that build's release tag."; he: translated). It states attribution, licence and where the matching source is (FND-010 and FND-015 notes, `source-availability-policy.md` §2). It does not name Astrodienst or the authors beyond "Swiss Ephemeris", does not promote, names no AGPL version (Q5 is unresolved) and carries no URL (no network, no link), so the repository location is written as words ("the Zodiann repository, release tag"). Open decision O2 asks whether the owner wants the URL as plain text.
+- **D4: the data is one Dart constant, guarded by tests.** `kAboutLicenses` is a const list of `AboutLicense(name, licenseId, package?)`. The `package` field names the pub package(s) a chip stands for. A guard test reads the `dependencies:` of every `pubspec.yaml` under `apps/` and `packages/` (hosted entries only; `path:` and `sdk:` skipped except `flutter`) and requires each to be a chip's package, or to appear in a small `kCoveredBy` map in the test with a stated reason (for example `flutter_riverpod` and `riverpod` are the Riverpod chip; `flutter_localizations` is Flutter). A dependency added later with no chip fails the test: this is the standing process note made executable. A second test reads the inventory file and requires every chip that maps to a package to carry the licence the inventory states for it.
+- **D5: Swiss Ephemeris chip text follows FND-010.** A test reads `docs/decisions/ZOD-FND-010-swiss-ephemeris-license.md` and `docs/licensing/third-party-inventory.md` and requires that the record names the AGPL path and that the chip says AGPL-3.0; if ZOD-REL-003 changes the path, the test fails and points at this chip (task note: "update the chip if that changes it").
+- **D6: placement and layout.** One column, last block, after Privacy, `s5` below it, as ABT-003 D7 and ABT-004 D6 (the two-column grid is still not built). Panel head over a body; the chips in a `Wrap` with spacing `s2` both ways and body padding `s5` (kit `.lic`). Wrapping is by the layout, never truncated. The chip row mirrors in Hebrew by direction (the kit's chips sit at the start edge); each chip's own text is LTR.
+- **D7: nothing is tappable.** The task asks for a list, the kit has no link or sheet, and the app has no network. Full licence texts (the BSD/MIT notices that binary redistribution asks to reproduce) are not built here; see O3.
+- **D8: accessibility.** The panel title is a semantics header (as the other panels). Each `ZodiannTag` already announces its label; the chips are not focusable. Text follows the system text scale; the row wraps at scale 2.
+
+## Open decisions for the owner
+
+- **O1: scope of "every runtime dependency".** D2 lists direct runtime dependencies and bundled components (about 19 chips). Alternative: list all ~80 packages in the runtime closure (long, mostly Dart-team BSD packages). Recommendation: D2 now, and a separate "full licence texts" task (O3) that covers the closure through Flutter's licence registry.
+- **O2: the Swiss Ephemeris source line.** D3 words the location without a URL. Alternative: print `github.com/yoadazani/zodiann` as plain text. Recommendation: add the plain URL, because the policy names it as the designated place and a reader of a build cannot otherwise find it; the repository is public. The release tag name is still undecided (policy §1.6).
+- **O3: licence texts for the BSD/MIT/OFL notices.** A chip names a licence; it does not reproduce the text that BSD-3-Clause, MIT and OFL ask to accompany binary copies, and the task asks only for the chips. Flutter's `LicenseRegistry`/`showLicensePage` collects every package's `LICENSE` automatically and would close this. Recommendation: file it as a new task, not part of ABT-007. This plan does not add it.
+- **O4: chip text format (D1).** `Name · LICENSE` versus the kit's name only. Recommendation: D1.
+
+## Scope
+
+In: `about_licenses.dart`, `about_licenses_panel.dart`, the panel on `AboutScreen`, two ARB keys per locale (title, source line) with regenerated l10n, tests, the inventory rows for `share_plus`, `file_picker` and `flutter_timezone` (and the three stale-row notes in section 8), the ABT-007 task Notes and status, `TASKS.md`, PROGRESS.
+Out: the two-column grid; licence texts or a licences screen (O3); reading the other ~36 lock entries added since the inventory (recorded as an inventory finding, not done here); any change to the dependencies or to `shared_ui`; bidi isolation of Latin runs in Hebrew prose (ZOD-L10-006); the Swiss Ephemeris distribution-channel question (ZOD-REL-003).
+
+## Execution
+
+Sequential, native (`executing-plans`). No independent work: the data, the panel, the ARBs and the screen all edit the same About files and one ARB pair.
+
+## Tasks
+
+### Task 1: Inventory rows for the three unread direct dependencies
+
+- [ ] Read the `LICENSE` of the locked versions in the pub cache (`share_plus` 13.3.1, `file_picker` 13.6.3, `flutter_timezone` 5.1.1) and check each against the lock's `sha256`, with the inventory's method (section 1: normalised word comparison against the SPDX texts). Record the licence, match, first copyright line, source and date in `third-party-inventory.md` section 2 as new rows, and mark their scope (runtime closure, from `dart pub deps --json`, read-only). Add a short note in section 8 that the lock has 158 entries against 119 rows and lists the entries that remain unread (computed by a script against `pubspec.lock`, names in the record). A package whose licence cannot be read is marked `Unverified` and its chip shows no licence id; the plan then goes back to the owner.
+- [ ] Commit (`docs(ZOD-ABT-007): …`).
+
+### Task 2: Copy and the data (tests first)
+
+- [ ] `test/about/about_licenses_copy_test.dart`: via `lookupZodiannLocalizations` for `en` and `he`, `aboutLicensesTitle` equals "Open-source licenses" / "רישיונות קוד פתוח" and `aboutLicensesSwissNote` equals the D3 text; the Hebrew has Hebrew letters and no ASCII word other than "Swiss Ephemeris" and "Zodiann".
+- [ ] `test/about/about_licenses_data_test.dart`: the guard of D4 (every declared hosted dependency has a chip or a `kCoveredBy` entry; every chip's `package` is a declared dependency or a bundled component named in the test), the inventory agreement of D4, the Swiss Ephemeris decision check of D5, no duplicate chip names, every chip's label contains no translatable word.
+- [ ] Run them. Expected: compile failure (`aboutLicensesTitle` and `about_licenses.dart` do not exist).
+- [ ] Add the ARB keys with `@` descriptions to `packages/shared_ui/lib/l10n/app_en.arb` and `app_he.arb`; run `flutter gen-l10n` in `packages/shared_ui`; run `melos run l10n:check` and `dart test test/architecture/arb_keys_test.dart` at the repo root. Add `about_licenses.dart` with the list. Run both test files: pass. Mutation proof: delete one chip, see the guard fail; change the Swiss licence id, see the D5 test fail; restore. Commit.
+
+### Task 3: The panel (TDD)
+
+Tests first in `test/about/about_licenses_panel_test.dart` (`pumpAt` from `test/support/page_harness.dart`, `loadPlexFonts`).
+
+- [ ] The title, every chip's text (written out in the test, not imported from the list), the Swiss line; each chip is a `ZodiannTag` of the neutral variant under an `ltr` `Directionality` in the Hebrew build; the chip row starts at the right edge in Hebrew and at the left in English.
+- [ ] Layout at 1440, 834 and 390 wide and at text scale 2: no overflow; the chips wrap; the horizontal and vertical gaps are `s2`; body padding `s5`; the panel keeps the About width.
+- [ ] Semantics: the title is a header; each chip has its text as label; the Swiss line is plain text, not a link.
+- [ ] Run the file. Expected: compile failure (`about_licenses_panel.dart` missing).
+- [ ] Implement `AboutLicensesPanel`; run: pass. Commit.
+
+### Task 4: The screen, then visual and device verification
+
+- [ ] Tests first in `test/about/about_screen_test.dart`: blocks run hero, sources, method, Gann, Not advice, Privacy, Open-source licenses, each 20 apart; the Hebrew screen shows the Hebrew title and the Latin chip names left to right. Run: fails (panel not on the screen).
+- [ ] Add `SizedBox(height: ZodiannSpace.s5)` and `AboutLicensesPanel()` after the Privacy note; update the class comment. Run the about tests, `screen_switch_test.dart`, `app_router_test.dart`. Commit.
+- [ ] Throwaway render under `test/` (deleted, never committed; leave the untracked `ui016/ui017` previews alone). Compare with the desktop en dark, he dark and he light mockups: head, chip size and colour, gaps, wrapping, the Swiss line's size and colour; record the deviations (more chips, the licence ids, the extra line).
+- [ ] On the physical Android phone with the `com.zodiann.app.devicetest` build (no emulator; never replace or remove the installed app): scroll About to the end in Hebrew dark; the chips wrap, stay left to right and nothing clips. English is host-verified (no language switch until ZOD-L10-003).
+
+### Task 5: Verification and documentation
+
+- [ ] Run, one package at a time (low memory; the pinned SDK called by path, since the FVM launcher swallows exit codes): `flutter test` in `apps/astro_mobile` (about and l10n tests first, then the whole package), `flutter test` in `packages/shared_ui`, `dart format --set-exit-if-changed` and `flutter analyze` for both, `dart test test/architecture` and `dart run tool/check_l10n.dart` at the root, `dart run melos run lint`; record exit codes, counts and the head commit.
+- [ ] Documentation, only after verification: ABT-007 task file Status and Notes (D1 to D5, the open decisions as answered, the stale-inventory finding), `TASKS.md`, PROGRESS (plan path, decisions, verification, Git State, Next Recommended Task). Never record approval history (project memory).
+- [ ] Independent whole-branch review by a fresh reviewer; fix important findings test-first. Commit, push, open the PR; record the link.
+
+## Risks
+
+- A licence id on a chip is a legal-looking claim. Each one is the licence text found in the package's file (the inventory's wording: "as read"), the Swiss Ephemeris one is the owner's decision, and nothing says "compliant" or "cleared". The sentence in D3 is attribution only.
+- The inventory is incomplete for about 36 lock entries and `Unverified` for the engine, SQLite library, Android and iOS components; the chips do not claim those. The note in section 8 records it.
+- Swiss Ephemeris's AGPL version is unstated (Q5) and the distribution channel is open (ZOD-REL-003): the chip and sentence must be revisited if either changes (D5 test).
+- About 19 chips make the block taller than the mockup's two rows; it wraps to about four rows on desktop and more on a phone.
+- iOS render not verified (no macOS access).
+
+## Plan review
+
+_Pending: the plan-reviewer round 1 has not run yet._
