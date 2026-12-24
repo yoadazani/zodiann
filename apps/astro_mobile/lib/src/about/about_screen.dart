@@ -7,12 +7,12 @@ import 'build_date.dart';
 
 /// The About screen (ZOD-ABT-001; MASTER §9, `screens/05-*`).
 ///
-/// For now it holds the [AboutHero] and the Privacy block (ZOD-ABT-006); the
-/// Computation sources, Method and other blocks arrive with the About tasks
-/// that follow. The screen draws no
-/// title: the top bar does (`screenAboutTitle`). The page frame is the
-/// Settings screen's: content at most 1180 wide, centred, with the layout's
-/// gutter, below the top bar.
+/// For now it holds the [AboutHero], the Not advice notice (ZOD-ABT-005) and
+/// the Privacy block (ZOD-ABT-006); the Computation sources, Method and other
+/// blocks arrive with the About tasks that follow. The screen draws no title:
+/// the top bar does (`screenAboutTitle`). The page frame is the Settings
+/// screen's: content at most 1180 wide, centred, with the layout's gutter,
+/// below the top bar.
 class AboutScreen extends StatelessWidget {
   /// The screen.
   const AboutScreen({super.key});
@@ -55,6 +55,12 @@ class AboutScreen extends StatelessWidget {
                   children: [
                     AboutHero(buildDate: appBuildDate),
                     // The kit's `gap: var(--s5)` between the blocks.
+                    const SizedBox(height: ZodiannSpace.s5),
+                    AboutNote(
+                      icon: ZodiannIcons.alert,
+                      title: l.aboutNotAdviceTitle,
+                      text: l.aboutNotAdviceText,
+                    ),
                     const SizedBox(height: ZodiannSpace.s5),
                     AboutNote(
                       icon: ZodiannIcons.shield,

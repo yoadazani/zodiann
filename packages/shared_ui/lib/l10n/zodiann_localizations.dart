@@ -1913,6 +1913,18 @@ abstract class ZodiannLocalizations {
   /// In en, this message translates to:
   /// **'No account, no network access, no analytics. Settings and saved squares stay on this device.'**
   String get aboutPrivacyText;
+
+  /// About: title of the Not advice notice (kit.js disclaimer; R-5; ZOD-ABT-005).
+  ///
+  /// In en, this message translates to:
+  /// **'Not advice'**
+  String get aboutNotAdviceTitle;
+
+  /// About: the Not advice notice's fixed sentence (kit.js disclaimerText; R-5). The Excel Details sheet carries the same sentence (ZOD-XLS-006, ZOD-ABT-005).
+  ///
+  /// In en, this message translates to:
+  /// **'Zodiann computes positions and geometry. It does not interpret them, and nothing in the app or its exports is a recommendation to buy or sell.'**
+  String get aboutNotAdviceText;
 }
 
 class _ZodiannLocalizationsDelegate

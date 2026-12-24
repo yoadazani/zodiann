@@ -10,6 +10,7 @@ import 'package:astro_mobile/src/navigation/app_router.dart';
 import 'package:astro_mobile/src/navigation/screen_stub.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_ui/shared_ui.dart';
 
 import '../support/bundled_fonts.dart';
 import '../support/page_harness.dart';
@@ -23,6 +24,10 @@ Future<void> _pump(WidgetTester tester, double width, {String lang = 'en'}) =>
       locale: Locale(lang),
       scroll: false,
     );
+
+/// The [AboutNote] whose title is [title] (the screen holds two notes).
+Finder _note(String title) =>
+    find.ancestor(of: find.text(title), matching: find.byType(AboutNote));
 
 void main() {
   setUpAll(loadPlexFonts);
@@ -55,15 +60,78 @@ void main() {
     expect(hero.right, closeTo(390 - 16, 0.01));
   });
 
-  testWidgets('the Privacy block follows the hero, with the kit text', (
+  testWidgets('the blocks run hero, Not advice, Privacy, 20 apart', (
     tester,
   ) async {
     await _pump(tester, 1440);
     final hero = tester.getRect(find.byType(AboutHero));
-    final note = tester.getRect(find.byType(AboutNote));
+    final advice = tester.getRect(_note('Not advice'));
+    final privacy = tester.getRect(_note('Privacy'));
     // The kit's `gap: var(--s5)` between the blocks.
-    expect(note.top - hero.bottom, 20);
-    expect(note.width, hero.width);
+    expect(advice.top - hero.bottom, 20);
+    expect(privacy.top - advice.bottom, 20);
+    expect(advice.width, hero.width);
+    expect(privacy.width, hero.width);
+    expect(find.byType(AboutNote), findsNWidgets(2));
+  });
+
+  testWidgets('the Not advice notice has the alert icon and the kit text', (
+    tester,
+  ) async {
+    await _pump(tester, 1440);
+    expect(
+      tester.widget<AboutNote>(_note('Not advice')).icon,
+      ZodiannIcons.alert,
+    );
+    expect(
+      tester.widget<AboutNote>(_note('Privacy')).icon,
+      ZodiannIcons.shield,
+    );
+    expect(
+      find.text(
+        'Zodiann computes positions and geometry. It does not interpret '
+        'them, and nothing in the app or its exports is a recommendation to '
+        'buy or sell.',
+      ),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the Not advice notice in Hebrew, right to left', (tester) async {
+    await _pump(tester, 1440, lang: 'he');
+    final note = _note('לא ייעוץ');
+    expect(note, findsOneWidget);
+    expect(Directionality.of(tester.element(note)), TextDirection.rtl);
+    expect(
+      find.text(
+        'Zodiann מחשבת מיקומים וגאומטריה. היא לא מפרשת אותם, ושום דבר '
+        'באפליקציה או בקבצים המיוצאים אינו המלצה לקנות או למכור.',
+      ),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('both notes wrap at text scale 2.0 on a phone and a desktop', (
+    tester,
+  ) async {
+    for (final width in [390.0, 1440.0]) {
+      await pumpAt(
+        tester,
+        const AboutScreen(),
+        width: width,
+        height: 900,
+        textScale: 2,
+        scroll: false,
+      );
+      expect(tester.takeException(), isNull, reason: 'width $width');
+      expect(find.byType(AboutNote), findsNWidgets(2));
+    }
+  });
+
+  testWidgets('the Privacy block keeps the kit text', (tester) async {
+    await _pump(tester, 1440);
     expect(find.text('Privacy'), findsOneWidget);
     expect(
       find.text(
@@ -81,9 +149,11 @@ void main() {
   ) async {
     await _pump(tester, 390);
     expect(tester.takeException(), isNull);
-    final note = tester.getRect(find.byType(AboutNote));
-    expect(note.left, closeTo(16, 0.01));
-    expect(note.right, closeTo(390 - 16, 0.01));
+    for (final title in ['Not advice', 'Privacy']) {
+      final note = tester.getRect(_note(title));
+      expect(note.left, closeTo(16, 0.01), reason: title);
+      expect(note.right, closeTo(390 - 16, 0.01), reason: title);
+    }
   });
 
   testWidgets('Privacy block in Hebrew shows the Hebrew kit text', (
