@@ -1298,4 +1298,11 @@ class ZodiannLocalizationsHe extends ZodiannLocalizations {
   @override
   String get aboutGannText =>
       '1 במרכז, 2 משמאלו, והספירלה ממשיכה עם כיוון השעון. הזווית נמדדת מהציר של תא 2.';
+
+  @override
+  String get aboutLicensesTitle => 'רישיונות קוד פתוח';
+
+  @override
+  String get aboutLicensesSwissNote =>
+      'Swiss Ephemeris בשימוש לפי הרישיון GNU Affero General Public License. קוד המקור של היישום מתפרסם בכתובת github.com/yoadazani/zodiann.';
 }

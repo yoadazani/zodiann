@@ -1298,4 +1298,11 @@ class ZodiannLocalizationsEn extends ZodiannLocalizations {
   @override
   String get aboutGannText =>
       '1 sits in the center, 2 to its left, and the spiral continues clockwise. The angle is measured from the axis of cell 2.';
+
+  @override
+  String get aboutLicensesTitle => 'Open-source licenses';
+
+  @override
+  String get aboutLicensesSwissNote =>
+      'Swiss Ephemeris is used under the GNU Affero General Public License. The source code of this app is published at github.com/yoadazani/zodiann.';
 }

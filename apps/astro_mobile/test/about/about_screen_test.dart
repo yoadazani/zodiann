@@ -3,6 +3,7 @@
 // route that shows it. The Sources and Method panels are ZOD-ABT-002 and 003.
 import 'package:astro_mobile/src/about/about_gann_panel.dart';
 import 'package:astro_mobile/src/about/about_hero.dart';
+import 'package:astro_mobile/src/about/about_licenses_panel.dart';
 import 'package:astro_mobile/src/about/about_method_panel.dart';
 import 'package:astro_mobile/src/about/about_note.dart';
 import 'package:astro_mobile/src/about/about_screen.dart';
@@ -64,7 +65,7 @@ void main() {
   });
 
   testWidgets(
-    'the blocks run hero, sources, Method, Gann method, Not advice, Privacy, 20 apart',
+    'the blocks run hero, sources, Method, Gann method, Not advice, Privacy, licenses, 20 apart',
     (tester) async {
       await _pump(tester, 1440);
       final hero = tester.getRect(find.byType(AboutHero));
@@ -73,6 +74,7 @@ void main() {
       final gann = tester.getRect(find.byType(AboutGannPanel));
       final advice = tester.getRect(_note('Not advice'));
       final privacy = tester.getRect(_note('Privacy'));
+      final licenses = tester.getRect(find.byType(AboutLicensesPanel));
       // The kit's `gap: var(--s5)` between the blocks.
       expect(sources.top - hero.bottom, 20);
       expect(method.top - sources.bottom, 20);
@@ -81,6 +83,8 @@ void main() {
       expect(gann.width, hero.width);
       expect(method.width, hero.width);
       expect(privacy.top - advice.bottom, 20);
+      expect(licenses.top - privacy.bottom, 20);
+      expect(licenses.width, hero.width);
       expect(sources.width, hero.width);
       expect(advice.width, hero.width);
       expect(privacy.width, hero.width);
@@ -214,6 +218,24 @@ void main() {
       expect(tester.takeException(), isNull, reason: 'width $width');
       expect(find.byType(AboutNote), findsNWidgets(2));
     }
+  });
+
+  testWidgets('the Hebrew screen ends with the Hebrew licenses title over '
+      'Latin tags', (tester) async {
+    await pumpAt(
+      tester,
+      const AboutScreen(),
+      width: 1440,
+      height: 900,
+      locale: const Locale('he'),
+      scroll: false,
+    );
+    expect(find.text('רישיונות קוד פתוח'), findsOneWidget);
+    expect(find.text('Swiss Ephemeris \u00B7 AGPL'), findsOneWidget);
+    final licenses = tester.getRect(find.byType(AboutLicensesPanel));
+    final privacy = tester.getRect(_note('פרטיות'));
+    expect(licenses.top, greaterThan(privacy.bottom));
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('the Privacy block keeps the kit text', (tester) async {

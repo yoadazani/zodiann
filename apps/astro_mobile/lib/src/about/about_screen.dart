@@ -3,6 +3,7 @@ import 'package:shared_ui/shared_ui.dart';
 
 import 'about_gann_panel.dart';
 import 'about_hero.dart';
+import 'about_licenses_panel.dart';
 import 'about_method_panel.dart';
 import 'about_note.dart';
 import 'about_sources_panel.dart';
@@ -12,9 +13,9 @@ import 'build_date.dart';
 ///
 /// For now it holds the [AboutHero], the Computation sources panel
 /// (ZOD-ABT-002), the Method settings panel (ZOD-ABT-003), the Gann method
-/// panel (ZOD-ABT-004), the Not advice notice (ZOD-ABT-005) and the Privacy
-/// block (ZOD-ABT-006), in one column; the other blocks, and the kit's
-/// two-column desktop grid, arrive with the About tasks that follow. The
+/// panel (ZOD-ABT-004), the Not advice notice (ZOD-ABT-005), the Privacy block
+/// (ZOD-ABT-006) and the Open-source licenses panel (ZOD-ABT-007), in one
+/// column; the kit's two-column desktop grid is not built yet. The
 /// screen draws no title: the top bar does (`screenAboutTitle`). The page
 /// frame is the Settings screen's: content at most 1180 wide, centred, with
 /// the layout's gutter, below the top bar.
@@ -78,6 +79,8 @@ class AboutScreen extends StatelessWidget {
                       title: l.aboutPrivacyTitle,
                       text: l.aboutPrivacyText,
                     ),
+                    const SizedBox(height: ZodiannSpace.s5),
+                    const AboutLicensesPanel(),
                   ],
                 ),
               ),
