@@ -98,3 +98,9 @@ Tests first in `test/about/about_gann_panel_test.dart` (`pumpAt` from `test/supp
 - Verdict: needs user decision (no Critical or Important finding). Round 1 findings I1 to I6 and M1 to M4 confirmed resolved. The reviewer ran a scratch check of the D7 test over k = 1 to 12 (no mismatches; `angle` and `stepsFromAxis` are non-null for every n in a ring; the floating-point `% 22.5` comparison is exact) and confirmed the consumed contracts exist.
 - M1 applied (the D7 test moves to its own file so it can be run green on its own; the compile failure is stated correctly). M2 applied (the Task 2 RED run now follows the last test bullet).
 - Open items: the three owner decisions (colour words, formula notation, two-column grid).
+
+### Independent whole-branch review (after implementation)
+
+- Verdict: approve. No Critical or Important finding. Checked the formula and the conditions against the specification operand by operand, the LTR and RTL behaviour, the screen-reader semantics, kit fidelity, the ARB parity and the scope.
+- Minor, applied: the swatch is asserted inside its own row, the fills are pinned to the colour tokens apart from the style functions, the mark size (11) is asserted, and a comment is reflowed. Noted, not changed: the long screen-test name; the formula label reads the symbols by the screen reader's own dictionary (the plan's typographic default).
+- Verification on the host and on a phone is recorded in PROGRESS (code head `5c8fc42`).

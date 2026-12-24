@@ -6,7 +6,7 @@
 - **Category:** [About & Sources](../README.md#about) (`about/`)
 - **Phase:** Phase 4
 - **Priority:** Low
-- **Status:** Not Started
+- **Status:** Done
 - **Scope:** MVP
 
 ## Description
@@ -23,8 +23,8 @@ Build the formula-set display explaining the spiral/angle/highlight rules in pla
 
 ## Acceptance Criteria
 
-- [ ] Formula block matches the spec's "Gann spiral" formulas exactly.
-- [ ] Formula block itself stays LTR in the Hebrew build (consistent with the square never mirroring), while surrounding prose is translated and correctly directional.
+- [x] Formula block matches the spec's "Gann spiral" formulas exactly.
+- [x] Formula block itself stays LTR in the Hebrew build (consistent with the square never mirroring), while surrounding prose is translated and correctly directional.
 
 ## Dependencies
 
@@ -39,7 +39,10 @@ Build the formula-set display explaining the spiral/angle/highlight rules in pla
 
 ## Notes
 
-_No additional notes._
+- **Built on the host and checked on a phone (2026-12-24; plan `docs/plans/ZOD-ABT-004-gann-method-block.md`).** `AboutGannPanel` shows the translated sentence, the literal formula block and the three conditions beside the square's own swatches, in one column after Method settings (the kit's two-column desktop grid is not built; the owner chose one column for now, to be done after ZOD-ABT-007).
+- **Criterion 1 is read as the same four formulas with the same operands and operators, in the mockup's typographic notation** (⌈ ⌉, √, ÷, ², −), not the specification's ASCII `ceil`, `sqrt`, `/` (owner choice). `about_gann_panel_test.dart` pins the text; `about_gann_classification_test.dart` ties the printed conditions to the specification's meaning (axes at multiples of 90°, diagonals 45°, eighths 22.5°) over rings 1 to 12 and to `gann_core`.
+- **The swatches carry the label; no colour words are printed** (owner choice, as the mockup). Each legend row has a screen-reader label made of the existing legend name and the condition ("Axes: i mod 2k = 0"); the `+` and `×` marks are not read apart.
+- **Criterion 2 is met:** the formula block and the conditions are left to right and left-aligned in the Hebrew build; the sentence and the head are translated and right to left; the legend follows the language direction. The `⌈ ⌉` brackets come from Noto Sans Symbols by fallback (not in IBM Plex); they render on the host and on the phone, a little shorter than Plex's capitals.
 
 ---
 
