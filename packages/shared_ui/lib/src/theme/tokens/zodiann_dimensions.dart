@@ -131,6 +131,11 @@ abstract final class ZodiannSize {
   /// `.tbl th` `padding: 10px var(--s4)`).
   static const double tableHeaderPadding = 10.0;
 
+  /// Table cell with `ZodiannTableCellAlign.top`: block padding above and
+  /// below the cell's text (about.html `.tbl td { padding-block: 10px }`).
+  /// Not [tableHeaderPadding], which is the header's.
+  static const double tableCellBlockPadding = 10.0;
+
   /// Compact table density: inline padding of every cell and header label
   /// (wheel.html's `padding-inline: 10px` below 1100 px; regular is
   /// [ZodiannSpace.s4]).

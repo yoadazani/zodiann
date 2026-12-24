@@ -1186,4 +1186,53 @@ class ZodiannLocalizationsEn extends ZodiannLocalizations {
   @override
   String get aboutNotAdviceText =>
       'Zodiann computes positions and geometry. It does not interpret them, and nothing in the app or its exports is a recommendation to buy or sell.';
+
+  @override
+  String get aboutSourcesTitle => 'Computation sources';
+
+  @override
+  String get aboutSourcesColSource => 'Source';
+
+  @override
+  String get aboutSourcesColRole => 'Role';
+
+  @override
+  String get aboutSourcesColAccuracy => 'Accuracy';
+
+  @override
+  String get aboutSourceSwissName => 'Swiss Ephemeris, JPL data files';
+
+  @override
+  String get aboutSourceSwissRole => 'Primary source';
+
+  @override
+  String get aboutSourceSwissAccuracy => 'Sub-arcsecond';
+
+  @override
+  String get aboutSourceMoshierName => 'Swiss Ephemeris, Moshier';
+
+  @override
+  String get aboutSourceMoshierRole =>
+      'When the files are missing, with a message';
+
+  @override
+  String get aboutSourceMoshierAccuracy => 'Lower than the files';
+
+  @override
+  String get aboutSourceEngineName => 'astronomy-engine';
+
+  @override
+  String get aboutSourceEngineRole => 'Backup and test comparison';
+
+  @override
+  String get aboutSourceEngineAccuracy => 'An arcminute or better';
+
+  @override
+  String get aboutSourceHorizonsName => 'JPL Horizons';
+
+  @override
+  String get aboutSourceHorizonsRole => 'Reference data for tests only';
+
+  @override
+  String get aboutSourceHorizonsAccuracy => 'The reference';
 }

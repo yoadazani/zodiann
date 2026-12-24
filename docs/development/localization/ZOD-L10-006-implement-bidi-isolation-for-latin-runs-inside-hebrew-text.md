@@ -41,6 +41,7 @@ Wrap every Latin-script run (proper nouns, library names, timezone identifiers, 
 ## Notes
 
 - **From ZOD-L10-007 (2026-11-14):** sign, body and aspect names are Hebrew words in Hebrew, but they sit next to Latin runs (glyphs, degrees). Isolate those runs as L-7 requires.
+- **From ZOD-ABT-002 (2026-12-24):** the About "Computation sources" table now exists (`apps/astro_mobile/lib/src/about/about_sources_panel.dart`; keys `aboutSource{Swiss,Moshier,Engine,Horizons}Name` and the other cells), in plain text. ZOD-ABT-002 and this task depend on each other, and this task closes ZOD-ABT-002 criterion 2. Isolate the Latin names (`Swiss Ephemeris`, `Moshier`, `JPL`, `astronomy-engine`, `JPL Horizons`) **at render time** (a widget or helper), not by changing the ARB strings, so the kit-exact copy test `apps/astro_mobile/test/about/about_sources_copy_test.dart` stays valid. The unisolated render puts the comma after "Swiss Ephemeris" at the wrong end of the Hebrew row ("Swiss Ephemeris, קובצי JPL"). Setting this task Done also lets ZOD-ABT-002 be set Done.
 
 ---
 

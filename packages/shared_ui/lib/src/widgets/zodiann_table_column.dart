@@ -23,6 +23,22 @@ enum ZodiannTableDensity {
   compact,
 }
 
+/// How a table's cells sit vertically in a row (the kit's `.tbl td`).
+///
+/// [center] is the default: a one-line, nowrap cell centred in the 44 high
+/// row, ellipsized when too long. [top] is for a table whose cells wrap
+/// (about.html `.tbl td { white-space: normal; padding-block: 10px;
+/// vertical-align: top }`): every cell starts at the row's top plus
+/// `ZodiannSize.tableCellBlockPadding`, wraps to as many lines as it needs,
+/// and the row grows to the tallest cell (never below the 44 minimum).
+enum ZodiannTableCellAlign {
+  /// Centred in a one-line, 44 high row (the default).
+  center,
+
+  /// Top-aligned, wrapping, with block padding; the row grows to fit.
+  top,
+}
+
 /// One column of a [ZodiannTable]: its header [label], the edge its cells
 /// align to, and its width, declared rather than measured from content.
 ///

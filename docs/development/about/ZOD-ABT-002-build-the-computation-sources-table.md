@@ -6,7 +6,7 @@
 - **Category:** [About & Sources](../README.md#about) (`about/`)
 - **Phase:** Phase 4
 - **Priority:** Medium
-- **Status:** Not Started
+- **Status:** In Progress (criterion 2 open until ZOD-L10-006)
 - **Scope:** MVP
 
 ## Description
@@ -40,7 +40,9 @@ Build the table listing each position source's role and accuracy, matching Appen
 
 ## Notes
 
-_No additional notes._
+- **Built on the host (2026-12-24; plan `docs/plans/ZOD-ABT-002-computation-sources-table.md`).** `AboutSourcesPanel` shows the four rows in the mockup's wording (`about.html` `src`), English and Hebrew, under the About hero. Criterion 1 is met, read as: the same four rows and meaning as the specification's "Data sources, in order of priority" table, with the wording of the mockup and of this task file (shorter than the specification's) and no Limitation column.
+- **Criterion 2 is open and belongs to ZOD-L10-006.** ZOD-ABT-002 and ZOD-L10-006 depend on each other, and ZOD-L10-006 also needs ZOD-L10-004. This task ships plain text; the four Latin names are not isolated in the Hebrew build yet, so a mixed row can show the comma or the word order out of place (seen in the render). ZOD-L10-006 isolates them at render time. This task stays In Progress until then; do not mark it Done from the panel alone.
+- **Shared table change.** The table needed top-aligned, wrapping cells (the kit's `.tbl td` here), so `ZodiannTable` and `ZodiannTableRow` gained an opt-in `cellAlign: ZodiannTableCellAlign.top` and a `ZodiannSize.tableCellBlockPadding` token (10). The default is unchanged; ZOD-ABT-003 reuses it.
 
 ---
 

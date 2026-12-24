@@ -349,6 +349,22 @@ void main() {
     expect(css, contains('inset 3px 0 0 var(--accent)'), reason: 'bar width');
   });
 
+  // ZOD-ABT-002: the wrapping, top-aligned table cell's block padding (the
+  // About sources table, about.html `.tbl td`). Separate from the header's.
+  test("the table cell's block padding", () {
+    final about = File('../../design-reference/zodiann/_source/about.html')
+        .readAsStringSync();
+    expect(
+      about,
+      contains(
+        '.tbl td { white-space: normal; '
+        'padding-block: ${ZodiannSize.tableCellBlockPadding.toInt()}px;',
+      ),
+      reason: 'about.html .tbl td padding-block',
+    );
+    expect(ZodiannSize.tableCellBlockPadding, 10);
+  });
+
   // ZOD-UI-013: the dialog's width, padding and gaps (kit.css `.dialog`).
   test("the dialog's width, padding and gaps are the kit's", () {
     final css = _kitCss();
