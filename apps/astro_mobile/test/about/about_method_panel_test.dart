@@ -113,13 +113,13 @@ void main() {
     },
   );
 
-  testWidgets('phone: columns share 2 : 3 (provisional, D5)', (tester) async {
+  testWidgets('phone: columns share 1 : 3 (the mockup, D5)', (tester) async {
     await _pump(tester, 390);
     final panel = tester.getRect(find.byType(AboutMethodPanel));
     final x1 = tester.getTopLeft(find.text('Parameter')).dx;
     final x2 = tester.getTopLeft(find.text('Value')).dx;
     final w = panel.width - 2;
-    expect(x2 - x1, closeTo(w * 2 / 5, 1));
+    expect(x2 - x1, closeTo(w / 4, 1));
   });
 
   testWidgets('text scale 2 at phone and desktop widths: no overflow', (

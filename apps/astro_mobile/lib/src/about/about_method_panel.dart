@@ -23,9 +23,10 @@ class AboutMethodPanel extends StatelessWidget {
   // 1 : 3 (the Parameter text "Reference frame" wraps).
   static const List<double> _flex = [1, 3];
 
-  // No phone mockup exists for this table; 2 : 3 is settled against the render
+  // The phone mockup gives the Parameter column the same quarter (its names wrap
+  // to two lines); the share is settled against that render
   // (plan D5) and a test pins it.
-  static const List<double> _phoneFlex = [2, 3];
+  static const List<double> _phoneFlex = [1, 3];
 
   @override
   Widget build(BuildContext context) {
