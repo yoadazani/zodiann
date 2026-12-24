@@ -19,7 +19,8 @@ void main() {
     tester.platformDispatcher.localesTestValue = const [Locale('en')];
     addTearDown(tester.platformDispatcher.clearAllTestValues);
     await tester.runAsync(
-      () => app.startZodiann(ephemeris: FakeEphemerisDependencies().dependencies),
+      () =>
+          app.startZodiann(ephemeris: FakeEphemerisDependencies().dependencies),
     );
     await tester.pump();
 

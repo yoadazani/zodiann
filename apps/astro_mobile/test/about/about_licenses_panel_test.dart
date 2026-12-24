@@ -4,7 +4,6 @@
 // Swiss Ephemeris attribution sentence.
 import 'package:astro_mobile/src/about/about_licenses_panel.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
@@ -181,11 +180,15 @@ void main() {
     final handle = tester.ensureSemantics();
     await _pump(tester, 1440);
     final title = tester.getSemantics(find.text('Open-source licenses'));
-    expect(title.hasFlag(SemanticsFlag.isHeader), isTrue);
+    expect(title.getSemanticsData().flagsCollection.isHeader, isTrue);
     for (final label in _chips) {
       final s = tester.getSemantics(_tag(label));
       expect(s.label, label);
-      expect(s.hasFlag(SemanticsFlag.hasEnabledState), isFalse, reason: label);
+      expect(
+        s.getSemanticsData().flagsCollection.isButton,
+        isFalse,
+        reason: label,
+      );
       expect(s.getSemanticsData().hasAction(SemanticsAction.tap), isFalse);
     }
     final l = ZodiannLocalizations.of(
