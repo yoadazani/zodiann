@@ -132,6 +132,8 @@ Verified record of actual development state. See `docs/development/TASKS.md` for
 | ZOD-SQR-011 | Implement keyboard cell-selection navigation | Done | Code head `360b449`: lint, architecture 347, `shared_ui` 1093, `feature_square` 649, `astro_mobile` 389; independent review; TalkBack confirmed on an Android phone |
 
 ## Current Task
+- **ZOD-ABT-002 (Computation sources table): planning; plan written and reviewed (two plan-review rounds), awaiting the owner's approval; nothing implemented.** Plan: `docs/plans/ZOD-ABT-002-computation-sources-table.md`. Branch `task/ZOD-ABT-002-build-the-computation-sources-table`. Scope: the About "Computation sources" panel (kit rows, English and Hebrew), plus an opt-in top-aligned wrapping mode for the shared table row. Criterion 2 (Hebrew bidi isolation) is left to ZOD-L10-006 by the owner (the two tasks depend on each other), so the task will stay In Progress until then.
+
 - **ZOD-ABT-005 (Not advice notice): In progress. The About-page portion is implemented, independently reviewed and verified on the host and on a phone (code head `cb2c241`); criterion 2 (the disclaimer in the Excel export) is pending ZOD-XLS-006.** Plan: `docs/plans/ZOD-ABT-005-not-advice-notice.md` (two plan-review rounds, no open findings; one independent whole-branch review: no findings). Branch `task/ZOD-ABT-005-build-the-not-advice-notice`. Delivered: `AboutNote` with the alert icon between the hero and the Privacy block; the kit copy in English and Hebrew; the disclaimer requirement filed on ZOD-XLS-006 and ZOD-XLS-017. Remaining: criterion 2 through ZOD-XLS-006.
 
 - **ZOD-ABT-006 (Privacy statement block): implemented, independently reviewed and verified on the host and on a Galaxy A51 through `com.zodiann.app.devicetest` (code head `a443520`); Done.** Plan: `docs/plans/ZOD-ABT-006-privacy-statement-block.md` (two plan-review rounds; one independent whole-branch review: no Critical or Important findings, three Minor test and format findings applied). Branch `task/ZOD-ABT-006-build-the-privacy-statement-block` (from `main` @ `6674fcf`). `AboutNote` and the Privacy block on `AboutScreen`; owner decision: "this device" is plain text, as the mockup. Phone: About in Hebrew dark, as the mockup.
@@ -1571,6 +1573,8 @@ ZOD-FND-001, final run on 2026-11-12 (Flutter 3.50.0 / Dart 3.14.0 via FVM):
 - Pure-Dart members inherit `lints` without declaring it (works via the shared resolution).
 
 ## Git State
+
+- **ZOD-ABT-002:** branch `task/ZOD-ABT-002-build-the-computation-sources-table` (from `main` @ `689b984`); planning only, plan committed, not pushed; no PR.
 
 - **ZOD-ABT-005:** branch `task/ZOD-ABT-005-build-the-not-advice-notice` (from `main` @ `e6bcd12`); code head `cb2c241` (later commits change documents only); About-page portion implemented, reviewed and verified on the host; pushed; [PR #172](https://github.com/yoadazani/zodiann/pull/172) (open, not merged; Core, Full suite, Lint and GitGuardian checks passed). The two untracked `tool/ui016_preview.dart` and `ui017_preview.dart` are left untouched and are not staged.
 

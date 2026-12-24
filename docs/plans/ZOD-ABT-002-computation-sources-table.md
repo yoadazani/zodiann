@@ -52,8 +52,9 @@ Sequential, native (`executing-plans`). No independent work: the table change fe
 ### Task 2: Shared table, top-aligned wrapping cells (TDD)
 
 - [ ] Read `zodiann_table.dart` and `zodiann_table_column.dart` and the existing table tests and goldens first; list every consumer (`wheel_positions_table.dart`, `wheel_crossing_results.dart`).
+- [ ] Token test first: in `packages/shared_ui/test/theme/dimensions_test.dart` add a case asserting `ZodiannSize.tableCellBlockPadding == 10` and that `about.html` has `.tbl td { … padding-block: 10px …}`; run: fail; then add the token with its doc comment.
 - [ ] Tests first in `packages/shared_ui/test/widgets/` (beside the existing table tests): in the new mode a cell of two lines and a cell of one line both start at the row's top plus 10; the row height is the tallest cell plus 20 and never below the existing minimum; a wrapped cell is not ellipsized; the divider and last-row rule are unchanged; in RTL the start edge mirrors. In the default mode a regression test pins the existing geometry (row 44, centred cells). Run: fail.
-- [ ] Implement the opt-in (D3), doc comments included. Run: pass. Add the golden spec for the new mode; regenerate only that golden (`MANIFEST.sha256` and `UPDATES.md` per the harness rules) and confirm no existing golden changed. Run `packages/shared_ui` tests, then the `feature_wheel` tests (consumers), one package at a time.
+- [ ] Implement the opt-in (D3), doc comments included. Run: pass. Add a case (four images) to the existing `tableSpec` in `specs/display_specs.dart`; regenerate only those four, update `MANIFEST.sha256` and `UPDATES.md` per the harness rules, and confirm the existing `ZodiannTable/states.*` images are unchanged. Run `packages/shared_ui` tests, then the `feature_wheel` tests (consumers), one package at a time.
 
 ### Task 3: The panel and the screen (TDD)
 
@@ -93,3 +94,9 @@ Tests first in `test/about/about_sources_panel_test.dart` and `about_screen_test
 - I2 applied: compact density is `ZodiannTableDensity.compact` on `ZodiannLayout.phone`, otherwise regular; the kit's 12 px at 700 px differs and is accepted and recorded; no new density (D4).
 - M1 applied: the golden case is four images added to the existing table spec in `display_specs.dart`. M2 applied: the 44 px minimum height is a stated, recorded deviation (D3, Task 4). M3 applied: ZOD-L10-006 isolates at render time, not in the ARB strings. M4 applied: Status "In Progress (criterion 2 open until ZOD-L10-006)" in the task file and `TASKS.md`.
 - N1 (needs user decision) resolved by the product owner, 2026-12-24: mockup wording, three columns, no Limitation column; criterion 1 is read as "the same four rows and meaning as the spec, wording per the mockup and the task file" (D2).
+
+### Round 2
+
+- Verdict: approve. No Critical or Important findings; I1, I2, M1 to M4 and N1 verified resolved against the code; no stale wording.
+- M5 applied: Task 2 starts with the token test in `test/theme/dimensions_test.dart`, then the token. M6 applied: Task 2's golden step names the existing `tableSpec` and its four images.
+- Open items: none.
