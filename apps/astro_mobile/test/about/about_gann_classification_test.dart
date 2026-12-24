@@ -11,9 +11,11 @@ void main() {
     var cells = 0;
     for (var k = 1; k <= 12; k++) {
       // The whole ring k: 8k cells, (2k-1)^2 + 1 through (2k+1)^2.
-      for (var n = (2 * k - 1) * (2 * k - 1) + 1;
-          n <= (2 * k + 1) * (2 * k + 1);
-          n++) {
+      for (
+        var n = (2 * k - 1) * (2 * k - 1) + 1;
+        n <= (2 * k + 1) * (2 * k + 1);
+        n++
+      ) {
         final cell = spiralCell(n);
         final i = cell.stepsFromAxis!;
         final angle = cell.angle!;
@@ -25,11 +27,7 @@ void main() {
         // The panel's printed conditions.
         expect(i % (2 * k) == 0, axis, reason: reason);
         expect(i % k == 0 && i % (2 * k) != 0, diagonal, reason: reason);
-        expect(
-          (2 * i) % k == 0 && i % k != 0,
-          eighth,
-          reason: reason,
-        );
+        expect((2 * i) % k == 0 && i % k != 0, eighth, reason: reason);
 
         // The classifier agrees with the specification's meaning.
         final category = classifyHighlight(cell);
