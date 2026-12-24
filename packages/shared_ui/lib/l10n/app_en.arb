@@ -1436,5 +1436,9 @@
   "aboutPrivacyTitle": "Privacy",
   "@aboutPrivacyTitle": { "description": "About: title of the Privacy block (kit.js privacy; ZOD-ABT-006)." },
   "aboutPrivacyText": "No account, no network access, no analytics. Settings and saved squares stay on this device.",
-  "@aboutPrivacyText": { "description": "About: the Privacy block's fixed sentence (kit.js privacyText; DATA-5 to DATA-8). Plain text, no emphasis or link, as the reference (ZOD-ABT-006)." }
+  "@aboutPrivacyText": { "description": "About: the Privacy block's fixed sentence (kit.js privacyText; DATA-5 to DATA-8). Plain text, no emphasis or link, as the reference (ZOD-ABT-006)." },
+  "aboutNotAdviceTitle": "Not advice",
+  "@aboutNotAdviceTitle": { "description": "About: title of the Not advice notice (kit.js disclaimer; R-5; ZOD-ABT-005)." },
+  "aboutNotAdviceText": "Zodiann computes positions and geometry. It does not interpret them, and nothing in the app or its exports is a recommendation to buy or sell.",
+  "@aboutNotAdviceText": { "description": "About: the Not advice notice's fixed sentence (kit.js disclaimerText; R-5). The Excel Details sheet carries the same sentence (ZOD-XLS-006, ZOD-ABT-005)." }
 }

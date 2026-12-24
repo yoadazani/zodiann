@@ -1179,4 +1179,11 @@ class ZodiannLocalizationsEn extends ZodiannLocalizations {
   @override
   String get aboutPrivacyText =>
       'No account, no network access, no analytics. Settings and saved squares stay on this device.';
+
+  @override
+  String get aboutNotAdviceTitle => 'Not advice';
+
+  @override
+  String get aboutNotAdviceText =>
+      'Zodiann computes positions and geometry. It does not interpret them, and nothing in the app or its exports is a recommendation to buy or sell.';
 }

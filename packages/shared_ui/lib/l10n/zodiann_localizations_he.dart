@@ -1182,4 +1182,11 @@ class ZodiannLocalizationsHe extends ZodiannLocalizations {
   @override
   String get aboutPrivacyText =>
       'בלי חשבון, בלי גישה לרשת ובלי אנליטיקה. ההגדרות והריבועים השמורים נשארים במכשיר.';
+
+  @override
+  String get aboutNotAdviceTitle => 'לא ייעוץ';
+
+  @override
+  String get aboutNotAdviceText =>
+      'Zodiann מחשבת מיקומים וגאומטריה. היא לא מפרשת אותם, ושום דבר באפליקציה או בקבצים המיוצאים אינו המלצה לקנות או למכור.';
 }
