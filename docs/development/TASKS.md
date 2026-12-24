@@ -284,7 +284,7 @@ Design reference for this whole section: `design-reference/zodiann/screens/05-ab
 |---|---|---|---|
 | ZOD-ABT-001 | [Build the About screen hero](about/ZOD-ABT-001-build-the-about-screen-hero.md) | Medium | Done (see task notes) |
 | ZOD-ABT-002 | [Build the Computation sources table](about/ZOD-ABT-002-build-the-computation-sources-table.md) | Medium | In Progress (criterion 2 open until ZOD-L10-006) |
-| ZOD-ABT-003 | [Build the Method settings table](about/ZOD-ABT-003-build-the-method-settings-table.md) | Medium | Not Started |
+| ZOD-ABT-003 | [Build the Method settings table](about/ZOD-ABT-003-build-the-method-settings-table.md) | Medium | In Progress (criterion 1 live node/source clause open until ZOD-SET-006) |
 | ZOD-ABT-004 | [Build the Gann method explanation block](about/ZOD-ABT-004-build-the-gann-method-explanation-block.md) | Low | Not Started |
 | ZOD-ABT-005 | [Build the "Not advice" notice](about/ZOD-ABT-005-build-the-not-advice-notice.md) | High | In progress (About page done; criterion 2 pending ZOD-XLS-006) |
 | ZOD-ABT-006 | [Build the Privacy statement block](about/ZOD-ABT-006-build-the-privacy-statement-block.md) | Medium | Done (host and phone) |
