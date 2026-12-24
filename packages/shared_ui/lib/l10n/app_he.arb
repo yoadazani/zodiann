@@ -666,6 +666,8 @@
   "settingsDataDeleteBusyTitle": "פעולה אחרת מתבצעת",
   "settingsDataDeleteBusyMessage": "לא נמחק דבר, כי ייבוא עדיין מתבצע. המתינו לסיומו ונסו שוב.",
   "aboutVersion": "גרסה {version}",
+  "aboutPrivacyTitle": "פרטיות",
+  "aboutPrivacyText": "בלי חשבון, בלי גישה לרשת ובלי אנליטיקה. ההגדרות והריבועים השמורים נשארים במכשיר.",
   "aboutBuildDate": "בנייה {date}",
   "aboutPurpose": "כלי מדויק למחזורי זמן: מיקומי כוכבים אמיתיים על גלגל המזלות, וריבוע התשע של גאן שבו כל תא הוא מספר, יום או בלוק של 4 שעות."
 }

@@ -2,6 +2,7 @@
 // gutter and the top inset the Settings screen uses) around the hero, and the
 // route that shows it. The Sources and Method sections are later tasks.
 import 'package:astro_mobile/src/about/about_hero.dart';
+import 'package:astro_mobile/src/about/about_note.dart';
 import 'package:astro_mobile/src/about/about_screen.dart';
 import 'package:astro_mobile/src/about/build_date.dart';
 import 'package:astro_mobile/src/navigation/app_route.dart';
@@ -52,6 +53,51 @@ void main() {
     final hero = tester.getRect(find.byType(AboutHero));
     expect(hero.left, closeTo(16, 0.01));
     expect(hero.right, closeTo(390 - 16, 0.01));
+  });
+
+  testWidgets('the Privacy block follows the hero, with the kit text', (
+    tester,
+  ) async {
+    await _pump(tester, 1440);
+    final hero = tester.getRect(find.byType(AboutHero));
+    final note = tester.getRect(find.byType(AboutNote));
+    // The kit's `gap: var(--s5)` between the blocks.
+    expect(note.top - hero.bottom, 20);
+    expect(note.width, hero.width);
+    expect(find.text('Privacy'), findsOneWidget);
+    expect(
+      find.text(
+        'No account, no network access, no analytics. Settings and saved '
+        'squares stay on this device.',
+      ),
+      findsOneWidget,
+    );
+    final panel = tester.getRect(find.byKey(const ValueKey('about-page')));
+    expect(panel.width, 1440);
+  });
+
+  testWidgets('Privacy block on a phone is full width, no overflow', (
+    tester,
+  ) async {
+    await _pump(tester, 390);
+    expect(tester.takeException(), isNull);
+    final note = tester.getRect(find.byType(AboutNote));
+    expect(note.left, closeTo(16, 0.01));
+    expect(note.right, closeTo(390 - 16, 0.01));
+  });
+
+  testWidgets('Privacy block in Hebrew shows the Hebrew kit text', (
+    tester,
+  ) async {
+    await _pump(tester, 1440, lang: 'he');
+    expect(find.text('פרטיות'), findsOneWidget);
+    expect(
+      find.text(
+        'בלי חשבון, בלי גישה לרשת ובלי אנליטיקה. ההגדרות והריבועים השמורים '
+        'נשארים במכשיר.',
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('Hebrew lays out without overflow', (tester) async {

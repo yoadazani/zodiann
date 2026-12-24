@@ -1432,5 +1432,9 @@
     }
   },
   "aboutPurpose": "A precise instrument for time cycles: real planet positions on a zodiac wheel, and the Gann Square of Nine where every cell is a number, a day or a 4-hour block.",
-  "@aboutPurpose": { "description": "About hero: the one-sentence purpose (kit.js aboutLead), without a serial comma as in the reference screenshot (ZOD-ABT-001)." }
+  "@aboutPurpose": { "description": "About hero: the one-sentence purpose (kit.js aboutLead), without a serial comma as in the reference screenshot (ZOD-ABT-001)." },
+  "aboutPrivacyTitle": "Privacy",
+  "@aboutPrivacyTitle": { "description": "About: title of the Privacy block (kit.js privacy; ZOD-ABT-006)." },
+  "aboutPrivacyText": "No account, no network access, no analytics. Settings and saved squares stay on this device.",
+  "@aboutPrivacyText": { "description": "About: the Privacy block's fixed sentence (kit.js privacyText; DATA-5 to DATA-8). Plain text, no emphasis or link, as the reference (ZOD-ABT-006)." }
 }
