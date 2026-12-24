@@ -6,7 +6,7 @@
 - **Category:** [About & Sources](../README.md#about) (`about/`)
 - **Phase:** Phase 4
 - **Priority:** Medium
-- **Status:** Not Started
+- **Status:** In Progress (criterion 1 live node/source clause open until ZOD-SET-006)
 - **Scope:** MVP
 
 ## Description
@@ -40,7 +40,10 @@ Build the table documenting the fixed computation parameters (viewpoint, positio
 
 ## Notes
 
-_No additional notes._
+- **Built on the host and checked on a phone (2026-12-24; plan `docs/plans/ZOD-ABT-003-method-settings-table.md`).** `AboutMethodPanel` shows the seven rows in the mockup's wording (`about.html` `meth`), English and Hebrew, under the Computation sources panel, through the shared `AboutTablePanel` (extracted from ABT-002's panel; its tests are unchanged). Criterion 1 is read as ABT-002 read its own: the same seven rows and meaning as the specification's "Computation settings that must be fixed and documented" table, in the mockup's shorter wording ("Geocentric" without "(from the center of the Earth)", "Lunar node" for "Ascending node", "Mean" for "Mean by default, true as a setting option", "ΔT" for "delta T") and without the Note column. This is a reading, not a change to the criterion.
+- **Criterion 1 is open in one clause and belongs to ZOD-SET-006.** The table shows fixed values (Mean node, Geocentric) because the app has no node-type or ephemeris-source setting yet. When ZOD-SET-006 adds them, the Lunar node value (and any source shown) must read the live setting. This task stays In Progress until then; do not mark it Done from the panel alone.
+- **Criterion 2 is met.** The Date range row keeps the specification's phrasing ("The coverage of the packaged data files. Outside it, a message replaces the result") and no Method value contains a digit (`about_method_copy_test.dart`), although ZOD-FND-011 fixed the range; the range lives in `SupportedDateRange` only (D22).
+- **Hebrew:** "UTC" and "ΔT" sit unisolated inside the Hebrew Time row (the render and the phone show "(ΔT)" at the line start); ZOD-L10-006 may isolate them at render time. This task does not wait for it.
 
 ---
 

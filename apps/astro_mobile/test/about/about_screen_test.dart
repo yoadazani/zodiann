@@ -1,7 +1,8 @@
 // ZOD-ABT-001: the About screen's page frame (kit `.content`, max 1180, the
 // gutter and the top inset the Settings screen uses) around the hero, and the
-// route that shows it. The Sources and Method sections are later tasks.
+// route that shows it. The Sources and Method panels are ZOD-ABT-002 and 003.
 import 'package:astro_mobile/src/about/about_hero.dart';
+import 'package:astro_mobile/src/about/about_method_panel.dart';
 import 'package:astro_mobile/src/about/about_note.dart';
 import 'package:astro_mobile/src/about/about_screen.dart';
 import 'package:astro_mobile/src/about/about_sources_panel.dart';
@@ -61,24 +62,28 @@ void main() {
     expect(hero.right, closeTo(390 - 16, 0.01));
   });
 
-  testWidgets('the blocks run hero, sources, Not advice, Privacy, 20 apart', (
-    tester,
-  ) async {
-    await _pump(tester, 1440);
-    final hero = tester.getRect(find.byType(AboutHero));
-    final sources = tester.getRect(find.byType(AboutSourcesPanel));
-    final advice = tester.getRect(_note('Not advice'));
-    final privacy = tester.getRect(_note('Privacy'));
-    // The kit's `gap: var(--s5)` between the blocks.
-    expect(sources.top - hero.bottom, 20);
-    expect(advice.top - sources.bottom, 20);
-    expect(privacy.top - advice.bottom, 20);
-    expect(sources.width, hero.width);
-    expect(advice.width, hero.width);
-    expect(privacy.width, hero.width);
-    expect(find.byType(AboutNote), findsNWidgets(2));
-    expect(find.byType(AboutSourcesPanel), findsOneWidget);
-  });
+  testWidgets(
+    'the blocks run hero, sources, Method, Not advice, Privacy, 20 apart',
+    (tester) async {
+      await _pump(tester, 1440);
+      final hero = tester.getRect(find.byType(AboutHero));
+      final sources = tester.getRect(find.byType(AboutSourcesPanel));
+      final method = tester.getRect(find.byType(AboutMethodPanel));
+      final advice = tester.getRect(_note('Not advice'));
+      final privacy = tester.getRect(_note('Privacy'));
+      // The kit's `gap: var(--s5)` between the blocks.
+      expect(sources.top - hero.bottom, 20);
+      expect(method.top - sources.bottom, 20);
+      expect(advice.top - method.bottom, 20);
+      expect(method.width, hero.width);
+      expect(privacy.top - advice.bottom, 20);
+      expect(sources.width, hero.width);
+      expect(advice.width, hero.width);
+      expect(privacy.width, hero.width);
+      expect(find.byType(AboutNote), findsNWidgets(2));
+      expect(find.byType(AboutSourcesPanel), findsOneWidget);
+    },
+  );
 
   testWidgets('the sources panel keeps the 1180 cap and the phone gutter', (
     tester,
@@ -100,6 +105,30 @@ void main() {
     await _pump(tester, 1440, lang: 'he');
     expect(find.text('מקורות החישוב'), findsOneWidget);
     expect(find.text('Swiss Ephemeris, קובצי JPL'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the Method panel keeps the 1180 cap and the phone gutter', (
+    tester,
+  ) async {
+    await _pump(tester, 1440);
+    final desktop = tester.getRect(find.byType(AboutMethodPanel));
+    expect(desktop.width, lessThanOrEqualTo(1180 - 2 * 24));
+    expect(desktop.center.dx, closeTo(720, 0.01));
+    await _pump(tester, 390);
+    final phone = tester.getRect(find.byType(AboutMethodPanel));
+    expect(phone.left, closeTo(16, 0.01));
+    expect(phone.right, closeTo(390 - 16, 0.01));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the Method panel shows its Hebrew rows in Hebrew', (
+    tester,
+  ) async {
+    await _pump(tester, 1440, lang: 'he');
+    expect(find.text('הגדרות השיטה'), findsOneWidget);
+    expect(find.text('נקודת מבט'), findsOneWidget);
+    expect(find.text('לפי סימן המהירות מהאפמריס'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

@@ -54,6 +54,7 @@ Build the visible-bodies chips, aspect-orb steppers, lunar-node toggle, ephemeri
 ## Notes
 
 - **From ZOD-DAT-008 (2026-12-22):** a backup carries the settings as a key-value snapshot, and `BackupFile` (`apps/astro_mobile/lib/src/backup/backup_file.dart`) type-checks the keys the app owns (`theme`, `language`, `squareDefaultMode`, `squareDefaultSize`, `squareDefaultStepHours`). A key added here must be added to that map and its restore applied in `importBackupProvider` (`_showSettings`), or an import will not show it until the next launch.
+- **From ZOD-ABT-003 (2026-12-24):** the About "Method settings" table (`apps/astro_mobile/lib/src/about/about_method_panel.dart`) shows the lunar node as fixed text ("Mean", key `aboutMethodLunarNodeValue`) and no ephemeris source. When the node and source controls exist, the node type and source shown there must be read from the setting this task adds, never kept in a local copy (the export Details shows the same, per ZOD-ABT-003 criterion 1); until then ZOD-ABT-003 stays In Progress.
 - This task touches an item flagged **needing approval** in `design-reference/zodiann/DESIGN_DECISIONS.md` — confirm the interpretation above with the product owner before implementing.
 
 ---
