@@ -1172,4 +1172,11 @@ class ZodiannLocalizationsEn extends ZodiannLocalizations {
   @override
   String get aboutPurpose =>
       'A precise instrument for time cycles: real planet positions on a zodiac wheel, and the Gann Square of Nine where every cell is a number, a day or a 4-hour block.';
+
+  @override
+  String get aboutPrivacyTitle => 'Privacy';
+
+  @override
+  String get aboutPrivacyText =>
+      'No account, no network access, no analytics. Settings and saved squares stay on this device.';
 }

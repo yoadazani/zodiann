@@ -13,7 +13,7 @@
 ## Decisions
 
 - **D1 (product owner, 2026-12-24): "this device" is plain text.** The task text says "inline emphasis/link style per the mockup", but the mockup (kit source and all three screenshots) shows the whole sentence as one plain run: no emphasis, no link. The design reference outranks the task wording (specification order), so the sentence is a single `Text`. The task file gets a Notes line recording the discrepancy. No navigation target is invented.
-- **D2: the block's structure is the kit's `.panel.note`.** A `ZodiannPanel` (kit `padding: var(--s5)` = 20; the phone value is settled from the phone mockups in Task 4, fallback `ZodiannPanel`'s default of 16 on a phone) holding a two-column grid: the icon (auto width) and a column with the title and the text, 12 apart (`--s3`).
+- **D2: the block's structure is the kit's `.panel.note`.** A `ZodiannPanel` (kit `padding: var(--s5)` = 20; settled in Task 4: the kit has no phone override of `.note`, so 20 on a phone too, set explicitly) holding a two-column grid: the icon (auto width) and a column with the title and the text, 12 apart (`--s3`).
   - Icon: `ZodiannIcons.shield`, colour `accentStrong`, size the icon token default.
   - Title: the kit's `<b>` is the body size, bold (700), in `text` colour, 4 below. IBM Plex is bundled at 300, 400, 500 and 600 only, so the title is `textStyles.body` at `FontWeight.w600`, the heaviest bundled weight. Task 4 only confirms it visually.
   - Text: `text-2`, the small size (kit `--fs-sm`, 13), line height 1.55. A documented local derivation of the kit rule from `textStyles.small`/`body`, as the hero did, since no token role has 1.55.

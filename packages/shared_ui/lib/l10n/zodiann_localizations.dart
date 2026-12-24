@@ -1901,6 +1901,18 @@ abstract class ZodiannLocalizations {
   /// In en, this message translates to:
   /// **'A precise instrument for time cycles: real planet positions on a zodiac wheel, and the Gann Square of Nine where every cell is a number, a day or a 4-hour block.'**
   String get aboutPurpose;
+
+  /// About: title of the Privacy block (kit.js privacy; ZOD-ABT-006).
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy'**
+  String get aboutPrivacyTitle;
+
+  /// About: the Privacy block's fixed sentence (kit.js privacyText; DATA-5 to DATA-8). Plain text, no emphasis or link, as the reference (ZOD-ABT-006).
+  ///
+  /// In en, this message translates to:
+  /// **'No account, no network access, no analytics. Settings and saved squares stay on this device.'**
+  String get aboutPrivacyText;
 }
 
 class _ZodiannLocalizationsDelegate

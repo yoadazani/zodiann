@@ -1175,4 +1175,11 @@ class ZodiannLocalizationsHe extends ZodiannLocalizations {
   @override
   String get aboutPurpose =>
       'כלי מדויק למחזורי זמן: מיקומי כוכבים אמיתיים על גלגל המזלות, וריבוע התשע של גאן שבו כל תא הוא מספר, יום או בלוק של 4 שעות.';
+
+  @override
+  String get aboutPrivacyTitle => 'פרטיות';
+
+  @override
+  String get aboutPrivacyText =>
+      'בלי חשבון, בלי גישה לרשת ובלי אנליטיקה. ההגדרות והריבועים השמורים נשארים במכשיר.';
 }
