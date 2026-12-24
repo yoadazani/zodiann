@@ -6,7 +6,7 @@
 - **Category:** [About & Sources](../README.md#about) (`about/`)
 - **Phase:** Phase 4
 - **Priority:** High
-- **Status:** Not Started
+- **Status:** In progress (About page done on the host; criterion 2 pending ZOD-XLS-006)
 - **Scope:** MVP
 
 ## Description
@@ -24,7 +24,7 @@ Build the fixed disclaimer addressing R-5 (users mistaking a result for financia
 
 ## Acceptance Criteria
 
-- [ ] Notice text matches the reference screenshot's copy and tone.
+- [x] Notice text matches the reference screenshot's copy and tone.
 - [ ] The equivalent disclaimer is confirmed present somewhere in the Excel export (Details sheet), closing the loop on R-5's full mitigation — not just the About page.
 
 ## Dependencies
@@ -39,7 +39,8 @@ Build the fixed disclaimer addressing R-5 (users mistaking a result for financia
 
 ## Notes
 
-_No additional notes._
+- **About-page portion done on the host (2026-12-24; plan `docs/plans/ZOD-ABT-005-not-advice-notice.md`).** `AboutScreen` shows the notice between the hero and the Privacy block: `AboutNote` with the `alert` icon, the kit's English and Hebrew copy (`aboutNotAdviceTitle`, `aboutNotAdviceText`). Criterion 1 is met.
+- **Criterion 2 is pending ZOD-XLS-006.** The export has no disclaimer today: EX-3's field list, ZOD-XLS-006 and ZOD-XLS-017 had none. The gap is filed (2026-12-24, product-owner approved): ZOD-XLS-006 now requires the same sentence on the Details sheet, localized through ZOD-XLS-016, and ZOD-XLS-017 carries a cross-reference. This task stays In progress until ZOD-XLS-006 ships it; do not mark it Done from the About page alone.
 
 ---
 

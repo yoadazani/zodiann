@@ -39,7 +39,7 @@ No direct design reference applies — this is a messaging/validation task layer
 
 ## Notes
 
-_No additional notes._
+- **Cross-reference (ZOD-ABT-005, 2026-12-24).** The Details sheet also carries the fixed "Not advice" disclaimer (R-5), added to ZOD-XLS-006. It is not one of the three file limits and needs no toast; keep it apart from the limits text.
 
 ---
 
