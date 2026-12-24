@@ -75,3 +75,8 @@ Sequential, native (`executing-plans`). No independent work: one ARB pair and th
 - I1 applied: Task 2 names the existing tests that break with two `AboutNote`s and selects by title. I2 applied: the assertions are named (icons, Hebrew title and text). I3 applied: status is "In progress", not Done, and the dependency question goes to the user (Q1).
 - M1 applied: the XLS-006 criterion is worded as an R-5 addition. M2 applied: real paths and ARB insertion points.
 - Open items: Q1 (proceed with the unmet XLS-006 dependency, status, or split), Q2 (disclaimer on the Details sheet, wording).
+
+### Round 2
+
+- Verdict: no Critical, Important or Minor findings; I1, I2, I3, M1 and M2 verified resolved; no stale wording.
+- Open items: Q1 and Q2 (user decisions, above).
