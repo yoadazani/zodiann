@@ -6,7 +6,7 @@
 - **Category:** [About & Sources](../README.md#about) (`about/`)
 - **Phase:** Phase 4
 - **Priority:** Medium
-- **Status:** Done (host; phone check pending, see Notes)
+- **Status:** Done (host and phone)
 - **Scope:** MVP
 
 ## Description
@@ -44,7 +44,7 @@ Build the privacy block confirming no account, no network access, no analytics, 
 - **Design discrepancy.** The task text asks for "this device" as an inline emphasis or link, but the kit source and all screenshots show the sentence as plain text. The product owner decided (2026-12-24): plain text, as the mockup.
 - **Truth of the copy.** Rests on the existing guards: `platform_links_test` and `no_network_test` (the main manifest has no `INTERNET`; adding it made both fail), `dependency_audit_test`, and the ZOD-DAT-011 record (release APK without `INTERNET`, device capture with no traffic). A feature that sends data off the device must revisit this copy.
 - **For ZOD-ABT-005:** reuse `AboutNote` with the alert icon. Padding is 20 on every width (the kit has no phone override); the title is the body role at w600 (IBM Plex has no 700).
-- **Open:** the check on a phone (Hebrew, dark) is not done; it needs the owner's approval to replace the installed `com.zodiann.app.devicetest`.
+- **Phone check (2026-12-24, Galaxy A51, Android 13, `com.zodiann.app.devicetest` debug build installed over the earlier test build with the owner's approval; `com.zodiann.app` was not installed and not touched):** About in Hebrew, dark: the shield at the start (right) edge, the bold title, the exact Hebrew sentence on two lines, the panel full width inside the 16 gutters below the hero, no overflow.
 
 ---
 
