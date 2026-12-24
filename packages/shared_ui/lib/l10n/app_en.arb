@@ -1513,6 +1513,6 @@
   "@aboutGannText": { "description": "About screen: the sentence above the formula block (about.html; ZOD-ABT-004). The formula block itself is not translated." },
   "aboutLicensesTitle": "Open-source licenses",
   "@aboutLicensesTitle": { "description": "About screen: the Open-source licenses panel title (kit.js licenses; ZOD-ABT-007)." },
-  "aboutLicensesSwissNote": "Swiss Ephemeris is used under the GNU Affero General Public License. The source of each build is published at github.com/yoadazani/zodiann, under that build's release tag.",
-  "@aboutLicensesSwissNote": { "description": "About screen: the attribution sentence under the licence tags (ZOD-ABT-007, ZOD-FND-010 and ZOD-FND-015 notes). Plain text, not a link; it names no AGPL version and does not promote the vendor." }
+  "aboutLicensesSwissNote": "Swiss Ephemeris is used under the GNU Affero General Public License. The source code of this app is published at github.com/yoadazani/zodiann.",
+  "@aboutLicensesSwissNote": { "description": "About screen: the attribution sentence under the licence tags (ZOD-ABT-007, ZOD-FND-010 and ZOD-FND-015 notes). Plain text, not a link; it names no AGPL version, does not promote the vendor and makes no claim about release tags (none exist yet; ZOD-REL-003)." }
 }

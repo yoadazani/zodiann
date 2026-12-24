@@ -1304,5 +1304,5 @@ class ZodiannLocalizationsEn extends ZodiannLocalizations {
 
   @override
   String get aboutLicensesSwissNote =>
-      'Swiss Ephemeris is used under the GNU Affero General Public License. The source of each build is published at github.com/yoadazani/zodiann, under that build\'s release tag.';
+      'Swiss Ephemeris is used under the GNU Affero General Public License. The source code of this app is published at github.com/yoadazani/zodiann.';
 }

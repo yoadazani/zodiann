@@ -2142,10 +2142,10 @@ abstract class ZodiannLocalizations {
   /// **'Open-source licenses'**
   String get aboutLicensesTitle;
 
-  /// About screen: the attribution sentence under the licence tags (ZOD-ABT-007, ZOD-FND-010 and ZOD-FND-015 notes). Plain text, not a link; it names no AGPL version and does not promote the vendor.
+  /// About screen: the attribution sentence under the licence tags (ZOD-ABT-007, ZOD-FND-010 and ZOD-FND-015 notes). Plain text, not a link; it names no AGPL version, does not promote the vendor and makes no claim about release tags (none exist yet; ZOD-REL-003).
   ///
   /// In en, this message translates to:
-  /// **'Swiss Ephemeris is used under the GNU Affero General Public License. The source of each build is published at github.com/yoadazani/zodiann, under that build\'s release tag.'**
+  /// **'Swiss Ephemeris is used under the GNU Affero General Public License. The source code of this app is published at github.com/yoadazani/zodiann.'**
   String get aboutLicensesSwissNote;
 }
 

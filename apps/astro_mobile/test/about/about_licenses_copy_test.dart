@@ -15,8 +15,7 @@ void main() {
     expect(
       l.aboutLicensesSwissNote,
       'Swiss Ephemeris is used under the GNU Affero General Public License. '
-      'The source of each build is published at github.com/yoadazani/zodiann, '
-      "under that build's release tag.",
+      'The source code of this app is published at github.com/yoadazani/zodiann.',
     );
   });
 
@@ -27,9 +26,8 @@ void main() {
       l.aboutLicensesSwissNote,
       'Swiss Ephemeris בשימוש לפי הרישיון '
       'GNU Affero General Public License. '
-      'קוד המקור של כל גרסה מתפרסם בכתובת '
-      'github.com/yoadazani/zodiann, '
-      'תחת תג השחרור של אותה גרסה.',
+      'קוד המקור של היישום מתפרסם בכתובת '
+      'github.com/yoadazani/zodiann.',
     );
   });
 

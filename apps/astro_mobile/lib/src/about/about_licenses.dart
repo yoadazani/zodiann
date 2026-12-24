@@ -103,6 +103,8 @@ bool _fontLicensesRegistered = false;
 /// [LicenseRegistry] (ZOD-FND-007 note: "register and show all five"), so a
 /// standard licence page lists them. Idempotent. The text is read from the
 /// font's own `OFL.txt` asset when the registry is read, never at startup.
+/// A missing `OFL.txt` is a build error (the data test and the registry test
+/// read all five), so a failed load is not swallowed here.
 void registerBundledFontLicenses({AssetBundle? bundle}) {
   if (_fontLicensesRegistered) return;
   _fontLicensesRegistered = true;

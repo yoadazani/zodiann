@@ -171,6 +171,40 @@ dev_dependencies:
       }
     });
 
+    test('the SDK dependencies are covered: a Flutter tag stands for flutter '
+        'and flutter_localizations', () {
+      final flutter = kAboutLicenses.singleWhere((t) => t.name == 'Flutter');
+      expect(flutter.packages, contains('flutter'));
+      expect(
+        read('apps/astro_mobile/pubspec.yaml'),
+        contains('flutter_localizations:'),
+      );
+    });
+
+    test(
+      'the build-only packages are used only under hook/, never at runtime',
+      () {
+        final used = RegExp(
+          r"import 'package:(hooks|code_assets|native_toolchain_c)/",
+        );
+        for (final d in Directory('${root.path}/packages').listSync()) {
+          if (d is! Directory) continue;
+          for (final f
+              in Directory('${d.path}/lib').existsSync()
+                  ? Directory('${d.path}/lib').listSync(recursive: true)
+                  : <FileSystemEntity>[]) {
+            if (f is File && f.path.endsWith('.dart')) {
+              expect(
+                used.hasMatch(f.readAsStringSync()),
+                isFalse,
+                reason: '${f.path} imports a build-hook package at runtime',
+              );
+            }
+          }
+        }
+      },
+    );
+
     test('no two tags share a name', () {
       final names = kAboutLicenses.map((t) => t.name).toList();
       expect(names.toSet().length, names.length);
@@ -199,8 +233,8 @@ dev_dependencies:
           expect(found, isNotNull, reason: 'no inventory row for $p');
           expect(found!.length, 1, reason: '$p has conflicting rows: $found');
           expect(
-            found.single,
-            startsWith(t.licenseId),
+            found.single.split(' ').first,
+            t.licenseId,
             reason:
                 '${t.name}: the tag says ${t.licenseId}, the inventory row of '
                 '$p says ${found.single}',

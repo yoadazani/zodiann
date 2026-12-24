@@ -130,6 +130,11 @@ void main() {
     ];
     var expected = he;
     for (final r in runs) {
+      expect(
+        he,
+        contains(r),
+        reason: 'the panel isolates $r, the ARB must hold it',
+      );
       expected = expected.replaceFirst(r, '\u2066$r\u2069');
     }
     expect(find.text(expected), findsOneWidget);
