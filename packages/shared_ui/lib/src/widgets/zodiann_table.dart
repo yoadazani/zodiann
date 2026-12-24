@@ -416,21 +416,21 @@ class _Slot extends StatelessWidget {
     required this.padding,
     required this.alignment,
     required this.role,
-    this.top = false,
     required this.child,
+    this.top = false,
   });
 
   final double padding;
-
-  /// Top-aligned with block padding (the [ZodiannTableCellAlign.top] mode),
-  /// not centred.
-  final bool top;
   final ZodiannTableAlign alignment;
 
   /// `cell` or `columnHeader` inside a table, `none` standalone (table roles
   /// need a table parent; Flutter 3.50 asserts otherwise).
   final SemanticsRole role;
   final Widget child;
+
+  /// Top-aligned with block padding (the [ZodiannTableCellAlign.top] mode),
+  /// not centred.
+  final bool top;
 
   @override
   Widget build(BuildContext context) {

@@ -123,22 +123,41 @@ void main() {
       ('he', 'Swiss Ephemeris, קובצי JPL'),
     ]) {
       await _pump(tester, 390, lang: c.$1);
+      // A one-line cell of the same column and weight, for scale.
+      final line = tester.getSize(find.text('JPL Horizons')).height;
       final h = tester.getSize(find.text(c.$2)).height;
-      // 14 / 13 px text at about 1.4: two lines are under 40, three over 55.
-      expect(h, lessThan(45), reason: c.$1);
-      expect(h, greaterThan(25), reason: '${c.$1} is not one line');
+      expect(h, greaterThan(1.5 * line), reason: '${c.$1}: more than a line');
+      expect(h, lessThan(2.5 * line), reason: '${c.$1}: not three lines');
     }
   });
 
-  testWidgets('text scale 2 at phone and desktop widths: no overflow', (
+  testWidgets('on a phone the columns share the width 4 : 4 : 3', (
     tester,
   ) async {
-    for (final width in [390.0, 1440.0]) {
-      await _pump(tester, width, textScale: 2);
-      expect(tester.takeException(), isNull, reason: 'width $width');
-      expect(find.text('JPL Horizons'), findsOneWidget);
-    }
+    await _pump(tester, 390);
+    final panel = tester.getRect(find.byType(AboutSourcesPanel));
+    final x1 = tester.getTopLeft(find.text('Source')).dx;
+    final x2 = tester.getTopLeft(find.text('Role')).dx;
+    final x3 = tester.getTopLeft(find.text('Accuracy')).dx;
+    final w = panel.width - 2;
+    expect(x2 - x1, closeTo(w * 4 / 11, 1));
+    expect(x3 - x2, closeTo(w * 4 / 11, 1));
   });
+
+  testWidgets(
+    'text scale 2 at phone and desktop widths: no overflow, rows grow',
+    (tester) async {
+      for (final width in [390.0, 1440.0]) {
+        await _pump(tester, width, textScale: 2);
+        expect(tester.takeException(), isNull, reason: 'width $width');
+        expect(find.text('JPL Horizons'), findsOneWidget);
+        // Rows grow with the text: the last row's bottom stays inside the panel.
+        final panel = tester.getRect(find.byType(AboutSourcesPanel));
+        final last = tester.getRect(find.byType(ZodiannTableRow).last);
+        expect(last.bottom, lessThanOrEqualTo(panel.bottom), reason: '$width');
+      }
+    },
+  );
 
   testWidgets('Hebrew mirrors: Source at the right edge, kit text', (
     tester,
@@ -163,9 +182,7 @@ void main() {
     }
   });
 
-  testWidgets('the panel head is a semantics header; the table is a table', (
-    tester,
-  ) async {
+  testWidgets('the panel head is a semantics header', (tester) async {
     final handle = tester.ensureSemantics();
     await _pump(tester, 1440);
     expect(

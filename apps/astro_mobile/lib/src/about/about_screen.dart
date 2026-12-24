@@ -11,10 +11,10 @@ import 'build_date.dart';
 /// For now it holds the [AboutHero], the Computation sources panel
 /// (ZOD-ABT-002), the Not advice notice (ZOD-ABT-005) and the Privacy block
 /// (ZOD-ABT-006), in one column; the Method and other blocks, and the kit's
-/// two-column desktop grid, arrive with the About tasks that follow. The screen draws no title:
-/// the top bar does (`screenAboutTitle`). The page frame is the Settings
-/// screen's: content at most 1180 wide, centred, with the layout's gutter,
-/// below the top bar.
+/// two-column desktop grid, arrive with the About tasks that follow. The
+/// screen draws no title: the top bar does (`screenAboutTitle`). The page
+/// frame is the Settings screen's: content at most 1180 wide, centred, with
+/// the layout's gutter, below the top bar.
 class AboutScreen extends StatelessWidget {
   /// The screen.
   const AboutScreen({super.key});
