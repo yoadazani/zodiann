@@ -31,16 +31,23 @@ class ZodiannTable extends StatelessWidget {
     required this.columns,
     required this.rows,
     this.density = ZodiannTableDensity.regular,
+    this.cellAlign = ZodiannTableCellAlign.center,
   });
 
   /// The columns, in reading order (the first is at the start edge).
   final List<ZodiannTableColumn> columns;
 
-  /// The rows. They must not pass their own `columns` or `density`.
+  /// The rows. They must not pass their own `columns`, `density` or
+  /// `cellAlign`.
   final List<ZodiannTableRow> rows;
 
   /// How tightly the cells are padded.
   final ZodiannTableDensity density;
+
+  /// How the rows' cells sit vertically: centred in a one-line row (the
+  /// default) or top-aligned and wrapping ([ZodiannTableCellAlign.top]). The
+  /// rows inherit it; they must not pass their own.
+  final ZodiannTableCellAlign cellAlign;
 
   @override
   Widget build(BuildContext context) {
@@ -54,6 +61,7 @@ class ZodiannTable extends StatelessWidget {
         return _TableScope(
           columns: columns,
           density: density,
+          cellAlign: cellAlign,
           child: Semantics(
             container: true,
             role: SemanticsRole.table,
@@ -163,6 +171,7 @@ class ZodiannTableRow extends StatefulWidget {
     this.semanticLabel,
     this.isLast = false,
     this.density,
+    this.cellAlign,
   }) : assert(
          columns == null || columns.length == cells.length,
          'a row needs one cell per column',
@@ -200,6 +209,10 @@ class ZodiannTableRow extends StatefulWidget {
   /// How tightly the cells are padded, or null inside a [ZodiannTable].
   final ZodiannTableDensity? density;
 
+  /// How the cells sit vertically, or null inside a [ZodiannTable] (read
+  /// from its scope; null standalone means [ZodiannTableCellAlign.center]).
+  final ZodiannTableCellAlign? cellAlign;
+
   @override
   State<ZodiannTableRow> createState() => _ZodiannTableRowState();
 }
@@ -215,9 +228,10 @@ class _ZodiannTableRowState extends State<ZodiannTableRow> {
     final density = widget.density;
     final scope = _TableScope.maybeOf(context);
     assert(
-      scope == null || (columns == null && density == null),
+      scope == null ||
+          (columns == null && density == null && widget.cellAlign == null),
       'a ZodiannTableRow inside a ZodiannTable must not pass its own '
-      'columns or density',
+      'columns, density or cellAlign',
     );
     final cols = columns ?? scope?.columns;
     assert(
@@ -230,6 +244,11 @@ class _ZodiannTableRowState extends State<ZodiannTableRow> {
       '${cols.length} columns',
     );
     final d = density ?? scope?.density ?? ZodiannTableDensity.regular;
+    final top =
+        (widget.cellAlign ??
+            scope?.cellAlign ??
+            ZodiannTableCellAlign.center) ==
+        ZodiannTableCellAlign.top;
     final inTable = scope != null;
     final last = widget.isLast || _LastRow.isIn(context);
     final theme = Theme.of(context);
@@ -264,11 +283,15 @@ class _ZodiannTableRowState extends State<ZodiannTableRow> {
               child: DefaultTextStyle(
                 style: textStyle,
                 // kit.css `td` is nowrap: a plain long text ellipsizes on
-                // one line; a cell that wants to wrap overrides this.
-                softWrap: false,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+                // one line; a cell that wants to wrap overrides this. In the
+                // top mode the cells wrap instead (about.html `.tbl td`).
+                softWrap: top,
+                maxLines: top ? null : 1,
+                overflow: top ? TextOverflow.clip : TextOverflow.ellipsis,
                 child: Row(
+                  crossAxisAlignment: top
+                      ? CrossAxisAlignment.start
+                      : CrossAxisAlignment.center,
                   children: [
                     for (var i = 0; i < cols.length; i++)
                       SizedBox(
@@ -276,6 +299,7 @@ class _ZodiannTableRowState extends State<ZodiannTableRow> {
                         child: _Slot(
                           padding: pad,
                           alignment: cols[i].alignment,
+                          top: top,
                           role: inTable
                               ? SemanticsRole.cell
                               : SemanticsRole.none,
@@ -392,10 +416,15 @@ class _Slot extends StatelessWidget {
     required this.padding,
     required this.alignment,
     required this.role,
+    this.top = false,
     required this.child,
   });
 
   final double padding;
+
+  /// Top-aligned with block padding (the [ZodiannTableCellAlign.top] mode),
+  /// not centred.
+  final bool top;
   final ZodiannTableAlign alignment;
 
   /// `cell` or `columnHeader` inside a table, `none` standalone (table roles
@@ -406,12 +435,19 @@ class _Slot extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsetsDirectional.symmetric(horizontal: padding),
+      padding: EdgeInsetsDirectional.symmetric(
+        horizontal: padding,
+        vertical: top ? ZodiannSize.tableCellBlockPadding : 0,
+      ),
       child: ClipRect(
         child: Align(
           alignment: alignment == ZodiannTableAlign.end
-              ? AlignmentDirectional.centerEnd
-              : AlignmentDirectional.centerStart,
+              ? (top
+                    ? AlignmentDirectional.topEnd
+                    : AlignmentDirectional.centerEnd)
+              : (top
+                    ? AlignmentDirectional.topStart
+                    : AlignmentDirectional.centerStart),
           child: Semantics(container: true, role: role, child: child),
         ),
       ),
@@ -425,18 +461,22 @@ class _TableScope extends InheritedWidget {
   const _TableScope({
     required this.columns,
     required this.density,
+    required this.cellAlign,
     required super.child,
   });
 
   final List<ZodiannTableColumn> columns;
   final ZodiannTableDensity density;
+  final ZodiannTableCellAlign cellAlign;
 
   static _TableScope? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_TableScope>();
 
   @override
   bool updateShouldNotify(_TableScope old) =>
-      old.columns != columns || old.density != density;
+      old.columns != columns ||
+      old.density != density ||
+      old.cellAlign != cellAlign;
 }
 
 /// Marks the last row of a [ZodiannTable] (rows are already-built widgets, so

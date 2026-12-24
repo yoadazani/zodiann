@@ -206,6 +206,56 @@ final GoldenSpec tableSpec = GoldenSpec(
         );
       },
     ),
+    GoldenCase(
+      id: 'top-aligned',
+      size: const Size(480, 300),
+      build: (combo, copy) {
+        final l = copy.l10n;
+        final columns = [
+          ZodiannTableColumn(label: l.aboutSourcesColSource, flex: 7),
+          ZodiannTableColumn(label: l.aboutSourcesColRole, flex: 6),
+          ZodiannTableColumn(label: l.aboutSourcesColAccuracy, flex: 5),
+        ];
+        Text muted(BuildContext context, String t) => Text(
+          t,
+          style: TextStyle(
+            color: Theme.of(context).extension<ZodiannSurfaces>()!.text2,
+          ),
+        );
+        return SizedBox(
+          width: 440,
+          child: Builder(
+            builder: (context) => ZodiannTable(
+              columns: columns,
+              cellAlign: ZodiannTableCellAlign.top,
+              rows: [
+                ZodiannTableRow(
+                  cells: [
+                    Text(l.aboutSourceSwissName),
+                    muted(context, l.aboutSourceSwissRole),
+                    muted(context, l.aboutSourceSwissAccuracy),
+                  ],
+                ),
+                ZodiannTableRow(
+                  cells: [
+                    Text(l.aboutSourceMoshierName),
+                    muted(context, l.aboutSourceMoshierRole),
+                    muted(context, l.aboutSourceMoshierAccuracy),
+                  ],
+                ),
+                ZodiannTableRow(
+                  cells: [
+                    Text(l.aboutSourceEngineName),
+                    muted(context, l.aboutSourceEngineRole),
+                    muted(context, l.aboutSourceEngineAccuracy),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    ),
   ],
 );
 

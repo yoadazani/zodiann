@@ -202,3 +202,13 @@ Added:
 - `ZodiannRadioList/badge_below.light-en.png`
 - `ZodiannRadioList/badge_below.light-he.png`
 
+## 2026-12-24
+
+Reason: ZOD-ABT-002 top-aligned table case
+
+Added:
+- `ZodiannTable/top-aligned.dark-en.png`
+- `ZodiannTable/top-aligned.dark-he.png`
+- `ZodiannTable/top-aligned.light-en.png`
+- `ZodiannTable/top-aligned.light-he.png`
+
