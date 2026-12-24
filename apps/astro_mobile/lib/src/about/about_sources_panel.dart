@@ -24,20 +24,26 @@ class AboutSourcesPanel extends StatelessWidget {
   // is the nearest share, and a test pins it.
   static const List<double> _flex = [4, 5, 3];
 
+  // On a phone the kit's auto layout gives the Source column more of the
+  // width (about 36 : 34 : 29 in the mockup), so a source name wraps to two
+  // lines, not three.
+  static const List<double> _phoneFlex = [4, 4, 3];
+
   @override
   Widget build(BuildContext context) {
     final l = ZodiannLocalizations.of(context);
     final surfaces = Theme.of(context).extension<ZodiannSurfaces>()!;
+    final phone = ZodiannLayout.of(context) == ZodiannLayout.phone;
     // The kit narrows the table's padding on a phone; the shared compact
     // density is the nearest (10, not the kit's 12; accepted in the plan, D4).
-    final density = ZodiannLayout.of(context) == ZodiannLayout.phone
+    final density = phone
         ? ZodiannTableDensity.compact
         : ZodiannTableDensity.regular;
-
+    final flex = phone ? _phoneFlex : _flex;
     final columns = [
-      ZodiannTableColumn(label: l.aboutSourcesColSource, flex: _flex[0]),
-      ZodiannTableColumn(label: l.aboutSourcesColRole, flex: _flex[1]),
-      ZodiannTableColumn(label: l.aboutSourcesColAccuracy, flex: _flex[2]),
+      ZodiannTableColumn(label: l.aboutSourcesColSource, flex: flex[0]),
+      ZodiannTableColumn(label: l.aboutSourcesColRole, flex: flex[1]),
+      ZodiannTableColumn(label: l.aboutSourcesColAccuracy, flex: flex[2]),
     ];
 
     ZodiannTableRow row(String name, String role, String accuracy) {

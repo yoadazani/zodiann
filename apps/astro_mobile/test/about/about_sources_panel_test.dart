@@ -115,6 +115,21 @@ void main() {
     },
   );
 
+  testWidgets('on a phone the Source names wrap to two lines, as the mockup', (
+    tester,
+  ) async {
+    for (final c in [
+      ('en', 'Swiss Ephemeris, JPL data files'),
+      ('he', 'Swiss Ephemeris, קובצי JPL'),
+    ]) {
+      await _pump(tester, 390, lang: c.$1);
+      final h = tester.getSize(find.text(c.$2)).height;
+      // 14 / 13 px text at about 1.4: two lines are under 40, three over 55.
+      expect(h, lessThan(45), reason: c.$1);
+      expect(h, greaterThan(25), reason: '${c.$1} is not one line');
+    }
+  });
+
   testWidgets('text scale 2 at phone and desktop widths: no overflow', (
     tester,
   ) async {
