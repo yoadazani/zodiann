@@ -117,6 +117,32 @@ void main() {
     );
   });
 
+  testWidgets('the Hebrew sentence isolates its three Latin runs; English '
+      'adds no marks', (tester) async {
+    await _pump(tester, 390, lang: 'he');
+    final he = ZodiannLocalizations.of(
+      tester.element(find.byType(AboutLicensesPanel)),
+    ).aboutLicensesSwissNote;
+    const runs = [
+      'Swiss Ephemeris',
+      'GNU Affero General Public License',
+      'github.com/yoadazani/zodiann',
+    ];
+    var expected = he;
+    for (final r in runs) {
+      expected = expected.replaceFirst(r, '\u2066$r\u2069');
+    }
+    expect(find.text(expected), findsOneWidget);
+    expect(find.text(he), findsNothing);
+
+    await _pump(tester, 390);
+    final en = ZodiannLocalizations.of(
+      tester.element(find.byType(AboutLicensesPanel)),
+    ).aboutLicensesSwissNote;
+    expect(find.text(en), findsOneWidget);
+    expect(en, isNot(contains('\u2066')));
+  });
+
   testWidgets('the row starts at the leading edge: left in English, right in '
       'Hebrew', (tester) async {
     await _pump(tester, 1440);

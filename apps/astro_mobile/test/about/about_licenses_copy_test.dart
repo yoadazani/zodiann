@@ -25,12 +25,10 @@ void main() {
     expect(l.aboutLicensesTitle, 'רישיונות קוד פתוח');
     expect(
       l.aboutLicensesSwissNote,
-      // The three Latin runs are isolated (U+2066 ... U+2069) so the sentence
-      // reads in order in a right-to-left paragraph.
-      '\u2066Swiss Ephemeris\u2069 בשימוש לפי הרישיון '
-      '\u2066GNU Affero General Public License\u2069. '
+      'Swiss Ephemeris בשימוש לפי הרישיון '
+      'GNU Affero General Public License. '
       'קוד המקור של כל גרסה מתפרסם בכתובת '
-      '\u2066github.com/yoadazani/zodiann\u2069, '
+      'github.com/yoadazani/zodiann, '
       'תחת תג השחרור של אותה גרסה.',
     );
   });

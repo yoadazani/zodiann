@@ -16,9 +16,28 @@ class AboutLicensesPanel extends StatelessWidget {
   /// The panel.
   const AboutLicensesPanel({super.key});
 
+  // The Latin runs of the Swiss Ephemeris sentence. In a right-to-left
+  // paragraph they are isolated (U+2066 ... U+2069) so the punctuation next to
+  // them stays in reading order. General bidi isolation of Latin names in
+  // Hebrew prose is ZOD-L10-006; this is only this sentence.
+  static const List<String> _latinRuns = [
+    'Swiss Ephemeris',
+    'GNU Affero General Public License',
+    'github.com/yoadazani/zodiann',
+  ];
+
+  static String _isolated(String text) {
+    var out = text;
+    for (final run in _latinRuns) {
+      out = out.replaceFirst(run, '\u2066$run\u2069');
+    }
+    return out;
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = ZodiannLocalizations.of(context);
+    final rtl = Directionality.of(context) == TextDirection.rtl;
     final theme = Theme.of(context);
     final surfaces = theme.extension<ZodiannSurfaces>()!;
     final styles = theme.extension<ZodiannTextStyles>()!;
@@ -49,7 +68,9 @@ class AboutLicensesPanel extends StatelessWidget {
           ),
           const SizedBox(height: ZodiannSpace.s4),
           Text(
-            l.aboutLicensesSwissNote,
+            rtl
+                ? _isolated(l.aboutLicensesSwissNote)
+                : l.aboutLicensesSwissNote,
             style: styles.small.copyWith(color: surfaces.text2),
           ),
         ],
