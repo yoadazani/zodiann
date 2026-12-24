@@ -39,7 +39,7 @@ No direct design reference in `design-reference/` — structure fully specified 
 
 ## Notes
 
-- **Gap filed by ZOD-ABT-005 (2026-12-24, product-owner approved).** The disclaimer above was missing from this task, EX-3 and ZOD-XLS-017. ZOD-ABT-005's criterion 2 (the disclaimer is confirmed in the export) stays open until this task ships it.
+- **Gap filed by ZOD-ABT-005 (2026-12-24).** The disclaimer above was missing from this task, EX-3 and ZOD-XLS-017. ZOD-ABT-005's criterion 2 (the disclaimer is confirmed in the export) stays open until this task ships it.
 
 ---
 

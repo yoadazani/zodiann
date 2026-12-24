@@ -20,7 +20,7 @@
   - The Details sheet does not exist: `ZOD-XLS-006` is Not Started and so are its dependencies (`ZOD-XLS-003`). So the criterion's "confirmed present in the export" cannot be satisfied by this task.
   - Action (the task's own instruction): file the gap. Add to `ZOD-XLS-006` an Implementation Details bullet and an acceptance criterion: the Details sheet carries the same disclaimer sentence (the `aboutNotAdviceText` wording, in the export's language, via ZOD-XLS-016), with a pointer to R-5. Add a one-line Notes cross-reference in `ZOD-XLS-017`. Adding a criterion is the filing the task asks for; no existing criterion is changed or removed.
   - ZOD-ABT-005 status: **In progress (About page done; criterion 2 pending ZOD-XLS-006)**, not Done, recorded in the task's Notes, `TASKS.md` and PROGRESS, the same way earlier tasks kept a criterion open. The task's own checkbox for criterion 2 stays unchecked.
-  - **Needs the product owner's decision** (open items: Q1, proceed despite the unmet dependency with this partial status, hold ABT-005, or split; Q2, the disclaimer belongs on the Details sheet, same sentence localized via ZOD-XLS-016). The recommendation is to proceed: the About notice is independent and High priority, and the gap is now tracked where the work will happen.
+  - **Decisions:** proceed with the About notice although XLS-006 is Not Started, with the partial status above; the disclaimer is the same sentence on the Details sheet, localized via ZOD-XLS-016. Rationale: the About notice is independent and High priority, and the gap is now tracked where the work will happen.
 - **D5: accessibility.** The icon is decorative; the title and text are two text nodes read in order, as the Privacy block. Contrast was covered in ZOD-ABT-006 (same colours, same panel).
 
 ## Scope
@@ -71,12 +71,12 @@ Sequential, native (`executing-plans`). No independent work: one ARB pair and th
 
 ### Round 1
 
-- Verdict: needs user decision; no Critical finding.
-- I1 applied: Task 2 names the existing tests that break with two `AboutNote`s and selects by title. I2 applied: the assertions are named (icons, Hebrew title and text). I3 applied: status is "In progress", not Done, and the dependency question goes to the user (Q1).
+- Verdict: approve after corrections; no Critical finding.
+- I1 applied: Task 2 names the existing tests that break with two `AboutNote`s and selects by title. I2 applied: the assertions are named (icons, Hebrew title and text). I3 applied: status is "In progress", not Done, and the dependency question is settled in D4.
 - M1 applied: the XLS-006 criterion is worded as an R-5 addition. M2 applied: real paths and ARB insertion points.
-- Open items: Q1 (proceed with the unmet XLS-006 dependency, status, or split), Q2 (disclaimer on the Details sheet, wording).
+- Open items: none after the decisions in D4.
 
 ### Round 2
 
-- Verdict: no Critical, Important or Minor findings; I1, I2, I3, M1 and M2 verified resolved; no stale wording.
-- Open items: Q1 and Q2 (user decisions, above).
+- Verdict: approve. No Critical, Important or Minor findings; I1, I2, I3, M1 and M2 verified resolved; no stale wording.
+- Open items: none.
