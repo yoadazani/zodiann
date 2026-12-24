@@ -19,8 +19,8 @@
   - Finding: EX-3's field list for the Details sheet (mode, size, anchor, today's cell and position, spiral direction, angle measurement, creation date) has no disclaimer, and `ZOD-XLS-006` and `ZOD-XLS-017` (limits on the Details sheet) mention none. So the answer to "does the export already include equivalent wording?" is **no**.
   - The Details sheet does not exist: `ZOD-XLS-006` is Not Started and so are its dependencies (`ZOD-XLS-003`). So the criterion's "confirmed present in the export" cannot be satisfied by this task.
   - Action (the task's own instruction): file the gap. Add to `ZOD-XLS-006` an Implementation Details bullet and an acceptance criterion: the Details sheet carries the same disclaimer sentence (the `aboutNotAdviceText` wording, in the export's language, via ZOD-XLS-016), with a pointer to R-5. Add a one-line Notes cross-reference in `ZOD-XLS-017`. Adding a criterion is the filing the task asks for; no existing criterion is changed or removed.
-  - ZOD-ABT-005 status: **Done (About page); criterion 2 open until ZOD-XLS-006 ships**, recorded in the task's Notes, `TASKS.md` and PROGRESS, the same way earlier tasks kept a criterion open. The task's own checkbox for criterion 2 stays unchecked.
-  - **Needs the product owner's confirmation** (open item): this treatment, versus holding ABT-005 until ZOD-XLS-006 exists. The recommendation is to proceed: the About notice is independent and High priority, and the gap is now tracked where the work will happen.
+  - ZOD-ABT-005 status: **In progress (About page done; criterion 2 pending ZOD-XLS-006)**, not Done, recorded in the task's Notes, `TASKS.md` and PROGRESS, the same way earlier tasks kept a criterion open. The task's own checkbox for criterion 2 stays unchecked.
+  - **Needs the product owner's decision** (open items: Q1, proceed despite the unmet dependency with this partial status, hold ABT-005, or split; Q2, the disclaimer belongs on the Details sheet, same sentence localized via ZOD-XLS-016). The recommendation is to proceed: the About notice is independent and High priority, and the gap is now tracked where the work will happen.
 - **D5: accessibility.** The icon is decorative; the title and text are two text nodes read in order, as the Privacy block. Contrast was covered in ZOD-ABT-006 (same colours, same panel).
 
 ## Scope
@@ -37,11 +37,11 @@ Sequential, native (`executing-plans`). No independent work: one ARB pair and th
 ### Task 1: Copy (l10n)
 
 - [ ] Test first in `test/about/about_not_advice_copy_test.dart` (the ABT-006 copy test as the pattern): through `lookupZodiannLocalizations` for `en` and `he`, the title and text equal the kit strings exactly (D3). Run: fail.
-- [ ] Add the keys and `@` entries to `packages/shared_ui/lib/l10n/app_en.arb` and `app_he.arb` (after the Privacy keys); regenerate with `flutter gen-l10n` in `packages/shared_ui`, commit the regenerated `zodiann_localizations*.dart`. Run: pass; also `melos run l10n:check` and `dart test test/architecture/arb_keys_test.dart`.
+- [ ] Add the keys to `packages/shared_ui/lib/l10n/app_en.arb` (with `@` entries; append after the Privacy keys at line 1439, adding the comma) and `app_he.arb` (no `@` entries; after line 670); regenerate with `flutter gen-l10n` in `packages/shared_ui`, commit the regenerated `zodiann_localizations*.dart`. Run: pass; also `melos run l10n:check` and `dart test test/architecture/arb_keys_test.dart`.
 
 ### Task 2: The notice on the screen (TDD)
 
-- [ ] `about_screen_test.dart`, tests first: at 1440 en the screen shows the hero, then the Not advice block, then the Privacy block, in that order, gaps of `ZodiannSpace.s5`, with the exact English sentence; the block uses the alert icon (`AboutNote.icon == ZodiannIcons.alert`); Hebrew shows the Hebrew kit text, rtl; phone (390) full width, no overflow; text scale 2.0 no overflow; content still capped at 1180 and centred. Update any existing test that assumes the Privacy block directly follows the hero. Run: fail.
+- [ ] `about_screen_test.dart`, tests first: at 1440 en the screen shows the hero, then the Not advice block, then the Privacy block, in that order, gaps of `ZodiannSpace.s5`, with the exact English sentence; the block uses the alert icon (`AboutNote.icon == ZodiannIcons.alert`); Hebrew shows the Hebrew kit text, rtl; phone (390) full width, no overflow; text scale 2.0 no overflow; content still capped at 1180 and centred. The existing Privacy tests (`about_screen_test.dart`, about lines 58-100) locate the block with `find.byType(AboutNote)` and `find.text('Privacy')`; with two notes `getRect` would throw, so they must pick each block by its title: `find.ancestor(of: find.text('Privacy'), matching: find.byType(AboutNote))`. Edit them in this RED step. Assertions by name: the Not advice note (found via its title) has `.icon == ZodiannIcons.alert`; the Privacy note has `.icon == ZodiannIcons.shield`; the Hebrew pump asserts both the title `לא ייעוץ` and the Hebrew sentence, under `TextDirection.rtl`. Run: fail.
 - [ ] Implement: add `AboutNote(icon: ZodiannIcons.alert, title: l.aboutNotAdviceTitle, text: l.aboutNotAdviceText)` and a `SizedBox(height: ZodiannSpace.s5)` before the Privacy block; update the class doc. Run: pass.
 - [ ] `screen_switch_test.dart` and `app_router_test.dart` still pass.
 
@@ -53,7 +53,7 @@ Sequential, native (`executing-plans`). No independent work: one ARB pair and th
 
 ### Task 4: File the export gap (D4)
 
-- [ ] Edit `docs/development/excel-export/ZOD-XLS-006-...md` (Implementation Details bullet, new acceptance criterion, Notes pointer to ZOD-ABT-005) and `ZOD-XLS-017-...md` (Notes line). Check `docs/development/TASKS.md` and the XLS-006 spec references stay consistent (R-5, EX-3).
+- [ ] Edit `docs/development/excel-export/ZOD-XLS-006-implement-the-details-sheet.md` (Implementation Details bullet, new acceptance criterion, Notes pointer to ZOD-ABT-005) and `docs/development/excel-export/ZOD-XLS-017-document-the-excel-exports-known-limits.md` (Notes line). The new criterion is worded as an R-5 addition, "(R-5; not an EX-3 field)". Check `docs/development/TASKS.md` and the XLS-006 spec references stay consistent (R-5, EX-3).
 
 ### Task 5: Verification and documentation
 
@@ -66,3 +66,12 @@ Sequential, native (`executing-plans`). No independent work: one ARB pair and th
 - Criterion 2 stays open until the Details sheet exists (D4); a later session must not mark ABT-005 fully done from the About page alone.
 - Two blocks now share `AboutNote`; if the two-column grid task later changes its sizing, both change together (intended).
 - iOS is not verified (no Mac); the notice is plain Flutter text and icon.
+
+## Plan review
+
+### Round 1
+
+- Verdict: needs user decision; no Critical finding.
+- I1 applied: Task 2 names the existing tests that break with two `AboutNote`s and selects by title. I2 applied: the assertions are named (icons, Hebrew title and text). I3 applied: status is "In progress", not Done, and the dependency question goes to the user (Q1).
+- M1 applied: the XLS-006 criterion is worded as an R-5 addition. M2 applied: real paths and ARB insertion points.
+- Open items: Q1 (proceed with the unmet XLS-006 dependency, status, or split), Q2 (disclaimer on the Details sheet, wording).
