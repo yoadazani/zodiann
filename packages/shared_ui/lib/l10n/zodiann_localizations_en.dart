@@ -1291,4 +1291,11 @@ class ZodiannLocalizationsEn extends ZodiannLocalizations {
   @override
   String get aboutMethodRetrogradeValue =>
       'By the sign of the speed from the ephemeris';
+
+  @override
+  String get aboutGannTitle => 'Gann method';
+
+  @override
+  String get aboutGannText =>
+      '1 sits in the center, 2 to its left, and the spiral continues clockwise. The angle is measured from the axis of cell 2.';
 }
