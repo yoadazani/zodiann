@@ -46,7 +46,7 @@ Sequential, native (`executing-plans`). No independent work: the copy, the panel
 
 - [ ] `apps/astro_mobile/test/about/about_gann_copy_test.dart`: via `lookupZodiannLocalizations` for `Locale('en')` and `Locale('he')`, `aboutGannTitle` and `aboutGannText` equal the kit's strings exactly (D1); the Hebrew text contains Hebrew letters and no ASCII word except digits.
 - [ ] In the same file, a test of D7 that states the specification's meaning through the angle, not by restating the classifier: for k from 1 to 12 and every n from (2k−1)²+1 through (2k+1)² (the whole ring), with `cell = spiralCell(n)`, `classifyHighlight(cell)` is axis exactly when `cell.angle % 90 == 0`, diagonal exactly when `cell.angle % 45 == 0` and not `% 90`, eighth exactly when `cell.angle % 22.5 == 0` and not `% 45`; and `cell.stepsFromAxis` satisfies the printed conditions `i mod 2k = 0`, `i mod k = 0`, `2i mod k = 0` for the same cells. (`spiralCell`, `classifyHighlight` and `HighlightCategory` are exported from `gann_core`.)
-- [ ] Run `flutter test test/about/about_gann_copy_test.dart` in `apps/astro_mobile`. Expected: compile failure, `aboutGannTitle` and `aboutGannText` are not defined on `ZodiannLocalizations` (the classification test already passes; it reads `gann_core` only).
+- [ ] Run `flutter test test/about/about_gann_copy_test.dart` in `apps/astro_mobile`. Expected: compile failure, `aboutGannTitle` and `aboutGannText` are not defined on `ZodiannLocalizations`. The whole file fails to compile, so the D7 test runs only once the keys exist; put the D7 test in its own file, `test/about/about_gann_classification_test.dart`, so it can be run green on its own first.
 - [ ] Add the two keys with `@` descriptions to `packages/shared_ui/lib/l10n/app_en.arb` and `app_he.arb`, after the `aboutMethod*` keys. Run `flutter gen-l10n` in `packages/shared_ui` and keep the regenerated `zodiann_localizations*.dart`. Run the copy test (pass), `melos run l10n:check`, and `dart test test/architecture/arb_keys_test.dart` at the repo root. Commit (`feat(ZOD-ABT-004): …`).
 
 ### Task 2: The panel (TDD)
@@ -55,10 +55,10 @@ Tests first in `test/about/about_gann_panel_test.dart` (`pumpAt` from `test/supp
 
 - [ ] Title, prose and the formula block text equal the pinned strings of D2 (a constant in the test, written out from the specification's formulas, not imported from the widget); the three condition strings; find each condition string first; the swatch in the same row must equal `squareHighlightFill/Ink/Mark` of its category in the graphite and the porcelain theme: `i mod 2k = 0` is axis (mark `+`), `i mod k = 0` is diagonal (`×`), `2i mod k = 0` is eighth (no mark); the three fills are pairwise different. Mutation proof: swap two categories in the widget, see the test fail, restore, and record it.
 - [ ] Each condition `Text` sits under an `ltr` `Directionality` in the Hebrew build; the legend row's semantics label is the same condition text in both builds, with only the legend name translated; `tester.getSemantics` finds no separate `+` or `×` node. Spacing values of D3 are asserted in the layout test.
-- [ ] Run `flutter test test/about/about_gann_panel_test.dart`. Expected: compile failure, `about_gann_panel.dart` not found (RED).
 - [ ] The formula block is left to right in the Hebrew build: its `Directionality` is `ltr`, its text is left-aligned, and its left edge is the panel's content start on the left (not the right); the prose and the head follow `rtl`; the legend's first swatch is at the right of the row in Hebrew and at the left in English.
 - [ ] Layout at 1440, 834 and 390 wide: the block's box fills the panel's content width; the legend wraps rather than overflows at 390 and at text scale 2; no overflow exception at any of them; the block's box uses the raised background and soft border of the theme.
 - [ ] Semantics: the panel title is a header; each legend row has the label of D4; the formula block's label is the two lines.
+- [ ] Run `flutter test test/about/about_gann_panel_test.dart`. Expected: compile failure, `about_gann_panel.dart` not found (RED; covers every test above).
 - [ ] Implement `class AboutGannPanel extends StatelessWidget` (`const AboutGannPanel({super.key})`) with private `_FormulaBlock`, `_ConditionRow` and `_Swatch`. Run the panel test: pass. Commit.
 
 ### Task 3: The screen, then visual and device verification
@@ -92,4 +92,9 @@ Tests first in `test/about/about_gann_panel_test.dart` (`pumpAt` from `test/supp
 - I1 applied (RED steps with expected failure, l10n regeneration and check commands, root architecture and lint commands, Tasks 1 to 4). I2 applied (D7 test states the meaning through the angle over the whole ring; no restating of the classifier). I3 applied (row-to-category mapping, pairwise-different fills, mutation proof). I4 applied (`ltr` `Directionality` per condition, semantics label equal across builds). I5 applied (code points, three NBSP plus one space, bracket fallback, Task 3 check, Risks line). I6 applied (padding and gaps pinned in D3).
 - M1 applied (D2 wording). M2 applied (commit points, commit recorded with verification). M3 applied (`Semantics(excludeSemantics)` and a semantics test). M4 applied (Task 3 compares the Hebrew legend side).
 - N1 (colour words), N2 (formula notation) and N3 (grid) are listed under Open decisions for the owner, each with a recommendation. Not resolved by the orchestrator.
-- Round 2: dispatched on the revision.
+
+### Round 2 (revision `75b5c160`)
+
+- Verdict: needs user decision (no Critical or Important finding). Round 1 findings I1 to I6 and M1 to M4 confirmed resolved. The reviewer ran a scratch check of the D7 test over k = 1 to 12 (no mismatches; `angle` and `stepsFromAxis` are non-null for every n in a ring; the floating-point `% 22.5` comparison is exact) and confirmed the consumed contracts exist.
+- M1 applied (the D7 test moves to its own file so it can be run green on its own; the compile failure is stated correctly). M2 applied (the Task 2 RED run now follows the last test bullet).
+- Open items: the three owner decisions (colour words, formula notation, two-column grid).
