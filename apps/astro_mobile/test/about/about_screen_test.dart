@@ -1,6 +1,7 @@
 // ZOD-ABT-001: the About screen's page frame (kit `.content`, max 1180, the
 // gutter and the top inset the Settings screen uses) around the hero, and the
 // route that shows it. The Sources and Method panels are ZOD-ABT-002 and 003.
+import 'package:astro_mobile/src/about/about_gann_panel.dart';
 import 'package:astro_mobile/src/about/about_hero.dart';
 import 'package:astro_mobile/src/about/about_method_panel.dart';
 import 'package:astro_mobile/src/about/about_note.dart';
@@ -63,18 +64,21 @@ void main() {
   });
 
   testWidgets(
-    'the blocks run hero, sources, Method, Not advice, Privacy, 20 apart',
+    'the blocks run hero, sources, Method, Gann method, Not advice, Privacy, 20 apart',
     (tester) async {
       await _pump(tester, 1440);
       final hero = tester.getRect(find.byType(AboutHero));
       final sources = tester.getRect(find.byType(AboutSourcesPanel));
       final method = tester.getRect(find.byType(AboutMethodPanel));
+      final gann = tester.getRect(find.byType(AboutGannPanel));
       final advice = tester.getRect(_note('Not advice'));
       final privacy = tester.getRect(_note('Privacy'));
       // The kit's `gap: var(--s5)` between the blocks.
       expect(sources.top - hero.bottom, 20);
       expect(method.top - sources.bottom, 20);
-      expect(advice.top - method.bottom, 20);
+      expect(gann.top - method.bottom, 20);
+      expect(advice.top - gann.bottom, 20);
+      expect(gann.width, hero.width);
       expect(method.width, hero.width);
       expect(privacy.top - advice.bottom, 20);
       expect(sources.width, hero.width);
@@ -129,6 +133,31 @@ void main() {
     expect(find.text('הגדרות השיטה'), findsOneWidget);
     expect(find.text('נקודת מבט'), findsOneWidget);
     expect(find.text('לפי סימן המהירות מהאפמריס'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the Gann panel keeps the 1180 cap and the phone gutter', (
+    tester,
+  ) async {
+    await _pump(tester, 1440);
+    final desktop = tester.getRect(find.byType(AboutGannPanel));
+    expect(desktop.width, lessThanOrEqualTo(1180 - 2 * 24));
+    expect(desktop.center.dx, closeTo(720, 0.01));
+    await _pump(tester, 390);
+    final phone = tester.getRect(find.byType(AboutGannPanel));
+    expect(phone.left, closeTo(16, 0.01));
+    expect(phone.right, closeTo(390 - 16, 0.01));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the Gann panel shows Hebrew prose and the Latin formula', (
+    tester,
+  ) async {
+    await _pump(tester, 1440, lang: 'he');
+    expect(find.text('שיטת גאן'), findsOneWidget);
+    expect(find.textContaining('1 במרכז'), findsOneWidget);
+    expect(find.textContaining('k = \u2308'), findsOneWidget);
+    expect(find.text('i mod 2k = 0'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
