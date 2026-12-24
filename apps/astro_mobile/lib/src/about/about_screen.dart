@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
 
+import 'about_gann_panel.dart';
 import 'about_hero.dart';
 import 'about_method_panel.dart';
 import 'about_note.dart';
@@ -10,9 +11,9 @@ import 'build_date.dart';
 /// The About screen (ZOD-ABT-001; MASTER §9, `screens/05-*`).
 ///
 /// For now it holds the [AboutHero], the Computation sources panel
-/// (ZOD-ABT-002), the Method settings panel (ZOD-ABT-003), the Not advice
-/// notice (ZOD-ABT-005) and the Privacy block
-/// (ZOD-ABT-006), in one column; the other blocks, and the kit's
+/// (ZOD-ABT-002), the Method settings panel (ZOD-ABT-003), the Gann method
+/// panel (ZOD-ABT-004), the Not advice notice (ZOD-ABT-005) and the Privacy
+/// block (ZOD-ABT-006), in one column; the other blocks, and the kit's
 /// two-column desktop grid, arrive with the About tasks that follow. The
 /// screen draws no title: the top bar does (`screenAboutTitle`). The page
 /// frame is the Settings screen's: content at most 1180 wide, centred, with
@@ -63,6 +64,8 @@ class AboutScreen extends StatelessWidget {
                     const AboutSourcesPanel(),
                     const SizedBox(height: ZodiannSpace.s5),
                     const AboutMethodPanel(),
+                    const SizedBox(height: ZodiannSpace.s5),
+                    const AboutGannPanel(),
                     const SizedBox(height: ZodiannSpace.s5),
                     AboutNote(
                       icon: ZodiannIcons.alert,

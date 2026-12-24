@@ -2123,6 +2123,18 @@ abstract class ZodiannLocalizations {
   /// In en, this message translates to:
   /// **'By the sign of the speed from the ephemeris'**
   String get aboutMethodRetrogradeValue;
+
+  /// About screen: the Gann method panel title (about.html gannMethod; ZOD-ABT-004).
+  ///
+  /// In en, this message translates to:
+  /// **'Gann method'**
+  String get aboutGannTitle;
+
+  /// About screen: the sentence above the formula block (about.html; ZOD-ABT-004). The formula block itself is not translated.
+  ///
+  /// In en, this message translates to:
+  /// **'1 sits in the center, 2 to its left, and the spiral continues clockwise. The angle is measured from the axis of cell 2.'**
+  String get aboutGannText;
 }
 
 class _ZodiannLocalizationsDelegate
