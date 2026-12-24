@@ -6,7 +6,7 @@
 - **Category:** [About & Sources](../README.md#about) (`about/`)
 - **Phase:** Phase 4
 - **Priority:** High
-- **Status:** In progress (About page done on the host; criterion 2 pending ZOD-XLS-006)
+- **Status:** In progress (About page done on the host and a phone; criterion 2 pending ZOD-XLS-006)
 - **Scope:** MVP
 
 ## Description
