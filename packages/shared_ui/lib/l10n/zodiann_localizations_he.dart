@@ -1189,4 +1189,52 @@ class ZodiannLocalizationsHe extends ZodiannLocalizations {
   @override
   String get aboutNotAdviceText =>
       'Zodiann מחשבת מיקומים וגאומטריה. היא לא מפרשת אותם, ושום דבר באפליקציה או בקבצים המיוצאים אינו המלצה לקנות או למכור.';
+
+  @override
+  String get aboutSourcesTitle => 'מקורות החישוב';
+
+  @override
+  String get aboutSourcesColSource => 'מקור';
+
+  @override
+  String get aboutSourcesColRole => 'תפקיד';
+
+  @override
+  String get aboutSourcesColAccuracy => 'דיוק';
+
+  @override
+  String get aboutSourceSwissName => 'Swiss Ephemeris, קובצי JPL';
+
+  @override
+  String get aboutSourceSwissRole => 'מקור ראשי';
+
+  @override
+  String get aboutSourceSwissAccuracy => 'מתחת לשנייה קשת';
+
+  @override
+  String get aboutSourceMoshierName => 'Swiss Ephemeris, Moshier';
+
+  @override
+  String get aboutSourceMoshierRole => 'כשהקבצים חסרים, עם הודעה';
+
+  @override
+  String get aboutSourceMoshierAccuracy => 'נמוך יותר מהקבצים';
+
+  @override
+  String get aboutSourceEngineName => 'astronomy-engine';
+
+  @override
+  String get aboutSourceEngineRole => 'גיבוי ובדיקות השוואה';
+
+  @override
+  String get aboutSourceEngineAccuracy => 'דקת קשת או טוב יותר';
+
+  @override
+  String get aboutSourceHorizonsName => 'JPL Horizons';
+
+  @override
+  String get aboutSourceHorizonsRole => 'נתוני ייחוס לבדיקות בלבד';
+
+  @override
+  String get aboutSourceHorizonsAccuracy => 'מקור הייחוס';
 }

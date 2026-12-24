@@ -1925,6 +1925,102 @@ abstract class ZodiannLocalizations {
   /// In en, this message translates to:
   /// **'Zodiann computes positions and geometry. It does not interpret them, and nothing in the app or its exports is a recommendation to buy or sell.'**
   String get aboutNotAdviceText;
+
+  /// About: title of the Computation sources panel (kit.js sources; Appendix F; ZOD-ABT-002).
+  ///
+  /// In en, this message translates to:
+  /// **'Computation sources'**
+  String get aboutSourcesTitle;
+
+  /// About: Computation sources column header (about.html; ZOD-ABT-002).
+  ///
+  /// In en, this message translates to:
+  /// **'Source'**
+  String get aboutSourcesColSource;
+
+  /// About: Computation sources column header (kit.js role; ZOD-ABT-002).
+  ///
+  /// In en, this message translates to:
+  /// **'Role'**
+  String get aboutSourcesColRole;
+
+  /// About: Computation sources column header (kit.js accuracy; ZOD-ABT-002).
+  ///
+  /// In en, this message translates to:
+  /// **'Accuracy'**
+  String get aboutSourcesColAccuracy;
+
+  /// About sources row 1, source (about.html src; Appendix F; product name).
+  ///
+  /// In en, this message translates to:
+  /// **'Swiss Ephemeris, JPL data files'**
+  String get aboutSourceSwissName;
+
+  /// About sources row 1, role (about.html src; Appendix F).
+  ///
+  /// In en, this message translates to:
+  /// **'Primary source'**
+  String get aboutSourceSwissRole;
+
+  /// About sources row 1, accuracy (about.html src; Appendix F).
+  ///
+  /// In en, this message translates to:
+  /// **'Sub-arcsecond'**
+  String get aboutSourceSwissAccuracy;
+
+  /// About sources row 2, source (about.html src; Appendix F; product name).
+  ///
+  /// In en, this message translates to:
+  /// **'Swiss Ephemeris, Moshier'**
+  String get aboutSourceMoshierName;
+
+  /// About sources row 2, role (about.html src; Appendix F).
+  ///
+  /// In en, this message translates to:
+  /// **'When the files are missing, with a message'**
+  String get aboutSourceMoshierRole;
+
+  /// About sources row 2, accuracy (about.html src; Appendix F).
+  ///
+  /// In en, this message translates to:
+  /// **'Lower than the files'**
+  String get aboutSourceMoshierAccuracy;
+
+  /// About sources row 3, source (about.html src; Appendix F; product name).
+  ///
+  /// In en, this message translates to:
+  /// **'astronomy-engine'**
+  String get aboutSourceEngineName;
+
+  /// About sources row 3, role (about.html src; Appendix F).
+  ///
+  /// In en, this message translates to:
+  /// **'Backup and test comparison'**
+  String get aboutSourceEngineRole;
+
+  /// About sources row 3, accuracy (about.html src; Appendix F).
+  ///
+  /// In en, this message translates to:
+  /// **'An arcminute or better'**
+  String get aboutSourceEngineAccuracy;
+
+  /// About sources row 4, source (about.html src; Appendix F; product name).
+  ///
+  /// In en, this message translates to:
+  /// **'JPL Horizons'**
+  String get aboutSourceHorizonsName;
+
+  /// About sources row 4, role (about.html src; Appendix F).
+  ///
+  /// In en, this message translates to:
+  /// **'Reference data for tests only'**
+  String get aboutSourceHorizonsRole;
+
+  /// About sources row 4, accuracy (about.html src; Appendix F).
+  ///
+  /// In en, this message translates to:
+  /// **'The reference'**
+  String get aboutSourceHorizonsAccuracy;
 }
 
 class _ZodiannLocalizationsDelegate
