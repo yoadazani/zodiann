@@ -288,7 +288,7 @@ Design reference for this whole section: `design-reference/zodiann/screens/05-ab
 | ZOD-ABT-004 | [Build the Gann method explanation block](about/ZOD-ABT-004-build-the-gann-method-explanation-block.md) | Low | Done |
 | ZOD-ABT-005 | [Build the "Not advice" notice](about/ZOD-ABT-005-build-the-not-advice-notice.md) | High | In progress (About page done; criterion 2 pending ZOD-XLS-006) |
 | ZOD-ABT-006 | [Build the Privacy statement block](about/ZOD-ABT-006-build-the-privacy-statement-block.md) | Medium | Done (host and phone) |
-| ZOD-ABT-007 | [Build the Open-source licenses list](about/ZOD-ABT-007-build-the-open-source-licenses-list.md) | Low | Done (host) |
+| ZOD-ABT-007 | [Build the Open-source licenses list](about/ZOD-ABT-007-build-the-open-source-licenses-list.md) | Low | Done (host and phone) |
 
 ### Testing & QA (`testing-qa/`)
 
