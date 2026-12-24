@@ -4,6 +4,7 @@
 import 'package:astro_mobile/src/about/about_hero.dart';
 import 'package:astro_mobile/src/about/about_note.dart';
 import 'package:astro_mobile/src/about/about_screen.dart';
+import 'package:astro_mobile/src/about/about_sources_panel.dart';
 import 'package:astro_mobile/src/about/build_date.dart';
 import 'package:astro_mobile/src/navigation/app_route.dart';
 import 'package:astro_mobile/src/navigation/app_router.dart';
@@ -60,19 +61,46 @@ void main() {
     expect(hero.right, closeTo(390 - 16, 0.01));
   });
 
-  testWidgets('the blocks run hero, Not advice, Privacy, 20 apart', (
+  testWidgets('the blocks run hero, sources, Not advice, Privacy, 20 apart', (
     tester,
   ) async {
     await _pump(tester, 1440);
     final hero = tester.getRect(find.byType(AboutHero));
+    final sources = tester.getRect(find.byType(AboutSourcesPanel));
     final advice = tester.getRect(_note('Not advice'));
     final privacy = tester.getRect(_note('Privacy'));
     // The kit's `gap: var(--s5)` between the blocks.
-    expect(advice.top - hero.bottom, 20);
+    expect(sources.top - hero.bottom, 20);
+    expect(advice.top - sources.bottom, 20);
     expect(privacy.top - advice.bottom, 20);
+    expect(sources.width, hero.width);
     expect(advice.width, hero.width);
     expect(privacy.width, hero.width);
     expect(find.byType(AboutNote), findsNWidgets(2));
+    expect(find.byType(AboutSourcesPanel), findsOneWidget);
+  });
+
+  testWidgets('the sources panel keeps the 1180 cap and the phone gutter', (
+    tester,
+  ) async {
+    await _pump(tester, 1440);
+    final desktop = tester.getRect(find.byType(AboutSourcesPanel));
+    expect(desktop.width, lessThanOrEqualTo(1180 - 2 * 24));
+    expect(desktop.center.dx, closeTo(720, 0.01));
+    await _pump(tester, 390);
+    final phone = tester.getRect(find.byType(AboutSourcesPanel));
+    expect(phone.left, closeTo(16, 0.01));
+    expect(phone.right, closeTo(390 - 16, 0.01));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the sources panel shows its Hebrew rows in Hebrew', (
+    tester,
+  ) async {
+    await _pump(tester, 1440, lang: 'he');
+    expect(find.text('מקורות החישוב'), findsOneWidget);
+    expect(find.text('Swiss Ephemeris, קובצי JPL'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('the Not advice notice has the alert icon and the kit text', (

@@ -3,13 +3,15 @@ import 'package:shared_ui/shared_ui.dart';
 
 import 'about_hero.dart';
 import 'about_note.dart';
+import 'about_sources_panel.dart';
 import 'build_date.dart';
 
 /// The About screen (ZOD-ABT-001; MASTER §9, `screens/05-*`).
 ///
-/// For now it holds the [AboutHero], the Not advice notice (ZOD-ABT-005) and
-/// the Privacy block (ZOD-ABT-006); the Computation sources, Method and other
-/// blocks arrive with the About tasks that follow. The screen draws no title:
+/// For now it holds the [AboutHero], the Computation sources panel
+/// (ZOD-ABT-002), the Not advice notice (ZOD-ABT-005) and the Privacy block
+/// (ZOD-ABT-006), in one column; the Method and other blocks, and the kit's
+/// two-column desktop grid, arrive with the About tasks that follow. The screen draws no title:
 /// the top bar does (`screenAboutTitle`). The page frame is the Settings
 /// screen's: content at most 1180 wide, centred, with the layout's gutter,
 /// below the top bar.
@@ -55,6 +57,8 @@ class AboutScreen extends StatelessWidget {
                   children: [
                     AboutHero(buildDate: appBuildDate),
                     // The kit's `gap: var(--s5)` between the blocks.
+                    const SizedBox(height: ZodiannSpace.s5),
+                    const AboutSourcesPanel(),
                     const SizedBox(height: ZodiannSpace.s5),
                     AboutNote(
                       icon: ZodiannIcons.alert,
