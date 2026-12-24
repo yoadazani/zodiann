@@ -99,6 +99,7 @@ void main() {
       findsOneWidget,
     );
   });
+
   testWidgets('Hebrew lays out without overflow', (tester) async {
     await _pump(tester, 1440, lang: 'he');
     expect(tester.takeException(), isNull);

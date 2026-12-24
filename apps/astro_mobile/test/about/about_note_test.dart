@@ -74,7 +74,17 @@ void main() {
     tester,
   ) async {
     await _pump(tester, 1440);
+    final handle = tester.ensureSemantics();
     expect(tester.widget<ZodiannIcon>(_icon).semanticLabel, isNull);
+    // Nothing in the semantics tree announces the icon (its name is "shield").
+    expect(
+      find.bySemanticsLabel(RegExp('shield', caseSensitive: false)),
+      findsNothing,
+    );
+    // The title and the text are read as the block's two lines.
+    expect(find.bySemanticsLabel(_title), findsOneWidget);
+    expect(find.bySemanticsLabel(_text), findsOneWidget);
+    handle.dispose();
     expect(_titleText, findsOneWidget);
     expect(_bodyText, findsOneWidget);
   });
@@ -108,11 +118,14 @@ void main() {
     final context = tester.element(_icon);
     final surfaces = _surfaces(tester);
     expect(Theme.of(context).brightness, Brightness.light);
-    final iconTheme = tester.widget<ZodiannIcon>(_icon);
-    expect(
-      iconTheme.color ?? IconTheme.of(context).color,
-      surfaces.accentStrong,
-    );
+    // The theme tokens themselves, not the widget's own read of them: the
+    // light accent-strong, which differs from the dark one.
+    final porcelain = ZodiannTheme.porcelain.extension<ZodiannSurfaces>()!;
+    final graphite = ZodiannTheme.graphite.extension<ZodiannSurfaces>()!;
+    expect(porcelain.accentStrong, isNot(graphite.accentStrong));
+    expect(surfaces.accentStrong, porcelain.accentStrong);
+    final icon = tester.widget<ZodiannIcon>(_icon);
+    expect(icon.color, porcelain.accentStrong);
   });
 
   for (final width in [390.0, 1440.0]) {
