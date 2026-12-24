@@ -1,7 +1,6 @@
 // ZOD-ABT-002: the opt-in top-aligned, wrapping cell mode of ZodiannTable
 // (about.html `.tbl td { white-space: normal; padding-block: 10px;
 // vertical-align: top }`). The default mode is pinned in table_test.dart.
-import 'package:flutter/foundation.dart' show FlutterError;
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
