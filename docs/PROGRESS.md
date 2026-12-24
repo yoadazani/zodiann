@@ -1575,7 +1575,7 @@ ZOD-FND-001, final run on 2026-11-12 (Flutter 3.50.0 / Dart 3.14.0 via FVM):
 
 ## Git State
 
-- **ZOD-ABT-002:** branch `task/ZOD-ABT-002-build-the-computation-sources-table` (from `main` @ `689b984`); code head `f8bd4ff` (later commits change documents, one test file and comments only); implemented, reviewed and verified on the host and on a phone; not pushed; no PR yet. The two untracked `tool/ui016_preview.dart` and `tool/ui017_preview.dart` are not part of the branch.
+- **ZOD-ABT-002:** branch `task/ZOD-ABT-002-build-the-computation-sources-table` (from `main` @ `689b984`); code head `f8bd4ff` (later commits change documents, one test file and comments only); implemented, reviewed and verified on the host and on a phone; pushed; [PR #173](https://github.com/yoadazani/zodiann/pull/173) (CI `Lint`, `Core`, `Full suite` passed on the pushed head). The two untracked `tool/ui016_preview.dart` and `tool/ui017_preview.dart` are not part of the branch.
 
 - **ZOD-ABT-005:** branch `task/ZOD-ABT-005-build-the-not-advice-notice` (from `main` @ `e6bcd12`); code head `cb2c241` (later commits change documents only); About-page portion implemented, reviewed and verified on the host; pushed; [PR #172](https://github.com/yoadazani/zodiann/pull/172) (open, not merged; Core, Full suite, Lint and GitGuardian checks passed). The two untracked `tool/ui016_preview.dart` and `ui017_preview.dart` are left untouched and are not staged.
 
