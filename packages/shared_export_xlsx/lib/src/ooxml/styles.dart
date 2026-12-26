@@ -16,6 +16,12 @@ abstract final class XlsxStyle {
   static const date = 2;
 }
 
+/// The number of `cellXfs` entries in [stylesXml].
+const xlsxCellXfCount = 3;
+
+/// The number of `dxfs` entries in [stylesXml].
+const xlsxDxfCount = 2;
+
 /// Indexes into `dxfs`, the differential formats conditional formatting uses.
 abstract final class XlsxDxf {
   /// The blue highlight (Excel approximation of the on-screen axis colour).

@@ -13,9 +13,16 @@ void main() {
       expect(xmlEscape('x\uFFFEy\uFFFF'), 'xy');
     });
 
-    test('keeps tab, line feed and carriage return', () {
-      expect(xmlEscape('a\tb\nc\rd'), 'a\tb\nc\rd');
-    });
+    test(
+      'keeps tab and line feed, and writes a carriage return as a reference',
+      () {
+        // XML end-of-line handling turns a raw CR into LF on reading, so a CR
+        // that must survive has to be a character reference.
+        expect(xmlEscape('a\tb\nc'), 'a\tb\nc');
+        expect(xmlEscape('a\rb'), 'a&#13;b');
+        expect(xmlEscape('a\r\nb'), 'a&#13;\nb');
+      },
+    );
 
     test('removes a lone surrogate and keeps a valid pair', () {
       expect(xmlEscape('a\uD800b'), 'ab');
@@ -35,6 +42,38 @@ void main() {
 
     test('escapes like xmlEscape otherwise', () {
       expect(xmlEscapeAttribute('"<&>"'), '&quot;&lt;&amp;&gt;&quot;');
+    });
+  });
+
+  group('protectXstring', () {
+    test('neutralises a _xHHHH_ escape so that Excel shows it literally', () {
+      expect(protectXstring('a_x0041_b'), 'a_x005F_x0041_b');
+      expect(protectXstring('_xABCD_'), '_x005F_xABCD_');
+      expect(protectXstring('_x0041__x0042_'), '_x005F_x0041__x005F_x0042_');
+    });
+
+    test('leaves text that is not an escape alone', () {
+      for (final s in [
+        'plain',
+        '_x',
+        '_x00zz_',
+        'a_x41_b',
+        '_x0041',
+        'x0041_',
+      ]) {
+        expect(protectXstring(s), s, reason: s);
+      }
+    });
+  });
+
+  group('isLegalXmlCodePoint', () {
+    test('accepts tab, LF, CR and ordinary text; rejects controls', () {
+      for (final c in [0x9, 0xA, 0xD, 0x20, 0x41, 0x5D0, 0x1F600]) {
+        expect(isLegalXmlCodePoint(c), isTrue, reason: '$c');
+      }
+      for (final c in [0x0, 0x1, 0x8, 0xB, 0x1F, 0xD800, 0xFFFE, 0xFFFF]) {
+        expect(isLegalXmlCodePoint(c), isFalse, reason: '$c');
+      }
     });
   });
 

@@ -2,7 +2,8 @@
 /// cell references.
 library;
 
-bool _isLegalXmlCodePoint(int c) =>
+/// Whether XML 1.0 can carry the code point [c].
+bool isLegalXmlCodePoint(int c) =>
     c == 0x9 ||
     c == 0xA ||
     c == 0xD ||
@@ -18,7 +19,7 @@ String xmlEscape(String s) {
   for (final c in s.runes) {
     // `runes` yields a lone surrogate as its own value (0xD800 to 0xDFFF),
     // which is not a legal code point and is dropped here.
-    if (!_isLegalXmlCodePoint(c)) continue;
+    if (!isLegalXmlCodePoint(c)) continue;
     switch (c) {
       case 0x26:
         out.write('&amp;');
@@ -30,6 +31,9 @@ String xmlEscape(String s) {
         out.write('&quot;');
       case 0x27:
         out.write('&apos;');
+      case 0xD:
+        // XML end-of-line handling turns a raw CR into LF on reading.
+        out.write('&#13;');
       default:
         out.writeCharCode(c);
     }
@@ -37,14 +41,17 @@ String xmlEscape(String s) {
   return out.toString();
 }
 
-/// [xmlEscape] for an attribute value: tab, line feed and carriage return
-/// are written as character references so that a reader does not fold them
-/// into spaces.
+/// [xmlEscape] for an attribute value: tab and line feed are written as
+/// character references too, so that a reader does not fold them into spaces.
 String xmlEscapeAttribute(String s) =>
-    xmlEscape(s)
-        .replaceAll('\t', '&#9;')
-        .replaceAll('\n', '&#10;')
-        .replaceAll('\r', '&#13;');
+    xmlEscape(s).replaceAll('\t', '&#9;').replaceAll('\n', '&#10;');
+
+/// Spreadsheet strings (`ST_Xstring`: cell text, validation messages, sheet
+/// names) decode `_xHHHH_` as the character U+HHHH. Text that merely looks
+/// like one is shown altered, so its leading underscore is itself escaped
+/// (`_x005F_`). Apply before [xmlEscape].
+String protectXstring(String s) =>
+    s.replaceAllMapped(RegExp(r'_(x[0-9A-Fa-f]{4}_)'), (m) => '_x005F_${m[1]}');
 
 /// The column letters of a 1-based [column]: 1 is `A`, 26 is `Z`, 27 is `AA`.
 String columnLetters(int column) {

@@ -3,6 +3,7 @@
 //
 //   ZODIANN_XLSX_SPIKE_OUT=/path/spike.xlsx \
 //     .fvm/flutter_sdk/bin/flutter test test/ooxml/write_spike_file_test.dart
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:archive/archive.dart';
@@ -26,7 +27,7 @@ void main() {
       expect(back.files, hasLength(7));
       for (final f in back.files) {
         // Throws on a malformed part.
-        XmlDocument.parse(String.fromCharCodes(f.content as List<int>));
+        XmlDocument.parse(utf8.decode(f.content as List<int>));
       }
     },
     skip: out == null ? 'set ZODIANN_XLSX_SPIKE_OUT to write the file' : false,

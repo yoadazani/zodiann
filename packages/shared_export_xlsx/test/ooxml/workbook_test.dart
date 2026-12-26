@@ -7,7 +7,10 @@ import 'package:shared_export_xlsx/src/ooxml/sheet.dart';
 import 'package:shared_export_xlsx/src/ooxml/workbook.dart';
 import 'package:xml/xml.dart';
 
+import 'package:shared_export_xlsx/src/ooxml/zip_times.dart';
+
 import '../support/xml_support.dart';
+import '../support/zip_support.dart';
 
 XlsxWorkbook sample({bool fullCalcOnLoad = true}) {
   final wb = XlsxWorkbook(fullCalcOnLoad: fullCalcOnLoad);
@@ -200,6 +203,49 @@ void main() {
     }
   });
 
+  test('defined names that differ only in case are rejected', () {
+    final wb = XlsxWorkbook()
+      ..sheets.add(XlsxSheet('S'))
+      ..definedNames['Anchor'] = r'S!$A$1'
+      ..definedNames['ANCHOR'] = r'S!$A$2';
+    expect(wb.build, throwsArgumentError);
+  });
+
+  test(
+    'a defined name over 255 characters, a reserved one or TRUE is rejected',
+    () {
+      for (final bad in [
+        'a' * 256,
+        '_xlnm.Print_Area',
+        '_XLNM.Print_Titles',
+        'TRUE',
+        'false',
+      ]) {
+        final wb = XlsxWorkbook()
+          ..sheets.add(XlsxSheet('S'))
+          ..definedNames[bad] = r'S!$A$1';
+        expect(wb.build, throwsArgumentError, reason: bad);
+      }
+      final ok = XlsxWorkbook()
+        ..sheets.add(XlsxSheet('S'))
+        ..definedNames['a' * 255] = r'S!$A$1';
+      expect(ok.build, returnsNormally);
+    },
+  );
+
+  test(
+    'a sheet name that looks like a _xHHHH_ escape is written protected',
+    () {
+      final wb = XlsxWorkbook()..sheets.add(XlsxSheet('A_x0041_'));
+      expect(
+        utf8.decode(
+          unzip(wb).findFile('xl/workbook.xml')!.content as List<int>,
+        ),
+        contains('name="A_x005F_x0041_"'),
+      );
+    },
+  );
+
   test('a defined name reference is escaped', () {
     final wb = XlsxWorkbook()
       ..sheets.add(XlsxSheet('R&D'))
@@ -208,13 +254,21 @@ void main() {
     expect(root.findAllElements('definedName').single.innerText, r"'R&D'!$A$1");
   });
 
-  test('two builds are byte-identical and carry the fixed timestamp', () {
-    final a = sample().build();
-    final b = sample().build();
-    expect(a, orderedEquals(b));
-    final fixed = DateTime(2026, 1, 1, 12).millisecondsSinceEpoch ~/ 1000;
-    for (final f in ZipDecoder().decodeBytes(a).files) {
+  test('two builds are byte-identical', () {
+    expect(sample().build(), orderedEquals(sample().build()));
+  });
+
+  test('the timestamps do not depend on the host time zone', () {
+    final bytes = sample().build();
+    // The extended timestamp field holds the instant: a UTC constant.
+    final fixed = DateTime.utc(2026, 1, 1, 12).millisecondsSinceEpoch ~/ 1000;
+    for (final f in ZipDecoder().decodeBytes(bytes).files) {
       expect(f.lastModTime, fixed, reason: f.name);
     }
+    // The DOS fields are the local clock; they are fixed by normalisation.
+    final t = readZipTimes(bytes);
+    expect(t.central, hasLength(7));
+    expect(t.central.toSet(), {(zipFixedDosTime, zipFixedDosDate)});
+    expect(t.local.toSet(), {(zipFixedDosTime, zipFixedDosDate)});
   });
 }

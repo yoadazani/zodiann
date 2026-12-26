@@ -284,6 +284,85 @@ void main() {
     });
   });
 
+  group('limits and indexes', () {
+    test('text over 32767 characters is rejected, 32767 is kept', () {
+      final s = XlsxSheet('S');
+      s.set(1, 1, XlsxText('x' * 32767));
+      expect(() => s.set(1, 2, XlsxText('x' * 32768)), throwsArgumentError);
+    });
+
+    test('a validation title over 32 or a message over 255 is rejected', () {
+      expect(
+        () => XlsxSheet(
+          'S',
+        ).addDecimalValidation(range: 'A1', errorTitle: 't' * 33, error: 'e'),
+        throwsArgumentError,
+      );
+      expect(
+        () => XlsxSheet(
+          'S',
+        ).addDecimalValidation(range: 'A1', errorTitle: 't', error: 'e' * 256),
+        throwsArgumentError,
+      );
+      XlsxSheet('S').addDecimalValidation(
+        range: 'A1',
+        errorTitle: 't' * 32,
+        error: 'e' * 255,
+      );
+    });
+
+    test('a style or dxf index outside the style sheet is rejected', () {
+      final s = XlsxSheet('S');
+      expect(
+        () => s.set(1, 1, const XlsxNumber(1, style: 3)),
+        throwsRangeError,
+      );
+      expect(
+        () => s.set(1, 1, const XlsxNumber(1, style: -1)),
+        throwsRangeError,
+      );
+      expect(
+        () => s.set(1, 1, const XlsxFormula('1', cached: 1, style: 9)),
+        throwsRangeError,
+      );
+      expect(
+        () => s.addConditionalFormat(
+          range: 'A1',
+          formula: 'A1>1',
+          dxf: 2,
+          priority: 1,
+        ),
+        throwsRangeError,
+      );
+      s.set(1, 1, const XlsxNumber(1, style: 2));
+    });
+
+    test('a text that looks like a _xHHHH_ escape is written protected', () {
+      final s = XlsxSheet('S')
+        ..set(1, 1, const XlsxText('a_x0041_b'))
+        ..addDecimalValidation(
+          range: 'B1',
+          errorTitle: '_x0041_',
+          error: '_x0042_ _x0043_',
+        );
+      final xml = s.toXml();
+      expect(xml, contains('<t>a_x005F_x0041_b</t>'));
+      expect(xml, contains('errorTitle="_x005F_x0041_"'));
+      expect(xml, contains('error="_x005F_x0042_ _x005F_x0043_"'));
+    });
+
+    test('a carriage return in text is written as a reference', () {
+      final s = XlsxSheet('S')..set(1, 1, const XlsxText('a\r\nb'));
+      expect(s.toXml(), contains('<t>a&#13;\nb</t>'));
+    });
+
+    test('a leading space before "=" in a formula is ignored', () {
+      final s = XlsxSheet('S')
+        ..set(1, 1, const XlsxFormula(' =1+1', cached: 2));
+      expect(s.toXml(), contains('<f>1+1</f>'));
+    });
+  });
+
   group('name', () {
     test('a valid name is kept, including Hebrew and spaces', () {
       expect(XlsxSheet('Square').name, 'Square');
@@ -303,6 +382,11 @@ void main() {
         'a:b',
         "'lead",
         "trail'",
+        'A\u0001',
+        'A\u0000B',
+        'a\uD800',
+        'History',
+        'history',
       ]) {
         expect(() => XlsxSheet(bad), throwsArgumentError, reason: bad);
       }

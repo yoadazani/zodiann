@@ -1,13 +1,22 @@
 import 'cells.dart';
 import 'namespaces.dart';
+import 'styles.dart';
 import 'xml_text.dart';
 
 const _declaration = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
 
 final _illegalSheetNameChars = RegExp(r'[\\/?*\[\]:]');
 
-String _formulaText(String formula) =>
-    xmlEscape(formula.startsWith('=') ? formula.substring(1) : formula);
+String _formulaText(String formula) {
+  final f = formula.trimLeft();
+  return xmlEscape(f.startsWith('=') ? f.substring(1) : f);
+}
+
+/// Excel's limits: a cell holds at most 32,767 characters; a validation
+/// title at most 32 and its message at most 255.
+const _maxCellText = 32767;
+const _maxValidationTitle = 32;
+const _maxValidationMessage = 255;
 
 String _number(num n) {
   if (n is double) {
@@ -41,13 +50,16 @@ class _Validation {
 final class XlsxSheet {
   /// Throws [ArgumentError] when [name] is not a legal sheet name: empty,
   /// over 31 characters, containing any of `\ / ? * [ ] :` or starting or
-  /// ending with an apostrophe.
+  /// ending with an apostrophe, the name `History` (reserved by Excel) or a
+  /// control or other code point XML cannot carry.
   XlsxSheet(this.name, {this.hidden = false}) {
     if (name.isEmpty ||
         name.length > 31 ||
         _illegalSheetNameChars.hasMatch(name) ||
         name.startsWith("'") ||
-        name.endsWith("'")) {
+        name.endsWith("'") ||
+        name.toLowerCase() == 'history' ||
+        name.runes.any((c) => c < 0x20 || !isLegalXmlCodePoint(c))) {
       throw ArgumentError.value(name, 'name', 'not a legal sheet name');
     }
   }
@@ -64,13 +76,22 @@ final class XlsxSheet {
   void set(int row, int column, XlsxCell cell) {
     if (row < 1) throw RangeError.range(row, 1, null, 'row');
     if (column < 1) throw RangeError.range(column, 1, null, 'column');
+    if (cell.style < 0 || cell.style >= xlsxCellXfCount) {
+      throw RangeError.range(cell.style, 0, xlsxCellXfCount - 1, 'style');
+    }
     switch (cell) {
       case XlsxNumber(:final value):
         _number(value);
       case XlsxFormula(:final cached):
         _number(cached);
-      case XlsxText():
-        break;
+      case XlsxText(:final text):
+        if (text.length > _maxCellText) {
+          throw ArgumentError.value(
+            text.length,
+            'text',
+            'a cell holds at most $_maxCellText characters',
+          );
+        }
     }
     _cells[(row, column)] = cell;
   }
@@ -94,6 +115,9 @@ final class XlsxSheet {
     required int dxf,
     required int priority,
   }) {
+    if (dxf < 0 || dxf >= xlsxDxfCount) {
+      throw RangeError.range(dxf, 0, xlsxDxfCount - 1, 'dxf');
+    }
     if (_rules.any((r) => r.priority == priority)) {
       throw ArgumentError.value(priority, 'priority', 'already used');
     }
@@ -106,7 +130,23 @@ final class XlsxSheet {
     required String range,
     required String errorTitle,
     required String error,
-  }) => _validations.add(_Validation(range, errorTitle, error));
+  }) {
+    if (errorTitle.length > _maxValidationTitle) {
+      throw ArgumentError.value(
+        errorTitle,
+        'errorTitle',
+        'at most $_maxValidationTitle characters',
+      );
+    }
+    if (error.length > _maxValidationMessage) {
+      throw ArgumentError.value(
+        error,
+        'error',
+        'at most $_maxValidationMessage characters',
+      );
+    }
+    _validations.add(_Validation(range, errorTitle, error));
+  }
 
   String _cellXml(int row, int column, XlsxCell cell) {
     final ref = cellRef(row, column);
@@ -116,7 +156,7 @@ final class XlsxSheet {
       XlsxText(:final text) =>
         '<c r="$ref"$s t="inlineStr"><is><t'
             '${text != text.trim() ? ' xml:space="preserve"' : ''}>'
-            '${xmlEscape(text)}</t></is></c>',
+            '${xmlEscape(protectXstring(text))}</t></is></c>',
       XlsxFormula(:final formula, :final cached) =>
         '<c r="$ref"$s><f>${_formulaText(formula)}</f>'
             '<v>${_number(cached)}</v></c>',
@@ -193,8 +233,8 @@ final class XlsxSheet {
       for (final v in _validations) {
         b.write(
           '<dataValidation type="decimal" operator="between" allowBlank="1" '
-          'showErrorMessage="1" errorTitle="${xmlEscapeAttribute(v.errorTitle)}" '
-          'error="${xmlEscapeAttribute(v.error)}" '
+          'showErrorMessage="1" errorTitle="${xmlEscapeAttribute(protectXstring(v.errorTitle))}" '
+          'error="${xmlEscapeAttribute(protectXstring(v.error))}" '
           'sqref="${xmlEscapeAttribute(v.range)}">'
           '<formula1>-1E+15</formula1><formula2>1E+15</formula2>'
           '</dataValidation>',

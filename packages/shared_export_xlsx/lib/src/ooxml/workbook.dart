@@ -7,6 +7,7 @@ import 'namespaces.dart';
 import 'sheet.dart';
 import 'styles.dart';
 import 'xml_text.dart';
+import 'zip_times.dart';
 
 const _declaration =
     '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
@@ -23,9 +24,20 @@ final _cellLike = RegExp(
 );
 
 /// The timestamp of every ZIP entry, so that two builds of one workbook are
-/// byte-identical. Built in local time on purpose: the ZIP header stores the
-/// local clock fields, so a local constant reads as 12:00 in every zone.
-final _fixedTime = DateTime(2026, 1, 1, 12);
+/// byte-identical on every host. The extended-timestamp field holds this
+/// instant (a UTC constant); the DOS fields, which `archive` writes from the
+/// local clock, are fixed afterwards by [normalizeZipDosTimes].
+final _fixedTime = DateTime.utc(2026, 1, 1, 12);
+
+/// Excel treats defined names case-insensitively and allows 255 characters.
+const _maxDefinedNameLength = 255;
+
+/// Names Excel reads as something else: built-in names (`_xlnm.`) and the
+/// boolean constants.
+bool _reservedName(String name) {
+  final lower = name.toLowerCase();
+  return lower.startsWith('_xlnm.') || lower == 'true' || lower == 'false';
+}
 
 /// A workbook: ordered [sheets], [definedNames] and the flag that makes a
 /// spreadsheet recalculate when it opens the file.
@@ -57,9 +69,16 @@ final class XlsxWorkbook {
         throw ArgumentError.value(s.name, 'sheet', 'duplicate sheet name');
       }
     }
+    final names = <String>{};
     for (final name in definedNames.keys) {
-      if (!_nameShape.hasMatch(name) || _cellLike.hasMatch(name)) {
+      if (!_nameShape.hasMatch(name) ||
+          _cellLike.hasMatch(name) ||
+          _reservedName(name) ||
+          name.length > _maxDefinedNameLength) {
         throw ArgumentError.value(name, 'definedName', 'not a legal name');
+      }
+      if (!names.add(name.toLowerCase())) {
+        throw ArgumentError.value(name, 'definedName', 'duplicate name');
       }
     }
   }
@@ -116,7 +135,7 @@ final class XlsxWorkbook {
       ..write('<bookViews><workbookView activeTab="0"/></bookViews><sheets>');
     for (final (i, s) in sheets.indexed) {
       b.write(
-        '<sheet name="${xmlEscapeAttribute(s.name)}" sheetId="${i + 1}"'
+        '<sheet name="${xmlEscapeAttribute(protectXstring(s.name))}" sheetId="${i + 1}"'
         '${s.hidden ? ' state="hidden"' : ''} r:id="rId${i + 1}"/>',
       );
     }
@@ -159,6 +178,8 @@ final class XlsxWorkbook {
     for (final (i, s) in sheets.indexed) {
       add('xl/worksheets/sheet${i + 1}.xml', s.toXml(tabSelected: i == 0));
     }
-    return ZipEncoder().encodeBytes(archive, modified: _fixedTime);
+    return normalizeZipDosTimes(
+      ZipEncoder().encodeBytes(archive, modified: _fixedTime),
+    );
   }
 }

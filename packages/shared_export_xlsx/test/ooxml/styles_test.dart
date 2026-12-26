@@ -57,13 +57,19 @@ void main() {
     }
   });
 
-  test('cellXfs holds normal, input and date, in that index order', () {
-    final xfs = part('cellXfs').childElements.toList();
-    expect(xfs, hasLength(3));
-    expect(XlsxStyle.normal, 0);
-    expect(XlsxStyle.input, 1);
-    expect(XlsxStyle.date, 2);
-  });
+  test(
+    'cellXfs and dxfs counts match the constants the sheet checks against',
+    () {
+      expect(part('cellXfs').childElements, hasLength(xlsxCellXfCount));
+      expect(part('dxfs').childElements, hasLength(xlsxDxfCount));
+      final xfs = part('cellXfs').childElements.toList();
+      // normal is the plain default; input and date differ from it.
+      expect(xfs[XlsxStyle.normal].getAttribute('applyFont'), isNull);
+      expect(xfs[XlsxStyle.normal].getAttribute('numFmtId'), '0');
+      expect(xfs[XlsxStyle.input].getAttribute('fontId'), isNot('0'));
+      expect(xfs[XlsxStyle.date].getAttribute('numFmtId'), isNot('0'));
+    },
+  );
 
   test('the input style has the amber border and a bold font', () {
     final xf = part('cellXfs').childElements.elementAt(XlsxStyle.input);
