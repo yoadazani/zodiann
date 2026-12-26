@@ -144,6 +144,7 @@ void main() {
     test('children follow the schema order', () {
       final s = XlsxSheet('S')
         ..set(1, 1, const XlsxNumber(1))
+        ..setColumnWidth(1, 12)
         ..addDecimalValidation(range: 'A1', errorTitle: 't', error: 'e')
         ..addConditionalFormat(
           range: 'A1',
@@ -155,6 +156,7 @@ void main() {
         'dimension',
         'sheetViews',
         'sheetFormatPr',
+        'cols',
         'sheetData',
         'conditionalFormatting',
         'dataValidations',
@@ -173,6 +175,30 @@ void main() {
         root(s).findAllElements('sheetView').single.getAttribute('tabSelected'),
         isNull,
       );
+    });
+  });
+
+  group('column widths', () {
+    test('are written as custom-width col elements, in column order', () {
+      final s = XlsxSheet('S')
+        ..setColumnWidth(3, 10.5)
+        ..setColumnWidth(1, 22);
+      final cols = root(s).getElement('cols')!.findElements('col').toList();
+      expect(cols.map((c) => c.getAttribute('min')), ['1', '3']);
+      expect(cols.map((c) => c.getAttribute('max')), ['1', '3']);
+      expect(cols.map((c) => c.getAttribute('width')), ['22', '10.5']);
+      expect(cols.map((c) => c.getAttribute('customWidth')).toSet(), {'1'});
+    });
+
+    test('no cols element when no width is set', () {
+      expect(root(XlsxSheet('S')).getElement('cols'), isNull);
+    });
+
+    test('a column below 1 or a width that is not positive is rejected', () {
+      final s = XlsxSheet('S');
+      expect(() => s.setColumnWidth(0, 10), throwsRangeError);
+      expect(() => s.setColumnWidth(1, 0), throwsArgumentError);
+      expect(() => s.setColumnWidth(1, double.nan), throwsArgumentError);
     });
   });
 

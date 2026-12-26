@@ -56,6 +56,7 @@ final class XlsxSheet {
   final bool hidden;
 
   final Map<(int, int), XlsxCell> _cells = {};
+  final Map<int, double> _columnWidths = {};
   final List<_ConditionalRule> _rules = [];
   final List<_Validation> _validations = [];
 
@@ -72,6 +73,16 @@ final class XlsxSheet {
         break;
     }
     _cells[(row, column)] = cell;
+  }
+
+  /// Sets the width of the 1-based [column], in characters of the default
+  /// font. Without it a date or a long label shows as `###` or is cut off.
+  void setColumnWidth(int column, double width) {
+    if (column < 1) throw RangeError.range(column, 1, null, 'column');
+    if (width.isNaN || width <= 0 || width.isInfinite) {
+      throw ArgumentError.value(width, 'width', 'must be positive');
+    }
+    _columnWidths[column] = width;
   }
 
   /// An expression rule: [formula] (relative to the top-left cell of
@@ -136,8 +147,18 @@ final class XlsxSheet {
         '<sheetViews><sheetView${tabSelected ? ' tabSelected="1"' : ''} '
         'workbookViewId="0"/></sheetViews>',
       )
-      ..write('<sheetFormatPr defaultRowHeight="15"/>')
-      ..write('<sheetData>');
+      ..write('<sheetFormatPr defaultRowHeight="15"/>');
+    if (_columnWidths.isNotEmpty) {
+      b.write('<cols>');
+      for (final c in _columnWidths.keys.toList()..sort()) {
+        b.write(
+          '<col min="$c" max="$c" width="${_number(_columnWidths[c]!)}" '
+          'customWidth="1"/>',
+        );
+      }
+      b.write('</cols>');
+    }
+    b.write('<sheetData>');
     int? openRow;
     for (final k in keys) {
       if (k.$1 != openRow) {
