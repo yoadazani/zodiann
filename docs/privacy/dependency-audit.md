@@ -129,6 +129,14 @@ Verdict "no network" means: no network use that sends data off the device in the
 | xml | 7.1.0 | hosted | none | no network | Pure Dart; scanned, no network API |
 | yaml | 3.1.4 | hosted | none | no network | Pure Dart; scanned, no network API |
 
+## Pre-audit: declared by a workspace member, not yet in the app's closure
+
+`packages/shared_export_xlsx` declares `archive` 4.7.1 (ZOD-XLS-001, 2026-12-26) for the Excel export. The member is not a dependency of `apps/astro_mobile` yet (ZOD-XLS-011 wires it), so these two packages are **not in the runtime closure above** and the closure test does not require them. They are read now so that the decision to depend on `archive` is not made blind. **ZOD-XLS-011 must repeat the closure audit and check the Android build when it connects the package** (is `posix` linked, does the release APK contain any libc binding).
+
+| Package | Version | Source | Native code | Verdict | Basis |
+|---|---|---|---|---|---|
+| archive | 4.7.1 | hosted | none | no network | Read from the pub cache source. Depends on `path` and `posix`. No network API in `lib/`: the only `HttpClient` text is in `_docs_templates.dart` (documentation comments, never imported). The disk and `chmod` code (`lib/src/io/`, the `posix` import) is reached only through `package:archive/archive_io.dart`; `package:archive/archive.dart` (the in-memory ZIP codec the export uses) exports nothing from `src/io`. `shared_export_xlsx` imports only `archive.dart`, guarded by `test/ooxml/archive_import_test.dart` |
+| posix | 6.5.4 | hosted | dart:ffi | no network | Read from the pub cache source. A libc binding through `dart:ffi` (`DynamicLibrary.open` of libc / `libSystem.dylib` on Linux and macOS; `isPosixSupported` is false when the library cannot be opened). No socket or HTTP use (`isSocket` only reads a file mode). Depends on `ffi` (already audited above), `meta` and `path`. Not imported by the export code, so it is not executed |
 ## Findings
 
 Hits the scans reported and that were read. Each is an allowlist entry in `dependency_audit_test.dart`; none is a network use by a shipped package.

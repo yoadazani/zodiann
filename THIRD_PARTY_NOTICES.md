@@ -124,12 +124,12 @@ Not read, so no license is stated here: the Flutter engine's individual third-pa
 
 ### MIT
 
-- `archive` 4.7.1 (tool) — Copyright (c) 2013-2021 Brendan Duncan.
+- `archive` 4.7.1 (declared by `shared_export_xlsx`, not yet in the app) — Copyright (c) 2013-2021 Brendan Duncan.
 - `cli_launcher` 0.3.4+1 (tool) — Copyright 2022 Gabriel Terwesten
 - `flutter_riverpod` 3.5.0 (runtime) — Copyright (c) 2020 Remi Rousselet
 - `image` 4.13.1 (tool) — Copyright (c) 2013-2022 Brendan Duncan.
 - `petitparser` 7.1.0 (tool) — Copyright (c) 2006-2026 Lukas Renggli.
-- `posix` 6.5.4 (tool) — Copyright (c) 2020 Brett Sutton
+- `posix` 6.5.4 (dependency of `archive`, not yet in the app) — Copyright (c) 2020 Brett Sutton
 - `prompts` 2.0.0 (tool) — Copyright (c) 2018 Tobe O
 - `pub_updater` 0.6.0 (tool) — Copyright (c) 2021 Very Good Ventures
 - `riverpod` 3.5.0 (runtime) — Copyright (c) 2020 Remi Rousselet
