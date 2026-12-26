@@ -134,6 +134,7 @@ Verified record of actual development state. See `docs/development/TASKS.md` for
 | ZOD-SQR-011 | Implement keyboard cell-selection navigation | Done | Code head `360b449`: lint, architecture 347, `shared_ui` 1093, `feature_square` 649, `astro_mobile` 389; independent review; TalkBack confirmed on an Android phone |
 
 ## Current Task
+- **ZOD-XLS-001 (OOXML xlsx generation spike): planning; plan reviewed (two rounds, then a revision cycle for the 1900 probe from owner decision Q4 in the ZOD-FND-011 record) and awaiting the owner's approval; no code written.** Plan: `docs/plans/ZOD-XLS-001-ooxml-xlsx-generation-spike.md`. Branch `task/ZOD-XLS-001-spike-ooxml-xlsx-generation`. Criteria 1 and 2 need the owner to open the spike file in Excel, LibreOffice Calc and Google Sheets (none is installed on the host), so the task cannot reach Done without that report.
 - **ZOD-ABT-007 (Open-source licenses list): implemented, independently reviewed (no Critical findings; the three Important records findings and the useful Minors applied) and verified on the host (code head `f5da10c8`); Done (host and phone); not pushed, no PR.** Plan: `docs/plans/ZOD-ABT-007-open-source-licenses-list.md` (two plan-review rounds). Branch `task/ZOD-ABT-007-build-the-open-source-licenses-list` (from `main` @ `b8bb1d81`). Delivered: `AboutLicensesPanel` (22 tags `Name · LICENSE`, the Swiss Ephemeris sentence, Hebrew isolates), `kAboutLicenses`, the guard tests against the declared dependencies, the inventory and the ZOD-FND-010 decision, `registerBundledFontLicenses` at startup, the 19 missing inventory rows (section 2b, finding F3). Remaining: the owner's push and PR decision.
 
 
@@ -1587,6 +1588,7 @@ ZOD-FND-001, final run on 2026-11-12 (Flutter 3.50.0 / Dart 3.14.0 via FVM):
 - Pure-Dart members inherit `lints` without declaring it (works via the shared resolution).
 
 ## Git State
+- **ZOD-XLS-001:** branch `task/ZOD-XLS-001-spike-ooxml-xlsx-generation` (from `main` @ `3e4fee02`, after PR #176 merged); plan committed, not yet approved; no code; not pushed, no PR. The two untracked `apps/astro_mobile/tool/ui016_preview.dart` and `ui017_preview.dart` are not part of it.
 
 - **ZOD-ABT-007:** branch `task/ZOD-ABT-007-build-the-open-source-licenses-list` (from `main` @ `b8bb1d81`, after PR #175 merged); code head `f5da10c8` (later commits change documents only); implemented, reviewed and verified on the host; **not pushed, no PR**. Untracked and left alone: `apps/astro_mobile/tool/ui016_preview.dart` and `ui017_preview.dart`.
 - **ZOD-ABT-004:** branch `task/ZOD-ABT-004-build-the-gann-method-explanation-block` (from `main` @ `8f2194f`, after PR #174 merged); code head `5c8fc42` (later commits change documents only); implemented, reviewed and verified on the host and on a phone; pushed; [PR #175](https://github.com/yoadazani/zodiann/pull/175) (open, not merged). The two untracked `apps/astro_mobile/tool/ui016_preview.dart` and `ui017_preview.dart` are not part of it and were left untouched and unstaged.
