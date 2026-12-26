@@ -30,13 +30,41 @@ final _dartRules = <String, RegExp>{
   'URL literal': RegExp(r'\b(https?|wss?)://'),
 };
 
+/// The only file that may hold URLs, and the only URLs it may hold
+/// (ZOD-XLS-001): the XML namespace, relationship and content-type
+/// identifiers that every OOXML (`.xlsx`) part must declare. They name a
+/// vocabulary and are never fetched. The exemption is for a whole line: it
+/// must be nothing but an optional `const <name> =` and one of the four exact
+/// strings, ending in `;`. A longer path, a query, an adjacent literal, a
+/// concatenation or any other URL on the line still fails.
+const ooxmlNamespaceFile =
+    'packages/shared_export_xlsx/lib/src/ooxml/namespaces.dart';
+const ooxmlNamespaces = [
+  'http://schemas.openxmlformats.org/spreadsheetml/2006/main',
+  'http://schemas.openxmlformats.org/officeDocument/2006/relationships',
+  'http://schemas.openxmlformats.org/package/2006/relationships',
+  'http://schemas.openxmlformats.org/package/2006/content-types',
+];
+final _ooxmlNamespaceLine = RegExp(
+  '^\\s*(?:(?:const|final)\\s+\\w+\\s*=\\s*)?'
+  '[\'"](?:${ooxmlNamespaces.map(RegExp.escape).join('|')})[\'"]\\s*;\\s*\$',
+);
+
 /// `file:line: rule` for each hit in [source] (comments removed, strings kept).
 List<String> dartHits(String path, String source) {
   final lines = stripDartComments(source).split('\n');
+  final namespacesAllowed = normalizeScanPath(path) == ooxmlNamespaceFile;
   return [
     for (var i = 0; i < lines.length; i++)
       for (final rule in _dartRules.entries)
-        if (rule.value.hasMatch(lines[i])) '$path:${i + 1}: ${rule.key}',
+        if (rule.value.hasMatch(
+          rule.key == 'URL literal' &&
+                  namespacesAllowed &&
+                  _ooxmlNamespaceLine.hasMatch(lines[i])
+              ? ''
+              : lines[i],
+        ))
+          '$path:${i + 1}: ${rule.key}',
   ];
 }
 
@@ -120,6 +148,97 @@ void main() {
         one("final u = 'https://example.com/a';"),
         contains('URL literal'),
       );
+    });
+
+    group('OOXML namespace identifiers (ZOD-XLS-001)', () {
+      const home = 'packages/shared_export_xlsx/lib/src/ooxml/namespaces.dart';
+      const urls = [
+        'http://schemas.openxmlformats.org/spreadsheetml/2006/main',
+        'http://schemas.openxmlformats.org/officeDocument/2006/relationships',
+        'http://schemas.openxmlformats.org/package/2006/relationships',
+        'http://schemas.openxmlformats.org/package/2006/content-types',
+      ];
+
+      test('the four exact identifiers pass in namespaces.dart', () {
+        for (final u in urls) {
+          expect(dartHits(home, "const ns = '$u';"), isEmpty, reason: u);
+          expect(dartHits(home, 'const ns = "$u";'), isEmpty, reason: u);
+        }
+      });
+
+      test('the same identifiers fail in any other file', () {
+        for (final u in urls) {
+          expect(
+            dartHits(
+              'packages/shared_export_xlsx/lib/src/ooxml/sheet.dart',
+              "const ns = '$u';",
+            ),
+            [
+              'packages/shared_export_xlsx/lib/src/ooxml/sheet.dart:1: URL literal',
+            ],
+            reason: u,
+          );
+        }
+      });
+
+      test('another URL in namespaces.dart still fails', () {
+        expect(dartHits(home, "const a = 'https://example.com/a';"), [
+          '$home:1: URL literal',
+        ]);
+        expect(
+          dartHits(
+            home,
+            "const a = 'http://schemas.openxmlformats.org/other';",
+          ),
+          ['$home:1: URL literal'],
+        );
+      });
+
+      test('a longer path on an allowed identifier still fails', () {
+        for (final u in urls) {
+          expect(
+            dartHits(home, "const a = '$u/fetch';"),
+            isNotEmpty,
+            reason: u,
+          );
+          expect(dartHits(home, "const a = '$u?x=1';"), isNotEmpty, reason: u);
+        }
+      });
+
+      test('adjacent literals, concatenation and a split line still fail', () {
+        for (final code in [
+          "const a = '${urls[2]}' '/fetch';",
+          "final a = '${urls[2]}' + '/fetch';",
+          "const a = '${urls[2]}'\n    '/fetch';",
+          "foo('${urls[0]}');",
+        ]) {
+          expect(dartHits(home, code), isNotEmpty, reason: code);
+        }
+      });
+
+      test('a declaration split over two lines still passes', () {
+        expect(dartHits(home, "const ns =\n    '${urls[0]}';"), isEmpty);
+      });
+
+      test('only the exact file is exempt, not a path ending with it', () {
+        for (final other in [
+          'packages/foo/lib/xpackages/shared_export_xlsx/lib/src/ooxml/namespaces.dart',
+          'x/packages/shared_export_xlsx/lib/src/ooxml/namespaces.dart',
+        ]) {
+          expect(
+            dartHits(other, "const ns = '${urls[0]}';"),
+            isNotEmpty,
+            reason: other,
+          );
+        }
+      });
+
+      test('an allowed identifier does not hide a second URL on the line', () {
+        expect(
+          dartHits(home, "const a = '${urls[0]}' + 'https://example.com';"),
+          isNotEmpty,
+        );
+      });
     });
 
     test('a URL in any comment form passes', () {

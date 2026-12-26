@@ -8,6 +8,7 @@ environment:
   flutter: ">=3.50.0"
 
 dependencies:
+  archive: 4.7.1
   flutter:
     sdk: flutter
 
@@ -15,3 +16,4 @@ dev_dependencies:
   flutter_lints: 6.0.0
   flutter_test:
     sdk: flutter
+  xml: 7.1.0
