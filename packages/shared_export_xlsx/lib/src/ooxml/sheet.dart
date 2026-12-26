@@ -1,0 +1,187 @@
+import 'cells.dart';
+import 'xml_text.dart';
+
+const _mainNs = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+const _declaration = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+
+final _illegalSheetNameChars = RegExp(r'[\\/?*\[\]:]');
+
+String _formulaText(String formula) =>
+    xmlEscape(formula.startsWith('=') ? formula.substring(1) : formula);
+
+String _number(num n) {
+  if (n is double) {
+    if (n.isNaN || n.isInfinite) {
+      throw ArgumentError.value(n, 'number', 'must be finite');
+    }
+    if (n == n.truncateToDouble() && n.abs() < 1e15) {
+      return n.toInt().toString();
+    }
+  }
+  return n.toString();
+}
+
+class _ConditionalRule {
+  _ConditionalRule(this.range, this.formula, this.dxf, this.priority);
+  final String range;
+  final String formula;
+  final int dxf;
+  final int priority;
+}
+
+class _Validation {
+  _Validation(this.range, this.errorTitle, this.error);
+  final String range;
+  final String errorTitle;
+  final String error;
+}
+
+/// One worksheet: cells, conditional formatting and data validation,
+/// written as a `xl/worksheets/sheetN.xml` part.
+final class XlsxSheet {
+  /// Throws [ArgumentError] when [name] is not a legal sheet name: empty,
+  /// over 31 characters, containing any of `\ / ? * [ ] :` or starting or
+  /// ending with an apostrophe.
+  XlsxSheet(this.name, {this.hidden = false}) {
+    if (name.isEmpty ||
+        name.length > 31 ||
+        _illegalSheetNameChars.hasMatch(name) ||
+        name.startsWith("'") ||
+        name.endsWith("'")) {
+      throw ArgumentError.value(name, 'name', 'not a legal sheet name');
+    }
+  }
+
+  final String name;
+  final bool hidden;
+
+  final Map<(int, int), XlsxCell> _cells = {};
+  final List<_ConditionalRule> _rules = [];
+  final List<_Validation> _validations = [];
+
+  /// Puts [cell] at the 1-based [row] and [column], replacing what was there.
+  void set(int row, int column, XlsxCell cell) {
+    if (row < 1) throw RangeError.range(row, 1, null, 'row');
+    if (column < 1) throw RangeError.range(column, 1, null, 'column');
+    switch (cell) {
+      case XlsxNumber(:final value):
+        _number(value);
+      case XlsxFormula(:final cached):
+        _number(cached);
+      case XlsxText():
+        break;
+    }
+    _cells[(row, column)] = cell;
+  }
+
+  /// An expression rule: [formula] (relative to the top-left cell of
+  /// [range]) selects the cells that get the differential format [dxf].
+  /// [priority] is unique in the sheet; 1 wins.
+  void addConditionalFormat({
+    required String range,
+    required String formula,
+    required int dxf,
+    required int priority,
+  }) {
+    if (_rules.any((r) => r.priority == priority)) {
+      throw ArgumentError.value(priority, 'priority', 'already used');
+    }
+    _rules.add(_ConditionalRule(range, formula, dxf, priority));
+  }
+
+  /// Probe only (ZOD-XLS-001): a decimal validation that rejects text with
+  /// the given message. ZOD-XLS-003 owns the real per-mode validation.
+  void addDecimalValidation({
+    required String range,
+    required String errorTitle,
+    required String error,
+  }) => _validations.add(_Validation(range, errorTitle, error));
+
+  String _cellXml(int row, int column, XlsxCell cell) {
+    final ref = cellRef(row, column);
+    final s = cell.style == 0 ? '' : ' s="${cell.style}"';
+    return switch (cell) {
+      XlsxNumber(:final value) => '<c r="$ref"$s><v>${_number(value)}</v></c>',
+      XlsxText(:final text) =>
+        '<c r="$ref"$s t="inlineStr"><is><t'
+            '${text != text.trim() ? ' xml:space="preserve"' : ''}>'
+            '${xmlEscape(text)}</t></is></c>',
+      XlsxFormula(:final formula, :final cached) =>
+        '<c r="$ref"$s><f>${_formulaText(formula)}</f>'
+            '<v>${_number(cached)}</v></c>',
+    };
+  }
+
+  /// The part's XML. [tabSelected] marks the sheet as the active tab; only
+  /// the first, visible sheet of a workbook may carry it.
+  String toXml({bool tabSelected = false}) {
+    final keys = _cells.keys.toList()
+      ..sort(
+        (a, b) => a.$1 != b.$1 ? a.$1.compareTo(b.$1) : a.$2.compareTo(b.$2),
+      );
+    var dimension = 'A1';
+    if (keys.isNotEmpty) {
+      final minRow = keys.first.$1;
+      final maxRow = keys.last.$1;
+      final minCol = keys.map((k) => k.$2).reduce((a, b) => a < b ? a : b);
+      final maxCol = keys.map((k) => k.$2).reduce((a, b) => a > b ? a : b);
+      dimension = '${cellRef(minRow, minCol)}:${cellRef(maxRow, maxCol)}';
+    }
+
+    final b = StringBuffer()
+      ..writeln(_declaration)
+      ..write('<worksheet xmlns="$_mainNs">')
+      ..write('<dimension ref="$dimension"/>')
+      ..write(
+        '<sheetViews><sheetView${tabSelected ? ' tabSelected="1"' : ''} '
+        'workbookViewId="0"/></sheetViews>',
+      )
+      ..write('<sheetFormatPr defaultRowHeight="15"/>')
+      ..write('<sheetData>');
+    int? openRow;
+    for (final k in keys) {
+      if (k.$1 != openRow) {
+        if (openRow != null) b.write('</row>');
+        b.write('<row r="${k.$1}">');
+        openRow = k.$1;
+      }
+      b.write(_cellXml(k.$1, k.$2, _cells[k]!));
+    }
+    if (openRow != null) b.write('</row>');
+    b.write('</sheetData>');
+
+    final ranges = <String>[];
+    for (final r in _rules) {
+      if (!ranges.contains(r.range)) ranges.add(r.range);
+    }
+    for (final range in ranges) {
+      final rules = _rules.where((r) => r.range == range).toList()
+        ..sort((a, b) => a.priority.compareTo(b.priority));
+      b.write('<conditionalFormatting sqref="${xmlEscapeAttribute(range)}">');
+      for (final r in rules) {
+        b.write(
+          '<cfRule type="expression" dxfId="${r.dxf}" priority="${r.priority}">'
+          '<formula>${_formulaText(r.formula)}</formula></cfRule>',
+        );
+      }
+      b.write('</conditionalFormatting>');
+    }
+
+    if (_validations.isNotEmpty) {
+      b.write('<dataValidations count="${_validations.length}">');
+      for (final v in _validations) {
+        b.write(
+          '<dataValidation type="decimal" operator="between" allowBlank="1" '
+          'showErrorMessage="1" errorTitle="${xmlEscapeAttribute(v.errorTitle)}" '
+          'error="${xmlEscapeAttribute(v.error)}" '
+          'sqref="${xmlEscapeAttribute(v.range)}">'
+          '<formula1>-1E+15</formula1><formula2>1E+15</formula2>'
+          '</dataValidation>',
+        );
+      }
+      b.write('</dataValidations>');
+    }
+    b.write('</worksheet>');
+    return b.toString();
+  }
+}
