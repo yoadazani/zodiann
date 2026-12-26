@@ -50,6 +50,56 @@ Set<String> hostedDependencies(String pubspec) {
   return out;
 }
 
+/// The entries of a pubspec's `dependencies:` block that have a nested
+/// `path:` (workspace members).
+Set<String> pathDependencies(String pubspec) {
+  final out = <String>{};
+  var inBlock = false;
+  String? current;
+  for (final line in pubspec.replaceAll('\r', '').split('\n')) {
+    if (line.startsWith('dependencies:')) {
+      inBlock = true;
+      continue;
+    }
+    if (!inBlock) continue;
+    if (line.trim().isEmpty || line.trimLeft().startsWith('#')) continue;
+    if (!line.startsWith(' ')) {
+      inBlock = false;
+      continue;
+    }
+    final entry = RegExp(r'^  ([a-z0-9_]+):\s*$').firstMatch(line);
+    if (entry != null) {
+      current = entry.group(1);
+    } else if (current != null && RegExp(r'^    path:\s*\S').hasMatch(line)) {
+      out.add(current);
+    }
+  }
+  return out;
+}
+
+/// The hosted dependencies the app ships: its own, and those of every
+/// workspace member it depends on, directly or through another member. A
+/// member nothing reaches is not shipped, so its dependencies are not listed
+/// until the app depends on it. [readMember] returns a member's pubspec by
+/// name, or null when there is none.
+Set<String> declaredFor(
+  String appPubspec,
+  String? Function(String name) readMember,
+) {
+  final out = {...hostedDependencies(appPubspec)};
+  final seen = <String>{};
+  final queue = [...pathDependencies(appPubspec)];
+  while (queue.isNotEmpty) {
+    final name = queue.removeLast();
+    if (!seen.add(name)) continue;
+    final pubspec = readMember(name);
+    if (pubspec == null) continue;
+    out.addAll(hostedDependencies(pubspec));
+    queue.addAll(pathDependencies(pubspec));
+  }
+  return out;
+}
+
 /// The licence column of every package row of the inventory's tables
 /// (`| name | version | source | kind | scope | licence | ...`), by package.
 Map<String, Set<String>> inventoryLicenses(String inventory) {
@@ -118,6 +168,63 @@ dev_dependencies:
       });
     });
 
+    test('pathDependencies reads the entries that have a nested path', () {
+      const sample = '''
+dependencies:
+  astro_core:
+    path: ../../packages/astro_core
+  # a comment
+  flutter:
+    sdk: flutter
+  intl: 0.20.3
+  shared_ui:
+    path: ../../packages/shared_ui
+
+dev_dependencies:
+  other:
+    path: ../x
+''';
+      expect(pathDependencies(sample), {'astro_core', 'shared_ui'});
+    });
+
+    test("declaredFor follows the app's path dependencies and no others", () {
+      final pubspecs = {
+        'app': '''
+dependencies:
+  a:
+    path: ../a
+  hosted_app: 1.0.0
+''',
+        'a': '''
+dependencies:
+  b:
+    path: ../b
+  hosted_a: 2.0.0
+''',
+        'b': '''
+dependencies:
+  hosted_b: 3.0.0
+''',
+        // a workspace member that nothing the app depends on reaches
+        'unwired': '''
+dependencies:
+  hosted_unwired: 4.0.0
+''',
+      };
+      expect(declaredFor(pubspecs['app']!, (name) => pubspecs[name]), {
+        'hosted_app',
+        'hosted_a',
+        'hosted_b',
+      });
+    });
+
+    test('a path dependency with no pubspec of its own is skipped', () {
+      expect(
+        declaredFor('dependencies:\n  gone:\n    path: ../gone\n', (_) => null),
+        isEmpty,
+      );
+    });
+
     test('uncovered finds a declared dependency that has no tag', () {
       final tags = kAboutLicenses.where((t) => t.name != 'drift').toList();
       expect(uncovered({'drift', 'sqlite3', 'hooks'}, tags, _buildOnly), {
@@ -129,14 +236,10 @@ dev_dependencies:
   group('the list against the declared dependencies', () {
     late Set<String> declared;
     setUpAll(() {
-      declared = {
-        ...hostedDependencies(read('apps/astro_mobile/pubspec.yaml')),
-        for (final d in Directory('${root.path}/packages').listSync())
-          if (d is Directory && File('${d.path}/pubspec.yaml').existsSync())
-            ...hostedDependencies(
-              File('${d.path}/pubspec.yaml').readAsStringSync(),
-            ),
-      };
+      declared = declaredFor(read('apps/astro_mobile/pubspec.yaml'), (name) {
+        final f = File('${root.path}/packages/$name/pubspec.yaml');
+        return f.existsSync() ? f.readAsStringSync() : null;
+      });
     });
 
     test('the scan finds the dependencies it should (not vacuous)', () {
