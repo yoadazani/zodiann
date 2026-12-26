@@ -220,3 +220,15 @@ I1 (row 5 omitted serial 60, the serial that tells the apps apart): applied, `B5
 ### Revision review, round 2: approve after corrections; 0 Critical, 2 Important, 1 Minor, 0 needs user decision
 
 I1 (row 6 expected series wrong: Excel ends on 5.3, the other two on 6.3 and differ in the 29.2 cell): applied. I2 (the narrow-column note was recorded as applied in the previous round but absent, lost to a shell-quoting slip): applied, checklist (g). M1 (stray backtick): applied. These are text corrections to expectations and a checklist note; they change no scope, interface, test or command, so no further review round is run (a typo-class revision under the plan-review rule). No open items.
+
+## Implementation notes
+
+Executed inline in one session, test first, then one fresh whole-branch review and one fix pass (record: `docs/spikes/ZOD-XLS-001-ooxml-skeleton.md`, "Verification record"). Where the code differs from the plan above:
+
+- **R1: `xml` 7.1.0 is a dev dependency of `shared_export_xlsx`** (the plan said tests would use `dart:convert` and a tag-balance check). The tests parse the generated XML properly, which also catches element-order and attribute mistakes a tag counter cannot. It is exact-pinned, equals the lock, and is not in any runtime closure. Cost if wrong: one extra dev-only dependency.
+- **R2: `XlsxSheet.toXml({bool tabSelected = false})`** instead of `toXml()`, so only the first sheet carries `tabSelected`.
+- **R3: `setColumnWidth` and `<cols>`**, added after the LibreOffice render showed `###` for dates and cut-off labels.
+- **R4: a narrow exemption in `test/architecture/no_runtime_loading_test.dart`** for the four OOXML namespace identifiers, which every part must declare, in one file (`namespaces.dart`) and on a line of its own, by exact path and exact string. The guard otherwise forbids every URL literal in production code. Cost if wrong: a slightly weaker guard limited to those four strings in one file.
+- **R5: extra validation** (duplicate conditional-format priority, defined-name shape, duplicate sheet and defined names) and, after the review, Excel's size limits and the escaping rules listed in the skeleton document.
+- **Process:** LibreOffice was taken from the official MSI and unpacked into the scratchpad (nothing installed on the system); the Android and phone checks used a temporary, uncommitted wiring of the package into the app, reverted afterwards, and only the side-by-side test package on the phone.
+- **Found only by the full-suite run:** the About licence-list guard (`about_licenses_data_test`) failed once `archive` became a declared dependency of a member the app does not reach; its scan now follows the app's path dependencies.
