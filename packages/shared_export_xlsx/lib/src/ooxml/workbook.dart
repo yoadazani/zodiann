@@ -3,18 +3,13 @@ import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
 
+import 'namespaces.dart';
 import 'sheet.dart';
 import 'styles.dart';
 import 'xml_text.dart';
 
 const _declaration =
     '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
-const _mainNs = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
-const _relNs =
-    'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
-const _pkgRelNs =
-    'http://schemas.openxmlformats.org/package/2006/relationships';
-const _ctNs = 'http://schemas.openxmlformats.org/package/2006/content-types';
 const _ct = 'application/vnd.openxmlformats-officedocument.spreadsheetml';
 
 /// A legal defined name: a letter, underscore or backslash, then letters,
@@ -71,7 +66,7 @@ final class XlsxWorkbook {
 
   String _contentTypes() {
     final b = StringBuffer(_declaration)
-      ..write('<Types xmlns="$_ctNs">')
+      ..write('<Types xmlns="$contentTypesNamespace">')
       ..write(
         '<Default Extension="rels" '
         'ContentType="application/vnd.openxmlformats-package.relationships+xml"/>',
@@ -93,21 +88,21 @@ final class XlsxWorkbook {
   }
 
   String _packageRels() =>
-      '$_declaration<Relationships xmlns="$_pkgRelNs">'
-      '<Relationship Id="rId1" Type="$_relNs/officeDocument" Target="xl/workbook.xml"/>'
+      '$_declaration<Relationships xmlns="$packageRelationshipsNamespace">'
+      '<Relationship Id="rId1" Type="$officeRelationshipsNamespace/officeDocument" Target="xl/workbook.xml"/>'
       '</Relationships>';
 
   String _workbookRels() {
     final b = StringBuffer(_declaration)
-      ..write('<Relationships xmlns="$_pkgRelNs">');
+      ..write('<Relationships xmlns="$packageRelationshipsNamespace">');
     for (var i = 1; i <= sheets.length; i++) {
       b.write(
-        '<Relationship Id="rId$i" Type="$_relNs/worksheet" '
+        '<Relationship Id="rId$i" Type="$officeRelationshipsNamespace/worksheet" '
         'Target="worksheets/sheet$i.xml"/>',
       );
     }
     b.write(
-      '<Relationship Id="rId${sheets.length + 1}" Type="$_relNs/styles" '
+      '<Relationship Id="rId${sheets.length + 1}" Type="$officeRelationshipsNamespace/styles" '
       'Target="styles.xml"/></Relationships>',
     );
     return b.toString();
@@ -115,7 +110,9 @@ final class XlsxWorkbook {
 
   String _workbookXml() {
     final b = StringBuffer(_declaration)
-      ..write('<workbook xmlns="$_mainNs" xmlns:r="$_relNs">')
+      ..write(
+        '<workbook xmlns="$spreadsheetMlNamespace" xmlns:r="$officeRelationshipsNamespace">',
+      )
       ..write('<bookViews><workbookView activeTab="0"/></bookViews><sheets>');
     for (final (i, s) in sheets.indexed) {
       b.write(

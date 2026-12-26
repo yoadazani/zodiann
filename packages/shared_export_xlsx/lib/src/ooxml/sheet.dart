@@ -1,7 +1,7 @@
 import 'cells.dart';
+import 'namespaces.dart';
 import 'xml_text.dart';
 
-const _mainNs = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
 const _declaration = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
 
 final _illegalSheetNameChars = RegExp(r'[\\/?*\[\]:]');
@@ -141,7 +141,7 @@ final class XlsxSheet {
 
     final b = StringBuffer()
       ..writeln(_declaration)
-      ..write('<worksheet xmlns="$_mainNs">')
+      ..write('<worksheet xmlns="$spreadsheetMlNamespace">')
       ..write('<dimension ref="$dimension"/>')
       ..write(
         '<sheetViews><sheetView${tabSelected ? ' tabSelected="1"' : ''} '

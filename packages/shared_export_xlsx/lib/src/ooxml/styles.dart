@@ -2,6 +2,8 @@
 /// sheet writers use to refer to it.
 library;
 
+import 'namespaces.dart';
+
 /// Indexes into `cellXfs`.
 abstract final class XlsxStyle {
   /// The default cell.
@@ -35,7 +37,7 @@ const _yellowFill = 'FFFBEFC2'; // `diag-fill`
 /// `cellStyles`, `dxfs`).
 String stylesXml() =>
     '''<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+<styleSheet xmlns="$spreadsheetMlNamespace">
 <numFmts count="1"><numFmt numFmtId="164" formatCode="d.m.yyyy"/></numFmts>
 <fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts>
 <fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills>
