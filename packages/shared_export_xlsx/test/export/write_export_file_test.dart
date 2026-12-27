@@ -35,6 +35,9 @@ void main() {
       };
   final step = int.tryParse(env['ZODIANN_XLSX_EXPORT_STEP'] ?? '') ?? 4;
   final at = env['ZODIANN_XLSX_EXPORT_AT'];
+  // The export moment is the device's wall-clock fields flagged UTC (the
+  // convention of gann_core and of buildExportWorkbook): keep copyWith, not
+  // toUtc().
   final exportedAt = at != null
       ? DateTime.parse(at)
       : DateTime.now().copyWith(isUtc: true);

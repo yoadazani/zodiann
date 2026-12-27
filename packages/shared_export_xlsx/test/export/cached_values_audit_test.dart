@@ -87,6 +87,8 @@ void main() {
     });
   }
 
+  renamedAndTamperedToday();
+
   group('the audit can fail', () {
     final c = cases[2]; // dates 9x9
     test('one tampered cache is reported, and only that cell', () {
@@ -264,6 +266,48 @@ void main() {
           );
         }
       });
+    }
+  });
+}
+
+void renamedAndTamperedToday() {
+  group('quoted sheet names and right to left', () {
+    for (final mode in SquareMode.values) {
+      test('${mode.name}: the audit passes with renamed sheets', () {
+        final c = cases.firstWhere((c) => c.mode == mode && c.size == 9);
+        final bytes = buildExportWorkbook(
+          c.input,
+          exportedAt: c.at,
+          squareSheetName: 'Mi cuadrado',
+          cellListSheetName: "It's a list",
+          detailsSheetName: 'Datos',
+          rightToLeft: true,
+        ).build();
+        final book = readWorkbookBytes(bytes);
+        expect(
+          [for (final s in book.sheets) s.name],
+          ['Mi cuadrado', "It's a list", 'Datos', 'Helper'],
+        );
+        expect(book.names['Anchor']!.$1, 'Mi cuadrado');
+        expect(countFormulaCells(bytes).values, everyElement(greaterThan(0)));
+        expect(auditCaches(bytes, now: c.now), isEmpty);
+      });
+    }
+  });
+
+  test('a wrong cache in the volatile today cells is reported alone', () {
+    final c = cases[2]; // dates 9x9
+    final bytes = c.bytes;
+    for (final (field, tampered) in [
+      (DetailsField.todayCell, '77'),
+      (DetailsField.todayPosition, 'ZZ99'),
+    ]) {
+      final ref = 'B${DetailsLayout.rowOf(c.mode, field)}';
+      final found = auditCaches(
+        rewriteSheetValue(bytes, 'Details', ref, tampered),
+        now: c.now,
+      );
+      expect(found.map((m) => '${m.sheet}!${m.ref}'), ['Details!$ref']);
     }
   });
 }
