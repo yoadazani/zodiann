@@ -51,10 +51,7 @@ class Built {
       'Anchor': ('Square', SquareLayout.cellRef(size, 0)),
       if (mode == SquareMode.datetime) 'StepHours': ('Square', 'C4'),
     },
-    overrides: {
-      if (anchorValue != null) 'Anchor': anchorValue,
-      if (stepValue != null) 'StepHours': stepValue,
-    },
+    overrides: {'Anchor': ?anchorValue, 'StepHours': ?stepValue},
   );
 
   /// The dxf of the first true rule for step [k] (what a spreadsheet shows),
@@ -117,7 +114,7 @@ void main() {
                 rows[SquareLayout.rowOf(size, k)]![SquareLayout.columnLetter(
                   SquareLayout.mirrorColumnOf(size, k),
                 )]!;
-            expect(written.formula, mirrorFormula(k), reason: '$ref');
+            expect(written.formula, mirrorFormula(k), reason: ref);
             expect(wb.value('Square', ref), code, reason: '${mode.name} $ref');
             expect(written.number, code, reason: 'cache of ${mode.name} $ref');
           }
