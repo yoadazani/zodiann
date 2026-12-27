@@ -68,7 +68,47 @@ void main() {
       expect(SquareLayout.cellRef(9, 0, absolute: true), r'$E$10');
     });
 
+    test('the mirror block: one empty column right of the grid', () {
+      expect(SquareLayout.mirrorFirstColumn(3), 5);
+      expect(SquareLayout.mirrorRange(3), 'E6:G8');
+      expect(SquareLayout.mirrorRange(9), 'K6:S14');
+      expect(SquareLayout.mirrorRef(3, 0), 'F7'); // the centre is B7
+      expect(SquareLayout.mirrorRef(3, 1), 'E7'); // west of the centre (cell 2)
+      expect(SquareLayout.mirrorRef(3, 5), 'G7'); // east of it (cell 6)
+      expect(SquareLayout.mirrorRef(9, 0), 'O10'); // the centre is E10
+      expect(SquareLayout.mirrorRef(3, 0, absolute: true), r'$F$7');
+      // The mirror of the grid's top-left cell A6 is the range's top-left.
+      expect(SquareLayout.mirrorRange(9).split(':').first, 'K6');
+    });
+
+    for (final size in [3, 9, 61]) {
+      test('size $size: every mirror cell is size + 1 columns right of its '
+          'grid cell, on the same row, and outside the grid', () {
+        final seen = <String>{};
+        for (var k = 0; k < size * size; k++) {
+          expect(
+            SquareLayout.mirrorColumnOf(size, k),
+            SquareLayout.columnOf(size, k) + size + 1,
+          );
+          expect(
+            SquareLayout.mirrorColumnOf(size, k),
+            inInclusiveRange(size + 2, 2 * size + 1),
+          );
+          expect(seen.add(SquareLayout.mirrorRef(size, k)), isTrue);
+        }
+        expect(seen, hasLength(size * size));
+        expect(SquareLayout.mirrorColumnOf(size, 0) > size + 1, isTrue);
+      });
+    }
+
+    test('the last mirror column of the largest square is 123 (Excel allows '
+        '16384)', () {
+      expect(2 * 61 + 1, 123);
+      expect(SquareLayout.mirrorRange(61), endsWith(':DS66'));
+    });
+
     test('a step outside the square throws', () {
+      expect(() => SquareLayout.mirrorRef(3, 9), throwsRangeError);
       expect(() => SquareLayout.cellRef(3, 9), throwsRangeError);
       expect(() => SquareLayout.cellRef(3, -1), throwsRangeError);
     });
