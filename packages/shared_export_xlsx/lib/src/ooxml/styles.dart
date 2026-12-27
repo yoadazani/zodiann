@@ -102,10 +102,10 @@ String _dxfFill(String rgb) =>
 
 /// A dxf border: thin on all four sides (a conditional format cannot draw a
 /// medium line), in the "today" colour.
-final _dxfTodayBorder =
-    '<border>${[
-      for (final s in ['left', 'right', 'top', 'bottom']) '<$s style="thin"><color rgb="$_today"/></$s>',
-    ].join()}</border>';
+final _dxfTodayBorder = '<border>${_dxfSides.map(_dxfSide).join()}</border>';
+const _dxfSides = ['left', 'right', 'top', 'bottom'];
+String _dxfSide(String side) =>
+    '<$side style="thin"><color rgb="$_today"/></$side>';
 
 /// The `dxfs` entries, in [XlsxDxf] index order.
 final _dxfs = [

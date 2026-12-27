@@ -34,6 +34,7 @@ Numbers mode writes rules 5 to 7 only (no today mark). The dxfs: fills `DCE8FF`,
 * **F11.** A conditional-format border is thin only, so the on-screen 2 px turquoise ring is approximated by a thin line (visible in the render; the design note of the task allows an approximation).
 * **F12.** In LibreOffice the today border of the neighbouring cells' thin grey grid lines shares an edge: the turquoise line sits on the cell's own edges and is visible next to the grey ones; no cell shows a doubled or missing colour.
 * **F13.** Hidden columns still calculate: LibreOffice recomputed corrupted mirror caches (below).
+* **F14 (expected, not verified).** Google Sheets' own conditional formatting changes fills and text style, not borders, so the turquoise today border may not show there (rule 4 is border-only) while the fills should. Nothing is wrong in the file; the owner's Google Sheets check (item 8) settles it. If the owner wants a mark that shows in Sheets, a fill or bold-text variant is a small follow-up (the dxfs and rules are in one place).
 
 ## Verification record
 

@@ -12,11 +12,11 @@ String _formulaText(String formula) {
   return xmlEscape(f.startsWith('=') ? f.substring(1) : f);
 }
 
-/// Excel's limits: a cell holds at most 32,767 characters; a validation
-/// title at most 32 and its message at most 255.
 /// The width Excel gives a column that has none (Calibri 11).
 const _defaultColumnWidth = '9.140625';
 
+/// Excel's limits: a cell holds at most 32,767 characters; a validation
+/// title at most 32 and its message at most 255.
 const _maxCellText = 32767;
 const _maxValidationTitle = 32;
 const _maxValidationMessage = 255;
