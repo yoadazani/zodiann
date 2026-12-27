@@ -74,7 +74,7 @@ Sequential, native (`executing-plans`). The tasks share the evaluator and the bu
 **Interfaces:**
 - Produces: `XlsxStyle.detailText` (index 21: general format, left, vertical top, wrap); `xlsxCellXfCount` becomes 22. Existing indexes do not move.
 
-- [ ] **Step 1: Write failing tests:** update the two `21` assertions in `cell_list_primitives_test.dart` to 22; the styles XML has `cellXfs count="22"` and the new xf carries `wrapText="1"` and `vertical="top"`.
+- [ ] **Step 1: Write failing tests:** update the two `21` assertions in `cell_list_primitives_test.dart` to 22; add `XlsxStyle.detailText` to the exhaustive `all` list in `styles_test.dart` (the test that asserts `xlsxCellXfCount == all.length`); the styles XML has `cellXfs count="22"` and the new xf carries `wrapText="1"` and `vertical="top"`.
 - [ ] **Step 2: Run** `flutter test test/ooxml/styles_test.dart test/ooxml/cell_list_primitives_test.dart`; expected FAIL.
 - [ ] **Step 3: Implement** by appending one `_xf` (the helper already supports `wrap`; add a `vertical` parameter if missing).
 - [ ] **Step 4: Run** `flutter test test/ooxml`, then the full `flutter test` of the package; expected PASS.
@@ -166,4 +166,11 @@ Sequential, native (`executing-plans`). The tasks share the evaluator and the bu
 - **I2** (hidden dependency on XLS-002 and XLS-005; task file still says "static"): applied in Task 6 Step 1; the three acceptance criteria stay unchanged.
 - **I3** (block-edge float risk; "same rule" overstated): applied; "same blocks", binary-exact anchors in test 4, samples at least a minute from an edge in test 8, the limit stated in D1.
 - **M1** applied (`INT(Anchor)` in the dates formula, test 6). **M2** applied (`>=` and `<=` already work; Task 1 pins them). **M3** applied (`XlsxStyle.date` is numFmt 164, `d.m.yyyy`). **M4** applied (`const`, `rowOf` throws for an absent field, `D1` only in date modes). **M5** applied (full package test at the end of Task 2; Task 4 runs the neighbours).
+- Open items: none.
+
+### Round 2 (focused; verdict: approve after one correction; no user decision needed)
+
+- Round 1's I1 to I3 and M1 to M5 were checked and are resolved.
+- **I4** (Task 2 omits the exhaustive `all` style list in `styles_test.dart`): applied in Task 2 Step 1.
+- **M6** (doc comment): no plan change; the new `detailText` doc comment stays free of a date format.
 - Open items: none.
