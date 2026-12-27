@@ -77,7 +77,7 @@ Date-and-time mode replaces `INT(A6)=INT(NOW())` with `AND(NOW()>=A6,NOW()<A6+$C
 
 ## Procedure for every task
 
-1. Write the test file(s) first. **Run:** `cd packages/shared_export_xlsx; ../../.fvm/flutter_sdk/bin/flutter test test/<path>`. **Expected (red):** a compile error such as `isn't defined` or `Target of URI doesn't exist` for a new symbol or file (stated per task); never a pass.
+1. Write the test file(s) first. **Run:** `cd packages/shared_export_xlsx; ../../.fvm/flutter_sdk/bin/flutter test test/<path>`. **Expected (red):** a compile error such as `isn't defined` or `Target of URI doesn't exist` for a new symbol or file (stated per task); never a pass (Task 5 excepted: see its mutation-based red).
 2. Implement the minimum; run the same command (green), then the whole package suite (`flutter test`), `flutter analyze`, `dart format --set-exit-if-changed .`.
 2b. At the end of the last task also run, from the repo root, `.fvm/flutter_sdk/bin/dart test test/architecture`.
 3. Stage only that task's files by name (never `git add -A`) and commit `feat(ZOD-XLS-004): <what>` (or `test(...)`/`docs(...)`) with the project trailer.
@@ -148,7 +148,7 @@ Sequential, native (`executing-plans`) in this session. No subagent split: the t
 
 ## Plan review
 
-**Round 1 (plan-reviewer, comprehensive): approve after corrections. No Critical findings, no open user decision.** D1 (mirror instead of per-cell cross-sheet rules, as ZOD-XLS-002's spike delegated to this task), the rule and mirror geometry and the combined-rule design (D3) were confirmed sound.
+**Round 1 (plan-reviewer, comprehensive): no Critical findings, six Important, six Minor; no open user decision.** D1 (mirror instead of per-cell cross-sheet rules, as ZOD-XLS-002's spike delegated to this task), the rule and mirror geometry and the combined-rule design (D3) were confirmed sound.
 
 | ID | Severity | Finding | Done |
 |---|---|---|---|
@@ -159,5 +159,7 @@ Sequential, native (`executing-plans`) in this session. No subagent split: the t
 | I5 | Important | Wrong owner for the EX-5 cap (ZOD-XLS-009, not 014); wrong type name | Applied: `HighlightCategory?` and ZOD-XLS-009 |
 | I6 | Important | "Checked in Excel" overclaimed | Applied: LibreOffice in Task 6, Excel on the owner's checklist |
 | M1 to M6 | Minor | Wording of the system-date tick; ulp at block boundaries; dxf child order; evaluator shifting rules; architecture test in the final verification; probe-anchor render steps | Applied |
+
+**Round 2 (focused on the revision): no Critical or Important findings; two Minor wording points, both applied (M7: verdict wording kept out of this record; M8: Procedure step 1 notes that Task 5's red is mutation-based).**
 
 Open items: none.
