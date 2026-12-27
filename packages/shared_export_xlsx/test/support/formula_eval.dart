@@ -22,7 +22,16 @@ const divZero = FormulaError('#DIV/0!');
 const badValue = FormulaError('#VALUE!');
 
 /// The functions the evaluator knows (EX-16 set used by the Helper sheet).
-const supportedFunctions = {'IF', 'AND', 'NOT', 'SQRT', 'MOD', 'ROUNDUP'};
+const supportedFunctions = {
+  'IF',
+  'AND',
+  'NOT',
+  'SQRT',
+  'MOD',
+  'ROUNDUP',
+  'INT',
+  'NOW',
+};
 
 enum _T { number, name, op, open, close, comma, end }
 
@@ -71,13 +80,18 @@ Set<String> functionNames(String formula) {
   };
 }
 
-/// Evaluates [formula]. [lookup] resolves a cell reference (`B7`, `$B$7`,
+/// Evaluates [formula]. [now] is the clock `NOW()` reads (an Excel serial with
+/// a day fraction). [lookup] resolves a cell reference (`B7`, `$B$7`,
 /// without a sheet name) to a `num` or `bool`.
 ///
 /// Throws [UnsupportedError] for an unknown function or the `^` operator and
 /// [FormatException] for a malformed formula.
-Object evaluateFormula(String formula, Object? Function(String ref) lookup) {
-  final p = _Parser(_tokenize(formula), lookup);
+Object evaluateFormula(
+  String formula,
+  Object? Function(String ref) lookup, {
+  num? now,
+}) {
+  final p = _Parser(_tokenize(formula), lookup, now);
   final v = p.parseComparison();
   if (p.peek.type != _T.end) {
     throw FormatException('unexpected "${p.peek.text}"', formula);
@@ -86,8 +100,9 @@ Object evaluateFormula(String formula, Object? Function(String ref) lookup) {
 }
 
 class _Parser {
-  _Parser(this._toks, this._lookup);
+  _Parser(this._toks, this._lookup, this._now);
 
+  final num? _now;
   final List<_Tok> _toks;
   final Object? Function(String ref) _lookup;
   var _pos = 0;
@@ -191,6 +206,14 @@ class _Parser {
       case 'AND':
         if (args.isEmpty || args.any((a) => a is! bool)) return badValue;
         return args.every((a) => a as bool);
+      case 'NOW':
+        if (args.isNotEmpty) return badValue;
+        final now = _now;
+        if (now == null) throw StateError('NOW() needs an injected clock');
+        return now;
+      case 'INT':
+        if (args.length != 1 || args[0] is! num) return badValue;
+        return (args[0] as num).floor();
       case 'NOT':
         return args.length == 1 && args[0] is bool
             ? !(args[0] as bool)
@@ -279,4 +302,52 @@ class _Parser {
       _ => badValue,
     };
   }
+}
+
+/// Evaluates a conditional-format [formula] written for the top-left cell
+/// [topLeft] of its range, for [cell]: every relative reference moves by the
+/// offset between the two cells, an absolute one (`$C$4`) stays, and a mixed
+/// one (`$A6`, `A$6`) keeps its fixed part, as a spreadsheet does.
+Object evaluateRule(
+  String formula, {
+  required String topLeft,
+  required String cell,
+  required Object? Function(String ref) lookup,
+  num? now,
+}) {
+  final from = _parseCell(topLeft);
+  final to = _parseCell(cell);
+  final dRow = to.row - from.row;
+  final dColumn = to.column - from.column;
+  final shifted = formula.replaceAllMapped(_refPattern, (m) {
+    final column = _columnNumber(m[2]!) + (m[1]!.isEmpty ? dColumn : 0);
+    final row = int.parse(m[4]!) + (m[3]!.isEmpty ? dRow : 0);
+    return '${m[1]}${_columnLetters(column)}${m[3]}$row';
+  });
+  return evaluateFormula(shifted, lookup, now: now);
+}
+
+/// A cell reference that is not part of a longer name or a sheet-qualified
+/// one. Groups: 1 the column's `$` or empty, 2 the letters, 3 the row's `$` or
+/// empty, 4 the row.
+final _refPattern = RegExp(
+  r'(?<![A-Za-z0-9_!$.])(\$?)([A-Z]{1,3})(\$?)(\d+)(?![A-Za-z0-9_(])',
+);
+
+({int row, int column}) _parseCell(String ref) {
+  final m = RegExp(r'^\$?([A-Z]{1,3})\$?(\d+)$').firstMatch(ref)!;
+  return (row: int.parse(m[2]!), column: _columnNumber(m[1]!));
+}
+
+int _columnNumber(String letters) =>
+    letters.codeUnits.fold(0, (n, c) => n * 26 + (c - 0x40));
+
+String _columnLetters(int column) {
+  var n = column;
+  var out = '';
+  while (n > 0) {
+    out = String.fromCharCode(0x41 + (n - 1) % 26) + out;
+    n = (n - 1) ~/ 26;
+  }
+  return out;
 }

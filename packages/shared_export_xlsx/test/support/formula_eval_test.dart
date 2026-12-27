@@ -134,4 +134,74 @@ void main() {
       expect(functionNames(r'Anchor+Helper!$A$7'), isEmpty);
     });
   });
+
+  group('INT and NOW (the today rules)', () {
+    test('INT rounds down, also below zero', () {
+      expect(ev('INT(46383.7)'), 46383);
+      expect(ev('INT(A1)', {'A1': -1.5}), -2);
+      expect(ev('INT(A1)', {'A1': 5}), 5);
+    });
+
+    test('NOW is the injected clock; without one it throws', () {
+      expect(evaluateFormula('INT(NOW())', (_) => null, now: 46383.75), 46383);
+      expect(evaluateFormula('NOW()>=A1', (_) => 46383, now: 46383.75), isTrue);
+      expect(
+        evaluateFormula('NOW()<A1+4/24', (_) => 46383.5, now: 46383.75),
+        isFalse,
+      );
+      expect(() => ev('NOW()'), throwsStateError);
+    });
+
+    test('both are reported as functions; an unknown one still throws', () {
+      expect(functionNames('AND(INT(A1)=INT(NOW()),B1=1)'), {
+        'AND',
+        'INT',
+        'NOW',
+      });
+      expect(() => ev('TODAY()'), throwsA(isA<UnsupportedError>()));
+    });
+  });
+
+  group('evaluateRule shifts the references of a rule', () {
+    test('a relative reference moves with the cell, an absolute one stays', () {
+      final seen = <String>[];
+      evaluateRule(
+        r'AND(K6=1,A6>$C$4)',
+        topLeft: 'A6',
+        cell: 'C8',
+        lookup: (ref) {
+          seen.add(ref);
+          return 1;
+        },
+      );
+      expect(seen, ['M8', 'C8', 'C4']);
+    });
+
+    test('a mixed reference keeps its fixed part', () {
+      final seen = <String>[];
+      evaluateRule(
+        r'A$6+$A6',
+        topLeft: 'A6',
+        cell: 'B9',
+        lookup: (ref) {
+          seen.add(ref);
+          return 1;
+        },
+      );
+      expect(seen, ['B6', 'A9']);
+    });
+
+    test('the clock reaches the rule', () {
+      expect(
+        evaluateRule(
+          'INT(A6)=INT(NOW())',
+          topLeft: 'A6',
+          cell: 'B6',
+          lookup: (_) => 46383,
+          now: 46383.9,
+        ),
+        isTrue,
+      );
+    });
+  });
 }

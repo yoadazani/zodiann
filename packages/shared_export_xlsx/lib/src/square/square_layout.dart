@@ -48,6 +48,26 @@ abstract final class SquareLayout {
       '${_ref(gridFirstRow, 1, false)}:'
       '${_ref(gridFirstRow + size - 1, size, false)}';
 
+  /// The first column of the hidden mirror block (ZOD-XLS-004): the grid
+  /// fills columns 1 to [size], column `size + 1` stays empty.
+  static int mirrorFirstColumn(int size) => size + 2;
+
+  /// The 1-based sheet column of step [k]'s mirror cell: on the grid cell's
+  /// row, `size + 1` columns to its right.
+  static int mirrorColumnOf(int size, int k) => columnOf(size, k) + size + 1;
+
+  /// The A1 reference of step [k]'s mirror cell, `$`-anchored when
+  /// [absolute].
+  static String mirrorRef(int size, int k, {bool absolute = false}) =>
+      _ref(rowOf(size, k), mirrorColumnOf(size, k), absolute);
+
+  /// The whole mirror block, `K6:S14` for a 9x9 square. Its top-left cell is
+  /// the mirror of the grid's top-left cell, which the conditional-format
+  /// formulas rely on.
+  static String mirrorRange(int size) =>
+      '${_ref(gridFirstRow, mirrorFirstColumn(size), false)}:'
+      '${_ref(gridFirstRow + size - 1, 2 * size + 1, false)}';
+
   /// The first legend row: one empty row below the grid.
   static int legendFirstRow(int size) => gridFirstRow + size + 1;
 

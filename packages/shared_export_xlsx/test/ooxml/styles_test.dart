@@ -97,7 +97,7 @@ void main() {
 
   test('dxfs: blue and yellow fills use bgColor, not fgColor', () {
     final dxfs = part('dxfs').childElements.toList();
-    expect(dxfs, hasLength(2));
+    expect(dxfs, hasLength(xlsxDxfCount));
     expect(XlsxDxf.blue, 0);
     expect(XlsxDxf.yellow, 1);
     for (final (i, rgb) in [
@@ -108,6 +108,78 @@ void main() {
       expect(pattern.getElement('bgColor')!.getAttribute('rgb'), rgb);
       expect(pattern.getElement('fgColor'), isNull);
     }
+  });
+
+  group('the conditional-format dxfs (ZOD-XLS-004)', () {
+    final dxfs = part('dxfs').childElements.toList();
+
+    String? fill(int i) => dxfs[i]
+        .getElement('fill')
+        ?.getElement('patternFill')
+        ?.getElement('bgColor')
+        ?.getAttribute('rgb');
+
+    test('seven dxfs, counted and indexed', () {
+      expect(xlsxDxfCount, 7);
+      expect(part('dxfs').getAttribute('count'), '7');
+      expect(dxfs, hasLength(7));
+      expect(
+        [
+          XlsxDxf.blue,
+          XlsxDxf.yellow,
+          XlsxDxf.gray,
+          XlsxDxf.today,
+          XlsxDxf.todayBlue,
+          XlsxDxf.todayYellow,
+          XlsxDxf.todayGray,
+        ],
+        [0, 1, 2, 3, 4, 5, 6],
+      );
+    });
+
+    test('the gray fill is the eighth fill', () {
+      expect(fill(XlsxDxf.gray), 'FFECEDF0');
+    });
+
+    test('the today dxfs draw a thin turquoise border on all four sides', () {
+      for (final i in [
+        XlsxDxf.today,
+        XlsxDxf.todayBlue,
+        XlsxDxf.todayYellow,
+        XlsxDxf.todayGray,
+      ]) {
+        final border = dxfs[i].getElement('border')!;
+        for (final side in ['left', 'right', 'top', 'bottom']) {
+          final e = border.getElement(side)!;
+          expect(e.getAttribute('style'), 'thin', reason: 'dxf $i $side');
+          expect(
+            e.getElement('color')!.getAttribute('rgb'),
+            'FF0E9F8E',
+            reason: 'dxf $i $side',
+          );
+        }
+      }
+    });
+
+    test('a combined dxf carries the matching fill, fill before border', () {
+      expect(fill(XlsxDxf.todayBlue), 'FFDCE8FF');
+      expect(fill(XlsxDxf.todayYellow), 'FFFBEFC2');
+      expect(fill(XlsxDxf.todayGray), 'FFECEDF0');
+      for (final i in [
+        XlsxDxf.todayBlue,
+        XlsxDxf.todayYellow,
+        XlsxDxf.todayGray,
+      ]) {
+        expect(childNames(dxfs[i]), ['fill', 'border']);
+      }
+    });
+
+    test('the today dxf has no fill; the fill-only dxfs have no border', () {
+      expect(childNames(dxfs[XlsxDxf.today]), ['border']);
+      for (final i in [XlsxDxf.blue, XlsxDxf.yellow, XlsxDxf.gray]) {
+        expect(childNames(dxfs[i]), ['fill']);
+      }
+    });
   });
 
   group('the Square sheet formats (ZOD-XLS-003)', () {
