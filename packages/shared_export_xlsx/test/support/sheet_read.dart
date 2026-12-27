@@ -16,8 +16,12 @@ class Written {
 }
 
 /// Rows of the sheet XML: row number to column letter to cell.
-Map<int, Map<String, Written>> readCells(XlsxSheet sheet) {
-  final doc = parseOoxml(sheet.toXml());
+Map<int, Map<String, Written>> readCells(XlsxSheet sheet) =>
+    readCellsFromXml(sheet.toXml());
+
+/// The same, from the text of one worksheet part.
+Map<int, Map<String, Written>> readCellsFromXml(String xml) {
+  final doc = parseOoxml(xml);
   final rows = <int, Map<String, Written>>{};
   for (final c in doc.findAllElements('c')) {
     final ref = c.getAttribute('r')!;
