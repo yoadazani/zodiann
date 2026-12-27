@@ -84,6 +84,8 @@ final class XlsxSheet {
         _number(value);
       case XlsxFormula(:final cached):
         _number(cached);
+      case XlsxBoolFormula():
+        break;
       case XlsxText(:final text):
         if (text.length > _maxCellText) {
           throw ArgumentError.value(
@@ -160,6 +162,9 @@ final class XlsxSheet {
       XlsxFormula(:final formula, :final cached) =>
         '<c r="$ref"$s><f>${_formulaText(formula)}</f>'
             '<v>${_number(cached)}</v></c>',
+      XlsxBoolFormula(:final formula, :final cached) =>
+        '<c r="$ref"$s t="b"><f>${_formulaText(formula)}</f>'
+            '<v>${cached ? 1 : 0}</v></c>',
     };
   }
 

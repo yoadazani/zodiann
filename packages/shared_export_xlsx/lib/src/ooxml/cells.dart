@@ -32,3 +32,13 @@ final class XlsxFormula extends XlsxCell {
   final String formula;
   final num cached;
 }
+
+/// A live formula whose result is a Boolean, with the cached result written
+/// as a Boolean cell (`t="b"`), so a viewer that does not calculate shows
+/// `TRUE` or `FALSE` (EX-15). [formula] is written without a leading `=`.
+final class XlsxBoolFormula extends XlsxCell {
+  const XlsxBoolFormula(this.formula, {required this.cached, super.style});
+
+  final String formula;
+  final bool cached;
+}
