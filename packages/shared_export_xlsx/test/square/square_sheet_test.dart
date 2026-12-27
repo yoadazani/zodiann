@@ -208,6 +208,20 @@ void main() {
       expect(s.sheet.name, 'My Square');
     });
 
+    test('a sheet name that reads as a cell reference is quoted', () {
+      for (final n in ['A1', 'XFD1048576', 'R1C1', 'r2c3', 'RC']) {
+        expect(
+          build(SquareMode.dates, sheetName: n).definedNames['Anchor'],
+          "'$n'!\$E\$10",
+          reason: n,
+        );
+      }
+      expect(
+        build(SquareMode.dates, sheetName: 'Quadrat').definedNames['Anchor'],
+        r'Quadrat!$E$10',
+      );
+    });
+
     test('the default sheet is visible and named Square', () {
       final s = build(SquareMode.dates).sheet;
       expect(s.name, 'Square');
@@ -407,6 +421,16 @@ void main() {
         expect(
           () =>
               SquareSheetInput(mode: SquareMode.numbers, size: bad, anchor: 1),
+          throwsArgumentError,
+        );
+      }
+    });
+
+    test('a numbers anchor beyond the validation\'s own bound throws', () {
+      SquareSheetInput(mode: SquareMode.numbers, size: 9, anchor: 1e15 - 100);
+      for (final a in [2e15, -2e15]) {
+        expect(
+          () => SquareSheetInput(mode: SquareMode.numbers, size: 9, anchor: a),
           throwsArgumentError,
         );
       }

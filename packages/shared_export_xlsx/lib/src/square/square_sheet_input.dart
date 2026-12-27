@@ -36,8 +36,17 @@ final class SquareSheetInput {
     if (anchor is double && !(anchor as double).isFinite) {
       throw ArgumentError.value(anchor, 'anchor', 'must be finite');
     }
+    if (mode == SquareMode.numbers && anchor.abs() > _maxNumberAnchor) {
+      throw ArgumentError.value(
+        anchor,
+        'anchor',
+        'beyond the anchor cell\'s own validation (+-1E+15)',
+      );
+    }
     _checkDates();
   }
+
+  static const _maxNumberAnchor = 1e15;
 
   /// The Excel anchor and step of [config] at export time (EX-8, EX-9).
   ///
@@ -115,6 +124,9 @@ final class SquareSheetInput {
     }.toDouble();
   }
 
+  /// Only the grid is checked against serial 60, not the anchor against the
+  /// anchor cell's validation floor (61): a grid that ends before 60 exports,
+  /// although typing its own anchor back would be refused (owner decision D2).
   void _checkDates() {
     if (mode == SquareMode.numbers) return;
     if (mode == SquareMode.dates && anchor != anchor.floor()) {
