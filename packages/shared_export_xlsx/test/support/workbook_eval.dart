@@ -3,6 +3,7 @@ import 'package:xml/xml.dart';
 
 import 'formula_eval.dart';
 import 'sheet_read.dart';
+import 'workbook_bytes.dart';
 import 'xml_support.dart';
 
 /// What a spreadsheet gives every cell of a small workbook: each formula is
@@ -16,6 +17,15 @@ class WorkbookEval {
     this.overrides = const {},
     this.now,
   }) : _cells = {for (final s in sheets) s.name: readCells(s)};
+
+  /// Evaluates the workbook read back from its bytes (`readWorkbookBytes`),
+  /// with the names it declares.
+  WorkbookEval.fromRead(
+    ReadWorkbook book, {
+    this.overrides = const {},
+    this.now,
+  }) : _cells = {for (final s in book.sheets) s.name: s.cells},
+       names = book.names;
 
   final Map<String, Map<int, Map<String, Written>>> _cells;
 

@@ -25,7 +25,7 @@ No direct design reference in `design-reference/` — structure fully specified 
 ## Acceptance Criteria
 
 - [x] All fields listed in EX-3 are present with correct values for the exported square. (Host: field, formula and cached-value tests for the three modes; LibreOffice: the Details CSV of a dates, a date-and-time, a numbers and a 61×61 file equals the cached values with and without recalculation; Excel and Google Sheets pending, owner.)
-- [ ] Sheet order is Square, Cell list, Details — exactly as Appendix E specifies. (Asserted on the probe workbook the test assembles: Square, Cell list, Details, Helper hidden last. No production function assembles the workbook yet; the criterion is ticked by the task that does, ZOD-XLS-007/010.)
+- [x] Sheet order is Square, Cell list, Details — exactly as Appendix E specifies. (Asserted on the real assembler, `buildExportWorkbook` (ZOD-XLS-007): Square, Cell list, Details, Helper hidden last.)
 - [ ] (English verified against `aboutNotAdviceText` in `app_en.arb`, static text; the export-language wiring is ZOD-XLS-016) The Details sheet carries the same disclaimer sentence as the About screen's "Not advice" notice (R-5; not an EX-3 field), in the export's language (ZOD-XLS-016); it is static text, not a formula.
 
 ## Dependencies

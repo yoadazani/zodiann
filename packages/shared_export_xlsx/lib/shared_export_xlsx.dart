@@ -7,6 +7,7 @@ export 'src/cell_list/cell_list_text.dart';
 export 'src/details/details_layout.dart';
 export 'src/details/details_sheet.dart';
 export 'src/details/details_sheet_text.dart';
+export 'src/export/export_workbook.dart';
 export 'src/ooxml/cells.dart';
 export 'src/ooxml/excel_dates.dart';
 export 'src/ooxml/sheet.dart';
