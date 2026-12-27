@@ -94,15 +94,7 @@ XlsxSheet buildCellListSheet(
 
   // The label block: one hidden column, fixed rows (D10).
   final labelColumn = CellListLayout.labelColumn(mode);
-  for (final (kind, count) in [
-    (CellListLabel.weekday, 7),
-    (CellListLabel.direction, 8),
-    (CellListLabel.between, 1),
-    (CellListLabel.center, 1),
-    (CellListLabel.axis, 1),
-    (CellListLabel.diagonal, 1),
-    (CellListLabel.eighth, 1),
-  ]) {
+  for (final (kind, count) in CellListLayout.labelGroups) {
     for (var i = 0; i < count; i++) {
       sheet.set(
         CellListLayout.labelRow(kind, i),
@@ -160,31 +152,40 @@ XlsxSheet buildCellListSheet(
       );
     }
 
-    // Date, weekday and time (date modes).
+    // Date, weekday and time (date modes). In date-and-time mode all three
+    // come from one moment: the value to the nearest second, cut to whole
+    // minutes, so a sub-minute anchor cannot show 00:00 on the previous day
+    // (and LibreOffice cannot show 09:59 for 10:00).
     if (mode != SquareMode.numbers) {
-      final day = value.floor();
+      final dateTime = mode == SquareMode.datetime;
+      final minute = 'INT(INT($s*86400+0.5)/60)';
+      final minutes = ((value * 86400 + 0.5).floor() / 60).floor();
+      final day = dateTime ? (minutes / 1440).floor() : value.floor();
       put(
         CellListColumn.date,
-        mode == SquareMode.dates
-            ? XlsxFormula(s, cached: value, style: XlsxStyle.date)
-            : XlsxFormula('INT($s)', cached: day, style: XlsxStyle.date),
+        dateTime
+            ? XlsxFormula(
+                'INT($minute/1440)',
+                cached: day,
+                style: XlsxStyle.date,
+              )
+            : XlsxFormula(s, cached: value, style: XlsxStyle.date),
       );
       put(
         CellListColumn.weekday,
         XlsxTextFormula(
-          'CHOOSE(WEEKDAY($s),$weekdayRefs)',
+          dateTime
+              ? 'CHOOSE(WEEKDAY(INT($minute/1440)),$weekdayRefs)'
+              : 'CHOOSE(WEEKDAY($s),$weekdayRefs)',
           cached: t.weekdays[(day - 1) % 7],
         ),
       );
-      if (mode == SquareMode.datetime) {
+      if (dateTime) {
         put(
           CellListColumn.time,
-          // To the nearest minute: a sum like 46383.25 + 4/24 sits a few
-          // nanoseconds below 10:00, which a viewer that truncates to the
-          // minute (LibreOffice) would show as 09:59.
           XlsxFormula(
-            'MOD(INT($s*1440+0.5),1440)/1440',
-            cached: ((value * 1440 + 0.5).floor() % 1440) / 1440,
+            'MOD($minute,1440)/1440',
+            cached: (minutes % 1440) / 1440,
             style: XlsxStyle.time,
           ),
         );

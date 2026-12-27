@@ -159,15 +159,25 @@ void main() {
     test('a weekday list that is not seven long is refused', () {
       expect(
         () => CellListText(weekdays: List.of(['a', 'b'])),
-        throwsA(isA<AssertionError>()),
+        throwsArgumentError,
       );
     });
 
     test('a direction list that is not eight long is refused', () {
       expect(
         () => CellListText(directions: List.of(['a'])),
-        throwsA(isA<AssertionError>()),
+        throwsArgumentError,
       );
+    });
+
+    test('the label groups cover rows 2 to labelRowCount exactly once', () {
+      final rows = <int>[];
+      for (final (label, count) in CellListLayout.labelGroups) {
+        for (var i = 0; i < count; i++) {
+          rows.add(CellListLayout.labelRow(label, i));
+        }
+      }
+      expect(rows, [for (var r = 2; r <= CellListLayout.labelRowCount; r++) r]);
     });
 
     test('labelText gives the text of every label row', () {

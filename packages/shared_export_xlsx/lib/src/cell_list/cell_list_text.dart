@@ -6,8 +6,9 @@ library;
 import 'cell_list_layout.dart';
 
 final class CellListText {
-  // Not a const constructor: Dart cannot check a list length in a const
-  // assert, and a wrong-length list must fail at construction (Task 3 ruling).
+  // Not a const constructor: a wrong-length list must fail at construction,
+  // in release builds too, and Dart cannot check a length in a const.
+  // Throws [ArgumentError] unless [weekdays] has 7 and [directions] 8 names.
   CellListText({
     this.headerNumber = 'Number',
     this.headerSquare = 'Square',
@@ -44,8 +45,22 @@ final class CellListText {
     this.highlightAxis = 'Axis',
     this.highlightDiagonal = 'Diagonal',
     this.highlightEighth = 'Eighth',
-  }) : assert(weekdays.length == 7, 'seven weekdays, Sunday first'),
-       assert(directions.length == 8, 'eight directions, west first');
+  }) {
+    if (weekdays.length != 7) {
+      throw ArgumentError.value(
+        weekdays,
+        'weekdays',
+        'seven names, Sunday first',
+      );
+    }
+    if (directions.length != 8) {
+      throw ArgumentError.value(
+        directions,
+        'directions',
+        'eight names, west first',
+      );
+    }
+  }
 
   final String headerNumber;
   final String headerSquare;

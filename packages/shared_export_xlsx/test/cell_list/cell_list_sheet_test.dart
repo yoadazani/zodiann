@@ -314,6 +314,42 @@ void main() {
     }
   });
 
+  group('a sub-minute anchor (review)', () {
+    test('date, weekday and time come from one moment', () {
+      // 19:59:45 plus 4 hours is 23:59:45: still the same day, at 23:59.
+      final anchor = 46383 + (19 * 3600 + 59 * 60 + 45) / 86400;
+      final f = Fixture(SquareMode.datetime, anchor: anchor);
+      final e = f.eval();
+      expect(f.value(e, 1, CellListColumn.date), 46383);
+      expect(f.value(e, 1, CellListColumn.weekday), 'Sunday');
+      expect(f.value(e, 1, CellListColumn.time), 1439 / 1440);
+      // The next cell is 03:59:45 the next day.
+      expect(f.value(e, 2, CellListColumn.date), 46384);
+      expect(f.value(e, 2, CellListColumn.weekday), 'Monday');
+      expect(f.value(e, 2, CellListColumn.time), 239 / 1440);
+    });
+
+    test('a whole-minute anchor is unchanged', () {
+      final f = Fixture(SquareMode.datetime);
+      final e = f.eval();
+      expect(f.value(e, 1, CellListColumn.time), 600 / 1440);
+    });
+  });
+
+  group('the direction of every 45 degree cell (review)', () {
+    test('agrees with CompassDirection', () {
+      final f = Fixture(SquareMode.numbers, size: 21);
+      final e = f.eval();
+      final names = CellListText().directions;
+      for (var k = 1; k < 441; k++) {
+        final angle = spiralCell(k + 1).angle!;
+        final d = CompassDirection.atAngle(angle);
+        if (d == null) continue;
+        expect(f.value(e, k, CellListColumn.direction), names[d.index]);
+      }
+    });
+  });
+
   group('sorting and filtering (Review Focus)', () {
     final ref = RegExp(
       r"((?:'(?:[^']|'')+'|[A-Za-z_][A-Za-z0-9_]*)!)?(\$?)([A-Z]{1,3})(\$?)(\d+)",

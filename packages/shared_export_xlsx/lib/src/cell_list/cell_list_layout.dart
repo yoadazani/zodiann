@@ -116,22 +116,35 @@ abstract final class CellListLayout {
   static String labelColumnLetter(SquareMode mode) =>
       columnLetters(labelColumn(mode));
 
-  /// The number of rows the label block uses.
-  static const labelRowCount = 21;
+  /// The label groups in row order, with the number of rows of each: the one
+  /// table the label cells and the formula references both come from.
+  static const labelGroups = <(CellListLabel, int)>[
+    (CellListLabel.weekday, 7),
+    (CellListLabel.direction, 8),
+    (CellListLabel.between, 1),
+    (CellListLabel.center, 1),
+    (CellListLabel.axis, 1),
+    (CellListLabel.diagonal, 1),
+    (CellListLabel.eighth, 1),
+  ];
+
+  /// The last row of the label block (the rows start at 2).
+  static final labelRowCount =
+      firstDataRow - 1 + labelGroups.fold(0, (n, g) => n + g.$2);
 
   /// The row of [label] in the label column; [index] picks the weekday (0 to
   /// 6) or the compass name (0 to 7). Throws [RangeError] for an index
   /// outside the group.
   static int labelRow(CellListLabel label, [int index = 0]) {
-    final (first, count) = switch (label) {
-      CellListLabel.weekday => (2, 7),
-      CellListLabel.direction => (9, 8),
-      CellListLabel.between => (17, 1),
-      CellListLabel.center => (18, 1),
-      CellListLabel.axis => (19, 1),
-      CellListLabel.diagonal => (20, 1),
-      CellListLabel.eighth => (21, 1),
-    };
+    var first = firstDataRow;
+    var count = 0;
+    for (final (l, n) in labelGroups) {
+      if (l == label) {
+        count = n;
+        break;
+      }
+      first += n;
+    }
     if (index < 0 || index >= count) {
       throw RangeError.range(index, 0, count - 1, 'index');
     }
