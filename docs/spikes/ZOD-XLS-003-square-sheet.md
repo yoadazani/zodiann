@@ -33,7 +33,7 @@ Cell for step `k` (`k` = cell number minus 1): `SquareLayout.cellRef(size, k)`. 
 
 ## Verification record
 
-(filled in with the code head after the final review; see PROGRESS.md)
+Code head `d1142a4f`. Host: `flutter test` in `packages/shared_export_xlsx` 231 passed, 3 skipped; `flutter analyze` clean; `dart format` 0 changed; root `dart test test/architecture` 449 passed; `packages/gann_core` `dart test` 210 passed. LibreOffice 26.8 (headless, sizes 9 and 61, three modes): corrupted caches recalculated equal the original on both sheets; an edited Anchor and StepHours over stale caches equal a freshly built file; a render shows no `###` (after F9); the flat-ODF read-back shows the validations and names. Independent review: no Critical or Important findings.
 
 ## Still pending, owner (Microsoft Excel and Google Sheets)
 
