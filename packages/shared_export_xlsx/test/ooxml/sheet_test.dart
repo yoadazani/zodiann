@@ -314,7 +314,7 @@ void main() {
     test('a style or dxf index outside the style sheet is rejected', () {
       final s = XlsxSheet('S');
       expect(
-        () => s.set(1, 1, const XlsxNumber(1, style: 3)),
+        () => s.set(1, 1, XlsxNumber(1, style: xlsxCellXfCount)),
         throwsRangeError,
       );
       expect(
@@ -322,7 +322,11 @@ void main() {
         throwsRangeError,
       );
       expect(
-        () => s.set(1, 1, const XlsxFormula('1', cached: 1, style: 9)),
+        () => s.set(
+          1,
+          1,
+          XlsxFormula('1', cached: 1, style: xlsxCellXfCount + 6),
+        ),
         throwsRangeError,
       );
       expect(
