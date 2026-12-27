@@ -438,7 +438,7 @@ Settings and persistence (`settings-persistence/`) depend on nearly everything u
 | ZOD-ASP-002 | D-1 (orb editability) | §6.1 |
 | ZOD-SQR-008 (resolved) | D11 (light-theme selection border): ink line outside a white line | §6.2 |
 | ZOD-SQR-020 (resolved) | D14 (tablet-portrait "wide screen" interpretation): the strip above the square | §6.2 |
-| ZOD-XLS-003 | The EX open decision (numeric-anchor interpretation) | §6.2 |
+| ZOD-XLS-003 (resolved) | The EX open decision (numeric-anchor interpretation): Option A, geometry fixed to the spiral position | §6.2 |
 | ~~ZOD-WHL-011, ZOD-GAN-003~~ | ~~The DST-hour-jump planning constraint~~ — **resolved 2026-11-12** (see the ZOD-GAN-003 Notes) | §6.2 |
 | ZOD-SET-006 (Sidereal row) | D19 (whether to show disabled planned options at all) | §6.2 |
 | ZOD-EXT-005 | D-2 (location/privacy for houses) | §6.1 |
@@ -478,7 +478,7 @@ These are places the design reference made a judgment call that stretches or int
 
 Three more spec-level open items, not from `DESIGN_DECISIONS.md`, also need resolution:
 
-- **The Excel numeric-anchor interpretation** ("Export with live formulas" → "One open decision for approval"): does changing a numbers-mode anchor keep highlights fixed to position (the document's working assumption, EX-11) or recompute them from the new value's square root? Blocks ZOD-XLS-003's exact formula semantics.
+- **Resolved 2026-12-27** (product-owner decision, see the [ZOD-XLS-003](excel-export/ZOD-XLS-003-implement-the-square-sheet-with-the-live-anchor-input-cell.md) Notes): **Option A, geometry belongs to the spiral position, not to the displayed number.** Changing a numbers-mode anchor keeps the same spiral: the new value sits in the center, every other cell is `Anchor + k`, and the ring, index, angle and Blue/Yellow/Gray classification of each cell stay fixed to its position (EX-11), never recomputed from the displayed value. Rationale: the spec's working assumption; it matches the app; it is defined for every allowed anchor and keeps the colored axes and diagonals coherent; it is what the ZOD-XLS-002 Helper already does (unchanged). No value-based geometry formulas are introduced. A legend or Details note explaining that colors follow the position is left to the later task that builds that sheet. Original item: the Excel numeric-anchor interpretation ("Export with live formulas" → "One open decision for approval"): does changing a numbers-mode anchor keep highlights fixed to position (EX-11) or recompute them from the new value's square root?
 - **Resolved 2026-11-12** (product-owner decision, see the [ZOD-GAN-003](computation-engine/ZOD-GAN-003-implement-gann-date-number-mapping-per-mode.md) Notes): absolute-time stepping shown in the device's current zone, with the visible one-hour DST jump; dates mode is calendar-only. Original item: **The DST 4-hour-step behavior** (planning constraints: "a decision is needed on whether this is the desired behavior"): the spec's working assumption (absolute-time stepping, so the displayed local hour jumps across a DST change) is implemented as the default throughout `computation-engine/`/`gann-square/`/`excel-export/`, but is explicitly flagged as needing confirmation, not a settled requirement.
 - **Resolved 2026-11-14** (product-owner decision, see the [ZOD-L10-013](localization/ZOD-L10-013-resolve-and-document-the-symbol-translation-open-decision.md) Notes): astrological names are translated per each language's tradition (D20 confirmed). Original item: the spec's "Translation and content" open decision.
 
