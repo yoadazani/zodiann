@@ -49,6 +49,8 @@ No direct design reference applies to file content; translated string sourcing f
 
 - **From ZOD-L10-007 (2026-11-14):** entity names (signs, bodies, aspects, directions) come from `ZodiannLocalizations` via `ZodiannEntityNames` by key. The export layer receives keys and localizes at export time. The Cell list direction column is a live formula (EX-14), and `directionName` supplies the labels it selects from.
 
+- **From ZOD-XLS-006 (2026-12-27):** the Details sheet takes `DetailsSheetText` (the field labels, the three mode names, the two "today" texts, the spiral-direction sentence, the angle rule, the reading note and the disclaimer) and a `rightToLeft` flag; the Hebrew disclaimer is `aboutNotAdviceText` of `app_he.arb`, the angle rule is shared with the Square legend. The sheet name defaults to `Details` and the other sheets' names are parameters (`squareSheetName`, `cellListSheetName`), also used in the lookup formula.
+
 ---
 
 *Part of the [Zodiann development task breakdown](../TASKS.md). Source category: "Excel Export" — see [`../TASKS.md`](../TASKS.md) for the full index, execution order, and open decisions.*

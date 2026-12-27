@@ -14,6 +14,7 @@ class WorkbookEval {
     List<XlsxSheet> sheets, {
     required this.names,
     this.overrides = const {},
+    this.now,
   }) : _cells = {for (final s in sheets) s.name: readCells(s)};
 
   final Map<String, Map<int, Map<String, Written>>> _cells;
@@ -23,6 +24,9 @@ class WorkbookEval {
 
   /// Defined name to the value the user typed into its cell.
   final Map<String, num> overrides;
+
+  /// The clock `NOW()` reads (an Excel serial with a day fraction).
+  final num? now;
 
   final _memo = <String, Object>{};
 
@@ -41,7 +45,7 @@ class WorkbookEval {
     if (cell == null) throw StateError('no cell $key');
     final Object v;
     if (cell.formula != null) {
-      v = evaluateFormula(cell.formula!, (r) => _resolve(sheet, r));
+      v = evaluateFormula(cell.formula!, (r) => _resolve(sheet, r), now: now);
     } else if (cell.type == 'inlineStr') {
       v = cell.value;
     } else if (cell.type == 'b') {

@@ -37,6 +37,10 @@ const supportedFunctions = {
   'ADDRESS',
   'ROW',
   'COLUMN',
+  // ZOD-XLS-006, the Details sheet.
+  'ISNUMBER',
+  'INDEX',
+  'MATCH',
 };
 
 enum _T { number, name, op, open, close, comma, string, end }
@@ -48,7 +52,7 @@ class _Tok {
 }
 
 final _tokenPattern = RegExp(
-  r"""\s*(?:(\d+(?:\.\d+)?)|((?:'(?:[^']|'')+'!|[A-Za-z_][A-Za-z0-9_]*!)?[A-Za-z_$][A-Za-z0-9_$]*)|(<>|>=|<=|[-+*/=<>^])|(\()|(\))|(,)|"((?:[^"]|"")*)")""",
+  r"""\s*(?:(\d+(?:\.\d+)?)|((?:'(?:[^']|'')+'!|[A-Za-z_][A-Za-z0-9_]*!)?[A-Za-z_$][A-Za-z0-9_$]*(?::\$?[A-Z]+\$?\d+)?)|(<>|>=|<=|[-+*/=<>^])|(\()|(\))|(,)|"((?:[^"]|"")*)")""",
 );
 
 List<_Tok> _tokenize(String formula) {
@@ -104,6 +108,12 @@ Object evaluateFormula(
     throw FormatException('unexpected "${p.peek.text}"', formula);
   }
   return v;
+}
+
+/// The cells of a range, as values.
+class _Range {
+  _Range(this.cells);
+  final List<Object> cells;
 }
 
 class _Parser {
@@ -178,6 +188,7 @@ class _Parser {
         final upper = t.text.toUpperCase();
         if (upper == 'TRUE') return true;
         if (upper == 'FALSE') return false;
+        if (t.text.contains(':')) return _range(t.text);
         final v = _lookup(_plainRef(t.text));
         if (v is num || v is bool || v is String || v is FormulaError) {
           return v!;
@@ -212,10 +223,30 @@ class _Parser {
       }
     }
     _expect(_T.close);
+    // ISNUMBER is FALSE for an error, not the error (as in the three apps).
+    if (name == 'ISNUMBER') return args.length == 1 && args[0] is num;
     for (final a in args) {
       if (a is FormulaError) return a; // every argument was evaluated
     }
     switch (name) {
+      case 'INDEX':
+        if (args.length != 2 || args[0] is! _Range || args[1] is! num) {
+          return badValue;
+        }
+        final cells = (args[0] as _Range).cells;
+        final n = (args[1] as num).floor();
+        return n < 1 || n > cells.length
+            ? const FormulaError('#REF!')
+            : cells[n - 1];
+      case 'MATCH':
+        if (args.length != 3 || args[1] is! _Range || args[2] != 0) {
+          throw UnsupportedError('MATCH only as MATCH(x, range, 0)');
+        }
+        final cells = (args[1] as _Range).cells;
+        for (var i = 0; i < cells.length; i++) {
+          if (_compare('=', args[0], cells[i]) == true) return i + 1;
+        }
+        return const FormulaError('#N/A');
       case 'AND':
         if (args.isEmpty || args.any((a) => a is! bool)) return badValue;
         return args.every((a) => a as bool);
@@ -289,6 +320,26 @@ class _Parser {
     final i = index.floor();
     if (i < 1 || i > options.length) return badValue;
     return options[i - 1];
+  }
+
+  /// A one-column range (`Sheet!$H$2:$H$9`) read cell by cell through the
+  /// lookup.
+  _Range _range(String text) {
+    final plain = _plainRef(text);
+    final colon = plain.indexOf(':');
+    final first = plain.substring(0, colon);
+    final last = plain.substring(colon + 1);
+    final bang = first.lastIndexOf('!');
+    final sheet = bang < 0 ? '' : first.substring(0, bang + 1);
+    final a = _parseCell(first.substring(bang + 1));
+    final b = _parseCell(last);
+    if (a.column != b.column) {
+      throw UnsupportedError('only one-column ranges are supported');
+    }
+    return _Range([
+      for (var r = a.row; r <= b.row; r++)
+        _lookup('$sheet${_columnLetters(a.column)}$r') ?? '',
+    ]);
   }
 
   /// `ROW(ref)` / `COLUMN(ref)`: the argument is a reference, not a value.

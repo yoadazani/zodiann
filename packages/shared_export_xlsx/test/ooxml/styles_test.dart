@@ -221,6 +221,7 @@ void main() {
         XlsxStyle.swatchToday,
         XlsxStyle.time,
         XlsxStyle.rootNumber,
+        XlsxStyle.detailText,
       ];
       expect(all.toSet(), hasLength(all.length));
       expect(all.every((i) => i >= 0 && i < xlsxCellXfCount), isTrue);
@@ -304,6 +305,14 @@ void main() {
     test('the step input is a bold whole number', () {
       expect(code(XlsxStyle.stepInput) ?? '0', '0');
       expect(xf(XlsxStyle.stepInput).getAttribute('numFmtId'), '1');
+    });
+
+    test('detailText wraps, aligns left and sits at the top (ZOD-XLS-006)', () {
+      expect(XlsxStyle.detailText, 21);
+      final alignment = xf(XlsxStyle.detailText).getElement('alignment')!;
+      expect(alignment.getAttribute('wrapText'), '1');
+      expect(alignment.getAttribute('vertical'), 'top');
+      expect(alignment.getAttribute('horizontal'), 'left');
     });
   });
 }
