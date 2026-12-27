@@ -57,6 +57,11 @@ final cases = [
   Case('dates 9x9, after the last cell', SquareMode.dates, 9, _after),
   Case('date-and-time, after the last block', SquareMode.datetime, 9, _after),
   Case('dates 61x61', SquareMode.dates, 61, _inside),
+  // The rest of the 3 modes x 3 sizes (3x3, 9x9, 61x61) matrix.
+  Case('dates 3x3', SquareMode.dates, 3, _inside),
+  Case('date-and-time 3x3 step 6', SquareMode.datetime, 3, _inside),
+  Case('numbers 61x61', SquareMode.numbers, 61, _inside),
+  Case('date-and-time 61x61 step 6', SquareMode.datetime, 61, _inside),
 ];
 
 void main() {
@@ -216,7 +221,7 @@ void main() {
   });
 
   group('a viewer that does not calculate (reads only the cached values)', () {
-    for (final c in cases.where((c) => c.size == 9 && c.at == _inside)) {
+    for (final c in cases.where((c) => c.at == _inside)) {
       test(c.name, () {
         final book = readWorkbookBytes(c.bytes);
         final square = book.sheet('Square').cells;
@@ -257,12 +262,13 @@ void main() {
         }
 
         expect(at(DetailsField.anchor), anchor);
-        expect(at(DetailsField.size), '9 × 9');
+        expect(at(DetailsField.size), '${c.size} × ${c.size}');
         expect(at(DetailsField.created), excelSerialOfDate(c.at));
         if (c.mode != SquareMode.numbers) {
+          final today = c.mode == SquareMode.dates ? 4 : 14;
           expect(
             at(DetailsField.todayCell),
-            c.mode == SquareMode.dates ? 4 : 14,
+            today <= c.size * c.size ? today : 'Not in this square',
           );
         }
       });

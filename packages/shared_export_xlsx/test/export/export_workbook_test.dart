@@ -29,6 +29,7 @@ XmlDocument _part(List<int> bytes, String name) {
 }
 
 void main() {
+  sizesAndModes();
   test('visible sheets in order, the Helper hidden last, the first active', () {
     final book = buildExportWorkbook(_input(SquareMode.dates), exportedAt: _at);
     expect(
@@ -148,4 +149,48 @@ void main() {
     ];
     expect(rtl, [false, true, true, false]);
   });
+}
+
+void sizesAndModes() {
+  for (final mode in SquareMode.values) {
+    for (final size in [3, 9, 61]) {
+      test('${mode.name} $size x $size: order, names, flag, reopens', () {
+        final input = SquareSheetInput(
+          mode: mode,
+          size: size,
+          anchor: switch (mode) {
+            SquareMode.numbers => 1,
+            SquareMode.dates => 46383,
+            SquareMode.datetime => 46383.25,
+          },
+          stepHours: 6,
+        );
+        final book = buildExportWorkbook(input, exportedAt: _at);
+        expect(
+          [for (final s in book.sheets) s.name],
+          ['Square', 'Cell list', 'Details', 'Helper'],
+        );
+        expect(book.sheets.last.hidden, isTrue);
+        expect(book.definedNames.keys.toSet(), {
+          'Anchor',
+          if (mode == SquareMode.datetime) 'StepHours',
+        });
+        final bytes = book.build();
+        final back = ZipDecoder().decodeBytes(
+          Uint8List.fromList(bytes),
+          verify: true,
+        );
+        for (final f in back.files) {
+          XmlDocument.parse(utf8.decode(f.content as List<int>));
+        }
+        expect(
+          _part(
+            bytes,
+            'xl/workbook.xml',
+          ).findAllElements('calcPr').single.getAttribute('fullCalcOnLoad'),
+          '1',
+        );
+      });
+    }
+  }
 }
