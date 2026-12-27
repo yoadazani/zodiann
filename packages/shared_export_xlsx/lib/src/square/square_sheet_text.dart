@@ -3,6 +3,12 @@
 /// formulas are never translated.
 library;
 
+/// How the angle is measured, in the Square legend and on the Details sheet
+/// (one text, so the two cannot drift).
+const defaultAngleRule =
+    'Angle = 45° × i ÷ k, where k is the ring and i counts steps '
+    'clockwise from the axis of cell 2, west of the center.';
+
 /// Texts written into cells, input messages and error messages. Excel limits
 /// a validation title to 32 characters and a message to 255.
 final class SquareSheetText {
@@ -30,9 +36,7 @@ final class SquareSheetText {
     this.legendEighthAngles = 'other multiples of 22.5°',
     this.legendCenter = 'Center',
     this.legendToday = 'Today',
-    this.legendAngleRule =
-        'Angle = 45° × i ÷ k, where k is the ring and i counts steps '
-        'clockwise from the axis of cell 2, west of the center.',
+    this.legendAngleRule = defaultAngleRule,
   });
 
   final String modeLabel;

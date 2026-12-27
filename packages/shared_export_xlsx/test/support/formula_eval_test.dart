@@ -274,7 +274,14 @@ void main() {
   });
 
   group('lookup functions (ZOD-XLS-006)', () {
-    final column = {'A1': 10, 'A2': 5, 'A3': 7, 'B1': 'x', 'B2': 'y', 'B3': 'z'};
+    final column = {
+      'A1': 10,
+      'A2': 5,
+      'A3': 7,
+      'B1': 'x',
+      'B2': 'y',
+      'B3': 'z',
+    };
 
     test('INDEX returns the n-th cell of a one-column range', () {
       expect(ev('INDEX(A1:A3,2)', column), 5);
@@ -299,13 +306,10 @@ void main() {
 
     test('a sheet-qualified quoted range reaches the lookup cell by cell', () {
       final seen = <String>[];
-      final v = evaluateFormula(
-        r"INDEX('It''s'!$H$2:$H$4,2)",
-        (ref) {
-          seen.add(ref);
-          return 'v$ref';
-        },
-      );
+      final v = evaluateFormula(r"INDEX('It''s'!$H$2:$H$4,2)", (ref) {
+        seen.add(ref);
+        return 'v$ref';
+      });
       expect(v, "vIt's!H3");
       expect(seen, ["It's!H2", "It's!H3", "It's!H4"]);
     });
