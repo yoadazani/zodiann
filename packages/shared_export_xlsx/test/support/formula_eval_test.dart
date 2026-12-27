@@ -272,4 +272,51 @@ void main() {
       expect(() => ev('TEXT(1,"d")'), throwsUnsupportedError);
     });
   });
+
+  group('lookup functions (ZOD-XLS-006)', () {
+    final column = {'A1': 10, 'A2': 5, 'A3': 7, 'B1': 'x', 'B2': 'y', 'B3': 'z'};
+
+    test('INDEX returns the n-th cell of a one-column range', () {
+      expect(ev('INDEX(A1:A3,2)', column), 5);
+      expect(ev(r'INDEX($B$1:$B$3,3)', column), 'z');
+      expect(ev('INDEX(A1:A3,4)', column), isA<FormulaError>());
+      expect(ev('INDEX(A1:A3,0)', column), isA<FormulaError>());
+    });
+
+    test('MATCH finds an exact value, 1-based; a missing one is #N/A', () {
+      expect(ev('MATCH(7,A1:A3,0)', column), 3);
+      expect(ev('MATCH("Y",B1:B3,0)', column), 2);
+      expect(ev('MATCH(99,A1:A3,0)', column), const FormulaError('#N/A'));
+      expect(ev('INDEX(B1:B3,MATCH(5,A1:A3,0))', column), 'y');
+    });
+
+    test('ISNUMBER is true for numbers only', () {
+      expect(ev('ISNUMBER(3)'), true);
+      expect(ev('ISNUMBER("")'), false);
+      expect(ev('ISNUMBER(A1)', column), true);
+      expect(ev('ISNUMBER(B1)', column), false);
+    });
+
+    test('a sheet-qualified quoted range reaches the lookup cell by cell', () {
+      final seen = <String>[];
+      final v = evaluateFormula(
+        r"INDEX('It''s'!$H$2:$H$4,2)",
+        (ref) {
+          seen.add(ref);
+          return 'v$ref';
+        },
+      );
+      expect(v, "vIt's!H3");
+      expect(seen, ["It's!H2", "It's!H3", "It's!H4"]);
+    });
+
+    test('a range over several columns is refused', () {
+      expect(() => ev('INDEX(A1:B3,1)', column), throwsUnsupportedError);
+    });
+
+    test('>= and <= keep working (regression)', () {
+      expect(ev('IF(3>=3,1,0)'), 1);
+      expect(ev('IF(3<=2,1,0)'), 0);
+    });
+  });
 }
