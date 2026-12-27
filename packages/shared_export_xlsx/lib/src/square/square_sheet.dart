@@ -6,8 +6,9 @@
 ///
 /// The geometry (ring, angle, highlight) belongs to the position, not to the
 /// displayed value (EX-11): nothing here computes it; the Helper holds it.
-/// Highlight fills, the centre border beyond the input style and the "today"
-/// mark are ZOD-XLS-004.
+/// The fills and the "today" mark are conditional formats over a hidden
+/// mirror of the Helper's flags (ZOD-XLS-004, `square_highlight.dart`); the
+/// centre's amber border is the input cell's static style.
 library;
 
 import 'package:gann_core/gann_core.dart';
@@ -17,6 +18,7 @@ import '../ooxml/cells.dart';
 import '../ooxml/excel_dates.dart';
 import '../ooxml/sheet.dart';
 import '../ooxml/styles.dart';
+import 'square_highlight.dart';
 import 'square_layout.dart';
 import 'square_sheet_input.dart';
 import 'square_sheet_text.dart';
@@ -138,6 +140,30 @@ SquareSheet buildSquareSheet(
     for (var r = 0; r < size; r++) {
       sheet.setRowHeight(SquareLayout.gridFirstRow + r, _twoLineRowHeight);
     }
+  }
+
+  // The hidden mirror of the Helper's highlight flags, one cell per grid cell
+  // (the colours read it, see square_highlight.dart), and the colour rules.
+  for (var k = 0; k < size * size; k++) {
+    sheet.set(
+      SquareLayout.rowOf(size, k),
+      SquareLayout.mirrorColumnOf(size, k),
+      XlsxFormula(
+        mirrorFormula(k),
+        cached: codeOfCategory(classifyHighlight(spiralCell(k + 1))),
+      ),
+    );
+  }
+  for (var c = SquareLayout.mirrorFirstColumn(size); c <= 2 * size + 1; c++) {
+    sheet.setColumnHidden(c);
+  }
+  for (final rule in highlightRules(mode: mode, size: size)) {
+    sheet.addConditionalFormat(
+      range: SquareLayout.gridRange(size),
+      formula: rule.formula,
+      dxf: rule.dxf,
+      priority: rule.priority,
+    );
   }
 
   // The anchor's validation and its "Change here" input message (EX-8).

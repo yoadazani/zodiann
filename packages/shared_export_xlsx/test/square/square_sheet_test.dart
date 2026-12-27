@@ -3,6 +3,7 @@ import 'package:gann_core/gann_core.dart';
 import 'package:shared_export_xlsx/src/helper/helper_layout.dart';
 import 'package:shared_export_xlsx/src/helper/helper_sheet.dart';
 import 'package:shared_export_xlsx/src/ooxml/styles.dart';
+import 'package:shared_export_xlsx/src/square/square_highlight.dart';
 import 'package:shared_export_xlsx/src/square/square_layout.dart';
 import 'package:shared_export_xlsx/src/square/square_sheet.dart';
 import 'package:shared_export_xlsx/src/square/square_sheet_input.dart';
@@ -52,6 +53,9 @@ Object evaluate(String formula, num anchor, num step) {
     throw StateError('unexpected reference $ref');
   });
 }
+
+int _columnNumber(String letters) =>
+    letters.codeUnits.fold(0, (n, c) => n * 26 + (c - 0x40));
 
 void main() {
   group('the centre cell is the input', () {
@@ -161,9 +165,13 @@ void main() {
                 : RegExp(r'^Anchor\+Helper!\$A\$\d+$');
             var formulas = 0;
             for (final row in rows.values) {
-              for (final w in row.values) {
+              for (final entry in row.entries) {
+                final w = entry.value;
                 final f = w.formula;
                 if (f == null) continue;
+                // The hidden mirror block (right of the grid) has its own
+                // shape, asserted in the conditional-formatting group.
+                if (_columnNumber(entry.key) > 9) continue;
                 formulas++;
                 // C3 mirrors the anchor; every other formula is the grid shape.
                 if (f == 'Anchor') continue;
@@ -374,6 +382,7 @@ void main() {
       List<(String?, String?)> widths(SquareMode mode) =>
           root(build(mode))
               .findAllElements('col')
+              .where((c) => int.parse(c.getAttribute('min')!) <= 9)
               .map((c) => (c.getAttribute('min'), c.getAttribute('width')))
               .toList();
       for (final mode in [SquareMode.numbers, SquareMode.dates]) {
@@ -404,13 +413,138 @@ void main() {
     });
   });
 
-  group('this builder adds no conditional formatting', () {
-    test('none of the modes writes a conditionalFormatting element', () {
-      for (final mode in SquareMode.values) {
+  group('the colours: mirror block and conditional formats (ZOD-XLS-004)', () {
+    test('one conditionalFormatting over the grid; 7, 7 and 3 rules', () {
+      for (final (mode, count) in [
+        (SquareMode.numbers, 3),
+        (SquareMode.dates, 7),
+        (SquareMode.datetime, 7),
+      ]) {
+        final cf = root(build(mode)).findAllElements('conditionalFormatting');
+        expect(cf, hasLength(1), reason: mode.name);
+        expect(cf.single.getAttribute('sqref'), 'A6:I14');
+        final rules = cf.single.findElements('cfRule').toList();
+        expect(rules, hasLength(count), reason: mode.name);
         expect(
-          root(build(mode)).findAllElements('conditionalFormatting'),
-          isEmpty,
+          rules.map((r) => r.getAttribute('priority')),
+          count == 3 ? ['5', '6', '7'] : ['1', '2', '3', '4', '5', '6', '7'],
         );
+      }
+    });
+
+    test('dates: the seven rules, texts and dxfs', () {
+      final rules = root(build(SquareMode.dates))
+          .findAllElements('cfRule')
+          .map(
+            (r) => (
+              r.getAttribute('priority'),
+              r.getAttribute('dxfId'),
+              r.getElement('formula')!.innerText,
+            ),
+          )
+          .toList();
+      expect(rules, [
+        ('1', '4', 'AND(K6=1,INT(A6)=INT(NOW()))'),
+        ('2', '5', 'AND(K6=2,INT(A6)=INT(NOW()))'),
+        ('3', '6', 'AND(K6=3,INT(A6)=INT(NOW()))'),
+        ('4', '3', 'INT(A6)=INT(NOW())'),
+        ('5', '0', 'K6=1'),
+        ('6', '1', 'K6=2'),
+        ('7', '2', 'K6=3'),
+      ]);
+    });
+
+    test(
+      'date and time: the block of StepHours, read from C4 by reference',
+      () {
+        final rules = root(build(SquareMode.datetime))
+            .findAllElements('cfRule')
+            .map(
+              (r) => (
+                r.getAttribute('priority'),
+                r.getAttribute('dxfId'),
+                r.getElement('formula')!.innerText,
+              ),
+            )
+            .toList();
+        expect(rules, [
+          ('1', '4', r'AND(K6=1,NOW()>=A6,NOW()<A6+$C$4/24)'),
+          ('2', '5', r'AND(K6=2,NOW()>=A6,NOW()<A6+$C$4/24)'),
+          ('3', '6', r'AND(K6=3,NOW()>=A6,NOW()<A6+$C$4/24)'),
+          ('4', '3', r'AND(NOW()>=A6,NOW()<A6+$C$4/24)'),
+          ('5', '0', 'K6=1'),
+          ('6', '1', 'K6=2'),
+          ('7', '2', 'K6=3'),
+        ]);
+      },
+    );
+
+    test('numbers: the three fill rules, priorities 5 to 7', () {
+      final rules = root(build(SquareMode.numbers))
+          .findAllElements('cfRule')
+          .map(
+            (r) => (
+              r.getAttribute('priority'),
+              r.getAttribute('dxfId'),
+              r.getElement('formula')!.innerText,
+            ),
+          )
+          .toList();
+      expect(rules, [
+        ('5', '0', 'K6=1'),
+        ('6', '1', 'K6=2'),
+        ('7', '2', 'K6=3'),
+      ]);
+    });
+
+    test('the mirror block: a formula and an exact code per cell, hidden', () {
+      for (final mode in SquareMode.values) {
+        final s = build(mode);
+        final rows = readCells(s.sheet);
+        var mirror = 0;
+        for (var k = 0; k < 81; k++) {
+          final cell =
+              rows[SquareLayout.rowOf(9, k)]![SquareLayout.columnLetter(
+                SquareLayout.mirrorColumnOf(9, k),
+              )]!;
+          mirror++;
+          expect(cell.formula, mirrorFormula(k));
+          expect(
+            cell.number,
+            codeOfCategory(classifyHighlight(spiralCell(k + 1))),
+            reason: 'step $k',
+          );
+        }
+        expect(mirror, 81);
+        final cols = root(s).getElement('cols')!.findElements('col');
+        final hidden = [
+          for (final c in cols)
+            if (c.getAttribute('hidden') == '1')
+              int.parse(c.getAttribute('min')!),
+        ];
+        expect(hidden, [for (var c = 11; c <= 19; c++) c]);
+      }
+    });
+
+    test('the grid columns and the separator column are visible', () {
+      final cols = root(build(SquareMode.dates))
+          .getElement('cols')!
+          .findElements('col');
+      for (final c in cols) {
+        if (int.parse(c.getAttribute('min')!) <= 10) {
+          expect(c.getAttribute('hidden'), isNull);
+        }
+      }
+    });
+
+    test('the rules have no sheet prefix, no name and no Helper', () {
+      for (final mode in SquareMode.values) {
+        for (final r in root(build(mode)).findAllElements('cfRule')) {
+          expect(
+            r.getElement('formula')!.innerText,
+            isNot(matches(RegExp('[!]|Anchor|StepHours|Helper'))),
+          );
+        }
       }
     });
   });
