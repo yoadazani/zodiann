@@ -179,7 +179,14 @@ XlsxSheet buildCellListSheet(
       if (mode == SquareMode.datetime) {
         put(
           CellListColumn.time,
-          XlsxFormula('MOD($s,1)', cached: value % 1, style: XlsxStyle.time),
+          // To the nearest minute: a sum like 46383.25 + 4/24 sits a few
+          // nanoseconds below 10:00, which a viewer that truncates to the
+          // minute (LibreOffice) would show as 09:59.
+          XlsxFormula(
+            'MOD(INT($s*1440+0.5),1440)/1440',
+            cached: ((value * 1440 + 0.5).floor() % 1440) / 1440,
+            style: XlsxStyle.time,
+          ),
         );
       }
     }

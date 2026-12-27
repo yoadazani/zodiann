@@ -297,6 +297,14 @@ void main() {
           final expected = ((6 * 60 + k * step * 60) % 1440);
           expect(minutes.round(), expected, reason: 'k=$k');
           expect((minutes - minutes.round()).abs(), lessThan(1e-6));
+          // A viewer that truncates to the minute (LibreOffice) must not show
+          // 09:59 for 10:00: the time is a whole minute to within a nanosecond.
+          final seconds = t * 86400;
+          expect(
+            (seconds - seconds.round()).abs(),
+            lessThan(1e-9),
+            reason: 'k=$k',
+          );
           final day = (46383.25 + k * step / 24).floor();
           expect(f.value(e, k, CellListColumn.date), day);
         }
