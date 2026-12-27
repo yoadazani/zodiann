@@ -1,0 +1,282 @@
+/// A small formula evaluator for tests (ZOD-XLS-002). It follows the
+/// semantics of Excel, LibreOffice and Google Sheets for the few things the
+/// workbook formulas use, and it refuses everything else, so a formula that
+/// leaves the allowed set fails a test instead of being silently accepted.
+///
+/// Values are `num`, `bool` or a [FormulaError]. `AND` evaluates every
+/// argument (no spreadsheet short-circuits it); `IF` yields the chosen branch.
+library;
+
+import 'dart:math' as math;
+
+/// A spreadsheet error value such as `#DIV/0!`.
+final class FormulaError {
+  const FormulaError(this.code);
+  final String code;
+
+  @override
+  String toString() => code;
+}
+
+const divZero = FormulaError('#DIV/0!');
+const badValue = FormulaError('#VALUE!');
+
+/// The functions the evaluator knows (EX-16 set used by the Helper sheet).
+const supportedFunctions = {'IF', 'AND', 'NOT', 'SQRT', 'MOD', 'ROUNDUP'};
+
+enum _T { number, name, op, open, close, comma, end }
+
+class _Tok {
+  _Tok(this.type, this.text);
+  final _T type;
+  final String text;
+}
+
+final _tokenPattern = RegExp(
+  r'\s*(?:(\d+(?:\.\d+)?)|([A-Za-z_$][A-Za-z0-9_$]*)|(<>|>=|<=|[-+*/=<>^])|(\()|(\))|(,))',
+);
+
+List<_Tok> _tokenize(String formula) {
+  final f = formula.trimLeft().startsWith('=')
+      ? formula.trimLeft().substring(1)
+      : formula;
+  final out = <_Tok>[];
+  var pos = 0;
+  while (pos < f.length) {
+    if (f.substring(pos).trim().isEmpty) break;
+    final m = _tokenPattern.matchAsPrefix(f, pos);
+    if (m == null) {
+      throw FormatException('unexpected character', f, pos);
+    }
+    pos = m.end;
+    if (m[1] != null) out.add(_Tok(_T.number, m[1]!));
+    if (m[2] != null) out.add(_Tok(_T.name, m[2]!));
+    if (m[3] != null) out.add(_Tok(_T.op, m[3]!));
+    if (m[4] != null) out.add(_Tok(_T.open, '('));
+    if (m[5] != null) out.add(_Tok(_T.close, ')'));
+    if (m[6] != null) out.add(_Tok(_T.comma, ','));
+  }
+  out.add(_Tok(_T.end, ''));
+  return out;
+}
+
+/// The upper-case names of the functions [formula] calls: a name directly
+/// followed by `(`. Cell references and `TRUE`/`FALSE` are not functions.
+Set<String> functionNames(String formula) {
+  final toks = _tokenize(formula);
+  return {
+    for (var i = 0; i + 1 < toks.length; i++)
+      if (toks[i].type == _T.name && toks[i + 1].type == _T.open)
+        toks[i].text.toUpperCase(),
+  };
+}
+
+/// Evaluates [formula]. [lookup] resolves a cell reference (`B7`, `$B$7`,
+/// without a sheet name) to a `num` or `bool`.
+///
+/// Throws [UnsupportedError] for an unknown function or the `^` operator and
+/// [FormatException] for a malformed formula.
+Object evaluateFormula(String formula, Object? Function(String ref) lookup) {
+  final p = _Parser(_tokenize(formula), lookup);
+  final v = p.parseComparison();
+  if (p.peek.type != _T.end) {
+    throw FormatException('unexpected "${p.peek.text}"', formula);
+  }
+  return v;
+}
+
+class _Parser {
+  _Parser(this._toks, this._lookup);
+
+  final List<_Tok> _toks;
+  final Object? Function(String ref) _lookup;
+  var _pos = 0;
+
+  _Tok get peek => _toks[_pos];
+  _Tok _next() => _toks[_pos++];
+
+  bool _isOp(String text) => peek.type == _T.op && peek.text == text;
+
+  Object parseComparison() {
+    var left = _additive();
+    while (peek.type == _T.op &&
+        const {'=', '<>', '<', '>', '<=', '>='}.contains(peek.text)) {
+      final op = _next().text;
+      final right = _additive();
+      left = _compare(op, left, right);
+    }
+    return left;
+  }
+
+  Object _additive() {
+    var left = _multiplicative();
+    while (_isOp('+') || _isOp('-')) {
+      final op = _next().text;
+      final right = _multiplicative();
+      left = _arith(op, left, right);
+    }
+    return left;
+  }
+
+  Object _multiplicative() {
+    var left = _unary();
+    while (_isOp('*') || _isOp('/')) {
+      final op = _next().text;
+      final right = _unary();
+      left = _arith(op, left, right);
+    }
+    return left;
+  }
+
+  Object _unary() {
+    if (_isOp('-')) {
+      _next();
+      final v = _unary();
+      return v is num ? -v : (v is FormulaError ? v : badValue);
+    }
+    if (_isOp('^')) throw UnsupportedError('the ^ operator is not allowed');
+    final v = _primary();
+    if (_isOp('^')) throw UnsupportedError('the ^ operator is not allowed');
+    return v;
+  }
+
+  Object _primary() {
+    final t = _next();
+    switch (t.type) {
+      case _T.number:
+        return num.parse(t.text);
+      case _T.open:
+        final v = parseComparison();
+        _expect(_T.close);
+        return v;
+      case _T.name:
+        if (peek.type == _T.open) return _call(t.text.toUpperCase());
+        final upper = t.text.toUpperCase();
+        if (upper == 'TRUE') return true;
+        if (upper == 'FALSE') return false;
+        final v = _lookup(t.text.replaceAll(r'$', ''));
+        if (v is num || v is bool || v is FormulaError) return v!;
+        throw StateError('no value for the reference ${t.text}');
+      default:
+        throw FormatException('unexpected "${t.text}"');
+    }
+  }
+
+  void _expect(_T type) {
+    if (peek.type != type) {
+      throw FormatException('expected $type, found "${peek.text}"');
+    }
+    _next();
+  }
+
+  Object _call(String name) {
+    if (!supportedFunctions.contains(name)) {
+      throw UnsupportedError('function $name is not allowed');
+    }
+    _expect(_T.open);
+    if (name == 'IF') return _if();
+    final args = <Object>[];
+    if (peek.type != _T.close) {
+      args.add(parseComparison());
+      while (peek.type == _T.comma) {
+        _next();
+        args.add(parseComparison());
+      }
+    }
+    _expect(_T.close);
+    for (final a in args) {
+      if (a is FormulaError) return a; // every argument was evaluated
+    }
+    switch (name) {
+      case 'AND':
+        if (args.isEmpty || args.any((a) => a is! bool)) return badValue;
+        return args.every((a) => a as bool);
+      case 'NOT':
+        return args.length == 1 && args[0] is bool
+            ? !(args[0] as bool)
+            : badValue;
+      case 'SQRT':
+        if (args.length != 1 || args[0] is! num) return badValue;
+        final x = args[0] as num;
+        return x < 0 ? const FormulaError('#NUM!') : math.sqrt(x);
+      case 'MOD':
+        if (args.length != 2 || args.any((a) => a is! num)) return badValue;
+        return _mod(args[0] as num, args[1] as num);
+      case 'ROUNDUP':
+        if (args.length != 2 || args.any((a) => a is! num)) return badValue;
+        if (args[1] != 0) throw UnsupportedError('ROUNDUP digits other than 0');
+        final x = args[0] as num;
+        // Exact for the integers and perfect-square roots the Helper uses; a
+        // spreadsheet also snaps to 15 significant digits, which this does not.
+        return x >= 0 ? x.ceil() : x.floor();
+    }
+    throw StateError('unreachable');
+  }
+
+  /// `IF(test, then, else)`: the result is the chosen branch's value; an error
+  /// in the other branch is dropped, as in a spreadsheet. Both branches are
+  /// parsed, so an unsupported function in either throws.
+  Object _if() {
+    final test = parseComparison();
+    _expect(_T.comma);
+    final whenTrue = parseComparison();
+    _expect(_T.comma);
+    final whenFalse = parseComparison();
+    _expect(_T.close);
+    if (test is FormulaError) return test;
+    if (test is! bool) return badValue;
+    return test ? whenTrue : whenFalse;
+  }
+
+  Object _mod(num n, num d) {
+    if (d == 0) return divZero;
+    var r = n % d.abs();
+    if (d < 0 && r != 0) r += d;
+    return r;
+  }
+
+  Object _arith(String op, Object a, Object b) {
+    if (a is FormulaError) return a;
+    if (b is FormulaError) return b;
+    if (a is! num || b is! num) return badValue;
+    switch (op) {
+      case '+':
+        return a + b;
+      case '-':
+        return a - b;
+      case '*':
+        return a * b;
+      default:
+        return b == 0 ? divZero : a / b;
+    }
+  }
+
+  Object _compare(String op, Object a, Object b) {
+    if (a is FormulaError) return a;
+    if (b is FormulaError) return b;
+    if (a is num && b is num) {
+      return switch (op) {
+        '=' => a == b,
+        '<>' => a != b,
+        '<' => a < b,
+        '>' => a > b,
+        '<=' => a <= b,
+        _ => a >= b,
+      };
+    }
+    if (a is bool && b is bool) {
+      return switch (op) {
+        '=' => a == b,
+        '<>' => a != b,
+        _ => badValue,
+      };
+    }
+    // Mixed types: equal is FALSE and not-equal is TRUE, anything else is
+    // #VALUE! (as in the three apps).
+    return switch (op) {
+      '=' => false,
+      '<>' => true,
+      _ => badValue,
+    };
+  }
+}

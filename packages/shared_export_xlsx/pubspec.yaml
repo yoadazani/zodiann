@@ -9,6 +9,8 @@ environment:
 
 dependencies:
   archive: 4.7.1
+  gann_core:
+    path: ../gann_core
   flutter:
     sdk: flutter
 
