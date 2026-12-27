@@ -66,10 +66,12 @@ void main() {
   });
 
   test('a build is deterministic and reopens, every part parsing as XML', () {
-    final book = () =>
-        buildExportWorkbook(_input(SquareMode.datetime), exportedAt: _at);
-    final bytes = book().build();
-    expect(book().build(), bytes);
+    List<int> build() => buildExportWorkbook(
+      _input(SquareMode.datetime),
+      exportedAt: _at,
+    ).build();
+    final bytes = build();
+    expect(build(), bytes);
     final back = ZipDecoder().decodeBytes(
       Uint8List.fromList(bytes),
       verify: true,
