@@ -5,39 +5,9 @@ import 'package:shared_export_xlsx/src/helper/helper_sheet.dart';
 import 'package:shared_export_xlsx/src/ooxml/cells.dart';
 import 'package:shared_export_xlsx/src/ooxml/sheet.dart';
 import 'package:shared_export_xlsx/src/ooxml/workbook.dart';
-import 'package:xml/xml.dart';
 
 import '../support/formula_eval.dart';
-import '../support/xml_support.dart';
-
-/// One written cell, read back from the serialized sheet XML.
-class Written {
-  Written(this.type, this.formula, this.value);
-  final String? type;
-  final String? formula;
-  final String value;
-
-  num get number => num.parse(value);
-  bool get boolean => value == '1';
-}
-
-/// Rows of the sheet XML: row number to column letter to cell.
-Map<int, Map<String, Written>> readCells(XlsxSheet sheet) {
-  final doc = parseOoxml(sheet.toXml());
-  final rows = <int, Map<String, Written>>{};
-  for (final c in doc.findAllElements('c')) {
-    final ref = c.getAttribute('r')!;
-    final m = RegExp(r'^([A-Z]+)(\d+)$').firstMatch(ref)!;
-    rows.putIfAbsent(int.parse(m[2]!), () => {})[m[1]!] = Written(
-      c.getAttribute('t'),
-      c.getElement('f')?.innerText,
-      c.getElement('v')?.innerText ??
-          c.findAllElements('t').firstOrNull?.innerText ??
-          '',
-    );
-  }
-  return rows;
-}
+import '../support/sheet_read.dart';
 
 /// The values of columns B to G of the row of step [k], evaluated from the
 /// formulas only. Column A (the constant) is the sole input; each column is
