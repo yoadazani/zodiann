@@ -142,3 +142,19 @@ Red reason: assertions fail on the not-yet-complete behaviour (tests are written
 ## Execution method
 
 Sequential, native (`executing-plans`) in this session. No subagent split: the tasks share the layout contract and the sheet builder, so none is independent.
+
+## Plan review
+
+**Round 1 (plan-reviewer, comprehensive): approve after corrections. No Critical findings, no open user decision.** D1 (mirror instead of per-cell cross-sheet rules, as ZOD-XLS-002's spike delegated to this task), the rule and mirror geometry and the combined-rule design (D3) were confirmed sound.
+
+| ID | Severity | Finding | Done |
+|---|---|---|---|
+| I1 | Important | Task 2's hand-written 3x3 expectation was wrong (`E7`/`F7`) | Applied: centre `B7`, mirror `F7`, `mirrorRange(3)` `E6:G8`, 9x9 `K6:S14` and `O10` |
+| I2 | Important | Existing tests broken by Tasks 1 and 4 were not listed | Applied: listed in Tasks 1 and 4 |
+| I3 | Important | Task 5 had no real red phase | Applied: stated as verification, red shown by three named mutations |
+| I4 | Important | T-EX-4 and anchor independence could pass vacuously | Applied: the mirror is evaluated from the written formulas and compared with the cache and `gann_core`; anchor independence evaluates the grid formulas too |
+| I5 | Important | Wrong owner for the EX-5 cap (ZOD-XLS-009, not 014); wrong type name | Applied: `HighlightCategory?` and ZOD-XLS-009 |
+| I6 | Important | "Checked in Excel" overclaimed | Applied: LibreOffice in Task 6, Excel on the owner's checklist |
+| M1 to M6 | Minor | Wording of the system-date tick; ulp at block boundaries; dxf child order; evaluator shifting rules; architecture test in the final verification; probe-anchor render steps | Applied |
+
+Open items: none.
