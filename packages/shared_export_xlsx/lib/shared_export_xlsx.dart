@@ -4,6 +4,7 @@ library;
 export 'src/ooxml/cells.dart';
 export 'src/ooxml/excel_dates.dart';
 export 'src/ooxml/sheet.dart';
+export 'src/ooxml/sheet_names.dart';
 export 'src/ooxml/styles.dart' show XlsxDxf, XlsxStyle;
 export 'src/ooxml/workbook.dart';
 export 'src/square/square_layout.dart';

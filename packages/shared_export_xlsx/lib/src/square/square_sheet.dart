@@ -17,6 +17,7 @@ import '../helper/helper_layout.dart';
 import '../ooxml/cells.dart';
 import '../ooxml/excel_dates.dart';
 import '../ooxml/sheet.dart';
+import '../ooxml/sheet_names.dart';
 import '../ooxml/styles.dart';
 import 'square_highlight.dart';
 import 'square_layout.dart';
@@ -228,22 +229,9 @@ SquareSheet buildSquareSheet(
   }
   sheet.set(legend + entries.length, 1, XlsxText(text.legendAngleRule));
 
-  final qualified = _quoteSheetName(sheetName);
+  final qualified = quoteSheetName(sheetName);
   return SquareSheet(sheet, {
     'Anchor': '$qualified!${SquareLayout.anchorRef(size)}',
     if (dateTime) 'StepHours': '$qualified!${SquareLayout.stepHoursRef}',
   });
 }
-
-final _plainSheetName = RegExp(r'^[A-Za-z_][A-Za-z0-9_]*$');
-
-/// A name Excel reads as a cell reference (`A1`, `XFD1`, `R1C1`, `RC`) needs
-/// quotes even though it is made of plain characters.
-final _looksLikeReference = RegExp(
-  r'^(?:[A-Za-z]{1,3}\d+|[Rr]\d*[Cc]\d*|[Rr]|[Cc])$',
-);
-
-String _quoteSheetName(String name) =>
-    _plainSheetName.hasMatch(name) && !_looksLikeReference.hasMatch(name)
-    ? name
-    : "'${name.replaceAll("'", "''")}'";
