@@ -206,7 +206,9 @@ class _Parser {
         if (args.length != 2 || args.any((a) => a is! num)) return badValue;
         if (args[1] != 0) throw UnsupportedError('ROUNDUP digits other than 0');
         final x = args[0] as num;
-        return (x >= 0 ? x.ceil() : x.floor());
+        // Exact for the integers and perfect-square roots the Helper uses; a
+        // spreadsheet also snaps to 15 significant digits, which this does not.
+        return x >= 0 ? x.ceil() : x.floor();
     }
     throw StateError('unreachable');
   }
@@ -269,6 +271,12 @@ class _Parser {
         _ => badValue,
       };
     }
-    return badValue;
+    // Mixed types: equal is FALSE and not-equal is TRUE, anything else is
+    // #VALUE! (as in the three apps).
+    return switch (op) {
+      '=' => false,
+      '<>' => true,
+      _ => badValue,
+    };
   }
 }

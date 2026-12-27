@@ -79,10 +79,7 @@ XlsxSheet buildHelperSheet({required int size}) {
       ..set(
         row,
         HelperColumn.angle.number,
-        XlsxFormula(
-          'IF($r=0,0,45*$i/$r)',
-          cached: ring == 0 ? 0 : (45 * ringIndex) / ring,
-        ),
+        XlsxFormula('IF($r=0,0,45*$i/$r)', cached: cell.angle ?? 0),
       )
       ..set(
         row,

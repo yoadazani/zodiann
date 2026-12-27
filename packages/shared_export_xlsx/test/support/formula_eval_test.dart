@@ -22,6 +22,11 @@ void main() {
       expect(ev('A1<>1', {'A1': 1}), isFalse);
     });
 
+    test('a Boolean never equals a number', () {
+      expect(ev('TRUE=1'), isFalse);
+      expect(ev('TRUE<>1'), isTrue);
+    });
+
     test('TRUE and FALSE literals', () {
       expect(ev('TRUE'), isTrue);
       expect(ev('FALSE'), isFalse);
