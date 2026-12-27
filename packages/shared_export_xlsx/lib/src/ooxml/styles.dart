@@ -14,10 +14,50 @@ abstract final class XlsxStyle {
 
   /// A date, shown as `d.m.yyyy`.
   static const date = 2;
+
+  // The Square sheet (ZOD-XLS-003). Grid cells are centred with a thin
+  // border; date-and-time cells break the line inside the number format.
+
+  /// A grid cell holding a number.
+  static const gridCell = 3;
+
+  /// A grid cell holding a date, `d.m.yy` (EX-1).
+  static const gridDate = 4;
+
+  /// A grid cell holding a date and time on two lines.
+  static const gridDateTime = 5;
+
+  /// The anchor cell in numbers mode.
+  static const inputNumber = 6;
+
+  /// The anchor cell in dates mode.
+  static const inputDate = 7;
+
+  /// The anchor cell in date-and-time mode.
+  static const inputDateTime = 8;
+
+  /// The `StepHours` parameter cell: a bold whole number.
+  static const stepInput = 9;
+
+  /// A bold header label.
+  static const headerLabel = 10;
+
+  /// The header mirror of the anchor, in each mode's format.
+  static const headerNumber = 11;
+  static const headerDate = 12;
+  static const headerDateTime = 13;
+
+  /// The legend swatches: the axis, diagonal and eighth fills, the centre's
+  /// amber border and today's turquoise border.
+  static const swatchAxis = 14;
+  static const swatchDiagonal = 15;
+  static const swatchEighth = 16;
+  static const swatchCenter = 17;
+  static const swatchToday = 18;
 }
 
 /// The number of `cellXfs` entries in [stylesXml].
-const xlsxCellXfCount = 3;
+const xlsxCellXfCount = 19;
 
 /// The number of `dxfs` entries in [stylesXml].
 const xlsxDxfCount = 2;
@@ -37,6 +77,42 @@ abstract final class XlsxDxf {
 const _amber = 'FFD97706'; // `center`
 const _blueFill = 'FFDCE8FF'; // `axis-fill`
 const _yellowFill = 'FFFBEFC2'; // `diag-fill`
+const _grayFill = 'FFECEDF0'; // `eighth-fill`
+const _today = 'FF0E9F8E'; // `today`
+const _gridLine = 'FFC4C6CC'; // a thin neutral line, `eighth-ink` family
+
+String _xf({
+  int numFmt = 0,
+  int font = 0,
+  int fill = 0,
+  int border = 0,
+  String horizontal = 'center',
+  bool wrap = false,
+}) =>
+    '<xf numFmtId="$numFmt" fontId="$font" fillId="$fill" borderId="$border" '
+    'xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" '
+    'applyBorder="1" applyAlignment="1"><alignment horizontal="$horizontal" '
+    'vertical="center"${wrap ? ' wrapText="1"' : ''}/></xf>';
+
+/// The xfs from index 3 (see [XlsxStyle]), in index order.
+final _gridXfs = [
+  _xf(border: 2), // gridCell
+  _xf(numFmt: 165, border: 2), // gridDate
+  _xf(numFmt: 166, border: 2, wrap: true), // gridDateTime
+  _xf(font: 1, border: 1), // inputNumber
+  _xf(numFmt: 165, font: 1, border: 1), // inputDate
+  _xf(numFmt: 166, font: 1, border: 1, wrap: true), // inputDateTime
+  _xf(numFmt: 1, font: 1, border: 2), // stepInput
+  _xf(font: 1, horizontal: 'left'), // headerLabel
+  _xf(horizontal: 'left'), // headerNumber
+  _xf(numFmt: 165, horizontal: 'left'), // headerDate
+  _xf(numFmt: 166, horizontal: 'left', wrap: true), // headerDateTime
+  _xf(font: 1, fill: 2, border: 2), // swatchAxis
+  _xf(font: 1, fill: 3, border: 2), // swatchDiagonal
+  _xf(font: 1, fill: 4, border: 2), // swatchEighth
+  _xf(border: 1), // swatchCenter
+  _xf(border: 3), // swatchToday
+].join();
 
 /// The `xl/styles.xml` part. Children are in the schema order Excel requires
 /// (`numFmts`, `fonts`, `fills`, `borders`, `cellStyleXfs`, `cellXfs`,
@@ -44,12 +120,12 @@ const _yellowFill = 'FFFBEFC2'; // `diag-fill`
 String stylesXml() =>
     '''<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <styleSheet xmlns="$spreadsheetMlNamespace">
-<numFmts count="1"><numFmt numFmtId="164" formatCode="d.m.yyyy"/></numFmts>
+<numFmts count="3"><numFmt numFmtId="164" formatCode="d.m.yyyy"/><numFmt numFmtId="165" formatCode="d.m.yy"/><numFmt numFmtId="166" formatCode="d.m.yy&#10;hh:mm"/></numFmts>
 <fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts>
-<fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills>
-<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="medium"><color rgb="$_amber"/></left><right style="medium"><color rgb="$_amber"/></right><top style="medium"><color rgb="$_amber"/></top><bottom style="medium"><color rgb="$_amber"/></bottom><diagonal/></border></borders>
+<fills count="5"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="$_blueFill"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="$_yellowFill"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="$_grayFill"/><bgColor indexed="64"/></patternFill></fill></fills>
+<borders count="4"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="medium"><color rgb="$_amber"/></left><right style="medium"><color rgb="$_amber"/></right><top style="medium"><color rgb="$_amber"/></top><bottom style="medium"><color rgb="$_amber"/></bottom><diagonal/></border><border><left style="thin"><color rgb="$_gridLine"/></left><right style="thin"><color rgb="$_gridLine"/></right><top style="thin"><color rgb="$_gridLine"/></top><bottom style="thin"><color rgb="$_gridLine"/></bottom><diagonal/></border><border><left style="medium"><color rgb="$_today"/></left><right style="medium"><color rgb="$_today"/></right><top style="medium"><color rgb="$_today"/></top><bottom style="medium"><color rgb="$_today"/></bottom><diagonal/></border></borders>
 <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
-<cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs>
+<cellXfs count="19"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>$_gridXfs</cellXfs>
 <cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>
 <dxfs count="2"><dxf><fill><patternFill><bgColor rgb="$_blueFill"/></patternFill></fill></dxf><dxf><fill><patternFill><bgColor rgb="$_yellowFill"/></patternFill></fill></dxf></dxfs>
 </styleSheet>''';
