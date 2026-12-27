@@ -1,6 +1,8 @@
 /// Builds the self-recalculating Excel (OOXML) workbook and shares the exported file.
 library;
 
+export 'src/cell_list/cell_list_layout.dart';
+export 'src/cell_list/cell_list_text.dart';
 export 'src/ooxml/cells.dart';
 export 'src/ooxml/excel_dates.dart';
 export 'src/ooxml/sheet.dart';
