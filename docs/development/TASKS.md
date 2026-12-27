@@ -215,7 +215,7 @@ The export package (`packages/shared_export_xlsx`) builds the OOXML file directl
 | ZOD-XLS-002 | [Implement the Gann spiral "Helper" sheet (hidden)](excel-export/ZOD-XLS-002-implement-the-gann-spiral-helper-sheet-hidden.md) | Critical | Done (host and LibreOffice; Excel and Google Sheets checks pending, owner) |
 | ZOD-XLS-003 | [Implement the "Square" sheet with the live Anchor input cell](excel-export/ZOD-XLS-003-implement-the-square-sheet-with-the-live-anchor-input-cell.md) | Critical | Implemented, host + LibreOffice verified; Excel and Google Sheets pending (owner); T-EX-2 and T-EX-3 completed by ZOD-XLS-004 |
 | ZOD-XLS-004 | [Implement conditional formatting for highlights, center, and today](excel-export/ZOD-XLS-004-implement-conditional-formatting-for-highlights-center-and-today.md) | Critical | Implemented, host + LibreOffice verified; Excel and Google Sheets pending (owner) |
-| ZOD-XLS-005 | [Implement the "Cell list" sheet](excel-export/ZOD-XLS-005-implement-the-cell-list-sheet.md) | High | Not Started |
+| ZOD-XLS-005 | [Implement the "Cell list" sheet](excel-export/ZOD-XLS-005-implement-the-cell-list-sheet.md) | High | Implemented, host + LibreOffice verified; Excel and Google Sheets pending (owner); right-to-left wiring in ZOD-XLS-016 |
 | ZOD-XLS-006 | [Implement the "Details" sheet](excel-export/ZOD-XLS-006-implement-the-details-sheet.md) | Medium | Not Started |
 | ZOD-XLS-007 | [Implement cached values + recalculate-on-open flag](excel-export/ZOD-XLS-007-implement-cached-values-recalculate-on-open-flag.md) | High | Not Started |
 | ZOD-XLS-008 | [Implement the export file-naming convention](excel-export/ZOD-XLS-008-implement-the-export-file-naming-convention.md) | Low | Not Started |

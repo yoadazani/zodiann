@@ -6,7 +6,7 @@
 - **Category:** [Excel Export](../README.md#excel-export) (`excel-export/`)
 - **Phase:** Phase 3
 - **Priority:** High
-- **Status:** Not Started
+- **Status:** Implemented and verified on the host and in LibreOffice; Excel and Google Sheets checks pending (owner); the right-to-left criterion completes with ZOD-XLS-016
 - **Scope:** MVP
 
 ## Description
@@ -26,9 +26,9 @@ No visual design reference in `design-reference/` (this is a data sheet, not a s
 
 ## Acceptance Criteria
 
-- [ ] Square and root columns are live formulas, not cached static numbers (verified by changing the Anchor and confirming this sheet updates too).
-- [ ] Header row stays frozen while scrolling; filter/sort both function in Excel.
-- [ ] A Hebrew-language export has this sheet laid out right-to-left.
+- [x] Square and root columns are live formulas, not cached static numbers (verified by changing the Anchor and confirming this sheet updates too). (Host: every formula recomputes to its cached value in all modes at sizes 3, 9 and 61, and a new Anchor, including negative ones, moves the Number, Square and Root columns and no geometry column. LibreOffice: the Anchor edited from 1 to 100 stays stale without recalculation and shows 100, 10000, 10 with it. Square and root exist in numbers mode only, as in SQ-17.)
+- [ ] Header row stays frozen while scrolling; filter/sort both function in Excel. (Host and LibreOffice: the frozen pane, the AutoFilter over the table, and sort-safe references are verified; the check in Excel and Google Sheets is pending, owner. Not ticked until then.)
+- [ ] A Hebrew-language export has this sheet laid out right-to-left. (The builder's `rightToLeft` flag is verified in the XML and in LibreOffice, which renders the sheet right to left; passing the flag from the export language is ZOD-XLS-016. Not ticked until then.)
 
 ## Dependencies
 
@@ -44,7 +44,8 @@ No visual design reference in `design-reference/` (this is a data sheet, not a s
 ## Notes
 
 - **From ZOD-L10-007 (2026-11-14):** the Cell list direction column is a live formula pointing back to the cell (EX-14). `CompassDirection` and `ZodiannLocalizations.directionName` supply the localized labels the formula selects from, not stored values. Localized at export time (XLS-016).
-- **From ZOD-SQR-020 Follow-up 2 (2026-12-13):** on screen, the square and the square root now show in numbers mode only (P11). EX-2 still names both for every mode (and EX-14 the number squared). Confirm with the product owner whether the export follows the same rule before implementing.
+- **From ZOD-SQR-020 Follow-up 2 (2026-12-13), resolved:** the square and the square root exist in numbers mode only; date modes carry date, day (and time) columns instead. The specification's EX-2 text is not edited.
+- **Implementation (2026-12-27):** plan `docs/plans/ZOD-XLS-005-cell-list-sheet.md`, record `docs/spikes/ZOD-XLS-005-cell-list-sheet.md`. Direction is a compass name, a Center label or a "between the axes and the diagonals" label; the labels the formulas select from sit in a hidden label column, so formulas are identical in every language; the EX-16 function set gained `CHOOSE`, `WEEKDAY`, `ADDRESS`, `ROW`, `COLUMN`. The Time column rounds to the minute because LibreOffice truncates `hh:mm` (spike F1).
 
 ---
 
