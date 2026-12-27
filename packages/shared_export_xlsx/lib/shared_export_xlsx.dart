@@ -2,6 +2,7 @@
 library;
 
 export 'src/cell_list/cell_list_layout.dart';
+export 'src/cell_list/cell_list_sheet.dart';
 export 'src/cell_list/cell_list_text.dart';
 export 'src/ooxml/cells.dart';
 export 'src/ooxml/excel_dates.dart';
