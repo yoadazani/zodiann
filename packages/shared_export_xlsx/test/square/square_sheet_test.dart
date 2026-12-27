@@ -356,12 +356,20 @@ void main() {
   });
 
   group('sizes and heights', () {
-    test('every grid column is 10 characters wide', () {
-      final cols = root(build(SquareMode.dates))
-          .findAllElements('col')
-          .map((c) => (c.getAttribute('min'), c.getAttribute('width')))
-          .toList();
-      expect(cols, [for (var c = 1; c <= 9; c++) ('$c', '10')]);
+    test('every grid column is 10 characters wide; date-and-time 15', () {
+      List<(String?, String?)> widths(SquareMode mode) =>
+          root(build(mode))
+              .findAllElements('col')
+              .map((c) => (c.getAttribute('min'), c.getAttribute('width')))
+              .toList();
+      for (final mode in [SquareMode.numbers, SquareMode.dates]) {
+        expect(widths(mode), [for (var c = 1; c <= 9; c++) ('$c', '10')]);
+      }
+      // Wide enough for `31.12.26 23:00` on one line, where an app (spike
+      // F9: LibreOffice) shows the number format's line break as nothing.
+      expect(widths(SquareMode.datetime), [
+        for (var c = 1; c <= 9; c++) ('$c', '15'),
+      ]);
     });
 
     test('date-and-time rows are taller; other modes use the default', () {

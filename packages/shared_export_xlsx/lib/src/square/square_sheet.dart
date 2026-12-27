@@ -33,6 +33,11 @@ final class SquareSheet {
 }
 
 const _gridColumnWidth = 10.0;
+
+/// Date-and-time cells are two lines in Excel, but LibreOffice ignores the
+/// line break in the number format and would show `###` in a narrower column
+/// (spike F9): this fits `31.12.26 23:00` on one line.
+const _dateTimeColumnWidth = 15.0;
 const _twoLineRowHeight = 30.0;
 
 /// Builds the `Square` sheet named [sheetName] (translated by ZOD-XLS-016;
@@ -66,7 +71,7 @@ SquareSheet buildSquareSheet(
   };
 
   for (var c = 1; c <= size; c++) {
-    sheet.setColumnWidth(c, _gridColumnWidth);
+    sheet.setColumnWidth(c, dateTime ? _dateTimeColumnWidth : _gridColumnWidth);
   }
 
   // Header (rows 1 to 5).

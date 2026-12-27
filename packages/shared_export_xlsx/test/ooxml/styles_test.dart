@@ -175,10 +175,10 @@ void main() {
         XlsxStyle.inputDateTime,
         XlsxStyle.headerDateTime,
       ]) {
-        expect(code(i), 'd.m.yy\nhh:mm');
+        expect(code(i), 'd.m.yy \nhh:mm');
         expect(xf(i).getElement('alignment')!.getAttribute('wrapText'), '1');
       }
-      expect(stylesXml(), contains('formatCode="d.m.yy&#10;hh:mm"'));
+      expect(stylesXml(), contains('formatCode="d.m.yy &#10;hh:mm"'));
     });
 
     test('grid cells are centred with a thin border', () {
