@@ -27,6 +27,9 @@ abstract final class DetailsLayout {
   static const labelColumn = 1;
   static const valueColumn = 2;
 
+  /// The letter of [valueColumn].
+  static const valueLetter = 'B';
+
   /// The hidden column that holds the text the today formulas return when
   /// today is not in the square (the label cell pattern of the Cell list).
   static const hiddenLabelColumn = 4;
