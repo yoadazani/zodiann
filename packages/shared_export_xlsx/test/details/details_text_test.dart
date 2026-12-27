@@ -25,6 +25,16 @@ void main() {
     expect(defaultAngleRule, contains('45°'));
   });
 
+  test(
+    'the reading note tells what moves with the Anchor and what does not',
+    () {
+      final note = const DetailsSheetText().readingNote;
+      expect(note, contains('position'));
+      expect(note, contains("today's mark"));
+      expect(note, contains('not the geometry'));
+    },
+  );
+
   test('every field has a label and the helpers read the values', () {
     const t = DetailsSheetText();
     for (final f in DetailsField.values) {

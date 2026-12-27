@@ -41,6 +41,8 @@ No direct design reference applies.
 
 _No additional notes._
 
+- **From ZOD-XLS-006 (2026-12-27):** the allow-list also holds `INDEX`, `MATCH` (exact, one column) and `ISNUMBER`; the Details sheet uses them (with `IF`, `AND`, `INT`, `NOW`). The Details sheet's function set is asserted in `test/details/details_sheet_test.dart`.
+
 ---
 
 *Part of the [Zodiann development task breakdown](../TASKS.md). Source category: "Excel Export" — see [`../TASKS.md`](../TASKS.md) for the full index, execution order, and open decisions.*

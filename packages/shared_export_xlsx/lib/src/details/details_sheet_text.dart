@@ -29,8 +29,9 @@ final class DetailsSheetText {
     this.spiralDirection = 'Starts west of the center and runs clockwise.',
     this.angleRule = defaultAngleRule,
     this.readingNote =
-        'Colors, rings and angles belong to a cell\'s position, not to its '
-        'value. Changing the Anchor changes the values only.',
+        'Fill colors, rings and angles belong to a cell\'s position, not to '
+        'its value. Changing the Anchor changes the values, the dates and '
+        'today\'s mark, not the geometry.',
     this.disclaimer =
         'Zodiann computes positions and geometry. It does not interpret '
         'them, and nothing in the app or its exports is a recommendation to '

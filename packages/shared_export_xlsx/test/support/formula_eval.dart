@@ -223,12 +223,12 @@ class _Parser {
       }
     }
     _expect(_T.close);
+    // ISNUMBER is FALSE for an error, not the error (as in the three apps).
+    if (name == 'ISNUMBER') return args.length == 1 && args[0] is num;
     for (final a in args) {
       if (a is FormulaError) return a; // every argument was evaluated
     }
     switch (name) {
-      case 'ISNUMBER':
-        return args.length == 1 && args[0] is num;
       case 'INDEX':
         if (args.length != 2 || args[0] is! _Range || args[1] is! num) {
           return badValue;

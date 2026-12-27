@@ -297,6 +297,11 @@ void main() {
       expect(ev('INDEX(B1:B3,MATCH(5,A1:A3,0))', column), 'y');
     });
 
+    test('ISNUMBER of an error is FALSE, as in the three apps', () {
+      expect(ev('ISNUMBER(MOD(1,0))'), false);
+      expect(ev('IF(ISNUMBER(MOD(1,0)),1,2)'), 2);
+    });
+
     test('ISNUMBER is true for numbers only', () {
       expect(ev('ISNUMBER(3)'), true);
       expect(ev('ISNUMBER("")'), false);

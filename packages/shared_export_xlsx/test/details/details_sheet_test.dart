@@ -360,6 +360,27 @@ void main() {
   });
 
   group('names, limits and the allow-list', () {
+    test('rightToLeft is written on the sheet view', () {
+      final input = SquareSheetInput(
+        mode: SquareMode.dates,
+        size: 3,
+        anchor: 46383,
+      );
+      final xml = buildDetailsSheet(
+        input,
+        exportedAt: DateTime.utc(2026, 12, 30),
+        rightToLeft: true,
+      ).toXml();
+      expect(xml, contains('rightToLeft="1"'));
+      expect(
+        buildDetailsSheet(
+          input,
+          exportedAt: DateTime.utc(2026, 12, 30),
+        ).toXml(),
+        isNot(contains('rightToLeft')),
+      );
+    });
+
     test('a sheet name that collides throws', () {
       final input = SquareSheetInput(
         mode: SquareMode.dates,
