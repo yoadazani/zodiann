@@ -42,6 +42,8 @@ class WorkbookEval {
     final Object v;
     if (cell.formula != null) {
       v = evaluateFormula(cell.formula!, (r) => _resolve(sheet, r));
+    } else if (cell.type == 'inlineStr') {
+      v = cell.value;
     } else if (cell.type == 'b') {
       v = cell.boolean;
     } else {

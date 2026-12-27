@@ -43,6 +43,8 @@ No direct design reference applies to file content; translated string sourcing f
 
 ## Notes
 
+- **From ZOD-XLS-005 (2026-12-27):** the Cell list takes `CellListText` (headers, seven weekday names Sunday first, eight compass names west first, the Center, Between and highlight names) and a `rightToLeft` flag; the translated texts sit in a hidden label column, so the formulas are byte-identical in every language (a test asserts it for the same sheet names). If the Square sheet's name is translated, the Cell list's formulas differ by that name; pass it as `squareSheetName` and settle it here.
+
 - **From ZOD-L10-001 (2026-11-14):** the app's translations live in `packages/shared_ui/lib/l10n/` (`ZodiannLocalizations`, `package:shared_ui`; PO decision N1). This task decides how `shared_export_xlsx` gets the sheet names and headers: either the caller passes in localized strings, or the package depends on `shared_ui` if it is a Flutter package.
 
 - **From ZOD-L10-007 (2026-11-14):** entity names (signs, bodies, aspects, directions) come from `ZodiannLocalizations` via `ZodiannEntityNames` by key. The export layer receives keys and localizes at export time. The Cell list direction column is a live formula (EX-14), and `directionName` supplies the labels it selects from.

@@ -37,6 +37,8 @@ No direct design reference applies.
 
 ## Notes
 
+- **From ZOD-XLS-005 (2026-12-27):** the EX-16 allow-list also holds `CHOOSE`, `WEEKDAY`, `ADDRESS`, `ROW`, `COLUMN` and the operators `+`, `*`, `/`, `<`, `=`; the Cell list uses them. Per mode the Cell list's exact function sets are asserted in `test/cell_list/cell_list_sheet_test.dart`.
+
 _No additional notes._
 
 ---

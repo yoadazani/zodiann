@@ -74,7 +74,7 @@ final class XlsxSheet {
   /// over 31 characters, containing any of `\ / ? * [ ] :` or starting or
   /// ending with an apostrophe, the name `History` (reserved by Excel) or a
   /// control or other code point XML cannot carry.
-  XlsxSheet(this.name, {this.hidden = false}) {
+  XlsxSheet(this.name, {this.hidden = false, this.rightToLeft = false}) {
     if (name.isEmpty ||
         name.length > 31 ||
         _illegalSheetNameChars.hasMatch(name) ||
@@ -88,6 +88,12 @@ final class XlsxSheet {
 
   final String name;
   final bool hidden;
+
+  /// Lays the sheet out right to left (L-16).
+  final bool rightToLeft;
+
+  bool _frozenHeader = false;
+  String? _autoFilter;
 
   final Map<(int, int), XlsxCell> _cells = {};
   final Map<int, double> _columnWidths = {};
@@ -109,6 +115,7 @@ final class XlsxSheet {
       case XlsxFormula(:final cached):
         _number(cached);
       case XlsxBoolFormula():
+      case XlsxTextFormula():
         break;
       case XlsxText(:final text):
         if (text.length > _maxCellText) {
@@ -225,6 +232,13 @@ final class XlsxSheet {
     error: error,
   );
 
+  /// Freezes row 1 (the header) so it stays in view while scrolling.
+  void freezeHeaderRow() => _frozenHeader = true;
+
+  /// Turns on the AutoFilter over [range] (header row included), e.g.
+  /// `A1:H3722`.
+  void setAutoFilter(String range) => _autoFilter = range;
+
   String _cellXml(int row, int column, XlsxCell cell) {
     final ref = cellRef(row, column);
     final s = cell.style == 0 ? '' : ' s="${cell.style}"';
@@ -240,6 +254,9 @@ final class XlsxSheet {
       XlsxBoolFormula(:final formula, :final cached) =>
         '<c r="$ref"$s t="b"><f>${_formulaText(formula)}</f>'
             '<v>${cached ? 1 : 0}</v></c>',
+      XlsxTextFormula(:final formula, :final cached) =>
+        '<c r="$ref"$s t="str"><f>${_formulaText(formula)}</f>'
+            '<v>${xmlEscape(protectXstring(cached))}</v></c>',
     };
   }
 
@@ -264,8 +281,12 @@ final class XlsxSheet {
       ..write('<worksheet xmlns="$spreadsheetMlNamespace">')
       ..write('<dimension ref="$dimension"/>')
       ..write(
-        '<sheetViews><sheetView${tabSelected ? ' tabSelected="1"' : ''} '
-        'workbookViewId="0"/></sheetViews>',
+        '<sheetViews><sheetView${tabSelected ? ' tabSelected="1"' : ''}'
+        '${rightToLeft ? ' rightToLeft="1"' : ''} workbookViewId="0">'
+        '${_frozenHeader ? '<pane ySplit="1" topLeftCell="A2" '
+                  'activePane="bottomLeft" state="frozen"/>'
+                  '<selection pane="bottomLeft"/>' : ''}'
+        '</sheetView></sheetViews>',
       )
       ..write('<sheetFormatPr defaultRowHeight="15"/>');
     if (_columnWidths.isNotEmpty || _hiddenColumns.isNotEmpty) {
@@ -302,6 +323,9 @@ final class XlsxSheet {
       b.write('</row>');
     }
     b.write('</sheetData>');
+    if (_autoFilter != null) {
+      b.write('<autoFilter ref="${xmlEscapeAttribute(_autoFilter!)}"/>');
+    }
 
     final ranges = <String>[];
     for (final r in _rules) {

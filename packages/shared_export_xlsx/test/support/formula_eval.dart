@@ -31,9 +31,15 @@ const supportedFunctions = {
   'ROUNDUP',
   'INT',
   'NOW',
+  // ZOD-XLS-005, the Cell list sheet.
+  'CHOOSE',
+  'WEEKDAY',
+  'ADDRESS',
+  'ROW',
+  'COLUMN',
 };
 
-enum _T { number, name, op, open, close, comma, end }
+enum _T { number, name, op, open, close, comma, string, end }
 
 class _Tok {
   _Tok(this.type, this.text);
@@ -42,7 +48,7 @@ class _Tok {
 }
 
 final _tokenPattern = RegExp(
-  r"\s*(?:(\d+(?:\.\d+)?)|((?:'[^']+'!|[A-Za-z_][A-Za-z0-9_]*!)?[A-Za-z_$][A-Za-z0-9_$]*)|(<>|>=|<=|[-+*/=<>^])|(\()|(\))|(,))",
+  r"""\s*(?:(\d+(?:\.\d+)?)|((?:'(?:[^']|'')+'!|[A-Za-z_][A-Za-z0-9_]*!)?[A-Za-z_$][A-Za-z0-9_$]*)|(<>|>=|<=|[-+*/=<>^])|(\()|(\))|(,)|"((?:[^"]|"")*)")""",
 );
 
 List<_Tok> _tokenize(String formula) {
@@ -64,6 +70,7 @@ List<_Tok> _tokenize(String formula) {
     if (m[4] != null) out.add(_Tok(_T.open, '('));
     if (m[5] != null) out.add(_Tok(_T.close, ')'));
     if (m[6] != null) out.add(_Tok(_T.comma, ','));
+    if (m[7] != null) out.add(_Tok(_T.string, m[7]!.replaceAll('""', '"')));
   }
   out.add(_Tok(_T.end, ''));
   return out;
@@ -160,6 +167,8 @@ class _Parser {
     switch (t.type) {
       case _T.number:
         return num.parse(t.text);
+      case _T.string:
+        return t.text;
       case _T.open:
         final v = parseComparison();
         _expect(_T.close);
@@ -169,8 +178,10 @@ class _Parser {
         final upper = t.text.toUpperCase();
         if (upper == 'TRUE') return true;
         if (upper == 'FALSE') return false;
-        final v = _lookup(t.text.replaceAll(r'$', '').replaceAll("'", ''));
-        if (v is num || v is bool || v is FormulaError) return v!;
+        final v = _lookup(_plainRef(t.text));
+        if (v is num || v is bool || v is String || v is FormulaError) {
+          return v!;
+        }
         throw StateError('no value for the reference ${t.text}');
       default:
         throw FormatException('unexpected "${t.text}"');
@@ -190,6 +201,8 @@ class _Parser {
     }
     _expect(_T.open);
     if (name == 'IF') return _if();
+    if (name == 'CHOOSE') return _choose();
+    if (name == 'ROW' || name == 'COLUMN') return _rowOrColumn(name);
     final args = <Object>[];
     if (peek.type != _T.close) {
       args.add(parseComparison());
@@ -225,6 +238,16 @@ class _Parser {
       case 'MOD':
         if (args.length != 2 || args.any((a) => a is! num)) return badValue;
         return _mod(args[0] as num, args[1] as num);
+      case 'WEEKDAY':
+        if (args.length != 1 || args[0] is! num) return badValue;
+        return (((args[0] as num).floor() - 1) % 7) + 1;
+      case 'ADDRESS':
+        if (args.length != 3 || args.any((a) => a is! num)) return badValue;
+        if (args[2] != 4) throw UnsupportedError('ADDRESS only with type 4');
+        final row = (args[0] as num).toInt();
+        final column = (args[1] as num).toInt();
+        if (row < 1 || column < 1) return badValue;
+        return '${_columnLetters(column)}$row';
       case 'ROUNDUP':
         if (args.length != 2 || args.any((a) => a is! num)) return badValue;
         if (args[1] != 0) throw UnsupportedError('ROUNDUP digits other than 0');
@@ -249,6 +272,34 @@ class _Parser {
     if (test is FormulaError) return test;
     if (test is! bool) return badValue;
     return test ? whenTrue : whenFalse;
+  }
+
+  /// `CHOOSE(index, a, b, ...)`: every argument is parsed, only the chosen
+  /// one counts (an error in another is dropped, as in a spreadsheet).
+  Object _choose() {
+    final index = parseComparison();
+    final options = <Object>[];
+    while (peek.type == _T.comma) {
+      _next();
+      options.add(parseComparison());
+    }
+    _expect(_T.close);
+    if (index is FormulaError) return index;
+    if (index is! num) return badValue;
+    final i = index.floor();
+    if (i < 1 || i > options.length) return badValue;
+    return options[i - 1];
+  }
+
+  /// `ROW(ref)` / `COLUMN(ref)`: the argument is a reference, not a value.
+  Object _rowOrColumn(String name) {
+    final t = _next();
+    if (t.type != _T.name) throw const FormatException('a reference expected');
+    _expect(_T.close);
+    final m = RegExp(r'^([A-Z]{1,3})(\d+)$')
+        .firstMatch(_plainRef(t.text).split('!').last.toUpperCase());
+    if (m == null) throw FormatException('not a cell reference: ${t.text}');
+    return name == 'ROW' ? int.parse(m[2]!) : _columnNumber(m[1]!);
   }
 
   Object _mod(num n, num d) {
@@ -285,6 +336,13 @@ class _Parser {
         '>' => a > b,
         '<=' => a <= b,
         _ => a >= b,
+      };
+    }
+    if (a is String && b is String) {
+      return switch (op) {
+        '=' => a.toLowerCase() == b.toLowerCase(),
+        '<>' => a.toLowerCase() != b.toLowerCase(),
+        _ => badValue,
       };
     }
     if (a is bool && b is bool) {
@@ -350,4 +408,14 @@ String _columnLetters(int column) {
     n = (n - 1) ~/ 26;
   }
   return out;
+}
+
+/// A reference as the workbook resolves it: `$` removed and a quoted sheet
+/// name unquoted (`'It''s'!A1` becomes `It's!A1`).
+String _plainRef(String text) {
+  final plain = text.replaceAll(r'$', '');
+  if (!plain.startsWith("'")) return plain;
+  final bang = plain.lastIndexOf("'!");
+  final sheet = plain.substring(1, bang).replaceAll("''", "'");
+  return '$sheet!${plain.substring(bang + 2)}';
 }

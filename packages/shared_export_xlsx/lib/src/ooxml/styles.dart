@@ -54,10 +54,18 @@ abstract final class XlsxStyle {
   static const swatchEighth = 16;
   static const swatchCenter = 17;
   static const swatchToday = 18;
+
+  // The Cell list sheet (ZOD-XLS-005).
+
+  /// A time of day, `hh:mm`.
+  static const time = 19;
+
+  /// A square root to four digits after the point (SQ-17).
+  static const rootNumber = 20;
 }
 
 /// The number of `cellXfs` entries in [stylesXml].
-const xlsxCellXfCount = 19;
+const xlsxCellXfCount = 21;
 
 /// The number of `dxfs` entries in [stylesXml].
 const xlsxDxfCount = 7;
@@ -149,6 +157,8 @@ final _gridXfs = [
   _xf(font: 1, fill: 4, border: 2), // swatchEighth
   _xf(border: 1), // swatchCenter
   _xf(border: 3), // swatchToday
+  _xf(numFmt: 167), // time
+  _xf(numFmt: 168), // rootNumber
 ].join();
 
 /// The `xl/styles.xml` part. Children are in the schema order Excel requires
@@ -157,12 +167,12 @@ final _gridXfs = [
 String stylesXml() =>
     '''<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <styleSheet xmlns="$spreadsheetMlNamespace">
-<numFmts count="3"><numFmt numFmtId="164" formatCode="d.m.yyyy"/><numFmt numFmtId="165" formatCode="d.m.yy"/><numFmt numFmtId="166" formatCode="d.m.yy &#10;hh:mm"/></numFmts>
+<numFmts count="5"><numFmt numFmtId="164" formatCode="d.m.yyyy"/><numFmt numFmtId="165" formatCode="d.m.yy"/><numFmt numFmtId="166" formatCode="d.m.yy &#10;hh:mm"/><numFmt numFmtId="167" formatCode="hh:mm"/><numFmt numFmtId="168" formatCode="0.0000"/></numFmts>
 <fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts>
 <fills count="5"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="$_blueFill"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="$_yellowFill"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="$_grayFill"/><bgColor indexed="64"/></patternFill></fill></fills>
 <borders count="4"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="medium"><color rgb="$_amber"/></left><right style="medium"><color rgb="$_amber"/></right><top style="medium"><color rgb="$_amber"/></top><bottom style="medium"><color rgb="$_amber"/></bottom><diagonal/></border><border><left style="thin"><color rgb="$_gridLine"/></left><right style="thin"><color rgb="$_gridLine"/></right><top style="thin"><color rgb="$_gridLine"/></top><bottom style="thin"><color rgb="$_gridLine"/></bottom><diagonal/></border><border><left style="medium"><color rgb="$_today"/></left><right style="medium"><color rgb="$_today"/></right><top style="medium"><color rgb="$_today"/></top><bottom style="medium"><color rgb="$_today"/></bottom><diagonal/></border></borders>
 <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
-<cellXfs count="19"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>$_gridXfs</cellXfs>
+<cellXfs count="21"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>$_gridXfs</cellXfs>
 <cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>
 <dxfs count="$xlsxDxfCount">$_dxfs</dxfs>
 </styleSheet>''';

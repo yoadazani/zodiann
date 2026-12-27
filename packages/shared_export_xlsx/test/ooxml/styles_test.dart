@@ -219,6 +219,8 @@ void main() {
         XlsxStyle.swatchEighth,
         XlsxStyle.swatchCenter,
         XlsxStyle.swatchToday,
+        XlsxStyle.time,
+        XlsxStyle.rootNumber,
       ];
       expect(all.toSet(), hasLength(all.length));
       expect(all.every((i) => i >= 0 && i < xlsxCellXfCount), isTrue);
