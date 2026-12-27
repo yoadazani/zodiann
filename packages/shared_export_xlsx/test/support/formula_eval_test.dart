@@ -204,4 +204,72 @@ void main() {
       );
     });
   });
+
+  group('Cell list functions (ZOD-XLS-005)', () {
+    test('string literals, with a doubled quote', () {
+      expect(ev('"a"'), 'a');
+      expect(ev('"a""b"'), 'a"b');
+      expect(ev('""'), '');
+    });
+
+    test('CHOOSE picks by a 1-based index', () {
+      expect(ev('CHOOSE(2,"a","b")'), 'b');
+      expect(ev('CHOOSE(1,10,20,30)'), 10);
+      expect(ev('CHOOSE(A1+1,"x","y")', {'A1': 1}), 'y');
+      expect(ev('CHOOSE(9,"a","b")'), isA<FormulaError>());
+      expect(ev('CHOOSE(0,"a","b")'), isA<FormulaError>());
+    });
+
+    test('an error in an unselected CHOOSE or IF branch is dropped', () {
+      expect(ev('IF(1=1,5,MOD(1,0))'), 5);
+      expect(ev('CHOOSE(1,5,MOD(1,0))'), 5);
+    });
+
+    test('WEEKDAY counts Sunday as 1', () {
+      expect(ev('WEEKDAY(61)'), 5); // 1 March 1900, a Thursday
+      expect(ev('WEEKDAY(61.75)'), 5);
+      // 2023-03-12 is a Sunday: serial 44997.
+      expect(ev('WEEKDAY(44997)'), 1);
+      expect(ev('WEEKDAY(44998)'), 2);
+      expect(ev('WEEKDAY(45003)'), 7);
+    });
+
+    test('ROW and COLUMN read a reference, also across sheets', () {
+      expect(ev('ROW(B7)'), 7);
+      expect(ev('COLUMN(B7)'), 2);
+      expect(ev(r'ROW(Square!$E$10)'), 10);
+      expect(ev(r"COLUMN('Cell list'!$AB$3)"), 28);
+    });
+
+    test('ADDRESS builds a relative A1 text', () {
+      expect(ev('ADDRESS(ROW(B7),COLUMN(B7),4)'), 'B7');
+      expect(ev(r'ADDRESS(ROW(Square!$E$10),COLUMN(Square!$E$10),4)'), 'E10');
+      expect(ev('ADDRESS(1,28,4)'), 'AB1');
+      expect(() => ev('ADDRESS(1,1,1)'), throwsUnsupportedError);
+    });
+
+    test('string comparison and text results', () {
+      expect(ev('"a"="a"'), isTrue);
+      expect(ev('"a"="b"'), isFalse);
+      expect(ev('IF(1<0,"","x")'), 'x');
+      expect(ev('IF(1>0,"","x")'), '');
+    });
+
+    test('a sheet name with an escaped apostrophe is one reference', () {
+      final seen = <String>[];
+      evaluateFormula("'It''s'!A1", (r) {
+        seen.add(r);
+        return 1;
+      });
+      expect(seen, ["It's!A1"]);
+    });
+
+    test('text in arithmetic is #VALUE!', () {
+      expect(ev('"a"+1'), isA<FormulaError>());
+    });
+
+    test('a function outside the set still throws', () {
+      expect(() => ev('TEXT(1,"d")'), throwsUnsupportedError);
+    });
+  });
 }
