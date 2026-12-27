@@ -140,11 +140,11 @@ final class SquareSheetInput {
       );
     }
     if (ExcelDateLimits.rejectGridCrossingPhantomDay &&
-        anchor.floor() < ExcelDateLimits.phantomSerial &&
+        anchor.floor() <= ExcelDateLimits.phantomSerial &&
         last >= ExcelDateLimits.phantomSerial) {
       throw XlsxExportException(
         XlsxExportProblem.crossesFebruary1900,
-        'the grid would pass Excel\'s non-existent 29.2.1900',
+        'the grid would start on or pass Excel\'s non-existent 29.2.1900',
       );
     }
   }
