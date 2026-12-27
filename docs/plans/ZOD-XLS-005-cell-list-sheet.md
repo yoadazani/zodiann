@@ -13,7 +13,7 @@
 ## Global Constraints
 
 - **EX-14 / EX-11:** ring, angle, direction and highlight come from the Helper; the square and root from the number; the position from the Square cell. Nothing is a static copy, and nothing reads `Anchor` directly (the Square cell already does). A test proves the geometry columns do not change when `Anchor` changes.
-- **EX-16:** only functions that Excel, LibreOffice and Google Sheets all have, no dynamic arrays, no macros. The owner approved extending the ZOD-XLS-012 allow-list `{IF, AND, NOT, SQRT, MOD, ROUNDUP, INT, NOW}` with `CHOOSE`, `WEEKDAY`, `ADDRESS`, `ROW`, `COLUMN`, and the operators `*`, `<`, `=`. No `^`, no `TEXT` (its format codes are locale-dependent, L-16), no `&`.
+- **EX-16:** only functions that Excel, LibreOffice and Google Sheets all have, no dynamic arrays, no macros. The owner approved extending the ZOD-XLS-012 allow-list `{IF, AND, NOT, SQRT, MOD, ROUNDUP, INT, NOW}` with `CHOOSE`, `WEEKDAY`, `ADDRESS`, `ROW`, `COLUMN`, and the operators `+`, `*`, `/`, `<`, `=`. No `^`, no `TEXT` (its format codes are locale-dependent, L-16), no `&`.
 - **L-16 and ZOD-XLS-016:** formulas are written in standard English syntax and are byte-identical in every language: no localized text inside a formula. Every label a formula returns lives in a cell (D10). Only cell text and the sheet view direction follow the language.
 - **EX-15:** every formula cell carries an exact cached value (LibreOffice does not recalculate on open). Text results use a `t="str"` cached value.
 - **Sorting:** a formula in a row may reference its own row relatively; every reference to another row or sheet is absolute (`$`), so Excel's sort keeps every formula correct.
@@ -33,8 +33,8 @@
 8. **D6: negative anchors.** The Anchor is a live input that accepts ±1E+15, so a negative number can be typed after export. In numbers mode the root is always `IF(N<0,"",SQRT(N))` (shown empty), whatever the exported anchor; the cached value is the number, or an empty text where N is negative (the builder picks the cell type per row). Squares stay numeric.
 9. **D7: RTL is a builder flag** (`rightToLeft: bool`, default false). Wiring the flag to the export language is ZOD-XLS-016; this task proves the sheet view XML and a LibreOffice open. The "Hebrew export is right-to-left" criterion is therefore verified at the sheet level here and end to end in ZOD-XLS-016.
 10. **D8: column order.** Numbers: Number, Square, Square root, Ring, Angle, Direction, Highlight, Position. Dates: Number, Date, Weekday, Ring, Angle, Direction, Highlight, Position. Date and time: Number, Date, Weekday, Time, Ring, ... Position. The Date column is `INT(v)` in date-and-time mode and the value itself in dates mode; Time is `MOD(v,1)`.
-11. **D10: owner-decided: labels live in cells, not in formulas.** The weekday names, the eight compass names, Center, Between and the Axis, Diagonal and Eighth highlight names sit in a hidden label column on the Cell list sheet (two columns right of the table, hidden like the Square's mirror, so a filter cannot hide them and a sort cannot move them). Fixed rows: weekdays 2 to 8 (Sunday first), compass names 9 to 16 (west first), Between 17, Center 18, Axis 19, Diagonal 20, Eighth 21 (every grid has at least 81 data rows). Formulas reference them absolutely (`CHOOSE(WEEKDAY(S),$K$2,...,$K$8)`). A test builds with an English and a translated `CellListText` and asserts the formula XML is byte-identical.
-12. **D9: no composition entry point yet.** There is no function that assembles the three visible sheets and the Helper into a workbook (a later task owns it). This task adds the sheet builder and a file-writing test (as `write_square_file_test.dart` does) that assembles Square + Cell list + Helper, for the LibreOffice check.
+12. **D10: owner-decided: labels live in cells, not in formulas.** The weekday names, the eight compass names, Center, Between and the Axis, Diagonal and Eighth highlight names sit in a hidden label column on the Cell list sheet (two empty columns after the table, hidden like the Square's mirror, so a filter cannot hide them and a sort cannot move them; the label column is `K` for numbers and dates, `L` for date-and-time). Fixed rows: weekdays 2 to 8 (Sunday first), compass names 9 to 16 (west first), Between 17, Center 18, Axis 19, Diagonal 20, Eighth 21. Grids smaller than 20 cells (a 3×3 grid has 9 data rows) have label rows below the last data row, in the hidden column, outside the AutoFilter and sort range. The sort is safe only through the filter arrows or a selection of the table columns (the Task 5 checklist says so). Formulas reference them absolutely (`CHOOSE(WEEKDAY(S),$K$2,...,$K$8)`). A test builds with an English and a translated `CellListText` and asserts the formula XML is byte-identical.
+11. **D9: no composition entry point yet.** There is no function that assembles the three visible sheets and the Helper into a workbook (a later task owns it). This task adds the sheet builder and a file-writing test (as `write_square_file_test.dart` does) that assembles Square + Cell list + Helper, for the LibreOffice check.
 
 ## Review Focus
 
@@ -57,7 +57,7 @@
 | `columns(mode)` | the ordered `List<CellListColumn>` of D8 |
 | `CellListColumn` enum | `number, square, squareRoot, date, weekday, time, ring, angle, direction, highlight, position` |
 | `columnNumber(mode, column)` | 1-based position in `columns(mode)`; throws `ArgumentError` for a column the mode lacks |
-| `labelColumn(mode)` / `labelRow(CellListLabel)` | `columns(mode).length + 2` / the fixed rows of D10; `enum CellListLabel` names each weekday (0 to 6), compass name (0 to 7), `between`, `center`, `axis`, `diagonal`, `eighth` |
+| `labelColumn(mode)` / `labelRow(CellListLabel)` | `columns(mode).length + 3` (two empty columns between the table and the labels: K = 11 for 8 columns, L = 12 for 9) / the fixed rows of D10; `enum CellListLabel` names each weekday (0 to 6), compass name (0 to 7), `between`, `center`, `axis`, `diagonal`, `eighth` |
 | `dataRange(mode, size)` | `A1:H3722`-style range of header plus data (the AutoFilter range) |
 
 ## Execution method
@@ -93,7 +93,7 @@ Sequential, native (`executing-plans`). The tasks share the writer primitives an
 **Interfaces:**
 - Produces: the evaluator supports `CHOOSE(i,a,b,...)` (1-based, error on out of range), `WEEKDAY(serial)` (type 1; `((floor(serial)-1) mod 7)+1`), `ADDRESS(row,col,4)` (relative A1 text; other abs types throw "unsupported"), `ROW(ref)`, `COLUMN(ref)` (the referenced cell's coordinates, including a sheet-qualified ref), string literals with `""` escapes, the `<` and `=` comparisons on numbers and strings, and string results. The evaluator's `supportedFunctions` gains exactly these names (`helper_sheet_test` and `square_highlight_test` keep their own, unchanged, sets). Add a test for a sheet name with an escaped apostrophe (`'It''s'!A1`) and fix the tokenizer if it fails.
 
-- [ ] **Step 1: Write failing tests** in `formula_eval_test.dart`: `CHOOSE(2,"a","b")='b'`; `WEEKDAY(61)=5` (Thursday, 1 March 1900); `WEEKDAY(45000)` equals `DateTime` based Sunday=1 for a 2023 date; `ADDRESS(ROW(B7),COLUMN(B7),4)='B7'` and for a sheet-qualified ref; `ADDRESS(1,28,4)='AB1'`; `IF(1<0,"",2)=2`; `CHOOSE(9,...)` errors.
+- [ ] **Step 1: Write failing tests** in `formula_eval_test.dart`: `CHOOSE(2,"a","b")='b'`; `IF(1=1,5,MOD(1,0))=5` (the unselected branch is not evaluated); `WEEKDAY(61)=5` (Thursday, 1 March 1900); `WEEKDAY(45000)` equals `DateTime` based Sunday=1 for a 2023 date; `ADDRESS(ROW(B7),COLUMN(B7),4)='B7'` and for a sheet-qualified ref; `ADDRESS(1,28,4)='AB1'`; `IF(1<0,"",2)=2`; `CHOOSE(9,...)` errors.
 - [ ] **Step 2: Run** `dart test test/support/formula_eval_test.dart`; expected FAIL.
 - [ ] **Step 3: Implement** in the evaluator; reuse the existing column-letter helper. Do not loosen existing unsupported-function failures.
 - [ ] **Step 4: Run** `dart test test/support test/helper test/square`; expected PASS.
@@ -109,7 +109,7 @@ Sequential, native (`executing-plans`). The tasks share the writer primitives an
 **Interfaces:**
 - Produces: `enum CellListColumn` and `abstract final class CellListLayout` as in the contract table; `final class CellListText` (const constructor, English defaults, like `SquareSheetText`) with: `headerNumber`, `headerSquare`, `headerSquareRoot`, `headerDate`, `headerWeekday`, `headerTime`, `headerRing`, `headerAngle`, `headerDirection`, `headerHighlight`, `headerPosition`; `weekdays` (`List<String>`, seven, Sunday first, asserted length 7; written to the label cells, D10); `directions` (`List<String>`, eight, west first, asserted length 8); `directionBetween` (`Between the axes and the diagonals`); `directionCenter` (`Center`); `highlightAxis` (`Axis`), `highlightDiagonal` (`Diagonal`), `highlightEighth` (`Eighth`).
 
-- [ ] **Step 1: Write failing tests**: label rows and `labelColumn` (D10); column lists per mode (D8, exact order); `columnNumber` throws for `square` in dates mode; `rowOf(0)=2`, `rowOf(3720)=3722`; `dataRange(SquareMode.numbers, 61)` is `A1:H3722`, dates mode 61 is `A1:H3722`, date-and-time `A1:I3722` (the column counts are 8, 8, 9); `CellListText` rejects a `weekdays` list that is not 7 long.
+- [ ] **Step 1: Write failing tests**: label rows and `labelColumn` (D10): `labelColumn` is 11 (K) for numbers and dates and 12 (L) for date-and-time; column lists per mode (D8, exact order); `columnNumber` throws for `square` in dates mode; `rowOf(0)=2`, `rowOf(3720)=3722`; `dataRange(SquareMode.numbers, 61)` is `A1:H3722`, dates mode 61 is `A1:H3722`, date-and-time `A1:I3722` (the column counts are 8, 8, 9); `CellListText` rejects a `weekdays` list that is not 7 long.
 - [ ] **Step 2: Run** `dart test test/cell_list`; expected FAIL.
 - [ ] **Step 3: Implement** the signatures.
 - [ ] **Step 4: Run** the same; PASS.
@@ -143,7 +143,7 @@ Formulas per row `r = CellListLayout.rowOf(k)`, with `S` = the quoted absolute S
 | Highlight | `IF(H(blue),$K$19,IF(H(yellow),$K$20,IF(H(gray),$K$21,"")))` |
 | Position | `ADDRESS(ROW(S),COLUMN(S),4)` |
 
-The only string literal in a formula is the empty `""`. The label column is `CellListLayout.labelColumn(mode)` (two past the last table column: `K` for numbers and dates, `L` for date-and-time; the `$K$` above stands for it). The label block is written from `CellListText` and its column hidden. The header row uses `XlsxStyle.headerLabel`; `freezeHeaderRow()`, `setAutoFilter(CellListLayout.dataRange(...))` and `rightToLeft` are applied. Column widths set per column (text columns wider). Cached values: numbers from `SquareSheetInput.anchor`/`stepHours` exactly as `buildSquareSheet` computes them (`anchor + k`, `anchor + k*step/24`); ring, angle, direction and highlight from `spiralCell(k+1)`, `CompassDirection.atAngle`, `classifyHighlight`; weekday from the serial arithmetic of the Task 2 evaluator; position from `SquareLayout`.
+The only string literal in a formula is the empty `""`. The label column is `CellListLayout.labelColumn(mode)`; the `$K$` in the table stands for `$<label column letter>$`: K for numbers and dates, L for date-and-time. A code comment in the builder says the labels are safe only because the sort range is the table. The label block is written from `CellListText` and its column hidden. The header row uses `XlsxStyle.headerLabel`; `freezeHeaderRow()`, `setAutoFilter(CellListLayout.dataRange(...))` and `rightToLeft` are applied. Column widths set per column (text columns wider). Cached values: numbers from `SquareSheetInput.anchor`/`stepHours` exactly as `buildSquareSheet` computes them (`anchor + k`, `anchor + k*step/24`); ring, angle, direction and highlight from `spiralCell(k+1)`, `CompassDirection.atAngle`, `classifyHighlight`; weekday from the serial arithmetic of the Task 2 evaluator; position from `SquareLayout`.
 
 - [ ] **Step 1: Write failing tests** (one group per mode, sizes 9 and 61; helper functions in `test/support/` evaluate a workbook through `workbook_eval.dart`):
   1. every formula cell's recomputed value equals its cached value (numbers, dates, date-and-time; sizes 9 and 61);
@@ -154,7 +154,9 @@ The only string literal in a formula is the empty `""`. The label column is `Cel
   6. weekday of every row in dates mode matches `DateTime` for an anchor far from 1900; in date-and-time mode, for step 4 and one other step, `round(MOD(S,1)*1440)` equals the expected minute of day and `abs(MOD(S,1)*1440 - round(...)) < 1e-6`;
   7. sorting safety: every reference in every formula either is sheet-qualified or `$`-absolute, or is the row's own Number cell (parse the formulas, assert no relative ref to another row);
   8. XML: `<pane` with `activePane="bottomLeft"`, `<autoFilter ref="A1:H3722"`, `rightToLeft="1"` only when requested; allow-list: per mode the set of functions used equals the exact expected set, a subset of `{IF, AND, NOT, SQRT, MOD, ROUNDUP, INT, NOW, CHOOSE, WEEKDAY, ADDRESS, ROW, COLUMN}`;
-  8b. an English and a translated `CellListText` give byte-identical formula XML and different label-cell text; the label column is hidden and lies outside the AutoFilter range;
+  8c. date-and-time formulas contain `$L$2` and no `$K$`; numbers and dates formulas contain `$K$` and no `$L$`;
+  8b. an English and a translated `CellListText` (same `sheetName` and `squareSheetName` in both builds) give byte-identical formula XML and different label-cell text; the label column is hidden and lies outside the AutoFilter range;
+  10. size 3 in each mode: every formula's recomputed value equals its cached value, the label cells in rows 11 to 21 exist and are hidden, and neither the sheet dimension nor the AutoFilter range (`A1:H10`) covers them as table;
   9. a Square sheet named `Square plan` and `A1` is quoted correctly in every ref (an apostrophe name is covered by the Task 1 and 2 unit tests); same name for both sheets throws.
 - [ ] **Step 2: Run** `dart test test/cell_list/cell_list_sheet_test.dart`; expected FAIL (undefined builder).
 - [ ] **Step 3: Implement** `buildCellListSheet` and its private per-column writers (one small function per column group). Build the weekday and direction `CHOOSE` literals once per call.
@@ -169,13 +171,13 @@ The only string literal in a formula is the empty `""`. The label column is `Cel
 
 - [ ] **Step 1: Write the test.** It is an artifact-writing test with no red phase; it asserts the workbook builds and reopens.
 - [ ] **Step 2: Build one file per mode** (9×9 dates, 9×9 numbers, 9×9 date-and-time with RTL, and a 61×61 numbers file) and open each in LibreOffice headless: convert to PDF/CSV and check that the CSV of `Cell list` equals the cached values; change the Anchor in a copy (edit the `Square` anchor cell value in the unzipped XML and reconvert with the always-recalculate LibreOffice profile used for ZOD-XLS-003; first run a control without recalculation and show the values stay stale, so the check proves recalculation) and confirm Number, Square and Root change in the numbers file and Date and Weekday in the date files while Ring, Angle, Direction, Highlight, Position stay. Record exact commands and results in PROGRESS.
-- [ ] **Step 3: Owner checklist** (not blocking): in Excel and Google Sheets confirm the frozen header, filter, sort by Ring, sort by Number descending (all formulas still correct), RTL flip, and that no `Repair` prompt appears.
+- [ ] **Step 3: Owner checklist** (not blocking): in Excel and Google Sheets sort only through the filter arrows (a manual select-all sort would also move the hidden label column), and confirm the frozen header, filter, sort by Ring, sort by Number descending (all formulas still correct), RTL flip, and that no `Repair` prompt appears.
 - [ ] **Step 4: Commit** `test(ZOD-XLS-005): write the Cell list file for the LibreOffice check`.
 
 ### Task 6: Documentation
 
 **Files:**
-- Modify: `docs/development/excel-export/ZOD-XLS-005-implement-the-cell-list-sheet.md` (Status, criteria ticked only where verified, notes resolved), `docs/development/TASKS.md` (status row), `docs/PROGRESS.md` (Completed/Current Task, Technical Decisions D1 to D9, Verification with commands and the head commit, Git State), the ZOD-XLS-012 task file (add the new functions to the allow-list note) and the ZOD-XLS-016 task file (RTL flag and the new `CellListText` strings).
+- Modify: `docs/development/excel-export/ZOD-XLS-005-implement-the-cell-list-sheet.md` (Status, criteria ticked only where verified, notes resolved), `docs/development/TASKS.md` (status row), `docs/PROGRESS.md` (Completed/Current Task, Technical Decisions D1 to D10, Verification with commands and the head commit, Git State), the ZOD-XLS-012 task file (add the new functions and the division operator to the allow-list note) and the ZOD-XLS-016 task file (RTL flag and the new `CellListText` strings).
 - Do not rewrite acceptance criteria or requirements.
 
 - [ ] **Step 1**: after the independent whole-branch review and full verification, update the documents above, with the Excel and Google Sheets checks recorded as pending the owner.
@@ -206,3 +208,10 @@ The only string literal in a formula is the empty `""`. The label column is `Cel
 - **D-B (needs user decision), extending the allow-list:** the owner approved the extension (CHOOSE, WEEKDAY, ADDRESS, ROW, COLUMN); recorded in Global Constraints and Task 6 updates the ZOD-XLS-012 note.
 - Product-owner decisions (numbers-mode-only square and root; the Direction labels) are in Decisions 1 and 2.
 - Open items: none.
+
+### Round 2 (verdict: approve after corrections; all applied; no user decision needed)
+
+- **I1 (Important), label column letter off by one:** applied. `labelColumn(mode)` is `columns(mode).length + 3` (K for numbers and dates, L for date-and-time), with tests on the letter and on `$L$2` / `$K$`.
+- **I2 (Important), small grids put label rows below the data:** applied. D10 states it; Task 4 test 10 covers a 3×3 grid in each mode.
+- **M1 to M5 (Minor):** applied (division and `+` in the operator list and in the ZOD-XLS-012 note, D9/D10 order and Task 6 range, same sheet names in the byte-identical test, sort-through-the-filter-arrows note and code comment, a lazy-`IF` evaluator test).
+- Two rounds are used; no third round. Open items: none. A translated Square sheet name would make formulas differ by that name; ZOD-XLS-016 resolves it (the Square name stays `Square` per its own note).
