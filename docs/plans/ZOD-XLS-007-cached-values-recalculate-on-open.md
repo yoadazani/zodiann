@@ -21,7 +21,7 @@
 
 ## Decisions made in this plan
 
-1. **D1: "recalculation leaves the cached values unchanged" is evaluated at the export moment.** Two kinds of formula read the clock: today's cell and position on the Details sheet (cache computed from `exportedAt`) and the Square's today conditional format (not a cell, no cache). A spreadsheet opened later recalculates today's cell to the new day, which is the intended live behaviour (EX-13), not a stale cache. The audit therefore evaluates every formula with `now = exportedAt` and expects equality; the file is never claimed to be time-invariant. This is recorded in the task notes and the spike note so T-EX-5 is read the same way by the owner's three-app check (open the file the day it is exported, or compare with the clock in mind).
+1. **D1 (awaiting owner confirmation, see Plan review): "recalculation leaves the cached values unchanged" is evaluated at the export moment.** Two kinds of formula read the clock: today's cell and position on the Details sheet (cache computed from `exportedAt`) and the Square's today conditional format (not a cell, no cache). A spreadsheet opened later recalculates today's cell to the new day, which is the intended live behaviour (EX-13), not a stale cache. The audit therefore evaluates every formula with `now = exportedAt` and expects equality; the file is never claimed to be time-invariant. This is recorded in the task notes and the spike note so T-EX-5 is read the same way by the owner's three-app check (open the file the day it is exported, or compare with the clock in mind).
 2. **D2: the assembler lives in this task.** No other task in `excel-export/` owns it (ZOD-XLS-010 and 011 consume bytes; ZOD-XLS-006 D9 deferred it). It is the smallest unit that lets the audit and the sheet-order criterion run on the real workbook, and the three consumers need it anyway. Scope is fixed: order, defined names, flag, pass-through of names, texts and direction. No file naming (ZOD-XLS-008), no isolate or timing (ZOD-XLS-009), no file writing (ZOD-XLS-011).
 3. **D3: signature.** `XlsxWorkbook buildExportWorkbook(SquareSheetInput input, {required DateTime exportedAt, SquareSheetText squareText, CellListText? cellListText, DetailsSheetText detailsText, String squareSheetName = 'Square', String cellListSheetName = CellListLayout.sheetName, String detailsSheetName = DetailsLayout.sheetName, bool rightToLeft = false})`. It returns the workbook (not bytes) so callers and tests can inspect sheets; `.build()` gives the bytes. Defaults match each builder's own defaults; the real values come from ZOD-XLS-016. `fullCalcOnLoad` is always on and is not a parameter.
 4. **D4: right-to-left follows ZOD-XLS-005/006.** `rightToLeft` goes to the Cell list and Details only; the Square and the Helper stay left to right (ZOD-XLS-016: the Square grid is LTR always).
@@ -33,7 +33,7 @@
 1. A formula cell with no cache, or a cache of the wrong type (`t="str"` text, `t="b"` Boolean, plain number), on any of the four sheets.
 2. A cache that differs from the recomputed value at the export moment (including float edges in the date-and-time step).
 3. Whether the audit really walks every cell of every sheet (no sheet skipped, the hidden Helper included) and fails when a cache is tampered with (mutation test).
-4. The assembler: order, hidden Helper last, defined names `Anchor` (and `StepHours` in date-and-time only), flag present, deterministic bytes, name-collision errors surface unchanged.
+4. The assembler: order, hidden Helper last, defined names `Anchor` (and `StepHours` in date-and-time only), flag present, deterministic bytes, and every sheet-name collision rejected early by `buildExportWorkbook` itself (the per-sheet builders catch only some pairs).
 5. D1: that no acceptance criterion is weakened by the export-moment reading, and that the Square sheet's volatile conditional format is not mistaken for a cached value.
 
 ## Execution method
@@ -52,26 +52,26 @@ Sequential, native (`executing-plans`). The tasks share the assembler and the wo
 - Consumes: `buildSquareSheet` (`SquareSheet.sheet`, `.definedNames`), `buildCellListSheet`, `buildDetailsSheet`, `buildHelperSheet`, `XlsxWorkbook`, `SquareSheetInput`.
 - Produces: `buildExportWorkbook` as in D3.
 
-- [ ] **Step 1: Write failing tests:** (1) the visible sheets are Square, Cell list, Details, then the hidden Helper; the first is the active tab; (2) `definedNames` equals the Square sheet's (`Anchor`; plus `StepHours` in date-and-time only; none other); (3) the written `workbook.xml` has `calcPr` with `fullCalcOnLoad="1"`; (4) two builds of the same input and `exportedAt` give identical bytes, and `ZipDecoder` with `verify: true` reopens them with every part parsing as XML; (5) renamed sheets (`squareSheetName: 'Cuadrado'`, etc.) flow into the formulas that reference them and into `definedNames`; (6) a name collision (Details named like the Helper) throws the builder's own `ArgumentError`; (7) `rightToLeft: true` sets it on Cell list and Details only (read from the written sheet XML), not on the Square or the Helper.
+- [ ] **Step 1: Write failing tests:** (1) the visible sheets are Square, Cell list, Details, then the hidden Helper; the first is the active tab; (2) `definedNames` equals the Square sheet's (`Anchor`; plus `StepHours` in date-and-time only; none other); (3) the written `workbook.xml` has `calcPr` with `fullCalcOnLoad="1"`; (4) two builds of the same input and `exportedAt` give identical bytes, and `ZipDecoder` with `verify: true` reopens them with every part parsing as XML; (5) renamed sheets (`squareSheetName: 'Cuadrado'`, one that needs quoting such as `'Mi cuadrado'`, and `"It's"`) flow into the formulas that reference them and into the `definedNames` values, quoted correctly (`'Mi cuadrado'!$E$10`, `'It''s'!...`); (6) name collisions throw `ArgumentError` from `buildExportWorkbook` itself, compared case-insensitively, for every pair: Square vs Cell list, Square vs Details, Square vs `Helper`, Cell list vs Details, Cell list vs `Helper`, Details vs `Helper` (the per-sheet builders catch only some pairs, so the assembler checks the three given names plus `Helper` before building anything); (7) `rightToLeft: true` sets it on Cell list and Details only (read from the written sheet XML), not on the Square or the Helper.
 - [ ] **Step 2: Run** `flutter test test/export/export_workbook_test.dart`; expected FAIL (no such function).
-- [ ] **Step 3: Implement** it: build the Square first (its `definedNames` feed the workbook), then add Cell list, Details, Helper in that order. Read each builder's current signature before wiring (they take `squareSheetName`, `cellListSheetName`, `text`, `rightToLeft` as documented in their doc comments).
+- [ ] **Step 3: Implement** it: validate the names first (throw before building anything), then build the Square first (its `definedNames` feed the workbook), then add Cell list, Details, Helper in that order. Read each builder's current signature before wiring (they take `squareSheetName`, `cellListSheetName`, `text`, `rightToLeft` as documented in their doc comments).
 - [ ] **Step 4: Run** the test; expected PASS. Then run `flutter test test/ooxml test/square test/cell_list test/details test/helper`; expected PASS (no regression).
 - [ ] **Step 5: Commit** `feat(ZOD-XLS-007): the export workbook assembler`.
 
-### Task 2: Workbook-level evaluation support in the tests
+### Task 2: Reading a written workbook back, in the tests
 
 **Files:**
-- Modify: `test/support/workbook_eval.dart` (add a constructor or factory that takes an `XlsxWorkbook` and derives `names` from its `definedNames`)
-- Test: `test/support/workbook_eval_test.dart` (new)
+- Create: `test/support/workbook_bytes.dart`; Modify: `test/support/workbook_eval.dart`
+- Test: `test/support/workbook_bytes_test.dart` (new)
 
 **Interfaces:**
-- Produces: `WorkbookEval.ofWorkbook(XlsxWorkbook, {required num now, Map<String, num> overrides})`, plus a helper that lists every cell `(sheet, ref, Written)` of every sheet (`readCells` per sheet, the hidden Helper included).
+- Produces: `ReadWorkbook readWorkbookBytes(List<int> bytes)`: unzips the file, reads `xl/workbook.xml` (sheet names, order, hidden state, `definedNames`, `calcPr`) and the relationships that map each sheet to its `xl/worksheets/sheetN.xml` part, and returns each sheet's cells as `Map<int, Map<String, Written>>` (the shape `readCells` returns, parsed from the part). `WorkbookEval.fromRead(ReadWorkbook, {required num now, Map<String, num> overrides})` evaluates from those cell maps (the existing `List<XlsxSheet>` constructor stays for the other tests). Defined-name references (`Square!$E$10`, `'Mi cuadrado'!$E$10`) parse into `(sheet, ref)`. `rewriteSheetValue(bytes, sheet, ref, newV)` unzips, replaces one `<v>`, re-zips with `archive` and returns the new bytes (the mutation test). The audit therefore runs on the bytes that ship, not on in-memory objects.
 
-- [ ] **Step 1: Write failing tests** on a small hand-built workbook: names resolve (`Square!$E$10` style references parse into `(sheet, ref)`, including a quoted sheet name); the cell lister returns cells of hidden sheets; an override replaces the Anchor.
+- [ ] **Step 1: Write failing tests** on the bytes of a small hand-built workbook: sheet order and hidden state read back; a quoted sheet name and its defined name resolve; cells of the hidden sheet are returned; an override replaces the Anchor; `rewriteSheetValue` changes exactly one value and the file reopens.
 - [ ] **Step 2: Run**; expected FAIL.
-- [ ] **Step 3: Implement** the factory and lister (parse `'Sheet name'!$A$1` and `Sheet!$A$1`; strip `$`).
+- [ ] **Step 3: Implement** them.
 - [ ] **Step 4: Run** `flutter test test/support`; expected PASS.
-- [ ] **Step 5: Commit** `test(ZOD-XLS-007): evaluate a whole workbook in the tests`.
+- [ ] **Step 5: Commit** `test(ZOD-XLS-007): read a written workbook back in the tests`.
 
 ### Task 3: The cache audit (EX-15, T-EX-5 automated half)
 
@@ -79,14 +79,14 @@ Sequential, native (`executing-plans`). The tasks share the assembler and the wo
 - Create: `test/export/cached_values_audit_test.dart`
 
 **Interfaces:**
-- Consumes: Task 1 and 2.
+- Consumes: Task 1 and 2 (`buildExportWorkbook`, `readWorkbookBytes`, `WorkbookEval.fromRead`).
 
-- [ ] **Step 1: Write the audit and its tests** for each case in D6, on the written XML of `buildExportWorkbook(...).sheets`:
-  1. **Structure:** every `<c>` that has `<f>` also has a non-empty `<v>` (an empty text result is `<v></v>` with `t="str"`, allowed); the type attribute matches the evaluated result (`str` for text, `b` for Boolean, none for number); no `<f>` cell lacks the cache. Count formula cells per sheet and assert the count is above zero for Square, Cell list, Details (dates and date-and-time) and the Helper, so an empty walk cannot pass.
-  2. **Recalculation leaves caches unchanged:** evaluate every formula cell of every sheet with the strict evaluator at `now = excelSerial(exportedAt)` (D1) and assert it equals the cache (numbers within exact equality where the existing per-sheet tests use exact equality, otherwise the same tolerance they use; Booleans and texts exact). The failure message names sheet, cell, formula, cache and recomputed value.
-  3. **Live anchor, same audit moved:** with the Anchor overridden to another valid value, the recomputed values differ from the caches in the expected cells only (Square grid, Cell list values, Details anchor and today), and a recalculation of those cells equals what the app computes for that anchor for a sampled set (one dates cell: `Anchor + k` days). This shows the caches are the anchor's, not constants.
+- [ ] **Step 1: Write the audit and its tests** for each case in D6, on the bytes of `buildExportWorkbook(...).build()` read back with `readWorkbookBytes`. The audit is one function `auditCaches(bytes, {required now}) -> List<Mismatch(sheet, ref, formula, cache, recomputed)>` that returns the list and never throws, so the mutation test can assert exactly one entry:
+  1. **Structure:** every `<c>` that has `<f>` also has a `<v>` element (a text result may be empty, `t="str"` with `<v></v>`; a number or Boolean `<v>` is never empty); the type attribute matches the evaluated result (`str` for text, `b` for Boolean, none for number); no `<f>` cell lacks the cache. Count formula cells per sheet and assert the count is above zero for Square, Cell list, Details (dates and date-and-time) and the Helper, so an empty walk cannot pass.
+  2. **Recalculation leaves caches unchanged:** evaluate every formula cell of every sheet with the strict evaluator at `now = excelSerial(exportedAt)` (D1) and assert it equals the cache (numbers compared with `==` after parsing `<v>`, no tolerance: the writer emits the shortest round-trip text, so the parsed value equals the cached double exactly; Booleans and texts exact. A failing case is a finding about a float edge, never a reason to add a tolerance). The failure message names sheet, cell, formula, cache and recomputed value.
+  3. **Live anchor, same audit moved:** with the Anchor overridden to another valid date (dates mode), the cells whose recomputed value differs from the cache are exactly: every Square grid cell, the Cell list's Number, date and day columns, and the Details anchor row, today's cell and today's position. The Helper, the Cell list's ring, angle, direction, highlight and position columns, and every static Details row are unchanged. A sampled recomputed Square cell at spiral step `k` equals `newAnchor + k` (the EX-9 rule, written independently in the test). This shows the caches are the anchor's, not constants.
   4. **Naive preview:** read each visible sheet as a viewer that ignores `<f>` (take `<v>` or the inline string only): the Square centre shows the anchor; the cell at spiral step `k` shows `anchor + k` (days, or `k*step/24`) as the app's own grid value; the Cell list's number column and the Details anchor, size and creation date read correctly; no visible cell is blank where a formula exists.
-  5. **Mutation check:** change one cached `<v>` in the written XML (a copy of the bytes), rerun the audit comparison, and assert it reports exactly that cell. This proves the audit can fail.
+  5. **Mutation check:** change one cached `<v>` in the written XML (a copy of the bytes), use `rewriteSheetValue`, rerun `auditCaches` and assert it returns exactly one mismatch naming that sheet and ref. This proves the audit can fail.
 - [ ] **Step 2: Run** `flutter test test/export/cached_values_audit_test.dart`; expected FAIL where an assertion is not yet met and PASS for those that the existing writer already satisfies. Any real mismatch found is a defect in a sheet builder: fix it test-first in that builder, record it as a finding in the spike note, and do not weaken the audit.
 - [ ] **Step 3: Fix** only what Step 2 proves wrong.
 - [ ] **Step 4: Run** the audit, then the whole package `flutter test`; expected PASS.
@@ -106,7 +106,8 @@ Sequential, native (`executing-plans`). The tasks share the assembler and the wo
 - Create: `test/export/write_export_file_test.dart` (mirror `write_details_file_test.dart`: calls `buildExportWorkbook`, writes only when `ZODIANN_XLSX_EXPORT_OUT` names a path; mode, size, anchor, step and `exportedAt` through environment variables)
 
 - [ ] **Step 1: Write the test** (an artifact-writing test; a default test asserts the order and that the workbook reopens, as in the Details file test).
-- [ ] **Step 2: Build** four files (dates 9×9, date-and-time 9×9 step 6, numbers 9×9, dates 61×61), each with `exportedAt` equal to the day of the check. Convert every sheet, the hidden Helper included, to CSV in LibreOffice headless twice with the profiles used for ZOD-XLS-003 and 006 (never-recalculate: shows the caches; always-recalculate), compare per sheet, and confirm identical output. Also open each file once and confirm no repair prompt or error value (`#NAME?`, `#REF!`, `#VALUE!`) appears. The commands and the profile setup are those of `docs/spikes/ZOD-XLS-006-details-sheet.md`; reuse them, do not reinvent.
+- [ ] **Step 2: Build** four files (dates 9×9, date-and-time 9×9 step 6, numbers 9×9, dates 61×61), each written with the default device clock. Use LibreOffice 26.8.4 (the unpacked build of the earlier tasks; re-unpack or locate it, nothing installed) with two private user profiles (`-env:UserInstallation=file:///...`), one with `OOXMLRecalcMode` set to always recalculate and one to never. The earlier spike notes keep only result tables, so the exact commands are written here and recorded in `docs/spikes/ZOD-XLS-007-cached-values.md`: `soffice --headless -env:UserInstallation=<profile> --convert-to 'csv:Text - txt - csv (StarCalc):44,34,76,1,,0,false,true,false,false,false,-1' --outdir <dir> <file.xlsx>`, where the last token `-1` exports every sheet, the hidden Helper included, to its own CSV. Compare the two profiles per sheet and confirm identical output; scan the CSVs for error values (`#NAME?`, `#REF!`, `#VALUE!`, `#DIV/0!`, `Err:`).
+  - **Clock:** `exportedAt` must be the moment of conversion: convert immediately after writing, away from a step-block edge, because LibreOffice recalculates `NOW()` cells even under never-recalculate (ZOD-XLS-001 spike F4). For those two Details cells (today's cell and its position) also compare the file's cache, read from the XML, with LibreOffice's value, since the two profiles cannot test that cache.
 - [ ] **Step 3: Owner checklist** (not blocking): Excel, Google Sheets and LibreOffice open the file with no error and no repair prompt; with the clock at the export day, nothing visibly changes after open (T-EX-5); previewing the file in a viewer that does not calculate (a file-manager or mail preview) shows the values.
 - [ ] **Step 4: Commit** `test(ZOD-XLS-007): write the export file for the LibreOffice check`.
 
@@ -117,7 +118,7 @@ Sequential, native (`executing-plans`). The tasks share the assembler and the wo
 - Modify: `docs/development/excel-export/ZOD-XLS-007-implement-cached-values-recalculate-on-open-flag.md` (Status, criteria ticked only where verified, notes: the assembler, D1), `docs/development/TASKS.md` (status row), `docs/development/excel-export/ZOD-XLS-006-implement-the-details-sheet.md` (the sheet-order criterion, now verified on the real assembler, with the TASKS row), `docs/development/excel-export/ZOD-XLS-010-...md` and `ZOD-XLS-016-...md` (a note: the assembler exists and takes the translations), `docs/PROGRESS.md`.
 - Do not rewrite acceptance criteria.
 
-- [ ] **Step 1:** after the independent whole-branch review and full verification, update the documents above, with the Excel and Google Sheets checks pending the owner (criterion 1 stays open for the three-app half until the owner reports; criterion 2 is closed by the naive-preview test).
+- [ ] **Step 1:** after the independent whole-branch review and full verification, update the documents above, with the Excel and Google Sheets checks pending the owner (criterion 1 stays open for the three-app half until the owner reports; criterion 2 is closed by the naive-preview test). In the task file also note that the plan consumes ZOD-XLS-002 (Helper) and ZOD-XLS-006 (Details), and write the D1 reading of T-EX-5 into the Notes once the owner confirms it.
 - [ ] **Step 2:** commit `docs(ZOD-XLS-007): status, verification record, decisions`, push, open the PR, then `docs(ZOD-XLS-007): record PR link`.
 
 ## Verification (end of task)
@@ -137,3 +138,15 @@ Sequential, native (`executing-plans`). The tasks share the assembler and the wo
 - **Evaluator speed at 61×61:** about 3,700 cells times five formula columns; if slow, D6's fallback applies.
 - **A latent cache mismatch** in an earlier sheet shows up here for the first time because this is the first whole-workbook comparison; Task 3 Step 2 handles it test-first.
 - **Reading of T-EX-5 (D1):** a reviewer or the owner may expect time-invariance; the plan states and records why that cannot hold for `NOW()` cells.
+
+## Plan review
+
+### Round 1 (verdict: approve after corrections; 0 Critical, 5 Important, 6 Minor; 1 needs user decision)
+
+- **I1 (audit input path undefined): applied.** New Task 2 reads the written bytes back (`readWorkbookBytes`, `WorkbookEval.fromRead`, `rewriteSheetValue`); Task 3 runs `auditCaches(bytes, now)`, which returns a list of mismatches, so the mutation test asserts exactly one.
+- **I2 (LibreOffice commands not in the repo): applied.** Task 5 carries the exact `soffice` command, the two profiles and the all-sheets filter token, and records them in the new spike note.
+- **I3 (clock in the LibreOffice check): applied.** `exportedAt` is the conversion moment; the two clock-dependent Details caches are compared with LibreOffice's value directly.
+- **I4 (name collisions only partly caught by the builders): applied.** The assembler validates every pair, including Square vs `Helper`, before building; Task 1 test 6 and Review Focus 4 reworded.
+- **I5 (numeric tolerance): applied.** Exact `==`; a failure is a finding.
+- **M1 applied** (explicit changed-cell set, independent `Anchor + k` source). **M2 applied** (Task 4 is a stated no-change check). **M3 applied** (quoted sheet names in Task 1 test 5). **M4** folded into I4. **M5 applied** (Task 6 note on dependencies 002 and 006). **M6** is the user decision below.
+- **Needs user decision, D1:** may "recalculation leaves all cached values unchanged" be read as "at the export moment, with `NOW()` equal to `exportedAt`"? The reviewer recommends A (the plan's reading); B (time-invariance) cannot hold with the owner's live today's cell (ZOD-XLS-006 D1). Open until the owner confirms.
