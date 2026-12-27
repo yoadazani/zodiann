@@ -14,6 +14,9 @@ String _formulaText(String formula) {
 
 /// Excel's limits: a cell holds at most 32,767 characters; a validation
 /// title at most 32 and its message at most 255.
+/// The width Excel gives a column that has none (Calibri 11).
+const _defaultColumnWidth = '9.140625';
+
 const _maxCellText = 32767;
 const _maxValidationTitle = 32;
 const _maxValidationMessage = 255;
@@ -88,6 +91,7 @@ final class XlsxSheet {
 
   final Map<(int, int), XlsxCell> _cells = {};
   final Map<int, double> _columnWidths = {};
+  final Set<int> _hiddenColumns = {};
   final Map<int, double> _rowHeights = {};
   final List<_ConditionalRule> _rules = [];
   final List<_Validation> _validations = [];
@@ -126,6 +130,16 @@ final class XlsxSheet {
       throw ArgumentError.value(width, 'width', 'must be positive');
     }
     _columnWidths[column] = width;
+  }
+
+  /// Hides the 1-based [column] (Excel's last column is 16384). A hidden
+  /// column still calculates and keeps its cached values. Its width, if set,
+  /// is kept.
+  void setColumnHidden(int column) {
+    if (column < 1 || column > 16384) {
+      throw RangeError.range(column, 1, 16384, 'column');
+    }
+    _hiddenColumns.add(column);
   }
 
   /// Sets the height of the 1-based [row], in points. Without it Excel
@@ -254,12 +268,18 @@ final class XlsxSheet {
         'workbookViewId="0"/></sheetViews>',
       )
       ..write('<sheetFormatPr defaultRowHeight="15"/>');
-    if (_columnWidths.isNotEmpty) {
+    if (_columnWidths.isNotEmpty || _hiddenColumns.isNotEmpty) {
       b.write('<cols>');
-      for (final c in _columnWidths.keys.toList()..sort()) {
+      for (final c in {
+        ..._columnWidths.keys,
+        ..._hiddenColumns,
+      }.toList()..sort()) {
+        final width = _columnWidths[c];
         b.write(
-          '<col min="$c" max="$c" width="${_number(_columnWidths[c]!)}" '
-          'customWidth="1"/>',
+          '<col min="$c" max="$c" '
+          'width="${width == null ? _defaultColumnWidth : _number(width)}"'
+          '${_hiddenColumns.contains(c) ? ' hidden="1"' : ''}'
+          '${width == null ? '' : ' customWidth="1"'}/>',
         );
       }
       b.write('</cols>');

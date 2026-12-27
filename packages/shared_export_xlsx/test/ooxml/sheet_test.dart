@@ -190,6 +190,26 @@ void main() {
       expect(cols.map((c) => c.getAttribute('customWidth')).toSet(), {'1'});
     });
 
+    test('a hidden column keeps its width, or gets the default one', () {
+      final s = XlsxSheet('S')
+        ..setColumnHidden(12)
+        ..setColumnWidth(12, 7)
+        ..setColumnWidth(3, 10)
+        ..setColumnHidden(5);
+      final cols = root(s).getElement('cols')!.findElements('col').toList();
+      expect(cols.map((c) => c.getAttribute('min')), ['3', '5', '12']);
+      expect(cols.map((c) => c.getAttribute('hidden')), [null, '1', '1']);
+      expect(cols.map((c) => c.getAttribute('width')), ['10', '9.140625', '7']);
+      expect(cols.map((c) => c.getAttribute('customWidth')), ['1', null, '1']);
+    });
+
+    test('a column below 1 or above 16384 cannot be hidden', () {
+      final s = XlsxSheet('S');
+      expect(() => s.setColumnHidden(0), throwsRangeError);
+      expect(() => s.setColumnHidden(16385), throwsRangeError);
+      s.setColumnHidden(16384);
+    });
+
     test('no cols element when no width is set', () {
       expect(root(XlsxSheet('S')).getElement('cols'), isNull);
     });
@@ -333,7 +353,7 @@ void main() {
         () => s.addConditionalFormat(
           range: 'A1',
           formula: 'A1>1',
-          dxf: 2,
+          dxf: xlsxDxfCount,
           priority: 1,
         ),
         throwsRangeError,

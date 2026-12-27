@@ -60,7 +60,7 @@ abstract final class XlsxStyle {
 const xlsxCellXfCount = 19;
 
 /// The number of `dxfs` entries in [stylesXml].
-const xlsxDxfCount = 2;
+const xlsxDxfCount = 7;
 
 /// Indexes into `dxfs`, the differential formats conditional formatting uses.
 abstract final class XlsxDxf {
@@ -69,6 +69,21 @@ abstract final class XlsxDxf {
 
   /// The yellow highlight (the diagonal colour).
   static const yellow = 1;
+
+  /// The gray highlight (the eighth colour).
+  static const gray = 2;
+
+  /// The "today" mark on a cell with no highlight: a turquoise border.
+  static const today = 3;
+
+  /// The "today" mark on a blue cell: the blue fill and the border.
+  static const todayBlue = 4;
+
+  /// The "today" mark on a yellow cell.
+  static const todayYellow = 5;
+
+  /// The "today" mark on a gray cell.
+  static const todayGray = 6;
 }
 
 // Colours are literals, copied from design-reference/zodiann/MASTER.md section
@@ -80,6 +95,28 @@ const _yellowFill = 'FFFBEFC2'; // `diag-fill`
 const _grayFill = 'FFECEDF0'; // `eighth-fill`
 const _today = 'FF0E9F8E'; // `today`
 const _gridLine = 'FFC4C6CC'; // a thin neutral line, `eighth-ink` family
+
+/// A dxf fill: a solid conditional fill is written with `bgColor`.
+String _dxfFill(String rgb) =>
+    '<fill><patternFill><bgColor rgb="$rgb"/></patternFill></fill>';
+
+/// A dxf border: thin on all four sides (a conditional format cannot draw a
+/// medium line), in the "today" colour.
+final _dxfTodayBorder =
+    '<border>${[
+      for (final s in ['left', 'right', 'top', 'bottom']) '<$s style="thin"><color rgb="$_today"/></$s>',
+    ].join()}</border>';
+
+/// The `dxfs` entries, in [XlsxDxf] index order.
+final _dxfs = [
+  '<dxf>${_dxfFill(_blueFill)}</dxf>',
+  '<dxf>${_dxfFill(_yellowFill)}</dxf>',
+  '<dxf>${_dxfFill(_grayFill)}</dxf>',
+  '<dxf>$_dxfTodayBorder</dxf>',
+  '<dxf>${_dxfFill(_blueFill)}$_dxfTodayBorder</dxf>',
+  '<dxf>${_dxfFill(_yellowFill)}$_dxfTodayBorder</dxf>',
+  '<dxf>${_dxfFill(_grayFill)}$_dxfTodayBorder</dxf>',
+].join();
 
 String _xf({
   int numFmt = 0,
@@ -127,5 +164,5 @@ String stylesXml() =>
 <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
 <cellXfs count="19"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>$_gridXfs</cellXfs>
 <cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>
-<dxfs count="2"><dxf><fill><patternFill><bgColor rgb="$_blueFill"/></patternFill></fill></dxf><dxf><fill><patternFill><bgColor rgb="$_yellowFill"/></patternFill></fill></dxf></dxfs>
+<dxfs count="$xlsxDxfCount">$_dxfs</dxfs>
 </styleSheet>''';
