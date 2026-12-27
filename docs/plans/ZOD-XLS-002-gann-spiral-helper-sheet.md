@@ -132,10 +132,20 @@ From `packages/shared_export_xlsx`: `.fvm/flutter_sdk/bin/flutter test`, `.fvm/f
 - I2 (cache could mask a wrong formula): applied; evaluator reads only column A, `spiralCell(k + 1)` named, cache asserted separately.
 - I3 (fit with ZOD-XLS-004, F7): applied as wording in the contract and Risks.
 - M1 (Decision 3 justification), M2 (verification commands and directories), M3 (wording, `TRUE`/`FALSE` literals, `t="b"` assertion), M4 (guard variant lives in the test): applied.
-- **D1 (Decision 2, the `IF(r=0, FALSE, ...)` guard) and D2 (Decision 3, no `^`): open, for the owner.** Reviewer recommends (a) for both. D1 needs a PROGRESS Technical Decision entry once approved.
+- D1 (Decision 2, the `IF(r=0, FALSE, ...)` guard) and D2 (Decision 3, no `^`): decided, both kept; recorded in PROGRESS Technical Decisions.
 
 ### Round 2 (focused on the revision): needs user decision; 0 Critical, 0 Important, 1 Minor, 2 needs user decision
 
 - Round-1 findings I1 to I3 and M1 to M4: confirmed resolved.
 - M5 (Decision 3 wording singled out `^`; `-` and `/` are not named on ZOD-XLS-012's list either): applied; the flag to ZOD-XLS-012 now includes an explicit operator list.
-- D1 and D2: still open for the owner (reviewer recommends approving both).
+- D1 and D2: decided, both kept.
+
+## Implementation notes
+
+Executed inline in one session, test first. Where the code differs from the plan above:
+
+- **The enum constant for column C is `ringIndex`, not `index`** (`Enum.index` is taken). The header text stays `Index`.
+- **The cached angle is `cell.angle ?? 0`** from `gann_core` (one source), not recomputed.
+- **The probe-file test also takes `ZODIANN_XLSX_HELPER_SIZE`** (default 61) so the 9x9 file can be written for the manual check.
+- **Independent whole-branch review:** no Critical or Important code findings. Applied: mixed `bool`/`num` comparison in the evaluator (`=` is FALSE, `<>` is TRUE), a comment on `ROUNDUP`'s exactness, the cached angle from `gann_core`. Not applied: range helpers on `HelperLayout` (the plan leaves them to ZOD-XLS-003, 004 and 005).
+- **Verification and the LibreOffice check:** `docs/spikes/ZOD-XLS-002-helper-sheet.md`.

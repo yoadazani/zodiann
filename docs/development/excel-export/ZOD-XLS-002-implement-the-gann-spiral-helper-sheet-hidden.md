@@ -6,7 +6,7 @@
 - **Category:** [Excel Export](../README.md#excel-export) (`excel-export/`)
 - **Phase:** Phase 3
 - **Priority:** Critical
-- **Status:** Not Started
+- **Status:** Done (host and LibreOffice; Excel and Google Sheets checks pending, owner)
 - **Scope:** MVP
 
 ## Description
@@ -26,8 +26,8 @@ No direct design reference applies — this sheet is never shown to the user; it
 ## Acceptance Criteria
 
 - [ ] Helper sheet formulas evaluate correctly in Excel, LibreOffice, and Google Sheets (verified via the ZOD-XLS-001 spike harness).
-- [ ] T-EX-4 passes for a 9×9 square: recalculated highlight types total 16 blue, 16 yellow, 16 gray.
-- [ ] Every formula uses only the EX-16-allowed function set.
+- [x] T-EX-4 passes for a 9×9 square: recalculated highlight types total 16 blue, 16 yellow, 16 gray.
+- [x] Every formula uses only the EX-16-allowed function set.
 
 ## Dependencies
 
@@ -45,7 +45,7 @@ No direct design reference applies — this sheet is never shown to the user; it
 
 ## Notes
 
-_No additional notes._
+The Blue, Yellow and Gray formulas carry an `IF(r=0, FALSE, ...)` guard and `(2*r-1)^2` is written as a product; see `docs/spikes/ZOD-XLS-002-helper-sheet.md`. Criterion 1 is verified in LibreOffice only; the Excel and Google Sheets checks are pending with the owner.
 
 ---
 

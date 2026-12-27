@@ -212,7 +212,7 @@ The export package (`packages/shared_export_xlsx`) builds the OOXML file directl
 | ID | Task | Priority | Status |
 |---|---|---|---|
 | ZOD-XLS-001 | [Spike: OOXML (xlsx) generation via raw archive + XML](excel-export/ZOD-XLS-001-spike-ooxml-xlsx-generation-via-raw-archive-xml.md) | Critical | Done (host, LibreOffice and phone; Excel and Google Sheets checks pending, owner) |
-| ZOD-XLS-002 | [Implement the Gann spiral "Helper" sheet (hidden)](excel-export/ZOD-XLS-002-implement-the-gann-spiral-helper-sheet-hidden.md) | Critical | Not Started |
+| ZOD-XLS-002 | [Implement the Gann spiral "Helper" sheet (hidden)](excel-export/ZOD-XLS-002-implement-the-gann-spiral-helper-sheet-hidden.md) | Critical | Done (host and LibreOffice; Excel and Google Sheets checks pending, owner) |
 | ZOD-XLS-003 | [Implement the "Square" sheet with the live Anchor input cell](excel-export/ZOD-XLS-003-implement-the-square-sheet-with-the-live-anchor-input-cell.md) | Critical | Not Started |
 | ZOD-XLS-004 | [Implement conditional formatting for highlights, center, and today](excel-export/ZOD-XLS-004-implement-conditional-formatting-for-highlights-center-and-today.md) | Critical | Not Started |
 | ZOD-XLS-005 | [Implement the "Cell list" sheet](excel-export/ZOD-XLS-005-implement-the-cell-list-sheet.md) | High | Not Started |
