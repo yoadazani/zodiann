@@ -90,10 +90,8 @@ void main() {
     final xf = part('cellXfs').childElements.elementAt(XlsxStyle.date);
     expect(xf.getAttribute('numFmtId'), '164');
     expect(xf.getAttribute('applyNumberFormat'), '1');
-    final fmts = part('numFmts');
-    expect(fmts.getAttribute('count'), '1');
-    final fmt = fmts.childElements.single;
-    expect(fmt.getAttribute('numFmtId'), '164');
+    final fmt = part('numFmts').childElements
+        .firstWhere((e) => e.getAttribute('numFmtId') == '164');
     expect(fmt.getAttribute('formatCode'), 'd.m.yyyy');
   });
 
@@ -110,5 +108,128 @@ void main() {
       expect(pattern.getElement('bgColor')!.getAttribute('rgb'), rgb);
       expect(pattern.getElement('fgColor'), isNull);
     }
+  });
+
+  group('the Square sheet formats (ZOD-XLS-003)', () {
+    final xfs = part('cellXfs').childElements.toList();
+    final formats = {
+      for (final e in part('numFmts').childElements)
+        e.getAttribute('numFmtId')!: e.getAttribute('formatCode')!,
+    };
+
+    XmlElement xf(int index) => xfs[index];
+    String? code(int index) => formats[xf(index).getAttribute('numFmtId')!];
+
+    test('the three earlier indexes keep their meaning', () {
+      expect(XlsxStyle.normal, 0);
+      expect(XlsxStyle.input, 1);
+      expect(XlsxStyle.date, 2);
+    });
+
+    test('every style index is unique and below the count', () {
+      final all = [
+        XlsxStyle.normal,
+        XlsxStyle.input,
+        XlsxStyle.date,
+        XlsxStyle.gridCell,
+        XlsxStyle.gridDate,
+        XlsxStyle.gridDateTime,
+        XlsxStyle.inputNumber,
+        XlsxStyle.inputDate,
+        XlsxStyle.inputDateTime,
+        XlsxStyle.stepInput,
+        XlsxStyle.headerLabel,
+        XlsxStyle.headerNumber,
+        XlsxStyle.headerDate,
+        XlsxStyle.headerDateTime,
+        XlsxStyle.swatchAxis,
+        XlsxStyle.swatchDiagonal,
+        XlsxStyle.swatchEighth,
+        XlsxStyle.swatchCenter,
+        XlsxStyle.swatchToday,
+      ];
+      expect(all.toSet(), hasLength(all.length));
+      expect(all.every((i) => i >= 0 && i < xlsxCellXfCount), isTrue);
+      expect(xlsxCellXfCount, all.length);
+      expect(xfs, hasLength(xlsxCellXfCount));
+    });
+
+    test('number format ids are unique and every xf format exists', () {
+      final ids = [
+        for (final e in part('numFmts').childElements)
+          e.getAttribute('numFmtId'),
+      ];
+      expect(ids.toSet(), hasLength(ids.length));
+      for (final x in xfs) {
+        final id = int.parse(x.getAttribute('numFmtId')!);
+        expect(id < 164 || formats.containsKey('$id'), isTrue, reason: '$id');
+      }
+    });
+
+    test('dates use d.m.yy and date-and-time breaks the line', () {
+      expect(code(XlsxStyle.gridDate), 'd.m.yy');
+      expect(code(XlsxStyle.inputDate), 'd.m.yy');
+      expect(code(XlsxStyle.headerDate), 'd.m.yy');
+      for (final i in [
+        XlsxStyle.gridDateTime,
+        XlsxStyle.inputDateTime,
+        XlsxStyle.headerDateTime,
+      ]) {
+        expect(code(i), 'd.m.yy \nhh:mm');
+        expect(xf(i).getElement('alignment')!.getAttribute('wrapText'), '1');
+      }
+      expect(stylesXml(), contains('formatCode="d.m.yy &#10;hh:mm"'));
+    });
+
+    test('grid cells are centred with a thin border', () {
+      for (final i in [
+        XlsxStyle.gridCell,
+        XlsxStyle.gridDate,
+        XlsxStyle.gridDateTime,
+      ]) {
+        final a = xf(i).getElement('alignment')!;
+        expect(a.getAttribute('horizontal'), 'center');
+        expect(a.getAttribute('vertical'), 'center');
+        final border = part('borders').childElements
+            .elementAt(int.parse(xf(i).getAttribute('borderId')!));
+        expect(border.getElement('left')!.getAttribute('style'), 'thin');
+      }
+    });
+
+    test('the input styles are bold with the amber border', () {
+      for (final i in [
+        XlsxStyle.inputNumber,
+        XlsxStyle.inputDate,
+        XlsxStyle.inputDateTime,
+      ]) {
+        final border = part('borders').childElements
+            .elementAt(int.parse(xf(i).getAttribute('borderId')!));
+        expect(border.toXmlString(), contains('FFD97706'));
+        final font = part('fonts').childElements
+            .elementAt(int.parse(xf(i).getAttribute('fontId')!));
+        expect(font.getElement('b'), isNotNull);
+      }
+    });
+
+    test('the swatches carry the MASTER light-theme colours', () {
+      String fill(int i) =>
+          part('fills').childElements
+              .elementAt(int.parse(xf(i).getAttribute('fillId')!))
+              .toXmlString();
+      expect(fill(XlsxStyle.swatchAxis), contains('FFDCE8FF'));
+      expect(fill(XlsxStyle.swatchDiagonal), contains('FFFBEFC2'));
+      expect(fill(XlsxStyle.swatchEighth), contains('FFECEDF0'));
+      String border(int i) =>
+          part('borders').childElements
+              .elementAt(int.parse(xf(i).getAttribute('borderId')!))
+              .toXmlString();
+      expect(border(XlsxStyle.swatchCenter), contains('FFD97706'));
+      expect(border(XlsxStyle.swatchToday), contains('FF0E9F8E'));
+    });
+
+    test('the step input is a bold whole number', () {
+      expect(code(XlsxStyle.stepInput) ?? '0', '0');
+      expect(xf(XlsxStyle.stepInput).getAttribute('numFmtId'), '1');
+    });
   });
 }

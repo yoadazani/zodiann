@@ -98,4 +98,40 @@ void main() {
       expect(functionNames('A1+B2'), isEmpty);
     });
   });
+
+  group('names and sheet-qualified references', () {
+    test('a defined name resolves through the lookup', () {
+      expect(ev('Anchor+1', {'Anchor': 41}), 42);
+      expect(
+        ev('Anchor+A5*StepHours/24', {'Anchor': 10, 'A5': 6, 'StepHours': 4}),
+        10 + 6 * 4 / 24,
+      );
+    });
+
+    test('a sheet prefix and dollar signs reach the lookup as Sheet!A1', () {
+      final seen = <String>[];
+      evaluateFormula(r'Helper!$A$5+Square!$C$3', (ref) {
+        seen.add(ref);
+        return 1;
+      });
+      expect(seen, ['Helper!A5', 'Square!C3']);
+    });
+
+    test('a quoted sheet name is passed without quotes', () {
+      final seen = <String>[];
+      evaluateFormula("'My Sheet'!A1*2", (ref) {
+        seen.add(ref);
+        return 3;
+      });
+      expect(seen, ['My Sheet!A1']);
+    });
+
+    test('an unknown name still fails', () {
+      expect(() => ev('Nope+1'), throwsStateError);
+    });
+
+    test('a sheet-qualified name is not mistaken for a function', () {
+      expect(functionNames(r'Anchor+Helper!$A$7'), isEmpty);
+    });
+  });
 }

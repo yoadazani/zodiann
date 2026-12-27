@@ -33,7 +33,7 @@ class _Tok {
 }
 
 final _tokenPattern = RegExp(
-  r'\s*(?:(\d+(?:\.\d+)?)|([A-Za-z_$][A-Za-z0-9_$]*)|(<>|>=|<=|[-+*/=<>^])|(\()|(\))|(,))',
+  r"\s*(?:(\d+(?:\.\d+)?)|((?:'[^']+'!|[A-Za-z_][A-Za-z0-9_]*!)?[A-Za-z_$][A-Za-z0-9_$]*)|(<>|>=|<=|[-+*/=<>^])|(\()|(\))|(,))",
 );
 
 List<_Tok> _tokenize(String formula) {
@@ -154,7 +154,7 @@ class _Parser {
         final upper = t.text.toUpperCase();
         if (upper == 'TRUE') return true;
         if (upper == 'FALSE') return false;
-        final v = _lookup(t.text.replaceAll(r'$', ''));
+        final v = _lookup(t.text.replaceAll(r'$', '').replaceAll("'", ''));
         if (v is num || v is bool || v is FormulaError) return v!;
         throw StateError('no value for the reference ${t.text}');
       default:

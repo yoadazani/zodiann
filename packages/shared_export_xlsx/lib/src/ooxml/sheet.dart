@@ -17,6 +17,8 @@ String _formulaText(String formula) {
 const _maxCellText = 32767;
 const _maxValidationTitle = 32;
 const _maxValidationMessage = 255;
+const _maxPromptTitle = 32;
+const _maxPrompt = 255;
 
 String _number(num n) {
   if (n is double) {
@@ -38,11 +40,28 @@ class _ConditionalRule {
   final int priority;
 }
 
+/// The kinds of data validation the export uses.
+enum XlsxValidationType { decimal, whole, date }
+
 class _Validation {
-  _Validation(this.range, this.errorTitle, this.error);
+  _Validation({
+    required this.type,
+    required this.range,
+    required this.formula1,
+    required this.formula2,
+    required this.errorTitle,
+    required this.error,
+    this.promptTitle,
+    this.prompt,
+  });
+  final XlsxValidationType type;
   final String range;
+  final String formula1;
+  final String formula2;
   final String errorTitle;
   final String error;
+  final String? promptTitle;
+  final String? prompt;
 }
 
 /// One worksheet: cells, conditional formatting and data validation,
@@ -69,6 +88,7 @@ final class XlsxSheet {
 
   final Map<(int, int), XlsxCell> _cells = {};
   final Map<int, double> _columnWidths = {};
+  final Map<int, double> _rowHeights = {};
   final List<_ConditionalRule> _rules = [];
   final List<_Validation> _validations = [];
 
@@ -108,6 +128,17 @@ final class XlsxSheet {
     _columnWidths[column] = width;
   }
 
+  /// Sets the height of the 1-based [row], in points. Without it Excel
+  /// sizes a row to its default or to wrapped text it can measure; a numeric
+  /// cell whose format breaks the line needs an explicit height.
+  void setRowHeight(int row, double height) {
+    if (row < 1) throw RangeError.range(row, 1, null, 'row');
+    if (height.isNaN || height <= 0 || height.isInfinite) {
+      throw ArgumentError.value(height, 'height', 'must be positive');
+    }
+    _rowHeights[row] = height;
+  }
+
   /// An expression rule: [formula] (relative to the top-left cell of
   /// [range]) selects the cells that get the differential format [dxf].
   /// [priority] is unique in the sheet; 1 wins.
@@ -126,29 +157,59 @@ final class XlsxSheet {
     _rules.add(_ConditionalRule(range, formula, dxf, priority));
   }
 
-  /// Probe only (ZOD-XLS-001): a decimal validation that rejects text with
-  /// the given message. ZOD-XLS-003 owns the real per-mode validation.
+  /// A "between" data validation on [range]: [formula1] and [formula2] are
+  /// the bounds (a number, or a date serial for [XlsxValidationType.date]).
+  /// A wrong-type entry is rejected with [errorTitle] and [error]. When
+  /// [prompt] is given it is shown as an input message while the cell is
+  /// selected (the export's "Change here" note).
+  void addValidation({
+    required XlsxValidationType type,
+    required String range,
+    required String formula1,
+    required String formula2,
+    required String errorTitle,
+    required String error,
+    String? promptTitle,
+    String? prompt,
+  }) {
+    void limit(String name, String? value, int max) {
+      if (value != null && value.length > max) {
+        throw ArgumentError.value(value, name, 'at most $max characters');
+      }
+    }
+
+    limit('errorTitle', errorTitle, _maxValidationTitle);
+    limit('error', error, _maxValidationMessage);
+    limit('promptTitle', promptTitle, _maxPromptTitle);
+    limit('prompt', prompt, _maxPrompt);
+    _validations.add(
+      _Validation(
+        type: type,
+        range: range,
+        formula1: formula1,
+        formula2: formula2,
+        errorTitle: errorTitle,
+        error: error,
+        promptTitle: promptTitle,
+        prompt: prompt,
+      ),
+    );
+  }
+
+  /// A decimal validation that rejects text, within +-1E+15 (the probe of
+  /// ZOD-XLS-001; kept with its exact output).
   void addDecimalValidation({
     required String range,
     required String errorTitle,
     required String error,
-  }) {
-    if (errorTitle.length > _maxValidationTitle) {
-      throw ArgumentError.value(
-        errorTitle,
-        'errorTitle',
-        'at most $_maxValidationTitle characters',
-      );
-    }
-    if (error.length > _maxValidationMessage) {
-      throw ArgumentError.value(
-        error,
-        'error',
-        'at most $_maxValidationMessage characters',
-      );
-    }
-    _validations.add(_Validation(range, errorTitle, error));
-  }
+  }) => addValidation(
+    type: XlsxValidationType.decimal,
+    range: range,
+    formula1: '-1E+15',
+    formula2: '1E+15',
+    errorTitle: errorTitle,
+    error: error,
+  );
 
   String _cellXml(int row, int column, XlsxCell cell) {
     final ref = cellRef(row, column);
@@ -204,16 +265,22 @@ final class XlsxSheet {
       b.write('</cols>');
     }
     b.write('<sheetData>');
-    int? openRow;
-    for (final k in keys) {
-      if (k.$1 != openRow) {
-        if (openRow != null) b.write('</row>');
-        b.write('<row r="${k.$1}">');
-        openRow = k.$1;
+    final rows = {for (final k in keys) k.$1, ..._rowHeights.keys}.toList()
+      ..sort();
+    var next = 0; // index into [keys], which is sorted by row then column
+    for (final row in rows) {
+      final height = _rowHeights[row];
+      b.write(
+        height == null
+            ? '<row r="$row">'
+            : '<row r="$row" ht="${_number(height)}" customHeight="1">',
+      );
+      while (next < keys.length && keys[next].$1 == row) {
+        b.write(_cellXml(row, keys[next].$2, _cells[keys[next]]!));
+        next++;
       }
-      b.write(_cellXml(k.$1, k.$2, _cells[k]!));
+      b.write('</row>');
     }
-    if (openRow != null) b.write('</row>');
     b.write('</sheetData>');
 
     final ranges = <String>[];
@@ -236,12 +303,19 @@ final class XlsxSheet {
     if (_validations.isNotEmpty) {
       b.write('<dataValidations count="${_validations.length}">');
       for (final v in _validations) {
+        final prompt = v.prompt == null
+            ? ''
+            : ' showInputMessage="1" '
+                  'promptTitle="${xmlEscapeAttribute(protectXstring(v.promptTitle ?? ''))}" '
+                  'prompt="${xmlEscapeAttribute(protectXstring(v.prompt!))}"';
         b.write(
-          '<dataValidation type="decimal" operator="between" allowBlank="1" '
-          'showErrorMessage="1" errorTitle="${xmlEscapeAttribute(protectXstring(v.errorTitle))}" '
+          '<dataValidation type="${v.type.name}" operator="between" '
+          'allowBlank="1" showErrorMessage="1"$prompt '
+          'errorTitle="${xmlEscapeAttribute(protectXstring(v.errorTitle))}" '
           'error="${xmlEscapeAttribute(protectXstring(v.error))}" '
           'sqref="${xmlEscapeAttribute(v.range)}">'
-          '<formula1>-1E+15</formula1><formula2>1E+15</formula2>'
+          '<formula1>${xmlEscape(v.formula1)}</formula1>'
+          '<formula2>${xmlEscape(v.formula2)}</formula2>'
           '</dataValidation>',
         );
       }
