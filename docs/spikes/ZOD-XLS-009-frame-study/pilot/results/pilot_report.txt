@@ -1,0 +1,75 @@
+== 1. Log completeness
+config: {"mode":"pilot","blocks":"18","seed":"90009","windowUs":"2000000","leadUs":"20000","gapMs":"1500","warmupMs":"3000","exportsPerWindow":"1","coldBlocks":"1","scheduleBlocks":"19","chunkFrames":"40"}
+end line: {"frames":12224,"frameChunks":306,"ftimes":12400,"ftimeChunks":310,"windows":57,"swTotalUs":207674008}
+PASS  end line present
+PASS  frame chunks contiguous 0..n-1  (306 chunks, end says 306)
+FAIL  frame record total equals end total  (10867 vs 12224)
+PASS  ftimes chunks contiguous  (310 chunks, end says 310)
+FAIL  ftimes record total equals end total  (12399 vs 12400)
+PASS  window lines equal end total, indices 0..n-1  (57)
+FAIL  every chunk line complete (declared count equals entries, not cut at the 1,023-character limit)  (incomplete lines 305: frames 305 of 306, ftimes 0 of 310)
+records lost to truncation (declared minus kept, last entry of a cut line always dropped): frames 1357 of 12224 (11.1%), ftimes 0 of 12400
+longest payload seen: frames 1023, ftimes 941 characters
+PASS  every chunk except the last holds exactly chunkFrames records
+PASS  no duplicate log lines  (duplicates 0)
+frameNumber step != 1 : 341 times (values 2,3,4,5,6,9,7)
+PASS  FrameTiming vsyncStart non-decreasing in arrival order
+entries rejected as non-numeric or wrong width (not truncation): 0
+frameNumber gaps inside chunks (frames FrameTiming never reported): 36 gaps, 44 frames; at chunk boundaries: 305 gaps, 1365 frame numbers vs 1357 records lost to truncation => 8 further unreported frames at boundaries
+last ftimes chunk declared n=39; sum of declared ftimes n = 12399 vs end.ftimes 12400; sum of declared frames n = 12224 vs end.frames 12224
+
+== 2. Clock alignment (persistent-callback frame time vs FrameTiming vsyncStart vs Stopwatch)
+frame time minus Stopwatch over the launch: min 451693012483 max 451693280581 range 268098 us; slope 0.60 us per s (over 208 s => 125 us total)
+first callback frame time after each vsyncStart, minus that vsyncStart: n 10867; min 1 p5 5 median 41 p95 16667 max 16667 us
+  first decile median 30 us, last decile median 44 us (drift between ends 14 us)
+callback frames 12399 vs FrameTiming records 10867: 1532 more callbacks than timings
+vsync intervals over the whole launch: median 16652 us, p99 99827 us, over 33400 us: 323
+callback frames with no FrameTiming record within 2 ms: 1573; first at 0.00 s, last at 207.65 s of the launch; 13 of them before the first window; first window starts 3.26 s
+  (some of these are the ~9% of frame records lost to truncation; the rest are unreported frames)
+
+== 3. Windows (rule: frames with vsyncStart in [t0 - leadUs, t0 + windowUs]; valid only if a frame lies in [t0 - leadUs, t0])
+FAIL  every window has a frame in [t0 - leadUs, t0] (the frame before the call), by FrameTiming records  (52 of 57)
+PASS  every window has an earlier callback frame in [t0 - leadUs, t0) (callback record, which has no truncation)  (57 of 57; min 1 max 1)
+windows failing the FrameTiming lead check: 24, 28, 41, 45, 49; of these the missing lead frame is a callback frame lacking a record: 5
+first kept frame is -66476 to 16667 us before t0 (median 16667); lead frames per window: min 0 max 2
+frames kept per window: min 101 max 115 median 108  (E 105..115, I 101..115)
+window length by Stopwatch: 1999669 to 2002401 us (nominal 2000000); by engine clock (lastFrameAtEnd - t0): 1997615 to 2015288 us
+engine span minus Stopwatch span per window: min -3317 max 15475 us (frame granularity ~16667)
+export windows 19; export time ms: min 914 max 1113; cold-block export 1113 ms; plan requires every export < windowUs - 500 ms = 1500 ms: PASS
+
+== 4. Schedule
+PASS  every block has 3 windows, one export, in the printed order  (19 blocks)
+cold block order IEI; analysed block orders {"EII":6,"IIE":6,"IEI":6} (18 analysed)
+window starts are monotonic and spaced: gap between window ends and next start (Stopwatch): min 1500560 max 1504174 us (nominal 1500000)
+
+== 5. Descriptive figures (NOT verdicts; no margin is set; analysed blocks only, cold block excluded)
+WARNING: about 11% of the FrameTiming records are missing (truncated log lines), so every figure below that uses build or raster times, kept-frame counts or FrameTiming intervals is UNRELIABLE (counts biased low, intervals across missing records inflated). The block below this table uses only the callback frame times, which are complete.
+metric      E mean   I_early  I_late | d_E mean (sd)   | d_AA = I_early - I_late: mean (sd), lag1
+r16          0.053    0.240   0.175 |  -0.155 (0.275) |   0.065 (0.376), lag1 -0.13
+r32          0.000    0.111   0.333 |  -0.222 (0.308) |  -0.222 (0.732), lag1 0.14
+g33          2.944    3.056   3.167 |  -0.167 (0.542) |  -0.111 (1.023), lag1 0.16
+u16          0.001    0.000   0.000 |   0.001 (0.003) |   0.000 (0.000), lag1 0.00
+u32          0.000    0.000   0.000 |   0.000 (0.000) |   0.000 (0.000), lag1 0.00
+missed      12.778   13.722  14.833 |  -1.500 (2.792) |  -1.111 (3.644), lag1 0.02
+worstGapMs  91.657  100.872 100.933 |  -9.245 (11.408) |  -0.061 (20.725), lag1 -0.31
+
+A/A mean by block order (descriptive carry-over / position look; EII vs IEI for d_AA):
+  r16: EII n=6 mean 0.080  IIE n=6 mean 0.178  IEI n=6 mean -0.063
+  g33: EII n=6 mean -0.500  IIE n=6 mean -0.167  IEI n=6 mean 0.333
+  u16: EII n=6 mean 0.000  IIE n=6 mean 0.000  IEI n=6 mean 0.000
+
+smallest margin an N=288 run could resolve at half-width delta/2 (= 2*1.96*sd/sqrt(288)), per metric, from this pilot's sd of d_E (descriptive only, not a margin):
+  r16: sd(d_E) 0.275 -> 0.064  (events: E 102, I 786)
+  r32: sd(d_E) 0.308 -> 0.071  (events: E 0, I 8)
+  g33: sd(d_E) 0.542 -> 0.125  (events: E 53, I 112)
+
+callback-time frames per window (complete record): min 116 max 122 median 122 (a 2.0 s window at 60 Hz is 120 frames plus the lead frame)
+  g33T     E 0.00  I_early 0.28  I_late 0.22 | d_E -0.25 (sd 0.43) | d_AA 0.06 (sd 1.00)
+  missedT  E 0.11  I_early 0.67  I_late 1.00 | d_E -0.72 (sd 1.11) | d_AA -0.33 (sd 2.17)
+  worstT   E 18.59  I_early 25.09  I_late 27.86 | d_E -7.88 (sd 13.21) | d_AA -2.77 (sd 23.80)
+  windows with a gap over 33.4 ms: E 0 of 18, idle 6 of 36
+
+Cold block windows (reported separately):
+  slot 0 I kept 115 r16 0.000 r32 0 g33 3 u32 0 worstGap 66.6 ms exportMs 0
+  slot 1 E kept 113 r16 0.425 r32 0 g33 3 u32 0 worstGap 83.3 ms exportMs 1113
+  slot 2 I kept 110 r16 0.655 r32 0 g33 3 u32 0 worstGap 83.3 ms exportMs 0

@@ -1,0 +1,95 @@
+
+## REAL EXPORT, all valid launches (L2..L6): 24 export windows, 24 paired idle windows
+condition                              export pass idle pass
+UI p99<=16                                 24/24       24/24
+UI worst<=32                               24/24       24/24
+Raster p99<=16                             10/24       13/24
+Raster worst<=32                           19/24       19/24
+worst gap<=33.4                            18/24       18/24
+no interval>33.4 (n==0)                    18/24       18/24
+no gap >= 25 ms (no dropped frame)         14/24       15/24
+ORIGINAL D5 per pair: (a) durations 10/24; (b) gap rule 19/24; both 9/24
+idle windows that pass D5(a) on their own: 12/24
+pairs UI p99     : export>idle in 22, equal 0, export<idle in 2; median export 5.1 vs idle 2.4; max export 12.6 vs idle 3.5
+pairs UI worst   : export>idle in 24, equal 0, export<idle in 0; median export 14.0 vs idle 3.4; max export 22.7 vs idle 13.7
+pairs Raster p99 : export>idle in 15, equal 0, export<idle in 9; median export 18.1 vs idle 15.3; max export 24.5 vs idle 25.1
+pairs Raster worst: export>idle in 15, equal 0, export<idle in 9; median export 26.2 vs idle 20.8; max export 52.5 vs idle 90.0
+pairs worst gap  : export>idle in 10, equal 0, export<idle in 14; median export 16.8 vs idle 16.8; max export 50.3 vs idle 100.4
+pairs gaps>33.4  : export>idle in 5, equal 14, export<idle in 5; median export 0.0 vs idle 0.0; max export 2.0 vs idle 3.0
+sum of gaps>33.4: export 8 idle 9
+
+## REAL EXPORT, after the window-start fix only (L6): 6 export windows, 6 paired idle windows
+condition                              export pass idle pass
+UI p99<=16                                  6/6        6/6
+UI worst<=32                                6/6        6/6
+Raster p99<=16                              1/6        3/6
+Raster worst<=32                            4/6        4/6
+worst gap<=33.4                             4/6        4/6
+no interval>33.4 (n==0)                     4/6        4/6
+no gap >= 25 ms (no dropped frame)          3/6        2/6
+ORIGINAL D5 per pair: (a) durations 1/6; (b) gap rule 4/6; both 1/6
+idle windows that pass D5(a) on their own: 2/6
+pairs UI p99     : export>idle in 5, equal 0, export<idle in 1; median export 5.1 vs idle 3.0; max export 11.4 vs idle 3.5
+pairs UI worst   : export>idle in 6, equal 0, export<idle in 0; median export 13.1 vs idle 3.3; max export 17.5 vs idle 4.4
+pairs Raster p99 : export>idle in 5, equal 0, export<idle in 1; median export 21.2 vs idle 15.3; max export 24.5 vs idle 23.4
+pairs Raster worst: export>idle in 4, equal 0, export<idle in 2; median export 29.3 vs idle 27.5; max export 38.7 vs idle 90.0
+pairs worst gap  : export>idle in 2, equal 0, export<idle in 4; median export 25.0 vs idle 33.4; max export 50.0 vs idle 83.4
+pairs gaps>33.4  : export>idle in 2, equal 2, export<idle in 2; median export 0.0 vs idle 0.0; max export 2.0 vs idle 3.0
+sum of gaps>33.4: export 3 idle 4
+
+## REAL EXPORT, before the window-start fix (L2..L5): 18 export windows, 18 paired idle windows
+condition                              export pass idle pass
+UI p99<=16                                 18/18       18/18
+UI worst<=32                               18/18       18/18
+Raster p99<=16                              9/18       10/18
+Raster worst<=32                           15/18       15/18
+worst gap<=33.4                            14/18       14/18
+no interval>33.4 (n==0)                    14/18       14/18
+no gap >= 25 ms (no dropped frame)         11/18       13/18
+ORIGINAL D5 per pair: (a) durations 9/18; (b) gap rule 15/18; both 8/18
+idle windows that pass D5(a) on their own: 10/18
+pairs UI p99     : export>idle in 17, equal 0, export<idle in 1; median export 5.1 vs idle 2.4; max export 12.6 vs idle 3.4
+pairs UI worst   : export>idle in 18, equal 0, export<idle in 0; median export 14.4 vs idle 3.4; max export 22.7 vs idle 13.7
+pairs Raster p99 : export>idle in 10, equal 0, export<idle in 8; median export 15.4 vs idle 15.3; max export 24.3 vs idle 25.1
+pairs Raster worst: export>idle in 11, equal 0, export<idle in 7; median export 24.4 vs idle 18.3; max export 52.5 vs idle 89.5
+pairs worst gap  : export>idle in 8, equal 0, export<idle in 10; median export 16.8 vs idle 16.8; max export 50.3 vs idle 100.4
+pairs gaps>33.4  : export>idle in 3, equal 12, export<idle in 3; median export 0.0 vs idle 0.0; max export 2.0 vs idle 2.0
+sum of gaps>33.4: export 5 idle 5
+
+## CPU spin (L4): 6 export windows, 6 paired idle windows
+condition                              export pass idle pass
+UI p99<=16                                  6/6        6/6
+UI worst<=32                                6/6        6/6
+Raster p99<=16                              4/6        2/6
+Raster worst<=32                            5/6        5/6
+worst gap<=33.4                             6/6        5/6
+no interval>33.4 (n==0)                     6/6        5/6
+no gap >= 25 ms (no dropped frame)          5/6        5/6
+ORIGINAL D5 per pair: (a) durations 4/6; (b) gap rule 6/6; both 4/6
+idle windows that pass D5(a) on their own: 2/6
+pairs UI p99     : export>idle in 2, equal 0, export<idle in 4; median export 1.5 vs idle 2.0; max export 3.0 vs idle 3.5
+pairs UI worst   : export>idle in 2, equal 0, export<idle in 4; median export 2.6 vs idle 2.9; max export 4.5 vs idle 3.9
+pairs Raster p99 : export>idle in 1, equal 0, export<idle in 5; median export 11.0 vs idle 17.7; max export 21.6 vs idle 20.4
+pairs Raster worst: export>idle in 1, equal 0, export<idle in 5; median export 14.3 vs idle 19.3; max export 36.3 vs idle 57.2
+pairs worst gap  : export>idle in 4, equal 0, export<idle in 2; median export 16.8 vs idle 16.7; max export 33.3 vs idle 50.5
+pairs gaps>33.4  : export>idle in 0, equal 5, export<idle in 1; median export 0.0 vs idle 0.0; max export 0.0 vs idle 1.0
+sum of gaps>33.4: export 0 idle 1
+
+## Export without file write (L5): 6 export windows, 6 paired idle windows
+condition                              export pass idle pass
+UI p99<=16                                  6/6        6/6
+UI worst<=32                                6/6        6/6
+Raster p99<=16                              5/6        3/6
+Raster worst<=32                            6/6        5/6
+worst gap<=33.4                             6/6        5/6
+no interval>33.4 (n==0)                     6/6        5/6
+no gap >= 25 ms (no dropped frame)          3/6        4/6
+ORIGINAL D5 per pair: (a) durations 5/6; (b) gap rule 6/6; both 5/6
+idle windows that pass D5(a) on their own: 3/6
+pairs UI p99     : export>idle in 6, equal 0, export<idle in 0; median export 6.1 vs idle 1.5; max export 7.0 vs idle 2.2
+pairs UI worst   : export>idle in 6, equal 0, export<idle in 0; median export 11.6 vs idle 2.4; max export 18.4 vs idle 3.6
+pairs Raster p99 : export>idle in 3, equal 0, export<idle in 3; median export 11.8 vs idle 15.2; max export 19.6 vs idle 33.2
+pairs Raster worst: export>idle in 3, equal 0, export<idle in 3; median export 15.0 vs idle 20.0; max export 30.5 vs idle 49.6
+pairs worst gap  : export>idle in 3, equal 0, export<idle in 3; median export 25.0 vs idle 16.8; max export 33.3 vs idle 50.0
+pairs gaps>33.4  : export>idle in 0, equal 5, export<idle in 1; median export 0.0 vs idle 0.0; max export 0.0 vs idle 3.0
+sum of gaps>33.4: export 0 idle 3
