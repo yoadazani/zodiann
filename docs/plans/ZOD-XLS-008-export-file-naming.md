@@ -21,7 +21,7 @@
 
 ## Decisions made in this plan
 
-1. **D1: the mode token is the `SquareMode` enum name:** `numbers`, `dates`, `datetime`. The spec fixes only `dates`; the other two follow the same rule (the name of the mode in code), so the token cannot drift from the enum. `datetime` has no underscore or hyphen, so the three underscore-separated parts stay unambiguous. **Needs the owner's confirmation** (alternatives: `date-time`, `hours`).
+1. **D1: the mode token is the `SquareMode` enum name:** `numbers`, `dates`, `datetime`. The spec fixes only `dates`; the other two follow the same rule (the name of the mode in code), so the token cannot drift from the enum. `datetime` has no underscore or hyphen, so the three underscore-separated parts stay unambiguous. Decided: `datetime`.
 2. **D2: the size is written as `<n>x<n>`** (ASCII `x`, as in the spec's example), with `n` the plain decimal side length (`3` to `61`, odd), no padding.
 3. **D3: signature `String exportFileName(SquareMode mode, int size)`**, not `SquareSheetInput`: the later tasks may hold a `SquareConfig` and not an input; the caller passes `input.mode` and `input.size` when it has one. A `size` that is even or outside `SquareConfig.minSize..maxSize` throws `ArgumentError.value` with the same message as `SquareSheetInput` (the file must never be named for a square the workbook cannot hold).
 4. **D4: the name is only the file name.** The folder, the temporary-storage write and the share sheet are ZOD-XLS-011; the timing is ZOD-XLS-009. Two exports of the same square give the same name (EX-4 asks for no uniqueness suffix); making a collision-proof temp path is ZOD-XLS-011's concern.
@@ -74,7 +74,7 @@ Default: sequential and native. The work is one small pure function in one packa
 
 ## Risks and open items
 
-- **D1 needs the owner's confirmation** (the `datetime` token). Cheap to change before the task is merged: one enum-name use and the tests' expected strings.
+- D1 is decided: the token is `datetime`.
 - The task depends on ZOD-XLS-003 (done and merged); no unmerged dependency.
 
 ## Plan review
@@ -87,11 +87,11 @@ Verdict: needs user decision (D1 only). No Critical finding.
 - **M1 (Minor), barrel placement:** applied (before `export_workbook.dart`).
 - **M2 (Minor), explicit size loop and the `ArgumentError.name` assertion:** applied.
 - **M3, M4:** no change needed / this record.
-- **D1 (needs user decision), the token for `SquareMode.datetime`:** open. The reviewer recommends (a) `datetime`, as the plan proposes.
+- **D1 (needs user decision), the token for `SquareMode.datetime`:** decided: `datetime`.
 
 ### Round 2 (focused)
 
-Verdict: approve. I1, M1 and M2 confirmed resolved; no new finding; stale-wording sweep clean (the only locale mentions are the intended ones). D1 remains open for the owner (reviewer recommends `datetime`).
+Verdict: approve. I1, M1 and M2 confirmed resolved; no new finding; stale-wording sweep clean (the only locale mentions are the intended ones). D1 decided: `datetime`.
 
 ## Implementation notes
 

@@ -6,7 +6,7 @@
 - **Category:** [Excel Export](../README.md#excel-export) (`excel-export/`)
 - **Phase:** Phase 3
 - **Priority:** Low
-- **Status:** Not Started
+- **Status:** Implemented, host verified (no workbook content, so no Excel or Google Sheets check applies)
 - **Scope:** MVP
 
 ## Description
@@ -23,7 +23,7 @@ No direct design reference applies.
 
 ## Acceptance Criteria
 
-- [ ] File name matches the pattern for all three modes and a range of sizes, including custom sizes.
+- [x] File name matches the pattern for all three modes and a range of sizes, including custom sizes.
 
 ## Dependencies
 
