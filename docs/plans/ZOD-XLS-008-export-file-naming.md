@@ -31,7 +31,7 @@
 
 1. Smallest and largest sizes (3 and 61): `3x3`, `61x61` (no padding, no truncation).
 2. A size the app can hold but the file cannot (even, below 3, above 61, 0, negative): refused with `ArgumentError`, never a name.
-3. Every valid size in every mode (87 combinations): none produce a name outside the pattern, and all names are distinct (no two squares share a file name).
+3. Every valid size in every mode (90 combinations): none produce a name outside the pattern, and all names are distinct (no two squares share a file name).
 4. The spec's own example, character for character.
 5. Locale independence is guaranteed by the signature, which takes no locale and reads no global; the exact-match and allow-list tests pin the output. No locale test (it would need `intl`, a new dependency in this package).
 
@@ -54,7 +54,7 @@
   - `the spec example`: `exportFileName(SquareMode.dates, 43) == 'gann-square-of-nine_dates_43x43.xlsx'`.
   - `all three modes`: `numbers` at 9 gives `gann-square-of-nine_numbers_9x9.xlsx`; `datetime` at 61 gives `gann-square-of-nine_datetime_61x61.xlsx`.
   - `the smallest and the largest size`: `…_3x3.xlsx` and `…_61x61.xlsx` in every mode.
-  - `every valid size in every mode`: for each `SquareMode` and `for (var s = 3; s <= 61; s += 2)` (29 sizes), the name matches `^gann-square-of-nine_(numbers|dates|datetime)_(\d+)x\2\.xlsx$` with group 2 equal to the size, contains only `[a-z0-9_.-]`, and the 87 names are all distinct.
+  - `every valid size in every mode`: for each `SquareMode` and `for (var s = 3; s <= 61; s += 2)` (30 sizes), the name matches `^gann-square-of-nine_(numbers|dates|datetime)_(\d+)x\2\.xlsx$` with group 2 equal to the size, contains only `[a-z0-9_.-]`, and the 90 names are all distinct.
   - `refuses a size the file cannot hold`: sizes `-3, 0, 1, 2, 4, 60, 62, 63, 99` each throw `ArgumentError` (in every mode), asserted with `throwsA(isA<ArgumentError>().having((e) => e.name, 'name', 'size'))`.
 - [ ] **Step 2: Run to verify it fails.** `../../.fvm/flutter_sdk/bin/flutter test test/export/export_file_name_test.dart`. Expected: FAIL, `exportFileName` is not defined (compile error).
 - [ ] **Step 3: Implement `String exportFileName(SquareMode mode, int size)`** in `lib/src/export/export_file_name.dart`: validate the size as in D3, then `'$_prefix${mode.name}_${size}x$size$_extension'` with `_prefix = 'gann-square-of-nine_'` and `_extension = '.xlsx'`. Add a doc comment citing EX-4 and D1. Add the barrel line `export 'src/export/export_file_name.dart';` immediately before the `export_workbook.dart` line.
@@ -92,3 +92,8 @@ Verdict: needs user decision (D1 only). No Critical finding.
 ### Round 2 (focused)
 
 Verdict: approve. I1, M1 and M2 confirmed resolved; no new finding; stale-wording sweep clean (the only locale mentions are the intended ones). D1 remains open for the owner (reviewer recommends `datetime`).
+
+## Implementation notes
+
+- **Ruling (arithmetic):** the plan and both review rounds said 29 odd sizes and 87 names. The odd sizes 3 to 61 are 30 (`(61 - 3) / 2 + 1`), so 90 names. The red run showed it (`hasLength(87)` failed on a correct set). The plan text and the test now say 30 and 90. No behaviour changed; the cost if wrong would have been a test asserting too few names.
+- **Ruling (format command):** `dart format --set-exit-code` is not a flag in this SDK; the check is `dart format --set-exit-if-changed .`.
