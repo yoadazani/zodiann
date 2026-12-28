@@ -1,0 +1,189 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path_provider/path_provider.dart';
+
+/// How long an export stays after it was made or last shared before a later
+/// cleanup may delete it: the receiving app starts to read the file when the
+/// share ends, so a file is never deleted within this time of that moment
+/// (ZOD-XLS-011 D10).
+const Duration exportCleanupGrace = Duration(hours: 1);
+
+/// The start of the name of every exported file (`exportFileName`).
+const String exportFilePrefix = 'gann-square-of-nine_';
+
+/// Where the export files are written: the `zodiann-export` folder of the app's
+/// temporary directory, never under `share_plus` (that plugin clears its own
+/// folder before every share and refuses a file inside it). Each export has a
+/// folder of its own in it, named by the microseconds of its creation. Tests
+/// override it.
+final Provider<Future<Directory> Function()>
+exportDirectoryProvider = Provider<Future<Directory> Function()>(
+  (ref) =>
+      () async => Directory(
+        '${(await getTemporaryDirectory()).path}${Platform.pathSeparator}zodiann-export',
+      ),
+);
+
+/// Which export folders a share sheet is using, and when each share ended
+/// (ZOD-XLS-011 D10).
+///
+/// A cleanup never takes a folder in use, nor one whose share ended within
+/// [exportCleanupGrace]. The tracker is released when the sheet closes, so the
+/// protection of a receiving app that goes on reading comes only from that
+/// grace period. `share_plus` itself clears its cache folder when the next
+/// share starts and overwrites a copy of the same name; the app cannot prevent
+/// that.
+final class ExportShareTracker {
+  /// A tracker that takes the time from [now] (UTC; tests override it).
+  ExportShareTracker({DateTime Function()? now})
+    : _now = now ?? (() => DateTime.now().toUtc());
+
+  final DateTime Function() _now;
+  final Map<String, int> _active = {};
+  final Map<String, DateTime> _ended = {};
+  DateTime? _lastEnded;
+  int _count = 0;
+  final List<Completer<void>> _waiting = [];
+
+  /// Whether no share is in flight.
+  bool get isIdle => _count == 0;
+
+  /// Whether a share in flight uses the folder at [path].
+  bool isActive(String path) => (_active[path] ?? 0) > 0;
+
+  /// When the last share that used the folder at [path] ended, or `null`.
+  DateTime? lastEnded(String path) => _ended[path];
+
+  /// When the last share of any export ended, or `null`.
+  DateTime? get lastEndedAny => _lastEnded;
+
+  /// Registers a share of the folder at [path]. The returned function ends it;
+  /// calling it again does nothing.
+  void Function() begin(String path) {
+    _active[path] = (_active[path] ?? 0) + 1;
+    _count++;
+    var ended = false;
+    return () {
+      if (ended) return;
+      ended = true;
+      final remaining = (_active[path] ?? 1) - 1;
+      if (remaining <= 0) {
+        _active.remove(path);
+      } else {
+        _active[path] = remaining;
+      }
+      _count--;
+      final at = _now();
+      _ended[path] = at;
+      _lastEnded = at;
+      if (_count == 0) {
+        for (final waiter in _waiting) {
+          waiter.complete();
+        }
+        _waiting.clear();
+      }
+    };
+  }
+
+  /// Completes when no share is in flight (at once if there is none). A share
+  /// can begin again before the caller runs: check [isIdle] after waiting.
+  Future<void> whenIdle() {
+    if (isIdle) return Future<void>.value();
+    final waiter = Completer<void>();
+    _waiting.add(waiter);
+    return waiter.future;
+  }
+}
+
+/// The app's [ExportShareTracker].
+final Provider<ExportShareTracker> exportShareTrackerProvider =
+    Provider<ExportShareTracker>((ref) => ExportShareTracker());
+
+/// Deletes export files, best effort: never throws.
+///
+/// With no [olderThan] (the wipe of "Delete all data", which the caller starts
+/// when no share is in flight) it deletes the export folder and the export
+/// copies in the `share_plus` folder beside it (Android keeps one there). Only
+/// files named like an export go from `share_plus`, so a backup's copy is never
+/// touched.
+///
+/// With [olderThan] (the next export) it deletes only what is older than that,
+/// counted from the later of its creation and the end of the last share that
+/// used it ([tracker]); a folder a share is using stays, and the `share_plus`
+/// copies stay while any share is in flight.
+Future<void> deleteExportLeftovers(
+  Directory directory, {
+  Duration? olderThan,
+  ExportShareTracker? tracker,
+  DateTime Function()? now,
+}) async {
+  final at = (now ?? (() => DateTime.now().toUtc()))();
+  bool isOld(DateTime since, DateTime? shareEnded) {
+    if (olderThan == null) return true;
+    final from = shareEnded != null && shareEnded.isAfter(since)
+        ? shareEnded
+        : since;
+    return at.difference(from) >= olderThan;
+  }
+
+  try {
+    if (olderThan == null) {
+      if (await directory.exists()) await directory.delete(recursive: true);
+    } else if (await directory.exists()) {
+      await for (final entry in directory.list()) {
+        try {
+          final path = entry.path;
+          if (tracker?.isActive(path) ?? false) continue;
+          final created = _createdAt(entry);
+          if (isOld(created, tracker?.lastEnded(path))) {
+            await entry.delete(recursive: true);
+          }
+        } on Object {
+          // One leftover is not worth failing for.
+        }
+      }
+    }
+  } on Object {
+    // A leftover file is not worth failing for.
+  }
+  try {
+    if (olderThan != null && !(tracker?.isIdle ?? true)) return;
+    final shareCache = Directory(
+      '${directory.parent.path}${Platform.pathSeparator}share_plus',
+    );
+    if (!await shareCache.exists()) return;
+    await for (final entry in shareCache.list()) {
+      final name = entry.uri.pathSegments.where((s) => s.isNotEmpty).last;
+      if (entry is! File ||
+          !name.startsWith(exportFilePrefix) ||
+          !name.endsWith('.xlsx')) {
+        continue;
+      }
+      try {
+        if (isOld(
+          (await entry.lastModified()).toUtc(),
+          tracker?.lastEndedAny,
+        )) {
+          await entry.delete();
+        }
+      } on Object {
+        // Already gone.
+      }
+    }
+  } on Object {
+    // A leftover file is not worth failing for.
+  }
+}
+
+/// When the export at [entry] was made: its folder name is the microseconds of
+/// its creation; any other entry falls back to its modification time.
+DateTime _createdAt(FileSystemEntity entry) {
+  final name = entry.uri.pathSegments.where((s) => s.isNotEmpty).last;
+  final micros = int.tryParse(name);
+  if (micros != null) {
+    return DateTime.fromMicrosecondsSinceEpoch(micros, isUtc: true);
+  }
+  return entry.statSync().modified.toUtc();
+}
