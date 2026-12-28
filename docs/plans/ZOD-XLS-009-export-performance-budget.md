@@ -22,17 +22,17 @@
 ## Decisions made in this plan
 
 1. **D1: the entry point is `Future<Uint8List> buildExportBytes(SquareSheetInput input, {required DateTime exportedAt, SquareSheetText squareText, CellListText? cellListText, DetailsSheetText detailsText, String squareSheetName, String cellListSheetName, String detailsSheetName, bool rightToLeft})`**, the parameters of `buildExportWorkbook`, run with `Isolate.run`. `Isolate.run` (not `Isolate.spawn`) is what ARCH-1 names. The result is returned with the isolate's own exit (no copy of the bytes).
-2. **D2: no cancel and no progress fraction.** `Isolate.run` returns no handle and the build reports no fraction. EX-6's "canceled" is the user closing the save or share dialog (ZOD-XLS-011); nothing here needs to stop a build of at most 3 s. **Hand-off to ZOD-XLS-010:** the "preparing" toast has no fraction to show, so it needs the indeterminate bar that ZOD-UI-011 (D6) left for this task to add if the export cannot report a fraction. That bar is a UI component and is built in ZOD-XLS-010, not here (this task has no UI). *Open item for the owner: confirm that hand-off.*
+2. **D2: no cancel and no progress fraction.** `Isolate.run` returns no handle and the build reports no fraction. EX-6's "canceled" is the user closing the save or share dialog (ZOD-XLS-011); nothing here needs to stop a build of at most 3 s. **Hand-off to ZOD-XLS-010:** the "preparing" toast has no fraction to show, so it needs the indeterminate bar that ZOD-UI-011 (D6) left for this task to add if the export cannot report a fraction. That bar is a UI component and is built in ZOD-XLS-010, not here (this task has no UI). Decided by the owner: ZOD-XLS-010 builds the indeterminate bar; a one-line Note is added to the ZOD-XLS-010 task file.
 3. **D3: what is timed.** "Completes" = from the call of `buildExportBytes` to the bytes written to a file in the application's temporary directory (isolate start-up, the build, the transfer back and the write; the share sheet and the user's choice are not part of it). The test writes and deletes its own file under `Directory.systemTemp`, never anything of the user's.
-4. **D4: what is measured on the phone.** All three modes at 61×61 (date-and-time is the heaviest: 3,721 more formula cells than numbers on the mirror, 465 ms on the host in ZOD-XLS-005), six runs each (one `cold`, the first of the launch, then five warm). The budget applies to every run, the cold one included. "Mid-range device" is the Galaxy A51 used by ZOD-NFR-004 (Android 13, arm64-v8a).
-5. **D5: the frame rule for criterion 2 is ZOD-NFR-002's:** on each of the build and raster threads, p99 ≤ 16 ms and worst frame ≤ 32 ms, measured with `FrameTimingSummarizer` while the export runs, against a baseline taken with the same animation and nothing exporting. The page under test animates continuously (a rotating widget) so a blocked UI thread shows as slow or missing frames. The rule is applied as written and is not relaxed here; if it fails, Task 4's diagnosis decides, and the user decides about an exception (the ZOD-NFR-001 precedent was an owner-accepted exception).
+4. **D4: what is measured on the phone.** All three modes at 61×61 (date-and-time is expected to be the heaviest: 465 ms on the host in ZOD-XLS-005; Tasks 1 and 3 settle which mode is), six runs each (one `cold`, the first of the launch, then five warm). The budget applies to every run, the cold one included. "Mid-range device" is the Galaxy A51 used by ZOD-NFR-004 (Android 13, arm64-v8a).
+5. **D5: the gate for criterion 2 (decided by the owner, fixed before any measurement).** Two parts, both must hold: (a) ZOD-NFR-002's duration rule on each of the build and raster threads, p99 ≤ 16 ms and worst frame ≤ 32 ms, measured with `FrameTimingSummarizer` over the export window; (b) an interval cap: no gap between two consecutive frame starts (vsyncStart to vsyncStart) over 33.4 ms (two display frames) during the export, unless the idle baseline of the same run shows a gap that large. Part (b) is what catches a frozen UI thread, because `FrameTimingSummarizer` sees only frames that were drawn. The page under test animates continuously (a rotating widget). The baseline is recorded for comparison and is not itself a gate. The rule is not relaxed here; if it fails, Task 4's diagnosis decides, and the user decides about an exception (the ZOD-NFR-001 precedent was an owner-accepted exception).
 6. **D6: the host guard against a regression to the UI isolate** counts timer ticks while the export awaits (a `Timer.periodic` of 1 ms): a synchronous build on the UI isolate lets zero ticks fire during the call, the isolate lets many. It asserts "at least 5 ticks", not a duration, so it does not depend on the speed of the machine.
-7. **D7: the phone probe needs `shared_export_xlsx` as a dependency of `apps/astro_mobile`.** It is added now as a `dev_dependency` (only the integration test uses it); ZOD-XLS-010 moves it to `dependencies` when the app calls it. No production app code changes in this task.
+7. **D7: the phone probe needs `shared_export_xlsx` as a dependency of `apps/astro_mobile`.** It is added now as a `dev_dependency` (only the integration test uses it); ZOD-XLS-010 moves it to `dependencies` when the app calls it, and **ZOD-XLS-010 repeats the runtime-closure audit** (`docs/privacy/dependency-audit.md`, `docs/licensing/third-party-inventory.md`) at that move, since it is the first task that puts the package in the app's runtime closure. No production app code changes in this task.
 
 ## Review Focus
 
 1. **Sendability.** The closure passed to `Isolate.run` may capture only sendable values: the input's enum, numbers, and the three text objects (Strings only). Test with non-default Hebrew texts and `rightToLeft: true`, not only the defaults.
-2. **Errors cross the isolate.** `ArgumentError` (equal sheet names) and `XlsxExportException` must reach the caller as the same type, not as a `RemoteError`. A test pins it; if the type is lost, the isolate catches and rethrows in a sendable form.
+2. **Errors cross the isolate.** `ArgumentError` (equal sheet names) must reach the caller as `ArgumentError`, not as a `RemoteError`; a test pins it. `XlsxExportException` cannot occur inside the isolate (only the `SquareSheetInput` constructor throws it, before the call). The reviewer's scratch run on the pinned SDK showed `Isolate.run` keeps the type, so no catch-and-rethrow is planned.
 3. **Identical bytes.** The async result equals the synchronous `buildExportWorkbook(...).build()` byte for byte (the ZIP time stamp is fixed), in all three modes at 9×9 and 61×61.
 4. **The 3 s figure is the worst of all runs on the phone, cold included**, not the median.
 5. **Whether the cost is in building or in ZIP packing** (the stage profile in Task 1 decides where Task 3 looks, and Task 3 may be a no-op).
@@ -47,13 +47,14 @@
 - Create: `apps/astro_mobile/integration_test/export_budget_test.dart`; modify `apps/astro_mobile/pubspec.yaml` (dev dependency) and the workspace lock.
 - Create: `docs/spikes/ZOD-XLS-009-export-performance.md` (figures, method, the owner's rerun command).
 - Modify at the end: the task file status and ticked criteria, `docs/development/TASKS.md`, `docs/PROGRESS.md`.
+- Modify (notes only, no requirement text): the ZOD-XLS-010 task file Notes (one line: it builds the indeterminate "preparing" bar, calls `buildExportBytes`, moves `shared_export_xlsx` to `dependencies` and repeats the closure audit); `docs/privacy/dependency-audit.md` (line about the member not being a dependency of `apps/astro_mobile` yet: now a dev dependency; the runtime closure re-audit falls to ZOD-XLS-010, not 011) and `docs/licensing/third-party-inventory.md` (the `archive` row: still not in the runtime closure; a dev-only dependency of the app).
 - Modify only if Task 3 is needed: `packages/shared_export_xlsx/lib/src/ooxml/workbook.dart` and whatever the profile names.
 
 ### Task 1: Stage profile on the host
 
 **Files:** `test/export/export_stage_timing_test.dart`.
 
-- [ ] **Step 1:** Write the probe: for each mode at 61×61, time (a) `buildExportWorkbook`, (b) `XlsxWorkbook.build()` split if possible into XML text and `ZipEncoder` (time `build()` and, separately, the sheet XML generation if the writer exposes it), (c) the byte count. Skipped unless `ZODIANN_XLSX_TIMING=1`; prints one line per stage. It asserts only that the bytes are non-empty.
+- [ ] **Step 1:** Write the probe: for each mode at 61×61, time (a) `buildExportWorkbook`, (b) each public `sheet.toXml(tabSelected:)`, (c) the whole `XlsxWorkbook.build()`, with the ZIP packing reported as `build()` minus the sum of the `toXml` times (an approximation: the part builders are private, so the remaining non-ZIP work is counted in it), (d) the byte count. Skipped unless `ZODIANN_XLSX_TIMING=1`; prints one line per stage. It asserts only that the bytes are non-empty.
 - [ ] **Step 2:** Run it with the variable set; record the host figures in the spike record. They name the dominant stage for Task 3. No red/green here (a measurement, not behavior).
 
 ### Task 2: `buildExportBytes` on an isolate (TDD)
@@ -65,12 +66,12 @@
 - Produces: `Future<Uint8List> buildExportBytes(...)`. ZOD-XLS-010 and 011 call it.
 
 - [ ] **Step 1: Write the failing tests** in `test/export/export_bytes_test.dart`:
-  - `bytes equal the synchronous build`: for numbers, dates and date-and-time at 9×9 and 61×61, `await buildExportBytes(input, exportedAt: t)` equals `buildExportWorkbook(input, exportedAt: t).build()`.
+  - `bytes equal the synchronous build`: for numbers, dates and date-and-time at 9×9 and 61×61, `await buildExportBytes(input, exportedAt: t)` equals `buildExportWorkbook(input, exportedAt: t).build()`. The comparison checks the lengths first and then reports the first differing index (never `expect(bytes, equals(...))` on 100 KB, whose failure prints a huge diff).
   - `texts and direction cross the isolate`: Hebrew texts, custom sheet names and `rightToLeft: true` give the same bytes as the synchronous build.
-  - `an invalid sheet name set throws the same type`: equal names throw `ArgumentError`; an input the file cannot hold is refused by the `SquareSheetInput` constructor before the call (so only the names case reaches the isolate).
+  - `an invalid sheet name set throws the same type`: `await expectLater(buildExportBytes(input, exportedAt: t, cellListSheetName: 'Square'), throwsA(isA<ArgumentError>()))`, and the thrown error is not a `RemoteError`. An input the file cannot hold is refused by the `SquareSheetInput` constructor before the call (so only the names case reaches the isolate).
   - `the interface isolate stays free (D6)`: start a `Timer.periodic(Duration(milliseconds: 1))` counter, `await buildExportBytes` at 61×61 date-and-time, expect `ticks >= 5`.
 - [ ] **Step 2: Run to verify it fails.** `../../.fvm/flutter_sdk/bin/flutter test test/export/export_bytes_test.dart`. Expected: FAIL, `buildExportBytes` is not defined (compile error).
-- [ ] **Step 3: Implement** `lib/src/export/export_bytes.dart`: `Isolate.run(() => buildExportWorkbook(...).build())` capturing only the sendable parameters (no `this`, no local function that closes over a non-sendable). If the error-type test shows a `RemoteError`, catch in the isolate and rethrow in a sendable form so the type is kept. Add the barrel line. Doc comment cites EX-5, ARCH-1 and D2.
+- [ ] **Step 3: Implement** `lib/src/export/export_bytes.dart`: `Isolate.run(() => buildExportWorkbook(...).build())` capturing only the sendable parameters (no `this`, no local function that closes over a non-sendable). Add the barrel line. Doc comment cites EX-5, ARCH-1 and D2.
 - [ ] **Step 4: Run to verify it passes.** Same command. Then the **mutation check**: temporarily replace `Isolate.run(f)` by `Future.value(f())`; the tick test must fail (restore afterwards).
 - [ ] **Step 5: Regression and static checks.** `flutter test` for the whole package, `flutter analyze`, `dart format --set-exit-if-changed .`, and from the repository root `.fvm/flutter_sdk/bin/dart test test/architecture`.
 - [ ] **Step 6: Commit.** `feat(ZOD-XLS-009): build the export bytes on a background isolate`.
@@ -80,9 +81,9 @@
 **Files:** `apps/astro_mobile/integration_test/export_budget_test.dart`, `apps/astro_mobile/pubspec.yaml`.
 
 - [ ] **Step 1:** Add `shared_export_xlsx` (path, workspace) to the app's `dev_dependencies`; run `flutter pub get` from the repository root; run `test/architecture` (the dependency guards must stay green).
-- [ ] **Step 2: Write the test** (modeled on `crossing_year_budget_test.dart` and the frame method of `crossing_stop_performance_test.dart` / `support/square_timing.dart`): for each mode at 61×61, six runs; each times `buildExportBytes` plus writing the bytes to a file under `Directory.systemTemp` (then deletes it); prints `XLS009 <mode> <cold|runN> <ms> ms <bytes> bytes`. It asserts what was computed (bytes begin with the ZIP signature `PK`, the size is above 0, the file reads back the same length), not the time; the verdict is made from the printed figures so one slow run cannot hide the others. A second part pumps a continuously rotating widget, takes 3 s of baseline frames, then the same frames while one date-and-time 61×61 export runs, and prints build and raster p99 and worst for both (D5).
+- [ ] **Step 2: Write the test** (modeled on `crossing_year_budget_test.dart` and the frame method of `crossing_stop_performance_test.dart` / `support/square_timing.dart`): for each mode at 61×61, six runs; each times `buildExportBytes` plus writing the bytes to a file under `Directory.systemTemp` (then deletes it); prints `XLS009 <mode> <cold|runN> <ms> ms <bytes> bytes`. It asserts what was computed (bytes begin with the ZIP signature `PK`, the size is above 0, the file reads back the same length), not the time; the verdict is made from the printed figures so one slow run cannot hide the others. A second part is the frame test (method of `crossing_stop_performance_test.dart` and `wheel_drag_performance_test.dart`): `testWidgets(..., semanticsEnabled: false)` with `binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive`, a continuously rotating widget, a 3 s warm-up, then **three repetitions of a pair**: a 3 s baseline (nothing exporting) and an export window that runs from the call of `buildExportBytes` to the file written (D3), using the date-and-time 61×61 export (or the slowest mode if Task 1 or 3 shows another). It prints, for baseline and export, `frame_count`, build and raster p99 and worst, `worst_interval_ms` and `intervals_over_33_4ms`, with the same `_figures` helper the NFR-002 tests use. If a single export is too short for a meaningful p99, the window is the same run repeated back to back, not a longer baseline.
 - [ ] **Step 3: Build, install and run** under the no-data-loss rules: `flutter build apk --profile --target-platform android-arm64 -PzodiannDeviceTest=true -t integration_test/export_budget_test.dart` from `apps/astro_mobile`; `aapt dump badging` shows `com.zodiann.app.devicetest`; `adb -s <device id> install -r`; start the app with the phone awake and in front; read `adb logcat -d -s flutter`. The first time the test is red-checked by running the first part with a deliberately too-small asserted size; then restored.
-- [ ] **Step 4: Decide from the figures** (the rule is fixed here, before the numbers): criterion 1 is met if the worst of the 18 runs is ≤ 3,000 ms; criterion 2 is met if both threads meet D5. If criterion 1 is not met, go to Task 4. If the phone is not connected, record both criteria as pending the phone and finish the rest (Tasks 1, 2, 5).
+- [ ] **Step 4: Decide from the figures** (the rule is fixed here, before the numbers): criterion 1 is met if the worst of the 18 runs is ≤ 3,000 ms; criterion 2 is met if both parts of D5 hold in all three repetitions (durations on both threads and the interval cap). If criterion 1 is not met, go to Task 4. If the phone is not connected, record both criteria as pending the phone and finish the rest (Tasks 1, 2, 5).
 
 ### Task 4: Optimise only if Task 3 says so
 
@@ -100,16 +101,31 @@ Skipped when criterion 1 is met with the stated rule. Otherwise, in this order, 
 
 ## Execution method
 
-Default: sequential and native. The tasks depend on each other (the probe needs the entry point, the optimisation needs the figures); nothing is independent, so subagent-driven execution is not justified. The mandatory fresh whole-branch review still applies.
+Default: sequential and native. The tasks depend on each other (the phone test needs the entry point, the optimisation needs the figures); nothing is independent, so subagent-driven execution is not justified. The mandatory fresh whole-branch review still applies.
 
 ## Risks and open items
 
 - **The phone has to be connected** for the two criteria; without it they stay open (Review Focus 6).
 - **The frame rule may fail for a reason outside the isolate** (the ZOD-NFR-001 precedent: the cost was building the result rows on the UI thread). Here the result is bytes with no rows, so the expected cost on the UI isolate is the receive and the file write; Task 3's baseline comparison shows it. If the rule fails, the owner decides about an exception; this plan does not relax the rule.
 - **`Isolate.run` cannot be cancelled** (D2); acceptable for a build of at most 3 s.
-- **Open item for the owner (D2):** the indeterminate progress bar belongs to ZOD-XLS-010.
+- No open owner decision: the indeterminate bar belongs to ZOD-XLS-010 (D2) and the frame gate is fixed in D5, both decided by the owner.
 - No unmerged dependency: ZOD-XLS-003, 005, 006 and 007 are merged (PR #185, the naming task, is merged too).
 
 ## Plan review
 
-_Pending: the review cycle runs before the plan is presented._
+### Round 1 (comprehensive)
+
+Verdict: needs user decision (D2 and D5 only). No Critical finding. The reviewer verified the isolate claims with a scratch run on the pinned SDK (`ArgumentError` keeps its type through `Isolate.run`; a 1 ms timer ticked 23 times during a 300 ms job; the `Future.value(f())` mutation gives 0 ticks) and that the D7 dev dependency passes every `test/architecture` guard.
+
+- **I1 (Important), D5 gated only drawn-frame durations, so a frozen UI thread could pass:** applied. D5 now has an interval cap (no gap over 33.4 ms unless the baseline shows it) next to the NFR-002 duration rule.
+- **I2 (Important), the frame test was underspecified:** applied. `fullyLive` policy, `semanticsEnabled: false`, three baseline and export pairs, the baseline is a reference, the window runs from the call to the file written, the printed figures are listed.
+- **M1, error propagation wording and the unneeded rethrow fallback:** applied (Review Focus 2, Task 2 Step 3).
+- **M2, stale wording ("the probe needs the entry point"; "the heaviest"):** applied.
+- **M3, Task 1 stage split:** applied (public `toXml` times and the whole `build()`; the ZIP time is the difference, stated as approximate).
+- **M4, documents that go stale with D7** (`docs/privacy/dependency-audit.md`, `docs/licensing/third-party-inventory.md`): applied (File Structure; the closure audit is ZOD-XLS-010's).
+- **M5, large byte comparison:** applied (lengths first, then the first differing index).
+- **M6, concrete assertion for the error test:** applied.
+- **D2 (needs user decision), who builds the indeterminate bar:** decided by the owner: ZOD-XLS-010; a Note goes to its task file.
+- **D5 (needs user decision), what "no dropped frames" gates on:** decided by the owner: the NFR-002 durations plus the interval cap, fixed before any measurement.
+
+Round 2 is required (I1 and I2 changed the measurement design).
