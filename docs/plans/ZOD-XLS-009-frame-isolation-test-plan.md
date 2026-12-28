@@ -10,7 +10,7 @@
 
 **Spec:** `assets/zodiann-specification.md` EX-5; task file `docs/development/excel-export/ZOD-XLS-009-meet-the-export-performance-budget-3s-at-61-61-non-blocking.md` (criterion 2, "no dropped frames"); ZOD-NFR-002's frame rule as quoted in the main plan's D5; evidence in `docs/spikes/ZOD-XLS-009-evidence/`.
 
-**Status of this document:** a test plan. Nothing here is implemented or measured. It changes no production code, no assertion and no threshold, does not alter D5 or the amendment, and does not close criterion 2.
+**Status of this document:** a test plan. Only the pilot recorder and its host tests are built, and two pilots have been run (instrument validity only; no performance metric was computed). Pilot 2 captured every record intact but two of its technical checks failed (`docs/spikes/ZOD-XLS-009-frame-study/pilot2/README.md`). The analysis module, the controls and the confirmatory run are not built or run, and the owner's decisions D-A to D-F are unresolved. It changes no production code, no assertion and no threshold, does not alter D5 or the amendment, and does not close criterion 2.
 
 ## Historical decisions (kept as they stand)
 
@@ -142,7 +142,7 @@ The UI-thread result (U16, U32 and the absolute figures) is reported in every ca
 | `docs/spikes/ZOD-XLS-009-frame-study/` (new) | protocol with commit hash and seed, device-state records, raw logs, results, report |
 | `apps/astro_mobile/integration_test/export_budget_test.dart` | not changed |
 
-## Tasks (not started)
+## Tasks (only the pilot recorder of Task 2 is built; the rest is not started)
 
 ### Task 1: The analysis and schedule modules, host tests first
 
