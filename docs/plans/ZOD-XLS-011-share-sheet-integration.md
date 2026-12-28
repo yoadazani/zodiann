@@ -44,7 +44,7 @@
 - Create `apps/astro_mobile/lib/src/export_files/export_gateways.dart`: `shareExportFileProvider`, `shareOutcomeOf`.
 - Create `apps/astro_mobile/lib/src/export_files/file_export_delivery.dart`: `FileExportDelivery`, `fileExportDeliveryProvider`.
 - Modify `apps/astro_mobile/lib/src/backup/backup_gateways.dart` (public `shareSheetAnchor`), `lib/src/settings/delete_all_data.dart`, `lib/src/di/app_overrides.dart`, `lib/src/export/export_delivery.dart` (comments only).
-- Tests: `apps/astro_mobile/test/export_files/*`, `test/settings/delete_all_data_test.dart` (existing file: add a case), `test/di/` (wiring), `test/architecture` guard at the repo root; `apps/astro_mobile/integration_test/export_share_test.dart`.
+- Tests: `apps/astro_mobile/test/export_files/*`, `test/settings/delete_all_data_backup_file_test.dart` (existing file: add cases), `test/di/astronomy_swap_test.dart` (modified), `test/export_files/export_delivery_integration_test.dart` (new), `test/di/` (wiring), `test/architecture` guard at the repo root; `apps/astro_mobile/integration_test/export_share_test.dart`.
 
 ### Task 1: Export directory and cleanup
 
@@ -113,3 +113,5 @@ The test cannot run `adb` or press Back, and the share future does not finish un
 - M1 to M5: applied (D2, D5, D3 comment, Task 6 notes for network and iOS).
 - U1 `canceled` has no production path: owner chose seam-only, recorded (D1).
 - U2 closing ZOD-XLS-010 criterion 1: owner chose to keep it open for the Excel check (D9).
+
+**Round 2 (focused, commits 8abb8f38..367a3f49):** verdict Approve after corrections; no Critical or Important findings; all round-1 findings and both owner decisions confirmed resolved. M1 (File Structure named the wrong delete-all-data test file): applied. No open items.
