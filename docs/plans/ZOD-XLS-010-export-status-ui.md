@@ -134,3 +134,12 @@ Flow of `run(l)`: return at once if the state is `true`; set it `true` synchrono
 - M5, M6 (round 2): applied.
 
 **Round 2 (focused):** verdict Approve; no Critical or Important findings; all round-1 findings confirmed resolved. M5 (stale task number in this log) and M6 (update the AppShell class doc in Task 5 Step 3) applied.
+
+## Implementation notes
+
+- The pubspec move came with Task 3's commit (the seam's `lib` code imports `shared_export_xlsx`); the ledger updates, the About licence tag for `archive` and the wiring followed in Task 5's commit. Intermediate commits therefore carry a ledger that is one commit behind; the branch head is consistent.
+- The About licence-list test required an `archive` tag (`kAboutLicenses`, now 23 tags), as the ZOD-XLS-001 hand-off predicted.
+- The release build needs `dart run apps/astro_mobile/tool/build_release.dart apk --release` (it supplies the build date); a plain `flutter build apk --release` fails by design.
+- The on-device test runs as the application entry (`-t integration_test/export_status_test.dart`) and is read from logcat, as ZOD-XLS-009's was. The test app keeps its saved language (Hebrew on the phone), so the test reads its strings from the app's own localizations.
+- A review of the first controller draft found its `finally` fallback unreachable (`ended` was set before the work that can throw); fixed with a test that fails without the fix ("when even the error text fails the preparing toast is removed").
+- Manual run on the phone: the preparing toast is too brief to capture at 21x21; it is covered by the integration test and widget tests.
