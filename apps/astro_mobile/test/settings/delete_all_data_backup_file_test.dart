@@ -110,8 +110,8 @@ void exportWipeTests() {
         ],
       );
 
-  test('the export folders and the share_plus export copy go; a backup '
-      'copy and the backup folder stay or go by their own rule', () async {
+  test('the export folders and the share_plus export copy go, and the '
+      'backup cleanup still removes its own copy', () async {
     final exports = Directory('${temp.path}/zodiann-export')..createSync();
     final file = File('${exports.path}/123/gann-square-of-nine_a.xlsx')
       ..createSync(recursive: true);

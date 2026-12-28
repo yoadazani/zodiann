@@ -103,9 +103,11 @@ final Provider<ExportShareTracker> exportShareTrackerProvider =
 
 /// Deletes export files, best effort: never throws.
 ///
-/// With no [olderThan] (the wipe of "Delete all data", which the caller starts
-/// when no share is in flight) it deletes the export folder and the export
-/// copies in the `share_plus` folder beside it (Android keeps one there). Only
+/// With no [olderThan] (the wipe of "Delete all data", see [wipeExportFiles])
+/// it deletes the export folder and the export
+/// copies in the `share_plus` folder beside it (Android only: there the
+/// temporary directory is the cache directory, which holds that folder; on
+/// other platforms the sibling does not exist). Only
 /// files named like an export go from `share_plus`, so a backup's copy is never
 /// touched.
 ///
@@ -183,7 +185,11 @@ DateTime _createdAt(FileSystemEntity entry) {
   final name = entry.uri.pathSegments.where((s) => s.isNotEmpty).last;
   final micros = int.tryParse(name);
   if (micros != null) {
-    return DateTime.fromMicrosecondsSinceEpoch(micros, isUtc: true);
+    final made = DateTime.fromMicrosecondsSinceEpoch(micros, isUtc: true);
+    // A clock that jumped back and forth leaves a name in the future: count
+    // it from now, or the folder would stay for as long as the jump.
+    final now = DateTime.now().toUtc();
+    return made.isAfter(now) ? now : made;
   }
   return entry.statSync().modified.toUtc();
 }
@@ -217,7 +223,15 @@ Future<void> wipeExportFiles(
       alarm.cancel();
       if (!idle) break;
     }
-    await deleteExportLeftovers(await directory());
+    final folder = await directory();
+    // A share may have begun while the folder was looked up.
+    while (!tracker.isIdle && watch.elapsed < maxWait) {
+      await Future.any([
+        tracker.whenIdle(),
+        Future<void>.delayed(maxWait - watch.elapsed),
+      ]);
+    }
+    await deleteExportLeftovers(folder);
   } on Object {
     // No temporary directory to look in: nothing to delete.
   }

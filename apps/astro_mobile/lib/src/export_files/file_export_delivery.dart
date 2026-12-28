@@ -82,7 +82,9 @@ final class FileExportDelivery implements ExportDelivery {
     var end = target == null ? null : tracker.begin(target.parent.path);
     try {
       if (target == null || !await target.exists()) {
-        // Never saved, or removed since (a wipe, a cleanup): write it again.
+        // Never saved, or removed since (a wipe, a cleanup): write it again. A
+        // Share tap after "Delete all data" on a toast still on screen therefore
+        // makes the file again: the user asked for it with that tap.
         target = _saved[file] = await _writeNew(await directory(), file);
         end?.call();
         end = tracker.begin(target.parent.path);
@@ -97,10 +99,19 @@ final class FileExportDelivery implements ExportDelivery {
   /// [ExportFailure.storageFull]; a partial file is removed.
   Future<File> _writeNew(Directory root, ExportFile file) async {
     var id = _now().microsecondsSinceEpoch;
-    var folder = _folder(root, id);
-    while (await folder.exists()) {
-      folder = _folder(root, ++id);
+    // `create` succeeds on an existing folder, so look first: two saves in one
+    // microsecond (a fixed test clock) take the next number. Exports run one at
+    // a time, so the look and the create cannot interleave.
+    try {
+      await root.create(recursive: true);
+      while (await _folder(root, id).exists()) {
+        id++;
+      }
+      await _folder(root, id).create();
+    } on FileSystemException catch (error) {
+      throw _mapped(error) ?? error;
     }
+    final folder = _folder(root, id);
     final target = File('${folder.path}${Platform.pathSeparator}${file.name}');
     try {
       await _write(target, file.bytes);
@@ -110,14 +121,18 @@ final class FileExportDelivery implements ExportDelivery {
       } on Object {
         // Best effort.
       }
-      if (error is FileSystemException &&
-          _outOfSpaceCodes.contains(error.osError?.errorCode)) {
-        throw const ExportDeliveryException(ExportFailure.storageFull);
-      }
+      final mapped = error is FileSystemException ? _mapped(error) : null;
+      if (mapped != null) throw mapped;
       rethrow;
     }
     return target;
   }
+
+  /// The storage-full error for an out-of-space [error], else `null`.
+  ExportDeliveryException? _mapped(FileSystemException error) =>
+      _outOfSpaceCodes.contains(error.osError?.errorCode)
+      ? const ExportDeliveryException(ExportFailure.storageFull)
+      : null;
 
   Directory _folder(Directory root, int id) =>
       Directory('${root.path}${Platform.pathSeparator}$id');
