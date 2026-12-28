@@ -187,3 +187,38 @@ DateTime _createdAt(FileSystemEntity entry) {
   }
   return entry.statSync().modified.toUtc();
 }
+
+/// How long the wipe waits for the share sheet to close before it deletes the
+/// export files anyway: a share that never reports (a platform that cannot, a
+/// detached plugin) must not keep exported data after "Delete all data".
+const Duration exportWipeMaxWait = Duration(minutes: 10);
+
+/// The wipe of "Delete all data" (ZOD-XLS-011 D10d): deletes every export file
+/// and the `share_plus` copies, once no share is in flight. It never deletes a
+/// file while the share sheet that uses it is open; once the sheet has closed it
+/// deletes even a file a receiving app may still read (the user asked for the
+/// data to go). Best effort: never throws.
+Future<void> wipeExportFiles(
+  Future<Directory> Function() directory,
+  ExportShareTracker tracker, {
+  Duration maxWait = exportWipeMaxWait,
+}) async {
+  try {
+    final watch = Stopwatch()..start();
+    while (!tracker.isIdle) {
+      final left = maxWait - watch.elapsed;
+      if (left <= Duration.zero) break;
+      final timer = Completer<bool>();
+      final alarm = Timer(left, () => timer.complete(false));
+      final idle = await Future.any([
+        tracker.whenIdle().then((_) => true),
+        timer.future,
+      ]);
+      alarm.cancel();
+      if (!idle) break;
+    }
+    await deleteExportLeftovers(await directory());
+  } on Object {
+    // No temporary directory to look in: nothing to delete.
+  }
+}

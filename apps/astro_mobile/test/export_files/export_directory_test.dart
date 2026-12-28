@@ -201,4 +201,60 @@ void main() {
       await ExportShareTracker(now: () => now).whenIdle();
     });
   });
+  group('wipeExportFiles ("Delete all data")', () {
+    test('an idle tracker deletes on the first turn', () async {
+      final file = await exportFile('a');
+      await wipeExportFiles(
+        () async => exports,
+        ExportShareTracker(now: () => now),
+      );
+      expect(file.existsSync(), isFalse);
+    });
+
+    test('waits for a share in flight, then deletes', () async {
+      final file = await exportFile('a');
+      final tracker = ExportShareTracker(now: () => now);
+      final end = tracker.begin(file.parent.path);
+      final wiping = wipeExportFiles(() async => exports, tracker);
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      expect(file.existsSync(), isTrue);
+      end();
+      await wiping;
+      expect(file.existsSync(), isFalse);
+    });
+
+    test('a share that begins during the wait delays it again', () async {
+      final file = await exportFile('a');
+      final tracker = ExportShareTracker(now: () => now);
+      final first = tracker.begin(file.parent.path);
+      final wiping = wipeExportFiles(() async => exports, tracker);
+      await Future<void>.delayed(Duration.zero);
+      final second = tracker.begin(file.parent.path);
+      first();
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      expect(file.existsSync(), isTrue);
+      second();
+      await wiping;
+      expect(file.existsSync(), isFalse);
+    });
+
+    test('a share that never ends is cut off by the cap', () async {
+      final file = await exportFile('a');
+      final tracker = ExportShareTracker(now: () => now);
+      tracker.begin(file.parent.path);
+      await wipeExportFiles(
+        () async => exports,
+        tracker,
+        maxWait: const Duration(milliseconds: 30),
+      );
+      expect(file.existsSync(), isFalse);
+    });
+
+    test('a folder that cannot be found never throws', () async {
+      await wipeExportFiles(
+        () async => throw const FileSystemException('no temp dir'),
+        ExportShareTracker(now: () => now),
+      );
+    });
+  });
 }

@@ -9,6 +9,7 @@ import 'package:shared_storage/shared_storage.dart';
 import 'package:shared_ui/shared_ui.dart';
 
 import '../backup/backup_directory.dart';
+import '../export_files/export_directory.dart';
 import '../localization/app_locale_provider.dart';
 import '../localization/device_locales_provider.dart';
 import '../localization/language.dart';
@@ -99,6 +100,13 @@ final deleteAllDataProvider = Provider<Future<DeleteAllResult> Function()>((
     // never fails the wipe: it is best effort and must not change the timing of
     // the reset below.
     unawaited(_removeExportLeftover(ref.read(backupDirectoryProvider)));
+    // ZOD-XLS-011: so do the Excel export files, once no share sheet is open.
+    unawaited(
+      wipeExportFiles(
+        ref.read(exportDirectoryProvider),
+        ref.read(exportShareTrackerProvider),
+      ),
+    );
     var settingsCleared = settingsStore == null;
     try {
       Object? settingsBug;
