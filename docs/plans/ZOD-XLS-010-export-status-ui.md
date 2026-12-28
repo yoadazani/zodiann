@@ -28,7 +28,7 @@
 - **D4 Errors.** `ExportFailure` = `storageFull`, `unsupported` (an `XlsxExportException`), `unexpected` (anything else, also reported through `FlutterError.reportError`). Each maps to one ARB message with cause and remedy; the storage text is the design's "not enough storage space. Free some space and try again."
 - **D5 Texts of the file.** Sheet names and texts use the package defaults (English, left to right). ZOD-XLS-016 localizes them; the toast strings are localized now.
 - **D6 Dependency.** `shared_export_xlsx` moves to `dependencies` in `apps/astro_mobile/pubspec.yaml` (imported from `lib`), then the full closure audit is repeated.
-- **D7 Input and time.** `nowUtc = squareClockProvider()` (UTC); `config = squareConfigFromState(state, id: 'export', name: exportFileName(state.mode, state.size), nowUtc: nowUtc)`; `input = SquareSheetInput.fromConfig(config, zone: zone)` with `zone` from `squareTimeZoneProvider`; `exportedAt = localWallClock(nowUtc, zone)` (UTC-flagged wall fields, as `buildExportWorkbook` requires). An `ArgumentError` from the builder or `fromConfig` is a programming error and maps to `unexpected`.
+- **D7 Input and time.** `nowUtc = ref.read(squareClockProvider)()` (UTC); `config = squareConfigFromState(state, id: 'export', name: exportFileName(state.mode, state.size), nowUtc: nowUtc)`; `input = SquareSheetInput.fromConfig(config, zone: zone)` with `zone` from `squareTimeZoneProvider`; `exportedAt = localWallClock(nowUtc, zone)` (UTC-flagged wall fields, as `buildExportWorkbook` requires). An `ArgumentError` from the builder or `fromConfig` is a programming error and maps to `unexpected`.
 - **D8 Status and release.** Criterion 1 (T-UI-5, a saved file that opens in Excel) needs the real file and is closed by ZOD-XLS-011, as decided (seam only). Task status: "Implemented, host and device verified; criterion 1 open until ZOD-XLS-011"; criteria 2 and 3 are ticked. ZOD-XLS-011 proceeds from this branch's seam. Because the default `PendingExportDelivery` shows "Saved" with no file behind it, **this work must not ship in a release before ZOD-XLS-011**: state it in a comment on `PendingExportDelivery` and `exportDeliveryProvider`, in PROGRESS Blockers and in the ZOD-XLS-011 Note.
 - **D9 Dispose safety.** `run` reads the toast controller, delivery, builder, state, zone, clock and localizations **before the first `await`**; after any `await` it touches only those captured objects and `ref.mounted` (for the in-flight flag). The toast controller's disposed handling (`show` returns an inactive handle, `update` returns false) makes the captured controller safe. Localizations are captured at tap time; a locale change during an export leaves that export's texts in the old language (accepted).
 
@@ -97,7 +97,7 @@ Flow of `run(l)`: return at once if the state is `true`; set it `true` synchrono
 **Files:** modify `app_shell.dart` (convert to `ConsumerStatefulWidget`; the Export `ZodiannTopBarAction.onPressed` is `inFlight ? null : () => unawaited(ref.read(exportControllerProvider.notifier).run(l))`), `apps/astro_mobile/pubspec.yaml`, `docs/privacy/dependency-audit.md`, `docs/licensing/third-party-inventory.md`; tests `apps/astro_mobile/test/navigation/top_bar_shell_test.dart`, `apps/astro_mobile/test/export/export_button_test.dart`, `test/architecture/export_guards_test.dart`. The pubspec move, the wiring and the ledgers are **one commit**, because the dependency, closure and inventory architecture tests fail until the ledgers match.
 
 - [ ] **Step 1: Failing tests:** on the Square route the Export action is enabled; tapping it with a pending fake builder shows the preparing toast (tests use `pump(Duration)`, not `pumpAndSettle`), the button's `onPressed` is null (non-interactive, semantics disabled) and a second tap does nothing; after completion the saved toast shows and the button is enabled; other routes have no Export action; existing shell tests keep passing with the consumer shell. `export_guards_test.dart`: `lib/src/export/` imports neither `share_plus`, `dart:io` nor `path_provider`; the app does not import `buildExportWorkbook` (only `buildExportBytes`); `apps/astro_mobile/pubspec.yaml` lists `shared_export_xlsx` under `dependencies`, not `dev_dependencies`.
-- [ ] **Step 2:** run, FAIL. **Step 3:** implement; `flutter pub get`.
+- [ ] **Step 2:** run, FAIL. **Step 3:** implement; update the `AppShell` class doc (Export is enabled on the Square route and disabled while an export runs; Save stays disabled); `flutter pub get`.
 - [ ] **Step 4 (audit):** run `dart test test/architecture` and read the failing dependency, closure, inventory and licence-list tests by name; update the ledgers (the "not in the app closure" wording for `archive` 4.7.1 and `posix` 6.5.4) and the About licence tag for `archive` if the licence-list test requires it, until they pass. Confirm `archive` and `posix` in the resolved closure (`flutter pub deps --no-dev`) and build `flutter build apk --release` successfully; record versions, results and the commit. Then the whole `astro_mobile` suite.
 - [ ] **Step 5:** commit `feat(ZOD-XLS-010): wire the Export button and repeat the closure audit`.
 
@@ -125,10 +125,12 @@ Flow of `run(l)`: return at once if the state is `true`; set it `true` synchrono
 - I4 failure mapping contradiction: applied (Task 3; `FileSystemException` dropped).
 - I5 `finally` fallback: applied (Task 4, `ended` flag, test).
 - I6 wrong l10n test names: applied (Task 2).
-- I7 commit order leaves CI red: applied (Tasks 5 and 6 of the draft merged into Task 5).
+- I7 commit order leaves CI red: applied (the draft's Tasks 5 and 6 merged into Task 5, Step 4).
 - I8 `archive` not an app dependency: applied, option (a) (Task 6).
 - I9 "Saved" with no file: applied (D8, comments, PROGRESS Blockers, XLS-011 Note); no CI marker is possible before ZOD-XLS-011.
 - M1-M4: applied (D9, `unawaited`, dispose test, device mechanism).
 - U1 status while criterion 1 stays open: settled by the owner's seam-only decision (D8); XLS-011 proceeds from this branch's seam.
 
-**Round 2:** pending.
+- M5, M6 (round 2): applied.
+
+**Round 2 (focused):** verdict Approve; no Critical or Important findings; all round-1 findings confirmed resolved. M5 (stale task number in this log) and M6 (update the AppShell class doc in Task 5 Step 3) applied.
