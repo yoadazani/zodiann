@@ -91,4 +91,4 @@ Verdict: needs user decision (D1 only). No Critical finding.
 
 ### Round 2 (focused)
 
-_Pending._
+Verdict: approve. I1, M1 and M2 confirmed resolved; no new finding; stale-wording sweep clean (the only locale mentions are the intended ones). D1 remains open for the owner (reviewer recommends `datetime`).
