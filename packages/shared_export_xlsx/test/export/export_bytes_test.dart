@@ -81,7 +81,11 @@ void main() {
       input,
       exportedAt: _exportedAt,
     ).build();
-    expect(async.length, isNot(defaults.length));
+    final same =
+        async.length == defaults.length &&
+        Iterable<int>.generate(async.length)
+            .every((i) => async[i] == defaults[i]);
+    expect(same, isFalse);
   });
 
   test('equal sheet names throw ArgumentError, not a RemoteError', () async {

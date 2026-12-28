@@ -15,7 +15,10 @@
 //   XLS009 frames <n> export|baseline <json>
 //
 // The rules, fixed in docs/plans/ZOD-XLS-009-export-performance-budget.md
-// (D5): on the build and raster threads p99 <= 16 ms and worst <= 32 ms, and
+// (D5, as the owner amended it after the phone diagnosis: see "Implementation
+// notes" there; the amended gate judges the build thread alone against the
+// absolute rule and the raster thread and the gaps against the idle windows):
+// the original rule was, on the build and raster threads p99 <= 16 ms and worst <= 32 ms, and
 // the export window's worst interval <= max(33.4 ms, that pair's baseline
 // worst interval), with no more intervals over 33.4 ms than the baseline.
 //
@@ -201,8 +204,8 @@ void main() {
       final spinner = GlobalKey<SpinnerState>();
       await tester.pumpWidget(Spinner(key: spinner));
 
-      // Runs [body] with the animation going, collects the frames from 100 ms
-      // before it to its end, then stops the animation so no frame outside the
+      // Runs [body] with the animation going (after 100 ms of warm-up), collects
+      // the frames from the last one before the call to the end of the body, then stops the animation so no frame outside the
       // window is drawn.
       // The vsync time of the latest frame drawn (the engine clock of
       // FrameTiming.vsyncStart), so a window keeps only its own frames: the
@@ -223,7 +226,10 @@ void main() {
         spinner.currentState!.start();
         await tester.pump();
         await Future<void>.delayed(const Duration(milliseconds: 100));
-        final from = lastFrameMicros;
+        // The engine's frame time is the vsync target, about one frame after the
+        // frame's vsyncStart: step back one 60 Hz frame and a margin so the last
+        // frame before the call is kept and a freeze at the call is an interval.
+        final from = lastFrameMicros - 20000;
         final sw = Stopwatch()..start();
         await body();
         final length = sw.elapsed;
@@ -238,7 +244,10 @@ void main() {
                 t.timestampInMicroseconds(FramePhase.vsyncStart) <= to)
               t,
         ];
-        _print('window frames raw ${timings.length} kept ${inside.length}');
+        _print(
+          'window frames raw ${timings.length} kept ${inside.length} '
+          'lead ${inside.isEmpty ? 0 : inside.first.timestampInMicroseconds(FramePhase.vsyncStart) - from} us after the start point',
+        );
         return (inside, length);
       }
 

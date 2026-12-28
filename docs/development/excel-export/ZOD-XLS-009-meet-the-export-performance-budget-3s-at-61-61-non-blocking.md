@@ -40,7 +40,7 @@ No direct design reference applies to the computation; the resulting UI (disable
 
 ## Notes
 
-Measured on the Galaxy A51 (profile build): the slowest of 36 runs was 1,010 ms. Criterion 2 was judged with the owner's amended gate (the UI thread inside the rule, the raster thread and gaps no worse than idle): see `docs/spikes/ZOD-XLS-009-export-performance.md`.
+Measured on the Galaxy A51 (profile build): the slowest of 54 runs was 1,010 ms. Criterion 2 was judged with the owner's amended gate (the UI thread inside the rule, the raster thread and gaps no worse than idle): see `docs/spikes/ZOD-XLS-009-export-performance.md`.
 
 ---
 
