@@ -1,0 +1,78 @@
+launches by pid order: 6
+L  variant pair | kind   frames  UIp99 UIworst  Rp99 Rworst  worstGap n>33.4 | passes: UIp99<=16 UIw<=32 Rp99<=16 Rw<=32 gap<=33.4
+L1 export(old name)  2 | export    300   3.6  12.0  18.5  24.4  33.3   0 | Y Y - Y Y
+L1 export(old name)  2 | baseline  288   3.0   7.5  26.7  72.0  67.0   2 | Y Y - - -
+L1 export(old name)  3 | export    304   3.6  18.1  16.9  18.8  33.3   0 | Y Y - Y Y
+L1 export(old name)  3 | baseline  296   3.0   3.3  16.7  26.4  33.4   1 | Y Y - Y -
+L2 export(old name)  1 | export    178   6.2  11.0  23.5  36.6  33.3   0 | Y Y - - Y
+L2 export(old name)  1 | baseline  179   1.9   2.2  11.1  11.8  16.7   0 | Y Y Y Y Y
+L2 export(old name)  2 | export    177   3.9   7.3  20.4  31.7  33.3   0 | Y Y - Y Y
+L2 export(old name)  2 | baseline  178   2.0   3.7  16.0  19.1  16.7   0 | Y Y Y Y Y
+L2 export(old name)  3 | export    179   7.6  10.4  11.6  12.0  16.7   0 | Y Y Y Y Y
+L2 export(old name)  3 | baseline  179   3.3   3.6  14.6  15.4  16.7   0 | Y Y Y Y Y
+L3 export(old name)  1 | export    177   4.0  15.8  24.3  27.0  16.8   0 | Y Y - Y Y
+L3 export(old name)  1 | baseline  176   2.8   3.5  19.6  26.4  33.4   1 | Y Y - Y -
+L3 export(old name)  2 | export    176   4.2  18.0  22.0  52.5  50.3   2 | Y Y - - -
+L3 export(old name)  2 | baseline  177   2.5   3.2  20.0  26.3  33.4   0 | Y Y - Y Y
+L3 export(old name)  3 | export    178   2.6  15.6  13.2  15.8  16.7   0 | Y Y Y Y Y
+L3 export(old name)  3 | baseline  177   3.0   3.4  11.2  12.9  16.7   0 | Y Y Y Y Y
+L4 export            1 | export    174   4.1   6.6  11.7  12.1  16.7   0 | Y Y Y Y Y
+L4 export            1 | baseline  172   2.1   3.4  18.8  19.5  16.7   0 | Y Y - Y Y
+L4 export            2 | export    176   3.6  12.4  17.6  27.7  16.7   0 | Y Y - Y Y
+L4 export            2 | baseline  172   2.9   3.9  25.1  40.9  50.1   2 | Y Y - - -
+L4 export            3 | export    174   7.7  14.8  11.9  29.0  33.7   1 | Y Y Y Y -
+L4 export            3 | baseline  175   2.8   3.6  13.3  17.6  16.7   0 | Y Y Y Y Y
+L4 export            4 | export    174   6.7  12.9  12.7  13.7  16.8   0 | Y Y Y Y Y
+L4 export            4 | baseline  174   1.5   2.2  20.0  22.1  16.7   0 | Y Y - Y Y
+L4 export            5 | export    174  12.6  22.7  20.9  25.9  16.7   0 | Y Y - Y Y
+L4 export            5 | baseline  174   2.4  13.7  11.3  11.7  16.8   0 | Y Y Y Y Y
+L4 export            6 | export    174   6.1  16.5  11.6  11.9  16.7   0 | Y Y Y Y Y
+L4 export            6 | baseline  176   1.8   2.1  11.5  11.6  16.8   0 | Y Y Y Y Y
+L4 spin              1 | export    145   1.3   1.4  19.8  20.4  16.7   0 | Y Y - Y Y
+L4 spin              1 | baseline  144   1.1   1.5  20.4  21.4  16.7   0 | Y Y - Y Y
+L4 spin              2 | export    144   1.7   3.2  10.8  17.3  16.7   0 | Y Y Y Y Y
+L4 spin              2 | baseline  142   2.0   3.9  19.2  57.2  50.5   1 | Y Y - - -
+L4 spin              3 | export    142   1.1   2.0  21.6  36.3  33.3   0 | Y Y - - Y
+L4 spin              3 | baseline  143   2.0   2.0  19.4  20.5  16.7   0 | Y Y - Y Y
+L4 spin              4 | export    143   2.0   4.5  10.5  10.6  16.8   0 | Y Y Y Y Y
+L4 spin              4 | baseline  143   1.7   2.2  11.2  11.4  16.7   0 | Y Y Y Y Y
+L4 spin              5 | export    144   3.0   4.3  11.0  11.2  16.7   0 | Y Y Y Y Y
+L4 spin              5 | baseline  144   3.5   3.6  16.2  18.1  16.7   0 | Y Y - Y Y
+L4 spin              6 | export    144   1.2   1.7  11.1  11.2  16.8   0 | Y Y Y Y Y
+L4 spin              6 | baseline  145   3.3   3.6  12.9  14.4  16.8   0 | Y Y Y Y Y
+L5 export            1 | export    182   7.5  14.0  10.8  12.3  16.7   0 | Y Y Y Y Y
+L5 export            1 | baseline  182   2.3   3.4  11.1  11.4  16.7   0 | Y Y Y Y Y
+L5 export            2 | export    174   3.9  14.7  20.8  23.0  16.8   0 | Y Y - Y Y
+L5 export            2 | baseline  172   2.0   3.3  19.2  43.6  50.3   1 | Y Y - - -
+L5 export            3 | export    170   4.2  15.7  20.3  44.5  50.0   1 | Y Y - - -
+L5 export            3 | baseline  173   3.4   6.5  11.9  13.9  16.8   0 | Y Y Y Y Y
+L5 export            4 | export    174   6.4  17.4  11.3  14.6  33.3   0 | Y Y Y Y Y
+L5 export            4 | baseline  175   2.9   3.2  19.7  26.7  16.7   0 | Y Y - Y Y
+L5 export            5 | export    174   9.5  13.5  18.3  26.5  33.4   1 | Y Y - Y -
+L5 export            5 | baseline  170   1.3   1.7  20.6  89.5 100.4   1 | Y Y - - -
+L5 export            6 | export    178   3.1   4.2  11.8  12.9  16.7   0 | Y Y Y Y Y
+L5 export            6 | baseline  179   1.3   2.3  11.2  11.4  16.8   0 | Y Y Y Y Y
+L5 bytes             1 | export    177   6.4  13.7  19.6  30.5  16.7   0 | Y Y - Y Y
+L5 bytes             1 | baseline  176   1.5   1.7  11.1  12.6  16.7   0 | Y Y Y Y Y
+L5 bytes             2 | export    175   5.7   9.5  11.8  12.8  33.3   0 | Y Y Y Y Y
+L5 bytes             2 | baseline  176   1.5   2.0   3.0   3.1  16.8   0 | Y Y Y Y Y
+L5 bytes             3 | export    173   7.0  17.3   3.8   6.6  33.3   0 | Y Y Y Y Y
+L5 bytes             3 | baseline  173   1.2   1.6  19.3  23.3  16.7   0 | Y Y - Y Y
+L5 bytes             4 | export    176   3.4   6.8  11.9  12.1  16.7   0 | Y Y Y Y Y
+L5 bytes             4 | baseline  173   2.1   3.6  21.7  31.3  33.3   0 | Y Y - Y Y
+L5 bytes             5 | export    175   6.8  18.4  12.0  17.2  33.3   0 | Y Y Y Y Y
+L5 bytes             5 | baseline  172   2.2   3.5  33.2  49.6  50.0   3 | Y Y - - -
+L5 bytes             6 | export    179   3.8   6.3  11.7  18.4  16.8   0 | Y Y Y Y Y
+L5 bytes             6 | baseline  178   1.3   2.7  11.0  16.6  16.7   0 | Y Y Y Y Y
+L6 export            1 | export    179   4.5  12.4  24.5  31.2  33.5   2 | Y Y - Y -
+L6 export            1 | baseline  181   3.4   3.8  11.1  22.5  16.8   0 | Y Y Y Y Y
+L6 export            2 | export    175   5.5  17.5  22.8  38.7  50.0   1 | Y Y - - -
+L6 export            2 | baseline  177   2.5   2.8  19.0  28.9  33.4   0 | Y Y - Y Y
+L6 export            3 | export    174   3.4  15.5  21.6  27.3  16.8   0 | Y Y - Y Y
+L6 export            3 | baseline  172   3.5   4.3  19.9  26.0  33.4   0 | Y Y - Y Y
+L6 export            4 | export    180   4.8  11.4  18.0  23.3  16.7   0 | Y Y - Y Y
+L6 export            4 | baseline  178   1.2   1.3  11.6  50.1  50.1   1 | Y Y Y - -
+L6 export            5 | export    176  11.4  13.9  12.3  12.8  16.7   0 | Y Y Y Y Y
+L6 export            5 | baseline  177   1.5   1.5  11.2  11.2  16.7   0 | Y Y Y Y Y
+L6 export            6 | export    175   5.5   6.2  20.9  33.5  33.3   0 | Y Y - - Y
+L6 export            6 | baseline  169   3.5   4.4  23.4  90.0  83.4   3 | Y Y - - -
