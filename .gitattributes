@@ -9,3 +9,6 @@ packages/shared_ui/test/goldens/images/** binary
 
 # ZOD-XLS-009: the phone logs are evidence, kept byte for byte as captured (CRLF from adb on Windows).
 docs/spikes/ZOD-XLS-009-evidence/raw-logs/** -text
+
+# ZOD-XLS-009 frame study: the phone logs are evidence, kept byte for byte as captured.
+docs/spikes/ZOD-XLS-009-frame-study/**/raw-logs/** -text
