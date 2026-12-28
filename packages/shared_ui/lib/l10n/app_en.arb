@@ -720,6 +720,26 @@
   "@toastDismiss": {
     "description": "The accessible name of the action that closes a finished toast (ZOD-NFR-001)."
   },
+  "exportPreparing": "Preparing {name}",
+  "@exportPreparing": {
+    "description": "Export toast while the Excel file is built (EX-6; components sheet Feedback; ZOD-XLS-010).",
+    "placeholders": { "name": { "type": "String", "example": "gann-square-of-nine_dates_17x17.xlsx" } }
+  },
+  "exportSaved": "Saved {name}",
+  "@exportSaved": {
+    "description": "Export toast when the file is ready (EX-6; ZOD-XLS-010).",
+    "placeholders": { "name": { "type": "String", "example": "gann-square-of-nine_dates_17x17.xlsx" } }
+  },
+  "exportShare": "Share",
+  "@exportShare": { "description": "The Share action of the saved export toast (EX-6, EX-7; ZOD-XLS-010)." },
+  "exportCanceled": "Export canceled",
+  "@exportCanceled": { "description": "Export toast when the user closed the save step (EX-6; ZOD-XLS-010)." },
+  "exportErrorStorage": "Export failed: not enough storage space. Free some space and try again.",
+  "@exportErrorStorage": { "description": "Export error toast, storage full: cause and remedy (EX-6; components sheet Feedback; ZOD-XLS-010)." },
+  "exportErrorUnsupported": "Export failed: this square can't be written to an Excel file. Change its anchor or size and try again.",
+  "@exportErrorUnsupported": { "description": "Export error toast, the square holds a value the file cannot (an anchor before 1900, a range past Excel's last date, an unsupported spiral): cause and remedy (EX-6; ZOD-XLS-010)." },
+  "exportErrorUnexpected": "Export failed: something went wrong while building the file. Try again.",
+  "@exportErrorUnexpected": { "description": "Export error toast, any other failure: cause and remedy (EX-6; ZOD-XLS-010)." },
   "crossingsNone": "No crossings match these filters.",
   "@crossingsNone": {
     "description": "In place of the rows when the search found none. Not in the kit: an owner-approved exception, 2026-12-07 (ZOD-WHL-021)."

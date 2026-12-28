@@ -990,6 +990,48 @@ abstract class ZodiannLocalizations {
   /// **'Dismiss'**
   String get toastDismiss;
 
+  /// Export toast while the Excel file is built (EX-6; components sheet Feedback; ZOD-XLS-010).
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing {name}'**
+  String exportPreparing(String name);
+
+  /// Export toast when the file is ready (EX-6; ZOD-XLS-010).
+  ///
+  /// In en, this message translates to:
+  /// **'Saved {name}'**
+  String exportSaved(String name);
+
+  /// The Share action of the saved export toast (EX-6, EX-7; ZOD-XLS-010).
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get exportShare;
+
+  /// Export toast when the user closed the save step (EX-6; ZOD-XLS-010).
+  ///
+  /// In en, this message translates to:
+  /// **'Export canceled'**
+  String get exportCanceled;
+
+  /// Export error toast, storage full: cause and remedy (EX-6; components sheet Feedback; ZOD-XLS-010).
+  ///
+  /// In en, this message translates to:
+  /// **'Export failed: not enough storage space. Free some space and try again.'**
+  String get exportErrorStorage;
+
+  /// Export error toast, the square holds a value the file cannot (an anchor before 1900, a range past Excel's last date, an unsupported spiral): cause and remedy (EX-6; ZOD-XLS-010).
+  ///
+  /// In en, this message translates to:
+  /// **'Export failed: this square can\'t be written to an Excel file. Change its anchor or size and try again.'**
+  String get exportErrorUnsupported;
+
+  /// Export error toast, any other failure: cause and remedy (EX-6; ZOD-XLS-010).
+  ///
+  /// In en, this message translates to:
+  /// **'Export failed: something went wrong while building the file. Try again.'**
+  String get exportErrorUnexpected;
+
   /// In place of the rows when the search found none. Not in the kit: an owner-approved exception, 2026-12-07 (ZOD-WHL-021).
   ///
   /// In en, this message translates to:

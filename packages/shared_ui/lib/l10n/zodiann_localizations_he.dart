@@ -532,6 +532,34 @@ class ZodiannLocalizationsHe extends ZodiannLocalizations {
   String get toastDismiss => 'סגירה';
 
   @override
+  String exportPreparing(String name) {
+    return 'מכינים את $name';
+  }
+
+  @override
+  String exportSaved(String name) {
+    return '$name נשמר';
+  }
+
+  @override
+  String get exportShare => 'שיתוף';
+
+  @override
+  String get exportCanceled => 'הייצוא בוטל';
+
+  @override
+  String get exportErrorStorage =>
+      'הייצוא נכשל: אין מספיק מקום אחסון. פנו מקום ונסו שוב.';
+
+  @override
+  String get exportErrorUnsupported =>
+      'הייצוא נכשל: אי אפשר לכתוב את הריבוע הזה לקובץ אקסל. שנו את העוגן או הגודל ונסו שוב.';
+
+  @override
+  String get exportErrorUnexpected =>
+      'הייצוא נכשל: משהו השתבש בבניית הקובץ. נסו שוב.';
+
+  @override
   String get crossingsNone => 'אין מעברים שמתאימים לסינון.';
 
   @override

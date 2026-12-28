@@ -532,6 +532,34 @@ class ZodiannLocalizationsEn extends ZodiannLocalizations {
   String get toastDismiss => 'Dismiss';
 
   @override
+  String exportPreparing(String name) {
+    return 'Preparing $name';
+  }
+
+  @override
+  String exportSaved(String name) {
+    return 'Saved $name';
+  }
+
+  @override
+  String get exportShare => 'Share';
+
+  @override
+  String get exportCanceled => 'Export canceled';
+
+  @override
+  String get exportErrorStorage =>
+      'Export failed: not enough storage space. Free some space and try again.';
+
+  @override
+  String get exportErrorUnsupported =>
+      'Export failed: this square can\'t be written to an Excel file. Change its anchor or size and try again.';
+
+  @override
+  String get exportErrorUnexpected =>
+      'Export failed: something went wrong while building the file. Try again.';
+
+  @override
   String get crossingsNone => 'No crossings match these filters.';
 
   @override
