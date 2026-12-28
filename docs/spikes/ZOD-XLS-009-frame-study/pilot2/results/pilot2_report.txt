@@ -1,0 +1,55 @@
+== 1. Line integrity
+XLS009S lines: 1134
+PASS  no payload reaches the 1,023-character cut  (longest 900)
+PASS  no payload passes the 900-character guard  (longest 900)
+PASS  no duplicate lines  (duplicates 0)
+PASS  every line is of a known kind
+PASS  exactly one config line and one end line, and the end line is the last
+config: {"mode":"pilot","blocks":18,"seed":90009,"windowUs":2000000,"leadUs":20000,"gapMs":1500,"warmupMs":3000,"exportsPerWindow":1,"coldBlocks":1,"scheduleBlocks":19,"maxRecords":25,"maxLineChars":900,"frameFields":5}
+end:    {"frames":12228,"frameLines":585,"framesCrc":993644311,"ftimes":12229,"ftimeLines":490,"ftimesCrc":965665196,"windows":57,"lateCallbacks":282,"swTotalUs":204801219}
+PASS  frames: every line decodes (count, checksum, integers)  (585 lines)
+PASS  frames: chunks contiguous from 0, none missing or duplicated  (585 chunks, 585 lines)
+PASS  frames: line count equals the end line  (585 vs 585)
+PASS  frames: record total equals the end line  (12228 vs 12228)
+PASS  frames: checksum equals the end line  (993644311 vs 993644311)
+PASS  frames: at most 25 records per line
+PASS  ftimes: every line decodes (count, checksum, integers)  (490 lines)
+PASS  ftimes: chunks contiguous from 0, none missing or duplicated  (490 chunks, 490 lines)
+PASS  ftimes: line count equals the end line  (490 vs 490)
+PASS  ftimes: record total equals the end line  (12229 vs 12229)
+PASS  ftimes: checksum equals the end line  (965665196 vs 965665196)
+PASS  ftimes: at most 25 records per line
+PASS  window lines: count equals the end line and the config schedule, indices 0..n-1  (57)
+PASS  counters: lateCallbacks is reported and swTotalUs present  (lateCallbacks 282 (frame callbacks after recording stopped; not in the totals))
+
+== 2. Frame records
+PASS  frameNumber strictly increasing
+PASS  vsyncStart non-decreasing
+PASS  callback frame times non-decreasing
+PASS  every record has positive build and raster time and a raster finish after the vsync
+unreported frames (frameNumber gaps; every record is present, so these are frames FrameTiming never reported): 40 gaps, 51 frames of 12279 (0.42%). REPORTED, not a capture failure, never imputed.
+  hypothesis check (not a finding): the frame before a gap finished raster this many ms after the next vsync slot began: median 20.8 ms over the gaps, against -3.5 ms over all frames; before a gap the raster time was over 16 ms in 11 of 40, over all frames in 20.6%
+  skipped per gap: {"1":31,"2":7,"3":2}
+callback frames 12229, FrameTiming records 12228, unreported by frameNumber 51: callbacks minus (records + unreported) = -50 (informational: no expected value is defined for it, and it is not claimed to reconcile)
+PASS  FrameTiming records reach past the end of the last window (a record with vsyncStart after t0 + windowUs)
+
+== 3. Clock alignment
+frame time minus Stopwatch: slope 1.35 us per s, over 205 s = 276 us total; range 184975 us (late callbacks make it wide)
+PASS  engine clock and Stopwatch agree within 1 ms over the launch (a technical tolerance for this check, not an acceptance threshold)
+callback frame time minus the nearest vsyncStart: n 12182; p5 -41 median 13 p95 69 us; first decile median 13 us, last decile median 12 us
+PASS  callback frame time and vsyncStart stay in phase within 1 ms, and do not drift by more than 1 ms between the first and last tenth (technical tolerance)
+
+== 4. Windows (rule: frames with vsyncStart in [t0 - leadUs, t0 + windowUs]; valid only if a frame lies in [t0 - leadUs, t0])
+PASS  every window has a FrameTiming record with vsyncStart in [t0 - leadUs, t0] (the frame before the call)  (57 of 57; failing windows none)
+FAIL  every window has an earlier callback frame in [t0 - leadUs, t0)  (56 of 57)
+lead frames per window (FrameTiming): min 1 max 2; frames kept per window: min 119 max 122; callback frames per window: min 119 max 122
+FAIL  window length by Stopwatch is the nominal length within 5 ms  (1999444 to 2007799 us)
+PASS  every export finished inside windowUs - 500 ms (plan)  (945 to 1052 ms over 19 exports; cold 999 ms)
+unreported frames inside windows (counts, for the validity record): export windows 8 over 19 windows, idle windows 16 over 38 windows; windows containing at least one: 5I 6I 8E 11E 17I 21I 27E 28I 32I 35I 37E 38I 39I 42I 46I 51E 52I
+
+== 5. Schedule
+PASS  every block has 3 windows, exactly one export, in its printed order  (19 blocks)
+PASS  the analysed blocks use the three orders equally often  ({"EII":6,"IIE":6,"IEI":6}; cold block IEI)
+PASS  windows are monotonic and the gaps are the nominal 1.5 s within 10 ms  (1500482 to 1503642 us)
+
+== OVERALL: FAILED: 2 check(s): every window has an earlier callback frame in [t0 - leadUs, t0) | window length by Stopwatch is the nominal length within 5 ms

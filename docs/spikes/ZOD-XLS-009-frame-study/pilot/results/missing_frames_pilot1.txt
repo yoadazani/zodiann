@@ -1,0 +1,19 @@
+gaps inside intact runs: 36; skipped frame numbers: 44
+skipped per gap: {"1":29,"2":6,"3":1}
+skipped frames by where they fall (previous frame in window): {"outside":17,"I window":27}
+window time: E 38 s, I 76 s of 2 s windows; the rest of the launch is gaps and warm-up
+interval between the neighbours (ms): median 33.4, min 33.3, max 66.7 (one frame is 16.7)
+callback frames between the neighbours: {"1":36} ; strictly between the neighbours, the normal count equals the skipped count (one callback per skipped slot)
+raster time (ms) of the frame before the gap: median 14.4, over 16 ms in 13 of 36; of all frames 16.6% exceed 16 ms
+{"chunk":0,"prevFn":3,"skipped":1,"dtMs":33.306,"cbsBetween":1,"prevRasterMs":11.4,"prevBuildMs":0.811,"nextRasterMs":2.498,"window":"gap/warm"}
+{"chunk":0,"prevFn":9,"skipped":1,"dtMs":33.308,"cbsBetween":1,"prevRasterMs":33.236,"prevBuildMs":1.208,"nextRasterMs":10.072,"window":"gap/warm"}
+{"chunk":0,"prevFn":11,"skipped":1,"dtMs":33.383,"cbsBetween":1,"prevRasterMs":10.072,"prevBuildMs":5.854,"nextRasterMs":43.305,"window":"gap/warm"}
+{"chunk":0,"prevFn":14,"skipped":2,"dtMs":49.945,"cbsBetween":1,"prevRasterMs":7.938,"prevBuildMs":0.847,"nextRasterMs":5.585,"window":"gap/warm"}
+{"chunk":17,"prevFn":712,"skipped":1,"dtMs":33.304,"cbsBetween":1,"prevRasterMs":4.796,"prevBuildMs":3.522,"nextRasterMs":7.95,"window":"2Ic"}
+{"chunk":33,"prevFn":1352,"skipped":2,"dtMs":50.085,"cbsBetween":1,"prevRasterMs":19.467,"prevBuildMs":2.287,"nextRasterMs":14.079,"window":"5I"}
+{"chunk":35,"prevFn":1419,"skipped":1,"dtMs":33.415,"cbsBetween":1,"prevRasterMs":9.616,"prevBuildMs":3.43,"nextRasterMs":5.101,"window":"gap/warm"}
+{"chunk":57,"prevFn":2298,"skipped":1,"dtMs":33.391,"cbsBetween":1,"prevRasterMs":18.432,"prevBuildMs":2.214,"nextRasterMs":9.924,"window":"10I"}
+{"chunk":59,"prevFn":2399,"skipped":1,"dtMs":33.325,"cbsBetween":1,"prevRasterMs":12.607,"prevBuildMs":1.139,"nextRasterMs":11.257,"window":"10I"}
+{"chunk":67,"prevFn":2715,"skipped":1,"dtMs":33.403,"cbsBetween":1,"prevRasterMs":10.903,"prevBuildMs":3.744,"nextRasterMs":4.88,"window":"12I"}
+{"chunk":88,"prevFn":3540,"skipped":1,"dtMs":33.338,"cbsBetween":1,"prevRasterMs":15.936,"prevBuildMs":2.738,"nextRasterMs":4.636,"window":"gap/warm"}
+{"chunk":99,"prevFn":3990,"skipped":3,"dtMs":66.663,"cbsBetween":1,"prevRasterMs":21.284,"prevBuildMs":1.063,"nextRasterMs":19.444,"window":"18I"}

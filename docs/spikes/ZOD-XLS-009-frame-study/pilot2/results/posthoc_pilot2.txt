@@ -1,0 +1,14 @@
+== A. The frame before the call, by FrameTiming (a frame with vsyncStart in [t0 - 20000, t0 - 5000])
+windows with such a frame: 57 of 57; min 1 max 1
+  (the plain rule of the plan, a frame in [t0 - 20000, t0], is also met by the frame at t0 itself, so it is the weaker of the two)
+
+== B. Callback frame times against FrameTiming records (matched within 2 ms)
+callbacks with no FrameTiming record: 47; FrameTiming records with no callback: 46; callbacks 12229, records 12228
+  callbacks without a record that fall inside a window: 19; records without a callback inside a window: 20
+
+== C. Window lengths by Stopwatch (the nominal length is 2,000,000 us)
+minus nominal: min -556 max 7799 us; windows over +5000: 4I (+7799), 26I (+7709)
+  the frames of a window are chosen by the engine-clock constant t0 + 2,000,000 us, not by this measured length; idle windows are a plain timer, exports end at 945 to 1052 ms and then the timer
+
+== D. Unreported frames per window type (counts, validity record only)
+export windows: 8 unreported frames over 19 windows; idle windows: 16 over 38; gaps outside any window: 27 frames
