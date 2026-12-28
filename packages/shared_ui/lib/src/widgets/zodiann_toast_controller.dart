@@ -21,6 +21,17 @@ class ZodiannToastSpec {
        dismissLabel = null,
        onDismissed = null;
 
+  /// Export preparing when the work reports no fraction (the export build
+  /// cannot): an indeterminate bar, no action, not dismissible. Its owner ends
+  /// it like any progress toast.
+  const ZodiannToastSpec.preparingIndeterminate({required this.message})
+    : kind = ZodiannToastKind.progress,
+      progress = null,
+      actionLabel = null,
+      onAction = null,
+      dismissLabel = null,
+      onDismissed = null;
+
   /// A long computation: a progress bar and a Stop action, not dismissible.
   const ZodiannToastSpec.computing({
     required this.message,

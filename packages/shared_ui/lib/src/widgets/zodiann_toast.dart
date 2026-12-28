@@ -31,8 +31,9 @@ enum ZodiannToastKind {
 /// and positions toasts and owns their lifetime; every string comes from the
 /// caller (L-8), as with `ZodiannBanner`.
 ///
-/// A [ZodiannToastKind.progress] toast shows [progress] (0 to 1) and cannot be
-/// dismissed. Any other kind may pass [onDismiss] (with its [dismissLabel]):
+/// A [ZodiannToastKind.progress] toast shows [progress] (0 to 1), or an
+/// indeterminate bar when [progress] is null (an export reports no fraction),
+/// and cannot be dismissed. Any other kind may pass [onDismiss] (with its [dismissLabel]):
 /// the dot and message are then the dismiss control (tap, Enter, Space or a
 /// screen-reader activation); the action beside it is separate and never
 /// dismisses.
@@ -53,7 +54,7 @@ class ZodiannToast extends StatelessWidget {
     this.onDismiss,
   }) : assert(
          kind == ZodiannToastKind.progress
-             ? progress != null && progress >= 0 && progress <= 1
+             ? progress == null || (progress >= 0 && progress <= 1)
              : progress == null,
          'only a progress toast has a fraction, in 0 to 1',
        ),
@@ -76,7 +77,9 @@ class ZodiannToast extends StatelessWidget {
   /// The localized message.
   final String message;
 
-  /// The progress, 0 to 1; required for and only for [ZodiannToastKind.progress].
+  /// The progress, 0 to 1, for [ZodiannToastKind.progress] only; null there
+  /// means indeterminate (a segment slides along the track, or stands still
+  /// when the user asked for no animation).
   final double? progress;
 
   /// The trailing action's localized label (Stop, Share), or null for none.
@@ -136,10 +139,10 @@ class ZodiannToast extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(message, style: styles.small.copyWith(color: s.text)),
-                  if (progress case final p?) ...[
+                  if (kind == ZodiannToastKind.progress) ...[
                     const SizedBox(height: ZodiannSpace.s2),
                     _ProgressBar(
-                      fraction: p,
+                      fraction: progress,
                       track: s.surface3,
                       fill: s.accent,
                     ),
@@ -213,35 +216,109 @@ class ZodiannToast extends StatelessWidget {
 }
 
 /// The progress bar (kit.css `.progress`): a 3 px track with a start-aligned
-/// fill, no animation.
-class _ProgressBar extends StatelessWidget {
+/// fill. With a [fraction] the fill is that wide and does not move; with none
+/// (indeterminate) a segment slides along the track, and stands still at the
+/// start when animations are disabled.
+class _ProgressBar extends StatefulWidget {
   const _ProgressBar({
     required this.fraction,
     required this.track,
     required this.fill,
   });
 
-  final double fraction;
+  final double? fraction;
   final Color track;
   final Color fill;
 
   @override
-  Widget build(BuildContext context) => ClipRRect(
-    borderRadius: BorderRadius.circular(ZodiannSize.toastProgressRadius),
-    child: ColoredBox(
-      color: track,
-      child: SizedBox(
-        height: ZodiannSize.toastProgressHeight,
-        width: double.infinity,
-        child: Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: FractionallySizedBox(
-            widthFactor: fraction.isNaN ? 0 : fraction.clamp(0.0, 1.0),
-            heightFactor: 1,
-            child: DecoratedBox(decoration: BoxDecoration(color: fill)),
-          ),
+  State<_ProgressBar> createState() => _ProgressBarState();
+}
+
+class _ProgressBarState extends State<_ProgressBar>
+    with SingleTickerProviderStateMixin {
+  /// The sliding segment's width, as a fraction of the track.
+  static const double _segment = 0.3;
+
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1200),
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _sync();
+  }
+
+  @override
+  void didUpdateWidget(_ProgressBar old) {
+    super.didUpdateWidget(old);
+    _sync();
+  }
+
+  /// Runs the ticker only for an indeterminate bar with animations allowed.
+  void _sync() {
+    final animate =
+        widget.fraction == null && !MediaQuery.disableAnimationsOf(context);
+    if (animate) {
+      if (!_controller.isAnimating) _controller.repeat();
+    } else {
+      _controller.stop();
+      _controller.value = 0;
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final fraction = widget.fraction;
+    return ClipRRect(
+      key: fraction == null
+          ? const ValueKey('zodiann-toast-indeterminate-bar')
+          : null,
+      borderRadius: BorderRadius.circular(ZodiannSize.toastProgressRadius),
+      child: ColoredBox(
+        color: widget.track,
+        child: SizedBox(
+          height: ZodiannSize.toastProgressHeight,
+          width: double.infinity,
+          child: fraction == null
+              ? AnimatedBuilder(
+                  animation: _controller,
+                  // The segment's left edge runs from the track's start to its
+                  // end, so it stays inside the track (the track clips it).
+                  builder: (context, child) => Align(
+                    alignment: AlignmentDirectional(
+                      -1 + 2 * _controller.value,
+                      0,
+                    ),
+                    child: child,
+                  ),
+                  child: FractionallySizedBox(
+                    widthFactor: _segment,
+                    heightFactor: 1,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(color: widget.fill),
+                    ),
+                  ),
+                )
+              : Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: FractionallySizedBox(
+                    widthFactor: fraction.isNaN ? 0 : fraction.clamp(0.0, 1.0),
+                    heightFactor: 1,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(color: widget.fill),
+                    ),
+                  ),
+                ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
