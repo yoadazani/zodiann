@@ -1,0 +1,40 @@
+import 'dart:io';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:share_plus/share_plus.dart';
+
+import '../backup/backup_gateways.dart' show shareSheetAnchor;
+import '../export/export_delivery.dart' show ExportShareOutcome;
+
+/// The MIME type of an `.xlsx` file.
+const String xlsxMimeType =
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+
+/// The outcome the export reports for what `share_plus` [status] says (EX-7).
+///
+/// None of them is an error. A result the platform cannot report
+/// ([ShareResultStatus.unavailable]) counts as dismissed, so the Share action
+/// is armed again and the app never claims a share that may not have happened:
+/// [ExportShareOutcome.dismissed] can also mean "result unknown".
+ExportShareOutcome shareOutcomeOf(ShareResultStatus status) => switch (status) {
+  ShareResultStatus.success => ExportShareOutcome.shared,
+  ShareResultStatus.dismissed ||
+  ShareResultStatus.unavailable => ExportShareOutcome.dismissed,
+};
+
+/// Opens the system share sheet for an export file and completes when the sheet
+/// is closed (ZOD-XLS-011). The only place the app talks to `share_plus` for
+/// exports; tests override it.
+final Provider<Future<ExportShareOutcome> Function(File file)>
+shareExportFileProvider =
+    Provider<Future<ExportShareOutcome> Function(File file)>(
+      (ref) => (file) async {
+        final result = await SharePlus.instance.share(
+          ShareParams(
+            files: [XFile(file.path, mimeType: xlsxMimeType)],
+            sharePositionOrigin: shareSheetAnchor(),
+          ),
+        );
+        return shareOutcomeOf(result.status);
+      },
+    );
