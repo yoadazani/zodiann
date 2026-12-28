@@ -602,7 +602,8 @@ void main() {
   });
 
   group('contract', () {
-    test('a progress toast needs a fraction in 0 to 1 and cannot dismiss', () {
+    test('a progress toast has a fraction in 0 to 1 or none (indeterminate, '
+        'ZOD-XLS-010) and cannot dismiss', () {
       expect(
         () => ZodiannToast(
           kind: ZodiannToastKind.progress,
@@ -612,7 +613,11 @@ void main() {
         throwsAssertionError,
       );
       expect(
-        () => ZodiannToast(kind: ZodiannToastKind.progress, message: 'x'),
+        () => ZodiannToast(
+          kind: ZodiannToastKind.progress,
+          message: 'x',
+          progress: -0.1,
+        ),
         throwsAssertionError,
       );
       expect(

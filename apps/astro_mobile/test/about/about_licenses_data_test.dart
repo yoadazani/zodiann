@@ -313,8 +313,8 @@ dependencies:
       expect(names.toSet().length, names.length);
     });
 
-    test('the list is the 22 agreed tags, each with a licence id', () {
-      expect(kAboutLicenses.length, 22);
+    test('the list is the 23 agreed tags, each with a licence id', () {
+      expect(kAboutLicenses.length, 23);
       for (final t in kAboutLicenses) {
         expect(t.licenseId, isNotEmpty, reason: t.name);
         expect(t.label, '${t.name} \u00B7 ${t.licenseId}');

@@ -1,0 +1,184 @@
+import 'dart:async';
+
+import 'package:feature_square/feature_square.dart'
+    show
+        squareClockProvider,
+        squareConfigFromState,
+        squareStateProvider,
+        squareTimeZoneProvider;
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gann_core/gann_core.dart' show localWallClock;
+import 'package:shared_export_xlsx/shared_export_xlsx.dart'
+    show SquareSheetInput, buildExportBytes, exportFileName;
+import 'package:shared_ui/shared_ui.dart';
+
+import '../toast/toast.dart';
+import 'export_delivery.dart';
+import 'export_failure.dart';
+
+/// Builds the `.xlsx` bytes of [input]. The default is `buildExportBytes`, which
+/// runs the build on a background isolate (ARCH-1); tests override it.
+typedef ExportBuilder = Future<Uint8List> Function(
+  SquareSheetInput input, {
+  required DateTime exportedAt,
+});
+
+/// The app's [ExportBuilder].
+final Provider<ExportBuilder> exportBuilderProvider = Provider<ExportBuilder>(
+  (ref) =>
+      (input, {required exportedAt}) =>
+          buildExportBytes(input, exportedAt: exportedAt),
+);
+
+/// The Export button's export (ZOD-XLS-010; EX-6). The state is `true` while an
+/// export runs, which is what disables the button.
+///
+/// [run] snapshots the Square screen's state, builds the file on a background
+/// isolate, hands it to the [ExportDelivery] seam, and shows one toast that
+/// goes through preparing (an indeterminate bar: the build reports no
+/// fraction), then saved with a Share action, canceled, or an error with its
+/// cause and remedy. The build itself cannot be stopped, and nothing here
+/// pretends it can: the canceled state is the user closing the save step.
+final NotifierProvider<ExportController, bool> exportControllerProvider =
+    NotifierProvider<ExportController, bool>(ExportController.new);
+
+/// See [exportControllerProvider].
+class ExportController extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  /// Runs one export, with the toast texts of [l] (taken now: a change of
+  /// language during the export leaves this export's texts as they were).
+  ///
+  /// Does nothing while another export runs. Never throws: every failure ends
+  /// as the error toast, and an unexpected one is also reported.
+  ///
+  /// Everything the run needs is read before the first `await`, and afterwards
+  /// only those objects and [Ref.mounted] are touched, so a container disposed
+  /// mid-export (a test, a hot restart) cannot make it throw.
+  Future<void> run(ZodiannLocalizations l) async {
+    if (state) return;
+    state = true;
+    ZodiannToastHandle? handle;
+    var ended = false;
+    try {
+      final toast = ref.read(toastControllerProvider);
+      final delivery = ref.read(exportDeliveryProvider);
+      final builder = ref.read(exportBuilderProvider);
+      final square = ref.read(squareStateProvider);
+      final zone = ref.read(squareTimeZoneProvider);
+      final nowUtc = ref.read(squareClockProvider)();
+
+      final name = exportFileName(square.mode, square.size);
+      final input = SquareSheetInput.fromConfig(
+        squareConfigFromState(square, id: 'export', name: name, nowUtc: nowUtc),
+        zone: zone,
+      );
+      final h = handle = toast.show(
+        ZodiannToastSpec.preparingIndeterminate(
+          message: l.exportPreparing(name),
+        ),
+      );
+      final bytes = await builder(
+        input,
+        exportedAt: localWallClock(nowUtc, zone),
+      );
+      if (!ref.mounted) {
+        // The app is gone (its toast layer with it): hand nothing to the save
+        // step, which would leave a file nobody can offer.
+        ended = true;
+        return;
+      }
+      final file = ExportFile(name: name, bytes: bytes);
+      final saved = await delivery.save(file);
+      switch (saved) {
+        case ExportSaveOutcome.saved:
+          h.update(
+            ZodiannToastSpec.saved(
+              message: l.exportSaved(name),
+              shareLabel: l.exportShare,
+              onShare: () => unawaited(_share(delivery, file, h)),
+              dismissLabel: l.toastDismiss,
+            ),
+          );
+        case ExportSaveOutcome.canceled:
+          h.update(
+            ZodiannToastSpec.canceled(
+              message: l.exportCanceled,
+              dismissLabel: l.toastDismiss,
+            ),
+          );
+      }
+      ended = true;
+    } on Object catch (error, stack) {
+      final failure = exportFailureOf(error);
+      if (failure == ExportFailure.unexpected) _report(error, stack);
+      try {
+        _showError(handle, l, failure);
+        ended = true;
+      } on Object {
+        // The finally below ends the toast with the last resort.
+      }
+    } finally {
+      if (!ended) {
+        // A throw inside the success handling (such as a text lookup) left the
+        // preparing toast on screen, and its user cannot dismiss it.
+        try {
+          _showError(handle, l, ExportFailure.unexpected);
+        } on Object {
+          handle?.dismiss();
+        }
+      }
+      if (ref.mounted) state = false;
+    }
+  }
+
+  /// Offers [file] to the share sheet. A dismissed sheet is not an error (EX-7):
+  /// the action is armed again so the user can share once more.
+  Future<void> _share(
+    ExportDelivery delivery,
+    ExportFile file,
+    ZodiannToastHandle handle,
+  ) async {
+    try {
+      final outcome = await delivery.share(file);
+      if (outcome == ExportShareOutcome.dismissed) handle.rearmAction();
+    } on Object catch (error, stack) {
+      _report(error, stack);
+      handle.rearmAction();
+    }
+  }
+
+  void _showError(
+    ZodiannToastHandle? handle,
+    ZodiannLocalizations l,
+    ExportFailure failure,
+  ) {
+    final message = switch (failure) {
+      ExportFailure.storageFull => l.exportErrorStorage,
+      ExportFailure.unsupported => l.exportErrorUnsupported,
+      ExportFailure.unexpected => l.exportErrorUnexpected,
+    };
+    final spec = ZodiannToastSpec.error(
+      message: message,
+      dismissLabel: l.toastDismiss,
+    );
+    // No handle: the failure came before the toast was shown (the input could
+    // not be built), so there is no preparing toast to replace.
+    if (handle == null) {
+      ref.read(toastControllerProvider).show(spec);
+    } else {
+      handle.update(spec);
+    }
+  }
+
+  void _report(Object error, StackTrace stack) => FlutterError.reportError(
+    FlutterErrorDetails(
+      exception: error,
+      stack: stack,
+      library: 'Zodiann export',
+      context: ErrorDescription('while exporting the square'),
+    ),
+  );
+}

@@ -1,3 +1,5 @@
+import 'dart:async' show unawaited;
+
 import 'package:flutter/semantics.dart' show FocusSemanticEvent;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -5,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
 
 import '../app_version.dart';
+import '../export/export_controller.dart';
 import '../storage/storage_failure_banner.dart';
 import '../toast/toast.dart';
 import 'active_route.dart';
@@ -18,9 +21,10 @@ import 'warm_link.dart';
 /// `MediaQuery.paddingOf(context).top` itself.
 ///
 /// The shell maps [route] to its title, subtitle and actions; the bar itself
-/// knows nothing about routes. The Square actions are disabled until their
-/// tasks wire them (product-owner decision, Option B): Save in the
-/// saved-squares task, Export in the Excel task.
+/// knows nothing about routes. The Square's Save action is disabled until its
+/// task wires it (product-owner decision, Option B). Export runs the Excel
+/// export (ZOD-XLS-010): it is enabled on the Square route and non-interactive
+/// while an export runs (EX-6); see [exportControllerProvider].
 ///
 /// The hamburger opens the navigation drawer (ZOD-NAV-002): an overlay route
 /// on the root navigator (`showZodiannDrawer`), never part of this layout.
@@ -35,7 +39,7 @@ import 'warm_link.dart';
 /// The shell tracks whether the drawer is open, for the hamburger's spoken
 /// state, and gives the hamburger the focus back every time the drawer closes
 /// (NAV-6, ZOD-NAV-004).
-class AppShell extends StatefulWidget {
+class AppShell extends ConsumerStatefulWidget {
   const AppShell({super.key, required this.route, required this.child});
 
   /// The active screen.
@@ -45,10 +49,10 @@ class AppShell extends StatefulWidget {
   final Widget child;
 
   @override
-  State<AppShell> createState() => _AppShellState();
+  ConsumerState<AppShell> createState() => _AppShellState();
 }
 
-class _AppShellState extends State<AppShell> {
+class _AppShellState extends ConsumerState<AppShell> {
   final FocusNode _menuFocus = FocusNode(debugLabel: 'hamburger');
   bool _drawerOpen = false;
 
@@ -66,6 +70,7 @@ class _AppShellState extends State<AppShell> {
     final route = widget.route;
     final l = ZodiannLocalizations.of(context);
     final width = MediaQuery.sizeOf(context).width;
+    final exporting = ref.watch(exportControllerProvider);
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: PreferredSize(
@@ -89,7 +94,11 @@ class _AppShellState extends State<AppShell> {
                 icon: ZodiannIcons.download,
                 label: l.actionExportXlsx,
                 variant: ZodiannButtonVariant.primary,
-                onPressed: null,
+                onPressed: exporting
+                    ? null
+                    : () => unawaited(
+                        ref.read(exportControllerProvider.notifier).run(l),
+                      ),
               ),
             ],
             AppRoute.wheel ||

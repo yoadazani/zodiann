@@ -1,6 +1,6 @@
 // ZOD-NAV-001: the app shell puts the top bar over every route (NAV-1): the
-// route's title and subtitle, the Square actions (disabled until their tasks
-// wire them: product-owner decision, Option B), the hamburger (enabled since
+// route's title and subtitle, the Square actions (Save disabled until its task
+// wires it: product-owner decision, Option B; Export wired by ZOD-XLS-010), the hamburger (enabled since
 // ZOD-NAV-002: it opens the drawer), one bar for the app's lifetime, and
 // content scrolling beneath it.
 import 'package:astro_mobile/src/app.dart';
@@ -101,7 +101,8 @@ void main() {
   });
 
   testWidgets(
-    'Square has Save and Export, disabled; other screens have no actions',
+    'Square has Save (disabled) and Export (enabled); other screens have no '
+    'actions',
     (tester) async {
       await _pumpApp(tester);
       for (final route in AppRoute.values) {
@@ -118,7 +119,8 @@ void main() {
             [for (final b in buttons) b.variant],
             [ZodiannButtonVariant.secondary, ZodiannButtonVariant.primary],
           );
-          expect([for (final b in buttons) b.onPressed], [null, null]);
+          expect(buttons.first.onPressed, isNull);
+          expect(buttons.last.onPressed, isNotNull);
         } else {
           expect(buttons, isEmpty, reason: '$route');
         }
@@ -127,7 +129,7 @@ void main() {
   );
 
   testWidgets(
-    'phone Square shows two disabled icon buttons labelled Save / Export',
+    'phone Square shows Save (disabled) and Export (enabled) icon buttons',
     (tester) async {
       final handle = tester.ensureSemantics();
       await _pumpApp(tester, width: 390, initialLocation: '/square');
@@ -140,14 +142,18 @@ void main() {
         [for (final b in icons.skip(1)) b.semanticLabel],
         ['Save', 'Export to Excel'],
       );
-      // The hamburger opens the drawer (ZOD-NAV-002); Save and Export stay
-      // disabled until their tasks wire them.
+      // The hamburger opens the drawer (ZOD-NAV-002); Save stays disabled
+      // until its task wires it; Export runs the export (ZOD-XLS-010).
       expect(icons.first.onPressed, isNotNull);
-      expect([for (final b in icons.skip(1)) b.onPressed], [null, null]);
-      for (final label in ['Save', 'Export to Excel']) {
+      expect(icons[1].onPressed, isNull);
+      expect(icons[2].onPressed, isNotNull);
+      for (final (label, enabled) in [
+        ('Save', false),
+        ('Export to Excel', true),
+      ]) {
         expect(
           tester.getSemantics(find.bySemanticsLabel(label)),
-          isSemantics(label: label, isButton: true, isEnabled: false),
+          isSemantics(label: label, isButton: true, isEnabled: enabled),
         );
       }
       handle.dispose();

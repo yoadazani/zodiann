@@ -27,7 +27,7 @@ Future<void> _pump(
   textScale: textScale,
 );
 
-// The 22 tags, written out here (not imported from the list): the baseline of
+// The 23 tags, written out here (not imported from the list): the baseline of
 // the kit in its order, then the other declared runtime dependencies, then the
 // fonts. Swiss Ephemeris names no AGPL version (FND-015 Q5).
 const _chips = [
@@ -45,6 +45,7 @@ const _chips = [
   'share_plus \u00B7 BSD-3-Clause',
   'file_picker \u00B7 MIT',
   'flutter_timezone \u00B7 Apache-2.0',
+  'archive \u00B7 MIT',
   'ffi \u00B7 BSD-3-Clause',
   'logging \u00B7 BSD-3-Clause',
   'meta \u00B7 BSD-3-Clause',
@@ -67,7 +68,7 @@ Finder _tag(String label) => find.byWidgetPredicate(
 void main() {
   setUpAll(loadPlexFonts);
 
-  testWidgets('shows the title, the 22 tags in order and the Swiss sentence', (
+  testWidgets('shows the title, the 23 tags in order and the Swiss sentence', (
     tester,
   ) async {
     await _pump(tester, 1440);
@@ -195,7 +196,7 @@ void main() {
         expect(r.left, greaterThanOrEqualTo(panel.left), reason: t.label);
         expect(r.right, lessThanOrEqualTo(panel.right), reason: t.label);
       }
-      // 22 tags need more than one row at 390.
+      // 23 tags need more than one row at 390.
       if (w == 390) {
         final tops = {
           for (final t in tester.widgetList<ZodiannTag>(_tags()))
