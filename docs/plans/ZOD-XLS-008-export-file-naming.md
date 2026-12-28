@@ -33,12 +33,12 @@
 2. A size the app can hold but the file cannot (even, below 3, above 61, 0, negative): refused with `ArgumentError`, never a name.
 3. Every valid size in every mode (87 combinations): none produce a name outside the pattern, and all names are distinct (no two squares share a file name).
 4. The spec's own example, character for character.
-5. Locale independence: the name is the same under any `Intl` default locale (the function takes no locale; one test sets a Hebrew default and compares).
+5. Locale independence is guaranteed by the signature, which takes no locale and reads no global; the exact-match and allow-list tests pin the output. No locale test (it would need `intl`, a new dependency in this package).
 
 ## File Structure
 
 - Create: `packages/shared_export_xlsx/lib/src/export/export_file_name.dart` (the function and its prefix/extension constants).
-- Modify: `packages/shared_export_xlsx/lib/shared_export_xlsx.dart` (one `export` line, sorted with the others).
+- Modify: `packages/shared_export_xlsx/lib/shared_export_xlsx.dart` (one `export` line, before `export_workbook.dart`).
 - Create: `packages/shared_export_xlsx/test/export/export_file_name_test.dart`.
 - Modify at the end: the task file status, `docs/development/TASKS.md`, `docs/PROGRESS.md`.
 
@@ -54,11 +54,10 @@
   - `the spec example`: `exportFileName(SquareMode.dates, 43) == 'gann-square-of-nine_dates_43x43.xlsx'`.
   - `all three modes`: `numbers` at 9 gives `gann-square-of-nine_numbers_9x9.xlsx`; `datetime` at 61 gives `gann-square-of-nine_datetime_61x61.xlsx`.
   - `the smallest and the largest size`: `…_3x3.xlsx` and `…_61x61.xlsx` in every mode.
-  - `every valid size in every mode`: for each `SquareMode` and each odd size 3 to 61, the name matches `^gann-square-of-nine_(numbers|dates|datetime)_(\d+)x\2\.xlsx$` with group 2 equal to the size, contains only `[a-z0-9_.-]`, and the 87 names are all distinct.
-  - `refuses a size the file cannot hold`: sizes `-3, 0, 1, 2, 4, 60, 62, 63, 99` each throw `ArgumentError` (in every mode).
-  - `does not depend on the locale`: with `Intl.defaultLocale = 'he'` (restored in `tearDown`), the dates 17 name is unchanged. Use the `intl` import only if `shared_export_xlsx` already has it in the test scope; otherwise drop this test and say so in the record, because the function takes no locale argument and reads no global (the signature is the proof).
+  - `every valid size in every mode`: for each `SquareMode` and `for (var s = 3; s <= 61; s += 2)` (29 sizes), the name matches `^gann-square-of-nine_(numbers|dates|datetime)_(\d+)x\2\.xlsx$` with group 2 equal to the size, contains only `[a-z0-9_.-]`, and the 87 names are all distinct.
+  - `refuses a size the file cannot hold`: sizes `-3, 0, 1, 2, 4, 60, 62, 63, 99` each throw `ArgumentError` (in every mode), asserted with `throwsA(isA<ArgumentError>().having((e) => e.name, 'name', 'size'))`.
 - [ ] **Step 2: Run to verify it fails.** `../../.fvm/flutter_sdk/bin/flutter test test/export/export_file_name_test.dart`. Expected: FAIL, `exportFileName` is not defined (compile error).
-- [ ] **Step 3: Implement `String exportFileName(SquareMode mode, int size)`** in `lib/src/export/export_file_name.dart`: validate the size as in D3, then `'$_prefix${mode.name}_${size}x$size$_extension'` with `_prefix = 'gann-square-of-nine_'` and `_extension = '.xlsx'`. Add a doc comment citing EX-4 and D1. Add the barrel export.
+- [ ] **Step 3: Implement `String exportFileName(SquareMode mode, int size)`** in `lib/src/export/export_file_name.dart`: validate the size as in D3, then `'$_prefix${mode.name}_${size}x$size$_extension'` with `_prefix = 'gann-square-of-nine_'` and `_extension = '.xlsx'`. Add a doc comment citing EX-4 and D1. Add the barrel line `export 'src/export/export_file_name.dart';` immediately before the `export_workbook.dart` line.
 - [ ] **Step 4: Run to verify it passes.** Same command. Expected: all tests PASS.
 - [ ] **Step 5: Regression and static checks.** `flutter test` for the whole package (expected: all pass), `flutter analyze` (expected: no issues), `dart format --set-exit-code .` (expected: exit 0).
 - [ ] **Step 6: Commit.** `feat(ZOD-XLS-008): the export file-name convention`.
@@ -80,4 +79,16 @@ Default: sequential and native. The work is one small pure function in one packa
 
 ## Plan review
 
-_Pending: the `plan-reviewer` round 1._
+### Round 1 (comprehensive)
+
+Verdict: needs user decision (D1 only). No Critical finding.
+
+- **I1 (Important), the locale test needs `intl`, which this package lacks:** applied. The test is removed; Review Focus 5 now rests on the signature.
+- **M1 (Minor), barrel placement:** applied (before `export_workbook.dart`).
+- **M2 (Minor), explicit size loop and the `ArgumentError.name` assertion:** applied.
+- **M3, M4:** no change needed / this record.
+- **D1 (needs user decision), the token for `SquareMode.datetime`:** open. The reviewer recommends (a) `datetime`, as the plan proposes.
+
+### Round 2 (focused)
+
+_Pending._
