@@ -80,6 +80,7 @@ const List<AboutLicense> kAboutLicenses = [
   AboutLicense.package('share_plus', 'BSD-3-Clause', ['share_plus']),
   AboutLicense.package('file_picker', 'MIT', ['file_picker']),
   AboutLicense.package('flutter_timezone', 'Apache-2.0', ['flutter_timezone']),
+  AboutLicense.package('archive', 'MIT', ['archive']),
   AboutLicense.package('ffi', 'BSD-3-Clause', ['ffi']),
   AboutLicense.package('logging', 'BSD-3-Clause', ['logging']),
   AboutLicense.package('meta', 'BSD-3-Clause', ['meta']),
