@@ -131,7 +131,7 @@ Verdict "no network" means: no network use that sends data off the device in the
 
 ## Pre-audit: declared by a workspace member, not yet in the app's closure
 
-`packages/shared_export_xlsx` declares `archive` 4.7.1 (ZOD-XLS-001, 2026-12-26) for the Excel export. The member is not a dependency of `apps/astro_mobile` yet (ZOD-XLS-011 wires it), so these two packages are **not in the runtime closure above** and the closure test does not require them. They are read now so that the decision to depend on `archive` is not made blind. **ZOD-XLS-011 must repeat the closure audit and check the Android build when it connects the package** (is `posix` linked, does the release APK contain any libc binding).
+`packages/shared_export_xlsx` declares `archive` 4.7.1 (ZOD-XLS-001, 2026-12-26) for the Excel export. The member is only a **dev dependency** of `apps/astro_mobile` so far (ZOD-XLS-009, for its on-phone performance test), so these two packages are **not in the runtime closure above** and the closure test does not require them. They are read now so that the decision to depend on `archive` is not made blind. **ZOD-XLS-010 must repeat the closure audit and check the Android build when it moves the package to `dependencies`** (is `posix` linked, does the release APK contain any libc binding).
 
 | Package | Version | Source | Native code | Verdict | Basis |
 |---|---|---|---|---|---|

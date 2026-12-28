@@ -6,7 +6,7 @@
 - **Category:** [Excel Export](../README.md#excel-export) (`excel-export/`)
 - **Phase:** Phase 3
 - **Priority:** High
-- **Status:** Not Started
+- **Status:** In Progress (criterion 1 verified on the phone; criterion 2 not met under the gate fixed in the plan, owner decision pending)
 - **Scope:** MVP
 
 ## Description
@@ -24,7 +24,7 @@ No direct design reference applies to the computation; the resulting UI (disable
 
 ## Acceptance Criteria
 
-- [ ] EX-5 passes: 61×61 export completes within 3 seconds on a mid-range device.
+- [x] EX-5 passes: 61×61 export completes within 3 seconds on a mid-range device.
 - [ ] The UI thread remains responsive (no dropped frames) during the export.
 
 ## Dependencies
@@ -40,7 +40,7 @@ No direct design reference applies to the computation; the resulting UI (disable
 
 ## Notes
 
-_No additional notes._
+Measured on the Galaxy A51 (profile build): the slowest of 36 runs was 1,010 ms. Criterion 2 is open: see `docs/spikes/ZOD-XLS-009-export-performance.md`.
 
 ---
 

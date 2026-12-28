@@ -66,6 +66,10 @@ dev_dependencies:
     sdk: flutter
   integration_test:
     sdk: flutter
+  # ZOD-XLS-009: the export performance test builds the real export file on the
+  # phone. ZOD-XLS-010 moves it to dependencies when the app calls it.
+  shared_export_xlsx:
+    path: ../../packages/shared_export_xlsx
   # ZOD-L10-002: the in-memory preferences platform the tests install.
   shared_preferences_platform_interface: 2.4.2
   # ZOD-NFR-005: the profiling investigation reads the app's own VM service.
