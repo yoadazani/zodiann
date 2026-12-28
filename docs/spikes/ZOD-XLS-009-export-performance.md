@@ -5,7 +5,7 @@ Plan: `docs/plans/ZOD-XLS-009-export-performance-budget.md`. Code: `buildExportB
 ## Verdict
 
 - **Criterion 1 (EX-5, 3 s at 61×61): met on the phone.** The slowest of 36 runs (two launches, 18 each, cold runs included) was **1,010 ms**; the budget is 3,000 ms.
-- **Criterion 2 (the interface stays responsive): NOT met under the gate fixed in the plan (D5), but the failures are the phone's noise floor and not the export's.** The build (UI) thread meets the rule in every window; the raster and interval failures occur as often with nothing exporting (see "Diagnosis"). Left unticked; the decision is the owner's.
+- **Criterion 2 (the interface stays responsive): met under the gate the owner amended after this diagnosis (plan "Implementation notes").** The build (UI) thread meets ZOD-NFR-002's rule in every window (at most 12.6 ms p99, 22.7 ms worst); the raster failures and gaps occur as often with nothing exporting, so they are the phone's noise floor, not the export's (see "Diagnosis"). Under the first gate (an absolute raster rule and an interval cap) it was not met, and that gate was dropped for that reason.
 
 ## Method
 

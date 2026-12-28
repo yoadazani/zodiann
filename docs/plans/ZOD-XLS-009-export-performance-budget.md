@@ -138,3 +138,10 @@ Verdict: approve after corrections. No Critical finding and no owner decision. R
 - **Noted, not a plan change:** the ZOD-XLS-010 Note (the indeterminate bar) and the two stale-document edits are scheduled in File Structure and are done in Task 5 / at implementation, before the PR.
 
 Two rounds are used; nothing is left open for a third.
+
+## Implementation notes
+
+- **Owner decision, D5 amended (2026-12-28), after the phone diagnosis:** the absolute raster rule and the interval cap could not tell the export from nothing on the phone (raster p99 over 16 ms in 8 of 18 idle windows against 9 of 18 export windows; gaps over 33.4 ms in 4 of 18 against 4 of 18; a CPU spin and an export without the file write behave the same). Criterion 2 is judged on: (a) the **build (UI) thread** meets ZOD-NFR-002's rule in every export window (p99 at most 16 ms, worst at most 32 ms); (b) the **raster thread and the frame gaps are no worse than the idle windows** across all pairs. Both hold (build max 12.6 / 22.7 ms; raster and gaps equal to the baselines), so criterion 2 is met under the amended gate. The figures are in `docs/spikes/ZOD-XLS-009-export-performance.md`.
+- **Ruling (Task 4 not run):** the slowest of 36 time runs was 1,010 ms, so no optimisation was needed.
+- **Ruling (test variants):** the phone test gained `XLS009_VARIANTS` (`export`, `spin`, `bytes`), `XLS009_PAIRS` and `XLS009_SKIP_TIME` defines for the diagnosis; the defaults reproduce the plan's test.
+- **Ruling (logcat):** `logcat -d` lost lines on this phone; the run records are captured to a file while the test runs.
