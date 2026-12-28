@@ -47,6 +47,12 @@ class _Delivery implements ExportDelivery {
       ExportShareOutcome.shared;
 }
 
+// The result is read from logcat (`adb logcat -d -s flutter`), as in ZOD-XLS-009.
+void _mark(String line) {
+  // ignore: avoid_print
+  print('XLS010 $line');
+}
+
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
@@ -69,10 +75,14 @@ void main() {
       ),
     );
     await tester.pump(const Duration(seconds: 1));
-    GoRouter.of(tester.element(find.byType(ZodiannApp)))
+    GoRouter.of(tester.element(find.byType(ZodiannTopBar)))
         .go(AppRoute.square.path);
     await tester.pump(const Duration(seconds: 1));
 
+    // The app's own texts: the test app keeps its saved language.
+    final l = ZodiannLocalizations.of(
+      tester.element(find.byType(ZodiannTopBar)),
+    );
     ProviderContainer container() =>
         ProviderScope.containerOf(tester.element(find.byType(ZodiannApp)));
     List<ZodiannToastEntry> toasts() =>
@@ -81,8 +91,8 @@ void main() {
     /// The Export control, whichever form the bar gives it at this width.
     Finder exportControl() => find.byWidgetPredicate(
       (w) =>
-          (w is ZodiannButton && w.label == 'Export to Excel') ||
-          (w is ZodiannIconButton && w.semanticLabel == 'Export to Excel'),
+          (w is ZodiannButton && w.label == l.actionExportXlsx) ||
+          (w is ZodiannIconButton && w.semanticLabel == l.actionExportXlsx),
     );
     VoidCallback? onPressed() {
       final w = tester.widget(exportControl());
@@ -111,13 +121,22 @@ void main() {
       await tester.pump();
     }
 
+    _mark(
+      'start, language ${Localizations.localeOf(tester.element(find.byType(ZodiannTopBar))).languageCode}',
+    );
+
     // 1. Preparing, then saved (the file is the real build).
+    await until(
+      () => exportControl().evaluate().isNotEmpty,
+      'the Export control',
+    );
     delivery.outcomes.add(ExportSaveOutcome.saved);
     expect(onPressed(), isNotNull);
     await tester.tap(exportControl());
     await tester.pump();
     expect(toasts().single.spec.kind, ZodiannToastKind.progress);
     expect(toasts().single.spec.progress, isNull);
+    _mark('preparing shown, indeterminate');
     expect(onPressed(), isNull, reason: 'non-interactive while exporting');
     await until(
       () =>
@@ -126,7 +145,7 @@ void main() {
       'saved',
     );
     expect(onPressed(), isNotNull);
-    expect(toasts().single.spec.actionLabel, 'Share');
+    expect(toasts().single.spec.actionLabel, l.exportShare);
     final file = delivery.files.single;
     expect(
       file.name,
@@ -134,6 +153,7 @@ void main() {
     );
     expect(file.bytes.sublist(0, 2), Uint8List.fromList([0x50, 0x4B]));
     expect(file.bytes.length, greaterThan(1000));
+    _mark('saved ok: ${file.name} ${file.bytes.length} bytes');
     await dismissToast();
 
     // 2. The user closes the save step: canceled.
@@ -146,6 +166,7 @@ void main() {
       'canceled',
     );
     expect(onPressed(), isNotNull);
+    _mark('canceled ok');
     await dismissToast();
 
     // 3. The save step fails: the error with its cause and remedy.
@@ -159,9 +180,11 @@ void main() {
           toasts().single.spec.kind == ZodiannToastKind.error,
       'error',
     );
-    expect(toasts().single.spec.message, startsWith('Export failed:'));
+    expect(toasts().single.spec.message, l.exportErrorStorage);
     expect(onPressed(), isNotNull);
+    _mark('error ok: ${toasts().single.spec.message}');
     await dismissToast();
     expect(toasts(), isEmpty);
+    _mark('done');
   });
 }
