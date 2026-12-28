@@ -2,7 +2,6 @@
 // the share sheet faked (EX-6, EX-7): a dismissed or unknown share sheet is not
 // an error and arms the Share action again.
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:astro_mobile/src/export/export_controller.dart';
 import 'package:astro_mobile/src/export/export_delivery.dart';
