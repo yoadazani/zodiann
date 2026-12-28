@@ -31,6 +31,7 @@
 //   adb -s <device id> logcat -d -s flutter   (the XLS009 lines)
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 import 'dart:math' as math;
 import 'dart:ui' show FramePhase, FrameTiming;
 
@@ -42,7 +43,15 @@ import 'package:integration_test/integration_test.dart';
 import 'package:shared_export_xlsx/shared_export_xlsx.dart';
 
 const _runsPerMode = 6;
-const _pairs = 3;
+const _pairs = int.fromEnvironment('XLS009_PAIRS', defaultValue: 3);
+// The variants of the frame part: `export` (the real export) and, to tell the
+// cause of a slow frame, `spin` (the same CPU time in an isolate, no
+// allocation) and `bytes` (the export without writing the file). Comma-separated.
+const _variants = String.fromEnvironment(
+  'XLS009_VARIANTS',
+  defaultValue: 'export',
+);
+const _skipTime = bool.fromEnvironment('XLS009_SKIP_TIME');
 const _exportsPerWindow = 3;
 const _intervalCapMicros = 33400;
 const _summaryKeys = [
@@ -56,6 +65,16 @@ const _summaryKeys = [
   '99th_percentile_frame_rasterizer_time_millis',
   'worst_frame_rasterizer_time_millis',
 ];
+
+/// A busy isolate for [ms] milliseconds: CPU, no allocation.
+Future<void> _spin(int ms) => Isolate.run(() {
+  final sw = Stopwatch()..start();
+  var x = 1;
+  while (sw.elapsedMilliseconds < ms) {
+    x = (x * 1664525 + 1013904223) & 0xFFFFFFFF;
+  }
+  if (x == -1) throw StateError('unreachable');
+});
 
 void _print(String line) {
   // ignore: avoid_print
@@ -161,7 +180,7 @@ void main() {
     timeout: const Timeout(Duration(minutes: 10)),
     () async {
       var first = true;
-      for (final mode in SquareMode.values) {
+      for (final mode in _skipTime ? <SquareMode>[] : SquareMode.values) {
         for (var run = 1; run <= _runsPerMode; run++) {
           final sw = Stopwatch()..start();
           final bytes = await _exportToFile(mode);
@@ -230,23 +249,35 @@ void main() {
       spinner.currentState!.stop();
       await Future<void>.delayed(const Duration(seconds: 2));
 
-      for (var n = 1; n <= _pairs; n++) {
-        final (exportFrames, length) = await window(() async {
-          for (var i = 0; i < _exportsPerWindow; i++) {
-            await _exportToFile(SquareMode.datetime);
-          }
-        });
-        final (baselineFrames, _) = await window(
-          () => Future<void>.delayed(length),
-        );
-        _print(
-          'frames $n export window ${length.inMilliseconds} ms '
-          '${jsonEncode(_figures(exportFrames))}',
-        );
-        _print(
-          'frames $n baseline window ${length.inMilliseconds} ms '
-          '${jsonEncode(_figures(baselineFrames))}',
-        );
+      for (final variant in _variants.split(',')) {
+        for (var n = 1; n <= _pairs; n++) {
+          final (exportFrames, length) = await window(() async {
+            for (var i = 0; i < _exportsPerWindow; i++) {
+              if (variant == 'spin') {
+                await _spin(800);
+              } else if (variant == 'bytes') {
+                final bytes = await buildExportBytes(
+                  _input(SquareMode.datetime),
+                  exportedAt: DateTime.now().copyWith(isUtc: true),
+                );
+                expect(bytes, isNotEmpty);
+              } else {
+                await _exportToFile(SquareMode.datetime);
+              }
+            }
+          });
+          final (baselineFrames, _) = await window(
+            () => Future<void>.delayed(length),
+          );
+          _print(
+            'frames $variant $n export window ${length.inMilliseconds} ms '
+            '${jsonEncode(_figures(exportFrames))}',
+          );
+          _print(
+            'frames $variant $n baseline window ${length.inMilliseconds} ms '
+            '${jsonEncode(_figures(baselineFrames))}',
+          );
+        }
       }
     },
   );

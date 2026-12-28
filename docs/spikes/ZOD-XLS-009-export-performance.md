@@ -5,7 +5,7 @@ Plan: `docs/plans/ZOD-XLS-009-export-performance-budget.md`. Code: `buildExportB
 ## Verdict
 
 - **Criterion 1 (EX-5, 3 s at 61×61): met on the phone.** The slowest of 36 runs (two launches, 18 each, cold runs included) was **1,010 ms**; the budget is 3,000 ms.
-- **Criterion 2 (the interface stays responsive): NOT met under the gate fixed in the plan (D5).** The build thread (the UI thread) is clean; the raster thread and the frame interval are not, in some repetitions, and the idle baseline of this phone is itself noisy on the raster thread. Left unticked; the decision is the owner's (see "What the figures say").
+- **Criterion 2 (the interface stays responsive): NOT met under the gate fixed in the plan (D5), but the failures are the phone's noise floor and not the export's.** The build (UI) thread meets the rule in every window; the raster and interval failures occur as often with nothing exporting (see "Diagnosis"). Left unticked; the decision is the owner's.
 
 ## Method
 
@@ -53,6 +53,23 @@ The sheet XML (the Cell list the most) is about 60 to 100 % of `build()`; ZIP pa
 - The **raster thread** fails the absolute rule (p99 at most 16, worst at most 32) in four of six export windows (p99 20.4 to 24.3; one worst frame 36.6 and one 52.5), but the **idle baseline also fails it** in two of six windows (p99 19.6 and 20.0, worst 26.4), so a rotating box alone does not hold the rule on this phone every time.
 - The **interval cap** held in five of six pairs; in launch 2, pair 2 the export window had a 50.3 ms gap and two intervals over 33.4 ms (the baseline of that pair: 33.4 ms), so the gate fails there. In launch 1, pairs 1 and 2, the export window had one interval of two display frames (33.3 ms), inside the cap.
 - A likely cause, not established: the isolate's work (about 0.8 s of CPU and about 900 KB of output, built from several megabytes of XML text) competes with the raster thread for CPU and memory on a phone with four efficiency cores. The plan's optimisation task covers only the 3 s budget; this was not diagnosed further.
+
+## Diagnosis (after the owner chose "diagnose first")
+
+Two more launches on the same phone and build: `export` against `spin` (an isolate that only burns CPU for the same time, no allocation) and `export` against `bytes` (the export without writing the file), six pairs each. With the first two launches, every window below is one export window or its paired idle baseline (nothing running but the animation), duplicates removed:
+
+| variant | windows | build p99 / worst, max | raster p99 over 16 ms | windows with a gap over 33.4 ms | worst interval |
+|---|---|---|---|---|---|
+| real export | 18 | 12.6 / 22.7 | 9 of 18 | 4 of 18 | 50.3 |
+| its idle baselines | 18 | 3.4 / 13.7 | 8 of 18 | 4 of 18 | 100.4 |
+| export without the file write | 6 | 7.0 / 18.4 | 1 of 6 | 0 of 6 | 33.3 |
+| its idle baselines | 6 | 2.2 / 3.6 | 3 of 6 | 1 of 6 | 50.0 |
+| CPU spin, no allocation | 6 | 3.0 / 4.5 | 2 of 6 | 0 of 6 | 33.3 |
+| its idle baselines | 6 | 3.5 / 3.9 | 4 of 6 | 1 of 6 | 50.5 |
+
+- **The raster-thread and gap failures are the phone's noise floor, not the export's:** the windows with nothing running fail the absolute raster rule as often as the export windows (8 against 9 of 18), have as many gaps over 33.4 ms (4 against 4 of 18), and the worst gap of all (100 ms) is a baseline. A pure CPU spin shows the same. So the gate of plan D5 (an absolute raster rule and an interval cap) cannot tell this export from nothing on this phone.
+- **What the export itself does:** the build (UI) thread goes from at most 3.4 ms (p99) in the idle windows to at most 12.6 ms, worst frame 22.7 ms; the CPU spin leaves it at baseline, and so does not writing the file, so the cost is not CPU contention and not the file write. The likely cause, not proven: the export allocates several megabytes of text, isolates of one group share a heap, and a collection in the export isolate pauses the interface isolate for a moment. Even so, the build thread stays inside ZOD-NFR-002's rule (p99 at most 16 ms, worst at most 32 ms) in every window.
+- **Not done:** lowering the export's allocation (writing the XML into bytes without building the large strings) would be a rewrite of the sheet writers; it is not justified by the figures, because the build thread already meets the rule.
 
 ## Not verified
 
