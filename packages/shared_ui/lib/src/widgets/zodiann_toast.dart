@@ -33,10 +33,10 @@ enum ZodiannToastKind {
 ///
 /// A [ZodiannToastKind.progress] toast shows [progress] (0 to 1), or an
 /// indeterminate bar when [progress] is null (an export reports no fraction),
-/// and cannot be dismissed. Any other kind may pass [onDismiss] (with its [dismissLabel]):
-/// the dot and message are then the dismiss control (tap, Enter, Space or a
-/// screen-reader activation); the action beside it is separate and never
-/// dismisses.
+/// and cannot be dismissed. Any other kind may pass [onDismiss] (with its
+/// [dismissLabel]): the dot and message are then the dismiss control (tap,
+/// Enter, Space or a screen-reader activation); the action beside it is
+/// separate and never dismisses.
 ///
 /// The toast is a live region only for the terminal kinds. A progress toast is
 /// not, so a changing percent is not read on every update.

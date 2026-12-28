@@ -80,6 +80,8 @@ const List<AboutLicense> kAboutLicenses = [
   AboutLicense.package('share_plus', 'BSD-3-Clause', ['share_plus']),
   AboutLicense.package('file_picker', 'MIT', ['file_picker']),
   AboutLicense.package('flutter_timezone', 'Apache-2.0', ['flutter_timezone']),
+  // `posix` (a dependency of archive) has no tag: it is in the closure but not
+  // linked into the release build (docs/privacy/dependency-audit.md).
   AboutLicense.package('archive', 'MIT', ['archive']),
   AboutLicense.package('ffi', 'BSD-3-Clause', ['ffi']),
   AboutLicense.package('logging', 'BSD-3-Clause', ['logging']),

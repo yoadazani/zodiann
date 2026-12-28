@@ -316,6 +316,9 @@ void main() {
     build.gate!.complete(Uint8List(1));
     await done;
     expect(toast.entries, isEmpty);
+    // Nothing is handed to the save step once the app is gone: a real delivery
+    // would leave an orphan file (ZOD-XLS-011).
+    expect(delivery.saved, isEmpty);
   });
 
   test(

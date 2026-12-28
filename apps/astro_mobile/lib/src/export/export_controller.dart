@@ -84,6 +84,12 @@ class ExportController extends Notifier<bool> {
         input,
         exportedAt: localWallClock(nowUtc, zone),
       );
+      if (!ref.mounted) {
+        // The app is gone (its toast layer with it): hand nothing to the save
+        // step, which would leave a file nobody can offer.
+        ended = true;
+        return;
+      }
       final file = ExportFile(name: name, bytes: bytes);
       final saved = await delivery.save(file);
       switch (saved) {
