@@ -7,7 +7,7 @@ Plan: `docs/plans/ZOD-XLS-009-export-performance-budget.md`. Code: `buildExportB
 | criterion | status |
 |---|---|
 | 1. EX-5: the 61×61 export completes within 3 s on a mid-range device | **Passed.** The slowest of 54 runs (three launches, 18 each, cold runs included) was 1,010 ms; the budget is 3,000 ms. |
-| 2. The UI thread remains responsive (no dropped frames) during the export | **Not demonstrated; the task is In Progress.** It is not marked passed and it is not an accepted exception (that needs the owner's explicit approval, which has not been given). |
+| 2. The UI thread remains responsive (no dropped frames) during the export | **Not demonstrated by the measurements; closed by an owner-approved exception (2026-12-28). It is not passed and it is not experimentally proven.** See "Closure of criterion 2" at the end of this record. The measurements and the three parts below are kept unchanged as the historical evidence. |
 
 ### Criterion 2, in three parts
 
@@ -155,3 +155,21 @@ adb -s <device id> shell am start -n com.zodiann.app.devicetest/com.zodiann.app.
 ```
 
 The test defaults are 3 pairs, the real export only and the time part included; `--dart-define=XLS009_PAIRS=6` is what the last launch (L6) used (the test header's "three pairs" and `logcat -d` text are older than that). The `XLS009 time` and `XLS009 frames` lines are the figures above. Keep the capture running (earlier launches overlap in the raw logs); see `ZOD-XLS-009-evidence/README.md`.
+
+## Closure of criterion 2 (owner-approved exception, 2026-12-28)
+
+Criterion 2 ("the UI thread remains responsive (no dropped frames) during the export") is **closed by an owner-approved exception. It is not passed and it is not experimentally proven.** The task is Done on that basis. The checkbox in the task file stays unticked for the same reason.
+
+**Decision.** No further frame-isolation testing and no optimisation will be done at this time, and the remaining uncertainty is accepted.
+
+**Rationale.**
+- No performance problem caused by the export has been demonstrated: no user-visible degradation has been established, and criterion 1 (the export takes at most 1,010 ms against 3,000 ms) passed with a large margin.
+- The available measurements are inconclusive. Against the originally approved gate (D5) the 24 export/idle pairs were not met as measured, but the idle windows fail the same limits, so the test cannot attribute a miss to the export. Against the owner's amendment the UI-thread clause passed and the raster-and-gaps clause was not demonstrated (raster p99 over 16 ms in 14 of 24 export windows against 11 of 24 idle; higher with the export in 15 of 24 pairs).
+- The two frame-isolation pilots were run for instrument validity only and computed no performance metric; pilot 2's two technical checks failed, so no result from them can be used as evidence either way.
+- The measurements do not establish that the export causes user-visible degradation. They equally do not establish that it does not.
+
+**What this exception does not claim.** It does not claim that the export is free of frame impact, that the 16 ms and 33.4 ms limits hold during an export, or that any threshold was met. The UI thread was measurably slower with the export in every pair (worst frame higher in 24 of 24), within its limits. No threshold, test or assertion was changed or weakened to reach this closure.
+
+**Preserved as historical evidence (unchanged).** The 54 time runs and the 24 export/idle pairs above and in `docs/spikes/ZOD-XLS-009-evidence/`; the pilot 1 and pilot 2 records and checkers in `docs/spikes/ZOD-XLS-009-frame-study/` (including pilot 2's failed checks and the 0.42% of frames never reported to `FrameTiming`, cause not established); the test plan `docs/plans/ZOD-XLS-009-frame-isolation-test-plan.md` with its rule V6; and the owner decisions D-A to D-F of that plan, which **stay unresolved** because the study is not pursued.
+
+**Reopening.** If user-visible jank during an export is ever reported, criterion 2 can be reopened and the study resumed from its plan; nothing here prevents it.
