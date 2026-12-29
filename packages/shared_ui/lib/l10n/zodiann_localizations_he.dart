@@ -1493,4 +1493,22 @@ class ZodiannLocalizationsHe extends ZodiannLocalizations {
   @override
   String get xlsDetailsReadingNote =>
       'צבעי מילוי, טבעות וזוויות שייכים למיקום התא, לא לערך שלו. שינוי העוגן משנה את הערכים, את התאריכים ואת סימון היום, לא את הגיאומטריה.';
+
+  @override
+  String get xlsDetailsLimitReExportLabel => 'שינוי גודל או מצב';
+
+  @override
+  String get xlsDetailsLimitReExport =>
+      'אי אפשר לשנות את הגודל או את המצב בקובץ. כדי לשנות אותם, ייצאו שוב מהאפליקציה.';
+
+  @override
+  String get xlsDetailsLimitNoTimeZoneLabel => 'ללא אזור זמן';
+
+  @override
+  String get xlsDetailsLimitNoTimeZone =>
+      'בקובץ אין אזור זמן. בימים שבהם מתבצע מעבר בין שעון קיץ לשעון חורף, תא עשוי להציג שעה שונה מזו שמוצגת באפליקציה.';
+
+  @override
+  String get exportErrorAnchorBefore1900 =>
+      'הייצוא נכשל: אי אפשר לייצא תאריכים לפני 1900. בחרו תאריך עוגן מאוחר יותר ונסו שוב.';
 }

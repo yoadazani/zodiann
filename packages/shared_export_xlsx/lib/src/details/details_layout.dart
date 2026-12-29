@@ -4,8 +4,9 @@ library;
 
 import 'package:gann_core/gann_core.dart';
 
-/// The fields of the sheet, in row order. [step] exists in date-and-time mode
-/// only.
+/// The fields of the sheet, in row order. [step] and [limitNoTimeZone] exist in
+/// date-and-time mode only. The two limits rows (ZOD-XLS-017) come after the
+/// reading note; [notAdvice] stays last and apart from them.
 enum DetailsField {
   mode,
   size,
@@ -17,6 +18,8 @@ enum DetailsField {
   angleRule,
   created,
   readingNote,
+  limitReExport,
+  limitNoTimeZone,
   notAdvice,
 }
 
@@ -40,7 +43,9 @@ abstract final class DetailsLayout {
   /// The fields of a sheet in [mode], in row order.
   static List<DetailsField> fields(SquareMode mode) => [
     for (final f in DetailsField.values)
-      if (f != DetailsField.step || mode == SquareMode.datetime) f,
+      if ((f != DetailsField.step && f != DetailsField.limitNoTimeZone) ||
+          mode == SquareMode.datetime)
+        f,
   ];
 
   /// The 1-based row of [field]. Throws [ArgumentError] for a field the mode

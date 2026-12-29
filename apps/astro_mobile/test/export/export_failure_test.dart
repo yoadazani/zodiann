@@ -26,8 +26,18 @@ void main() {
       );
     });
 
-    test('a value the file cannot hold is unsupported', () {
+    test('an anchor before 1900 has its own failure (ZOD-XLS-017)', () {
+      expect(
+        exportFailureOf(
+          const XlsxExportException(XlsxExportProblem.anchorBefore1900, 'x'),
+        ),
+        ExportFailure.anchorBeforeExcelStart,
+      );
+    });
+
+    test('any other value the file cannot hold is unsupported', () {
       for (final p in XlsxExportProblem.values) {
+        if (p == XlsxExportProblem.anchorBefore1900) continue;
         expect(
           exportFailureOf(XlsxExportException(p, 'x')),
           ExportFailure.unsupported,

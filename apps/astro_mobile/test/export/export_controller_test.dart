@@ -111,13 +111,14 @@ class _Spy extends ZodiannLocalizationsHe {
 ({ProviderContainer container, _Build build, _Delivery delivery}) _setup({
   SquareMode mode = SquareMode.dates,
   int size = 17,
+  LocalTimeZone? zone,
 }) {
   final build = _Build();
   final delivery = _Delivery();
   final container = ProviderContainer(
     overrides: [
       squareClockProvider.overrideWithValue(() => _now),
-      squareTimeZoneProvider.overrideWithValue(_zone),
+      squareTimeZoneProvider.overrideWithValue(zone ?? _zone),
       exportBuilderProvider.overrideWithValue(build.call),
       exportDeliveryProvider.overrideWithValue(delivery),
     ],
@@ -252,18 +253,96 @@ void main() {
     expect(s.container.read(exportControllerProvider), isFalse);
   });
 
-  test('a file the workbook cannot hold shows the unsupported error', () async {
-    final s = _setup();
-    s.build.error = const XlsxExportException(
-      XlsxExportProblem.anchorBefore1900,
-      'x',
-    );
-    await _run(s.container);
-    final spec = _only(s.container);
-    expect(spec.kind, ZodiannToastKind.error);
-    expect(spec.message, _l.exportErrorUnsupported);
-    expect(spec.dismissLabel, 'Dismiss');
-    expect(s.container.read(exportControllerProvider), isFalse);
+  test(
+    'an anchor before 1900 shows its own error, and the others stay generic',
+    () async {
+      final expected = {
+        XlsxExportProblem.anchorBefore1900: _l.exportErrorAnchorBefore1900,
+        XlsxExportProblem.rangeBeyondExcelMax: _l.exportErrorUnsupported,
+        XlsxExportProblem.crossesFebruary1900: _l.exportErrorUnsupported,
+        XlsxExportProblem.stepHoursOutOfRange: _l.exportErrorUnsupported,
+      };
+      for (final e in expected.entries) {
+        final s = _setup();
+        s.build.error = XlsxExportException(e.key, 'x');
+        await _run(s.container);
+        final spec = _only(s.container);
+        expect(spec.kind, ZodiannToastKind.error, reason: e.key.name);
+        expect(spec.message, e.value, reason: e.key.name);
+        expect(spec.dismissLabel, 'Dismiss');
+        expect(s.container.read(exportControllerProvider), isFalse);
+      }
+    },
+  );
+
+  group('an anchor before 1900 is refused before any file is built', () {
+    ({ProviderContainer container, _Build build, _Delivery delivery}) refused(
+      SquareMode mode,
+      DateTime anchorInstant, {
+      int offset = 0,
+      LocalTimeZone? zone,
+      int size = 5,
+    }) {
+      final s = _setup(mode: mode, size: size, zone: zone);
+      s.container
+          .read(squareStateProvider.notifier)
+          .setAnchor(OffsetDateTime(anchorInstant, offset));
+      return s;
+    }
+
+    for (final mode in [SquareMode.dates, SquareMode.datetime]) {
+      test('${mode.name}: 1899-12-31 shows the new toast alone', () async {
+        final s = refused(
+          mode,
+          DateTime.utc(1899, 12, 31),
+          zone: FixedOffsetTimeZone(0),
+        );
+        await _run(s.container);
+        final spec = _only(s.container);
+        expect(spec.kind, ZodiannToastKind.error);
+        expect(spec.message, _l.exportErrorAnchorBefore1900);
+        expect(s.build.calls, isEmpty);
+        expect(s.delivery.saved, isEmpty);
+        expect(s.container.read(exportControllerProvider), isFalse);
+        expect(_toasts(s.container), hasLength(1));
+      });
+    }
+
+    test('dates: 1900-01-01 is not the 1900 refusal', () async {
+      final s = refused(SquareMode.dates, DateTime.utc(1900, 1, 1));
+      await _run(s.container);
+      expect(s.build.calls, hasLength(1));
+      expect(_only(s.container).kind, ZodiannToastKind.saved);
+    });
+
+    test('date-and-time: the local date decides, not the UTC date', () async {
+      // 1900-01-01 00:10 UTC is still 1899-12-31 in a UTC-5 zone.
+      final s = refused(
+        SquareMode.datetime,
+        DateTime.utc(1900, 1, 1, 0, 10),
+        zone: FixedOffsetTimeZone(-300),
+      );
+      await _run(s.container);
+      expect(_only(s.container).message, _l.exportErrorAnchorBefore1900);
+      expect(s.build.calls, isEmpty);
+    });
+
+    test('numbers mode ignores the anchor and exports', () async {
+      final s = refused(SquareMode.numbers, DateTime.utc(1850));
+      await _run(s.container);
+      expect(s.build.calls, hasLength(1));
+      expect(_only(s.container).kind, ZodiannToastKind.saved);
+    });
+
+    test('the Hebrew toast is the Hebrew text', () async {
+      final s = refused(SquareMode.dates, DateTime.utc(1850));
+      await _run(s.container, _lHe);
+      expect(_only(s.container).message, _lHe.exportErrorAnchorBefore1900);
+      expect(
+        _lHe.exportErrorAnchorBefore1900,
+        isNot(_l.exportErrorAnchorBefore1900),
+      );
+    });
   });
 
   test('an unexpected failure shows its text and is reported', () async {

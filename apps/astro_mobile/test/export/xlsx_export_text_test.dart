@@ -70,6 +70,8 @@ Map<String, String> _strings(XlsxExportText t) {
     'dt.labelAngleRule': d.labelAngleRule,
     'dt.labelCreated': d.labelCreated,
     'dt.labelReadingNote': d.labelReadingNote,
+    'dt.labelLimitReExport': d.labelLimitReExport,
+    'dt.labelLimitNoTimeZone': d.labelLimitNoTimeZone,
     'dt.labelNotAdvice': d.labelNotAdvice,
     'dt.modeNumbers': d.modeNumbers,
     'dt.modeDates': d.modeDates,
@@ -79,6 +81,8 @@ Map<String, String> _strings(XlsxExportText t) {
     'dt.spiralDirection': d.spiralDirection,
     'dt.angleRule': d.angleRule,
     'dt.readingNote': d.readingNote,
+    'dt.limitReExport': d.limitReExport,
+    'dt.limitNoTimeZone': d.limitNoTimeZone,
     'dt.disclaimer': d.disclaimer,
     'name.square': t.squareSheetName,
     'name.cellList': t.cellListSheetName,
@@ -119,6 +123,16 @@ void main() {
       expect(hebrew[key], isNot(english[key]), reason: key);
     }
     expect(hebrew['cl.headerNumber'], isNot(english['cl.headerNumber']));
+    for (final key in [
+      'dt.labelLimitReExport',
+      'dt.labelLimitNoTimeZone',
+      'dt.limitReExport',
+      'dt.limitNoTimeZone',
+    ]) {
+      expect(hebrew[key], isNotEmpty, reason: key);
+      expect(hebrew[key], isNot(english[key]), reason: key);
+      expect(hebrew[key], isNot(contains('{')), reason: key);
+    }
     // The header of the squared number is not the Square sheet's name.
     expect(hebrew['cl.headerSquare'], isNot(hebrew['name.square']));
     // The label that names a sheet names the translated Square sheet.

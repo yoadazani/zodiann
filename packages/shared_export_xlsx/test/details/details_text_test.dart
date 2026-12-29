@@ -35,12 +35,24 @@ void main() {
     },
   );
 
+  test(
+    'the limits say re-export and no time zone in plain words (EX limits)',
+    () {
+      const t = DetailsSheetText();
+      expect(t.limitReExport, contains('Export again'));
+      expect(t.limitNoTimeZone, contains('no time zone'));
+      expect(t.limitNoTimeZone, contains('daylight saving'));
+    },
+  );
+
   test('every field has a label and the helpers read the values', () {
     const t = DetailsSheetText();
     for (final f in DetailsField.values) {
       expect(t.label(f), isNotEmpty, reason: '$f');
     }
     expect(t.label(DetailsField.notAdvice), 'Not advice');
+    expect(t.label(DetailsField.limitReExport), 'Changing size or mode');
+    expect(t.label(DetailsField.limitNoTimeZone), 'No time zone');
     expect(t.modeName(SquareMode.numbers), 'Numbers');
     expect(t.modeName(SquareMode.dates), 'Dates');
     expect(t.modeName(SquareMode.datetime), 'Date and time');

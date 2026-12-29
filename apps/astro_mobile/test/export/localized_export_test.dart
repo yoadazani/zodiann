@@ -154,6 +154,24 @@ void main() {
         );
       });
 
+      test('the Details sheet carries the file limits (ZOD-XLS-017)', () {
+        for (final (read, t) in [(en, _en), (he, _he)]) {
+          final strings = read.inlineStrings[t.detailsSheetName]!;
+          expect(strings, contains(t.detailsText.limitReExport));
+          expect(
+            strings.contains(t.detailsText.limitNoTimeZone),
+            mode == SquareMode.datetime,
+          );
+          // The disclaimer stays the last row, apart from the limits.
+          expect(strings.last, t.detailsText.disclaimer);
+        }
+        expect(
+          he.inlineStrings[_he.detailsSheetName],
+          contains(_he.detailsText.limitReExport),
+        );
+        expect(_he.detailsText.limitReExport, matches(_hebrewLetter));
+      });
+
       test('only the Cell list and the Details sheets read right to left', () {
         expect(he.rightToLeft, {
           _he.squareSheetName: false,
