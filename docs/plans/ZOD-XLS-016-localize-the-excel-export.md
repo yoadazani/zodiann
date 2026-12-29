@@ -53,7 +53,7 @@
 
 **Files:** modify both ARB files; regenerated files under `packages/shared_ui/lib/l10n/` (committed; `l10n:check` fails if stale); guards: `test/architecture/l10n_key_parity_test.dart` and `test/architecture/arb_keys_test.dart` (workspace root) and the `l10n:check` Melos script (`dart run tool/check_l10n.dart`).
 
-**Interfaces:** Produces these getters on `ZodiannLocalizations` (English text = the package default it feeds; none has a placeholder except `xlsDetailsTodayPosition`):
+**Interfaces:** Produces these getters on `ZodiannLocalizations` (English text = the package default it feeds; none has a placeholder except `xlsDetailsTodayPosition`, a method taking the Square sheet name):
 
 | Key | English | Feeds |
 |---|---|---|
@@ -77,7 +77,7 @@
 | `xlsDetailsReadingNote` | the package default `readingNote` sentence, verbatim | `readingNote` |
 
 - [ ] **Step 1:** Baseline. Run (pinned SDK by path): `<flutter> test test/architecture/l10n_key_parity_test.dart test/architecture/arb_keys_test.dart` from the workspace root and `<dart> run tool/check_l10n.dart`. Expected: all pass.
-- [ ] **Step 2:** Add the English keys of the table (with `@` descriptions as the file does; the English text copied from the package defaults) and the Hebrew keys.
+- [ ] **Step 2:** Add the English keys of the table (with `@` descriptions as the file does; the English text copied from the package defaults; `xlsDetailsTodayPosition` carries `@` metadata with a `square` String placeholder, `"example": "Square"`, as the placeholder entries near `exportPreparing` do, in both files, the Hebrew value containing `{square}`; its generated getter is the method `xlsDetailsTodayPosition(String square)`) and the Hebrew keys.
 - [ ] **Step 3:** Run `<flutter> gen-l10n` in `packages/shared_ui`, then the same two tests and `check_l10n`. Expected: pass.
 - [ ] **Step 4:** Commit `feat(ZOD-XLS-016): add the export's strings in English and Hebrew`.
 
@@ -93,7 +93,7 @@
   - For both languages: each sheet name is 1 to 31 characters, has none of `\ / ? * [ ] :`, does not start or end with `'`, is not `History`, and the three names plus `Helper` are distinct ignoring case; the validation titles are at most 32 characters, the messages at most 255; `weekdays` has 7 and `directions` 8 entries (Review Focus 1).
   - For both languages: no string of the three text objects, the lists included, starts with `=`, `+`, `-` or `@` (Review Focus 3). Collect the strings with one helper in the test that reads every field, so a new field is covered.
 - [ ] **Step 2:** Run it: FAIL (the file does not exist).
-- [ ] **Step 3:** Implement the class and `exportTextFor`; the doc comment lists each package field against its ARB key (D4). `rightToLeft` is `l.localeName.startsWith('he')`.
+- [ ] **Step 3:** Implement the class and `exportTextFor` (`detailsText.labelTodayPosition` is `l.xlsDetailsTodayPosition(l.xlsSheetSquare)`, so the label follows the translated Square sheet name); the doc comment lists each package field against its ARB key (D4). `rightToLeft` is `l.localeName.startsWith('he')`.
 - [ ] **Step 4:** Run it: PASS. If the English parity test fails on one string, fix the ARB value, not the package default.
 - [ ] **Step 5:** Commit `feat(ZOD-XLS-016): map the app language to the export's texts`.
 
@@ -119,7 +119,7 @@
 
 **Interfaces:** `typedef ExportBuilder = Future<Uint8List> Function(SquareSheetInput input, {required DateTime exportedAt, required XlsxExportText text})`; `typedef CellListCsvBuilder = Future<Uint8List> Function(SquareSheetInput input, {required CellListText text})`; the default providers pass `text` to `buildExportBytes` (its seven named arguments) and to `buildCellListCsvBytes(input, text:)`.
 
-- [ ] **Step 1:** Write the failing tests: with a Hebrew `l`, `run` calls the builder with `text.rightToLeft == true` and the Hebrew names; `runCellListCsv` calls its builder with a Hebrew `cellListText`; with an English `l` both get the English text; the text is taken before the first `await` (the builder is invoked with the text computed from the `l` argument, and a fake `ZodiannLocalizations` whose getters throw once `run` has returned proves every read of `l` for the text happens before the first `await`) (Review Focus 5). One end-to-end case through the real default builders: a Hebrew `.csv` header row is the Hebrew headers.
+- [ ] **Step 1:** Write the failing tests: with a Hebrew `l`, `run` calls the builder with `text.rightToLeft == true` and the Hebrew names; `runCellListCsv` calls its builder with a Hebrew `cellListText`; with an English `l` both get the English text; the text is taken before the first `await` (the builder is invoked with the text computed from the `l` argument, and a spy subclass of `ZodiannLocalizationsHe` that records which `xls*` getters were read proves the text is read before the first `await`: call `final f = controller.run(spy);` without awaiting, assert at once that the spy has recorded xls reads, clear its log, `await f`, and assert the log stayed empty and the builder received the Hebrew text; the toast getters, which are legitimately read after the awaits, are not part of the check) (Review Focus 5). One end-to-end case through the real default builders: a Hebrew `.csv` header row is the Hebrew headers.
 - [ ] **Step 2:** Run them: FAIL (typedef mismatch / compile error).
 - [ ] **Step 3:** Change the typedefs and `run`, `runCellListCsv`: compute `exportTextFor(l)` inside `prepare` (so it is read before the first `await`) and pass it. Update every override found in Step "Files".
 - [ ] **Step 4:** Run the astro_mobile export tests, then `shared_export_xlsx` and `shared_ui` suites, one package at a time (memory: low memory; rerun only what was not run): all PASS; run `flutter analyze` and `dart format` on the three packages: clean.
@@ -141,4 +141,16 @@
 
 ## Plan review
 
-(filled after the review cycle)
+Two rounds, reviewer `plan-reviewer`. Owner decision D2 (translate sheet names; criterion 2 read after mapping the sheet names back) was given to the reviewer and not re-examined.
+
+**Round 1 (6a2bebd6): Approve after corrections. No Critical.**
+- I1 (Important): the ARB parity test path was wrong and no commands were given. Applied: Task 1 names `test/architecture/l10n_key_parity_test.dart`, `arb_keys_test.dart` and `check_l10n`, with commands and expectations.
+- I2 (Important): the sheet-name mapping rule was ambiguous (bare English names, always-quoted Hebrew ones). Applied: exact `quoteSheetName(he) + '!'` prefix replacement, a pre-check that the prefixes exist and a no-Hebrew-left assertion.
+- I3 (Important): ARB key names were not chosen. Applied: the key table in Task 1.
+- M1 (reuse `squareSizeLabel`, `squareDetailsDirection`, anchor and mode labels): applied in D4. M2 (a Details label embeds a sheet name): applied as the `{square}` placeholder (D7). M3 (weak language-at-tap test): applied, then corrected in round 2. M4 (full list of override tests): applied. M5 (Task 3 is characterization): applied. `History` added to the name checks.
+
+**Round 2 (b9550470): Approve after corrections. No Critical.** All round 1 findings confirmed resolved except as below.
+- I4 (Important): the "throwing fake" language-at-tap test would fail for the wrong reason, as the controller reads `l` for toasts after its awaits. Applied: a spy that records `xls*` reads, asserted before and after the first `await`.
+- M6 (the `@` placeholder metadata of `xlsDetailsTodayPosition`): applied in Task 1 Step 2. M7 (the mapper must fill `{square}`): applied in Task 2 Step 3.
+
+**Open items:** none needing a user decision. The Hebrew copy needs the owner's review (risk 1); Excel and Google Sheets checks of a Hebrew file stay with the owner (risk 2).
