@@ -102,3 +102,34 @@ Uint8List rewriteSheetValue(
   }
   return Uint8List.fromList(ZipEncoder().encodeBytes(out));
 }
+
+/// A copy of the workbook [bytes] in which [from] is replaced by [to] in the
+/// text of [part]; every other part is unchanged. Fails when [from] is absent.
+Uint8List replaceInPart(List<int> bytes, String part, String from, String to) {
+  final zip = ZipDecoder().decodeBytes(Uint8List.fromList(bytes), verify: true);
+  final out = Archive();
+  var done = false;
+  for (final f in zip.files) {
+    var content = f.content as List<int>;
+    if (f.name == part) {
+      final s = utf8.decode(content);
+      if (!s.contains(from)) throw StateError('$part has no "$from"');
+      content = utf8.encode(s.replaceFirst(from, to));
+      done = true;
+    }
+    out.add(ArchiveFile.bytes(f.name, content));
+  }
+  if (!done) throw StateError('no part $part');
+  return Uint8List.fromList(ZipEncoder().encodeBytes(out));
+}
+
+/// A copy of the workbook [bytes] with one more part [name] holding [content].
+Uint8List addPart(List<int> bytes, String name, String content) {
+  final zip = ZipDecoder().decodeBytes(Uint8List.fromList(bytes), verify: true);
+  final out = Archive();
+  for (final f in zip.files) {
+    out.add(ArchiveFile.bytes(f.name, f.content as List<int>));
+  }
+  out.add(ArchiveFile.bytes(name, utf8.encode(content)));
+  return Uint8List.fromList(ZipEncoder().encodeBytes(out));
+}
