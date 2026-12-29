@@ -20,17 +20,30 @@ void main() {
       DetailsField.angleRule,
       DetailsField.created,
       DetailsField.readingNote,
-      DetailsField.notAdvice,
+      DetailsField.limitReExport,
     ];
-    expect(DetailsLayout.fields(SquareMode.numbers), [...common, ...tail]);
-    expect(DetailsLayout.fields(SquareMode.dates), [...common, ...tail]);
+    // ZOD-XLS-017: the file limits come after the reading note and before the
+    // disclaimer, which stays last; the time-zone limit is date-and-time only.
+    expect(DetailsLayout.fields(SquareMode.numbers), [
+      ...common,
+      ...tail,
+      DetailsField.notAdvice,
+    ]);
+    expect(DetailsLayout.fields(SquareMode.dates), [
+      ...common,
+      ...tail,
+      DetailsField.notAdvice,
+    ]);
     expect(DetailsLayout.fields(SquareMode.datetime), [
       ...common,
       DetailsField.step,
       ...tail,
+      DetailsField.limitNoTimeZone,
+      DetailsField.notAdvice,
     ]);
-    expect(DetailsLayout.fields(SquareMode.numbers), hasLength(10));
-    expect(DetailsLayout.fields(SquareMode.datetime), hasLength(11));
+    expect(DetailsLayout.fields(SquareMode.numbers), hasLength(11));
+    expect(DetailsLayout.fields(SquareMode.dates), hasLength(11));
+    expect(DetailsLayout.fields(SquareMode.datetime), hasLength(13));
   });
 
   test('rows are 1-based and follow the order; an absent field throws', () {
@@ -38,7 +51,11 @@ void main() {
     expect(DetailsLayout.rowOf(SquareMode.dates, DetailsField.todayCell), 4);
     expect(DetailsLayout.rowOf(SquareMode.datetime, DetailsField.step), 4);
     expect(DetailsLayout.rowOf(SquareMode.datetime, DetailsField.todayCell), 5);
-    expect(DetailsLayout.rowOf(SquareMode.dates, DetailsField.notAdvice), 10);
+    expect(DetailsLayout.rowOf(SquareMode.dates, DetailsField.notAdvice), 11);
+    expect(
+      DetailsLayout.rowOf(SquareMode.datetime, DetailsField.notAdvice),
+      13,
+    );
     expect(
       () => DetailsLayout.rowOf(SquareMode.dates, DetailsField.step),
       throwsArgumentError,

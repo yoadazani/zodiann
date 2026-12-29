@@ -140,6 +140,18 @@ XlsxSheet buildDetailsSheet(
     longText: text.readingNote,
   );
   put(
+    DetailsField.limitReExport,
+    plain(text.limitReExport),
+    longText: text.limitReExport,
+  );
+  if (mode == SquareMode.datetime) {
+    put(
+      DetailsField.limitNoTimeZone,
+      plain(text.limitNoTimeZone),
+      longText: text.limitNoTimeZone,
+    );
+  }
+  put(
     DetailsField.notAdvice,
     plain(text.disclaimer),
     longText: text.disclaimer,

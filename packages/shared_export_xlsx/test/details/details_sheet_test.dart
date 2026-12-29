@@ -155,6 +155,30 @@ void main() {
       }
     });
 
+    test('the file limits are text rows before the disclaimer (ZOD-XLS-017)', () {
+      const t = DetailsSheetText();
+      for (final mode in SquareMode.values) {
+        final f = Fixture(mode);
+        final reExport = f.at(DetailsField.limitReExport);
+        expect(reExport.value, t.limitReExport, reason: mode.name);
+        expect(reExport.formula, isNull);
+        expect(reExport.type, 'inlineStr');
+        expect(f.at(DetailsField.limitReExport, 'A').value, t.labelLimitReExport);
+        final fields = DetailsLayout.fields(mode);
+        expect(fields.last, DetailsField.notAdvice);
+        expect(f.at(DetailsField.notAdvice).value, t.disclaimer);
+        if (mode == SquareMode.datetime) {
+          final tz = f.at(DetailsField.limitNoTimeZone);
+          expect(tz.value, t.limitNoTimeZone);
+          expect(tz.formula, isNull);
+          expect(f.at(DetailsField.limitNoTimeZone, 'A').value,
+              t.labelLimitNoTimeZone);
+        } else {
+          expect(fields, isNot(contains(DetailsField.limitNoTimeZone)));
+        }
+      }
+    });
+
     test('the creation date is the serial of the export day, d.m.yyyy', () {
       final f = Fixture(SquareMode.dates, exportedAt: DateTime.utc(2027, 3, 5));
       final c = f.at(DetailsField.created);
@@ -462,6 +486,28 @@ void main() {
         expect(
           heights[DetailsLayout.rowOf(f.mode, field)],
           greaterThanOrEqualTo(30),
+          reason: '$field',
+        );
+      }
+    });
+
+    test('the two limits rows are tall enough for their text (ZOD-XLS-017)', () {
+      const t = DetailsSheetText();
+      final f = Fixture(SquareMode.datetime);
+      final doc = parseOoxml(f.details.toXml());
+      final heights = {
+        for (final r in doc.findAllElements('row'))
+          int.parse(r.getAttribute('r')!): double.tryParse(
+            r.getAttribute('ht') ?? '',
+          ),
+      };
+      for (final (field, text) in [
+        (DetailsField.limitReExport, t.limitReExport),
+        (DetailsField.limitNoTimeZone, t.limitNoTimeZone),
+      ]) {
+        expect(
+          heights[DetailsLayout.rowOf(f.mode, field)],
+          greaterThanOrEqualTo((text.length / 64).ceil() * 15.0),
           reason: '$field',
         );
       }
