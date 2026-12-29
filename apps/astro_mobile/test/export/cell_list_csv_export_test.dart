@@ -18,13 +18,16 @@ import 'package:shared_ui/shared_ui.dart';
 final _now = DateTime.utc(2026, 12, 28, 10, 30);
 final _zone = FixedOffsetTimeZone(120);
 final _l = lookupZodiannLocalizations(const Locale('en'));
+final _lHe = lookupZodiannLocalizations(const Locale('he'));
 
 class _Builds {
   final inputs = <SquareSheetInput>[];
+  final texts = <CellListText>[];
   Completer<Uint8List>? gate;
 
-  Future<Uint8List> call(SquareSheetInput input) {
+  Future<Uint8List> call(SquareSheetInput input, {required CellListText text}) {
     inputs.add(input);
+    texts.add(text);
     return gate?.future ?? Future.value(Uint8List.fromList([1, 2, 3]));
   }
 }
@@ -56,7 +59,7 @@ class _Setup {
         if (!realBuilder)
           cellListCsvBuilderProvider.overrideWithValue(builds.call),
         exportBuilderProvider.overrideWithValue(
-          (input, {required exportedAt}) async => Uint8List(1),
+          (input, {required exportedAt, required text}) async => Uint8List(1),
         ),
         exportDeliveryProvider.overrideWithValue(delivery),
       ],
@@ -70,8 +73,8 @@ class _Setup {
   final builds = _Builds();
   final delivery = _Delivery();
 
-  Future<void> run() =>
-      container.read(exportControllerProvider.notifier).runCellListCsv(_l);
+  Future<void> run([ZodiannLocalizations? l]) =>
+      container.read(exportControllerProvider.notifier).runCellListCsv(l ?? _l);
 
   ZodiannToastSpec get toast =>
       container.read(toastControllerProvider).entries.single.spec;
@@ -88,6 +91,26 @@ _Setup _setup({
 }
 
 void main() {
+  test('the headers follow the language of the tap (ZOD-XLS-016)', () async {
+    final he = _setup();
+    await he.run(_lHe);
+    expect(he.builds.texts.single.headerNumber, _lHe.xlsHeaderNumber);
+    expect(he.builds.texts.single.weekdays.first, _lHe.xlsWeekdaySunday);
+
+    final en = _setup();
+    await en.run();
+    expect(en.builds.texts.single.headerNumber, 'Number');
+  });
+
+  test('a Hebrew file has a Hebrew header row', () async {
+    final s = _setup(mode: SquareMode.numbers, size: 3, realBuilder: true);
+    await s.run(_lHe);
+    final text = utf8.decode(s.delivery.saved.single.bytes);
+    expect(text, contains(_lHe.xlsHeaderNumber));
+    expect(text, contains(_lHe.squareDetailsRing));
+    expect(text, isNot(contains('Number')));
+  });
+
   test('hands a .csv named for the mode and size to the delivery', () async {
     final s = _setup(mode: SquareMode.dates, size: 17);
     await s.run();

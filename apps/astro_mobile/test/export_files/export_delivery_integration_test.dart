@@ -37,7 +37,7 @@ void main() {
         ),
         squareTimeZoneProvider.overrideWithValue(FixedOffsetTimeZone(120)),
         exportBuilderProvider.overrideWithValue(
-          (input, {required exportedAt}) async =>
+          (input, {required exportedAt, required text}) async =>
               Uint8List.fromList([0x50, 0x4B, 3, 4]),
         ),
         exportDirectoryProvider.overrideWithValue(

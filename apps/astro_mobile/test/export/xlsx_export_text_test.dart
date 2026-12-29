@@ -119,10 +119,7 @@ void main() {
     }
     expect(hebrew['cl.headerNumber'], isNot(english['cl.headerNumber']));
     // The label that names a sheet names the translated Square sheet.
-    expect(
-      hebrew['dt.labelTodayPosition'],
-      contains(hebrew['name.square']!),
-    );
+    expect(hebrew['dt.labelTodayPosition'], contains(hebrew['name.square']!));
     expect(
       english['dt.labelTodayPosition'],
       const DetailsSheetText().labelTodayPosition,
