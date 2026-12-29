@@ -1,8 +1,11 @@
 /// A single-page PDF holding one image (ZOD-XLS-015).
 library;
 
+import 'dart:async';
 import 'dart:convert';
+import 'dart:io' show zlib;
 import 'dart:isolate';
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:archive/archive.dart' show ZLibEncoder;
@@ -34,7 +37,19 @@ Uint8List buildImagePdf({
       'must be widthPx * heightPx * 4 = ${widthPx * heightPx * 4} bytes',
     );
   }
-  final rgb = Uint8List(widthPx * heightPx * 3);
+  final compressed = const ZLibEncoder().encodeBytes(_rgbOf(rgba));
+  return _assemble(
+    widthPx: widthPx,
+    heightPx: heightPx,
+    compressed: compressed,
+    pageWidthPt: pageWidthPt,
+    pageHeightPt: pageHeightPt,
+  );
+}
+
+/// The 8-bit RGB of straight [rgba] pixels, composited on white.
+Uint8List _rgbOf(Uint8List rgba) {
+  final rgb = Uint8List(rgba.length ~/ 4 * 3);
   for (var i = 0, o = 0; i < rgba.length; i += 4, o += 3) {
     final a = rgba[i + 3];
     if (a == 255) {
@@ -47,8 +62,17 @@ Uint8List buildImagePdf({
       }
     }
   }
-  final compressed = const ZLibEncoder().encodeBytes(rgb);
+  return rgb;
+}
 
+/// The PDF around an image whose deflated RGB is [compressed].
+Uint8List _assemble({
+  required int widthPx,
+  required int heightPx,
+  required Uint8List compressed,
+  required double pageWidthPt,
+  required double pageHeightPt,
+}) {
   final w = _pt(pageWidthPt);
   final h = _pt(pageHeightPt);
   final content = latin1.encode('q $w 0 0 $h 0 0 cm /Im0 Do Q');
@@ -94,26 +118,139 @@ Uint8List buildImagePdf({
   return out.takeBytes();
 }
 
-/// [buildImagePdf] on a separate isolate (ARCH-1): the compression of a large
-/// image does not run on the UI isolate. Every argument is plain data. The
-/// build cannot be stopped; it throws what [buildImagePdf] throws.
-Future<Uint8List> imagePdfBytes({
+/// A PDF like [buildImagePdf]'s, built from bands of rows so that the whole
+/// bitmap is never held at once (a 61 by 61 square is 4,000 by 4,000 pixels, 65
+/// megabytes of RGBA).
+///
+/// [readBand] returns the straight RGBA pixels of [rows] rows from row [top]:
+/// `rows * widthPx * 4` bytes, for consecutive bands of at most [bandRows]
+/// rows, top to bottom, each asked for once. The bands are sent to a separate
+/// isolate (ARCH-1), which composites them on white, deflates them as one stream
+/// as they arrive and builds the file; at most two bands are in flight. The
+/// result shows the same pixels as [buildImagePdf]'s; the compressed bytes may
+/// differ.
+///
+/// Throws [ArgumentError] for a size that is not positive or a band of the
+/// wrong length, and what [readBand] throws.
+Future<Uint8List> imagePdfBytesFromBands({
   required int widthPx,
   required int heightPx,
-  required Uint8List rgba,
   required double pageWidthPt,
   required double pageHeightPt,
-}) {
-  final sent = TransferableTypedData.fromList([rgba]);
-  return Isolate.run(
-    () => buildImagePdf(
-      widthPx: widthPx,
-      heightPx: heightPx,
-      rgba: sent.materialize().asUint8List(),
-      pageWidthPt: pageWidthPt,
-      pageHeightPt: pageHeightPt,
-    ),
+  required Future<Uint8List> Function(int top, int rows) readBand,
+  int bandRows = 128,
+}) async {
+  if (widthPx <= 0 || heightPx <= 0 || bandRows <= 0) {
+    throw ArgumentError('the image and band sizes must be positive');
+  }
+  if (!(pageWidthPt > 0 && pageHeightPt > 0)) {
+    throw ArgumentError('the page size must be positive');
+  }
+  final inbox = ReceivePort();
+  final events = StreamIterator<Object?>(inbox);
+  Isolate? worker;
+  try {
+    worker = await Isolate.spawn(
+      _bandWorker,
+      _BandJob(
+        reply: inbox.sendPort,
+        widthPx: widthPx,
+        heightPx: heightPx,
+        pageWidthPt: pageWidthPt,
+        pageHeightPt: pageHeightPt,
+      ),
+      onError: inbox.sendPort,
+      onExit: inbox.sendPort,
+    );
+    Future<Object?> next() async {
+      if (!await events.moveNext()) throw StateError('the PDF worker closed');
+      final message = events.current;
+      if (message is String || message is List || message == null) {
+        throw StateError('the PDF worker failed: $message');
+      }
+      return message;
+    }
+
+    final toWorker = await next() as SendPort;
+    var inFlight = 0;
+    for (var top = 0; top < heightPx; top += bandRows) {
+      final rows = math.min(bandRows, heightPx - top);
+      final band = await readBand(top, rows);
+      if (band.length != rows * widthPx * 4) {
+        throw ArgumentError.value(
+          band.length,
+          'band',
+          'must be rows * widthPx * 4 = ${rows * widthPx * 4} bytes',
+        );
+      }
+      toWorker.send(TransferableTypedData.fromList([band]));
+      inFlight++;
+      while (inFlight > 1) {
+        await next();
+        inFlight--;
+      }
+    }
+    while (inFlight > 0) {
+      await next();
+      inFlight--;
+    }
+    toWorker.send(true);
+    final result = await next();
+    return (result as TransferableTypedData).materialize().asUint8List();
+  } finally {
+    worker?.kill(priority: Isolate.immediate);
+    await events.cancel();
+    inbox.close();
+  }
+}
+
+class _BandJob {
+  const _BandJob({
+    required this.reply,
+    required this.widthPx,
+    required this.heightPx,
+    required this.pageWidthPt,
+    required this.pageHeightPt,
+  });
+
+  final SendPort reply;
+  final int widthPx;
+  final int heightPx;
+  final double pageWidthPt;
+  final double pageHeightPt;
+}
+
+/// The worker isolate: sends its inbox, answers each band with 1 once it is
+/// compressed, and, at the end, the finished file. A failure is sent as text.
+void _bandWorker(_BandJob job) {
+  final inbox = ReceivePort();
+  final out = BytesBuilder(copy: false);
+  final sink = zlib.encoder.startChunkedConversion(
+    ByteConversionSink.withCallback(out.add),
   );
+  job.reply.send(inbox.sendPort);
+  inbox.listen((Object? message) {
+    try {
+      if (message is TransferableTypedData) {
+        sink.add(_rgbOf(message.materialize().asUint8List()));
+        job.reply.send(1);
+      } else {
+        sink.close();
+        final pdf = _assemble(
+          widthPx: job.widthPx,
+          heightPx: job.heightPx,
+          compressed: out.takeBytes(),
+          pageWidthPt: job.pageWidthPt,
+          pageHeightPt: job.pageHeightPt,
+        );
+        job.reply.send(TransferableTypedData.fromList([pdf]));
+        inbox.close();
+      }
+    } on Object catch (error) {
+      job.reply.send('$error');
+      inbox.close();
+    }
+  });
 }
 
 /// A number as PDF text: whole numbers without a fraction.

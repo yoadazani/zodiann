@@ -9,7 +9,7 @@ import 'package:feature_wheel/feature_wheel.dart'
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_export_xlsx/shared_export_xlsx.dart'
-    show ExportImageTheme, ImageExportFormat, imagePdfBytes;
+    show ExportImageTheme, ImageExportFormat, imagePdfBytesFromBands;
 import 'package:shared_ui/shared_ui.dart';
 
 import '../../localization/app_localizations_delegates.dart';
@@ -56,6 +56,25 @@ final Provider<ImageRenderer> imageRendererProvider = Provider<ImageRenderer>(
   (ref) => renderScreenImage,
 );
 
+/// Loads the language data an image of [locale] needs (the app's localization
+/// delegates). Once it has loaded, building the image's tree reads it without
+/// waiting, so the render starts in the same synchronous step as the export's
+/// own state reads (ZOD-XLS-015: the file name and the picture come from one
+/// state).
+typedef ImagePreload = Future<void> Function(Locale locale);
+
+/// The app's [ImagePreload]; tests override it.
+final Provider<ImagePreload> imagePreloadProvider = Provider<ImagePreload>(
+  (ref) => preloadImageLocalizations,
+);
+
+/// The default [ImagePreload]: every delegate that supports [locale] loads it.
+Future<void> preloadImageLocalizations(Locale locale) async {
+  for (final delegate in appLocalizationsDelegates) {
+    if (delegate.isSupported(locale)) await delegate.load(locale);
+  }
+}
+
 /// The default [ImageRenderer]. See [ImageRenderer].
 Future<Uint8List> renderScreenImage({
   required ImageExportTarget target,
@@ -65,11 +84,48 @@ Future<Uint8List> renderScreenImage({
   required Locale locale,
   required ui.FlutterView view,
 }) async {
-  // The delegates load before the tree is built, so the one build finds them
-  // ready (a delegate that has loaded a locale answers at once).
-  for (final delegate in appLocalizationsDelegates) {
-    if (delegate.isSupported(locale)) await delegate.load(locale);
+  final (image, ratio) = await renderScreenToImage(
+    target: target,
+    theme: theme,
+    container: container,
+    locale: locale,
+    view: view,
+  );
+  try {
+    return switch (format) {
+      ImageExportFormat.png => _bytes(
+        await image.toByteData(format: ui.ImageByteFormat.png),
+      ),
+      // The pixels are read a band of rows at a time and compressed as they
+      // come, so the 4,000 by 4,000 bitmap of a large square is never held
+      // whole, and never copied to the compressing isolate whole.
+      ImageExportFormat.pdf => await imagePdfBytesFromBands(
+        widthPx: image.width,
+        heightPx: image.height,
+        // One logical pixel is one point.
+        pageWidthPt: image.width / ratio,
+        pageHeightPt: image.height / ratio,
+        readBand: (top, rows) => _readBand(image, top, rows),
+      ),
+    };
+  } finally {
+    image.dispose();
   }
+}
+
+/// Draws [target]'s main panel as one image, in [theme], and the pixel ratio it
+/// was drawn at. The caller disposes the image. See [renderScreenImage].
+Future<(ui.Image, double)> renderScreenToImage({
+  required ImageExportTarget target,
+  required ExportImageTheme theme,
+  required ProviderContainer container,
+  required Locale locale,
+  required ui.FlutterView view,
+}) async {
+  // The export controller has loaded the delegates already, so this answers at
+  // once and the state below is read in the step the render starts in. Called
+  // on its own, it loads them here.
+  await preloadImageLocalizations(locale);
   final themeData = withZodiannScript(switch (theme) {
     ExportImageTheme.light => ZodiannTheme.porcelain,
     ExportImageTheme.dark => ZodiannTheme.graphite,
@@ -127,24 +183,30 @@ Future<Uint8List> renderScreenImage({
       ),
     ),
   );
+  return (image, ratio);
+}
+
+/// The straight RGBA pixels of [rows] rows of [image] from row [top]: the band
+/// is drawn one to one (no scaling, no smoothing) into an image of its own.
+Future<Uint8List> _readBand(ui.Image image, int top, int rows) async {
+  final recorder = ui.PictureRecorder();
+  ui.Canvas(recorder).drawImageRect(
+    image,
+    Rect.fromLTWH(0, top.toDouble(), image.width.toDouble(), rows.toDouble()),
+    Rect.fromLTWH(0, 0, image.width.toDouble(), rows.toDouble()),
+    ui.Paint()
+      ..filterQuality = ui.FilterQuality.none
+      ..isAntiAlias = false,
+  );
+  final picture = recorder.endRecording();
+  final band = await picture.toImage(image.width, rows);
+  picture.dispose();
   try {
-    return switch (format) {
-      ImageExportFormat.png => _bytes(
-        await image.toByteData(format: ui.ImageByteFormat.png),
-      ),
-      ImageExportFormat.pdf => await imagePdfBytes(
-        widthPx: image.width,
-        heightPx: image.height,
-        rgba: _bytes(
-          await image.toByteData(format: ui.ImageByteFormat.rawStraightRgba),
-        ),
-        // One logical pixel is one point.
-        pageWidthPt: image.width / ratio,
-        pageHeightPt: image.height / ratio,
-      ),
-    };
+    return _bytes(
+      await band.toByteData(format: ui.ImageByteFormat.rawStraightRgba),
+    );
   } finally {
-    image.dispose();
+    band.dispose();
   }
 }
 

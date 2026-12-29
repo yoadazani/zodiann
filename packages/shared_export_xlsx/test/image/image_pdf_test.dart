@@ -119,14 +119,20 @@ void main() {
     );
   });
 
-  test('imagePdfBytes equals buildImagePdf', () async {
-    final viaIsolate = await imagePdfBytes(
-      widthPx: 5,
-      heightPx: 3,
-      rgba: rgba,
-      pageWidthPt: 200.5,
-      pageHeightPt: 120,
+  test('buildImagePdf leaves the caller\'s buffer as it was', () {
+    // Mixed alpha, so both the opaque and the composited branch run.
+    final input = _rgba(37, 23);
+    for (var i = 0; i < 37 * 23; i++) {
+      input[i * 4 + 3] = (i * 37) % 256;
+    }
+    final copy = Uint8List.fromList(input);
+    buildImagePdf(
+      widthPx: 37,
+      heightPx: 23,
+      rgba: input,
+      pageWidthPt: 37,
+      pageHeightPt: 23,
     );
-    expect(viaIsolate, pdf);
+    expect(input, copy);
   });
 }

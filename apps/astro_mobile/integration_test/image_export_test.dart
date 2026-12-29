@@ -130,6 +130,44 @@ void main() {
       codec.dispose();
     }
 
+    /// The PDF's pixels are the PNG's, exactly (both are opaque), on the real
+    /// raster path: what reading the image in bands of rows must not change.
+    Future<void> checkPdfMatchesPng(File png, File pdf) async {
+      final codec = await ui.instantiateImageCodec(png.readAsBytesSync());
+      final frame = await codec.getNextFrame();
+      final px = (await frame.image.toByteData())!.buffer.asUint8List();
+      final bytes = pdf.readAsBytesSync();
+      final text = String.fromCharCodes(bytes);
+      final length = int.parse(
+        RegExp(
+          r'/Subtype /Image[^>]*?/Length (\d+)',
+          dotAll: true,
+        ).firstMatch(text)!.group(1)!,
+      );
+      final start =
+          text.indexOf('stream\n', text.indexOf('/Subtype /Image')) + 7;
+      expect(text.substring(start + length), startsWith('\nendstream'));
+      final rgb = zlib.decode(bytes.sublist(start, start + length));
+      final pixels = frame.image.width * frame.image.height;
+      expect(rgb.length, pixels * 3);
+      var differing = 0;
+      for (var i = 0; i < pixels; i++) {
+        if (px[i * 4 + 3] != 255 ||
+            rgb[i * 3] != px[i * 4] ||
+            rgb[i * 3 + 1] != px[i * 4 + 1] ||
+            rgb[i * 3 + 2] != px[i * 4 + 2]) {
+          differing++;
+        }
+      }
+      _mark(
+        '${pdf.uri.pathSegments.last} differs from the PNG in $differing '
+        'of $pixels pixels',
+      );
+      expect(differing, 0);
+      frame.image.dispose();
+      codec.dispose();
+    }
+
     void checkPdf(File file) {
       final bytes = file.readAsBytesSync();
       final text = String.fromCharCodes(bytes);
@@ -162,6 +200,19 @@ void main() {
         ImageExportFormat.pdf,
       ),
     );
+    // The wheel's PDF against its PNG.
+    await checkPdfMatchesPng(
+      await run(
+        ImageExportTarget.wheel,
+        ExportImageTheme.dark,
+        ImageExportFormat.png,
+      ),
+      await run(
+        ImageExportTarget.wheel,
+        ExportImageTheme.dark,
+        ImageExportFormat.pdf,
+      ),
+    );
     // The same wheel in Hebrew.
     await checkPng(
       await run(
@@ -186,6 +237,19 @@ void main() {
       ),
       ExportImageTheme.light,
     );
+    // A small square's PDF against its PNG.
+    await checkPdfMatchesPng(
+      await run(
+        ImageExportTarget.square,
+        ExportImageTheme.dark,
+        ImageExportFormat.png,
+      ),
+      await run(
+        ImageExportTarget.square,
+        ExportImageTheme.dark,
+        ImageExportFormat.pdf,
+      ),
+    );
     square.setSize(61);
     for (final mode in SquareMode.values) {
       square.setMode(mode);
@@ -198,7 +262,13 @@ void main() {
         ExportImageTheme.dark,
       );
     }
-    checkPdf(
+    // The largest square, as a PDF built in bands of rows, against its PNG.
+    await checkPdfMatchesPng(
+      await run(
+        ImageExportTarget.square,
+        ExportImageTheme.light,
+        ImageExportFormat.png,
+      ),
       await run(
         ImageExportTarget.square,
         ExportImageTheme.light,

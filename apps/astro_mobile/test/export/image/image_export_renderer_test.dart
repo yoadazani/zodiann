@@ -1,5 +1,7 @@
 // ZOD-XLS-015: the image export's render. It draws the screen's main panel in
 // the theme it is asked for, whatever theme the app shows (criterion 2).
+import 'dart:convert' show latin1;
+import 'dart:io' show zlib;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -246,6 +248,62 @@ void main() {
     expect(head, '%PDF-1.4');
     expect(String.fromCharCodes(bytes).contains('/Count 1'), isTrue);
   });
+
+  for (final target in ImageExportTarget.values) {
+    testWidgets(
+      'the PDF of the ${target.name} holds exactly the PNG\'s pixels',
+      (tester) async {
+        await _showApp(tester, ThemeMode.dark);
+        final container = _container();
+        // A band is 128 rows: an image of several of them, the last one short.
+        final png = await _decode(
+          tester,
+          await _render(
+            tester,
+            container,
+            target: target,
+            theme: ExportImageTheme.dark,
+          ),
+        );
+        final pdf = await _render(
+          tester,
+          container,
+          target: target,
+          theme: ExportImageTheme.dark,
+          format: ImageExportFormat.pdf,
+        );
+        final text = latin1.decode(pdf);
+        expect(text, contains('/Width ${png.width} '));
+        expect(text, contains('/Height ${png.height} '));
+        final length = int.parse(
+          RegExp(
+            r'/Subtype /Image[^>]*?/Length (\d+)',
+            dotAll: true,
+          ).firstMatch(text)!.group(1)!,
+        );
+        final start =
+            text.indexOf('stream\n', text.indexOf('/Subtype /Image')) + 7;
+        expect(text.substring(start + length), startsWith('\nendstream'));
+        final rgb = zlib.decode(pdf.sublist(start, start + length));
+        expect(rgb, hasLength(png.width * png.height * 3));
+        // The image is opaque, so the PDF's pixels are the PNG's, exactly.
+        var differing = 0;
+        for (var i = 0; i < png.width * png.height; i++) {
+          if (rgb[i * 3] != png.rgba[i * 4] ||
+              rgb[i * 3 + 1] != png.rgba[i * 4 + 1] ||
+              rgb[i * 3 + 2] != png.rgba[i * 4 + 2]) {
+            differing++;
+          }
+        }
+        var translucent = 0;
+        for (var i = 3; i < png.rgba.length; i += 4) {
+          if (png.rgba[i] != 255) translucent++;
+        }
+        expect(translucent, 0, reason: 'every pixel of the image is opaque');
+        expect(differing, 0);
+      },
+    );
+  }
 
   testWidgets('Hebrew renders, and differs from English', (tester) async {
     await _showApp(tester, ThemeMode.dark);
