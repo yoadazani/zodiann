@@ -256,4 +256,76 @@ void main() {
       throwsArgumentError,
     );
   });
+
+  group('a size that is not a whole number of device pixels', () {
+    Future<void> expectOpaque(WidgetTester tester, ui.Image image) async {
+      final px = await _pixels(tester, image);
+      var translucent = 0;
+      for (var i = 3; i < px.length; i += 4) {
+        if (px[i] != 255) translucent++;
+      }
+      expect(translucent, 0, reason: '${image.width}x${image.height} image');
+    }
+
+    testWidgets(
+      'is drawn out to the whole pixel, the last row and column too',
+      (tester) async {
+        final image = (await tester.runAsync(
+          () => renderWidgetToImage(
+            view: tester.view,
+            widget: const ColoredBox(color: Color(0xFFCC3300)),
+            logicalSize: const Size(10.3, 7.2),
+            pixelRatio: 2,
+          ),
+        ))!;
+        // 20.6 by 14.4 device pixels: 21 by 15 whole ones.
+        expect(image.width, 21);
+        expect(image.height, 15);
+        await expectOpaque(tester, image);
+        image.dispose();
+      },
+    );
+
+    testWidgets('a content-height render does too', (tester) async {
+      final image = (await tester.runAsync(
+        () => renderWidgetToImage(
+          view: tester.view,
+          widget: const ColoredBox(
+            color: Color(0xFFCC3300),
+            child: SizedBox(width: 10.3, height: 5.3),
+          ),
+          logicalSize: const Size(10.3, 40),
+          pixelRatio: 1.5,
+          fitHeight: true,
+        ),
+      ))!;
+      // 15.45 by 7.95 device pixels: 16 by 8 whole ones.
+      expect(image.width, 16);
+      expect(image.height, 8);
+      await expectOpaque(tester, image);
+      image.dispose();
+    });
+
+    for (final ratio in [4096 / 3959, 4096 / 4001, 1.7, 1.01, 4 / 3, 1.0346]) {
+      testWidgets('keeps the whole-pixel size at a ratio of $ratio', (
+        tester,
+      ) async {
+        const width = 1979.5;
+        const height = 2048.3;
+        final image = (await tester.runAsync(
+          () => renderWidgetToImage(
+            view: tester.view,
+            widget: const ColoredBox(color: Color(0xFFCC3300)),
+            logicalSize: const Size(width, height),
+            pixelRatio: ratio,
+          ),
+        ))!;
+        // The size the image would have had, not one pixel more.
+        expect(image.width, (width * ratio).ceil());
+        expect(image.height, (height * ratio).ceil());
+        await expectOpaque(tester, image);
+        image.dispose();
+      });
+    }
+  });
 }

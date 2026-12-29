@@ -90,8 +90,27 @@ Future<ui.Image> _render(
     ).attachToRenderTree(owner);
     owner.buildScope(root);
     owner.finalizeTree();
+    pipeline.flushLayout();
+    // The image is a whole number of device pixels. A size that is not one
+    // (10.3 logical pixels at a ratio of 2 is 20.6) would leave its last row
+    // or column only partly covered, and so translucent: lay the tree out
+    // again under the size rounded up, so the content's own background fills
+    // the pixel.
+    final laidOut = boundary.size;
+    final snapped = Size(
+      _wholePixels(laidOut.width, pixelRatio),
+      _wholePixels(laidOut.height, pixelRatio),
+    );
+    if (snapped != laidOut) {
+      final tight = BoxConstraints.tight(snapped);
+      renderView.configuration = ViewConfiguration(
+        logicalConstraints: tight,
+        physicalConstraints: tight * pixelRatio,
+        devicePixelRatio: pixelRatio,
+      );
+      pipeline.flushLayout();
+    }
     pipeline
-      ..flushLayout()
       ..flushCompositingBits()
       ..flushPaint();
     // Build, layout and paint are done; only they are collected. The await
@@ -128,4 +147,16 @@ Future<ui.Image> _render(
     );
   }
   return image!;
+}
+
+/// [length] logical pixels, rounded up to a whole number of device pixels at
+/// [ratio], without the rounding error of the division taking it over: the
+/// result times [ratio] never rounds up to one pixel more.
+double _wholePixels(double length, double ratio) {
+  final pixels = (length * ratio).ceil();
+  var result = pixels / ratio;
+  while ((result * ratio).ceil() > pixels) {
+    result -= result * 1e-12;
+  }
+  return result;
 }
