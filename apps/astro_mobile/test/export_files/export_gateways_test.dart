@@ -32,6 +32,22 @@ void main() {
     });
   });
 
+  group('exportMimeType', () {
+    test('an xlsx file', () {
+      expect(
+        exportMimeType('/t/gann-degree-crossings_20260101_20261231.xlsx'),
+        xlsxMimeType,
+      );
+    });
+
+    test('a csv file', () {
+      expect(
+        exportMimeType('/t/gann-degree-crossings_20260101_20261231.CSV'),
+        'text/csv',
+      );
+    });
+  });
+
   test('the provider resolves without touching a platform channel', () {
     final container = ProviderContainer();
     addTearDown(container.dispose);

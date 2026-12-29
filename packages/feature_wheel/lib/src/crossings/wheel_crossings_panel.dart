@@ -1,3 +1,5 @@
+import 'dart:async' show unawaited;
+
 import 'package:astro_core/astro_core.dart'
     show
         Crossing,
@@ -19,6 +21,8 @@ import '../state/wheel_state.dart';
 import '../time/leave_text_field.dart';
 import '../time/wheel_clock.dart';
 import '../time/wheel_time_format.dart';
+import 'crossing_export_button.dart';
+import 'crossing_export_provider.dart';
 import 'crossing_filter.dart';
 import 'crossing_progress_reporter.dart';
 import 'crossing_row.dart';
@@ -35,7 +39,9 @@ import 'wheel_crossing_results.dart';
 /// The rows are computed by [wheelCrossingSearchProvider], again only when the
 /// filter changes, and are kept here: they are derived and never stored. A
 /// rejection or a failure is said in words, never shown as an empty table. The
-/// Export button is ZOD-XLS-013's.
+/// head's Export button (ZOD-XLS-013) is shown when the app binds
+/// [wheelCrossingExportProvider]; it is enabled while rows are shown and no
+/// export runs, and exports every crossing of the filter applied at the tap.
 ///
 /// Activating a row (ZOD-WHL-022, WH-19) pauses playback, shows the row's time,
 /// turns the wheel to the crossed degree and scrolls the page up to the widget
@@ -203,6 +209,18 @@ class _WheelCrossingsPanelState extends ConsumerState<WheelCrossingsPanel> {
         : l10n.crossingsDatesNotSearchable;
   }
 
+  /// The head's Export button, or null when no export is bound.
+  Widget? _exportButton(ZodiannLocalizations l10n, {required bool enabled}) {
+    final export = ref.watch(wheelCrossingExportProvider);
+    if (export == null) return null;
+    final busy = ref.watch(export.busy);
+    return CrossingExportButton(
+      onChosen: enabled && !busy
+          ? (format) => unawaited(export.run(format, l10n))
+          : null,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = ZodiannLocalizations.of(context);
@@ -213,6 +231,7 @@ class _WheelCrossingsPanelState extends ConsumerState<WheelCrossingsPanel> {
     final topInset = MediaQuery.paddingOf(context).top;
     String? counter;
     Widget? rows;
+    var canExport = false;
     var stopped = false;
     var message = '';
     switch (_search.state) {
@@ -231,6 +250,7 @@ class _WheelCrossingsPanelState extends ConsumerState<WheelCrossingsPanel> {
             if (found.isEmpty) {
               message = l10n.crossingsNone;
             } else {
+              canExport = true;
               rows = WheelCrossingResults(
                 rows: found,
                 onSelected: (crossing) =>
@@ -253,7 +273,11 @@ class _WheelCrossingsPanelState extends ConsumerState<WheelCrossingsPanel> {
     return ZodiannPanel(
       bodyPadding: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
-      head: ZodiannPanelHead(title: l10n.crossingsTitle, meta: counter),
+      head: ZodiannPanelHead(
+        title: l10n.crossingsTitle,
+        meta: counter,
+        end: _exportButton(l10n, enabled: canExport),
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,

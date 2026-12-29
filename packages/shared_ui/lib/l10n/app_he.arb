@@ -715,5 +715,10 @@
   "aboutBuildDate": "בנייה {date}",
   "aboutPurpose": "כלי מדויק למחזורי זמן: מיקומי כוכבים אמיתיים על גלגל המזלות, וריבוע התשע של גאן שבו כל תא הוא מספר, יום או בלוק של 4 שעות.",
   "aboutLicensesTitle": "רישיונות קוד פתוח",
-  "aboutLicensesSwissNote": "Swiss Ephemeris בשימוש לפי הרישיון GNU Affero General Public License. קוד המקור של היישום מתפרסם בכתובת github.com/yoadazani/zodiann."
+  "aboutLicensesSwissNote": "Swiss Ephemeris בשימוש לפי הרישיון GNU Affero General Public License. קוד המקור של היישום מתפרסם בכתובת github.com/yoadazani/zodiann.",
+  "crossingsExport": "ייצוא",
+  "crossingsExportSemantics": "ייצוא מעברי המעלות",
+  "crossingsExportXlsx": "ייצוא ל-Excel",
+  "crossingsExportCsv": "ייצוא ל-CSV",
+  "crossingsExportSheetName": "מעברי מעלות"
 }

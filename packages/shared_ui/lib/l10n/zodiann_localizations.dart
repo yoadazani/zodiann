@@ -2189,6 +2189,36 @@ abstract class ZodiannLocalizations {
   /// In en, this message translates to:
   /// **'Swiss Ephemeris is used under the GNU Affero General Public License. The source code of this app is published at github.com/yoadazani/zodiann.'**
   String get aboutLicensesSwissNote;
+
+  /// Degree-crossings panel head: the Export button (MASTER 7.3; ZOD-XLS-013).
+  ///
+  /// In en, this message translates to:
+  /// **'Export'**
+  String get crossingsExport;
+
+  /// Screen-reader label of the degree-crossings Export button (ZOD-XLS-013).
+  ///
+  /// In en, this message translates to:
+  /// **'Export the degree crossings'**
+  String get crossingsExportSemantics;
+
+  /// Degree-crossings Export menu item: an .xlsx file (ZOD-XLS-013).
+  ///
+  /// In en, this message translates to:
+  /// **'Export to Excel'**
+  String get crossingsExportXlsx;
+
+  /// Degree-crossings Export menu item: a .csv file (ZOD-XLS-013).
+  ///
+  /// In en, this message translates to:
+  /// **'Export to CSV'**
+  String get crossingsExportCsv;
+
+  /// Name of the worksheet in the degree-crossings Excel file (ZOD-XLS-013). At most 31 characters and none of [ ] : * ? / \.
+  ///
+  /// In en, this message translates to:
+  /// **'Degree crossings'**
+  String get crossingsExportSheetName;
 }
 
 class _ZodiannLocalizationsDelegate

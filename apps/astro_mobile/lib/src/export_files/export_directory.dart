@@ -9,8 +9,19 @@ import 'package:path_provider/path_provider.dart';
 /// (ZOD-XLS-011 D10).
 const Duration exportCleanupGrace = Duration(hours: 1);
 
-/// The start of the name of every exported file (`exportFileName`).
+/// The start of the name of every exported Square file (`exportFileName`).
 const String exportFilePrefix = 'gann-square-of-nine_';
+
+/// The start of the name of every exported degree-crossings file
+/// (`crossingExportFileName`, ZOD-XLS-013).
+const String crossingExportFilePrefix = 'gann-degree-crossings_';
+
+/// Whether [name] is the name of an exported file: one of the two prefixes and
+/// `.xlsx` or `.csv`. A backup's copy and any other file are not.
+bool isExportFileName(String name) =>
+    (name.startsWith(exportFilePrefix) ||
+        name.startsWith(crossingExportFilePrefix)) &&
+    (name.endsWith('.xlsx') || name.endsWith('.csv'));
 
 /// Where the export files are written: the `zodiann-export` folder of the app's
 /// temporary directory, never under `share_plus` (that plugin clears its own
@@ -134,9 +145,7 @@ Future<void> deleteExportLeftovers(
     if (!await shareCache.exists()) return;
     await for (final entry in shareCache.list()) {
       final name = entry.uri.pathSegments.where((s) => s.isNotEmpty).last;
-      if (entry is! File ||
-          !name.startsWith(exportFilePrefix) ||
-          !name.endsWith('.xlsx')) {
+      if (entry is! File || !isExportFileName(name)) {
         continue;
       }
       try {
@@ -250,10 +259,7 @@ Future<void> _deleteShareCopies(Directory folder, Set<String> keep) async {
     if (!await shareCache.exists()) return;
     await for (final entry in shareCache.list()) {
       final name = _lastSegment(entry);
-      if (entry is! File ||
-          !name.startsWith(exportFilePrefix) ||
-          !name.endsWith('.xlsx') ||
-          keep.contains(name)) {
+      if (entry is! File || !isExportFileName(name) || keep.contains(name)) {
         continue;
       }
       try {

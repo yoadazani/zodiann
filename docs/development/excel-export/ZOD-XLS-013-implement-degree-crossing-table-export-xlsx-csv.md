@@ -6,7 +6,7 @@
 - **Category:** [Excel Export](../README.md#excel-export) (`excel-export/`)
 - **Phase:** Phase 2
 - **Priority:** Medium
-- **Status:** Not Started
+- **Status:** Implemented, host and phone verified; Excel and Google Sheets checks pending (owner)
 - **Scope:** MVP
 
 ## Description
@@ -25,8 +25,8 @@ Export the wheel's degree-crossing results — all matching rows, not just the f
 
 ## Acceptance Criteria
 
-- [ ] Export contains every crossing in the filtered range, not capped at 2,500.
-- [ ] Columns match the on-screen table exactly.
+- [x] Export contains every crossing in the filtered range, not capped at 2,500.
+- [x] Columns match the on-screen table exactly.
 
 ## Dependencies
 
@@ -45,6 +45,16 @@ Export the wheel's degree-crossing results — all matching rows, not just the f
 - **From ZOD-EPH-005 (2026-11-30):** take a row's sign and degree from `Crossing.degree`, not by splitting the longitude at the crossing moment, which can sit just below the degree and floor to the one before.
 - **From ZOD-EPH-006 (2026-12-01):** the backup source now has the primary's leap-second steps from 1972, a 26 ms step at 1972-01-01, and small steps before it (up to 88 ms, at its delta T joins). A crossing search on the backup near the pre-1972 ones is untested. [Record](../../decisions/ZOD-EPH-006-backup-time-scale.md) section 3.
 - **From ZOD-WHL-021 (2026-12-07):** the Export button goes in the `end` slot of `WheelCrossingsPanel`'s head.
+
+- **From ZOD-XLS-013 (2026-12-29, implemented; plan `docs/plans/ZOD-XLS-013-degree-crossing-table-export.md`):**
+  - **Formats and menu:** the panel head's Export button opens a menu with Excel (`.xlsx`) and CSV (`.csv`). It exports the filter applied at the tap, as a full query (`allRows: true`).
+  - **Criterion 1:** the controller test hands 2,600 crossings through and all 2,600 reach the file. The panel's filter holds one degree, so no filter reaches 2,500 rows today (the busiest, the Moon at one degree of every sign over 3,650 days, is about 1,600); on the phone that filter's CSV and `.xlsx` hold every row the query found (1,603 crossings, 1,604 sheet rows with the header, read back from the written files).
+  - **Criterion 2:** same five columns, same headers and same cell text as the table (date and time as one cell, `5°`, the motion word with `℞` for retrograde and the node), with one notation difference decided by the owner: the CSV writes the date and time as ISO `yyyy-mm-dd HH:mm`, because a spreadsheet reads `05/01/2026` as 5 January or 1 May by locale. The `.xlsx` keeps the on-screen text in text cells. The time is rounded to the minute as the table shows it (the ZOD-CRS-003 note asked for the second, which the table does not show).
+  - **File name:** `gann-degree-crossings_<yyyyMMdd>_<yyyyMMdd>.<xlsx|csv>` from the filter's dates. **No Stop action:** the build cannot be stopped, so none is shown; the existing Preparing, Saved and Share toasts are reused.
+  - **CSV:** UTF-8 with a byte-order mark (Excel reads Hebrew), comma separated, CRLF, RFC 4180 quoting. Excel in a locale whose list separator is `;` opens a comma CSV in one column: part of the owner's Excel check.
+  - **Share copies:** the cleanup and the "Delete all data" wipe of the `share_plus` copies now match `gann-degree-crossings_` and `.csv` as well as the Square names; the protection of files a share still uses is unchanged.
+  - **Device (Galaxy A51, the side-by-side test app only):** the busiest export took about 3.3 s (CSV) and 3.8 s (xlsx) from the tap to the saved file, query and file build included.
+  - **Open (owner):** opening the `.xlsx` in Excel and Google Sheets, and the CSV in Excel; LibreOffice was not installed on this machine, so the file was checked structurally (one sheet, header and rows as text cells, no formula, no recalculate-on-open flag).
 
 ---
 

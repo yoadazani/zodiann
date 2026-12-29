@@ -1,6 +1,7 @@
 import 'package:astro_core/astro_core.dart' show Crossing;
 import 'package:feature_wheel/feature_wheel.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fake_port.dart';
@@ -197,6 +198,7 @@ Future<void> pumpCrossingsPanel(
   Size window = const Size(1440, 900),
   double textScale = 1,
   ZodiannToastController? toasts,
+  List<Override> overrides = const [],
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = window;
@@ -213,6 +215,7 @@ Future<void> pumpCrossingsPanel(
         ),
         wheelCrossingSearchProvider.overrideWithValue(search),
         wheelToastControllerProvider.overrideWithValue(controller),
+        ...overrides,
       ],
       child: crossingsApp(
         locale: locale,

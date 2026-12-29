@@ -10,6 +10,14 @@ import '../export/export_delivery.dart' show ExportShareOutcome;
 const String xlsxMimeType =
     'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
+/// The MIME type of a `.csv` file.
+const String csvMimeType = 'text/csv';
+
+/// The MIME type of the export file at [path], from its extension: `.csv` is
+/// [csvMimeType], anything else (an `.xlsx`) is [xlsxMimeType].
+String exportMimeType(String path) =>
+    path.toLowerCase().endsWith('.csv') ? csvMimeType : xlsxMimeType;
+
 /// The outcome the export reports for what `share_plus` [status] says (EX-7).
 ///
 /// None of them is an error. A result the platform cannot report
@@ -31,7 +39,7 @@ shareExportFileProvider =
       (ref) => (file) async {
         final result = await SharePlus.instance.share(
           ShareParams(
-            files: [XFile(file.path, mimeType: xlsxMimeType)],
+            files: [XFile(file.path, mimeType: exportMimeType(file.path))],
             sharePositionOrigin: shareSheetAnchor(),
           ),
         );
