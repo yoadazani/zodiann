@@ -214,3 +214,12 @@ Round 1 fixes confirmed applied; no Critical; no needs-user-decision items. Appl
 - **M10** (semantics promise): kept, with the test now asserting no tap/focus `Semantics` and `SquareCanvas.semantics == null`.
 
 Open items: none. Executor note from the reviewer: confirm `ref.container` exists in Riverpod 3.5.0 in Task 4 Step 1 (the first round found it in the package source); fall back to a provider holding the container if it is absent. Two rounds are used; the cycle is closed.
+
+## Changes made during implementation
+
+The plan above is kept as approved. These parts were done differently, for the reasons given:
+
+- **PDF builder (Task 2, Task 4):** `imagePdfBytes` (the whole bitmap through `Isolate.run`) was replaced by `imagePdfBytesFromBands`, which reads the image 128 rows at a time and converts the bands into one RGB buffer in a worker isolate, deflating it at the end with the same encoder as `buildImagePdf`. Reason: measured on the phone, the whole-bitmap path needed about 370-380 MB for the largest square, and this needs about 215-225 MB. The file is byte for byte what `buildImagePdf` makes. `dart:io` zlib streaming was tried and dropped: the package's guard test forbids `dart:io` in `lib/`, and archive's own streaming deflate is not public.
+- **Whole device pixels (Task 1):** the off-screen renderer lays the tree out a second time under the size rounded up to whole device pixels. A fractional size left the last row or column translucent (alpha 249 on the wheel). Found by the PDF-equals-PNG test.
+- **State and file name (Task 4):** `ExportController.runImage` loads the language data (`imagePreloadProvider`) before it reads any state, and the default renderer awaits nothing before it builds the tree, so the file name and the picture come from one state.
+- **Background (D8):** `surface`, not `bg`, as recorded in the task file.
