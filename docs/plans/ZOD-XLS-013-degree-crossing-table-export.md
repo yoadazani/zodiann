@@ -31,12 +31,13 @@
 - **D7 Button state:** enabled only when the panel shows a non-empty successful result and no export runs; hidden when the export is unbound (tests, previews). One export at a time across both screens: the Square and crossing exports share the controller's in-flight flag.
 - **D8 Non-success query:** a `Rejected`, `Failed` or empty result at tap time (the filter changed under the button) ends as the existing "unexpected" error toast and is reported; no new error copy.
 - **D9 No cancel:** like the Square export, the build and query are not stoppable; a full 3,660-day, all-bodies query can take up to ~20 s on the reference phone (CRS-004 budget measurement), shown by the indeterminate "Preparing" toast. Adding a Stop action is out of scope; **flagged**.
-- **D11 Language flag (I3):** `hebrew = l.localeName.startsWith('he')`, derived once from the `l` captured at the tap; it feeds `crossingExportTable(hebrew:)` and `buildCrossingTableBytes(rightToLeft:)`. An English `l` gives English text, no RTL sheet; a Hebrew `l` gives Hebrew text, a BOM CSV and an RTL sheet.
-- **D12 Where the table text is built (I4):** `crossingExportTable` runs in the controller on the UI isolate (it needs `ZodiannLocalizations`), for up to ~33,000 rows in the Moon case. Task 6 measures it on the phone, together with the whole export; if the table step is a visible stall, it moves into the isolate by passing the plain strings it needs (headers, motion words, per-row body and sign names), as a follow-up recorded in the notes, not silently.
 - **D10 MIME type:** the share step takes the MIME type from the file extension (`.csv` is `text/csv`, `.xlsx` unchanged).
+- **D11 Language flag (I3):** `hebrew = l.localeName.startsWith('he')`, derived once from the `l` captured at the tap; it feeds `crossingExportTable(hebrew:)` and `buildCrossingTableBytes(rightToLeft:)`. A Hebrew `l` gives Hebrew text and an RTL sheet; an English `l` gives English text and an LTR sheet. The CSV always has the BOM (D5).
+- **D12 Where the table text is built (I4):** `crossingExportTable` runs in the controller on the UI isolate (it needs `ZodiannLocalizations`), for up to ~33,000 rows in the Moon case. Task 6 measures it on the phone, together with the whole export; if the table step is a visible stall, it moves into the isolate by passing the plain strings it needs (headers, motion words, per-row body and sign names), as a follow-up recorded in the notes, not silently.
 
 ## Review Focus
 
+- CSV dates are ISO `yyyy-mm-dd HH:mm`, not reordered by a spreadsheet locale; the xlsx dates are on-screen text cells (Tasks 3 and 5).
 - A 2,600-row result exports 2,600 rows, not 2,500 (the stubbed search returns them; the query asked for `allRows: true`).
 - A name with a comma/quote in Hebrew or English never breaks a CSV line (quoting test with `,`, `"`, line break).
 - Hebrew export: CSV starts with the BOM; the xlsx sheet is right-to-left and the sheet name is valid.
@@ -140,7 +141,7 @@
 - Table text (D11, D12): the controller builds the table once per export: `crossingExportTable(..., hebrew: <D11>, isoDate: format == csv)`.
 - MIME: `exportMimeType(File file)` by extension in `export_gateways.dart` (`.csv` → `text/csv`, otherwise the xlsx type).
 
-- [ ] **Step 1: Failing tests** (fake search run, fake delivery, fake toast controller, as `export_controller_test.dart` does): `asks for allRows: true with the current filter`; `a 2,600-row answer is built and delivered whole` (acceptance 1; the table handed to the builder has 2,600 rows); `columns equal crossingExportTable's output` (acceptance 2, with Task 3's own tests); `file name is gann-degree-crossings_<from>_<to>.csv`; `filter changed after the tap does not change the file`; `Rejected, Failed and empty answers show the unexpected error toast, free the controller and are reported`; `a second export while one runs does nothing (also across Square and crossings)`; `toast goes preparing, then saved with Share`; MIME test for `.csv` and `.xlsx`; `a Hebrew l gives Hebrew text, a BOM CSV and an RTL sheet; an English l none of these` (I3); `an old gann-degree-crossings_*.csv in the share_plus folder is removed by the age cleanup and by Delete all data, and a non-export file stays` (next to the existing `export_directory` tests); `the error is reported under the crossings context`; a binding test that `appOverrides` binds `wheelCrossingExportProvider`.
+- [ ] **Step 1: Failing tests** (fake search run, fake delivery, fake toast controller, as `export_controller_test.dart` does): `asks for allRows: true with the current filter`; `a 2,600-row answer is built and delivered whole` (acceptance 1; the table handed to the builder has 2,600 rows); `columns equal crossingExportTable's output` (acceptance 2, with Task 3's own tests); `file name is gann-degree-crossings_<from>_<to>.csv`; `filter changed after the tap does not change the file`; `Rejected, Failed and empty answers show the unexpected error toast, free the controller and are reported`; `a second export while one runs does nothing (also across Square and crossings)`; `toast goes preparing, then saved with Share`; MIME test for `.csv` and `.xlsx`; `a Hebrew l gives Hebrew text and an RTL sheet; an English l gives English text and an LTR sheet; the CSV has the BOM in both` (I3); `csv export hands the builder ISO dates (yyyy-mm-dd HH:mm), xlsx export hands it the on-screen date text, all other cells equal in both, and the WheelCrossingExportFormat to CrossingExportFormat mapping is csv to csv, xlsx to xlsx` (through the fake table builder); `an old gann-degree-crossings_*.csv in the share_plus folder is removed by the age cleanup and by Delete all data, and a non-export file stays` (next to the existing `export_directory` tests); `the error is reported under the crossings context`; a binding test that `appOverrides` binds `wheelCrossingExportProvider`.
 - [ ] **Step 2:** Run; expect FAIL.
 - [ ] **Step 3:** Implement. Read everything (filter, zone, clock, l10n, search, delivery) before the first `await` (existing D9 dispose-safety rule); await `run.result`, with the search run's isolate error also ending as the unexpected failure.
 - [ ] **Step 4:** Run all of `apps/astro_mobile`'s tests, one package at a time (low memory), plus `<dart> analyze` and format over the changed packages; expect PASS.
@@ -150,7 +151,7 @@
 
 - [ ] **Step 1:** On the physical phone (never an emulator; never overwrite or remove the installed app without approval, per memory): add `apps/astro_mobile/integration_test/crossing_export_test.dart`, using the Moon at every degree over a 3,660-day range (about 33,000 rows, more than 2,500): assert that the CSV data-line count and the xlsx row count both equal `queryCrossings(allRows: true).total`, and that the total exceeds 2,500. Time the whole export (query, table text, bytes, save) and record it, with the device and build, in the task notes; compare it with the 20 s figure of the CRS-004 budget measurement (D9; the measured worst case there was 6.1 s for the query alone). Decide D12 from that number.
 - [ ] **Step 2:** Open the produced `.xlsx` in LibreOffice (headless convert to csv and compare) and note Excel/Google Sheets checks as pending for the owner, the same way earlier XLS tasks did.
-- [ ] **Step 3:** Update the task file (status, criteria ticks, notes), `docs/development/TASKS.md`, `docs/PROGRESS.md` (Current Task, plan path, Technical Decisions D1 to D10, Verification with commands and the commit they cover, Git State). No approval history in the docs (memory).
+- [ ] **Step 3:** Update the task file (status, criteria ticks, notes), `docs/development/TASKS.md`, `docs/PROGRESS.md` (Current Task, plan path, Technical Decisions D1 to D12 and the CSV date notation (record it in the task Notes as the reading of criterion 2), Verification with commands and the commit they cover, Git State). No approval history in the docs (memory).
 - [ ] **Step 4:** Whole-branch independent code review (`requesting-code-review`), fix important findings test-first, rerun verification (`verification-before-completion`), then commit, push and open the PR per Section 8. Scan the diff for device identifiers before the push (memory).
 
 ## Risks and open items
@@ -160,3 +161,26 @@
 - The Moon is excluded by the filter's "all bodies" default (WH-20); the export follows the filter, so a Moon-only export is possible when the Moon is chosen.
 - Task 4's menu is the `MenuAnchor` pattern of `saved_square_row.dart` (decided above), not a new `shared_ui` component.
 - The 33,000-row Moon export is the worst case for the xlsx size and the UI-isolate table step (D12); it is measured, not assumed.
+
+## Plan review
+
+Reviewed by the `plan-reviewer` subagent before the owner saw it.
+
+**Round 1 (comprehensive): Needs user decision.** 2 Critical, 6 Important, 7 Minor, 1 decision.
+- C1 `CrossingExportFormat` declared in a Task 2 file but used by Task 1: applied (moved to `crossing_export_file_name.dart`).
+- C2 Task 6 wrongly said no single filter exceeds 2,500 rows: applied (Moon, every degree, 3,660 days, about 33,000 rows; the device test asserts the count equals `total`).
+- I1 share-copy cleanup and wipe ignored the new names: applied (`export_directory.dart`, with tests).
+- I2 the ARCH-3 `injectionProviders` allowlist and the root architecture tests: applied.
+- I3 where the Hebrew flag comes from: applied (D11).
+- I4 table text on the UI isolate for up to about 33,000 rows: applied as D12 (measured in Task 6; moved into the isolate only if it stalls).
+- I5 undecided menu: applied (`MenuAnchor` as in `saved_square_row.dart`, own file and test).
+- I6 `fullCalcOnLoad`: applied (`false`, D6).
+- M1 to M7: applied.
+- N1 CSV date notation: **decided by the owner (2026-12-29): ISO in the CSV only**; applied (D3, `isoDate`).
+
+**Round 2 (focused): Approve after corrections.** 0 Critical, 2 Important, 3 Minor.
+- I1 BOM wording contradicted D5: applied (D11 and the Task 5 test reworded; the CSV always has the BOM).
+- I2 no test that the controller picks `isoDate` by format: applied (Task 5 test added).
+- M1 decision range D1 to D12, M2 decision order, M3 Review Focus line: applied.
+
+**Open items for the owner:** D4 (file name from the date range), D9 (no Stop action on a long query), the Hebrew strings.
