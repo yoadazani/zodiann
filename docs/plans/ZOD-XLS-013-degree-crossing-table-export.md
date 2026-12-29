@@ -30,10 +30,10 @@
 - **D6 XLSX:** one visible sheet named from a new ARB string (`crossingsExportSheetName`, "Degree crossings", at most 31 characters and no `[]:*?/\`), bold header row (`XlsxStyle.headerLabel`), frozen header, column widths, right-to-left in Hebrew (`rightToLeft`, L-16), no auto-filter needed; `XlsxWorkbook(fullCalcOnLoad: false)` (the file has no formulas, so Excel must not ask to save on close).
 - **D7 Button state:** enabled only when the panel shows a non-empty successful result and no export runs; hidden when the export is unbound (tests, previews). One export at a time across both screens: the Square and crossing exports share the controller's in-flight flag.
 - **D8 Non-success query:** a `Rejected`, `Failed` or empty result at tap time (the filter changed under the button) ends as the existing "unexpected" error toast and is reported; no new error copy.
-- **D9 No cancel (owner-decided; no Stop or Cancel action is shown):** like the Square export, the build and query are not stoppable; a full 3,660-day, all-bodies query can take up to ~20 s on the reference phone (CRS-004 budget measurement), shown by the indeterminate "Preparing" toast. Adding a Stop action is out of scope; **flagged**.
+- **D9 No cancel (owner-decided; no Stop or Cancel action is shown):** like the Square export, the build and query are not stoppable; the busiest filter the panel offers (the Moon at one degree of every sign over 3,650 days, about 1,600 rows) takes about 3.5 s end to end on the reference phone, shown by the indeterminate "Preparing" toast. A Stop action would not genuinely stop the build, so none is shown.
 - **D10 MIME type:** the share step takes the MIME type from the file extension (`.csv` is `text/csv`, `.xlsx` unchanged).
 - **D11 Language flag (I3):** `hebrew = l.localeName.startsWith('he')`, derived once from the `l` captured at the tap; it feeds `crossingExportTable(hebrew:)` and `buildCrossingTableBytes(rightToLeft:)`. A Hebrew `l` gives Hebrew text and an RTL sheet; an English `l` gives English text and an LTR sheet. The CSV always has the BOM (D5).
-- **D12 Where the table text is built (I4):** `crossingExportTable` runs in the controller on the UI isolate (it needs `ZodiannLocalizations`), for up to ~33,000 rows in the Moon case. Task 6 measures it on the phone, together with the whole export; if the table step is a visible stall, it moves into the isolate by passing the plain strings it needs (headers, motion words, per-row body and sign names), as a follow-up recorded in the notes, not silently.
+- **D12 Where the table text is built (I4):** `crossingExportTable` runs in the controller on the UI isolate (it needs `ZodiannLocalizations`), for up to about 1,600 rows (the panel's filter holds one degree, so no filter reaches the 2,500-row display cap) in the Moon case. Task 6 measures it on the phone, together with the whole export; if the table step is a visible stall, it moves into the isolate by passing the plain strings it needs (headers, motion words, per-row body and sign names), as a follow-up recorded in the notes, not silently.
 
 ## Review Focus
 
@@ -149,18 +149,18 @@
 
 ### Task 6: Device check, docs, verification
 
-- [ ] **Step 1:** On the physical phone (never an emulator; never overwrite or remove the installed app without approval, per memory): add `apps/astro_mobile/integration_test/crossing_export_test.dart`, using the Moon at every degree over a 3,660-day range (about 33,000 rows, more than 2,500): assert that the CSV data-line count and the xlsx row count both equal `queryCrossings(allRows: true).total`, and that the total exceeds 2,500. Time the whole export (query, table text, bytes, save) and record it, with the device and build, in the task notes; compare it with the 20 s figure of the CRS-004 budget measurement (D9; the measured worst case there was 6.1 s for the query alone). Decide D12 from that number.
+- [ ] **Step 1:** On the physical phone (the side-by-side test app only): `apps/astro_mobile/integration_test/crossing_export_test.dart` runs the real search, the real isolate build and the real delivery for the busiest filter (the Moon at one degree of every sign over 3,650 days, about 1,600 rows; no filter of the panel reaches 2,500, so the over-2,500 case is the host test with 2,600 rows), clears the export folder first, and asserts that the CSV data-line count and the xlsx row count, both read back from the written files, equal `total`. It prints the whole-export times (query, table text, bytes, save), recorded in the task notes.
 - [ ] **Step 2:** Open the produced `.xlsx` in LibreOffice (headless convert to csv and compare) and note Excel/Google Sheets checks as pending for the owner, the same way earlier XLS tasks did.
 - [ ] **Step 3:** Update the task file (status, criteria ticks, notes), `docs/development/TASKS.md`, `docs/PROGRESS.md` (Current Task, plan path, Technical Decisions D1 to D12 and the CSV date notation (record it in the task Notes as the reading of criterion 2), Verification with commands and the commit they cover, Git State). No approval history in the docs (memory).
 - [ ] **Step 4:** Whole-branch independent code review (`requesting-code-review`), fix important findings test-first, rerun verification (`verification-before-completion`), then commit, push and open the PR per Section 8. Scan the diff for device identifiers before the push (memory).
 
 ## Risks and open items
 
-- **Owner to confirm:** D4 (file name from the date range), D9 (no Stop action for a long full-range query), the Hebrew strings.
+- Decided: the file name (D4), no Stop action (D9) and the Hebrew menu labels. The Excel and Google Sheets openings, and Excel in a locale whose list separator is `;` (which opens a comma CSV in one column), are owner checks.
 - The Excel and Google Sheets openings are owner checks, as for the other export tasks.
 - The Moon is excluded by the filter's "all bodies" default (WH-20); the export follows the filter, so a Moon-only export is possible when the Moon is chosen.
 - Task 4's menu is the `MenuAnchor` pattern of `saved_square_row.dart` (decided above), not a new `shared_ui` component.
-- The 33,000-row Moon export is the worst case for the xlsx size and the UI-isolate table step (D12); it is measured, not assumed.
+- The busiest export (the Moon, about 1,600 rows) is the worst case for the xlsx size and the UI-isolate table step (D12); it is measured, not assumed.
 
 ## Plan review
 
@@ -168,7 +168,7 @@ Reviewed by the `plan-reviewer` subagent before the owner saw it.
 
 **Round 1 (comprehensive): Needs user decision.** 2 Critical, 6 Important, 7 Minor, 1 decision.
 - C1 `CrossingExportFormat` declared in a Task 2 file but used by Task 1: applied (moved to `crossing_export_file_name.dart`).
-- C2 Task 6 wrongly said no single filter exceeds 2,500 rows: applied (Moon, every degree, 3,660 days, about 33,000 rows; the device test asserts the count equals `total`).
+- C2 Task 6 said no single filter exceeds 2,500 rows and its hedge was replaced with a device test on about 33,000 rows: the reviewer's premise was wrong (the panel's filter holds one degree, so the busiest filter gives about 1,600 rows), found on the phone; the device test asserts the file counts equal `total` for that filter, and the over-2,500 case stays the host test with 2,600 rows.
 - I1 share-copy cleanup and wipe ignored the new names: applied (`export_directory.dart`, with tests).
 - I2 the ARCH-3 `injectionProviders` allowlist and the root architecture tests: applied.
 - I3 where the Hebrew flag comes from: applied (D11).
@@ -183,4 +183,4 @@ Reviewed by the `plan-reviewer` subagent before the owner saw it.
 - I2 no test that the controller picks `isoDate` by format: applied (Task 5 test added).
 - M1 decision range D1 to D12, M2 decision order, M3 Review Focus line: applied.
 
-**Open items for the owner:** D4 (file name from the date range), D9 (no Stop action on a long query), the Hebrew strings.
+**Open items:** none for the plan; the file name, the missing Stop action and the Hebrew labels were decided before implementation.
