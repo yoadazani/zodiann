@@ -6,7 +6,7 @@
 - **Category:** [Excel Export](../README.md#excel-export) (`excel-export/`)
 - **Phase:** Phase 3
 - **Priority:** Low
-- **Status:** Not Started
+- **Status:** Done on the host (code head `c30aebd7`); the phone, LibreOffice, Excel and Google Sheets checks were not run and are pending (owner)
 - **Scope:** MVP
 
 ## Description
@@ -25,8 +25,8 @@ No direct design reference applies — this is a messaging/validation task layer
 
 ## Acceptance Criteria
 
-- [ ] Attempting to export with an anchor before 1900 is rejected with a clear message before file generation starts.
-- [ ] The Details sheet documents the no-timezone and re-export-required limits in plain language.
+- [x] Attempting to export with an anchor before 1900 is rejected with a clear message before file generation starts. _(Host: controller tests with the real `SquareSheetInput.fromConfig`: 1899-12-31 in dates and date-and-time mode, a UTC-5 local date, the 1900-01-01 boundary, numbers mode; the builder is never called, no file is saved, one error toast in English and Hebrew. Not seen on a phone.)_
+- [x] The Details sheet documents the no-timezone and re-export-required limits in plain language. _(Host, XML level: both rows in the English and Hebrew files, the no-time-zone row in date-and-time mode only, the disclaimer still last. No spreadsheet application has opened it.)_
 
 ## Dependencies
 
