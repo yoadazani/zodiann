@@ -12,6 +12,7 @@
 
 ## Global Constraints
 
+- Commands: `<flutter>` and `<dart>` mean the pinned SDK by path (`$HOME/fvm/versions/3.50.0/bin/flutter` and `dart`, with that folder on `PATH` for nested calls); `gen-l10n` runs in `packages/shared_ui`. Run one package at a time (low memory).
 - Heavy work never runs on the UI isolate (ARCH-1): the full query and the file build run in isolates.
 - Visible strings go through ARB files, English and Hebrew (L-8); no string literals in widgets. The file name is never translated (EX-4 style).
 - `shared_export_xlsx` depends only on `archive`, `gann_core`, `flutter`; it must not import `astro_core` or any feature package. `feature_wheel` must not import the app or `shared_export_xlsx`.
@@ -23,13 +24,15 @@
 
 - **D1 Formats (owner, 2026-12-29):** both, from a two-item menu on the Export button (Excel `.xlsx`, CSV `.csv`).
 - **D2 Filter (owner, 2026-12-29):** the filter applied at the tap (snapshot of `wheelStateProvider.crossingFilter`), same body/dates/sign/degree as the table, with the cap lifted.
-- **D3 Columns:** five, in the table's order and with its headers (`crossingsColumnDateTime`, `tableColumnBody`, `tableColumnSign`, `crossingsFilterDegree`, `tableColumnMotion`). Cell text equals what the table shows: date and time as `formatWallDate` + two spaces + `formatWallTime` of `localWallClock(crossingDisplayInstant(c), zone)` (one column, as on screen); `bodyName`; `signName`; `wholeDegree` (`5°`); motion as `℞ <word>` for retrograde and mean retrograde, `<word>` for direct (the table draws ℞ as a mark before the word). Everything is text, in the export-time language, so a spreadsheet cannot reformat a date.
+- **D3 Columns:** five, in the table's order and with its headers (`crossingsColumnDateTime`, `tableColumnBody`, `tableColumnSign`, `crossingsFilterDegree`, `tableColumnMotion`). Cell text equals what the table shows: date and time as `formatWallDate` + two spaces + `formatWallTime` of `localWallClock(crossingDisplayInstant(c), zone)` (one column, as on screen); `bodyName`; `signName`; `wholeDegree` (`5°`); motion as `℞ <word>` for retrograde and mean retrograde, `<word>` for direct (the table draws ℞ as a mark before the word). In the `.xlsx` everything is a text cell in the export-time language, so Excel cannot reformat a date. **CSV date (owner, 2026-12-29):** the CSV has no cell types, and Excel would read `05.01.2026` as May 1 or January 5 by locale, so the CSV writes the same moment as ISO `yyyy-mm-dd HH:mm` (local wall clock, the table's rounding and zone); every other CSV column equals the on-screen text. The acceptance criterion 2 is read as same columns and same values, with that one notation difference in the CSV; the task Notes record it.
 - **D4 File names:** `gann-degree-crossings_<yyyy-mm-dd>_<yyyy-mm-dd>.<xlsx|csv>` from the filter's From/To dates (the same prefix style as EX-4; body, sign and degree are left out to keep the name short and ASCII). Not specified by the task or spec: **flagged for the owner to confirm**.
 - **D5 CSV:** UTF-8 with a byte-order mark (Excel needs it to read Hebrew), comma separator, CRLF line ends, RFC 4180 quoting (a field with a comma, quote or line break is quoted, quotes doubled), a header row, a trailing CRLF. MIME `text/csv`.
-- **D6 XLSX:** one visible sheet named from a new ARB string (`crossingsExportSheetName`, "Degree crossings", at most 31 characters and no `[]:*?/\`), bold header row (`XlsxStyle.headerLabel`), frozen header, column widths, right-to-left in Hebrew (`rightToLeft`, L-16), no auto-filter needed.
+- **D6 XLSX:** one visible sheet named from a new ARB string (`crossingsExportSheetName`, "Degree crossings", at most 31 characters and no `[]:*?/\`), bold header row (`XlsxStyle.headerLabel`), frozen header, column widths, right-to-left in Hebrew (`rightToLeft`, L-16), no auto-filter needed; `XlsxWorkbook(fullCalcOnLoad: false)` (the file has no formulas, so Excel must not ask to save on close).
 - **D7 Button state:** enabled only when the panel shows a non-empty successful result and no export runs; hidden when the export is unbound (tests, previews). One export at a time across both screens: the Square and crossing exports share the controller's in-flight flag.
 - **D8 Non-success query:** a `Rejected`, `Failed` or empty result at tap time (the filter changed under the button) ends as the existing "unexpected" error toast and is reported; no new error copy.
 - **D9 No cancel:** like the Square export, the build and query are not stoppable; a full 3,660-day, all-bodies query can take up to ~20 s on the reference phone (CRS-004 budget measurement), shown by the indeterminate "Preparing" toast. Adding a Stop action is out of scope; **flagged**.
+- **D11 Language flag (I3):** `hebrew = l.localeName.startsWith('he')`, derived once from the `l` captured at the tap; it feeds `crossingExportTable(hebrew:)` and `buildCrossingTableBytes(rightToLeft:)`. An English `l` gives English text, no RTL sheet; a Hebrew `l` gives Hebrew text, a BOM CSV and an RTL sheet.
+- **D12 Where the table text is built (I4):** `crossingExportTable` runs in the controller on the UI isolate (it needs `ZodiannLocalizations`), for up to ~33,000 rows in the Moon case. Task 6 measures it on the phone, together with the whole export; if the table step is a visible stall, it moves into the isolate by passing the plain strings it needs (headers, motion words, per-row body and sign names), as a follow-up recorded in the notes, not silently.
 - **D10 MIME type:** the share step takes the MIME type from the file extension (`.csv` is `text/csv`, `.xlsx` unchanged).
 
 ## Review Focus
@@ -46,10 +49,11 @@
 ## File structure
 
 - Create `packages/shared_export_xlsx/lib/src/crossings/crossing_table.dart`: `CrossingTable`.
+- Create `packages/shared_export_xlsx/lib/src/crossings/csv_encoder.dart`: `encodeCsv` (generic RFC 4180 writer, reusable by ZOD-XLS-014).
 - Create `packages/shared_export_xlsx/lib/src/crossings/crossing_table_csv.dart`: `buildCrossingTableCsv`.
 - Create `packages/shared_export_xlsx/lib/src/crossings/crossing_table_sheet.dart`: `buildCrossingTableWorkbook`.
-- Create `packages/shared_export_xlsx/lib/src/crossings/crossing_table_bytes.dart`: `CrossingExportFormat`, `buildCrossingTableBytes`.
-- Create `packages/shared_export_xlsx/lib/src/crossings/crossing_export_file_name.dart`: `crossingExportFileName`.
+- Create `packages/shared_export_xlsx/lib/src/crossings/crossing_table_bytes.dart`: `buildCrossingTableBytes` (imports `CrossingExportFormat` from `crossing_export_file_name.dart`).
+- Create `packages/shared_export_xlsx/lib/src/crossings/crossing_export_file_name.dart`: `CrossingExportFormat`, `crossingExportFileName`.
 - Modify `packages/shared_export_xlsx/lib/shared_export_xlsx.dart`: exports.
 - Create `packages/feature_wheel/lib/src/crossings/crossing_export_table.dart`: `crossingExportTable`.
 - Create `packages/feature_wheel/lib/src/crossings/crossing_export_provider.dart`: `WheelCrossingExport`, `wheelCrossingExportProvider`.
@@ -64,13 +68,13 @@
 
 ### Task 1: `CrossingTable`, file name, CSV
 
-**Files:** the three `crossings/` files above (table, csv, file name), the barrel, tests in `packages/shared_export_xlsx/test/crossings/`.
+**Files:** `crossing_table.dart`, `csv_encoder.dart`, `crossing_table_csv.dart`, `crossing_export_file_name.dart` (which holds `CrossingExportFormat`), the barrel (all exported here), tests in `packages/shared_export_xlsx/test/crossings/`.
 
 **Interfaces:**
 - Produces: `final class CrossingTable { const CrossingTable({required List<String> headers, required List<List<String>> rows}); }` (asserts every row has `headers.length` cells).
-- Produces: `Uint8List buildCrossingTableCsv(CrossingTable table)`.
+- Produces: `String encodeCsv(List<String> headers, List<List<String>> rows)` (RFC 4180, CRLF, no BOM) and `Uint8List buildCrossingTableCsv(CrossingTable table)` (BOM + `encodeCsv`, UTF-8). The table's rows already hold the CSV date text; the encoder knows nothing of dates.
 - Produces: `String crossingExportFileName(DateTime from, DateTime to, CrossingExportFormat format)` (dates are UTC-flagged calendar dates as in `CrossingFilter`; throws `ArgumentError` when `to` is before `from`).
-- Produces (declared here, used by Task 2): `enum CrossingExportFormat { xlsx, csv }` with `String get extension` (`xlsx`, `csv`).
+- Produces (declared in `crossing_export_file_name.dart`, used by Task 2): `enum CrossingExportFormat { xlsx, csv }` with `String get extension` (`xlsx`, `csv`).
 
 - [ ] **Step 1: Failing tests.** `crossing_table_csv_test.dart`: `starts with the UTF-8 BOM`; `rows end with CRLF, header first`; `quotes a field with comma, quote and line break and doubles the quote` (field `a,"b"\nc` becomes `"a,""b""\nc"`); `keeps Hebrew and ℞ intact` (decode UTF-8 after BOM and compare); `2,600 rows give 2,601 lines`; `CrossingTable rejects a short row`. `crossing_export_file_name_test.dart`: `2026-01-05 to 2026-12-31 as xlsx is gann-degree-crossings_2026-01-05_2026-12-31.xlsx`, the csv extension, and the reversed range throws.
 - [ ] **Step 2:** Run `<flutter> test test/crossings` in `packages/shared_export_xlsx`; expect compile failures (types undefined).
@@ -99,13 +103,13 @@
 
 **Interfaces:**
 - Consumes: `Crossing`, `crossingDisplayInstant`, `crossingMotion`, `crossingPosition`, `wholeDegree`, `formatWallDate`, `formatWallTime`, `ZodiannLocalizations`, `LocalTimeZone`, `localWallClock` (all existing).
-- Produces: `({List<String> headers, List<List<String>> rows}) crossingExportTable(List<Crossing> crossings, ZodiannLocalizations l10n, LocalTimeZone zone, {required bool hebrew})` (a record, so `feature_wheel` need not know `CrossingTable`; the app converts).
+- Produces: `({List<String> headers, List<List<String>> rows}) crossingExportTable(List<Crossing> crossings, ZodiannLocalizations l10n, LocalTimeZone zone, {required bool hebrew, required bool isoDate})` (a record, so `feature_wheel` need not know `CrossingTable`; the app converts). `isoDate: false` gives the on-screen date text (xlsx), `true` gives `yyyy-mm-dd HH:mm` (CSV).
 - New ARB keys (en + he, each with `@key` description): `crossingsExportSheetName` ("Degree crossings"), `crossingsExport` ("Export"), `crossingsExportXlsx` ("Excel (.xlsx)"), `crossingsExportCsv` ("CSV (.csv)"), `crossingsExportSemantics` ("Export the degree crossings"). Hebrew text is the owner's to approve, as for earlier tasks.
 
-- [ ] **Step 1: Failing test** `crossing_export_table_test.dart`: given crossings with a direct row, a retrograde row and a node row (mean), a zone with a UTC offset, English and Hebrew: headers equal the five localized header strings; row 1 cells equal the strings the on-screen table shows (assert against `wholeDegree`, `bodyName`, `signName`, the formatted date `d.M.yyyy  HH:mm` in the zone); retrograde cell is `℞ Retrograde`, node `℞ Mean`, direct `Direct`; a crossing 0.4 s before a minute shows that minute (rounding via `crossingDisplayInstant`); 2,600 inputs give 2,600 rows in order.
+- [ ] **Step 1: Failing test** `crossing_export_table_test.dart`: given crossings with a direct row, a retrograde row and a node row (mean), a zone with a UTC offset, English and Hebrew: headers equal the five localized header strings; row 1 cells equal the strings the on-screen table shows (assert against `wholeDegree`, `bodyName`, `signName`, the formatted date `d.M.yyyy  HH:mm` in the zone); retrograde cell is `℞ Retrograde`, node `℞ Mean`, direct `Direct`; `isoDate: true` gives `2026-01-05 14:30` for the same row and leaves every other cell unchanged; a crossing 0.4 s before a minute shows that minute (rounding via `crossingDisplayInstant`); both ARB values of `crossingsExportSheetName` are at most 31 characters and contain none of `[]:*?/\`; 2,600 inputs give 2,600 rows in order.
 - [ ] **Step 2:** Run; expect FAIL.
 - [ ] **Step 3:** Implement; add the ARB keys and regenerate.
-- [ ] **Step 4:** Run `feature_wheel` and `shared_ui` tests (l10n completeness tests included); expect PASS.
+- [ ] **Step 4:** Run `feature_wheel` and `shared_ui` tests, then the root architecture tests (`<dart> test test/architecture` at the repo root, which include `arb_keys_test.dart`) and `melos run l10n:check`; expect PASS.
 - [ ] **Step 5:** Commit `feat(ZOD-XLS-013): crossing table text and export strings`.
 
 ### Task 4: The Export button and menu (feature_wheel)
@@ -114,25 +118,29 @@
 
 **Interfaces:**
 - Produces: `enum WheelCrossingExportFormat { xlsx, csv }` (feature-local, so `feature_wheel` does not import `shared_export_xlsx`; the app maps it). `final class WheelCrossingExport { const WheelCrossingExport({required this.run, required this.busy}); final Future<void> Function(WheelCrossingExportFormat format, ZodiannLocalizations l10n) run; final ProviderListenable<bool> busy; }`. `final Provider<WheelCrossingExport?> wheelCrossingExportProvider`, default `null` (unbound: no button).
-- Consumes: Task 3 strings; `ZodiannPanelHead(end:)`, the small button widget used elsewhere in `shared_ui` (`ZodiannButton`), and the menu widget the app already uses for selects (`ZodiannSelect` pattern in `wheel_crossing_filters.dart`; if no menu exists, a `showMenu`-based popup styled from theme).
+- Consumes: Task 3 strings; `ZodiannPanelHead(end:)`; `ZodiannButton(size: ZodiannButtonSize.small)` (32 px, MASTER §7.3 "Export (small)"). **Menu (decided, I5):** the button opens a `MenuAnchor` styled as `apps/astro_mobile/lib/src/saved/saved_square_row.dart` does (`surface-2`, `line` outline, `ZodiannRadius.control`, `MenuItemButton`, 44 px items), with items `crossingsExportXlsx` and `crossingsExportCsv`; it opens from the keyboard and the button carries `crossingsExportSemantics`. It is a new pattern in `feature_wheel`, so it lives in its own file `crossing_export_button.dart` with the test `crossing_export_button_test.dart`.
+- Also modifies the root guard `test/architecture/wheel_single_provider.dart`: add `'wheelCrossingExportProvider': 'runs the crossing export, bound by the app (ZOD-XLS-013)'` to `injectionProviders` (I2).
 
-- [ ] **Step 1: Failing widget tests** (override the search with a stub returning rows, bind a fake export): `no button when the export is unbound`; `no button... enabled with rows` (button present, enabled); `disabled while computing, with no rows, on a rejection, while busy`; `tap opens a menu with two items; choosing Excel calls run(xlsx, l10n) once, CSV calls run(csv)`; `the button is reachable by keyboard and has the semantics label`; `Hebrew layout mirrors (button at the start edge)`; `golden-free check that the head still shows title and counter`.
+- [ ] **Step 1: Failing widget tests** (override the search with a stub returning rows, bind a fake export): `no button when the export is unbound`; `no button when unbound`; `button enabled when rows are shown`; `disabled while computing, with no rows, on a rejection, and while busy`; `a second tap while busy does nothing`; `tap opens a menu with two items; choosing Excel calls run(xlsx, l10n) once, CSV calls run(csv)`; `the button is reachable by keyboard and has the semantics label`; `Hebrew layout mirrors (button at the start edge)`; `golden-free check that the head still shows title and counter`.
 - [ ] **Step 2:** Run; expect FAIL.
 - [ ] **Step 3:** Implement: the head's `end` is the Export button, shown only when `wheelCrossingExportProvider != null`; `ref.watch(export.busy)` disables it. Update the panel doc comment ("The Export button is ZOD-XLS-013's").
-- [ ] **Step 4:** Run all `feature_wheel` tests and the ARCH-3 guard tests (the new provider must be added to the named-injection list if the guard enumerates them); expect PASS.
+- [ ] **Step 4:** Run all `feature_wheel` tests and the root architecture tests (`<dart> test test/architecture`), the ARCH-3 guard included; expect PASS.
 - [ ] **Step 5:** Commit `feat(ZOD-XLS-013): export button and format menu in the crossings panel`.
 
 ### Task 5: Controller, delivery MIME, wiring (app)
 
-**Files:** `export_controller.dart`, `export_gateways.dart`, the DI file that binds providers, tests `apps/astro_mobile/test/export/crossing_export_test.dart` and the existing controller/gateway tests.
+**Files:** `export_controller.dart`, `export_gateways.dart`, `export_directory.dart`, the DI file that binds providers, tests `apps/astro_mobile/test/export/crossing_export_test.dart` and the existing controller/gateway tests.
 
 **Interfaces:**
 - Consumes: `wheelCrossingSearchProvider` (`CrossingRun Function(CrossingQuery, onProgress)`), `crossingQueryFor(filter, zone, allRows: true)`, `wheelStateProvider`, `wheelTimeZoneProvider`, `crossingExportTable`, `buildCrossingTableBytes`, `crossingExportFileName`, `exportDeliveryProvider`, `toastControllerProvider` (all existing or from Tasks 1 to 4).
 - Produces: `ExportController.runCrossings(ZodiannLocalizations l, WheelCrossingExportFormat format)`; the Square `run` keeps its signature. Internals: extract the preparing, build, save, toast and error flow into one private `_runJob(name, Future<ExportFile> Function() build, l)`; both entry points call it. A `crossingTableBuilderProvider` (default `buildCrossingTableBytes`) lets tests avoid isolates, as `exportBuilderProvider` does.
 - Produces: `wheelCrossingExportProvider` bound in the app overrides to `WheelCrossingExport(run: ..., busy: exportControllerProvider)`.
+- `_runJob` takes the error-report context string ("while exporting the square" / "while exporting the degree crossings"); the `ExportFile.bytes` and controller doc comments no longer say "`.xlsx`" only (M3).
+- Cleanup (I1): `export_directory.dart` (age cleanup of the `share_plus` cache, and `_deleteShareCopies` of "Delete all data", ZOD-XLS-011 D10d) matches the prefixes `gann-square-of-nine_` and `gann-degree-crossings_` and the extensions `.xlsx` and `.csv`.
+- Table text (D11, D12): the controller builds the table once per export: `crossingExportTable(..., hebrew: <D11>, isoDate: format == csv)`.
 - MIME: `exportMimeType(File file)` by extension in `export_gateways.dart` (`.csv` → `text/csv`, otherwise the xlsx type).
 
-- [ ] **Step 1: Failing tests** (fake search run, fake delivery, fake toast controller, as `export_controller_test.dart` does): `asks for allRows: true with the current filter`; `a 2,600-row answer is built and delivered whole` (acceptance 1; the table handed to the builder has 2,600 rows); `columns equal crossingExportTable's output` (acceptance 2, with Task 3's own tests); `file name is gann-degree-crossings_<from>_<to>.csv`; `filter changed after the tap does not change the file`; `Rejected, Failed and empty answers show the unexpected error toast, free the controller and are reported`; `a second export while one runs does nothing (also across Square and crossings)`; `toast goes preparing, then saved with Share`; MIME test for `.csv` and `.xlsx`; a binding test that `appOverrides` binds `wheelCrossingExportProvider`.
+- [ ] **Step 1: Failing tests** (fake search run, fake delivery, fake toast controller, as `export_controller_test.dart` does): `asks for allRows: true with the current filter`; `a 2,600-row answer is built and delivered whole` (acceptance 1; the table handed to the builder has 2,600 rows); `columns equal crossingExportTable's output` (acceptance 2, with Task 3's own tests); `file name is gann-degree-crossings_<from>_<to>.csv`; `filter changed after the tap does not change the file`; `Rejected, Failed and empty answers show the unexpected error toast, free the controller and are reported`; `a second export while one runs does nothing (also across Square and crossings)`; `toast goes preparing, then saved with Share`; MIME test for `.csv` and `.xlsx`; `a Hebrew l gives Hebrew text, a BOM CSV and an RTL sheet; an English l none of these` (I3); `an old gann-degree-crossings_*.csv in the share_plus folder is removed by the age cleanup and by Delete all data, and a non-export file stays` (next to the existing `export_directory` tests); `the error is reported under the crossings context`; a binding test that `appOverrides` binds `wheelCrossingExportProvider`.
 - [ ] **Step 2:** Run; expect FAIL.
 - [ ] **Step 3:** Implement. Read everything (filter, zone, clock, l10n, search, delivery) before the first `await` (existing D9 dispose-safety rule); await `run.result`, with the search run's isolate error also ending as the unexpected failure.
 - [ ] **Step 4:** Run all of `apps/astro_mobile`'s tests, one package at a time (low memory), plus `<dart> analyze` and format over the changed packages; expect PASS.
@@ -140,7 +148,7 @@
 
 ### Task 6: Device check, docs, verification
 
-- [ ] **Step 1:** On the physical phone (never an emulator; never overwrite or remove the installed app without approval, per memory): extend `apps/astro_mobile/integration_test/export_status_test.dart` or add `crossing_export_test.dart` that runs the real search for a range with the busiest filter, exports csv and xlsx, and compares the row count to `queryCrossings(allRows: true).total`. A range with more than 2,500 rows may not exist for any single filter; if none does, the criterion is proved by the Task 5 stub test plus the existing CRS-004 `allRows` coverage, and the task notes say so.
+- [ ] **Step 1:** On the physical phone (never an emulator; never overwrite or remove the installed app without approval, per memory): add `apps/astro_mobile/integration_test/crossing_export_test.dart`, using the Moon at every degree over a 3,660-day range (about 33,000 rows, more than 2,500): assert that the CSV data-line count and the xlsx row count both equal `queryCrossings(allRows: true).total`, and that the total exceeds 2,500. Time the whole export (query, table text, bytes, save) and record it, with the device and build, in the task notes; compare it with the 20 s figure of the CRS-004 budget measurement (D9; the measured worst case there was 6.1 s for the query alone). Decide D12 from that number.
 - [ ] **Step 2:** Open the produced `.xlsx` in LibreOffice (headless convert to csv and compare) and note Excel/Google Sheets checks as pending for the owner, the same way earlier XLS tasks did.
 - [ ] **Step 3:** Update the task file (status, criteria ticks, notes), `docs/development/TASKS.md`, `docs/PROGRESS.md` (Current Task, plan path, Technical Decisions D1 to D10, Verification with commands and the commit they cover, Git State). No approval history in the docs (memory).
 - [ ] **Step 4:** Whole-branch independent code review (`requesting-code-review`), fix important findings test-first, rerun verification (`verification-before-completion`), then commit, push and open the PR per Section 8. Scan the diff for device identifiers before the push (memory).
@@ -150,4 +158,5 @@
 - **Owner to confirm:** D4 (file name from the date range), D9 (no Stop action for a long full-range query), the Hebrew strings.
 - The Excel and Google Sheets openings are owner checks, as for the other export tasks.
 - The Moon is excluded by the filter's "all bodies" default (WH-20); the export follows the filter, so a Moon-only export is possible when the Moon is chosen.
-- Task 4's menu widget: if `shared_ui` has no popup menu, the task adds the smallest themed one (`showMenu`) rather than a new component; a larger component is a separate task.
+- Task 4's menu is the `MenuAnchor` pattern of `saved_square_row.dart` (decided above), not a new `shared_ui` component.
+- The 33,000-row Moon export is the worst case for the xlsx size and the UI-isolate table step (D12); it is measured, not assumed.
