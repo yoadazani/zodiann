@@ -10,7 +10,7 @@ import 'crossing_table_csv.dart';
 import 'crossing_table_sheet.dart';
 
 /// The bytes of the file for [table] in [format], built on a separate isolate
-/// (ARCH-1): a Moon search over the longest range is about 33,000 rows.
+/// (ARCH-1): the busiest filter is about 1,600 rows.
 ///
 /// [sheetName] and [rightToLeft] apply to the `.xlsx` only. Every argument is
 /// plain data, so it can be sent to the isolate. Throws what the build throws,

@@ -54,6 +54,8 @@ String _iso(DateTime wall) =>
     '${wall.year.toString().padLeft(4, '0')}-${_two(wall.month)}-'
     '${_two(wall.day)} ${formatWallTime(wall)}';
 
+// The mark is the bare `℞` (U+211E): the table draws it with a text-style
+// variation selector for its font, which a spreadsheet cell does not need.
 String _motion(ZodiannLocalizations l10n, BodyMotion motion) =>
     switch (motion) {
       BodyMotion.direct => l10n.motionDirect,

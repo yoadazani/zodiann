@@ -197,23 +197,29 @@ void main() {
       searchOf((_) async => _rows(3)),
       overrides: _export(calls),
     );
-    // Focus the Export button, the last focusable control of the head.
-    for (var i = 0; i < 40; i++) {
+    // Tab until the Export button has the focus.
+    var focused = false;
+    for (var i = 0; i < 40 && !focused; i++) {
       await tester.sendKeyEvent(LogicalKeyboardKey.tab);
       await tester.pump();
       final focus = FocusManager.instance.primaryFocus?.context;
-      if (focus != null &&
+      focused =
+          focus != null &&
           find
               .descendant(of: _button, matching: find.byWidget(focus.widget))
               .evaluate()
-              .isNotEmpty) {
-        break;
-      }
+              .isNotEmpty;
     }
+    expect(focused, isTrue, reason: 'the keyboard reaches the Export button');
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(find.byType(MenuItemButton), findsNWidgets(2));
+
+    // The first item has the focus when the menu opens; Enter chooses it.
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();
 
-    expect(find.byType(MenuItemButton), findsNWidgets(2));
+    expect(calls.formats, hasLength(1));
   });
 
   testWidgets('the button has a screen-reader label', (tester) async {

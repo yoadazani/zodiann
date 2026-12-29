@@ -6,6 +6,8 @@ import 'package:astro_core/astro_core.dart';
 import 'package:astro_mobile/src/export/export_controller.dart';
 import 'package:astro_mobile/src/export/export_delivery.dart';
 import 'package:astro_mobile/src/toast/toast.dart';
+import 'package:feature_square/feature_square.dart'
+    show squareClockProvider, squareTimeZoneProvider;
 import 'package:feature_wheel/feature_wheel.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart' show Locale;
@@ -269,6 +271,18 @@ void main() {
       'a rejection',
       CrossingQueryRejected(CrossingQueryRejectionReason.endBeforeStart),
     ),
+    (
+      'a failed query',
+      CrossingQueryFailed(
+        body: Body.sun,
+        failure: CrossingEphemerisFailure(
+          OutOfCoveredRange(
+            requested: DateTime.utc(2000),
+            covered: SupportedDateRange.range,
+          ),
+        ),
+      ),
+    ),
     ('an empty answer', _rows(0)),
   ]) {
     test('$label ends as the error toast and frees the controller', () async {
@@ -297,5 +311,77 @@ void main() {
 
     expect(s.toast.kind, ZodiannToastKind.error);
     expect(s.container.read(exportControllerProvider), isFalse);
+    expect(errors.single.context.toString(), contains('degree crossings'));
+  });
+
+  group('one export at a time across both screens', () {
+    ({
+      ProviderContainer container,
+      List<String> squareBuilds,
+      Completer<Uint8List> squareGate,
+      _Builds crossings,
+    })
+    both() {
+      final squareBuilds = <String>[];
+      final squareGate = Completer<Uint8List>();
+      final crossings = _Builds();
+      final container = ProviderContainer(
+        overrides: [
+          squareClockProvider.overrideWithValue(() => _now),
+          squareTimeZoneProvider.overrideWithValue(_zone),
+          wheelClockProvider.overrideWithValue(() => _now),
+          wheelEphemerisProvider.overrideWithValue(_Port()),
+          wheelTimeZoneProvider.overrideWithValue(_zone),
+          wheelCrossingSearchProvider.overrideWithValue(
+            (query, _) => _Run(Future.value(_rows(2))),
+          ),
+          crossingTableBuilderProvider.overrideWithValue(crossings.call),
+          exportBuilderProvider.overrideWithValue((
+            input, {
+            required exportedAt,
+          }) {
+            squareBuilds.add('built');
+            return squareGate.future;
+          }),
+          exportDeliveryProvider.overrideWithValue(_Delivery()),
+        ],
+      );
+      addTearDown(container.dispose);
+      return (
+        container: container,
+        squareBuilds: squareBuilds,
+        squareGate: squareGate,
+        crossings: crossings,
+      );
+    }
+
+    test(
+      'a Square export that is building blocks a crossings export',
+      () async {
+        final b = both();
+        final c = b.container.read(exportControllerProvider.notifier);
+        final square = c.run(_en);
+        await pumpEventQueue();
+        await c.runCrossings(_en, WheelCrossingExportFormat.csv);
+        expect(b.crossings.tables, isEmpty);
+        b.squareGate.complete(Uint8List(1));
+        await square;
+      },
+    );
+
+    test(
+      'a crossings export that is building blocks a Square export',
+      () async {
+        final b = both();
+        b.crossings.gate = Completer();
+        final c = b.container.read(exportControllerProvider.notifier);
+        final crossings = c.runCrossings(_en, WheelCrossingExportFormat.csv);
+        await pumpEventQueue();
+        await c.run(_en);
+        expect(b.squareBuilds, isEmpty);
+        b.crossings.gate!.complete(Uint8List(1));
+        await crossings;
+      },
+    );
   });
 }

@@ -6,7 +6,7 @@ import 'crossing_export_provider.dart';
 /// The Export button of the degree-crossings panel head (MASTER 7.3, small),
 /// with a menu of the two formats (ZOD-XLS-013). Disabled when [onChosen] is
 /// null; its menu is the app's menu look (`surface-2`, `line` outline).
-class CrossingExportButton extends StatelessWidget {
+class CrossingExportButton extends StatefulWidget {
   /// A button that calls [onChosen] with the chosen format.
   const CrossingExportButton({super.key, required this.onChosen});
 
@@ -14,25 +14,37 @@ class CrossingExportButton extends StatelessWidget {
   final ValueChanged<WheelCrossingExportFormat>? onChosen;
 
   @override
+  State<CrossingExportButton> createState() => _CrossingExportButtonState();
+}
+
+class _CrossingExportButtonState extends State<CrossingExportButton> {
+  void _toggle(MenuController controller) =>
+      controller.isOpen ? controller.close() : controller.open();
+
+  @override
   Widget build(BuildContext context) {
     final l = ZodiannLocalizations.of(context);
     final theme = Theme.of(context);
     final s = theme.extension<ZodiannSurfaces>()!;
     final styles = theme.extension<ZodiannTextStyles>()!;
-    final choose = onChosen;
+    final choose = widget.onChosen;
 
-    MenuItemButton item(String label, WheelCrossingExportFormat format) =>
-        MenuItemButton(
-          onPressed: choose == null ? null : () => choose(format),
-          style: ButtonStyle(
-            textStyle: WidgetStatePropertyAll(styles.body),
-            foregroundColor: WidgetStatePropertyAll(s.text),
-            minimumSize: const WidgetStatePropertyAll(
-              Size.fromHeight(ZodiannSize.minTouchTarget),
-            ),
-          ),
-          child: Text(label),
-        );
+    MenuItemButton item(
+      String label,
+      WheelCrossingExportFormat format, {
+      bool autofocus = false,
+    }) => MenuItemButton(
+      autofocus: autofocus,
+      onPressed: choose == null ? null : () => choose(format),
+      style: ButtonStyle(
+        textStyle: WidgetStatePropertyAll(styles.body),
+        foregroundColor: WidgetStatePropertyAll(s.text),
+        minimumSize: const WidgetStatePropertyAll(
+          Size.fromHeight(ZodiannSize.minTouchTarget),
+        ),
+      ),
+      child: Text(label),
+    );
 
     return MenuAnchor(
       style: MenuStyle(
@@ -46,7 +58,12 @@ class CrossingExportButton extends StatelessWidget {
         ),
       ),
       menuChildren: [
-        item(l.crossingsExportXlsx, WheelCrossingExportFormat.xlsx),
+        item(
+          l.crossingsExportXlsx,
+          WheelCrossingExportFormat.xlsx,
+          // The keyboard that opened the menu then reaches its items.
+          autofocus: true,
+        ),
         item(l.crossingsExportCsv, WheelCrossingExportFormat.csv),
       ],
       builder: (context, controller, _) => Semantics(
@@ -54,9 +71,7 @@ class CrossingExportButton extends StatelessWidget {
         button: true,
         enabled: choose != null,
         excludeSemantics: true,
-        onTap: choose == null
-            ? null
-            : () => controller.isOpen ? controller.close() : controller.open(),
+        onTap: choose == null ? null : () => _toggle(controller),
         child: ZodiannButton(
           label: l.crossingsExport,
           size: ZodiannButtonSize.small,
