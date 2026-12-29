@@ -153,37 +153,55 @@ class ExportController extends Notifier<bool> {
     ImageExportTarget target,
     ExportImageTheme theme,
     ImageExportFormat format,
-  ) => _runJob(l, 'while exporting the screen image', () {
-    final renderer = ref.read(imageRendererProvider);
-    final container = ref.container;
+  ) async {
     final locale = Locale(l.localeName);
-    final view = PlatformDispatcher.instance.views.first;
-    final name = switch (target) {
-      ImageExportTarget.wheel => wheelImageFileName(
-        localWallClock(
-          ref.read(wheelStateProvider).moment,
-          ref.read(wheelTimeZoneProvider),
+    if (state) return;
+    // The language data loads before anything of the screen's state is read:
+    // the file name below and the render's own reads then happen in one
+    // synchronous step, so both describe the same state.
+    Object? loadError;
+    StackTrace? loadStack;
+    try {
+      await ref.read(imagePreloadProvider)(locale);
+    } on Object catch (error, stack) {
+      loadError = error;
+      loadStack = stack;
+    }
+    if (!ref.mounted) return;
+    return _runJob(l, 'while exporting the screen image', () {
+      if (loadError != null) {
+        Error.throwWithStackTrace(loadError, loadStack!);
+      }
+      final renderer = ref.read(imageRendererProvider);
+      final container = ref.container;
+      final view = PlatformDispatcher.instance.views.first;
+      final name = switch (target) {
+        ImageExportTarget.wheel => wheelImageFileName(
+          localWallClock(
+            ref.read(wheelStateProvider).moment,
+            ref.read(wheelTimeZoneProvider),
+          ),
+          theme,
+          format,
         ),
-        theme,
-        format,
-      ),
-      ImageExportTarget.square => () {
-        final square = ref.read(squareStateProvider);
-        return squareImageFileName(square.mode, square.size, theme, format);
-      }(),
-    };
-    return _ExportJob(
-      name,
-      () => renderer(
-        target: target,
-        theme: theme,
-        format: format,
-        container: container,
-        locale: locale,
-        view: view,
-      ),
-    );
-  });
+        ImageExportTarget.square => () {
+          final square = ref.read(squareStateProvider);
+          return squareImageFileName(square.mode, square.size, theme, format);
+        }(),
+      };
+      return _ExportJob(
+        name,
+        () => renderer(
+          target: target,
+          theme: theme,
+          format: format,
+          container: container,
+          locale: locale,
+          view: view,
+        ),
+      );
+    });
+  }
 
   /// What both Square exports read before their first `await`: the screen's
   /// state as the file's input, in the device zone, at the clock's "now".
