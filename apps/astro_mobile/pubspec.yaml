@@ -73,7 +73,7 @@ dev_dependencies:
   # ZOD-L10-002: the in-memory preferences platform the tests install.
   shared_preferences_platform_interface: 2.4.2
   # ZOD-XLS-016: the localized-export test reads the written workbook back
-  # (the same versions as shared_export_xlsx; test-only).
+  # (the export package's own pins; test-only).
   archive: 4.7.1
   xml: 7.1.0
   # ZOD-NFR-005: the profiling investigation reads the app's own VM service.
