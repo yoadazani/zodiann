@@ -1662,5 +1662,15 @@
   "xlsDetailsSpiral": "Starts west of the center and runs clockwise.",
   "@xlsDetailsSpiral": { "description": "Details sheet: the spiral direction sentence (ZOD-XLS-016)." },
   "xlsDetailsReadingNote": "Fill colors, rings and angles belong to a cell's position, not to its value. Changing the Anchor changes the values, the dates and today's mark, not the geometry.",
-  "@xlsDetailsReadingNote": { "description": "Details sheet: how to read the colors, rings and angles (ZOD-XLS-016)." }
+  "@xlsDetailsReadingNote": { "description": "Details sheet: how to read the colors, rings and angles (ZOD-XLS-016)." },
+  "xlsDetailsLimitReExportLabel": "Changing size or mode",
+  "@xlsDetailsLimitReExportLabel": { "description": "Details sheet label of the re-export limit (ZOD-XLS-017)." },
+  "xlsDetailsLimitReExport": "The size and the mode can't be changed inside this file. Export again from the app to change them.",
+  "@xlsDetailsLimitReExport": { "description": "Details sheet: the file's size and mode are fixed; changing them needs a new export (ZOD-XLS-017)." },
+  "xlsDetailsLimitNoTimeZoneLabel": "No time zone",
+  "@xlsDetailsLimitNoTimeZoneLabel": { "description": "Details sheet label of the no-time-zone limit, date-and-time mode only (ZOD-XLS-017)." },
+  "xlsDetailsLimitNoTimeZone": "This file has no time zone. On days when the clock jumps for daylight saving, a cell may show a different hour than the app.",
+  "@xlsDetailsLimitNoTimeZone": { "description": "Details sheet: the file has no time zone, so a daylight-saving jump is not modeled (ZOD-XLS-017)." },
+  "exportErrorAnchorBefore1900": "Export failed: dates before 1900 can't be exported. Choose a later anchor date and try again.",
+  "@exportErrorAnchorBefore1900": { "description": "Export error toast, the anchor date is before 1900, which Excel cannot hold: cause and remedy (EX-6; ZOD-XLS-017)." }
 }

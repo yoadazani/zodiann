@@ -2501,6 +2501,36 @@ abstract class ZodiannLocalizations {
   /// In en, this message translates to:
   /// **'Fill colors, rings and angles belong to a cell\'s position, not to its value. Changing the Anchor changes the values, the dates and today\'s mark, not the geometry.'**
   String get xlsDetailsReadingNote;
+
+  /// Details sheet label of the re-export limit (ZOD-XLS-017).
+  ///
+  /// In en, this message translates to:
+  /// **'Changing size or mode'**
+  String get xlsDetailsLimitReExportLabel;
+
+  /// Details sheet: the file's size and mode are fixed; changing them needs a new export (ZOD-XLS-017).
+  ///
+  /// In en, this message translates to:
+  /// **'The size and the mode can\'t be changed inside this file. Export again from the app to change them.'**
+  String get xlsDetailsLimitReExport;
+
+  /// Details sheet label of the no-time-zone limit, date-and-time mode only (ZOD-XLS-017).
+  ///
+  /// In en, this message translates to:
+  /// **'No time zone'**
+  String get xlsDetailsLimitNoTimeZoneLabel;
+
+  /// Details sheet: the file has no time zone, so a daylight-saving jump is not modeled (ZOD-XLS-017).
+  ///
+  /// In en, this message translates to:
+  /// **'This file has no time zone. On days when the clock jumps for daylight saving, a cell may show a different hour than the app.'**
+  String get xlsDetailsLimitNoTimeZone;
+
+  /// Export error toast, the anchor date is before 1900, which Excel cannot hold: cause and remedy (EX-6; ZOD-XLS-017).
+  ///
+  /// In en, this message translates to:
+  /// **'Export failed: dates before 1900 can\'t be exported. Choose a later anchor date and try again.'**
+  String get exportErrorAnchorBefore1900;
 }
 
 class _ZodiannLocalizationsDelegate

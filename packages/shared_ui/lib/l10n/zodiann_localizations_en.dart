@@ -1495,4 +1495,22 @@ class ZodiannLocalizationsEn extends ZodiannLocalizations {
   @override
   String get xlsDetailsReadingNote =>
       'Fill colors, rings and angles belong to a cell\'s position, not to its value. Changing the Anchor changes the values, the dates and today\'s mark, not the geometry.';
+
+  @override
+  String get xlsDetailsLimitReExportLabel => 'Changing size or mode';
+
+  @override
+  String get xlsDetailsLimitReExport =>
+      'The size and the mode can\'t be changed inside this file. Export again from the app to change them.';
+
+  @override
+  String get xlsDetailsLimitNoTimeZoneLabel => 'No time zone';
+
+  @override
+  String get xlsDetailsLimitNoTimeZone =>
+      'This file has no time zone. On days when the clock jumps for daylight saving, a cell may show a different hour than the app.';
+
+  @override
+  String get exportErrorAnchorBefore1900 =>
+      'Export failed: dates before 1900 can\'t be exported. Choose a later anchor date and try again.';
 }
