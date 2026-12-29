@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -45,7 +44,6 @@ final class ExportShareTracker {
   final Map<String, DateTime> _ended = {};
   DateTime? _lastEnded;
   int _count = 0;
-  final List<Completer<void>> _waiting = [];
 
   /// Whether no share is in flight.
   bool get isIdle => _count == 0;
@@ -78,22 +76,7 @@ final class ExportShareTracker {
       final at = _now();
       _ended[path] = at;
       _lastEnded = at;
-      if (_count == 0) {
-        for (final waiter in _waiting) {
-          waiter.complete();
-        }
-        _waiting.clear();
-      }
     };
-  }
-
-  /// Completes when no share is in flight (at once if there is none). A share
-  /// can begin again before the caller runs: check [isIdle] after waiting.
-  Future<void> whenIdle() {
-    if (isIdle) return Future<void>.value();
-    final waiter = Completer<void>();
-    _waiting.add(waiter);
-    return waiter.future;
   }
 }
 
@@ -101,29 +84,24 @@ final class ExportShareTracker {
 final Provider<ExportShareTracker> exportShareTrackerProvider =
     Provider<ExportShareTracker>((ref) => ExportShareTracker());
 
-/// Deletes export files, best effort: never throws.
+/// Deletes the export files older than [olderThan] before the next export,
+/// best effort: never throws. (The wipe of "Delete all data" is
+/// [wipeExportFiles].)
 ///
-/// With no [olderThan] (the wipe of "Delete all data", see [wipeExportFiles])
-/// it deletes the export folder and the export
-/// copies in the `share_plus` folder beside it (Android only: there the
-/// temporary directory is the cache directory, which holds that folder; on
-/// other platforms the sibling does not exist). Only
-/// files named like an export go from `share_plus`, so a backup's copy is never
-/// touched.
-///
-/// With [olderThan] (the next export) it deletes only what is older than that,
-/// counted from the later of its creation and the end of the last share that
-/// used it ([tracker]); a folder a share is using stays, and the `share_plus`
-/// copies stay while any share is in flight.
+/// Age is counted from the later of an export's creation and the end of the
+/// last share that used it ([tracker]); a folder a share is using stays, and
+/// the `share_plus` copies of exports (Android only: there the temporary
+/// directory is the cache directory, which holds that folder) stay while any
+/// share is in flight. Only files named like an export go from `share_plus`, so
+/// a backup's copy is never touched.
 Future<void> deleteExportLeftovers(
   Directory directory, {
-  Duration? olderThan,
+  required Duration olderThan,
   ExportShareTracker? tracker,
   DateTime Function()? now,
 }) async {
   final at = (now ?? (() => DateTime.now().toUtc()))();
   bool isOld(DateTime since, DateTime? shareEnded) {
-    if (olderThan == null) return true;
     final from = shareEnded != null && shareEnded.isAfter(since)
         ? shareEnded
         : since;
@@ -131,9 +109,7 @@ Future<void> deleteExportLeftovers(
   }
 
   try {
-    if (olderThan == null) {
-      if (await directory.exists()) await directory.delete(recursive: true);
-    } else if (await directory.exists()) {
+    if (await directory.exists()) {
       await for (final entry in directory.list()) {
         try {
           final path = entry.path;
@@ -151,7 +127,7 @@ Future<void> deleteExportLeftovers(
     // A leftover file is not worth failing for.
   }
   try {
-    if (olderThan != null && !(tracker?.isIdle ?? true)) return;
+    if (!(tracker?.isIdle ?? true)) return;
     final shareCache = Directory(
       '${directory.parent.path}${Platform.pathSeparator}share_plus',
     );
@@ -194,45 +170,94 @@ DateTime _createdAt(FileSystemEntity entry) {
   return entry.statSync().modified.toUtc();
 }
 
-/// How long the wipe waits for the share sheet to close before it deletes the
-/// export files anyway: a share that never reports (a platform that cannot, a
-/// detached plugin) must not keep exported data after "Delete all data".
-const Duration exportWipeMaxWait = Duration(minutes: 10);
-
-/// The wipe of "Delete all data" (ZOD-XLS-011 D10d): deletes every export file
-/// and the `share_plus` copies, once no share is in flight. It never deletes a
-/// file while the share sheet that uses it is open; once the sheet has closed it
-/// deletes even a file a receiving app may still read (the user asked for the
-/// data to go). Best effort: never throws.
+/// The wipe of "Delete all data" (ZOD-XLS-011 D10d): deletes the export files
+/// and the `share_plus` copies at once, applying the protection of each export
+/// on its own:
+///
+/// - an export whose share is in flight stays;
+/// - an export whose share ended less than [grace] ago stays until that period
+///   has passed (a later cleanup deletes it);
+/// - every other export goes now: one never shared, one whose share ended
+///   [grace] ago or more, and anything else in the export folder.
+///
+/// A `share_plus` copy stays only when its name is that of a protected export;
+/// the other export copies go. A backup's copy is never touched.
+///
+/// The app cannot know when a receiving app has finished reading a shared file,
+/// so [grace] is a conservative window, not a guarantee. Best effort: never
+/// throws.
 Future<void> wipeExportFiles(
   Future<Directory> Function() directory,
   ExportShareTracker tracker, {
-  Duration maxWait = exportWipeMaxWait,
+  Duration grace = exportCleanupGrace,
+  DateTime Function()? now,
 }) async {
   try {
-    final watch = Stopwatch()..start();
-    while (!tracker.isIdle) {
-      final left = maxWait - watch.elapsed;
-      if (left <= Duration.zero) break;
-      final timer = Completer<bool>();
-      final alarm = Timer(left, () => timer.complete(false));
-      final idle = await Future.any([
-        tracker.whenIdle().then((_) => true),
-        timer.future,
-      ]);
-      alarm.cancel();
-      if (!idle) break;
-    }
     final folder = await directory();
-    // A share may have begun while the folder was looked up.
-    while (!tracker.isIdle && watch.elapsed < maxWait) {
-      await Future.any([
-        tracker.whenIdle(),
-        Future<void>.delayed(maxWait - watch.elapsed),
-      ]);
+    final at = (now ?? (() => DateTime.now().toUtc()))();
+    bool isProtected(String path) {
+      if (tracker.isActive(path)) return true;
+      final ended = tracker.lastEnded(path);
+      return ended != null && at.difference(ended) < grace;
     }
-    await deleteExportLeftovers(folder);
+
+    final keptNames = <String>{};
+    var kept = false;
+    try {
+      if (await folder.exists()) {
+        await for (final entry in folder.list()) {
+          try {
+            if (isProtected(entry.path)) {
+              kept = true;
+              if (entry is Directory) {
+                await for (final inner in entry.list()) {
+                  keptNames.add(_lastSegment(inner));
+                }
+              }
+            } else {
+              await entry.delete(recursive: true);
+            }
+          } on Object {
+            // One leftover is not worth failing for.
+          }
+        }
+        if (!kept) await folder.delete(recursive: true);
+      }
+    } on Object {
+      // A leftover file is not worth failing for.
+    }
+    await _deleteShareCopies(folder, keptNames);
   } on Object {
     // No temporary directory to look in: nothing to delete.
   }
 }
+
+/// Deletes the export copies `share_plus` made beside [folder], except those
+/// named in [keep]. Only files named like an export; a backup's copy stays.
+Future<void> _deleteShareCopies(Directory folder, Set<String> keep) async {
+  try {
+    final shareCache = Directory(
+      '${folder.parent.path}${Platform.pathSeparator}share_plus',
+    );
+    if (!await shareCache.exists()) return;
+    await for (final entry in shareCache.list()) {
+      final name = _lastSegment(entry);
+      if (entry is! File ||
+          !name.startsWith(exportFilePrefix) ||
+          !name.endsWith('.xlsx') ||
+          keep.contains(name)) {
+        continue;
+      }
+      try {
+        await entry.delete();
+      } on Object {
+        // Already gone.
+      }
+    }
+  } on Object {
+    // A leftover file is not worth failing for.
+  }
+}
+
+String _lastSegment(FileSystemEntity entry) =>
+    entry.uri.pathSegments.where((s) => s.isNotEmpty).last;

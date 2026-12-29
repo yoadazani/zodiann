@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:io';
 
 import 'package:astro_mobile/src/export_files/export_directory.dart';
@@ -37,34 +36,6 @@ void main() {
     await file.setLastModified(now.subtract(age));
     return file;
   }
-
-  group('deleteExportLeftovers without an age limit (the wipe)', () {
-    test('deletes the folder and every export in it', () async {
-      final a = await exportFile('1');
-      final b = await exportFile('2');
-      await deleteExportLeftovers(exports);
-      expect(a.existsSync(), isFalse);
-      expect(b.existsSync(), isFalse);
-      expect(exports.existsSync(), isFalse);
-    });
-
-    test('deletes the share_plus copy of an export, not of a backup', () async {
-      final export = await cacheCopy('gann-square-of-nine_dates_17x17.xlsx');
-      final backup = await cacheCopy('zodiann-backup-2026-12-28.json');
-      final other = await cacheCopy('notes.txt');
-      await deleteExportLeftovers(exports);
-      expect(export.existsSync(), isFalse);
-      expect(backup.existsSync(), isTrue);
-      expect(other.existsSync(), isTrue);
-    });
-
-    test('a missing folder and no share_plus sibling do not throw', () async {
-      await deleteExportLeftovers(exports);
-      await deleteExportLeftovers(
-        Directory(join([root.path, 'nowhere', 'zodiann-export'])),
-      );
-    });
-  });
 
   group('deleteExportLeftovers with an age limit (the next export)', () {
     const grace = Duration(hours: 1);
@@ -184,70 +155,107 @@ void main() {
       first();
       expect(tracker.isActive('/a'), isTrue);
     });
-
-    test('whenIdle completes only when the last share ends', () async {
-      final tracker = ExportShareTracker(now: () => now);
-      final end = tracker.begin('/a');
-      var done = false;
-      unawaited(tracker.whenIdle().then((_) => done = true));
-      await Future<void>.delayed(Duration.zero);
-      expect(done, isFalse);
-      end();
-      await Future<void>.delayed(Duration.zero);
-      expect(done, isTrue);
-    });
-
-    test('whenIdle completes at once when nothing is shared', () async {
-      await ExportShareTracker(now: () => now).whenIdle();
-    });
   });
+
   group('wipeExportFiles ("Delete all data")', () {
-    test('an idle tracker deletes on the first turn', () async {
-      final file = await exportFile('a');
-      await wipeExportFiles(
-        () async => exports,
-        ExportShareTracker(now: () => now),
+    Future<void> wipe(ExportShareTracker tracker) =>
+        wipeExportFiles(() async => exports, tracker, now: () => now);
+
+    test('deletes the folder and every export in it at once', () async {
+      final a = await exportFile('1');
+      final b = await exportFile('2', age: const Duration(hours: 5));
+      await wipe(ExportShareTracker(now: () => now));
+      expect(a.existsSync(), isFalse);
+      expect(b.existsSync(), isFalse);
+      expect(exports.existsSync(), isFalse);
+    });
+
+    test('deletes the share_plus copy of an export, not of a backup', () async {
+      final export = await cacheCopy('gann-square-of-nine_dates_17x17.xlsx');
+      final backup = await cacheCopy('zodiann-backup-2026-12-28.json');
+      final other = await cacheCopy('gann-square-of-nine_notes.txt');
+      await wipe(ExportShareTracker(now: () => now));
+      expect(export.existsSync(), isFalse);
+      expect(backup.existsSync(), isTrue);
+      expect(other.existsSync(), isTrue);
+    });
+
+    test('mixed: protects only the active and the recent share', () async {
+      final active = await exportFile(
+        'active',
+        age: const Duration(minutes: 1),
       );
+      final recent = await exportFile('recent', age: const Duration(hours: 3));
+      final expired = await exportFile(
+        'expired',
+        age: const Duration(hours: 4),
+      );
+      final unshared = await exportFile(
+        'unshared',
+        age: const Duration(hours: 5),
+      );
+      final stray = File(join([exports.path, 'notes.txt']))
+        ..writeAsStringSync('x');
+      final activeCopy = await cacheCopy('gann-square-of-nine_active.xlsx');
+      final recentCopy = await cacheCopy('gann-square-of-nine_recent.xlsx');
+      final expiredCopy = await cacheCopy('gann-square-of-nine_expired.xlsx');
+      final backup = await cacheCopy('zodiann-backup-2026-12-28.json');
+
+      var clock = now.subtract(const Duration(hours: 2));
+      final tracker = ExportShareTracker(now: () => clock);
+      tracker.begin(expired.parent.path)(); // ended 2 hours ago
+      clock = now.subtract(const Duration(minutes: 10));
+      tracker.begin(recent.parent.path)(); // ended 10 minutes ago
+      tracker.begin(active.parent.path); // still open
+
+      await wipe(tracker);
+
+      expect(active.existsSync(), isTrue);
+      expect(recent.existsSync(), isTrue);
+      expect(expired.existsSync(), isFalse);
+      expect(unshared.existsSync(), isFalse);
+      expect(stray.existsSync(), isFalse);
+      expect(activeCopy.existsSync(), isTrue);
+      expect(recentCopy.existsSync(), isTrue);
+      expect(expiredCopy.existsSync(), isFalse);
+      expect(backup.existsSync(), isTrue);
+    });
+
+    test('a share ended exactly one grace period ago is deleted', () async {
+      final file = await exportFile('a');
+      var clock = now.subtract(exportCleanupGrace);
+      final tracker = ExportShareTracker(now: () => clock);
+      tracker.begin(file.parent.path)();
+      clock = now;
+      await wipe(tracker);
       expect(file.existsSync(), isFalse);
     });
 
-    test('waits for a share in flight, then deletes', () async {
-      final file = await exportFile('a');
-      final tracker = ExportShareTracker(now: () => now);
-      final end = tracker.begin(file.parent.path);
-      final wiping = wipeExportFiles(() async => exports, tracker);
-      await Future<void>.delayed(const Duration(milliseconds: 50));
-      expect(file.existsSync(), isTrue);
-      end();
-      await wiping;
-      expect(file.existsSync(), isFalse);
-    });
+    test(
+      'the protected export goes once its grace period has passed',
+      () async {
+        final file = await exportFile('a');
+        final tracker = ExportShareTracker(now: () => now);
+        tracker.begin(file.parent.path)();
+        await wipe(tracker);
+        expect(file.existsSync(), isTrue);
+        await wipeExportFiles(
+          () async => exports,
+          tracker,
+          now: () => now.add(exportCleanupGrace),
+        );
+        expect(file.existsSync(), isFalse);
+      },
+    );
 
-    test('a share that begins during the wait delays it again', () async {
+    test('does not wait: it returns while a share is open', () async {
       final file = await exportFile('a');
-      final tracker = ExportShareTracker(now: () => now);
-      final first = tracker.begin(file.parent.path);
-      final wiping = wipeExportFiles(() async => exports, tracker);
-      await Future<void>.delayed(Duration.zero);
-      final second = tracker.begin(file.parent.path);
-      first();
-      await Future<void>.delayed(const Duration(milliseconds: 50));
-      expect(file.existsSync(), isTrue);
-      second();
-      await wiping;
-      expect(file.existsSync(), isFalse);
-    });
-
-    test('a share that never ends is cut off by the cap', () async {
-      final file = await exportFile('a');
+      final other = await exportFile('b', age: const Duration(hours: 1));
       final tracker = ExportShareTracker(now: () => now);
       tracker.begin(file.parent.path);
-      await wipeExportFiles(
-        () async => exports,
-        tracker,
-        maxWait: const Duration(milliseconds: 30),
-      );
-      expect(file.existsSync(), isFalse);
+      await wipe(tracker);
+      expect(file.existsSync(), isTrue);
+      expect(other.existsSync(), isFalse);
     });
 
     test('a folder that cannot be found never throws', () async {
@@ -255,6 +263,7 @@ void main() {
         () async => throw const FileSystemException('no temp dir'),
         ExportShareTracker(now: () => now),
       );
+      await wipe(ExportShareTracker(now: () => now));
     });
   });
 }

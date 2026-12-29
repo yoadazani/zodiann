@@ -138,17 +138,22 @@ void exportWipeTests() {
     expect(exportCopy.existsSync(), isTrue);
   });
 
-  test('nothing is deleted while a share sheet is open', () async {
+  test('an export being shared stays, the others go at once', () async {
     final exports = Directory('${temp.path}/zodiann-export')..createSync();
-    final file = File('${exports.path}/123/gann-square-of-nine_a.xlsx')
+    final sep = Platform.pathSeparator;
+    final open = File(
+      '${exports.path}${sep}123${sep}gann-square-of-nine_a.xlsx',
+    )..createSync(recursive: true);
+    final other = File('${exports.path}/456/gann-square-of-nine_b.xlsx')
       ..createSync(recursive: true);
     final tracker = ExportShareTracker();
-    final end = tracker.begin(file.parent.path);
+    final end = tracker.begin(open.parent.path);
     await make(exports, tracker).read(deleteAllDataProvider)();
-    await Future<void>.delayed(const Duration(milliseconds: 100));
-    expect(file.existsSync(), isTrue);
+    await _until(() => !other.existsSync());
+    expect(open.existsSync(), isTrue);
     end();
-    await _until(() => !file.existsSync());
-    expect(file.existsSync(), isFalse);
+    // Just ended: still inside its grace period.
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    expect(open.existsSync(), isTrue);
   });
 }
