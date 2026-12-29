@@ -26,17 +26,35 @@ const double _blurSigma = 10.0;
 /// (21.6 + 17.4) × 1.5 = 58.5 ≤ 59, the phone row, so it never overflows.
 const double _maxTextScale = 1.5;
 
+/// One item of the menu of a [ZodiannTopBarAction] (ZOD-XLS-014).
+final class ZodiannTopBarMenuItem {
+  const ZodiannTopBarMenuItem({required this.label, required this.onPressed});
+
+  /// The visible label.
+  final String label;
+
+  /// Called when the item is chosen; null shows it disabled.
+  final VoidCallback? onPressed;
+}
+
 /// One screen action in a [ZodiannTopBar] (ZOD-NAV-001).
 ///
 /// Above phone width it is a `ZodiannButton` with [icon] and [label]; at
 /// phone width an icon-only `ZodiannIconButton` labelled [label] for screen
 /// readers. A null [onPressed] shows it disabled.
+///
+/// With a non-empty [menu] the action opens that menu instead of calling
+/// [onPressed] (which is then ignored): the same button, now with a menu of
+/// the app's look. It is enabled while any item is, and its [label] stays its
+/// accessible name.
 final class ZodiannTopBarAction {
   const ZodiannTopBarAction({
     required this.icon,
     required this.label,
     required this.onPressed,
     this.variant = ZodiannButtonVariant.secondary,
+    this.menu = const [],
+    this.menuHint,
   });
 
   /// The action's icon (16 px in the button, 20 px as an icon button).
@@ -50,6 +68,13 @@ final class ZodiannTopBarAction {
 
   /// The button variant above phone width.
   final ZodiannButtonVariant variant;
+
+  /// The items of the menu this action opens; empty for a plain action.
+  final List<ZodiannTopBarMenuItem> menu;
+
+  /// The screen-reader hint that says a menu opens (for example "Export
+  /// options"); only used with a [menu].
+  final String? menuHint;
 }
 
 /// The sticky top bar every screen sits under (MASTER §5, NAV-1;
@@ -153,18 +178,21 @@ class ZodiannTopBar extends StatelessWidget implements PreferredSizeWidget {
 
     final actionWidgets = [
       for (final action in actions)
-        phone
-            ? ZodiannIconButton(
-                icon: ZodiannIcon(action.icon),
-                semanticLabel: action.label,
-                onPressed: action.onPressed,
-              )
-            : ZodiannButton(
-                label: action.label,
-                variant: action.variant,
-                icon: ZodiannIcon(action.icon),
-                onPressed: action.onPressed,
-              ),
+        if (action.menu.isNotEmpty)
+          _MenuAction(action: action, phone: phone)
+        else if (phone)
+          ZodiannIconButton(
+            icon: ZodiannIcon(action.icon),
+            semanticLabel: action.label,
+            onPressed: action.onPressed,
+          )
+        else
+          ZodiannButton(
+            label: action.label,
+            variant: action.variant,
+            icon: ZodiannIcon(action.icon),
+            onPressed: action.onPressed,
+          ),
     ];
 
     final endPadding = phone
@@ -228,6 +256,81 @@ class ZodiannTopBar extends StatelessWidget implements PreferredSizeWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// An action with a menu (ZOD-XLS-014): the button or icon button of
+/// [ZodiannTopBarAction] that opens a `MenuAnchor` in the app's menu look
+/// (`surface-2`, `line` outline, `ZodiannRadius.control`, 44 px items). The
+/// first enabled item takes the focus when the menu opens, so the keyboard that opened
+/// it reaches the items.
+class _MenuAction extends StatelessWidget {
+  const _MenuAction({required this.action, required this.phone});
+
+  final ZodiannTopBarAction action;
+  final bool phone;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final s = theme.extension<ZodiannSurfaces>()!;
+    final styles = theme.extension<ZodiannTextStyles>()!;
+    final firstEnabled = action.menu.indexWhere((i) => i.onPressed != null);
+    final enabled = firstEnabled >= 0;
+
+    return MenuAnchor(
+      style: MenuStyle(
+        backgroundColor: WidgetStatePropertyAll(s.surface2),
+        elevation: const WidgetStatePropertyAll(0),
+        side: WidgetStatePropertyAll(
+          BorderSide(color: s.line, width: ZodiannSize.hairline),
+        ),
+        shape: const WidgetStatePropertyAll(
+          RoundedRectangleBorder(borderRadius: ZodiannRadius.control),
+        ),
+      ),
+      menuChildren: [
+        for (var i = 0; i < action.menu.length; i++)
+          MenuItemButton(
+            autofocus: i == firstEnabled,
+            onPressed: action.menu[i].onPressed,
+            style: ButtonStyle(
+              textStyle: WidgetStatePropertyAll(styles.body),
+              foregroundColor: WidgetStatePropertyAll(s.text),
+              minimumSize: const WidgetStatePropertyAll(
+                Size.fromHeight(ZodiannSize.minTouchTarget),
+              ),
+            ),
+            child: Text(action.menu[i].label),
+          ),
+      ],
+      builder: (context, controller, _) {
+        void toggle() =>
+            controller.isOpen ? controller.close() : controller.open();
+        final onPressed = enabled ? toggle : null;
+        // MergeSemantics puts the hint and the expanded state on the button's
+        // own node, the one a screen reader focuses.
+        return MergeSemantics(
+          child: Semantics(
+            hint: action.menuHint,
+            expanded: controller.isOpen,
+            child: phone
+                ? ZodiannIconButton(
+                    icon: ZodiannIcon(action.icon),
+                    semanticLabel: action.label,
+                    onPressed: onPressed,
+                    expanded: controller.isOpen,
+                  )
+                : ZodiannButton(
+                    label: action.label,
+                    variant: action.variant,
+                    icon: ZodiannIcon(action.icon),
+                    onPressed: onPressed,
+                  ),
+          ),
+        );
+      },
     );
   }
 }

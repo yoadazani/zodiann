@@ -244,6 +244,15 @@ class ZodiannLocalizationsEn extends ZodiannLocalizations {
   String get actionExportXlsx => 'Export to Excel';
 
   @override
+  String get actionExportMenuXlsx => 'Export to Excel';
+
+  @override
+  String get actionExportMenuCellListCsv => 'Export cell list (CSV)';
+
+  @override
+  String get actionExportMenuHint => 'Export options';
+
+  @override
   String get closeMenu => 'Close menu';
 
   @override

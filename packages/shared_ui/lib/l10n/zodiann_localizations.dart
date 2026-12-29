@@ -540,6 +540,24 @@ abstract class ZodiannLocalizations {
   /// **'Export to Excel'**
   String get actionExportXlsx;
 
+  /// Square screen: the Excel item of the menu the Export action opens (ZOD-XLS-014). The action itself is actionExportXlsx.
+  ///
+  /// In en, this message translates to:
+  /// **'Export to Excel'**
+  String get actionExportMenuXlsx;
+
+  /// Square screen: the item of the Export menu that exports the cell list alone as a CSV file (ZOD-XLS-014).
+  ///
+  /// In en, this message translates to:
+  /// **'Export cell list (CSV)'**
+  String get actionExportMenuCellListCsv;
+
+  /// Screen-reader hint on the Square screen's Export action: it opens a menu of export formats (ZOD-XLS-014).
+  ///
+  /// In en, this message translates to:
+  /// **'Export options'**
+  String get actionExportMenuHint;
+
   /// Accessibility label of the drawer's close button (NAV-2). Not in kit.js (the kit draws the button unlabelled): an intentional, documented exception to the kit.js-only copy rule (product-owner decision 2026-11-17), mirroring openMenu.
   ///
   /// In en, this message translates to:

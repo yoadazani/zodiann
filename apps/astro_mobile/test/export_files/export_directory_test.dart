@@ -112,6 +112,23 @@ void main() {
       },
     );
 
+    test(
+      'deletes an old cell-list csv share_plus copy, keeps a young one',
+      () async {
+        final old = await cacheCopy(
+          'gann-square-of-nine_dates_43x43_cell-list.csv',
+          age: const Duration(hours: 2),
+        );
+        final young = await cacheCopy(
+          'gann-square-of-nine_numbers_9x9_cell-list.csv',
+          age: const Duration(minutes: 1),
+        );
+        await deleteExportLeftovers(exports, olderThan: grace, now: () => now);
+        expect(old.existsSync(), isFalse);
+        expect(young.existsSync(), isTrue);
+      },
+    );
+
     test('keeps an old folder whose share ended just now', () async {
       final old = await exportFile('old', age: const Duration(hours: 2));
       final tracker = ExportShareTracker(now: () => now);
@@ -220,6 +237,16 @@ void main() {
       expect(csv.existsSync(), isFalse);
       expect(xlsx.existsSync(), isFalse);
       expect(other.existsSync(), isTrue);
+      expect(backup.existsSync(), isTrue);
+    });
+
+    test('deletes the share_plus copy of a cell-list csv export', () async {
+      final csv = await cacheCopy(
+        'gann-square-of-nine_dates_43x43_cell-list.csv',
+      );
+      final backup = await cacheCopy('zodiann-backup-2026-12-28.json');
+      await wipe(ExportShareTracker(now: () => now));
+      expect(csv.existsSync(), isFalse);
       expect(backup.existsSync(), isTrue);
     });
 

@@ -299,6 +299,18 @@
   "@actionExportXlsx": {
     "description": "Square screen top-bar action: export to an Excel file (kit.js exportXlsx)."
   },
+  "actionExportMenuXlsx": "Export to Excel",
+  "@actionExportMenuXlsx": {
+    "description": "Square screen: the Excel item of the menu the Export action opens (ZOD-XLS-014). The action itself is actionExportXlsx."
+  },
+  "actionExportMenuCellListCsv": "Export cell list (CSV)",
+  "@actionExportMenuCellListCsv": {
+    "description": "Square screen: the item of the Export menu that exports the cell list alone as a CSV file (ZOD-XLS-014)."
+  },
+  "actionExportMenuHint": "Export options",
+  "@actionExportMenuHint": {
+    "description": "Screen-reader hint on the Square screen's Export action: it opens a menu of export formats (ZOD-XLS-014)."
+  },
   "closeMenu": "Close menu",
   "@closeMenu": {
     "description": "Accessibility label of the drawer's close button (NAV-2). Not in kit.js (the kit draws the button unlabelled): an intentional, documented exception to the kit.js-only copy rule (product-owner decision 2026-11-17), mirroring openMenu."

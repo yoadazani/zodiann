@@ -17,14 +17,17 @@ import 'package:feature_wheel/feature_wheel.dart'
         wheelTimeZoneProvider;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:gann_core/gann_core.dart' show localWallClock;
+import 'package:gann_core/gann_core.dart'
+    show LocalTimeZone, SquareMode, localWallClock;
 import 'package:shared_export_xlsx/shared_export_xlsx.dart'
     show
         CrossingExportFormat,
         CrossingTable,
         SquareSheetInput,
+        buildCellListCsvBytes,
         buildCrossingTableBytes,
         buildExportBytes,
+        cellListCsvFileName,
         crossingExportFileName,
         exportFileName;
 import 'package:shared_ui/shared_ui.dart';
@@ -60,6 +63,15 @@ typedef CrossingTableBuilder = Future<Uint8List> Function(
 final Provider<CrossingTableBuilder> crossingTableBuilderProvider =
     Provider<CrossingTableBuilder>((ref) => buildCrossingTableBytes);
 
+/// Builds the `.csv` bytes of the cell list of [input]. The default is
+/// `buildCellListCsvBytes`, which runs on a background isolate (ARCH-1); tests
+/// override it.
+typedef CellListCsvBuilder = Future<Uint8List> Function(SquareSheetInput input);
+
+/// The app's [CellListCsvBuilder] (ZOD-XLS-014).
+final Provider<CellListCsvBuilder> cellListCsvBuilderProvider =
+    Provider<CellListCsvBuilder>((ref) => buildCellListCsvBytes);
+
 /// The Export buttons' export (ZOD-XLS-010, ZOD-XLS-013; EX-6). The state is
 /// `true` while an export runs, which is what disables both buttons: the
 /// Square screen's and the degree-crossings panel's. One export runs at a time.
@@ -75,6 +87,10 @@ final Provider<CrossingTableBuilder> crossingTableBuilderProvider =
 /// filter applied at the tap as a full query (no 2,500-row cap), turns the rows
 /// into text and builds an `.xlsx` or `.csv`. Its query and file build run off
 /// the UI isolate; the text of the rows is made here (D12 of the plan).
+///
+/// [runCellListCsv] exports the Square screen's cell list alone as a `.csv`
+/// (ZOD-XLS-014), from the same snapshot of the screen as [run] and with the
+/// same toast flow; the Square screen's Export action offers both in a menu.
 final NotifierProvider<ExportController, bool> exportControllerProvider =
     NotifierProvider<ExportController, bool>(ExportController.new);
 
@@ -92,26 +108,57 @@ class ExportController extends Notifier<bool> {
   /// Everything the run needs is read before the first `await`, and afterwards
   /// only those objects and [Ref.mounted] are touched, so a container disposed
   /// mid-export (a test, a hot restart) cannot make it throw.
-  Future<void> run(ZodiannLocalizations l) => _runJob(
-    l,
-    'while exporting the square',
-    () {
-      final square = ref.read(squareStateProvider);
-      final zone = ref.read(squareTimeZoneProvider);
-      final nowUtc = ref.read(squareClockProvider)();
-      final builder = ref.read(exportBuilderProvider);
+  Future<void> run(ZodiannLocalizations l) =>
+      _runJob(l, 'while exporting the square', () {
+        final snapshot = _squareSnapshot();
+        final builder = ref.read(exportBuilderProvider);
+        return _ExportJob(
+          exportFileName(snapshot.mode, snapshot.size),
+          () => builder(
+            snapshot.input,
+            exportedAt: localWallClock(snapshot.nowUtc, snapshot.zone),
+          ),
+        );
+      });
 
-      final name = exportFileName(square.mode, square.size);
-      final input = SquareSheetInput.fromConfig(
-        squareConfigFromState(square, id: 'export', name: name, nowUtc: nowUtc),
-        zone: zone,
-      );
-      return _ExportJob(
-        name,
-        () => builder(input, exportedAt: localWallClock(nowUtc, zone)),
-      );
-    },
-  );
+  /// Exports the cell list of the Square screen alone as a `.csv` (ZOD-XLS-014):
+  /// the Excel Cell list's columns as static values. Same guarantees as [run],
+  /// and the same refusals (an input the Excel file cannot hold ends as the
+  /// "unsupported" error toast).
+  Future<void> runCellListCsv(ZodiannLocalizations l) =>
+      _runJob(l, 'while exporting the cell list', () {
+        final snapshot = _squareSnapshot();
+        final builder = ref.read(cellListCsvBuilderProvider);
+        return _ExportJob(
+          cellListCsvFileName(snapshot.mode, snapshot.size),
+          () => builder(snapshot.input),
+        );
+      });
+
+  /// What both Square exports read before their first `await`: the screen's
+  /// state as the file's input, in the device zone, at the clock's "now".
+  /// Throws what [SquareSheetInput.fromConfig] throws.
+  _SquareSnapshot _squareSnapshot() {
+    final square = ref.read(squareStateProvider);
+    final zone = ref.read(squareTimeZoneProvider);
+    final nowUtc = ref.read(squareClockProvider)();
+    final input = SquareSheetInput.fromConfig(
+      squareConfigFromState(
+        square,
+        id: 'export',
+        name: exportFileName(square.mode, square.size),
+        nowUtc: nowUtc,
+      ),
+      zone: zone,
+    );
+    return (
+      input: input,
+      mode: square.mode,
+      size: square.size,
+      zone: zone,
+      nowUtc: nowUtc,
+    );
+  }
 
   /// Exports the degree-crossings table in [format]: every crossing of the
   /// filter applied now, with the texts of [l]. Same guarantees as [run].
@@ -286,3 +333,14 @@ final class _ExportJob {
   final String name;
   final Future<Uint8List> Function() build;
 }
+
+/// What the Square exports read from the screen: the file's [input], the
+/// state's [mode] and [size] (for the file name), the device [zone] and the
+/// clock's [nowUtc].
+typedef _SquareSnapshot = ({
+  SquareSheetInput input,
+  SquareMode mode,
+  int size,
+  LocalTimeZone zone,
+  DateTime nowUtc,
+});

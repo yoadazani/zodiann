@@ -50,6 +50,7 @@ Future<void> _pump(
         exportBuilderProvider.overrideWithValue(
           (input, {required exportedAt}) => gate.future,
         ),
+        cellListCsvBuilderProvider.overrideWithValue((input) => gate.future),
         exportDeliveryProvider.overrideWithValue(delivery),
       ],
       child: const ZodiannApp(),
@@ -63,11 +64,84 @@ Future<void> _pump(
 
 Finder _export() => find.widgetWithText(ZodiannButton, 'Export to Excel');
 
+/// The menu item that runs the Excel export (the menu of ZOD-XLS-014; the
+/// action's own label is the same text, so the item is found by its type).
+Finder _menuItem(String label) => find.descendant(
+  of: find.byType(MenuItemButton),
+  matching: find.text(label),
+);
+
+/// Opens the Export menu from [button] and chooses the Excel item.
+Future<void> _startExport(WidgetTester tester, {Finder? button}) async {
+  await tester.tap(button ?? _export());
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 400));
+  await tester.tap(_menuItem('Export to Excel'));
+  // The menu closes; the export has started by the time it is gone.
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 400));
+}
+
 /// Frames pass without waiting for the indeterminate bar's endless ticker.
 Future<void> _frames(WidgetTester tester) =>
     tester.pump(const Duration(milliseconds: 100));
 
 void main() {
+  testWidgets('the Export action opens a menu with both items', (tester) async {
+    await _pump(tester, gate: Completer(), delivery: _Delivery());
+    expect(_menuItem('Export to Excel'), findsNothing);
+    await tester.tap(_export());
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(_menuItem('Export to Excel'), findsOneWidget);
+    expect(_menuItem('Export cell list (CSV)'), findsOneWidget);
+    // Opening the menu starts no export.
+    expect(find.textContaining('Preparing'), findsNothing);
+  });
+
+  testWidgets('the CSV item exports the cell list as a csv', (tester) async {
+    final gate = Completer<Uint8List>();
+    final delivery = _Delivery();
+    await _pump(tester, gate: gate, delivery: delivery);
+    await tester.tap(_export());
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.tap(_menuItem('Export cell list (CSV)'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.textContaining('_cell-list.csv'), findsOneWidget);
+    gate.complete(Uint8List.fromList([1]));
+    await tester.pumpAndSettle();
+    expect(delivery.saved.single.name, endsWith('_cell-list.csv'));
+    expect(find.textContaining('Saved gann-square-of-nine_'), findsOneWidget);
+  });
+
+  testWidgets('while a CSV export runs the Export action is disabled', (
+    tester,
+  ) async {
+    final gate = Completer<Uint8List>();
+    await _pump(tester, gate: gate, delivery: _Delivery());
+    await tester.tap(_export());
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.tap(_menuItem('Export cell list (CSV)'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(tester.widget<ZodiannButton>(_export()).onPressed, isNull);
+    gate.complete(Uint8List.fromList([1]));
+    await tester.pumpAndSettle();
+    expect(tester.widget<ZodiannButton>(_export()).onPressed, isNotNull);
+  });
+
+  test('the menu labels are the decided English and Hebrew texts', () {
+    final en = lookupZodiannLocalizations(const Locale('en'));
+    final he = lookupZodiannLocalizations(const Locale('he'));
+    expect(en.actionExportMenuXlsx, 'Export to Excel');
+    expect(en.actionExportMenuCellListCsv, 'Export cell list (CSV)');
+    expect(he.actionExportMenuXlsx, 'ייצוא ל-Excel');
+    expect(he.actionExportMenuCellListCsv, 'ייצוא רשימת תאים (CSV)');
+  });
+
   testWidgets('Export is enabled on the Square route', (tester) async {
     await _pump(tester, gate: Completer(), delivery: _Delivery());
     expect(tester.widget<ZodiannButton>(_export()).onPressed, isNotNull);
@@ -79,7 +153,7 @@ void main() {
     final gate = Completer<Uint8List>();
     final delivery = _Delivery();
     await _pump(tester, gate: gate, delivery: delivery);
-    await tester.tap(_export());
+    await _startExport(tester);
     await _frames(tester);
     expect(
       find.textContaining('Preparing gann-square-of-nine_'),
@@ -101,7 +175,7 @@ void main() {
   ) async {
     final gate = Completer<Uint8List>();
     await _pump(tester, gate: gate, delivery: _Delivery());
-    await tester.tap(_export());
+    await _startExport(tester);
     await _frames(tester);
     gate.complete(Uint8List.fromList([1]));
     await tester.pumpAndSettle();
@@ -115,7 +189,7 @@ void main() {
   ) async {
     final gate = Completer<Uint8List>();
     await _pump(tester, gate: gate, delivery: _Delivery());
-    await tester.tap(_export());
+    await _startExport(tester);
     await _frames(tester);
     gate.completeError(StateError('boom'));
     await tester.pumpAndSettle();
@@ -128,7 +202,7 @@ void main() {
     final gate = Completer<Uint8List>();
     final delivery = _Delivery();
     await _pump(tester, gate: gate, delivery: delivery);
-    await tester.tap(_export());
+    await _startExport(tester);
     await _frames(tester);
     gate.complete(Uint8List.fromList([1]));
     await tester.pumpAndSettle();
@@ -141,7 +215,10 @@ void main() {
     final gate = Completer<Uint8List>();
     final delivery = _Delivery();
     await _pump(tester, gate: gate, delivery: delivery, width: 390);
-    await tester.tap(find.bySemanticsLabel('Export to Excel'));
+    await _startExport(
+      tester,
+      button: find.bySemanticsLabel('Export to Excel'),
+    );
     await _frames(tester);
     expect(find.textContaining('Preparing'), findsOneWidget);
     gate.complete(Uint8List.fromList([1]));
