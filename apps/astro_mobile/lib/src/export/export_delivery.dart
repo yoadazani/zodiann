@@ -7,10 +7,11 @@ final class ExportFile {
   /// A file called [name] holding [bytes].
   const ExportFile({required this.name, required this.bytes});
 
-  /// The file name, such as `gann-square-of-nine_dates_17x17.xlsx`.
+  /// The file name, such as `gann-square-of-nine_dates_17x17.xlsx` or
+  /// `gann-degree-crossings_20260101_20261231.csv`.
   final String name;
 
-  /// The `.xlsx` bytes.
+  /// The file's bytes (an `.xlsx` or a `.csv`).
   final Uint8List bytes;
 }
 

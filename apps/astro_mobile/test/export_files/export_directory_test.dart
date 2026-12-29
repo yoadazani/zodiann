@@ -85,6 +85,33 @@ void main() {
       expect(oldCopy.existsSync(), isFalse);
     });
 
+    test(
+      'deletes an old degree-crossings share_plus copy, any format',
+      () async {
+        final csv = await cacheCopy(
+          'gann-degree-crossings_20260101_20261231.csv',
+          age: const Duration(hours: 2),
+        );
+        final xlsx = await cacheCopy(
+          'gann-degree-crossings_20260101_20261231.xlsx',
+          age: const Duration(hours: 2),
+        );
+        final young = await cacheCopy(
+          'gann-degree-crossings_20270101_20271231.csv',
+          age: const Duration(minutes: 1),
+        );
+        final other = await cacheCopy(
+          'gann-degree-crossings_notes.txt',
+          age: const Duration(hours: 2),
+        );
+        await deleteExportLeftovers(exports, olderThan: grace, now: () => now);
+        expect(csv.existsSync(), isFalse);
+        expect(xlsx.existsSync(), isFalse);
+        expect(young.existsSync(), isTrue);
+        expect(other.existsSync(), isTrue);
+      },
+    );
+
     test('keeps an old folder whose share ended just now', () async {
       final old = await exportFile('old', age: const Duration(hours: 2));
       final tracker = ExportShareTracker(now: () => now);
@@ -178,6 +205,22 @@ void main() {
       expect(export.existsSync(), isFalse);
       expect(backup.existsSync(), isTrue);
       expect(other.existsSync(), isTrue);
+    });
+
+    test('deletes the share_plus copies of degree-crossings exports', () async {
+      final csv = await cacheCopy(
+        'gann-degree-crossings_20260101_20261231.csv',
+      );
+      final xlsx = await cacheCopy(
+        'gann-degree-crossings_20260101_20261231.xlsx',
+      );
+      final other = await cacheCopy('gann-degree-crossings_notes.txt');
+      final backup = await cacheCopy('zodiann-backup-2026-12-28.json');
+      await wipe(ExportShareTracker(now: () => now));
+      expect(csv.existsSync(), isFalse);
+      expect(xlsx.existsSync(), isFalse);
+      expect(other.existsSync(), isTrue);
+      expect(backup.existsSync(), isTrue);
     });
 
     test('mixed: protects only the active and the recent share', () async {
