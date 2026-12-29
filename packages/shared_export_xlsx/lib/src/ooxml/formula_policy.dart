@@ -30,6 +30,12 @@ final _literalOrQuotedName = RegExp(
 final _call = RegExp(r'([A-Za-z_][A-Za-z0-9_.]*)\s*\(');
 final _spill = RegExp(r'[A-Za-z0-9$)]#');
 
+/// ASCII upper-casing of a function name (names are ASCII). Not
+/// `toUpperCase`, which the sentence-case guard reserves for UI text.
+String _upperAscii(String s) => String.fromCharCodes([
+  for (final c in s.codeUnits) c >= 0x61 && c <= 0x7a ? c - 0x20 : c,
+]);
+
 /// What in [formula] (with or without the leading `=`) leaves EX-16: a sorted,
 /// de-duplicated list of `function <NAME>` (the full upper-case name, prefixes
 /// such as `_XLFN.` included) for a call outside [allowedFormulaFunctions],
@@ -39,7 +45,7 @@ List<String> formulaViolations(String formula) {
   final f = formula.replaceAll(_literalOrQuotedName, ' ');
   final found = <String>{};
   for (final m in _call.allMatches(f)) {
-    final name = m[1]!.toUpperCase();
+    final name = _upperAscii(m[1]!);
     if (!allowedFormulaFunctions.contains(name)) found.add('function $name');
   }
   if (_spill.hasMatch(f)) found.add('spill reference');
