@@ -79,6 +79,9 @@ void main() {
           matching: find.text(l.actionExportMenuXlsx),
         ),
       );
+      // The menu closes and the bar rebuilds with both items off.
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
     }
 
     Future<void> until(

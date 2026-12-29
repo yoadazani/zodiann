@@ -18,6 +18,8 @@ import 'package:astro_mobile/src/bootstrap.dart';
 import 'package:astro_mobile/src/di/ephemeris_wiring.dart';
 import 'package:astro_mobile/src/export/export_delivery.dart';
 import 'package:astro_mobile/src/export/export_failure.dart';
+import 'package:astro_mobile/src/export_files/file_export_delivery.dart'
+    show fileExportDeliveryProvider;
 import 'package:astro_mobile/src/navigation/app_route.dart';
 import 'package:astro_mobile/src/toast/toast.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -69,7 +71,10 @@ void main() {
       ProviderScope(
         overrides: [
           ...overrides,
-          exportDeliveryProvider.overrideWithValue(delivery),
+          // The app's own overrides bind `exportDeliveryProvider` to this one
+          // (ZOD-XLS-011), so the fake takes its place: overriding the
+          // export provider again would be an error.
+          fileExportDeliveryProvider.overrideWithValue(delivery),
         ],
         child: const ZodiannApp(),
       ),
@@ -111,6 +116,9 @@ void main() {
           matching: find.text(l.actionExportMenuXlsx),
         ),
       );
+      // The menu closes and the bar rebuilds with both items off.
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
     }
 
     Future<void> until(bool Function() done, String what) async {
