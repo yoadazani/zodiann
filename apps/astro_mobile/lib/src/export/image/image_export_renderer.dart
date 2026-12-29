@@ -53,7 +53,9 @@ typedef ImageRenderer = Future<Uint8List> Function({
 
 /// The app's [ImageRenderer]; tests override it.
 final Provider<ImageRenderer> imageRendererProvider = Provider<ImageRenderer>(
-  (ref) => renderScreenImage,
+  // The export controller loads the language data first (imagePreloadProvider),
+  // so the renderer it uses starts without waiting for anything.
+  (ref) => renderLoadedScreenImage,
 );
 
 /// Loads the language data an image of [locale] needs (the app's localization
@@ -75,8 +77,33 @@ Future<void> preloadImageLocalizations(Locale locale) async {
   }
 }
 
-/// The default [ImageRenderer]. See [ImageRenderer].
+/// [renderLoadedScreenImage] after loading the language data itself: for a
+/// caller that did not. See [ImageRenderer].
 Future<Uint8List> renderScreenImage({
+  required ImageExportTarget target,
+  required ExportImageTheme theme,
+  required ImageExportFormat format,
+  required ProviderContainer container,
+  required Locale locale,
+  required ui.FlutterView view,
+}) async {
+  await preloadImageLocalizations(locale);
+  return renderLoadedScreenImage(
+    target: target,
+    theme: theme,
+    format: format,
+    container: container,
+    locale: locale,
+    view: view,
+  );
+}
+
+/// The default [ImageRenderer]. See [ImageRenderer]. The language data for
+/// [locale] must have loaded ([preloadImageLocalizations]): nothing is awaited
+/// before the panel's tree is built and the screen's state read in that same
+/// synchronous step, which is what lets the caller name the file from the same
+/// state (ZOD-XLS-015).
+Future<Uint8List> renderLoadedScreenImage({
   required ImageExportTarget target,
   required ExportImageTheme theme,
   required ImageExportFormat format,
@@ -114,7 +141,9 @@ Future<Uint8List> renderScreenImage({
 }
 
 /// Draws [target]'s main panel as one image, in [theme], and the pixel ratio it
-/// was drawn at. The caller disposes the image. See [renderScreenImage].
+/// was drawn at. The caller disposes the image. The language data for [locale]
+/// must have loaded ([preloadImageLocalizations]); nothing is awaited before the
+/// tree is built. See [renderLoadedScreenImage].
 Future<(ui.Image, double)> renderScreenToImage({
   required ImageExportTarget target,
   required ExportImageTheme theme,
@@ -122,10 +151,6 @@ Future<(ui.Image, double)> renderScreenToImage({
   required Locale locale,
   required ui.FlutterView view,
 }) async {
-  // The export controller has loaded the delegates already, so this answers at
-  // once and the state below is read in the step the render starts in. Called
-  // on its own, it loads them here.
-  await preloadImageLocalizations(locale);
   final themeData = withZodiannScript(switch (theme) {
     ExportImageTheme.light => ZodiannTheme.porcelain,
     ExportImageTheme.dark => ZodiannTheme.graphite,
@@ -199,14 +224,15 @@ Future<Uint8List> _readBand(ui.Image image, int top, int rows) async {
       ..isAntiAlias = false,
   );
   final picture = recorder.endRecording();
-  final band = await picture.toImage(image.width, rows);
-  picture.dispose();
+  ui.Image? band;
   try {
+    band = await picture.toImage(image.width, rows);
     return _bytes(
       await band.toByteData(format: ui.ImageByteFormat.rawStraightRgba),
     );
   } finally {
-    band.dispose();
+    band?.dispose();
+    picture.dispose();
   }
 }
 

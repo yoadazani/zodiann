@@ -2,14 +2,20 @@
 // same state. The language data is loaded before the job starts, so a change of
 // the screen's state while it loads is in both or in neither.
 import 'dart:async';
+import 'dart:math' as math;
 import 'dart:typed_data';
+import 'dart:ui' as ui;
 
 import 'package:astro_core/astro_core.dart';
 import 'package:astro_mobile/src/export/export_controller.dart';
 import 'package:astro_mobile/src/export/export_delivery.dart';
 import 'package:astro_mobile/src/export/image/image_export_renderer.dart';
 import 'package:feature_square/feature_square.dart'
-    show squareClockProvider, squareStateProvider, squareTimeZoneProvider;
+    show
+        squareClockProvider,
+        squareExportSize,
+        squareStateProvider,
+        squareTimeZoneProvider;
 import 'package:feature_wheel/feature_wheel.dart'
     show
         wheelClockProvider,
@@ -22,6 +28,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gann_core/gann_core.dart';
 import 'package:shared_export_xlsx/shared_export_xlsx.dart';
 import 'package:shared_ui/shared_ui.dart';
+
+import '../../support/bundled_fonts.dart';
 
 final _now = DateTime.utc(2026, 12, 29, 7, 5);
 final _zone = FixedOffsetTimeZone(120);
@@ -100,6 +108,8 @@ _setup() {
 }
 
 void main() {
+  setUpAll(loadPlexFonts);
+  realRendererMain();
   test('a square resized while the language data loads is named and drawn '
       'as the new size', () async {
     final s = _setup();
@@ -178,4 +188,67 @@ void main() {
     await Future.wait([first, second]);
     expect(s.delivery.saved, hasLength(1));
   });
+}
+
+// The same, with the real renderer: what it draws is what the name says, whatever
+// microtask the change of state lands in after the language data has loaded.
+void realRendererMain() {
+  for (var hops = 0; hops <= 12; hops++) {
+    testWidgets('with the real renderer, a resize $hops microtasks after the '
+        'language data loaded is named and drawn as one size', (tester) async {
+      final delivery = _Delivery();
+      final gate = Completer<void>();
+      final container = ProviderContainer(
+        overrides: [
+          wheelClockProvider.overrideWithValue(() => _now),
+          wheelEphemerisProvider.overrideWithValue(_Port()),
+          wheelTimeZoneProvider.overrideWithValue(_zone),
+          squareClockProvider.overrideWithValue(() => _now),
+          squareTimeZoneProvider.overrideWithValue(_zone),
+          exportDeliveryProvider.overrideWithValue(delivery),
+          imagePreloadProvider.overrideWithValue((_) => gate.future),
+        ],
+      );
+      addTearDown(container.dispose);
+      final before = container.read(squareStateProvider).size;
+      final after = before == 21 ? 17 : 21;
+      await tester.runAsync(() async {
+        final run = container
+            .read(exportControllerProvider.notifier)
+            .runImage(
+              _en,
+              ImageExportTarget.square,
+              ExportImageTheme.light,
+              ImageExportFormat.png,
+            );
+        gate.complete();
+        // The change lands after `hops` turns of the microtask queue.
+        void hop(int left) {
+          if (left == 0) {
+            container.read(squareStateProvider.notifier).setSize(after);
+          } else {
+            scheduleMicrotask(() => hop(left - 1));
+          }
+        }
+
+        hop(hops);
+        await run;
+      });
+      final file = delivery.saved.single;
+      final named = int.parse(
+        RegExp(r'_(\d+)x\d+_').firstMatch(file.name)!.group(1)!,
+      );
+      final mode = container.read(squareStateProvider).mode;
+      final expected = squareExportSize(mode, named);
+      final ratio = math.min(2.0, 4096 / expected.longestSide);
+      final codec = (await tester.runAsync(
+        () => ui.instantiateImageCodec(Uint8List.fromList(file.bytes)),
+      ))!;
+      final frame = (await tester.runAsync(codec.getNextFrame))!;
+      expect(frame.image.width, (expected.width * ratio).ceil());
+      expect(frame.image.height, (expected.height * ratio).ceil());
+      frame.image.dispose();
+      codec.dispose();
+    });
+  }
 }
