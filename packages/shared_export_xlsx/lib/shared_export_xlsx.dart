@@ -16,6 +16,8 @@ export 'src/details/details_layout.dart';
 export 'src/details/details_sheet.dart';
 export 'src/details/details_sheet_text.dart';
 export 'src/export/export_bytes.dart';
+export 'src/image/image_file_name.dart';
+export 'src/image/image_pdf.dart';
 export 'src/export/export_file_name.dart';
 export 'src/export/export_workbook.dart';
 export 'src/ooxml/cells.dart';

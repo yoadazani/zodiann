@@ -13,10 +13,22 @@ const String xlsxMimeType =
 /// The MIME type of a `.csv` file.
 const String csvMimeType = 'text/csv';
 
+/// The MIME type of a `.png` file.
+const String pngMimeType = 'image/png';
+
+/// The MIME type of a `.pdf` file.
+const String pdfMimeType = 'application/pdf';
+
 /// The MIME type of the export file at [path], from its extension: `.csv` is
-/// [csvMimeType], anything else (an `.xlsx`) is [xlsxMimeType].
-String exportMimeType(String path) =>
-    path.toLowerCase().endsWith('.csv') ? csvMimeType : xlsxMimeType;
+/// [csvMimeType], `.png` [pngMimeType], `.pdf` [pdfMimeType], anything else (an
+/// `.xlsx`) is [xlsxMimeType].
+String exportMimeType(String path) {
+  final lower = path.toLowerCase();
+  if (lower.endsWith('.csv')) return csvMimeType;
+  if (lower.endsWith('.png')) return pngMimeType;
+  if (lower.endsWith('.pdf')) return pdfMimeType;
+  return xlsxMimeType;
+}
 
 /// The outcome the export reports for what `share_plus` [status] says (EX-7).
 ///

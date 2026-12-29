@@ -253,6 +253,34 @@ class ZodiannLocalizationsEn extends ZodiannLocalizations {
   String get actionExportMenuHint => 'Export options';
 
   @override
+  String get actionExport => 'Export';
+
+  @override
+  String get actionExportMenuImagePng => 'Export image (PNG)';
+
+  @override
+  String get actionExportMenuPdf => 'Export as PDF';
+
+  @override
+  String get exportThemeTitle => 'Export theme';
+
+  @override
+  String get exportThemeMessage =>
+      'Choose how the image looks, whatever the app is showing.';
+
+  @override
+  String get exportThemeLight => 'Light';
+
+  @override
+  String get exportThemeDark => 'Dark';
+
+  @override
+  String get exportThemeConfirm => 'Export';
+
+  @override
+  String get exportThemeCancel => 'Cancel';
+
+  @override
   String get closeMenu => 'Close menu';
 
   @override

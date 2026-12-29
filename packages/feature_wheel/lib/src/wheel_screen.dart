@@ -67,7 +67,7 @@ class _WheelScreenState extends ConsumerState<WheelScreen> {
 
   /// The drawing is at most this wide, centred in its stage (kit
   /// `.wheel-stage .wheel`).
-  static const double _stageMaxWidth = 680;
+  static const double _stageMaxWidth = wheelStageMaxWidth;
 
   /// The tablet's readout column (MASTER §7.1).
   static const double _readoutColumnWidth = 250;

@@ -37,6 +37,31 @@ void main() {
     return file;
   }
 
+  group('isExportFileName', () {
+    test('knows the image files of both screens', () {
+      for (final name in [
+        'gann-zodiac-wheel_20261229-0905_dark.png',
+        'gann-zodiac-wheel_20261229-0905_light.pdf',
+        'gann-square-of-nine_dates_43x43_dark.png',
+        'gann-square-of-nine_numbers_9x9_light.pdf',
+        'gann-square-of-nine_dates_43x43.xlsx',
+        'gann-degree-crossings_20260101_20261231.csv',
+      ]) {
+        expect(isExportFileName(name), isTrue, reason: name);
+      }
+    });
+
+    test('ignores other files', () {
+      for (final name in [
+        'gann-zodiac-wheel_20261229-0905_dark.txt',
+        'holiday.png',
+        'backup.pdf',
+      ]) {
+        expect(isExportFileName(name), isFalse, reason: name);
+      }
+    });
+  });
+
   group('deleteExportLeftovers with an age limit (the next export)', () {
     const grace = Duration(hours: 1);
 

@@ -311,6 +311,42 @@
   "@actionExportMenuHint": {
     "description": "Screen-reader hint on the Square screen's Export action: it opens a menu of export formats (ZOD-XLS-014)."
   },
+  "actionExport": "Export",
+  "@actionExport": {
+    "description": "Wheel screen: the label of the top-bar Export action, which opens a menu of image formats (ZOD-XLS-015). The Square screen's action is actionExportXlsx."
+  },
+  "actionExportMenuImagePng": "Export image (PNG)",
+  "@actionExportMenuImagePng": {
+    "description": "The item of the Export menu that exports an image of the screen's main panel as a PNG file (ZOD-XLS-015)."
+  },
+  "actionExportMenuPdf": "Export as PDF",
+  "@actionExportMenuPdf": {
+    "description": "The item of the Export menu that exports an image of the screen's main panel as a one-page PDF file (ZOD-XLS-015)."
+  },
+  "exportThemeTitle": "Export theme",
+  "@exportThemeTitle": {
+    "description": "Title of the dialog that asks which theme the exported image is drawn in (ZOD-XLS-015); also its screen-reader label for the choice."
+  },
+  "exportThemeMessage": "Choose how the image looks, whatever the app is showing.",
+  "@exportThemeMessage": {
+    "description": "Line under the title of the export theme dialog (ZOD-XLS-015)."
+  },
+  "exportThemeLight": "Light",
+  "@exportThemeLight": {
+    "description": "The light choice of the export theme dialog (ZOD-XLS-015)."
+  },
+  "exportThemeDark": "Dark",
+  "@exportThemeDark": {
+    "description": "The dark choice of the export theme dialog (ZOD-XLS-015)."
+  },
+  "exportThemeConfirm": "Export",
+  "@exportThemeConfirm": {
+    "description": "The button that confirms the export theme dialog and starts the export (ZOD-XLS-015)."
+  },
+  "exportThemeCancel": "Cancel",
+  "@exportThemeCancel": {
+    "description": "The button that closes the export theme dialog without exporting (ZOD-XLS-015)."
+  },
   "closeMenu": "Close menu",
   "@closeMenu": {
     "description": "Accessibility label of the drawer's close button (NAV-2). Not in kit.js (the kit draws the button unlabelled): an intentional, documented exception to the kit.js-only copy rule (product-owner decision 2026-11-17), mirroring openMenu."

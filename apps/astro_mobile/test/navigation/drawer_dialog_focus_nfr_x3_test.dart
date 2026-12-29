@@ -93,6 +93,21 @@ Finder _hamburger() => find
     )
     .first;
 
+/// The stub screen's own button (the Wheel's top bar has an Export button too,
+/// ZOD-XLS-015).
+Finder _screenControl() => find.widgetWithText(ZodiannButton, 'Screen control');
+
+/// The Wheel's top-bar Export action: a labelled button, or on a phone an icon
+/// button.
+Finder _wheelExport() => find.descendant(
+  of: find.byType(ZodiannTopBar),
+  matching: find.byWidgetPredicate(
+    (w) =>
+        (w is ZodiannButton && w.label == 'Export') ||
+        (w is ZodiannIconButton && w.semanticLabel == 'Export'),
+  ),
+);
+
 Finder _closeButton() => find.descendant(
   of: find.byType(ZodiannDrawer),
   matching: find.byType(ZodiannIconButton),
@@ -179,7 +194,7 @@ void main() {
               reason: 'inside the drawer: $where',
             );
             expect(
-              _focusIsIn(tester, find.byType(ZodiannButton)),
+              _focusIsIn(tester, _screenControl()),
               isFalse,
               reason: 'not in the screen: $where',
             );
@@ -245,10 +260,12 @@ void main() {
         await tester.sendKeyEvent(LogicalKeyboardKey.escape);
         await tester.pumpAndSettle();
         expect(_focusIsIn(tester, _hamburger()), isTrue);
-        // The initial route is the wheel, which has no focusable top-bar
-        // action, so the next stop is the screen's own control.
+        // The initial route is the wheel, whose top bar has the Export action
+        // (ZOD-XLS-015): the next stop is that, then the screen's own control.
         await _tab(tester);
-        expect(_focusIsIn(tester, find.byType(ZodiannButton)), isTrue);
+        expect(_focusIsIn(tester, _wheelExport()), isTrue);
+        await _tab(tester);
+        expect(_focusIsIn(tester, _screenControl()), isTrue);
       });
     });
   }

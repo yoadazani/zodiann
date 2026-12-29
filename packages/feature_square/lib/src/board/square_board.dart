@@ -41,13 +41,24 @@ final Map<LogicalKeyboardKey, (int, int)> _steps = {
 /// [labelFontSize] from `SquareCellSizer` (SQ-20) and provides the scrolling.
 class SquareBoard extends ConsumerStatefulWidget {
   /// A board with cells of [cellSize] logical pixels.
-  const SquareBoard({super.key, required this.cellSize, this.labelFontSize});
+  const SquareBoard({
+    super.key,
+    required this.cellSize,
+    this.labelFontSize,
+    this.interactive = true,
+  });
 
   /// The side of one cell's own area.
   final double cellSize;
 
   /// The size of the cells' text, or null for the theme's cell style.
   final double? labelFontSize;
+
+  /// Whether the board takes taps, the arrow keys and the focus, and gives a
+  /// screen reader a node per cell. False draws the grid alone, with no focus
+  /// node, listener, ring or semantics: the image export (ZOD-XLS-015) draws
+  /// the square as it is shown, with nothing to touch.
+  final bool interactive;
 
   @override
   ConsumerState<SquareBoard> createState() => _SquareBoardState();
@@ -68,8 +79,10 @@ class _SquareBoardState extends ConsumerState<SquareBoard> {
   @override
   void initState() {
     super.initState();
-    _focus.addListener(_onFocus);
-    FocusManager.instance.addHighlightModeListener(_onHighlightMode);
+    if (widget.interactive) {
+      _focus.addListener(_onFocus);
+      FocusManager.instance.addHighlightModeListener(_onHighlightMode);
+    }
   }
 
   @override
@@ -214,72 +227,74 @@ class _SquareBoardState extends ConsumerState<SquareBoard> {
     // The language's own: the scroller's left-to-right island (SQ-21) hides it
     // from `Directionality` here.
     final direction = WidgetsLocalizations.of(context).textDirection;
-    return Focus(
-      key: const Key('square-focus'),
-      focusNode: _focus,
-      onKeyEvent: _onKey,
-      includeSemantics: false,
-      child: Listener(
-        onPointerUp: _onPointerUp,
-        child: ValueListenableBuilder<int?>(
-          valueListenable: SquareTodayHost.of(context),
-          builder: (context, todayCell, _) => ValueListenableBuilder<int>(
-            valueListenable: resumes,
-            builder: (context, returns, _) {
-              final shown = squareShownCell(
-                picked: pickedCell,
-                today: todayCell,
-                size: size,
-              );
-              // Only date-and-time labels read the zone.
-              final zoneRevision = mode == SquareMode.datetime ? returns : 0;
-              var labels = _labels;
-              if (labels == null ||
-                  !labels.isFor(
-                    mode: mode,
-                    side: size,
-                    anchor: anchor,
-                    stepHours: stepHours,
-                    zone: zone,
-                    zoneRevision: zoneRevision,
-                    localeName: l10n.localeName,
-                  )) {
-                labels = _labels = SquareCellLabels(
-                  l10n,
-                  mode: mode,
-                  side: size,
-                  anchor: anchor,
-                  stepHours: stepHours,
-                  zone: zone,
-                  zoneRevision: zoneRevision,
-                );
-              }
-              return SquareCanvas(
+    final board = ValueListenableBuilder<int?>(
+      valueListenable: SquareTodayHost.of(context),
+      builder: (context, todayCell, _) => ValueListenableBuilder<int>(
+        valueListenable: resumes,
+        builder: (context, returns, _) {
+          final interactive = widget.interactive;
+          final shown = squareShownCell(
+            picked: pickedCell,
+            today: todayCell,
+            size: size,
+          );
+          // Only date-and-time labels read the zone.
+          final zoneRevision = mode == SquareMode.datetime ? returns : 0;
+          var labels = _labels;
+          if (labels == null ||
+              !labels.isFor(
                 mode: mode,
                 side: size,
                 anchor: anchor,
                 stepHours: stepHours,
                 zone: zone,
                 zoneRevision: zoneRevision,
-                cellSize: widget.cellSize,
-                labelFontSize: widget.labelFontSize,
-                selectedCell: shown,
-                todayCell: todayCell,
-                focusedCell: _showRing ? shown : null,
-                onCellTap: _select,
-                semantics: SquareCellSemantics(
-                  labels: labels,
-                  todayLabel: l10n.tagToday,
-                  notSelectedLabel: l10n.squareCellNotSelected,
-                  textDirection: direction,
-                  onSelect: _select,
-                  onFocused: _onScreenReaderFocus,
-                ),
-              );
-            },
-          ),
-        ),
+                localeName: l10n.localeName,
+              )) {
+            labels = _labels = SquareCellLabels(
+              l10n,
+              mode: mode,
+              side: size,
+              anchor: anchor,
+              stepHours: stepHours,
+              zone: zone,
+              zoneRevision: zoneRevision,
+            );
+          }
+          return SquareCanvas(
+            mode: mode,
+            side: size,
+            anchor: anchor,
+            stepHours: stepHours,
+            zone: zone,
+            zoneRevision: zoneRevision,
+            cellSize: widget.cellSize,
+            labelFontSize: widget.labelFontSize,
+            selectedCell: shown,
+            todayCell: todayCell,
+            focusedCell: interactive && _showRing ? shown : null,
+            onCellTap: interactive ? _select : null,
+            semantics: interactive
+                ? SquareCellSemantics(
+                    labels: labels,
+                    todayLabel: l10n.tagToday,
+                    notSelectedLabel: l10n.squareCellNotSelected,
+                    textDirection: direction,
+                    onSelect: _select,
+                    onFocused: _onScreenReaderFocus,
+                  )
+                : null,
+          );
+        },
       ),
+    );
+    if (!widget.interactive) return board;
+    return Focus(
+      key: const Key('square-focus'),
+      focusNode: _focus,
+      onKeyEvent: _onKey,
+      includeSemantics: false,
+      child: Listener(onPointerUp: _onPointerUp, child: board),
     );
   }
 }

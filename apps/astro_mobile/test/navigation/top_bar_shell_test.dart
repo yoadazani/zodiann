@@ -101,8 +101,8 @@ void main() {
   });
 
   testWidgets(
-    'Square has Save (disabled) and Export (enabled); other screens have no '
-    'actions',
+    'Square has Save (disabled) and Export (enabled); the Wheel has Export; '
+    'other screens have no actions',
     (tester) async {
       await _pumpApp(tester);
       for (final route in AppRoute.values) {
@@ -121,6 +121,14 @@ void main() {
           );
           expect(buttons.first.onPressed, isNull);
           expect(buttons.last.onPressed, isNotNull);
+        } else if (route == AppRoute.wheel) {
+          expect([for (final b in buttons) b.label], ['Export']);
+          expect(buttons.single.variant, ZodiannButtonVariant.primary);
+          expect(
+            buttons.single.onPressed,
+            isNotNull,
+            reason: 'it opens a menu',
+          );
         } else {
           expect(buttons, isEmpty, reason: '$route');
         }

@@ -27,6 +27,10 @@ import 'state/wheel_state.dart';
 import 'time/wheel_positions.dart';
 import 'wheel_drag_surface.dart';
 
+/// The widest the wheel stage is drawn (kit `.wheel-stage .wheel`), shared by
+/// the screen and the image export (ZOD-XLS-015).
+const double wheelStageMaxWidth = 680;
+
 /// The wheel drawing (ZOD-WHL-001): the wheel canvas on the
 /// screen's one provider.
 ///
@@ -43,13 +47,19 @@ import 'wheel_drag_surface.dart';
 /// so a line under the wheel names it.
 class WheelDrawing extends ConsumerStatefulWidget {
   /// The wheel drawing.
-  const WheelDrawing({super.key, this.results});
+  const WheelDrawing({super.key, this.results, this.interactive = true});
 
   /// The body positions to draw, when the screen has already computed them
   /// for the state's moment (ZOD-WHL-025): the screen computes them once for
   /// the drawing, the positions table and the readout. Null makes the drawing
   /// resolve its own through `wheelEphemerisProvider`.
   final Map<Body, EphemerisResult>? results;
+
+  /// Whether the wheel takes the finger, the keys and the focus (ZOD-WHL-010,
+  /// ZOD-WHL-012). False draws the canvas alone, with no focus node, gesture
+  /// recognizer, focus ring or semantics: the image export (ZOD-XLS-015) draws
+  /// the wheel as it is shown, with nothing to touch.
+  final bool interactive;
 
   @override
   ConsumerState<WheelDrawing> createState() => _WheelDrawingState();
@@ -98,14 +108,14 @@ class _WheelDrawingState extends ConsumerState<WheelDrawing> {
       widget.results ?? _cache.resolve(port, state.moment),
       compact ? BodySpread.compactSeparation : BodySpread.desktopSeparation,
     );
-    final wheel = WheelDragSurface(
+    final canvas = WheelCanvas(
       proportions: proportions,
-      child: WheelCanvas(
-        proportions: proportions,
-        state: state,
-        layers: _layers,
-      ),
+      state: state,
+      layers: _layers,
     );
+    final wheel = widget.interactive
+        ? WheelDragSurface(proportions: proportions, child: canvas)
+        : canvas;
     if (_failed.isEmpty) return wheel;
     final notice = _PositionsUnavailable(bodies: _failed);
     return LayoutBuilder(

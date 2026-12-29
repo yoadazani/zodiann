@@ -225,7 +225,7 @@ The export package (`packages/shared_export_xlsx`) builds the OOXML file directl
 | ZOD-XLS-012 | [Enforce Excel formula-compatibility constraints](excel-export/ZOD-XLS-012-enforce-excel-formula-compatibility-constraints.md) | Medium | Implemented, host verified; criterion 2 (T-EX-5) open for the Excel and Google Sheets checks (owner) |
 | ZOD-XLS-013 | [Implement degree-crossing table export (xlsx/csv)](excel-export/ZOD-XLS-013-implement-degree-crossing-table-export-xlsx-csv.md) | Medium | Implemented, host and phone verified; Excel and Google Sheets checks pending (owner) |
 | ZOD-XLS-014 | [Implement Square of Nine "Cell list" CSV export](excel-export/ZOD-XLS-014-implement-square-of-nine-cell-list-csv-export.md) | Low | Implemented, host and phone verified; Excel and Google Sheets checks pending (owner) |
-| ZOD-XLS-015 | [Implement PNG/PDF screen export (wheel and square)](excel-export/ZOD-XLS-015-implement-png-pdf-screen-export-wheel-and-square.md) | Medium | Not Started |
+| ZOD-XLS-015 | [Implement PNG/PDF screen export (wheel and square)](excel-export/ZOD-XLS-015-implement-png-pdf-screen-export-wheel-and-square.md) | Medium | Done (host and phone) |
 | ZOD-XLS-016 | [Localize the Excel export (sheet names, headers, notes, direction)](excel-export/ZOD-XLS-016-localize-the-excel-export-sheet-names-headers-notes-direction.md) | Medium | Not Started |
 | ZOD-XLS-017 | [Document the Excel export's known limits](excel-export/ZOD-XLS-017-document-the-excel-exports-known-limits.md) | Low | Not Started |
 

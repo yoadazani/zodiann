@@ -558,6 +558,60 @@ abstract class ZodiannLocalizations {
   /// **'Export options'**
   String get actionExportMenuHint;
 
+  /// Wheel screen: the label of the top-bar Export action, which opens a menu of image formats (ZOD-XLS-015). The Square screen's action is actionExportXlsx.
+  ///
+  /// In en, this message translates to:
+  /// **'Export'**
+  String get actionExport;
+
+  /// The item of the Export menu that exports an image of the screen's main panel as a PNG file (ZOD-XLS-015).
+  ///
+  /// In en, this message translates to:
+  /// **'Export image (PNG)'**
+  String get actionExportMenuImagePng;
+
+  /// The item of the Export menu that exports an image of the screen's main panel as a one-page PDF file (ZOD-XLS-015).
+  ///
+  /// In en, this message translates to:
+  /// **'Export as PDF'**
+  String get actionExportMenuPdf;
+
+  /// Title of the dialog that asks which theme the exported image is drawn in (ZOD-XLS-015); also its screen-reader label for the choice.
+  ///
+  /// In en, this message translates to:
+  /// **'Export theme'**
+  String get exportThemeTitle;
+
+  /// Line under the title of the export theme dialog (ZOD-XLS-015).
+  ///
+  /// In en, this message translates to:
+  /// **'Choose how the image looks, whatever the app is showing.'**
+  String get exportThemeMessage;
+
+  /// The light choice of the export theme dialog (ZOD-XLS-015).
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get exportThemeLight;
+
+  /// The dark choice of the export theme dialog (ZOD-XLS-015).
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get exportThemeDark;
+
+  /// The button that confirms the export theme dialog and starts the export (ZOD-XLS-015).
+  ///
+  /// In en, this message translates to:
+  /// **'Export'**
+  String get exportThemeConfirm;
+
+  /// The button that closes the export theme dialog without exporting (ZOD-XLS-015).
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get exportThemeCancel;
+
   /// Accessibility label of the drawer's close button (NAV-2). Not in kit.js (the kit draws the button unlabelled): an intentional, documented exception to the kit.js-only copy rule (product-owner decision 2026-11-17), mirroring openMenu.
   ///
   /// In en, this message translates to:

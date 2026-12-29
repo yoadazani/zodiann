@@ -99,3 +99,12 @@ SquareCellSizing squareCellSizing({
   if (fit >= sizes.minimum) return sizing(fit);
   return sizing(normal, scrolls: true);
 }
+
+/// The cell size of the image export (ZOD-XLS-015) for a square in [mode]: the
+/// live screen's normal size at tablet width (52, 52 and 58). The export has no
+/// window to fit, so it does not use the screen's adaptive size.
+double squareExportCellSize(SquareMode mode) => switch (mode) {
+  SquareMode.numbers => _numbers.tablet,
+  SquareMode.dates => _dates.tablet,
+  SquareMode.datetime => _datetime.tablet,
+};
