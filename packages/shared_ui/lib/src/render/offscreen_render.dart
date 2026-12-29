@@ -94,6 +94,9 @@ Future<ui.Image> _render(
       ..flushLayout()
       ..flushCompositingBits()
       ..flushPaint();
+    // Build, layout and paint are done; only they are collected. The await
+    // below must not swallow an unrelated error of the live app.
+    FlutterError.onError = previous;
     if (errors.isEmpty) {
       image = await boundary.toImage(pixelRatio: pixelRatio);
     }
@@ -109,6 +112,8 @@ Future<ui.Image> _render(
       errors.add(FlutterErrorDetails(exception: error, stack: stack));
     }
     pipeline.rootNode = null;
+    renderView.child = null;
+    boundary.dispose();
     renderView.dispose();
     owner.focusManager.dispose();
     FlutterError.onError = previous;
@@ -116,7 +121,11 @@ Future<ui.Image> _render(
   if (errors.isNotEmpty) {
     image?.dispose();
     final error = errors.first.exception;
-    throw error is Exception ? error : StateError('$error');
+    if (error is Exception) throw error;
+    Error.throwWithStackTrace(
+      StateError('$error'),
+      errors.first.stack ?? StackTrace.current,
+    );
   }
   return image!;
 }

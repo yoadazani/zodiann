@@ -58,6 +58,8 @@ void main() {
     final raw = const ZLibDecoder().decodeBytes(
       pdf.sublist(start, start + length),
     );
+    // /Length is exact: the stream's end keyword follows its last byte.
+    expect(text.substring(start + length), startsWith('\nendstream'));
     expect(raw, hasLength(5 * 3 * 3));
     for (var i = 0; i < 15; i++) {
       expect(raw[i * 3], rgba[i * 4]);

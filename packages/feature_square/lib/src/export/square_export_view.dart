@@ -36,9 +36,11 @@ Size squareExportSize(SquareMode mode, int side) {
     cellSize: squareExportCellSize(mode),
   ).gridSize;
   const band = ZodiannSize.squareAxisBand;
+  // The band and the padding on each side of the grid.
+  final inset = band + _padding;
   return Size(
-    math.max(_minimumWidth, grid + 2 * band + 2 * _padding),
-    grid + 2 * band + 2 * _padding + squareExportLegendHeight,
+    math.max(_minimumWidth, grid + inset + inset),
+    grid + inset + inset + squareExportLegendHeight,
   );
 }
 
