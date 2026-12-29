@@ -4,6 +4,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_export_xlsx/src/ooxml/cells.dart';
 import 'package:shared_export_xlsx/src/ooxml/sheet.dart';
+import 'package:shared_export_xlsx/src/ooxml/workbook.dart';
 
 final throwsAssertion = throwsA(isA<AssertionError>());
 
@@ -46,6 +47,17 @@ void main() {
     expect(validated(f1: 'SUM(1)').toXml, throwsAssertion);
     expect(validated(f2: 'SUM(1)').toXml, throwsAssertion);
   });
+
+  test(
+    'a defined name outside the list is rejected when the book is built',
+    () {
+      XlsxWorkbook book(String ref) => XlsxWorkbook()
+        ..sheets.add(XlsxSheet('S'))
+        ..definedNames['X'] = ref;
+      expect(book(r'S!$A$1').build, returnsNormally);
+      expect(book('SUM(1)').build, throwsAssertion);
+    },
+  );
 
   test('allowed formulas, with or without the leading =, are written', () {
     final s = XlsxSheet('S')

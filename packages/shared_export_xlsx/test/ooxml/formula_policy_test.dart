@@ -63,6 +63,10 @@ void main() {
       '@A1': ['implicit intersection'],
       '{1,2,3}': ['array constant'],
       '[1]Sheet1!A1': ['external reference'],
+      "'[1]My Sheet'!A1": ['external reference'],
+      r"'C:\d\[b.xlsx]S'!A1": ['external reference'],
+      'my_#': ['spill reference'],
+      'x.#': ['spill reference'],
     };
     cases.forEach((f, expected) {
       test(f, () => expect(formulaViolations(f), expected));

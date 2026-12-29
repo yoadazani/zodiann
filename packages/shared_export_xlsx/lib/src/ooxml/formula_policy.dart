@@ -28,7 +28,7 @@ final _literalOrQuotedName = RegExp(
   "'(?:[^']|'')*'",
 );
 final _call = RegExp(r'([A-Za-z_][A-Za-z0-9_.]*)\s*\(');
-final _spill = RegExp(r'[A-Za-z0-9$)]#');
+final _spill = RegExp(r'[A-Za-z0-9_.$)]#');
 
 /// ASCII upper-casing of a function name (names are ASCII). Not
 /// `toUpperCase`, which the sentence-case guard reserves for UI text.
@@ -42,7 +42,11 @@ String _upperAscii(String s) => String.fromCharCodes([
 /// and the markers `spill reference`, `implicit intersection`,
 /// `array constant` and `external reference`. Empty when the formula is fine.
 List<String> formulaViolations(String formula) {
-  final f = formula.replaceAll(_literalOrQuotedName, ' ');
+  // A quoted sheet name never holds `[`: one that does is an external link.
+  final f = formula.replaceAllMapped(
+    _literalOrQuotedName,
+    (m) => m[0]!.startsWith("'") && m[0]!.contains('[') ? ' [ ' : ' ',
+  );
   final found = <String>{};
   for (final m in _call.allMatches(f)) {
     final name = _upperAscii(m[1]!);

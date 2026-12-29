@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
 
+import 'formula_policy.dart';
 import 'namespaces.dart';
 import 'sheet.dart';
 import 'styles.dart';
@@ -143,6 +144,11 @@ final class XlsxWorkbook {
     if (definedNames.isNotEmpty) {
       b.write('<definedNames>');
       for (final e in definedNames.entries) {
+        assert(
+          formulaViolations(e.value).isEmpty,
+          'EX-16: defined name ${e.key} = ${e.value} leaves the allow-list: '
+          '${formulaViolations(e.value)}',
+        );
         b.write(
           '<definedName name="${xmlEscapeAttribute(e.key)}">'
           '${xmlEscape(e.value)}</definedName>',

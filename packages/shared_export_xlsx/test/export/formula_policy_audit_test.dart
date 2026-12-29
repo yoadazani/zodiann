@@ -39,8 +39,6 @@ List<String> auditWorkbook(List<int> bytes) {
 }
 
 void main() {
-  final seen = <String>{};
-
   for (final mode in SquareMode.values) {
     for (final size in [3, 9, 61]) {
       group('${mode.name} ${size}x$size', () {
@@ -69,9 +67,6 @@ void main() {
                   : ['Square', 'Cell list', 'Details', 'Helper'],
             ),
           );
-          for (final p in w.places) {
-            seen.addAll(functionNames(p.text));
-          }
         });
       });
     }
@@ -79,9 +74,19 @@ void main() {
 
   test('the evaluator knows only functions of the allow-list', () {
     expect(allowedFormulaFunctions.containsAll(supportedFunctions), isTrue);
+    // The one allowed function no sheet uses and the evaluator does not know.
+    expect(allowedFormulaFunctions.difference(supportedFunctions), {
+      'ROUNDDOWN',
+    });
   });
 
   test('the functions seen across all nine workbooks are allowed', () {
+    final seen = <String>{
+      for (final mode in SquareMode.values)
+        for (final size in [3, 9, 61])
+          for (final p in readWorkbookFormulas(_build(mode, size)).places)
+            ...functionNames(p.text),
+    };
     expect(seen, isNotEmpty);
     expect(allowedFormulaFunctions.containsAll(seen), isTrue, reason: '$seen');
   });
