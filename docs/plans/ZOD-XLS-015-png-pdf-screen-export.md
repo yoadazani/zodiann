@@ -80,10 +80,10 @@ Decided by this plan (the reviewer should challenge these):
   - `lays the widget out at the given logical size`: a `Align(alignment: topLeft, child: SizedBox(5,5, ColoredBox(blue)))` in a 20 x 10 canvas on a white `ColoredBox`: pixel (2,2) is blue, (12,2) is white.
   - `uses the theme and text it is wrapped in`: the widget is wrapped by the caller in `Theme(ZodiannTheme.graphite)`; a `ColoredBox(color: Theme.of(context).scaffoldBackgroundColor)` reads the graphite background (proves the caller's wrapper reaches the tree).
   - `a bare Text uses the caller's DefaultTextStyle`: the pixels differ from Flutter's fallback style (no debug underline).
-  - `unmounts the tree`: a `Column` of a `StatefulWidget` that records `dispose` (built first) and a sibling whose build throws: the future completes with that error and the first child's `dispose` ran; without the throw, `disposed == true` too.
+  - `unmounts the tree`: a `Column` of a `StatefulWidget` that records `dispose` (built first) and a sibling whose build throws: the future completes with that error (`throwsA`), `tester.takeException()` is null (the error was collected, not reported globally) and the first child's `dispose` ran; a second case where a `LayoutBuilder` throws in layout gives the same; without a throw, `disposed == true` too.
   - `rejects a zero size and a NaN ratio` with `ArgumentError`. (Every test passes `view: tester.view`.)
 - [ ] **Step 2:** run them, confirm they fail (`renderWidgetToImage` undefined).
-- [ ] **Step 3: Implement.** Use `RenderRepaintBoundary` as the root child of a `RenderPositionedBox`, in a `RenderView` with a `ViewConfiguration(logicalConstraints: BoxConstraints.tight(logicalSize), devicePixelRatio: pixelRatio)` and its own `PipelineOwner`; mount with `RootWidget`/`RenderObjectToWidgetAdapter` on a private `BuildOwner`; `buildScope`, `finalizeTree`, `flushLayout`, `flushCompositingBits`, `flushPaint`; `boundary.toImage(pixelRatio: pixelRatio)`; unmount in `finally` by attaching an empty widget and calling `buildOwner.finalizeTree()`. The caller supplies `Directionality`, `MediaQuery`, etc. (documented in the doc comment); the renderer adds none.
+- [ ] **Step 3: Implement.** Use `RenderRepaintBoundary` as the root child of a `RenderPositionedBox`, in `RenderView(view: view, configuration: ViewConfiguration(logicalConstraints: tight(logicalSize), physicalConstraints: tight(logicalSize * pixelRatio), devicePixelRatio: pixelRatio), child: RenderPositionedBox(child: boundary))` with its own `PipelineOwner` (`rootNode = renderView`, then `renderView.prepareInitialFrame()`); mount with `RootWidget`/`RenderObjectToWidgetAdapter` on a private `BuildOwner`; `buildScope`, `finalizeTree`, `flushLayout`, `flushCompositingBits`, `flushPaint`; `boundary.toImage(pixelRatio: pixelRatio)`; unmount in `finally` by attaching an empty widget and calling `buildOwner.finalizeTree()`. The caller supplies `Directionality`, `MediaQuery`, etc. (documented in the doc comment); the renderer adds none. **Errors:** Flutter reports (does not throw) errors from build, layout and paint and substitutes an error widget, which would otherwise export a red error image as a success. So during those phases `renderWidgetToImage` temporarily replaces `FlutterError.onError` with a collector, restores it in `finally`, and after unmounting rethrows the first collected error (wrapped in `StateError` if it is not an `Exception`); collected errors are not also forwarded to the global handler.
 - [ ] **Step 4:** run the tests, confirm they pass; `<dart> analyze` and `<dart> format` clean for the package.
 - [ ] **Step 5: Commit** `feat(ZOD-XLS-015): off-screen widget renderer`.
 
@@ -111,11 +111,11 @@ Decided by this plan (the reviewer should challenge these):
 **Interfaces:**
 - Produces: `class WheelExportView extends ConsumerWidget` (no parameters; reads `wheelStateProvider`, `wheelEphemerisProvider` and the zone the live screen reads; D8), `const double wheelExportWidth = 1080`, and the shared stage-width constant.
 - Produces: `class SquareExportView extends ConsumerWidget`, `double squareExportCellSize(SquareMode mode)` and `Size squareExportSize(SquareMode mode, int size)` (D7).
-- Both draw on the theme's `bg` and have no scrolling, `Focus`, `Listener`, gesture detector, focus ring, semantics or ticker of their own. For the reused drawing widgets this is made true by an `interactive` parameter (default `true`, behaviour unchanged) on `WheelDrawing` (and its `WheelDragSurface`) and on `SquareBoard`; when `false` they build none of those. Decided here, not left open.
+- Both draw on the theme's `bg` and have no scrolling, `Focus`, `Listener`, gesture detector, focus ring, semantics with tap or focus actions, or ticker of their own. For the reused drawing widgets this is made true by an `interactive` parameter (default `true`, behaviour unchanged) on `WheelDrawing` (and its `WheelDragSurface`) and on `SquareBoard`; when `false` they build none of those. Decided here, not left open.
 - `shared_export_xlsx` keeps its `pubspec.yaml` unchanged.
 
 - [ ] **Step 1: Failing tests** (pump inside a `ProviderScope` with the screens' test overrides, as the existing screen tests do):
-  - both: `has nothing interactive`: no `RawGestureDetector`, no `Focus` or `Listener` below the export view, no `Scrollable`, and `FocusManager.instance` has no extra highlight listener after unmount; `WheelDrawing` and `SquareBoard` with the default `interactive: true` still build their focus, gestures and ring (their existing tests pass unchanged).
+  - both: `has nothing interactive`: no `Semantics` with tap or focus actions (`SquareCanvas.semantics == null`), no `RawGestureDetector`, no `Focus` or `Listener` below the export view, no `Scrollable`, and `FocusManager.instance` has no extra highlight listener after unmount; `WheelDrawing` and `SquareBoard` with the default `interactive: true` still build their focus, gestures and ring (their existing tests pass unchanged).
   - wheel: `shows the same body markers and readout rows as WheelScreen` (same `WheelDrawing`/`WheelReadoutPanel` content for the same state; no `WheelDragModeBar`, no notice banner).
   - wheel: `a state with a failed body still shows the failed-body line` (the drawing's own notice is kept).
   - square: `draws the whole grid for 61 x 61` (the board's size equals `SquareGridGeometry(side: 61, cellSize: squareExportCellSize(mode)).gridSize`, inside the axis frame, no `Scrollable` ancestor) and `for 3 x 3` (width is the 720 minimum, grid centred); `squareExportSize` is pinned from `gridSize` for the three modes.
@@ -141,6 +141,7 @@ Decided by this plan (the reviewer should challenge these):
   - renderer: `matches the live screen` (criterion 1): pump the real `WheelScreen` / `SquareScreen` at a fixed size, same theme and state, take its drawing's `RepaintBoundary` image and compare the drawing region with the export's at the same scale; identical except where D7 states a deliberate difference (wheel at desktop width, the square's cell size), which the test names (it exports the view at the live widget's own size to compare). If that cannot be made exact, criterion 1 is recorded as verified by the Task 6 visual comparison only, and the Notes say so.
   - renderer: PDF format returns bytes starting `%PDF-`; the Hebrew locale renders a non-empty image that differs from English (the right-to-left assertions are Task 3's); the 61 x 61 square's longest side is <= 4,096 px.
   - renderer: `leaves no listener or ticker` (container's provider listener count unchanged after the call; `tester.binding` reports no scheduled frame or active ticker).
+  - controller and renderer: a renderer whose view throws ends as the error toast and no file is delivered (no error image is ever saved as a success).
   - controller: `runImage` shows the preparing toast with the file name, then Saved with Share; the saved `ExportFile` name is `squareImageFileName(...)`/`wheelImageFileName(...)`; it does nothing while another export runs; a renderer that throws ends as the unexpected error toast, reports it, and frees the controller; the Excel and CSV entry points still pass their existing tests.
   - export files: `exportDirectory` cleanup deletes `gann-zodiac-wheel_*.png|pdf` and `gann-square-of-nine_*_dark.png` and still ignores a backup copy and unrelated files; MIME type lookup gives `image/png` and `application/pdf`.
 - [ ] **Step 2:** run, confirm the failures.
@@ -197,10 +198,19 @@ No Critical findings; no needs-user-decision items. All applied:
 
 - **I1** (square width wrong, 28 px cell below every live minimum, axis frame unspecified): D7 rewritten (tablet normal cell size per mode through `squareExportCellSize`, `squareExportSize(mode, size)` from `gridSize`, ratio formula); the axis frame is part of the export (D8).
 - **I2** (renderer needs a `FlutterView`, both constraints, initial frame, text-style wrapper): D6, Task 1 and Task 4.
-- **I3** (interactive widgets vs "nothing interactive"; wheel results source): `interactive` parameters decided (Global Constraints, Task 3); results source and banner exclusion in D8.
+- **I3** (interactive widgets vs "nothing interactive"; wheel results source): `interactive` parameters decided (Global Constraints, Task 3 Interfaces); results source and banner exclusion in D8.
 - **I4** (criterion 1 test tautological; 720 vs 680; compact vs desktop table): shared stage constant (680) and compact table stated in D7; the test now compares against the live screens, with a stated fallback.
 - **I5** (nonexistent closure audit test): Task 2 Step 4.
 - **I6** (Hebrew and theme assertions too weak): right-to-left geometry test in Task 3; grid-line and swatch pixel assertions in Task 4.
 - **M1 to M7:** applied (word-boundary regex, plain `test()` for the isolate, `Locale(l.localeName)`, named `exportMimeType` and the new prefix, Notes entry in Task 7, deterministic throw test, cap formula).
 
-Round 2 (focused on this revision) follows.
+### Round 2 (plan-reviewer, 2026-12-29): approve after corrections
+
+Round 1 fixes confirmed applied; no Critical; no needs-user-decision items. Applied:
+
+- **I7** (Flutter reports, not throws, build/layout/paint errors, so a broken view would be exported as an error-box image and shown as "Saved"): the renderer collects errors by swapping `FlutterError.onError` during the render and rethrows the first (Task 1 Step 3); the throw tests assert `throwsA`, a null `takeException()` and a layout-throwing case (Task 1); a renderer-failure toast test (Task 4).
+- **M8** (Task 1 Step 3 stale against D6): rewritten with `RenderView(view:)`, `physicalConstraints` and `prepareInitialFrame`.
+- **M9** (wrong citation for I3): fixed to Task 3 Interfaces.
+- **M10** (semantics promise): kept, with the test now asserting no tap/focus `Semantics` and `SquareCanvas.semantics == null`.
+
+Open items: none. Executor note from the reviewer: confirm `ref.container` exists in Riverpod 3.5.0 in Task 4 Step 1 (the first round found it in the package source); fall back to a provider holding the container if it is absent. Two rounds are used; the cycle is closed.
