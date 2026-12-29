@@ -3,7 +3,6 @@ library;
 
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io' show zlib;
 import 'dart:isolate';
 import 'dart:math' as math;
 import 'dart:typed_data';
@@ -50,7 +49,13 @@ Uint8List buildImagePdf({
 /// The 8-bit RGB of straight [rgba] pixels, composited on white.
 Uint8List _rgbOf(Uint8List rgba) {
   final rgb = Uint8List(rgba.length ~/ 4 * 3);
-  for (var i = 0, o = 0; i < rgba.length; i += 4, o += 3) {
+  _rgbInto(rgba, rgb, 0);
+  return rgb;
+}
+
+/// [_rgbOf] written into [rgb] from byte [at].
+void _rgbInto(Uint8List rgba, Uint8List rgb, int at) {
+  for (var i = 0, o = at; i < rgba.length; i += 4, o += 3) {
     final a = rgba[i + 3];
     if (a == 255) {
       rgb[o] = rgba[i];
@@ -62,7 +67,6 @@ Uint8List _rgbOf(Uint8List rgba) {
       }
     }
   }
-  return rgb;
 }
 
 /// The PDF around an image whose deflated RGB is [compressed].
@@ -125,10 +129,10 @@ Uint8List _assemble({
 /// [readBand] returns the straight RGBA pixels of [rows] rows from row [top]:
 /// `rows * widthPx * 4` bytes, for consecutive bands of at most [bandRows]
 /// rows, top to bottom, each asked for once. The bands are sent to a separate
-/// isolate (ARCH-1), which composites them on white, deflates them as one stream
-/// as they arrive and builds the file; at most two bands are in flight. The
-/// result shows the same pixels as [buildImagePdf]'s; the compressed bytes may
-/// differ.
+/// isolate (ARCH-1), which composites each on white into one RGB buffer (three
+/// quarters of the RGBA bitmap's size, and the only whole-image buffer there
+/// is), deflates it at the end and builds the file; at most two bands are in
+/// flight. The result is [buildImagePdf]'s, byte for byte.
 ///
 /// Throws [ArgumentError] for a size that is not positive or a band of the
 /// wrong length, and what [readBand] throws.
@@ -221,25 +225,26 @@ class _BandJob {
 }
 
 /// The worker isolate: sends its inbox, answers each band with 1 once it is
-/// compressed, and, at the end, the finished file. A failure is sent as text.
+/// converted into the RGB buffer, and, at the end, the finished file. A failure is sent as text.
 void _bandWorker(_BandJob job) {
   final inbox = ReceivePort();
-  final out = BytesBuilder(copy: false);
-  final sink = zlib.encoder.startChunkedConversion(
-    ByteConversionSink.withCallback(out.add),
-  );
+  late final Uint8List rgb;
+  var at = 0;
   job.reply.send(inbox.sendPort);
   inbox.listen((Object? message) {
     try {
       if (message is TransferableTypedData) {
-        sink.add(_rgbOf(message.materialize().asUint8List()));
+        // Allocated by the first band, so a job that fails to start costs none.
+        if (at == 0) rgb = Uint8List(job.widthPx * job.heightPx * 3);
+        final band = message.materialize().asUint8List();
+        _rgbInto(band, rgb, at);
+        at += band.length ~/ 4 * 3;
         job.reply.send(1);
       } else {
-        sink.close();
         final pdf = _assemble(
           widthPx: job.widthPx,
           heightPx: job.heightPx,
-          compressed: out.takeBytes(),
+          compressed: const ZLibEncoder().encodeBytes(rgb),
           pageWidthPt: job.pageWidthPt,
           pageHeightPt: job.pageHeightPt,
         );
