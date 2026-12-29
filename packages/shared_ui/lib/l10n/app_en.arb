@@ -1534,5 +1534,15 @@
   "aboutLicensesTitle": "Open-source licenses",
   "@aboutLicensesTitle": { "description": "About screen: the Open-source licenses panel title (kit.js licenses; ZOD-ABT-007)." },
   "aboutLicensesSwissNote": "Swiss Ephemeris is used under the GNU Affero General Public License. The source code of this app is published at github.com/yoadazani/zodiann.",
-  "@aboutLicensesSwissNote": { "description": "About screen: the attribution sentence under the licence tags (ZOD-ABT-007, ZOD-FND-010 and ZOD-FND-015 notes). Plain text, not a link; it names no AGPL version, does not promote the vendor and makes no claim about release tags (none exist yet; ZOD-REL-003)." }
+  "@aboutLicensesSwissNote": { "description": "About screen: the attribution sentence under the licence tags (ZOD-ABT-007, ZOD-FND-010 and ZOD-FND-015 notes). Plain text, not a link; it names no AGPL version, does not promote the vendor and makes no claim about release tags (none exist yet; ZOD-REL-003)." },
+  "crossingsExport": "Export",
+  "@crossingsExport": { "description": "Degree-crossings panel head: the Export button (MASTER 7.3; ZOD-XLS-013)." },
+  "crossingsExportSemantics": "Export the degree crossings",
+  "@crossingsExportSemantics": { "description": "Screen-reader label of the degree-crossings Export button (ZOD-XLS-013)." },
+  "crossingsExportXlsx": "Export to Excel",
+  "@crossingsExportXlsx": { "description": "Degree-crossings Export menu item: an .xlsx file (ZOD-XLS-013)." },
+  "crossingsExportCsv": "Export to CSV",
+  "@crossingsExportCsv": { "description": "Degree-crossings Export menu item: a .csv file (ZOD-XLS-013)." },
+  "crossingsExportSheetName": "Degree crossings",
+  "@crossingsExportSheetName": { "description": "Name of the worksheet in the degree-crossings Excel file (ZOD-XLS-013). At most 31 characters and none of [ ] : * ? / \\." }
 }

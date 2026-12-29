@@ -1333,4 +1333,19 @@ class ZodiannLocalizationsEn extends ZodiannLocalizations {
   @override
   String get aboutLicensesSwissNote =>
       'Swiss Ephemeris is used under the GNU Affero General Public License. The source code of this app is published at github.com/yoadazani/zodiann.';
+
+  @override
+  String get crossingsExport => 'Export';
+
+  @override
+  String get crossingsExportSemantics => 'Export the degree crossings';
+
+  @override
+  String get crossingsExportXlsx => 'Export to Excel';
+
+  @override
+  String get crossingsExportCsv => 'Export to CSV';
+
+  @override
+  String get crossingsExportSheetName => 'Degree crossings';
 }
