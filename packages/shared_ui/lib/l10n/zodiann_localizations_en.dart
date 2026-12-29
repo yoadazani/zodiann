@@ -1385,4 +1385,114 @@ class ZodiannLocalizationsEn extends ZodiannLocalizations {
 
   @override
   String get crossingsExportSheetName => 'Degree crossings';
+
+  @override
+  String get xlsSheetSquare => 'Square';
+
+  @override
+  String get xlsSheetCellList => 'Cell list';
+
+  @override
+  String get xlsSheetDetails => 'Details';
+
+  @override
+  String get xlsHeaderNumber => 'Number';
+
+  @override
+  String get xlsHeaderSquare => 'Square';
+
+  @override
+  String get xlsHeaderDate => 'Date';
+
+  @override
+  String get xlsHeaderWeekday => 'Day';
+
+  @override
+  String get xlsHeaderTime => 'Time';
+
+  @override
+  String get xlsHeaderHighlight => 'Highlight';
+
+  @override
+  String get xlsHeaderPosition => 'Position';
+
+  @override
+  String get xlsWeekdaySunday => 'Sunday';
+
+  @override
+  String get xlsWeekdayMonday => 'Monday';
+
+  @override
+  String get xlsWeekdayTuesday => 'Tuesday';
+
+  @override
+  String get xlsWeekdayWednesday => 'Wednesday';
+
+  @override
+  String get xlsWeekdayThursday => 'Thursday';
+
+  @override
+  String get xlsWeekdayFriday => 'Friday';
+
+  @override
+  String get xlsWeekdaySaturday => 'Saturday';
+
+  @override
+  String get xlsStepHoursLabel => 'Step (hours)';
+
+  @override
+  String get xlsSquareHint =>
+      'Change the amber center cell to move the square.';
+
+  @override
+  String get xlsAnchorPrompt => 'Change here';
+
+  @override
+  String get xlsErrorTitle => 'Not allowed';
+
+  @override
+  String get xlsNumberError => 'Enter a number.';
+
+  @override
+  String get xlsDateError => 'Enter a valid date.';
+
+  @override
+  String get xlsDateTimeError => 'Enter a valid date and time.';
+
+  @override
+  String get xlsStepHoursError => 'Enter a whole number of hours from 1 to 24.';
+
+  @override
+  String get xlsDetailsTodayCell => 'Today\'s cell';
+
+  @override
+  String xlsDetailsTodayPosition(String square) {
+    return 'Today\'s position in the $square sheet';
+  }
+
+  @override
+  String get xlsDetailsSpiralLabel => 'Spiral direction';
+
+  @override
+  String get xlsDetailsAngleRuleLabel => 'How the angle is measured';
+
+  @override
+  String get xlsDetailsCreated => 'Created';
+
+  @override
+  String get xlsDetailsReadingNoteLabel => 'Reading note';
+
+  @override
+  String get xlsDetailsTodayNotInSquare => 'Not in this square';
+
+  @override
+  String get xlsDetailsTodayNotApplicable => 'Numbers mode has no today';
+
+  @override
+  String get xlsDetailsSpiral =>
+      'Starts west of the center and runs clockwise.';
+
+  @override
+  String get xlsDetailsReadingNote =>
+      'Fill colors, rings and angles belong to a cell\'s position, not to its value. Changing the Anchor changes the values, the dates and today\'s mark, not the geometry.';
 }

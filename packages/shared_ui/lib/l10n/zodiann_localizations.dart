@@ -2291,6 +2291,216 @@ abstract class ZodiannLocalizations {
   /// In en, this message translates to:
   /// **'Degree crossings'**
   String get crossingsExportSheetName;
+
+  /// Name of the Square worksheet in the Excel export (L-15; ZOD-XLS-016). 1 to 31 characters, none of [ ] : * ? / \; different from the other sheet names.
+  ///
+  /// In en, this message translates to:
+  /// **'Square'**
+  String get xlsSheetSquare;
+
+  /// Name of the Cell list worksheet in the Excel export (L-15; ZOD-XLS-016). Same limits as the Square sheet name.
+  ///
+  /// In en, this message translates to:
+  /// **'Cell list'**
+  String get xlsSheetCellList;
+
+  /// Name of the Details worksheet in the Excel export (L-15; ZOD-XLS-016). Same limits as the Square sheet name.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get xlsSheetDetails;
+
+  /// Cell list column header: the cell number (ZOD-XLS-016).
+  ///
+  /// In en, this message translates to:
+  /// **'Number'**
+  String get xlsHeaderNumber;
+
+  /// Cell list column header: the number multiplied by itself (ZOD-XLS-016).
+  ///
+  /// In en, this message translates to:
+  /// **'Square'**
+  String get xlsHeaderSquare;
+
+  /// Cell list column header: the cell date (ZOD-XLS-016).
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get xlsHeaderDate;
+
+  /// Cell list column header: the day of the week (ZOD-XLS-016).
+  ///
+  /// In en, this message translates to:
+  /// **'Day'**
+  String get xlsHeaderWeekday;
+
+  /// Cell list column header: the time of day (ZOD-XLS-016).
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get xlsHeaderTime;
+
+  /// Cell list column header: axis, diagonal or eighth (ZOD-XLS-016).
+  ///
+  /// In en, this message translates to:
+  /// **'Highlight'**
+  String get xlsHeaderHighlight;
+
+  /// Cell list column header: the cell position in the Square sheet (ZOD-XLS-016).
+  ///
+  /// In en, this message translates to:
+  /// **'Position'**
+  String get xlsHeaderPosition;
+
+  /// Weekday name in the Cell list file, Sunday first (ZOD-XLS-016).
+  ///
+  /// In en, this message translates to:
+  /// **'Sunday'**
+  String get xlsWeekdaySunday;
+
+  /// Weekday name in the Cell list file (ZOD-XLS-016).
+  ///
+  /// In en, this message translates to:
+  /// **'Monday'**
+  String get xlsWeekdayMonday;
+
+  /// Weekday name in the Cell list file (ZOD-XLS-016).
+  ///
+  /// In en, this message translates to:
+  /// **'Tuesday'**
+  String get xlsWeekdayTuesday;
+
+  /// Weekday name in the Cell list file (ZOD-XLS-016).
+  ///
+  /// In en, this message translates to:
+  /// **'Wednesday'**
+  String get xlsWeekdayWednesday;
+
+  /// Weekday name in the Cell list file (ZOD-XLS-016).
+  ///
+  /// In en, this message translates to:
+  /// **'Thursday'**
+  String get xlsWeekdayThursday;
+
+  /// Weekday name in the Cell list file (ZOD-XLS-016).
+  ///
+  /// In en, this message translates to:
+  /// **'Friday'**
+  String get xlsWeekdayFriday;
+
+  /// Weekday name in the Cell list file (ZOD-XLS-016).
+  ///
+  /// In en, this message translates to:
+  /// **'Saturday'**
+  String get xlsWeekdaySaturday;
+
+  /// Label of the step-in-hours cell on the Square and Details sheets (ZOD-XLS-016).
+  ///
+  /// In en, this message translates to:
+  /// **'Step (hours)'**
+  String get xlsStepHoursLabel;
+
+  /// Hint above the Square sheet (ZOD-XLS-016).
+  ///
+  /// In en, this message translates to:
+  /// **'Change the amber center cell to move the square.'**
+  String get xlsSquareHint;
+
+  /// Input message of the Anchor cell (ZOD-XLS-016).
+  ///
+  /// In en, this message translates to:
+  /// **'Change here'**
+  String get xlsAnchorPrompt;
+
+  /// Title of the validation error messages in the Excel file; at most 32 characters (ZOD-XLS-016).
+  ///
+  /// In en, this message translates to:
+  /// **'Not allowed'**
+  String get xlsErrorTitle;
+
+  /// Validation error of the Anchor cell in numbers mode; at most 255 characters (ZOD-XLS-016).
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number.'**
+  String get xlsNumberError;
+
+  /// Validation error of the Anchor cell in dates mode (ZOD-XLS-016).
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid date.'**
+  String get xlsDateError;
+
+  /// Validation error of the Anchor cell in date and time mode (ZOD-XLS-016).
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid date and time.'**
+  String get xlsDateTimeError;
+
+  /// Validation error of the step cell (ZOD-XLS-016).
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a whole number of hours from 1 to 24.'**
+  String get xlsStepHoursError;
+
+  /// Details sheet label (ZOD-XLS-016).
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s cell'**
+  String get xlsDetailsTodayCell;
+
+  /// Details sheet label; {square} is the translated name of the Square sheet (ZOD-XLS-016).
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s position in the {square} sheet'**
+  String xlsDetailsTodayPosition(String square);
+
+  /// Details sheet label (ZOD-XLS-016).
+  ///
+  /// In en, this message translates to:
+  /// **'Spiral direction'**
+  String get xlsDetailsSpiralLabel;
+
+  /// Details sheet label (ZOD-XLS-016).
+  ///
+  /// In en, this message translates to:
+  /// **'How the angle is measured'**
+  String get xlsDetailsAngleRuleLabel;
+
+  /// Details sheet label of the creation date (ZOD-XLS-016).
+  ///
+  /// In en, this message translates to:
+  /// **'Created'**
+  String get xlsDetailsCreated;
+
+  /// Details sheet label (ZOD-XLS-016).
+  ///
+  /// In en, this message translates to:
+  /// **'Reading note'**
+  String get xlsDetailsReadingNoteLabel;
+
+  /// Details sheet: shown when today is outside the square (ZOD-XLS-016).
+  ///
+  /// In en, this message translates to:
+  /// **'Not in this square'**
+  String get xlsDetailsTodayNotInSquare;
+
+  /// Details sheet: shown in numbers mode (ZOD-XLS-016).
+  ///
+  /// In en, this message translates to:
+  /// **'Numbers mode has no today'**
+  String get xlsDetailsTodayNotApplicable;
+
+  /// Details sheet: the spiral direction sentence (ZOD-XLS-016).
+  ///
+  /// In en, this message translates to:
+  /// **'Starts west of the center and runs clockwise.'**
+  String get xlsDetailsSpiral;
+
+  /// Details sheet: how to read the colors, rings and angles (ZOD-XLS-016).
+  ///
+  /// In en, this message translates to:
+  /// **'Fill colors, rings and angles belong to a cell\'s position, not to its value. Changing the Anchor changes the values, the dates and today\'s mark, not the geometry.'**
+  String get xlsDetailsReadingNote;
 }
 
 class _ZodiannLocalizationsDelegate
