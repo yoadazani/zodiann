@@ -181,6 +181,22 @@ void main() {
     expect(log, ['xlsx']);
   });
 
+  testWidgets('the first enabled item takes the focus', (tester) async {
+    final log = <String>[];
+    await _pump(
+      tester,
+      menu: [
+        const ZodiannTopBarMenuItem(label: 'Off', onPressed: null),
+        ZodiannTopBarMenuItem(label: 'On', onPressed: () => log.add('on')),
+      ],
+    );
+    await tester.tap(_action);
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(log, ['on']);
+  });
+
   testWidgets('at phone width the icon button opens the same menu', (
     tester,
   ) async {

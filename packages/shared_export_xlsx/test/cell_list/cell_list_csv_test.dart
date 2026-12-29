@@ -129,6 +129,15 @@ void main() {
       expect(t.rows.expand((r) => r).where((f) => f.endsWith('.0')), isEmpty);
     });
 
+    test('a whole number of any size has no .0 or exponent below 1e21', () {
+      final t = cellListCsvTable(
+        _input(SquareMode.numbers, 3, anchor: 1000000000000000.0),
+      );
+      expect(t.rows[0][0], '1000000000000000');
+      expect(t.rows[1][0], '1000000000000001');
+      expect(t.rows.expand((r) => r), everyElement(isNot(endsWith('.0'))));
+    });
+
     test('a negative anchor writes a leading minus and an empty root', () {
       final t = cellListCsvTable(_input(SquareMode.numbers, 3, anchor: -4));
       final root = t.headers.indexOf('Square root');

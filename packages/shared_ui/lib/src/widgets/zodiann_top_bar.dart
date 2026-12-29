@@ -263,7 +263,7 @@ class ZodiannTopBar extends StatelessWidget implements PreferredSizeWidget {
 /// An action with a menu (ZOD-XLS-014): the button or icon button of
 /// [ZodiannTopBarAction] that opens a `MenuAnchor` in the app's menu look
 /// (`surface-2`, `line` outline, `ZodiannRadius.control`, 44 px items). The
-/// first item takes the focus when the menu opens, so the keyboard that opened
+/// first enabled item takes the focus when the menu opens, so the keyboard that opened
 /// it reaches the items.
 class _MenuAction extends StatelessWidget {
   const _MenuAction({required this.action, required this.phone});
@@ -276,7 +276,8 @@ class _MenuAction extends StatelessWidget {
     final theme = Theme.of(context);
     final s = theme.extension<ZodiannSurfaces>()!;
     final styles = theme.extension<ZodiannTextStyles>()!;
-    final enabled = action.menu.any((i) => i.onPressed != null);
+    final firstEnabled = action.menu.indexWhere((i) => i.onPressed != null);
+    final enabled = firstEnabled >= 0;
 
     return MenuAnchor(
       style: MenuStyle(
@@ -292,7 +293,7 @@ class _MenuAction extends StatelessWidget {
       menuChildren: [
         for (var i = 0; i < action.menu.length; i++)
           MenuItemButton(
-            autofocus: i == 0,
+            autofocus: i == firstEnabled,
             onPressed: action.menu[i].onPressed,
             style: ButtonStyle(
               textStyle: WidgetStatePropertyAll(styles.body),

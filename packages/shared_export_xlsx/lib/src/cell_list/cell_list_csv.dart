@@ -120,12 +120,13 @@ String cellListCsvFileName(SquareMode mode, int size) {
 }
 
 /// A number as invariant text: `.` as the decimal separator, no grouping, an
-/// integer-valued number without `.0` (and `-0` as `0`), a fractional one in
+/// whole number without `.0` or an exponent (and `-0` as `0`; from 1e21 Dart's own text is used), a fractional one in
 /// Dart's shortest round-trip form.
 String _number(num n) {
   if (n is int) return '$n';
   final d = n.toDouble();
-  if (d == d.truncateToDouble() && d.abs() < 1e15) return '${d.toInt()}';
+  if (d == 0) return '0';
+  if (d == d.truncateToDouble() && d.abs() < 1e21) return d.toStringAsFixed(0);
   return '$d';
 }
 
