@@ -1,8 +1,11 @@
 // ZOD-XLS-013: the degree-crossings export on the phone, with the real app and
 // the real search over the real ephemeris: the Moon at 0 degrees of every sign
-// over a 3,650-day range is far more than the 2,500 rows the table shows, and
-// both files hold every one of them. Only the save step is a fake (it keeps the
-// file); the file build is the real isolate build.
+// over a 3,650-day range, the busiest filter the panel offers (about 1,600
+// rows; the panel's filter holds one degree, so no filter reaches the 2,500-row
+// display cap, which the controller test covers with 2,600 rows), and both
+// files hold every row the query found. Everything is real: the search, the isolate
+// file build and the delivery, which writes each file to the app's temporary
+// storage; the test reads the written files back.
 //
 // From apps/astro_mobile, with the pinned Flutter, under the no-data-loss rules
 // (the side-by-side application id only; check with `aapt dump badging` that the
@@ -12,6 +15,7 @@
 //   adb -s <device id> install -r build/app/outputs/flutter-apk/app-debug.apk
 // The result is read from logcat (`adb logcat -d -s flutter`).
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:astro_core/astro_core.dart';
@@ -19,7 +23,7 @@ import 'package:astro_mobile/src/app.dart';
 import 'package:astro_mobile/src/bootstrap.dart';
 import 'package:astro_mobile/src/di/ephemeris_wiring.dart';
 import 'package:astro_mobile/src/export/export_controller.dart';
-import 'package:astro_mobile/src/export/export_delivery.dart';
+import 'package:astro_mobile/src/export_files/export_directory.dart';
 import 'package:feature_wheel/feature_wheel.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -29,20 +33,6 @@ import 'package:shared_export_xlsx/shared_export_xlsx.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_storage/shared_storage.dart';
 import 'package:shared_ui/shared_ui.dart';
-
-class _Delivery implements ExportDelivery {
-  final files = <ExportFile>[];
-
-  @override
-  Future<ExportSaveOutcome> save(ExportFile file) async {
-    files.add(file);
-    return ExportSaveOutcome.saved;
-  }
-
-  @override
-  Future<ExportShareOutcome> share(ExportFile file) async =>
-      ExportShareOutcome.shared;
-}
 
 void _mark(String line) {
   // ignore: avoid_print
@@ -55,7 +45,6 @@ void main() {
   testWidgets('every crossing of a long Moon range is exported, not 2,500', (
     tester,
   ) async {
-    final delivery = _Delivery();
     final builtRows = <int>[];
     final overrides = await bootstrapOverrides(
       store: PrefsSettingsStore(SharedPreferencesAsync()),
@@ -66,7 +55,6 @@ void main() {
       ProviderScope(
         overrides: [
           ...overrides,
-          exportDeliveryProvider.overrideWithValue(delivery),
           // The real build, but it keeps how many rows it was given.
           crossingTableBuilderProvider.overrideWithValue((
             table,
@@ -108,7 +96,7 @@ void main() {
     expect(expected, isA<CrossingQuerySuccess>());
     final total = (expected as CrossingQuerySuccess).total;
     _mark('rows $total');
-    expect(total, greaterThan(2500));
+    expect(total, greaterThan(1000));
     expect(expected.rows, hasLength(total));
 
     for (final format in WheelCrossingExportFormat.values) {
@@ -119,18 +107,23 @@ void main() {
       _mark('${format.name} whole export ${clock.elapsedMilliseconds} ms');
     }
 
-    expect(delivery.files, hasLength(2));
+    // The files the real delivery wrote, one folder per export.
+    final root = await container.read(exportDirectoryProvider)();
+    final written = {
+      for (final f in root.listSync(recursive: true).whereType<File>())
+        f.uri.pathSegments.last: f,
+    };
     expect(builtRows, [total, total]);
-    final xlsx = delivery.files.first;
-    final csv = delivery.files.last;
-    expect(xlsx.name, 'gann-degree-crossings_20260101_20351230.xlsx');
-    expect(csv.name, 'gann-degree-crossings_20260101_20351230.csv');
+    final xlsx = written['gann-degree-crossings_20260101_20351230.xlsx']!;
+    final csv = written['gann-degree-crossings_20260101_20351230.csv']!;
+    final xlsxBytes = xlsx.readAsBytesSync();
+    final csvBytes = csv.readAsBytesSync();
     // A zip starts with PK.
-    expect(xlsx.bytes.sublist(0, 2), [0x50, 0x4B]);
-    final text = utf8.decode(Uint8List.sublistView(csv.bytes, 3));
-    expect(csv.bytes.sublist(0, 3), [0xEF, 0xBB, 0xBF]);
+    expect(xlsxBytes.sublist(0, 2), [0x50, 0x4B]);
+    expect(csvBytes.sublist(0, 3), [0xEF, 0xBB, 0xBF]);
+    final text = utf8.decode(Uint8List.sublistView(csvBytes, 3));
     // The header and one line per crossing, each ended by CRLF.
     expect(text.split('\r\n').length - 1, total + 1);
-    _mark('csv ${csv.bytes.length} bytes, xlsx ${xlsx.bytes.length} bytes');
+    _mark('csv ${csvBytes.length} bytes, xlsx ${xlsxBytes.length} bytes');
   });
 }
