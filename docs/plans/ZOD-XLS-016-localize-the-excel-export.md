@@ -155,4 +155,4 @@ Two rounds, reviewer `plan-reviewer`. Owner decision D2 (translate sheet names; 
 
 **Open items:** none needing a user decision. The Hebrew copy needs the owner's review (risk 1); Excel and Google Sheets checks of a Hebrew file stay with the owner (risk 2).
 
-**Implementation record.** Host verification and the independent branch review are in `docs/PROGRESS.md` (Verification, ZOD-XLS-016). LibreOffice was not available, so Review Focus 4 (reading order by eye) was not done and the XML-level tests stand in for it.
+**Implementation record.** Host verification and the independent branch review are in `docs/PROGRESS.md` (Verification, ZOD-XLS-016). LibreOffice was not available, so Review Focus 4 (reading order by eye) was not done; the XML-level tests and a phone run of `integration_test/localized_export_test.dart` (the real app, Hebrew and English, sheet views and file contents read back) stand in for it.

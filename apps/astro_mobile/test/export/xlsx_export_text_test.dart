@@ -119,6 +119,8 @@ void main() {
       expect(hebrew[key], isNot(english[key]), reason: key);
     }
     expect(hebrew['cl.headerNumber'], isNot(english['cl.headerNumber']));
+    // The header of the squared number is not the Square sheet's name.
+    expect(hebrew['cl.headerSquare'], isNot(hebrew['name.square']));
     // The label that names a sheet names the translated Square sheet.
     expect(hebrew['dt.labelTodayPosition'], contains(hebrew['name.square']!));
     expect(

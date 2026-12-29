@@ -1399,7 +1399,7 @@ class ZodiannLocalizationsHe extends ZodiannLocalizations {
   String get xlsHeaderNumber => 'מספר';
 
   @override
-  String get xlsHeaderSquare => 'ריבוע';
+  String get xlsHeaderSquare => 'ריבוע המספר';
 
   @override
   String get xlsHeaderDate => 'תאריך';
@@ -1447,7 +1447,7 @@ class ZodiannLocalizationsHe extends ZodiannLocalizations {
   String get xlsAnchorPrompt => 'שנו כאן';
 
   @override
-  String get xlsErrorTitle => 'לא מותר';
+  String get xlsErrorTitle => 'ערך לא חוקי';
 
   @override
   String get xlsNumberError => 'הזינו מספר.';
@@ -1485,10 +1485,10 @@ class ZodiannLocalizationsHe extends ZodiannLocalizations {
   String get xlsDetailsTodayNotInSquare => 'לא בריבוע הזה';
 
   @override
-  String get xlsDetailsTodayNotApplicable => 'במצב מספרים אין היום';
+  String get xlsDetailsTodayNotApplicable => 'במצב מספרים אין תא של היום';
 
   @override
-  String get xlsDetailsSpiral => 'מתחילה ממערב למרכז ופונה עם כיוון השעון.';
+  String get xlsDetailsSpiral => 'מתחילה מערבית למרכז וממשיכה עם כיוון השעון.';
 
   @override
   String get xlsDetailsReadingNote =>

@@ -737,7 +737,7 @@
   "xlsSheetCellList": "רשימת תאים",
   "xlsSheetDetails": "פרטים",
   "xlsHeaderNumber": "מספר",
-  "xlsHeaderSquare": "ריבוע",
+  "xlsHeaderSquare": "ריבוע המספר",
   "xlsHeaderDate": "תאריך",
   "xlsHeaderWeekday": "יום",
   "xlsHeaderTime": "שעה",
@@ -753,7 +753,7 @@
   "xlsStepHoursLabel": "צעד (שעות)",
   "xlsSquareHint": "שנו את התא הענבר שבמרכז כדי להזיז את הריבוע.",
   "xlsAnchorPrompt": "שנו כאן",
-  "xlsErrorTitle": "לא מותר",
+  "xlsErrorTitle": "ערך לא חוקי",
   "xlsNumberError": "הזינו מספר.",
   "xlsDateError": "הזינו תאריך תקין.",
   "xlsDateTimeError": "הזינו תאריך ושעה תקינים.",
@@ -765,7 +765,7 @@
   "xlsDetailsCreated": "נוצר",
   "xlsDetailsReadingNoteLabel": "הערת קריאה",
   "xlsDetailsTodayNotInSquare": "לא בריבוע הזה",
-  "xlsDetailsTodayNotApplicable": "במצב מספרים אין היום",
-  "xlsDetailsSpiral": "מתחילה ממערב למרכז ופונה עם כיוון השעון.",
+  "xlsDetailsTodayNotApplicable": "במצב מספרים אין תא של היום",
+  "xlsDetailsSpiral": "מתחילה מערבית למרכז וממשיכה עם כיוון השעון.",
   "xlsDetailsReadingNote": "צבעי מילוי, טבעות וזוויות שייכים למיקום התא, לא לערך שלו. שינוי העוגן משנה את הערכים, את התאריכים ואת סימון היום, לא את הגיאומטריה."
 }
