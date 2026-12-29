@@ -113,3 +113,9 @@
 - M1 stale "without any lib change": applied (Task 3 Step 3).
 - M2 asserts have no output effect; mutation tests bypass them: applied (Task 4, Task 3 Step 4).
 - Round-1 findings I1 to I7 and M1 to M7 confirmed resolved. No open items.
+
+## Implementation notes
+
+- Tasks 1 to 4 as planned. The first architecture run failed the sentence-case guard (`toUpperCase(` in `formula_policy.dart`); the scanner now upper-cases ASCII names itself, the guard is unchanged.
+- Independent whole-branch review: no Critical, no Important. Applied test-first: quoted external references (`'[1]Sheet'!A1`), the spill rule for names ending in `_` or `.`, an assert for defined names in the workbook writer, the audit's order-independent `seen` set, and an exact allow-list vs evaluator difference test (`ROUNDDOWN`). Deferred: non-ASCII names (not a Excel function form), the `vm` attribute and the double content-types read, inputs beyond the nine cases.
+- The byte-identity check used a throw-away test in the scratchpad (outside the repo); the nine SHA-256 lists were equal before Task 1, after the asserts and after the review fixes.
