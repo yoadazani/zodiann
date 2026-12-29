@@ -24,6 +24,7 @@ import 'package:gann_core/gann_core.dart'
     show LocalTimeZone, SquareMode, localWallClock;
 import 'package:shared_export_xlsx/shared_export_xlsx.dart'
     show
+        CellListText,
         CrossingExportFormat,
         CrossingTable,
         SquareSheetInput,
@@ -43,19 +44,31 @@ import '../toast/toast.dart';
 import 'export_delivery.dart';
 import 'export_failure.dart';
 import 'image/image_export_renderer.dart';
+import 'xlsx_export_text.dart';
 
-/// Builds the `.xlsx` bytes of [input]. The default is `buildExportBytes`, which
+/// Builds the `.xlsx` bytes of [input], with the sheet texts, names and
+/// direction of [text] (ZOD-XLS-016). The default is `buildExportBytes`, which
 /// runs the build on a background isolate (ARCH-1); tests override it.
 typedef ExportBuilder = Future<Uint8List> Function(
   SquareSheetInput input, {
   required DateTime exportedAt,
+  required XlsxExportText text,
 });
 
 /// The app's [ExportBuilder].
 final Provider<ExportBuilder> exportBuilderProvider = Provider<ExportBuilder>(
   (ref) =>
-      (input, {required exportedAt}) =>
-          buildExportBytes(input, exportedAt: exportedAt),
+      (input, {required exportedAt, required text}) => buildExportBytes(
+        input,
+        exportedAt: exportedAt,
+        squareText: text.squareText,
+        cellListText: text.cellListText,
+        detailsText: text.detailsText,
+        squareSheetName: text.squareSheetName,
+        cellListSheetName: text.cellListSheetName,
+        detailsSheetName: text.detailsSheetName,
+        rightToLeft: text.rightToLeft,
+      ),
 );
 
 /// Builds the file of [table] in [format] on a background isolate. The default
@@ -71,10 +84,13 @@ typedef CrossingTableBuilder = Future<Uint8List> Function(
 final Provider<CrossingTableBuilder> crossingTableBuilderProvider =
     Provider<CrossingTableBuilder>((ref) => buildCrossingTableBytes);
 
-/// Builds the `.csv` bytes of the cell list of [input]. The default is
-/// `buildCellListCsvBytes`, which runs on a background isolate (ARCH-1); tests
-/// override it.
-typedef CellListCsvBuilder = Future<Uint8List> Function(SquareSheetInput input);
+/// Builds the `.csv` bytes of the cell list of [input], with the headers and
+/// labels of [text] (ZOD-XLS-016). The default is `buildCellListCsvBytes`,
+/// which runs on a background isolate (ARCH-1); tests override it.
+typedef CellListCsvBuilder = Future<Uint8List> Function(
+  SquareSheetInput input, {
+  required CellListText text,
+});
 
 /// The app's [CellListCsvBuilder] (ZOD-XLS-014).
 final Provider<CellListCsvBuilder> cellListCsvBuilderProvider =
@@ -120,11 +136,15 @@ class ExportController extends Notifier<bool> {
       _runJob(l, 'while exporting the square', () {
         final snapshot = _squareSnapshot();
         final builder = ref.read(exportBuilderProvider);
+        // The texts are taken here, before the first await: the file is in the
+        // language of the tap.
+        final text = exportTextFor(l);
         return _ExportJob(
           exportFileName(snapshot.mode, snapshot.size),
           () => builder(
             snapshot.input,
             exportedAt: localWallClock(snapshot.nowUtc, snapshot.zone),
+            text: text,
           ),
         );
       });
@@ -137,9 +157,10 @@ class ExportController extends Notifier<bool> {
       _runJob(l, 'while exporting the cell list', () {
         final snapshot = _squareSnapshot();
         final builder = ref.read(cellListCsvBuilderProvider);
+        final text = exportTextFor(l).cellListText;
         return _ExportJob(
           cellListCsvFileName(snapshot.mode, snapshot.size),
-          () => builder(snapshot.input),
+          () => builder(snapshot.input, text: text),
         );
       });
 

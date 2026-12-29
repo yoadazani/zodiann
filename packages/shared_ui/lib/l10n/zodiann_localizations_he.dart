@@ -1385,4 +1385,112 @@ class ZodiannLocalizationsHe extends ZodiannLocalizations {
 
   @override
   String get crossingsExportSheetName => 'מעברי מעלות';
+
+  @override
+  String get xlsSheetSquare => 'ריבוע';
+
+  @override
+  String get xlsSheetCellList => 'רשימת תאים';
+
+  @override
+  String get xlsSheetDetails => 'פרטים';
+
+  @override
+  String get xlsHeaderNumber => 'מספר';
+
+  @override
+  String get xlsHeaderSquare => 'ריבוע המספר';
+
+  @override
+  String get xlsHeaderDate => 'תאריך';
+
+  @override
+  String get xlsHeaderWeekday => 'יום';
+
+  @override
+  String get xlsHeaderTime => 'שעה';
+
+  @override
+  String get xlsHeaderHighlight => 'הדגשה';
+
+  @override
+  String get xlsHeaderPosition => 'מיקום';
+
+  @override
+  String get xlsWeekdaySunday => 'יום ראשון';
+
+  @override
+  String get xlsWeekdayMonday => 'יום שני';
+
+  @override
+  String get xlsWeekdayTuesday => 'יום שלישי';
+
+  @override
+  String get xlsWeekdayWednesday => 'יום רביעי';
+
+  @override
+  String get xlsWeekdayThursday => 'יום חמישי';
+
+  @override
+  String get xlsWeekdayFriday => 'יום שישי';
+
+  @override
+  String get xlsWeekdaySaturday => 'יום שבת';
+
+  @override
+  String get xlsStepHoursLabel => 'צעד (שעות)';
+
+  @override
+  String get xlsSquareHint => 'שנו את התא הענבר שבמרכז כדי להזיז את הריבוע.';
+
+  @override
+  String get xlsAnchorPrompt => 'שנו כאן';
+
+  @override
+  String get xlsErrorTitle => 'ערך לא חוקי';
+
+  @override
+  String get xlsNumberError => 'הזינו מספר.';
+
+  @override
+  String get xlsDateError => 'הזינו תאריך תקין.';
+
+  @override
+  String get xlsDateTimeError => 'הזינו תאריך ושעה תקינים.';
+
+  @override
+  String get xlsStepHoursError => 'הזינו מספר שלם של שעות מ-1 עד 24.';
+
+  @override
+  String get xlsDetailsTodayCell => 'התא של היום';
+
+  @override
+  String xlsDetailsTodayPosition(String square) {
+    return 'המיקום של היום בגיליון $square';
+  }
+
+  @override
+  String get xlsDetailsSpiralLabel => 'כיוון הספירלה';
+
+  @override
+  String get xlsDetailsAngleRuleLabel => 'איך נמדדת הזווית';
+
+  @override
+  String get xlsDetailsCreated => 'נוצר';
+
+  @override
+  String get xlsDetailsReadingNoteLabel => 'הערת קריאה';
+
+  @override
+  String get xlsDetailsTodayNotInSquare => 'לא בריבוע הזה';
+
+  @override
+  String get xlsDetailsTodayNotApplicable => 'במצב מספרים אין תא של היום';
+
+  @override
+  String get xlsDetailsSpiral => 'מתחילה מערבית למרכז וממשיכה עם כיוון השעון.';
+
+  @override
+  String get xlsDetailsReadingNote =>
+      'צבעי מילוי, טבעות וזוויות שייכים למיקום התא, לא לערך שלו. שינוי העוגן משנה את הערכים, את התאריכים ואת סימון היום, לא את הגיאומטריה.';
 }

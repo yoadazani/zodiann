@@ -5,6 +5,7 @@ import 'dart:async';
 import 'package:astro_mobile/src/export/export_controller.dart';
 import 'package:astro_mobile/src/export/export_delivery.dart';
 import 'package:astro_mobile/src/export/export_failure.dart';
+import 'package:astro_mobile/src/export/xlsx_export_text.dart';
 import 'package:astro_mobile/src/toast/toast.dart';
 import 'package:feature_square/feature_square.dart';
 import 'package:flutter/foundation.dart';
@@ -13,22 +14,28 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gann_core/gann_core.dart';
 import 'package:shared_export_xlsx/shared_export_xlsx.dart';
+import 'package:shared_ui/l10n/zodiann_localizations_en.dart';
+import 'package:shared_ui/l10n/zodiann_localizations_he.dart';
 import 'package:shared_ui/shared_ui.dart';
 
 final _now = DateTime.utc(2026, 12, 28, 10, 30);
 final _zone = FixedOffsetTimeZone(120);
 final _l = lookupZodiannLocalizations(const Locale('en'));
+final _lHe = lookupZodiannLocalizations(const Locale('he'));
 
 class _Build {
   final calls = <(SquareSheetInput, DateTime)>[];
+  final texts = <XlsxExportText>[];
   Completer<Uint8List>? gate;
   Object? error;
 
   Future<Uint8List> call(
     SquareSheetInput input, {
     required DateTime exportedAt,
+    required XlsxExportText text,
   }) {
     calls.add((input, exportedAt));
+    texts.add(text);
     final e = error;
     if (e != null) return Future.error(e);
     return gate?.future ?? Future.value(Uint8List.fromList([0x50, 0x4B, 1]));
@@ -63,7 +70,7 @@ class _Delivery implements ExportDelivery {
 
 /// Throws when the saved message is asked for: a failure inside the success
 /// handling, after the file was built and saved.
-class _SavedThrows implements ZodiannLocalizations {
+class _SavedThrows extends ZodiannLocalizationsEn {
   _SavedThrows({this.errorTextThrows = false});
 
   /// Whether the error text throws too, so only the last resort is left.
@@ -81,9 +88,24 @@ class _SavedThrows implements ZodiannLocalizations {
 
   @override
   String get toastDismiss => 'Dismiss';
+}
+
+/// Records which `xls...` strings are read, to show when the export reads its
+/// texts.
+class _Spy extends ZodiannLocalizationsHe {
+  final xlsReads = <String>[];
 
   @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+  String get xlsSheetSquare {
+    xlsReads.add('xlsSheetSquare');
+    return super.xlsSheetSquare;
+  }
+
+  @override
+  String get xlsSheetCellList {
+    xlsReads.add('xlsSheetCellList');
+    return super.xlsSheetCellList;
+  }
 }
 
 ({ProviderContainer container, _Build build, _Delivery delivery}) _setup({
@@ -116,6 +138,36 @@ Future<void> _run(ProviderContainer c, [ZodiannLocalizations? l]) =>
     c.read(exportControllerProvider.notifier).run(l ?? _l);
 
 void main() {
+  test(
+    'the export is written in the language of the tap (ZOD-XLS-016)',
+    () async {
+      final he = _setup();
+      await _run(he.container, _lHe);
+      expect(he.build.texts.single.rightToLeft, isTrue);
+      expect(he.build.texts.single.cellListSheetName, _lHe.xlsSheetCellList);
+      expect(he.build.texts.single.squareText.hint, _lHe.xlsSquareHint);
+
+      final en = _setup();
+      await _run(en.container);
+      expect(en.build.texts.single.rightToLeft, isFalse);
+      expect(en.build.texts.single.cellListSheetName, 'Cell list');
+    },
+  );
+
+  test('the texts are read before the first await', () async {
+    final s = _setup();
+    s.build.gate = Completer();
+    final spy = _Spy();
+    final done = _run(s.container, spy);
+    // Nothing has been awaited yet: the texts are already taken.
+    expect(spy.xlsReads, isNotEmpty);
+    spy.xlsReads.clear();
+    s.build.gate!.complete(Uint8List(1));
+    await done;
+    expect(spy.xlsReads, isEmpty);
+    expect(s.build.texts.single.cellListSheetName, spy.xlsSheetCellList);
+  });
+
   test(
     'a pending build shows the preparing toast with the file name',
     () async {

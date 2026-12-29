@@ -339,6 +339,7 @@ void main() {
           exportBuilderProvider.overrideWithValue((
             input, {
             required exportedAt,
+            required text,
           }) {
             squareBuilds.add('built');
             return squareGate.future;

@@ -48,9 +48,11 @@ Future<void> _pump(
       overrides: [
         stubRouter,
         exportBuilderProvider.overrideWithValue(
-          (input, {required exportedAt}) => gate.future,
+          (input, {required exportedAt, required text}) => gate.future,
         ),
-        cellListCsvBuilderProvider.overrideWithValue((input) => gate.future),
+        cellListCsvBuilderProvider.overrideWithValue(
+          (input, {required text}) => gate.future,
+        ),
         exportDeliveryProvider.overrideWithValue(delivery),
       ],
       child: const ZodiannApp(),
