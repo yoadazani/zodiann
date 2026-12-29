@@ -2,7 +2,8 @@
 // export build stays off the UI isolate. Runs from the workspace root.
 //
 //  * `apps/astro_mobile/lib/src/export/` imports no file, temp-directory or
-//    share code (that is ZOD-XLS-011's delivery);
+//    share code (that is the delivery of ZOD-XLS-011, which lives in
+//    `lib/src/export_files/`);
 //  * the app reaches the builders only through `buildExportBytes` (ARCH-1: the
 //    build runs on a background isolate), never `buildExportWorkbook`;
 //  * `shared_export_xlsx` is a runtime dependency of the app.
@@ -121,6 +122,17 @@ void main() {
           isFalse,
           reason: '${f.path} calls buildExportWorkbook',
         );
+      }
+    });
+
+    test('only the backup and the export delivery import the share sheet', () {
+      final allowed = ['/lib/src/backup/', '/lib/src/export_files/'];
+      for (final f in _dartFiles(_appLib)) {
+        final path = f.path.replaceAll('\\', '/');
+        if (importsOf(f.readAsStringSync())
+            .any((u) => u.startsWith('package:share_plus/'))) {
+          expect(allowed.any(path.contains), isTrue, reason: f.path);
+        }
       }
     });
 

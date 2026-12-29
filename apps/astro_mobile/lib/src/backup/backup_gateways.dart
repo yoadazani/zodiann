@@ -1,6 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
-import 'dart:ui' show PlatformDispatcher, Rect;
+import 'dart:ui' show PlatformDispatcher, Rect, Size;
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -19,19 +19,27 @@ final Provider<Future<void> Function(File file)> shareBackupProvider =
             files: [XFile(file.path, mimeType: 'application/json')],
             // iPad needs an anchor for the popover; a point at the middle
             // of the first window is enough.
-            sharePositionOrigin: _windowCentre(),
+            sharePositionOrigin: shareSheetAnchor(),
           ),
         );
       },
     );
 
-Rect? _windowCentre() {
+/// The anchor of the share sheet (the iPad popover needs one): a point at the
+/// middle of the first window, or `null` with no window. Shared by the backup
+/// and the Excel export (ZOD-XLS-011).
+Rect? shareSheetAnchor() {
   final views = PlatformDispatcher.instance.views;
   if (views.isEmpty) return null;
   final view = views.first;
-  final size = view.physicalSize / view.devicePixelRatio;
-  return Rect.fromLTWH(size.width / 2, size.height / 2, 1, 1);
+  return windowCentreOf(view.physicalSize / view.devicePixelRatio);
 }
+
+/// The anchor point for a window of [logicalSize], or `null` when there is no
+/// window.
+Rect? windowCentreOf(Size? logicalSize) => logicalSize == null
+    ? null
+    : Rect.fromLTWH(logicalSize.width / 2, logicalSize.height / 2, 1, 1);
 
 /// Lets the user pick one backup file and returns its text, or `null` when the
 /// picker is cancelled. Throws [BackupFormatException] (`tooLarge`, `notJson`)

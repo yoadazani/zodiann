@@ -122,8 +122,10 @@ void main() {
       () {
         expect(
           appOverrides.length,
-          1,
-          reason: 'only the wheel toast controller (ZOD-NFR-001)',
+          2,
+          reason:
+              'the wheel toast controller (ZOD-NFR-001) and the export '
+              'delivery (ZOD-XLS-011)',
         );
         final bound = ProviderContainer.test(overrides: appOverrides);
         expect(() => bound.read(ephemerisPortProvider), throwsA(anything));

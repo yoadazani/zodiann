@@ -19,7 +19,9 @@ enum ExportSaveOutcome {
   /// The file is ready to be shared.
   saved,
 
-  /// The user closed the save step without saving (EX-6 "canceled").
+  /// The user closed the save step without saving (EX-6 "canceled"). The
+  /// app's delivery has no save dialog, so it never returns this; the state
+  /// stays for a delivery that has one.
   canceled,
 }
 
@@ -28,14 +30,15 @@ enum ExportShareOutcome {
   /// The user chose a target.
   shared,
 
-  /// The user closed the share sheet without choosing. This is not an error
-  /// (EX-7); the Share action is armed again.
+  /// The user closed the share sheet without choosing, or the platform cannot
+  /// say what happened. This is not an error (EX-7); the Share action is armed
+  /// again.
   dismissed,
 }
 
 /// What happens to the built file: saving it and offering it to the system
-/// share sheet (EX-7). This is the seam ZOD-XLS-010 leaves for ZOD-XLS-011,
-/// which writes the temporary file and calls `share_plus`.
+/// share sheet (EX-7). `FileExportDelivery` (ZOD-XLS-011) writes the temporary
+/// file and calls `share_plus`.
 ///
 /// Both methods may throw an `ExportDeliveryException` (or any error, which
 /// the export reports as an unexpected failure); neither may return before the
@@ -49,11 +52,12 @@ abstract interface class ExportDelivery {
   Future<ExportShareOutcome> share(ExportFile file);
 }
 
-/// The delivery until ZOD-XLS-011: it keeps nothing and shows no sheet.
+/// A delivery that keeps nothing and shows no sheet: the default of
+/// [exportDeliveryProvider] in tests and previews.
 ///
 /// **It makes the "Saved" toast claim a file that does not exist, and Share
-/// does nothing.** It must be replaced by ZOD-XLS-011's delivery before any
-/// release (D8 of the ZOD-XLS-010 plan).
+/// does nothing,** so the app never uses it: `appOverrides` binds the real
+/// delivery (`FileExportDelivery`, ZOD-XLS-011).
 final class PendingExportDelivery implements ExportDelivery {
   /// The placeholder.
   const PendingExportDelivery();
@@ -67,9 +71,8 @@ final class PendingExportDelivery implements ExportDelivery {
       ExportShareOutcome.dismissed;
 }
 
-/// The app's [ExportDelivery]. Tests override it.
-///
-/// **Placeholder until ZOD-XLS-011** (see [PendingExportDelivery]): it must not
-/// ship in a release as it is.
+/// The app's [ExportDelivery]. The default is the placeholder
+/// [PendingExportDelivery]; `appOverrides` binds `FileExportDelivery` in the
+/// app (ZOD-XLS-011), and tests override it.
 final Provider<ExportDelivery> exportDeliveryProvider =
     Provider<ExportDelivery>((ref) => const PendingExportDelivery());
