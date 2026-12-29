@@ -154,3 +154,5 @@ Two rounds, reviewer `plan-reviewer`. Owner decision D2 (translate sheet names; 
 - M6 (the `@` placeholder metadata of `xlsDetailsTodayPosition`): applied in Task 1 Step 2. M7 (the mapper must fill `{square}`): applied in Task 2 Step 3.
 
 **Open items:** none needing a user decision. The Hebrew copy needs the owner's review (risk 1); Excel and Google Sheets checks of a Hebrew file stay with the owner (risk 2).
+
+**Implementation record.** Host verification and the independent branch review are in `docs/PROGRESS.md` (Verification, ZOD-XLS-016). LibreOffice was not available, so Review Focus 4 (reading order by eye) was not done and the XML-level tests stand in for it.

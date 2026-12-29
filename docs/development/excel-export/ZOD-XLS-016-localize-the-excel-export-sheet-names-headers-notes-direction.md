@@ -6,7 +6,7 @@
 - **Category:** [Excel Export](../README.md#excel-export) (`excel-export/`)
 - **Phase:** Phase 4
 - **Priority:** Medium
-- **Status:** Implemented (host verified); independent review pending
+- **Status:** Done on the host (no spreadsheet application run yet; Excel and Google Sheets pending, owner)
 - **Scope:** MVP
 
 ## Description
@@ -26,6 +26,7 @@ No direct design reference applies to file content; translated string sourcing f
 ## Acceptance Criteria
 
 - [x] A Hebrew-language export has translated sheet names/headers/notes, RTL sheet direction, but formulas and defined names unchanged from the English export.
+  Verified on the written XML (all three modes). No spreadsheet application has opened a Hebrew file yet: Excel and Google Sheets are pending (owner).
 - [x] The underlying formula syntax is verified identical byte-for-byte between an English and a Hebrew export of the same square (only labels/direction differ).
 
 **Reading of criterion 2 (owner decision, 2026-12-29):** the Square, Cell list and Details sheet names are translated (the Helper stays `Helper`), and the Cell list and Details formulas, the conditional-format and validation formulas and the defined-name targets contain those names. Criterion 2 therefore holds as: identical once the translated sheet names are mapped back to the English ones; the Square sheet's own formulas and the Helper's are identical with no mapping, and the defined names stay `Anchor` and `StepHours`. Verified by `apps/astro_mobile/test/export/localized_export_test.dart`.
