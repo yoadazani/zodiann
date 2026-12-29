@@ -2,6 +2,7 @@
 library;
 
 export 'src/board/square_board.dart';
+export 'src/export/square_export_view.dart';
 export 'src/board/square_cell_labels.dart';
 export 'src/board/square_cell_step.dart';
 export 'src/layout/square_axis_frame.dart';
