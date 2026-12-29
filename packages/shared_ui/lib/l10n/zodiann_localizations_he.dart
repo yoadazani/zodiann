@@ -245,6 +245,15 @@ class ZodiannLocalizationsHe extends ZodiannLocalizations {
   String get actionExportXlsx => 'ייצוא לאקסל';
 
   @override
+  String get actionExportMenuXlsx => 'ייצוא ל-Excel';
+
+  @override
+  String get actionExportMenuCellListCsv => 'ייצוא רשימת תאים (CSV)';
+
+  @override
+  String get actionExportMenuHint => 'אפשרויות ייצוא';
+
+  @override
   String get closeMenu => 'סגירת תפריט';
 
   @override
