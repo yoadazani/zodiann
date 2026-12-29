@@ -38,7 +38,7 @@ enum CellListLabel {
 }
 
 abstract final class CellListLayout {
-  /// The sheet name before ZOD-XLS-016 translates it.
+  /// The English sheet name; ZOD-XLS-016 passes the translated one.
   static const sheetName = 'Cell list';
 
   /// Row 1 holds the headers.

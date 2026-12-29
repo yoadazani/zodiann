@@ -8,9 +8,10 @@ import 'package:shared_ui/shared_ui.dart';
 final _en = lookupZodiannLocalizations(const Locale('en'));
 final _he = lookupZodiannLocalizations(const Locale('he'));
 
-/// Every visible string of [t], so a field added to a text class later is
-/// covered by the checks below only if it is added here (the field list test
-/// fails first).
+/// Every visible string of [t], listed by hand: Dart cannot enumerate the
+/// fields of the package's text classes. A field added to one of them later is
+/// not checked by anything below until it is added here and in the mapper, and
+/// until then its export shows the package default (English) in Hebrew too.
 Map<String, String> _strings(XlsxExportText t) {
   final s = t.squareText;
   final c = t.cellListText;

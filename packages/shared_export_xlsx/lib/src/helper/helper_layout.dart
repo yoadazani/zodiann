@@ -16,7 +16,8 @@ enum HelperColumn {
 
   const HelperColumn(this.header);
 
-  /// The header text (English; localization is ZOD-XLS-016).
+  /// The header text. It stays English in every language: the Helper is a hidden
+  /// sheet the formulas read (L-15, ZOD-XLS-016).
   final String header;
 
   /// The 1-based column number, 1 (`A`) to 7 (`G`).
