@@ -146,3 +146,24 @@ Round 1's findings were confirmed resolved; the Task 3 test-impact list was chec
 | M2 | Minor | A menu action must keep a non-null `onPressed` and its label so the `top_bar_shell_test` assertions hold. | Applied in Task 2. |
 
 No open items beyond those under Risks.
+
+## Implementation record
+
+Built as planned, in four commits on the task branch (builder and isolate bytes; menu on the top-bar action and its strings; controller and shell; device tests), then the review fixes. Deviations from the plan, none of them a change of decision:
+
+- The menu items have their own strings (`actionExportMenuXlsx`, `actionExportMenuCellListCsv`, `actionExportMenuHint`) instead of reusing `actionExportXlsx`, so the Hebrew menu label can read `ייצוא ל-Excel` while the top-bar label stays as it was. The hint is passed to the action as `menuHint`.
+- `top_bar_shell_test.dart` needed no change: its assertions on the Export button (non-null `onPressed`, the label as its name) hold with the menu. `export_button_test.dart` and the two integration tests start the export through the menu; their assertions are unchanged.
+- The widget tests pump fixed frames instead of `pumpAndSettle` once the menu is open with an export running (the indeterminate toast never settles).
+- `export_status_test.dart` (on the phone) had overridden `exportDeliveryProvider` a second time since ZOD-XLS-011 and failed; it now fakes `fileExportDeliveryProvider`, with its assertions unchanged.
+- The plan's LibreOffice check could not run (LibreOffice is not installed on this machine); the CSVs were parsed by an independent strict CSV reader instead, and the Excel and Google Sheets openings stay open for the owner.
+
+## Code review (whole branch, one fresh reviewer, `ca018cff..1eab5b01`)
+
+No Critical and no Important findings. Minor findings:
+
+| # | Finding | Done |
+|---|---|---|
+| 1 | A whole double of 1e15 or more printed with `.0` or an exponent (unreachable from the app: the numbers anchor is always 1). | Applied test-first: whole numbers below 1e21 print without `.0`; `-0` is `0`. |
+| 2 | With the first menu item disabled and the second enabled, nothing took the focus (unreachable today: the app disables both together). | Applied test-first: the first enabled item takes the focus. |
+| 3 | `ZodiannButton` gets no `expanded` argument as `ZodiannIconButton` does; the state is reported through the outer `Semantics` and has a test. | Not changed (cosmetic). |
+| 4 | No test reached a value of 1e15 or more. | Covered by the test added for finding 1. |

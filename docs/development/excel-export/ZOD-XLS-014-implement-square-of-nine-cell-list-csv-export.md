@@ -6,7 +6,7 @@
 - **Category:** [Excel Export](../README.md#excel-export) (`excel-export/`)
 - **Phase:** Phase 3
 - **Priority:** Low
-- **Status:** Not Started
+- **Status:** Implemented, host and phone verified; Excel and Google Sheets checks pending (owner)
 - **Scope:** MVP
 
 ## Description
@@ -35,7 +35,12 @@ No direct design reference applies — CSV is a secondary, data-only export alon
 
 ## Notes
 
-_No additional notes._
+- **Implementation (2026-12-29):** plan `docs/plans/ZOD-XLS-014-square-cell-list-csv-export.md`. The Square screen's Export action now opens a menu ("Export to Excel", "Export cell list (CSV)"); the file is `gann-square-of-nine_<mode>_<size>x<size>_cell-list.csv`, UTF-8 with a byte-order mark, CRLF, RFC 4180 quoting, built on an isolate from the same `SquareSheetInput` as the xlsx, so the date limits are exactly the xlsx's (an anchor before 1900 is refused with the same error toast). `buildCellListSheet` and the xlsx file are unchanged.
+- **Reading of the criterion (no on-screen cell list exists):** "values matching the cell list" is checked against the xlsx Cell list sheet's own cached values (a parity test over the three modes at sizes 3, 9 and 61, anchors from 1900-03-01 on), because the app shows no cell list.
+- **Differences from the Cell list sheet, all decided:** (1) A date is ISO text `yyyy-mm-dd` and a time `HH:mm`, so a spreadsheet cannot read `05.01.2026` as May 1 or January 5 by its locale (the rule of the crossings CSV). (2) The weekday is the true calendar weekday. Excel's 1900 leap-year bug makes the sheet's weekday one day off before 1900-03-01 (serial 1, 1900-01-01, shows Sunday; it was a Monday), so for a grid that ends before serial 60 the two files differ on that column. (3) Headers and labels are English, as the sheet's, until ZOD-XLS-016 translates both through the one `CellListText`.
+- **Position column:** kept, as the task says "same columns". It is the cell's address in the Square sheet of the xlsx export (`SquareLayout.cellRef`), the same text as in the sheet; the CSV contains no Square sheet, so it is not a position in this file.
+- **Verification (see PROGRESS):** host tests and lint; the largest square (61 by 61) in each mode on a physical phone, through the real isolate build and delivery (3,721 data lines each, whole export 221 to 487 ms); the three CSVs written on the host were also read by a strict independent CSV parser. LibreOffice was not available on this machine for the check the plan lists. **Open (owner):** opening the file in Excel and Google Sheets (including Excel in a locale whose list separator is `;`, which opens a comma CSV in one column), so the criterion stays unticked.
+- **Found on the way:** the on-device test `export_status_test.dart` had overridden `exportDeliveryProvider` a second time since ZOD-XLS-011 bound it in the app's own overrides, and failed on the phone; it now fakes `fileExportDeliveryProvider`. Its assertions are unchanged.
 
 ---
 
