@@ -26,7 +26,7 @@
   - `limitReExport` (every mode): label "Changing size or mode", value "The size and the mode can't be changed inside this file. Export again from the app to change them."
   - `limitNoTimeZone` (**date-and-time mode only**, like `step`): label "No time zone", value "This file has no time zone. On days when the clock jumps for daylight saving, a cell may show a different hour than the app."
 - **D4 Time zone row only in date-and-time mode (needs owner confirmation, see open items):** the limit exists only where a time of day exists; the Dates and Numbers sheets have no hour to be wrong. The spec lists the limit without a mode, so the alternative is the row in every mode.
-- **D5 Hebrew wording** is mine and goes to the owner for review, as ZOD-XLS-016's did; it is not final until the owner has read it.
+- **D5 Hebrew wording:** the five Hebrew strings are in `packages/shared_ui/lib/l10n/app_he.arb`, which is their source of truth.
 - **D6 Row order:** `... readingNote, limitReExport, limitNoTimeZone, notAdvice`. English output of the existing rows stays byte-identical except that "Not advice" (and nothing else) moves down by one or two rows.
 
 ## Review Focus
@@ -90,7 +90,6 @@
 ## Risks and open items
 
 - **Needs owner decision (D4):** show the no-time-zone row in date-and-time mode only (recommended), or in every mode.
-- **Owner review (D5):** the Hebrew wording of the five strings.
 - Row shifts in tests are mechanical but wide; the plan relies on `rowOf` and the audits to catch a missed one.
 - The 1900 message also appears for the CSV export; if the owner wants the CSV exempt (a CSV has no 1900 limit) that is a separate behavior change, outside this task.
 - Excel and Google Sheets openings of the new rows are not claimed (owner).

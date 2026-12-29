@@ -1499,14 +1499,14 @@ class ZodiannLocalizationsHe extends ZodiannLocalizations {
 
   @override
   String get xlsDetailsLimitReExport =>
-      'אי אפשר לשנות את הגודל או את המצב בתוך הקובץ. כדי לשנות אותם, ייצאו שוב מהאפליקציה.';
+      'אי אפשר לשנות את הגודל או את המצב בקובץ. כדי לשנות אותם, ייצאו שוב מהאפליקציה.';
 
   @override
   String get xlsDetailsLimitNoTimeZoneLabel => 'ללא אזור זמן';
 
   @override
   String get xlsDetailsLimitNoTimeZone =>
-      'בקובץ אין אזור זמן. בימים שבהם השעון מתקדם או חוזר לאחור (שעון קיץ), תא עשוי להציג שעה אחרת מזו שבאפליקציה.';
+      'בקובץ אין אזור זמן. בימים שבהם מתבצע מעבר בין שעון קיץ לשעון חורף, תא עשוי להציג שעה שונה מזו שמוצגת באפליקציה.';
 
   @override
   String get exportErrorAnchorBefore1900 =>
