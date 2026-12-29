@@ -177,7 +177,7 @@ void main() {
     expect(s.builds.inputs, isEmpty);
     expect(s.delivery.saved, isEmpty);
     expect(s.toast.kind, ZodiannToastKind.error);
-    expect(s.toast.message, _l.exportErrorUnsupported);
+    expect(s.toast.message, _l.exportErrorAnchorBefore1900);
     expect(s.container.read(exportControllerProvider), isFalse);
   });
 

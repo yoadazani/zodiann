@@ -388,6 +388,7 @@ class ExportController extends Notifier<bool> {
   ) {
     final message = switch (failure) {
       ExportFailure.storageFull => l.exportErrorStorage,
+      ExportFailure.anchorBeforeExcelStart => l.exportErrorAnchorBefore1900,
       ExportFailure.unsupported => l.exportErrorUnsupported,
       ExportFailure.unexpected => l.exportErrorUnexpected,
     };
