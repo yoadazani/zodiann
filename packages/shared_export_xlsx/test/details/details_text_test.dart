@@ -35,12 +35,15 @@ void main() {
     },
   );
 
-  test('the limits say re-export and no time zone in plain words (EX limits)', () {
-    const t = DetailsSheetText();
-    expect(t.limitReExport, contains('Export again'));
-    expect(t.limitNoTimeZone, contains('no time zone'));
-    expect(t.limitNoTimeZone, contains('daylight saving'));
-  });
+  test(
+    'the limits say re-export and no time zone in plain words (EX limits)',
+    () {
+      const t = DetailsSheetText();
+      expect(t.limitReExport, contains('Export again'));
+      expect(t.limitNoTimeZone, contains('no time zone'));
+      expect(t.limitNoTimeZone, contains('daylight saving'));
+    },
+  );
 
   test('every field has a label and the helpers read the values', () {
     const t = DetailsSheetText();

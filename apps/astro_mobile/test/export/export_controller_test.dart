@@ -253,25 +253,27 @@ void main() {
     expect(s.container.read(exportControllerProvider), isFalse);
   });
 
-  test('an anchor before 1900 shows its own error, and the others stay generic',
-      () async {
-    final expected = {
-      XlsxExportProblem.anchorBefore1900: _l.exportErrorAnchorBefore1900,
-      XlsxExportProblem.rangeBeyondExcelMax: _l.exportErrorUnsupported,
-      XlsxExportProblem.crossesFebruary1900: _l.exportErrorUnsupported,
-      XlsxExportProblem.stepHoursOutOfRange: _l.exportErrorUnsupported,
-    };
-    for (final e in expected.entries) {
-      final s = _setup();
-      s.build.error = XlsxExportException(e.key, 'x');
-      await _run(s.container);
-      final spec = _only(s.container);
-      expect(spec.kind, ZodiannToastKind.error, reason: e.key.name);
-      expect(spec.message, e.value, reason: e.key.name);
-      expect(spec.dismissLabel, 'Dismiss');
-      expect(s.container.read(exportControllerProvider), isFalse);
-    }
-  });
+  test(
+    'an anchor before 1900 shows its own error, and the others stay generic',
+    () async {
+      final expected = {
+        XlsxExportProblem.anchorBefore1900: _l.exportErrorAnchorBefore1900,
+        XlsxExportProblem.rangeBeyondExcelMax: _l.exportErrorUnsupported,
+        XlsxExportProblem.crossesFebruary1900: _l.exportErrorUnsupported,
+        XlsxExportProblem.stepHoursOutOfRange: _l.exportErrorUnsupported,
+      };
+      for (final e in expected.entries) {
+        final s = _setup();
+        s.build.error = XlsxExportException(e.key, 'x');
+        await _run(s.container);
+        final spec = _only(s.container);
+        expect(spec.kind, ZodiannToastKind.error, reason: e.key.name);
+        expect(spec.message, e.value, reason: e.key.name);
+        expect(spec.dismissLabel, 'Dismiss');
+        expect(s.container.read(exportControllerProvider), isFalse);
+      }
+    },
+  );
 
   group('an anchor before 1900 is refused before any file is built', () {
     ({ProviderContainer container, _Build build, _Delivery delivery}) refused(
@@ -336,8 +338,10 @@ void main() {
       final s = refused(SquareMode.dates, DateTime.utc(1850));
       await _run(s.container, _lHe);
       expect(_only(s.container).message, _lHe.exportErrorAnchorBefore1900);
-      expect(_lHe.exportErrorAnchorBefore1900,
-          isNot(_l.exportErrorAnchorBefore1900));
+      expect(
+        _lHe.exportErrorAnchorBefore1900,
+        isNot(_l.exportErrorAnchorBefore1900),
+      );
     });
   });
 
