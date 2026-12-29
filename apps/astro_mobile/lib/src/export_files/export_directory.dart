@@ -181,7 +181,10 @@ DateTime _createdAt(FileSystemEntity entry) {
 ///   [grace] ago or more, and anything else in the export folder.
 ///
 /// A `share_plus` copy stays only when its name is that of a protected export;
-/// the other export copies go. A backup's copy is never touched.
+/// the other export copies go (an unprotected export of the same file name
+/// shares the copy and keeps it). A backup's copy is never touched. Nothing
+/// schedules the deletion of a protected export once its grace period ends: it
+/// goes with the next export's cleanup or the next wipe.
 ///
 /// The app cannot know when a receiving app has finished reading a shared file,
 /// so [grace] is a conservative window, not a guarantee. Best effort: never
@@ -201,30 +204,35 @@ Future<void> wipeExportFiles(
       return ended != null && at.difference(ended) < grace;
     }
 
-    final keptNames = <String>{};
-    var kept = false;
     try {
       if (await folder.exists()) {
         await for (final entry in folder.list()) {
           try {
-            if (isProtected(entry.path)) {
-              kept = true;
-              if (entry is Directory) {
-                await for (final inner in entry.list()) {
-                  keptNames.add(_lastSegment(inner));
-                }
-              }
-            } else {
+            if (!isProtected(entry.path)) {
               await entry.delete(recursive: true);
             }
           } on Object {
             // One leftover is not worth failing for.
           }
         }
-        if (!kept) await folder.delete(recursive: true);
+        // Not recursive: it fails, harmlessly, when a share or an export
+        // began meanwhile and left something in it.
+        await folder.delete();
       }
     } on Object {
       // A leftover file is not worth failing for.
+    }
+    // What is still in the folder is what is protected (or began during the
+    // wipe): the copies of those files stay.
+    final keptNames = <String>{};
+    try {
+      if (await folder.exists()) {
+        await for (final entry in folder.list(recursive: true)) {
+          if (entry is File) keptNames.add(_lastSegment(entry));
+        }
+      }
+    } on Object {
+      // Nothing to keep.
     }
     await _deleteShareCopies(folder, keptNames);
   } on Object {

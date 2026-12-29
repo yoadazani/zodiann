@@ -100,8 +100,8 @@ final deleteAllDataProvider = Provider<Future<DeleteAllResult> Function()>((
     // never fails the wipe: it is best effort and must not change the timing of
     // the reset below.
     unawaited(_removeExportLeftover(ref.read(backupDirectoryProvider)));
-    // ZOD-XLS-011: so do the Excel export files, except an export a share is using or one
-    // shared less than an hour ago (the receiving app may still read it).
+    // ZOD-XLS-011: so do the Excel export files, except one being shared or
+    // shared less than an hour ago (a receiving app may still read it).
     unawaited(
       wipeExportFiles(
         ref.read(exportDirectoryProvider),

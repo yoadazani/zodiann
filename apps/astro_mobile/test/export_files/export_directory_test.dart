@@ -248,6 +248,33 @@ void main() {
       },
     );
 
+    test('a share that begins while the folder is looked up stays', () async {
+      final file = await exportFile('a', age: const Duration(hours: 1));
+      final copy = await cacheCopy('gann-square-of-nine_a.xlsx');
+      final other = await cacheCopy('gann-square-of-nine_b.xlsx');
+      final tracker = ExportShareTracker(now: () => now);
+      await wipeExportFiles(
+        () async {
+          tracker.begin(file.parent.path);
+          return exports;
+        },
+        tracker,
+        now: () => now,
+      );
+      expect(file.existsSync(), isTrue);
+      expect(copy.existsSync(), isTrue);
+      expect(other.existsSync(), isFalse);
+    });
+
+    test('a stray folder in the export folder goes too', () async {
+      final stray = Directory(join([exports.path, 'old-stuff']))
+        ..createSync(recursive: true);
+      File(join([stray.path, 'x.bin'])).writeAsStringSync('x');
+      await wipe(ExportShareTracker(now: () => now));
+      expect(stray.existsSync(), isFalse);
+      expect(exports.existsSync(), isFalse);
+    });
+
     test('does not wait: it returns while a share is open', () async {
       final file = await exportFile('a');
       final other = await exportFile('b', age: const Duration(hours: 1));
