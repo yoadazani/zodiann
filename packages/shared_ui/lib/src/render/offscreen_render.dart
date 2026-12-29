@@ -1,0 +1,109 @@
+import 'dart:ui' as ui;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/widgets.dart';
+
+/// Renders [widget] off screen, once, into an image of [logicalSize] at
+/// [pixelRatio] (ZOD-XLS-015).
+///
+/// The widget is built in a private tree on a private `BuildOwner` and
+/// `PipelineOwner`, laid out at exactly [logicalSize], painted, and captured
+/// from a `RenderRepaintBoundary`; the tree is unmounted before the future
+/// completes, so no ticker, timer or listener of the widget outlives it. The
+/// caller owns the returned image and must dispose it.
+///
+/// **The tree has no ancestors.** Nothing is inherited from the screen the app
+/// shows: the caller wraps [widget] in what it needs (`Directionality`,
+/// `MediaQuery`, `Localizations`, `Theme`, a `DefaultTextStyle` and background,
+/// a `ProviderScope`...). [view] is only the view the render view reports to
+/// (the app's view; `tester.view` in a test).
+///
+/// Flutter reports build, layout and paint errors instead of throwing them,
+/// and shows an error widget in their place, which would be captured as if it
+/// were the picture. So `FlutterError.onError` is swapped for a collector while
+/// the tree is built and painted, and the first collected error is thrown after
+/// the unmount (a `StateError` wraps one that is not an `Exception`). Collected
+/// errors are not also forwarded to the global handler.
+///
+/// Throws [ArgumentError] for a size or ratio that is not positive and finite.
+/// The build runs on the calling isolate (it is a widget tree); only the pixel
+/// capture is done by the engine.
+Future<ui.Image> renderWidgetToImage({
+  required ui.FlutterView view,
+  required Widget widget,
+  required Size logicalSize,
+  required double pixelRatio,
+}) {
+  if (!(logicalSize.width > 0 && logicalSize.width.isFinite) ||
+      !(logicalSize.height > 0 && logicalSize.height.isFinite)) {
+    throw ArgumentError.value(logicalSize, 'logicalSize', 'must be positive');
+  }
+  if (!(pixelRatio > 0 && pixelRatio.isFinite)) {
+    throw ArgumentError.value(pixelRatio, 'pixelRatio', 'must be positive');
+  }
+  return _render(view, widget, logicalSize, pixelRatio);
+}
+
+Future<ui.Image> _render(
+  ui.FlutterView view,
+  Widget widget,
+  Size logicalSize,
+  double pixelRatio,
+) async {
+  final errors = <FlutterErrorDetails>[];
+  final previous = FlutterError.onError;
+  FlutterError.onError = errors.add;
+
+  final boundary = RenderRepaintBoundary();
+  final renderView = RenderView(
+    view: view,
+    configuration: ViewConfiguration(
+      logicalConstraints: BoxConstraints.tight(logicalSize),
+      physicalConstraints: BoxConstraints.tight(logicalSize * pixelRatio),
+      devicePixelRatio: pixelRatio,
+    ),
+    child: boundary,
+  );
+  final pipeline = PipelineOwner()..rootNode = renderView;
+  final owner = BuildOwner(focusManager: FocusManager());
+  RenderObjectToWidgetElement<RenderBox>? root;
+  ui.Image? image;
+  try {
+    renderView.prepareInitialFrame();
+    root = RenderObjectToWidgetAdapter<RenderBox>(
+      container: boundary,
+      child: widget,
+    ).attachToRenderTree(owner);
+    owner.buildScope(root);
+    owner.finalizeTree();
+    pipeline
+      ..flushLayout()
+      ..flushCompositingBits()
+      ..flushPaint();
+    if (errors.isEmpty) {
+      image = await boundary.toImage(pixelRatio: pixelRatio);
+    }
+  } finally {
+    try {
+      if (root != null) {
+        RenderObjectToWidgetAdapter<RenderBox>(container: boundary)
+            .attachToRenderTree(owner, root);
+        owner.buildScope(root);
+        owner.finalizeTree();
+      }
+    } on Object catch (error, stack) {
+      errors.add(FlutterErrorDetails(exception: error, stack: stack));
+    }
+    pipeline.rootNode = null;
+    renderView.dispose();
+    owner.focusManager.dispose();
+    FlutterError.onError = previous;
+  }
+  if (errors.isNotEmpty) {
+    image?.dispose();
+    final error = errors.first.exception;
+    throw error is Exception ? error : StateError('$error');
+  }
+  return image!;
+}
