@@ -4,10 +4,14 @@ import 'package:flutter/semantics.dart' show FocusSemanticEvent;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_export_xlsx/shared_export_xlsx.dart'
+    show ImageExportFormat;
 import 'package:shared_ui/shared_ui.dart';
 
 import '../app_version.dart';
 import '../export/export_controller.dart';
+import '../export/image/export_theme_dialog.dart';
+import '../export/image/image_export_renderer.dart' show ImageExportTarget;
 import '../storage/storage_failure_banner.dart';
 import '../toast/toast.dart';
 import 'active_route.dart';
@@ -117,18 +121,60 @@ class _AppShellState extends ConsumerState<AppShell> {
                                 .runCellListCsv(l),
                           ),
                   ),
+                  ..._imageMenuItems(l, ImageExportTarget.square, exporting),
                 ],
               ),
             ],
-            AppRoute.wheel ||
-            AppRoute.saved ||
-            AppRoute.settings ||
-            AppRoute.about => const [],
+            AppRoute.wheel => [
+              ZodiannTopBarAction(
+                icon: ZodiannIcons.download,
+                label: l.actionExport,
+                variant: ZodiannButtonVariant.primary,
+                // A menu of image formats (ZOD-XLS-015); both items are off
+                // while an export runs, which disables the action itself.
+                onPressed: null,
+                menuHint: l.actionExportMenuHint,
+                menu: _imageMenuItems(l, ImageExportTarget.wheel, exporting),
+              ),
+            ],
+            AppRoute.saved || AppRoute.settings || AppRoute.about => const [],
           },
         ),
       ),
       body: ToastLayer(child: StorageFailureBanner(child: widget.child)),
     );
+  }
+
+  /// The two image items of an Export menu (ZOD-XLS-015): each asks which
+  /// theme the image is drawn in, then exports the main panel of [target].
+  List<ZodiannTopBarMenuItem> _imageMenuItems(
+    ZodiannLocalizations l,
+    ImageExportTarget target,
+    bool exporting,
+  ) => [
+    ZodiannTopBarMenuItem(
+      label: l.actionExportMenuImagePng,
+      onPressed: exporting
+          ? null
+          : () => unawaited(_exportImage(l, target, ImageExportFormat.png)),
+    ),
+    ZodiannTopBarMenuItem(
+      label: l.actionExportMenuPdf,
+      onPressed: exporting
+          ? null
+          : () => unawaited(_exportImage(l, target, ImageExportFormat.pdf)),
+    ),
+  ];
+
+  Future<void> _exportImage(
+    ZodiannLocalizations l,
+    ImageExportTarget target,
+    ImageExportFormat format,
+  ) async {
+    final controller = ref.read(exportControllerProvider.notifier);
+    final theme = await showExportThemeDialog(context);
+    if (theme == null || !mounted) return;
+    await controller.runImage(l, target, theme, format);
   }
 
   /// Opens the drawer. Its panel resolves the localizations and the active

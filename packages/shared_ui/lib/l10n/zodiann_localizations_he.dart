@@ -254,6 +254,34 @@ class ZodiannLocalizationsHe extends ZodiannLocalizations {
   String get actionExportMenuHint => 'אפשרויות ייצוא';
 
   @override
+  String get actionExport => 'ייצוא';
+
+  @override
+  String get actionExportMenuImagePng => 'ייצוא תמונה (PNG)';
+
+  @override
+  String get actionExportMenuPdf => 'ייצוא כ-PDF';
+
+  @override
+  String get exportThemeTitle => 'ערכת נושא לייצוא';
+
+  @override
+  String get exportThemeMessage =>
+      'בחרו איך התמונה תיראה, בלי קשר למה שהאפליקציה מציגה.';
+
+  @override
+  String get exportThemeLight => 'בהירה';
+
+  @override
+  String get exportThemeDark => 'כהה';
+
+  @override
+  String get exportThemeConfirm => 'ייצוא';
+
+  @override
+  String get exportThemeCancel => 'ביטול';
+
+  @override
   String get closeMenu => 'סגירת תפריט';
 
   @override
