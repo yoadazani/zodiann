@@ -1,4 +1,5 @@
 import 'cells.dart';
+import 'formula_policy.dart';
 import 'namespaces.dart';
 import 'styles.dart';
 import 'xml_text.dart';
@@ -7,9 +8,27 @@ const _declaration = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
 
 final _illegalSheetNameChars = RegExp(r'[\\/?*\[\]:]');
 
+/// The formula as written: without a leading `=`, escaped. In a debug or test
+/// build a formula outside the EX-16 allow-list is an [AssertionError]
+/// (release builds do not check; the audit test covers the written bytes).
 String _formulaText(String formula) {
   final f = formula.trimLeft();
-  return xmlEscape(f.startsWith('=') ? f.substring(1) : f);
+  final text = f.startsWith('=') ? f.substring(1) : f;
+  _assertAllowed(text);
+  return xmlEscape(text);
+}
+
+String _validationBound(String formula) {
+  _assertAllowed(formula);
+  return xmlEscape(formula);
+}
+
+void _assertAllowed(String formula) {
+  assert(
+    formulaViolations(formula).isEmpty,
+    'EX-16: formula $formula leaves the allow-list: '
+    '${formulaViolations(formula)}',
+  );
 }
 
 /// The width Excel gives a column that has none (Calibri 11).
@@ -358,8 +377,8 @@ final class XlsxSheet {
           'errorTitle="${xmlEscapeAttribute(protectXstring(v.errorTitle))}" '
           'error="${xmlEscapeAttribute(protectXstring(v.error))}" '
           'sqref="${xmlEscapeAttribute(v.range)}">'
-          '<formula1>${xmlEscape(v.formula1)}</formula1>'
-          '<formula2>${xmlEscape(v.formula2)}</formula2>'
+          '<formula1>${_validationBound(v.formula1)}</formula1>'
+          '<formula2>${_validationBound(v.formula2)}</formula2>'
           '</dataValidation>',
         );
       }
