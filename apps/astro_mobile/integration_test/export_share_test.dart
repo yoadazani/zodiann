@@ -69,6 +69,18 @@ void main() {
           (w is ZodiannIconButton && w.semanticLabel == l.actionExportXlsx),
     );
 
+    /// Opens the Export menu (ZOD-XLS-014) and chooses the Excel item.
+    Future<void> startExport() async {
+      await tester.tap(exportControl());
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.tap(
+        find.descendant(
+          of: find.byType(MenuItemButton),
+          matching: find.text(l.actionExportMenuXlsx),
+        ),
+      );
+    }
+
     Future<void> until(
       bool Function() done,
       String what, {
@@ -82,7 +94,7 @@ void main() {
     }
 
     await until(() => exportControl().evaluate().isNotEmpty, 'Export');
-    await tester.tap(exportControl());
+    await startExport();
     await until(
       () =>
           toasts().isNotEmpty &&

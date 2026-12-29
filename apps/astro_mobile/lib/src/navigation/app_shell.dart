@@ -94,11 +94,30 @@ class _AppShellState extends ConsumerState<AppShell> {
                 icon: ZodiannIcons.download,
                 label: l.actionExportXlsx,
                 variant: ZodiannButtonVariant.primary,
-                onPressed: exporting
-                    ? null
-                    : () => unawaited(
-                        ref.read(exportControllerProvider.notifier).run(l),
-                      ),
+                // The action opens a menu (ZOD-XLS-014); both items are off
+                // while an export runs, which disables the action itself.
+                onPressed: null,
+                menuHint: l.actionExportMenuHint,
+                menu: [
+                  ZodiannTopBarMenuItem(
+                    label: l.actionExportMenuXlsx,
+                    onPressed: exporting
+                        ? null
+                        : () => unawaited(
+                            ref.read(exportControllerProvider.notifier).run(l),
+                          ),
+                  ),
+                  ZodiannTopBarMenuItem(
+                    label: l.actionExportMenuCellListCsv,
+                    onPressed: exporting
+                        ? null
+                        : () => unawaited(
+                            ref
+                                .read(exportControllerProvider.notifier)
+                                .runCellListCsv(l),
+                          ),
+                  ),
+                ],
               ),
             ],
             AppRoute.wheel ||

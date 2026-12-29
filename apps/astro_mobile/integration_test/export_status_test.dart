@@ -101,6 +101,18 @@ void main() {
           : (w as ZodiannIconButton).onPressed;
     }
 
+    /// Opens the Export menu (ZOD-XLS-014) and chooses the Excel item.
+    Future<void> startExport() async {
+      await tester.tap(exportControl());
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.tap(
+        find.descendant(
+          of: find.byType(MenuItemButton),
+          matching: find.text(l.actionExportMenuXlsx),
+        ),
+      );
+    }
+
     Future<void> until(bool Function() done, String what) async {
       final waited = Stopwatch()..start();
       while (!done()) {
@@ -132,7 +144,7 @@ void main() {
     );
     delivery.outcomes.add(ExportSaveOutcome.saved);
     expect(onPressed(), isNotNull);
-    await tester.tap(exportControl());
+    await startExport();
     await tester.pump();
     expect(toasts().single.spec.kind, ZodiannToastKind.progress);
     expect(toasts().single.spec.progress, isNull);
@@ -158,7 +170,7 @@ void main() {
 
     // 2. The user closes the save step: canceled.
     delivery.outcomes.add(ExportSaveOutcome.canceled);
-    await tester.tap(exportControl());
+    await startExport();
     await until(
       () =>
           toasts().isNotEmpty &&
@@ -173,7 +185,7 @@ void main() {
     delivery.outcomes.add(
       const ExportDeliveryException(ExportFailure.storageFull),
     );
-    await tester.tap(exportControl());
+    await startExport();
     await until(
       () =>
           toasts().isNotEmpty &&
