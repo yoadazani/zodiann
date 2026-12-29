@@ -1,7 +1,6 @@
 // ZOD-XLS-015: the dialog that asks which theme the exported image is drawn in.
 import 'package:astro_mobile/src/export/image/export_theme_dialog.dart';
 import 'package:astro_mobile/src/localization/app_localizations_delegates.dart';
-import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';

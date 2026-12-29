@@ -4,7 +4,6 @@ import 'dart:typed_data';
 
 import 'package:astro_core/astro_core.dart';
 import 'package:astro_mobile/src/app.dart';
-import 'package:astro_mobile/src/export/export_controller.dart';
 import 'package:astro_mobile/src/export/export_delivery.dart';
 import 'package:astro_mobile/src/export/image/image_export_renderer.dart';
 import 'package:astro_mobile/src/navigation/app_route.dart';
