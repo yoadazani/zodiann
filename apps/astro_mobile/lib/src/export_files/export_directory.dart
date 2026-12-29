@@ -16,12 +16,22 @@ const String exportFilePrefix = 'gann-square-of-nine_';
 /// (`crossingExportFileName`, ZOD-XLS-013).
 const String crossingExportFilePrefix = 'gann-degree-crossings_';
 
-/// Whether [name] is the name of an exported file: one of the two prefixes and
-/// `.xlsx` or `.csv`. A backup's copy and any other file are not.
+/// The start of the name of every exported wheel image
+/// (`wheelImageFileName`, ZOD-XLS-015). The Square's images use
+/// [exportFilePrefix].
+const String wheelExportFilePrefix = 'gann-zodiac-wheel_';
+
+/// Whether [name] is the name of an exported file: one of the three prefixes
+/// and `.xlsx`, `.csv`, `.png` or `.pdf`. A backup's copy and any other file
+/// are not.
 bool isExportFileName(String name) =>
     (name.startsWith(exportFilePrefix) ||
-        name.startsWith(crossingExportFilePrefix)) &&
-    (name.endsWith('.xlsx') || name.endsWith('.csv'));
+        name.startsWith(crossingExportFilePrefix) ||
+        name.startsWith(wheelExportFilePrefix)) &&
+    (name.endsWith('.xlsx') ||
+        name.endsWith('.csv') ||
+        name.endsWith('.png') ||
+        name.endsWith('.pdf'));
 
 /// Where the export files are written: the `zodiann-export` folder of the app's
 /// temporary directory, never under `share_plus` (that plugin clears its own

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
 
 import 'localization/app_locale_provider.dart';
+import 'localization/app_localizations_delegates.dart';
 import 'navigation/app_router.dart';
 import 'navigation/warm_link.dart';
 import 'restore/last_state_saver.dart';
@@ -36,10 +37,7 @@ class ZodiannApp extends ConsumerWidget {
         // Not the generated ZodiannLocalizations.localizationsDelegates: it
         // lists flutter_localizations' deprecated delegates, which register a
         // different MaterialLocalizations type than material_ui's widgets read.
-        localizationsDelegates: const [
-          ZodiannLocalizations.delegate,
-          ...GlobalMaterialLocalizations.delegates,
-        ],
+        localizationsDelegates: appLocalizationsDelegates,
         // Generated from the ARB files with English first, so Flutter's default
         // resolution falls back to it (L-2).
         supportedLocales: ZodiannLocalizations.supportedLocales,

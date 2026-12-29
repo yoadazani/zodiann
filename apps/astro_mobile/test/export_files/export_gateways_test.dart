@@ -41,8 +41,14 @@ void main() {
     });
 
     test('a png and a pdf file', () {
-      expect(exportMimeType('/t/gann-zodiac-wheel_20261229-0905_dark.png'), 'image/png');
-      expect(exportMimeType('/t/gann-square-of-nine_dates_9x9_light.PDF'), 'application/pdf');
+      expect(
+        exportMimeType('/t/gann-zodiac-wheel_20261229-0905_dark.png'),
+        'image/png',
+      );
+      expect(
+        exportMimeType('/t/gann-square-of-nine_dates_9x9_light.PDF'),
+        'application/pdf',
+      );
     });
 
     test('a csv file', () {

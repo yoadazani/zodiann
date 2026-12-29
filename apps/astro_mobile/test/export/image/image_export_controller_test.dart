@@ -10,7 +10,11 @@ import 'package:astro_mobile/src/toast/toast.dart';
 import 'package:feature_square/feature_square.dart'
     show squareClockProvider, squareStateProvider, squareTimeZoneProvider;
 import 'package:feature_wheel/feature_wheel.dart'
-    show wheelClockProvider, wheelEphemerisProvider, wheelStateProvider, wheelTimeZoneProvider;
+    show
+        wheelClockProvider,
+        wheelEphemerisProvider,
+        wheelStateProvider,
+        wheelTimeZoneProvider;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart' show Locale;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -38,12 +42,15 @@ class _Port implements EphemerisPort {
 }
 
 class _Renders {
-  final calls = <({
-    ImageExportTarget target,
-    ExportImageTheme theme,
-    ImageExportFormat format,
-    Locale locale,
-  })>[];
+  final calls =
+      <
+        ({
+          ImageExportTarget target,
+          ExportImageTheme theme,
+          ImageExportFormat format,
+          Locale locale,
+        })
+      >[];
   Completer<Uint8List>? gate;
   Object? error;
 
@@ -148,20 +155,23 @@ void main() {
     );
   });
 
-  test('the renderer is asked for the chosen target, theme and format', () async {
-    final s = _setup();
-    await s.run(
-      ImageExportTarget.square,
-      ExportImageTheme.light,
-      ImageExportFormat.png,
-      l: _he,
-    );
-    final call = s.renders.calls.single;
-    expect(call.target, ImageExportTarget.square);
-    expect(call.theme, ExportImageTheme.light);
-    expect(call.format, ImageExportFormat.png);
-    expect(call.locale.languageCode, 'he');
-  });
+  test(
+    'the renderer is asked for the chosen target, theme and format',
+    () async {
+      final s = _setup();
+      await s.run(
+        ImageExportTarget.square,
+        ExportImageTheme.light,
+        ImageExportFormat.png,
+        l: _he,
+      );
+      final call = s.renders.calls.single;
+      expect(call.target, ImageExportTarget.square);
+      expect(call.theme, ExportImageTheme.light);
+      expect(call.format, ImageExportFormat.png);
+      expect(call.locale.languageCode, 'he');
+    },
+  );
 
   test('shows preparing with the name, then saved with Share', () async {
     final s = _setup();
@@ -200,21 +210,24 @@ void main() {
     await first;
   });
 
-  test('a renderer that fails ends as the error toast, with nothing saved', () async {
-    final s = _setup();
-    s.renders.error = StateError('render failed');
-    final reported = <FlutterErrorDetails>[];
-    final previous = FlutterError.onError;
-    FlutterError.onError = reported.add;
-    addTearDown(() => FlutterError.onError = previous);
-    await s.run(
-      ImageExportTarget.wheel,
-      ExportImageTheme.light,
-      ImageExportFormat.pdf,
-    );
-    expect(s.delivery.saved, isEmpty);
-    expect(s.toast.message, _en.exportErrorUnexpected);
-    expect(reported, hasLength(1));
-    expect(s.container.read(exportControllerProvider), isFalse);
-  });
+  test(
+    'a renderer that fails ends as the error toast, with nothing saved',
+    () async {
+      final s = _setup();
+      s.renders.error = StateError('render failed');
+      final reported = <FlutterErrorDetails>[];
+      final previous = FlutterError.onError;
+      FlutterError.onError = reported.add;
+      addTearDown(() => FlutterError.onError = previous);
+      await s.run(
+        ImageExportTarget.wheel,
+        ExportImageTheme.light,
+        ImageExportFormat.pdf,
+      );
+      expect(s.delivery.saved, isEmpty);
+      expect(s.toast.message, _en.exportErrorUnexpected);
+      expect(reported, hasLength(1));
+      expect(s.container.read(exportControllerProvider), isFalse);
+    },
+  );
 }

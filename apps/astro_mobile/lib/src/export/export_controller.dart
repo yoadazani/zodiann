@@ -15,6 +15,9 @@ import 'package:feature_wheel/feature_wheel.dart'
         wheelCrossingSearchProvider,
         wheelStateProvider,
         wheelTimeZoneProvider;
+
+import 'dart:ui' show Locale, PlatformDispatcher;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gann_core/gann_core.dart'
@@ -27,14 +30,19 @@ import 'package:shared_export_xlsx/shared_export_xlsx.dart'
         buildCellListCsvBytes,
         buildCrossingTableBytes,
         buildExportBytes,
+        ExportImageTheme,
+        ImageExportFormat,
         cellListCsvFileName,
         crossingExportFileName,
-        exportFileName;
+        exportFileName,
+        squareImageFileName,
+        wheelImageFileName;
 import 'package:shared_ui/shared_ui.dart';
 
 import '../toast/toast.dart';
 import 'export_delivery.dart';
 import 'export_failure.dart';
+import 'image/image_export_renderer.dart';
 
 /// Builds the `.xlsx` bytes of [input]. The default is `buildExportBytes`, which
 /// runs the build on a background isolate (ARCH-1); tests override it.
@@ -134,6 +142,48 @@ class ExportController extends Notifier<bool> {
           () => builder(snapshot.input),
         );
       });
+
+  /// Exports an image of [target]'s main panel as a PNG or a one-page PDF,
+  /// drawn in [theme] whatever theme the app shows (ZOD-XLS-015). Same
+  /// guarantees as [run]. The image is rendered by the [imageRendererProvider]
+  /// from the state read now; a render that fails ends as the "unexpected"
+  /// error toast and saves nothing.
+  Future<void> runImage(
+    ZodiannLocalizations l,
+    ImageExportTarget target,
+    ExportImageTheme theme,
+    ImageExportFormat format,
+  ) => _runJob(l, 'while exporting the screen image', () {
+    final renderer = ref.read(imageRendererProvider);
+    final container = ref.container;
+    final locale = Locale(l.localeName);
+    final view = PlatformDispatcher.instance.views.first;
+    final name = switch (target) {
+      ImageExportTarget.wheel => wheelImageFileName(
+        localWallClock(
+          ref.read(wheelStateProvider).moment,
+          ref.read(wheelTimeZoneProvider),
+        ),
+        theme,
+        format,
+      ),
+      ImageExportTarget.square => () {
+        final square = ref.read(squareStateProvider);
+        return squareImageFileName(square.mode, square.size, theme, format);
+      }(),
+    };
+    return _ExportJob(
+      name,
+      () => renderer(
+        target: target,
+        theme: theme,
+        format: format,
+        container: container,
+        locale: locale,
+        view: view,
+      ),
+    );
+  });
 
   /// What both Square exports read before their first `await`: the screen's
   /// state as the file's input, in the device zone, at the clock's "now".
