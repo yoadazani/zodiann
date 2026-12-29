@@ -1,9 +1,9 @@
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:material_ui/material_ui.dart' show Theme;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show Theme;
 import 'package:shared_ui/shared_ui.dart';
 
 Future<Uint8List> _pixels(WidgetTester tester, ui.Image image) async {
@@ -74,6 +74,41 @@ void main() {
     final px = await _pixels(tester, image);
     expect(_at(px, 20, 10, 10), [255, 0, 0, 255]);
     image.dispose();
+  });
+
+  testWidgets('fitHeight takes the height the content needs, up to the size', (
+    tester,
+  ) async {
+    Future<ui.Image> render(double contentHeight, double maxHeight) async =>
+        (await tester.runAsync(
+          () => renderWidgetToImage(
+            view: tester.view,
+            widget: Directionality(
+              textDirection: TextDirection.ltr,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Flexible(
+                    child: SizedBox(
+                      width: 10,
+                      height: contentHeight,
+                      child: const ColoredBox(color: Color(0xFF00FF00)),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            logicalSize: Size(10, maxHeight),
+            pixelRatio: 2,
+            fitHeight: true,
+          ),
+        ))!;
+    final short = await render(6, 100);
+    expect((short.width, short.height), (20, 12));
+    short.dispose();
+    final capped = await render(300, 100);
+    expect((capped.width, capped.height), (20, 200));
+    capped.dispose();
   });
 
   testWidgets('lays the widget out at the given logical size', (tester) async {

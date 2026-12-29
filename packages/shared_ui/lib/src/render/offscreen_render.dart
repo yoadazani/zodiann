@@ -25,6 +25,9 @@ import 'package:flutter/widgets.dart';
 /// the unmount (a `StateError` wraps one that is not an `Exception`). Collected
 /// errors are not also forwarded to the global handler.
 ///
+/// With [fitHeight] the image is [logicalSize]'s width wide and as tall as the
+/// widget needs, at most [logicalSize]'s height.
+///
 /// Throws [ArgumentError] for a size or ratio that is not positive and finite.
 /// The build runs on the calling isolate (it is a widget tree); only the pixel
 /// capture is done by the engine.
@@ -33,6 +36,7 @@ Future<ui.Image> renderWidgetToImage({
   required Widget widget,
   required Size logicalSize,
   required double pixelRatio,
+  bool fitHeight = false,
 }) {
   if (!(logicalSize.width > 0 && logicalSize.width.isFinite) ||
       !(logicalSize.height > 0 && logicalSize.height.isFinite)) {
@@ -41,7 +45,7 @@ Future<ui.Image> renderWidgetToImage({
   if (!(pixelRatio > 0 && pixelRatio.isFinite)) {
     throw ArgumentError.value(pixelRatio, 'pixelRatio', 'must be positive');
   }
-  return _render(view, widget, logicalSize, pixelRatio);
+  return _render(view, widget, logicalSize, pixelRatio, fitHeight);
 }
 
 Future<ui.Image> _render(
@@ -49,17 +53,27 @@ Future<ui.Image> _render(
   Widget widget,
   Size logicalSize,
   double pixelRatio,
+  bool fitHeight,
 ) async {
   final errors = <FlutterErrorDetails>[];
   final previous = FlutterError.onError;
   FlutterError.onError = errors.add;
 
+  // The width is always exact. The height is exact too, unless the caller
+  // asked for the content's own: then it is at most [logicalSize]'s.
+  final constraints = fitHeight
+      ? BoxConstraints(
+          minWidth: logicalSize.width,
+          maxWidth: logicalSize.width,
+          maxHeight: logicalSize.height,
+        )
+      : BoxConstraints.tight(logicalSize);
   final boundary = RenderRepaintBoundary();
   final renderView = RenderView(
     view: view,
     configuration: ViewConfiguration(
-      logicalConstraints: BoxConstraints.tight(logicalSize),
-      physicalConstraints: BoxConstraints.tight(logicalSize * pixelRatio),
+      logicalConstraints: constraints,
+      physicalConstraints: constraints * pixelRatio,
       devicePixelRatio: pixelRatio,
     ),
     child: boundary,
