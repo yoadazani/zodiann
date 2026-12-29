@@ -115,4 +115,11 @@ Verdict: **Approve after corrections.** No Critical findings; D1 confirmed true 
 
 Open for the owner: D4 (no-time-zone row in date-and-time mode only, recommended, or every mode); D5 (Hebrew wording).
 
-Round 2: pending.
+### Round 2 (focused, revision `c1558f68`)
+
+Verdict: **Approve.** No Critical or Important findings; all round 1 findings confirmed applied; the reviewer recounted the fields and confirmed 11, 11 and 13 (its own 12 and 14 were wrong). No stale wording found.
+
+- M-a (Minor, applied by this note): the `notAdvice` row in `details_layout_test.dart` moves from row 10 to 11 (numbers and dates) and from row 11 to 13 (date-and-time), the last row in each. The existing `rowOf` assertions follow the new order.
+- M-b (Minor): "three limits" is consistent (two Details rows plus the 1900 toast); no change.
+
+Open for the owner: D4 and D5 (above).
