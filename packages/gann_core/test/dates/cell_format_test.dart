@@ -3,6 +3,7 @@ import 'package:test/test.dart';
 
 void main() {
   formatCellNumberTests();
+  monthFirstTests();
   group('formatCellDate (d.m.yy)', () {
     final cases = {
       DateTime.utc(2022, 1, 4): '4.1.22',
@@ -72,6 +73,34 @@ void formatCellNumberTests() {
     test('rejects numbers below 1', () {
       expect(() => formatCellNumber(0), throwsArgumentError);
       expect(() => formatCellNumber(-1), throwsArgumentError);
+    });
+  });
+}
+
+void monthFirstTests() {
+  group('formatCellDate monthFirst (m.d.yy, L-12)', () {
+    test('swaps the order, keeps dots, no leading zero, two-digit year', () {
+      expect(
+        formatCellDate(DateTime.utc(2024, 1, 4), monthFirst: true),
+        '1.4.24',
+      );
+      expect(
+        formatCellDate(DateTime.utc(2005, 1, 5), monthFirst: true),
+        '1.5.05',
+      );
+      expect(
+        formatCellDate(DateTime.utc(2024, 11, 14), monthFirst: true),
+        '11.14.24',
+      );
+    });
+    test('the default stays day-first', () {
+      expect(formatCellDate(DateTime.utc(2024, 1, 4)), '4.1.24');
+    });
+    test('a non-UTC date still throws', () {
+      expect(
+        () => formatCellDate(DateTime(2026), monthFirst: true),
+        throwsArgumentError,
+      );
     });
   });
 }
