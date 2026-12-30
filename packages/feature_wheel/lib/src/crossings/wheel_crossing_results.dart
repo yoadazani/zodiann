@@ -8,7 +8,6 @@ import 'package:shared_ui/shared_ui.dart';
 import '../canvas/sign_element.dart';
 import '../table/glyph_cells.dart';
 import '../time/wheel_clock.dart';
-import '../time/wheel_time_format.dart';
 import 'crossing_filter.dart';
 import 'crossing_row.dart';
 
@@ -153,10 +152,9 @@ class _DateAndTime extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = Theme.of(context).extension<ZodiannSurfaces>()!;
-    final hebrew = Localizations.localeOf(context).languageCode == 'he';
-    final date = formatWallDate(wall, hebrew: hebrew);
+    final date = DateFormatRule.of(context).formatDate(wall);
     // Passed by variable, not as a literal (L-8).
-    final time = '  ${formatWallTime(wall)}';
+    final time = '  ${DateFormatRule.of(context).formatTime(wall)}';
     return _Whole(
       TextSpan(
         text: date,
@@ -229,13 +227,13 @@ class _ListRow extends StatelessWidget {
                   children: [
                     _Whole(
                       TextSpan(
-                        text: formatWallDate(wall, hebrew: hebrew),
+                        text: DateFormatRule.of(context).formatDate(wall),
                         style: when,
                       ),
                     ),
                     _Whole(
                       TextSpan(
-                        text: formatWallTime(wall),
+                        text: DateFormatRule.of(context).formatTime(wall),
                         style: when.copyWith(color: s.text2),
                       ),
                     ),

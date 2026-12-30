@@ -2,6 +2,7 @@ import 'package:astro_core/astro_core.dart' show Crossing;
 import 'package:feature_wheel/feature_wheel.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fake_port.dart';
@@ -25,6 +26,7 @@ Future<ValueNotifier<Locale>> pumpFilters(
   Size window = const Size(1440, 900),
   double? width,
   double textScale = 1,
+  ValueListenable<DateOrder>? order,
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = window;
@@ -53,7 +55,13 @@ Future<ValueNotifier<Locale>> pumpFilters(
           builder: (context, child) => MediaQuery(
             data: MediaQuery.of(context)
                 .copyWith(textScaler: TextScaler.linear(textScale)),
-            child: child!,
+            child: order == null
+                ? child!
+                : ValueListenableBuilder<DateOrder>(
+                    valueListenable: order,
+                    builder: (context, value, _) =>
+                        DateOrderScope(order: value, child: child!),
+                  ),
           ),
           home: Material(
             child: SingleChildScrollView(

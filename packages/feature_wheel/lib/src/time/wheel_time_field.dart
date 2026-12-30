@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart'
 import 'package:shared_ui/shared_ui.dart'
     show
         ZodiannButton,
+        DateFormatRule,
         ZodiannButtonVariant,
         ZodiannIcons,
         ZodiannLocalizations,
@@ -51,13 +52,11 @@ class _WheelTimeFieldState extends ConsumerState<WheelTimeField> {
   /// What is wrong with the typed text, or null.
   ParsedMomentResult? _failure;
 
-  bool get _hebrew => Localizations.localeOf(context).languageCode == 'he';
+  /// The rule last seen; a different one discards typed text (ZOD-L10-010, D6).
+  DateFormatRule? _rule;
 
-  String _format(DateTime moment) => formatWheelMoment(
-    moment,
-    ref.read(wheelTimeZoneProvider),
-    hebrew: _hebrew,
-  );
+  String _format(DateTime moment) =>
+      formatWheelMoment(moment, ref.read(wheelTimeZoneProvider), rule: _rule!);
 
   @override
   void initState() {
@@ -78,8 +77,18 @@ class _WheelTimeFieldState extends ConsumerState<WheelTimeField> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    // The language or the zone may have changed.
-    _syncText();
+    final rule = DateFormatRule.of(context);
+    final changed = _rule != null && _rule != rule;
+    _rule = rule;
+    // The language or the order changed: typed text was written under the old
+    // rule, so it is dropped and the held moment shows in the new one, even in
+    // a focused field while playing (D6). Other dependency changes (text scale,
+    // the zone) keep what is typed.
+    if (changed) {
+      _showMoment();
+    } else {
+      _syncText();
+    }
   }
 
   @override
@@ -118,7 +127,7 @@ class _WheelTimeFieldState extends ConsumerState<WheelTimeField> {
     final result = parseWheelMoment(
       _controller.text,
       ref.read(wheelTimeZoneProvider),
-      hebrew: _hebrew,
+      rule: _rule!,
     );
     if (result is ParsedMoment) {
       ref.read(wheelStateProvider.notifier).setMoment(result.utc);
@@ -176,18 +185,17 @@ class _WheelTimeFieldState extends ConsumerState<WheelTimeField> {
     );
     if (time == null || !mounted) return;
     // The same path as typed text: format the chosen fields, then read them.
-    _controller.text = formatWallClock(
+    _controller.text = _rule!.formatDateTime(
       DateTime.utc(date.year, date.month, date.day, time.hour, time.minute),
-      hebrew: _hebrew,
     );
     _commit();
   }
 
   String _errorText(ZodiannLocalizations l10n) {
-    final hebrew = _hebrew;
+    final rule = _rule!;
     return switch (_failure) {
       MalformedMoment() => l10n.wheelTimeErrorFormat(
-        formatWallClock(DateTime.utc(2026, 11, 9, 12), hebrew: hebrew),
+        rule.formatDateTime(DateTime.utc(2026, 11, 9, 12)),
       ),
       NonexistentLocalTime() => l10n.wheelTimeErrorSkipped,
       // The range's ends as the zone's wall clock, so the message agrees with
@@ -195,7 +203,7 @@ class _WheelTimeFieldState extends ConsumerState<WheelTimeField> {
       MomentOutsideSupportedRange() => wheelRangeMessage(
         l10n,
         ref.read(wheelTimeZoneProvider),
-        hebrew: hebrew,
+        rule: rule,
       ),
       _ => '',
     };

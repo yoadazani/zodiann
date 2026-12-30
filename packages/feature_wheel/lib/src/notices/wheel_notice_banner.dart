@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:gann_core/gann_core.dart' show LocalTimeZone;
 import 'package:shared_ui/shared_ui.dart'
     show
+        DateFormatRule,
         ZodiannBanner,
         ZodiannBannerVariant,
         ZodiannIcons,
@@ -31,12 +32,12 @@ class WheelNoticeBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = ZodiannLocalizations.of(context);
-    final hebrew = Localizations.localeOf(context).languageCode == 'he';
+    final rule = DateFormatRule.of(context);
     final message = switch (notice) {
       WheelOutsideSupportedNotice() => wheelRangeMessage(
         l10n,
         zone,
-        hebrew: hebrew,
+        rule: rule,
       ),
       WheelDataUnavailableNotice() => l10n.rangeDataUnavailable,
       WheelDeltaTForecastNotice() => l10n.deltaTForecastBanner,

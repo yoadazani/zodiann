@@ -6,7 +6,6 @@ import 'package:shared_ui/shared_ui.dart';
 
 import '../state/wheel_state.dart';
 import '../time/wheel_clock.dart';
-import '../time/wheel_time_format.dart';
 import 'crossing_date_field.dart';
 import 'crossing_filter.dart';
 
@@ -38,16 +37,16 @@ class _WheelCrossingFiltersState extends ConsumerState<WheelCrossingFilters> {
   bool _badFrom = false;
   bool _badTo = false;
 
-  Locale? _locale;
+  DateFormatRule? _rule;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final locale = Localizations.localeOf(context);
-    final changed = _locale != null && _locale != locale;
-    _locale = locale;
+    final rule = DateFormatRule.of(context);
+    final changed = _rule != null && _rule != rule;
+    _rule = rule;
     if (!changed) return;
-    // The date fields rewrite their text in the new format, so no text is bad.
+    // The date fields rewrite their text in the new rule (D6), so no text is bad.
     _badFrom = false;
     _badTo = false;
     // The state cannot be changed while dependencies are being resolved.
@@ -95,8 +94,8 @@ class _WheelCrossingFiltersState extends ConsumerState<WheelCrossingFilters> {
     DateTime from,
     DateTime to,
   ) {
-    final hebrew = _locale!.languageCode == 'he';
-    String format(DateTime date) => formatWallDate(date, hebrew: hebrew);
+    final rule = _rule!;
+    String format(DateTime date) => rule.formatDate(date);
     final zone = ref.read(wheelTimeZoneProvider);
     final bounds = crossingDateBounds(zone);
     bool outside(DateTime date) =>

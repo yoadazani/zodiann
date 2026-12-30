@@ -33,7 +33,11 @@ Future<MutableClock> pumpTimePanel(
   double width = 560,
   Brightness brightness = Brightness.dark,
   Widget Function(Widget panel)? wrap,
+  ValueNotifier<DateOrder>? order,
+  ValueNotifier<Locale>? language,
 }) async {
+  final lang = language ?? ValueNotifier<Locale>(locale);
+  if (language == null) addTearDown(lang.dispose);
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = size;
   addTearDown(tester.view.reset);
@@ -53,33 +57,42 @@ Future<MutableClock> pumpTimePanel(
         ),
         deviceZoneNameProvider.overrideWithValue(zoneName),
       ],
-      child: MaterialApp(
-        theme: ZodiannTheme.porcelain,
-        darkTheme: ZodiannTheme.graphite,
-        themeMode: brightness == Brightness.dark
-            ? ThemeMode.dark
-            : ThemeMode.light,
-        locale: locale,
-        localizationsDelegates: const [
-          ZodiannLocalizations.delegate,
-          ...GlobalMaterialLocalizations.delegates,
-        ],
-        supportedLocales: ZodiannLocalizations.supportedLocales,
-        builder: (context, child) => Theme(
-          data: withZodiannScript(
-            Theme.of(context),
-            ZodiannScript.forLocale(Localizations.localeOf(context)),
+      child: ValueListenableBuilder<Locale>(
+        valueListenable: lang,
+        builder: (context, currentLocale, _) => MaterialApp(
+          theme: ZodiannTheme.porcelain,
+          darkTheme: ZodiannTheme.graphite,
+          themeMode: brightness == Brightness.dark
+              ? ThemeMode.dark
+              : ThemeMode.light,
+          locale: currentLocale,
+          localizationsDelegates: const [
+            ZodiannLocalizations.delegate,
+            ...GlobalMaterialLocalizations.delegates,
+          ],
+          supportedLocales: ZodiannLocalizations.supportedLocales,
+          builder: (context, child) => Theme(
+            data: withZodiannScript(
+              Theme.of(context),
+              ZodiannScript.forLocale(Localizations.localeOf(context)),
+            ),
+            child: order == null
+                ? child!
+                : ValueListenableBuilder<DateOrder>(
+                    valueListenable: order,
+                    builder: (context, value, _) =>
+                        DateOrderScope(order: value, child: child!),
+                  ),
           ),
-          child: child!,
-        ),
-        home: Material(
-          child: Align(
-            alignment: AlignmentDirectional.topStart,
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: SizedBox(
-                width: width,
-                child: wrap != null ? wrap(panel) : panel,
+          home: Material(
+            child: Align(
+              alignment: AlignmentDirectional.topStart,
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: SizedBox(
+                  width: width,
+                  child: wrap != null ? wrap(panel) : panel,
+                ),
               ),
             ),
           ),

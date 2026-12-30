@@ -2,7 +2,6 @@ import 'package:astro_core/astro_core.dart' show BodyMotion, Crossing;
 import 'package:gann_core/gann_core.dart' show LocalTimeZone, localWallClock;
 import 'package:shared_ui/shared_ui.dart';
 
-import '../time/wheel_time_format.dart';
 import 'crossing_filter.dart';
 import 'crossing_row.dart';
 
@@ -10,7 +9,7 @@ import 'crossing_row.dart';
 /// headers of the on-screen table and a row of text per crossing, written with
 /// the formatters the on-screen rows use, so the text is the same.
 ///
-/// The date and time cell is the table's (`dd/MM/yyyy  HH:mm`, or
+/// The date and time cell is the table's (`dd/MM/yyyy  HH:mm`, `MM/dd/yyyy  HH:mm` in English month-first, or
 /// `d.M.yyyy  HH:mm` when [hebrew]). The motion is the word, with `℞` before
 /// it for a retrograde and the node's mean motion, as the table marks it.
 ///
@@ -19,7 +18,7 @@ import 'crossing_row.dart';
   List<Crossing> crossings,
   ZodiannLocalizations l10n,
   LocalTimeZone zone, {
-  required bool hebrew,
+  required DateFormatRule rule,
 }) {
   final headers = [
     l10n.crossingsColumnDateTime,
@@ -33,7 +32,7 @@ import 'crossing_row.dart';
     final wall = localWallClock(crossingDisplayInstant(crossing), zone);
     final position = crossingPosition(crossing);
     rows.add([
-      '${formatWallDate(wall, hebrew: hebrew)}  ${formatWallTime(wall)}',
+      '${rule.formatDate(wall)}  ${rule.formatTime(wall)}',
       l10n.bodyName(crossing.body),
       l10n.signName(position.sign),
       wholeDegree(position.degree),

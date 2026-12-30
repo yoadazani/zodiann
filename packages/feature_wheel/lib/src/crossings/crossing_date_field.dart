@@ -2,10 +2,9 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart' show showDatePicker;
 import 'package:shared_ui/shared_ui.dart'
-    show ZodiannIcons, ZodiannLocalizations, ZodiannTextField;
+    show DateFormatRule, ZodiannIcons, ZodiannLocalizations, ZodiannTextField;
 
 import '../time/wheel_clock.dart';
-import '../time/wheel_time_format.dart';
 import 'crossing_filter.dart';
 
 /// One date of the degree-crossings filter (ZOD-WHL-020): typed text, or the
@@ -44,7 +43,7 @@ class CrossingDateField extends ConsumerStatefulWidget {
 class _CrossingDateFieldState extends ConsumerState<CrossingDateField> {
   final TextEditingController _controller = TextEditingController();
   final FocusNode _focus = FocusNode();
-  bool? _hebrew;
+  DateFormatRule? _rule;
 
   @override
   void initState() {
@@ -55,9 +54,9 @@ class _CrossingDateFieldState extends ConsumerState<CrossingDateField> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final hebrew = Localizations.localeOf(context).languageCode == 'he';
-    if (hebrew == _hebrew) return;
-    _hebrew = hebrew;
+    final rule = DateFormatRule.of(context);
+    if (rule == _rule) return;
+    _rule = rule;
     _rewrite();
   }
 
@@ -76,15 +75,16 @@ class _CrossingDateFieldState extends ConsumerState<CrossingDateField> {
     super.dispose();
   }
 
-  void _rewrite() =>
-      _controller.text = formatWallDate(widget.value, hebrew: _hebrew!);
+  void _rewrite() => _controller.text = _rule!.formatDate(widget.value);
 
   void _onFocus() {
     if (!_focus.hasFocus) _commit();
   }
 
-  void _commit() =>
-      widget.onCommitted(parseWallDate(_controller.text, hebrew: _hebrew!));
+  void _commit() {
+    final f = _rule!.parseDate(_controller.text);
+    widget.onCommitted(f == null ? null : DateTime.utc(f.year, f.month, f.day));
+  }
 
   Future<void> _pick() async {
     final bounds = crossingDateBounds(ref.read(wheelTimeZoneProvider));
@@ -100,7 +100,7 @@ class _CrossingDateFieldState extends ConsumerState<CrossingDateField> {
       lastDate: local(bounds.last),
     );
     if (date == null || !mounted) return;
-    _controller.text = formatWallDate(date, hebrew: _hebrew!);
+    _controller.text = _rule!.formatDate(date);
     _commit();
   }
 

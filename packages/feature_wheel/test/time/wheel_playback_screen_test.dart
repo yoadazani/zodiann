@@ -93,8 +93,11 @@ Future<void> _focusField(WidgetTester tester) async {
   expect(_fieldFocused(tester), isTrue);
 }
 
-String _shown(DateTime moment) =>
-    formatWheelMoment(moment, FixedOffsetTimeZone(120), hebrew: false);
+String _shown(DateTime moment) => formatWheelMoment(
+  moment,
+  FixedOffsetTimeZone(120),
+  rule: const DateFormatRule(hebrew: false),
+);
 
 void main() {
   setUpAll(loadWheelMediumFonts);
