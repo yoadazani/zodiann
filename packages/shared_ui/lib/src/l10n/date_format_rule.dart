@@ -77,15 +77,16 @@ final class DateFormatRule {
     l.localeName,
   ).format(wall);
 
-  // Built once. The gap between the date and the time is any whitespace (a tab
-  // or a non-breaking space from a paste or a keyboard counts as a space).
+  // Built once. The gap between the date and the time is spaces, tabs or
+  // non-breaking spaces (a paste or a keyboard may give a tab or a no-break
+  // space), never a line break.
   static final _heDate = RegExp(r'^(\d{1,2})\.(\d{1,2})\.(\d{4})$');
   static final _enDate = RegExp(r'^(\d{1,2})/(\d{1,2})/(\d{4})$');
   static final _heDateTime = RegExp(
-    r'^(\d{1,2})\.(\d{1,2})\.(\d{4})\s+(\d{1,2}):(\d{2})$',
+    r'^(\d{1,2})\.(\d{1,2})\.(\d{4})[ \t\u00A0]+(\d{1,2}):(\d{2})$',
   );
   static final _enDateTime = RegExp(
-    r'^(\d{1,2})/(\d{1,2})/(\d{4})\s+(\d{1,2}):(\d{2})$',
+    r'^(\d{1,2})/(\d{1,2})/(\d{4})[ \t\u00A0]+(\d{1,2}):(\d{2})$',
   );
 
   RegExp get _dateRe => hebrew ? _heDate : _enDate;
