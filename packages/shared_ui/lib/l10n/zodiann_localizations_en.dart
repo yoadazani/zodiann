@@ -162,6 +162,53 @@ class ZodiannLocalizationsEn extends ZodiannLocalizations {
   String get settingsPanelWheelComputation => 'Wheel and computation';
 
   @override
+  String get settingsLanguageLabel => 'Language';
+
+  @override
+  String get settingsLanguageSystem => 'System';
+
+  @override
+  String get settingsLanguageHebrew => 'עברית';
+
+  @override
+  String get settingsLanguageEnglish => 'English';
+
+  @override
+  String get settingsDateOrderLabel => 'Date order in English';
+
+  @override
+  String get settingsDateOrderHint => 'Hebrew always uses day.month.year';
+
+  @override
+  String get settingsDateOrderDmy => 'Day/month/year';
+
+  @override
+  String get settingsDateOrderMdy => 'Month/day/year';
+
+  @override
+  String get settingsTimeFormatLabel => 'Time format';
+
+  @override
+  String get settingsTimeFormatValue => '24-hour, in both languages';
+
+  @override
+  String get settingsTimeZoneLabel => 'Time zone';
+
+  @override
+  String get settingsTimeZoneHint =>
+      '4-hour steps are measured in absolute time';
+
+  @override
+  String settingsTimeZoneValue(String zone, String offset) {
+    return 'Device, $zone ($offset)';
+  }
+
+  @override
+  String settingsTimeZoneValueNoName(String offset) {
+    return 'Device ($offset)';
+  }
+
+  @override
   String get settingsThemeLabel => 'Theme';
 
   @override

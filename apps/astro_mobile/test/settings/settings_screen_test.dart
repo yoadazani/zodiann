@@ -177,7 +177,8 @@ void main() {
   testWidgets('the page scrolls when taller than the viewport', (tester) async {
     await _pump(tester, 390, height: 300);
     final before = _panel(tester, 0).top;
-    await tester.drag(find.byType(SettingsPanel).first, const Offset(0, -150));
+    // From the page margin, so the drag never starts on a control.
+    await tester.dragFrom(const Offset(4, 150), const Offset(0, -150));
     await tester.pump();
     expect(_panel(tester, 0).top, lessThan(before));
   });

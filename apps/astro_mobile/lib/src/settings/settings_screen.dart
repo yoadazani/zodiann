@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
 
 import 'appearance_panel.dart';
+import 'language_region_panel.dart';
 import 'settings_panel.dart';
 import 'square_defaults_panel.dart';
 import 'your_data_panel.dart';
@@ -11,8 +12,8 @@ import 'your_data_panel.dart';
 ///
 /// Start column: Language and region, Appearance, Square defaults, Your data.
 /// End column: Wheel and computation. One column keeps the same order. The
-/// Language and region and Wheel and computation rows arrive with ZOD-SET-002
-/// and 006; until then each shows its head only. The screen draws no title:
+/// Wheel and computation rows arrive with ZOD-SET-006; until then it shows its
+/// head only. The screen draws no title:
 /// the top bar does (`screenSettingsTitle`).
 class SettingsScreen extends StatelessWidget {
   /// The screen.
@@ -31,10 +32,7 @@ class SettingsScreen extends StatelessWidget {
     final breakpoint = ZodiannBreakpoint.forWidth(width);
     final phone = breakpoint == ZodiannBreakpoint.phone;
 
-    final language = SettingsPanel(
-      title: l.settingsPanelLanguageRegion,
-      children: const [],
-    );
+    const language = LanguageRegionPanel();
     const appearance = AppearancePanel();
     const squareDefaults = SquareDefaultsPanel();
     const yourData = YourDataPanel();

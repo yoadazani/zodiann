@@ -402,6 +402,90 @@ abstract class ZodiannLocalizations {
   /// **'Wheel and computation'**
   String get settingsPanelWheelComputation;
 
+  /// Label of the language row in the Language and region panel; also the screen-reader name of its System, Hebrew, English control (kit.js language).
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get settingsLanguageLabel;
+
+  /// Language option that follows the device language (kit.js system).
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get settingsLanguageSystem;
+
+  /// Language option for Hebrew, always written in Hebrew, in both languages (the mock).
+  ///
+  /// In en, this message translates to:
+  /// **'עברית'**
+  String get settingsLanguageHebrew;
+
+  /// Language option for English, always written in English, in both languages (the mock).
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get settingsLanguageEnglish;
+
+  /// Label of the date-order row in the Language and region panel; also the screen-reader name of its control (kit.js dateOrder).
+  ///
+  /// In en, this message translates to:
+  /// **'Date order in English'**
+  String get settingsDateOrderLabel;
+
+  /// Hint under the date-order row: Hebrew ignores the setting (L-12; in the mock only, the Hebrew text approved by the owner 2026-12-30).
+  ///
+  /// In en, this message translates to:
+  /// **'Hebrew always uses day.month.year'**
+  String get settingsDateOrderHint;
+
+  /// Date-order option: day, month, year (kit.js dmy).
+  ///
+  /// In en, this message translates to:
+  /// **'Day/month/year'**
+  String get settingsDateOrderDmy;
+
+  /// Date-order option: month, day, year (kit.js mdy).
+  ///
+  /// In en, this message translates to:
+  /// **'Month/day/year'**
+  String get settingsDateOrderMdy;
+
+  /// Label of the read-only time-format row (kit.js timeFormat).
+  ///
+  /// In en, this message translates to:
+  /// **'Time format'**
+  String get settingsTimeFormatLabel;
+
+  /// Value of the time-format row: times are 24-hour in both languages (L-13; kit.js h24).
+  ///
+  /// In en, this message translates to:
+  /// **'24-hour, in both languages'**
+  String get settingsTimeFormatValue;
+
+  /// Label of the read-only time-zone row (kit.js timeZone).
+  ///
+  /// In en, this message translates to:
+  /// **'Time zone'**
+  String get settingsTimeZoneLabel;
+
+  /// Hint under the time-zone row (in the mock only; the Hebrew text approved by the owner 2026-12-30).
+  ///
+  /// In en, this message translates to:
+  /// **'4-hour steps are measured in absolute time'**
+  String get settingsTimeZoneHint;
+
+  /// Value of the time-zone row (kit.js deviceTz, whose fixed text is the example). {zone} is the IANA name, {offset} the offset in force now; the caller isolates both left to right.
+  ///
+  /// In en, this message translates to:
+  /// **'Device, {zone} ({offset})'**
+  String settingsTimeZoneValue(String zone, String offset);
+
+  /// The same value when the device does not report a zone name (the Hebrew text approved by the owner 2026-12-30).
+  ///
+  /// In en, this message translates to:
+  /// **'Device ({offset})'**
+  String settingsTimeZoneValueNoName(String offset);
+
   /// Label of the theme row in the Appearance panel; also the screen-reader name of its System, Dark, Light control (kit.js theme).
   ///
   /// In en, this message translates to:

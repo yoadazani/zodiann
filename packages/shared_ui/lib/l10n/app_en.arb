@@ -200,6 +200,78 @@
   "@settingsPanelWheelComputation": {
     "description": "Title of the Wheel and computation panel on the Settings screen (kit.js wheelSettings)."
   },
+  "settingsLanguageLabel": "Language",
+  "@settingsLanguageLabel": {
+    "description": "Label of the language row in the Language and region panel; also the screen-reader name of its System, Hebrew, English control (kit.js language)."
+  },
+  "settingsLanguageSystem": "System",
+  "@settingsLanguageSystem": {
+    "description": "Language option that follows the device language (kit.js system)."
+  },
+  "settingsLanguageHebrew": "עברית",
+  "@settingsLanguageHebrew": {
+    "description": "Language option for Hebrew, always written in Hebrew, in both languages (the mock)."
+  },
+  "settingsLanguageEnglish": "English",
+  "@settingsLanguageEnglish": {
+    "description": "Language option for English, always written in English, in both languages (the mock)."
+  },
+  "settingsDateOrderLabel": "Date order in English",
+  "@settingsDateOrderLabel": {
+    "description": "Label of the date-order row in the Language and region panel; also the screen-reader name of its control (kit.js dateOrder)."
+  },
+  "settingsDateOrderHint": "Hebrew always uses day.month.year",
+  "@settingsDateOrderHint": {
+    "description": "Hint under the date-order row: Hebrew ignores the setting (L-12; in the mock only, the Hebrew text approved by the owner 2026-12-30)."
+  },
+  "settingsDateOrderDmy": "Day/month/year",
+  "@settingsDateOrderDmy": {
+    "description": "Date-order option: day, month, year (kit.js dmy)."
+  },
+  "settingsDateOrderMdy": "Month/day/year",
+  "@settingsDateOrderMdy": {
+    "description": "Date-order option: month, day, year (kit.js mdy)."
+  },
+  "settingsTimeFormatLabel": "Time format",
+  "@settingsTimeFormatLabel": {
+    "description": "Label of the read-only time-format row (kit.js timeFormat)."
+  },
+  "settingsTimeFormatValue": "24-hour, in both languages",
+  "@settingsTimeFormatValue": {
+    "description": "Value of the time-format row: times are 24-hour in both languages (L-13; kit.js h24)."
+  },
+  "settingsTimeZoneLabel": "Time zone",
+  "@settingsTimeZoneLabel": {
+    "description": "Label of the read-only time-zone row (kit.js timeZone)."
+  },
+  "settingsTimeZoneHint": "4-hour steps are measured in absolute time",
+  "@settingsTimeZoneHint": {
+    "description": "Hint under the time-zone row (in the mock only; the Hebrew text approved by the owner 2026-12-30)."
+  },
+  "settingsTimeZoneValue": "Device, {zone} ({offset})",
+  "@settingsTimeZoneValue": {
+    "description": "Value of the time-zone row (kit.js deviceTz, whose fixed text is the example). {zone} is the IANA name, {offset} the offset in force now; the caller isolates both left to right.",
+    "placeholders": {
+      "zone": {
+        "type": "String",
+        "example": "Asia/Jerusalem"
+      },
+      "offset": {
+        "type": "String",
+        "example": "UTC+2"
+      }
+    }
+  },
+  "settingsTimeZoneValueNoName": "Device ({offset})",
+  "@settingsTimeZoneValueNoName": {
+    "description": "The same value when the device does not report a zone name (the Hebrew text approved by the owner 2026-12-30).",
+    "placeholders": {
+      "offset": {
+        "type": "String",
+        "example": "UTC+2"
+      }
+    }
+  },
   "settingsThemeLabel": "Theme",
   "@settingsThemeLabel": {
     "description": "Label of the theme row in the Appearance panel; also the screen-reader name of its System, Dark, Light control (kit.js theme)."

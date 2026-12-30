@@ -88,7 +88,7 @@ void main() {
 
   void sizeView(WidgetTester tester) {
     tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(1400, 1000);
+    tester.view.physicalSize = const Size(1400, 1600);
     addTearDown(tester.view.reset);
     handle = tester.ensureSemantics();
   }

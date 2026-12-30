@@ -162,6 +162,53 @@ class ZodiannLocalizationsHe extends ZodiannLocalizations {
   String get settingsPanelWheelComputation => 'גלגל וחישוב';
 
   @override
+  String get settingsLanguageLabel => 'שפה';
+
+  @override
+  String get settingsLanguageSystem => 'מערכת';
+
+  @override
+  String get settingsLanguageHebrew => 'עברית';
+
+  @override
+  String get settingsLanguageEnglish => 'English';
+
+  @override
+  String get settingsDateOrderLabel => 'סדר התאריך באנגלית';
+
+  @override
+  String get settingsDateOrderHint =>
+      'בעברית, סדר התאריך הוא תמיד יום.חודש.שנה';
+
+  @override
+  String get settingsDateOrderDmy => 'יום/חודש/שנה';
+
+  @override
+  String get settingsDateOrderMdy => 'חודש/יום/שנה';
+
+  @override
+  String get settingsTimeFormatLabel => 'תבנית שעה';
+
+  @override
+  String get settingsTimeFormatValue => '24 שעות, בשתי השפות';
+
+  @override
+  String get settingsTimeZoneLabel => 'אזור זמן';
+
+  @override
+  String get settingsTimeZoneHint => 'מרווחים של 4 שעות מחושבים לפי זמן מוחלט';
+
+  @override
+  String settingsTimeZoneValue(String zone, String offset) {
+    return 'המכשיר, $zone ($offset)';
+  }
+
+  @override
+  String settingsTimeZoneValueNoName(String offset) {
+    return 'המכשיר ($offset)';
+  }
+
+  @override
   String get settingsThemeLabel => 'ערכת נושא';
 
   @override
