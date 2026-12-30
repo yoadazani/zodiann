@@ -6,13 +6,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gann_core/gann_core.dart' show SquareConfig;
 import 'package:shared_storage/shared_storage.dart';
 
-import '../localization/app_locale_provider.dart';
 import '../localization/device_locales_provider.dart';
 import '../localization/language.dart';
+import '../localization/language_choice_provider.dart';
 import '../saved/save_current_square.dart' show squareIdGeneratorProvider;
 import '../saved/saved_squares_provider.dart';
 import '../restore/last_state_codec.dart' show lastScreenKey, lastStateKeyNames;
 import '../restore/last_state_restore.dart';
+import '../settings/date_order_store.dart';
 import '../settings/square_defaults_store.dart';
 import '../storage/settings_store_provider.dart';
 import '../storage/settings_write_queue.dart';
@@ -261,14 +262,18 @@ class ImportSession {
     final deviceLocales = _ref.read(deviceLocalesProvider);
     final theme = await loadThemeMode(store);
     final defaults = await loadSquareDefaults(store);
-    final language = await loadOrDetectLanguage(
+    final language = await loadLanguageStart(
       store: store,
       deviceLocales: deviceLocales,
     );
+    final dateOrder = await loadDateOrder(store);
     // No await from here: the new state is applied as one step.
     _ref.read(themeModeProvider.notifier).replaceWith(theme);
     _ref.read(squareDefaultsSettingProvider.notifier).replaceWith(defaults);
-    _ref.read(appLocaleProvider.notifier).set(language);
+    _ref
+        .read(languageChoiceProvider.notifier)
+        .replaceWith(language.choice, language.locale);
+    _ref.read(dateOrderProvider.notifier).replaceWith(dateOrder);
     if (replaced) {
       // Dropped first: invalidating a screen state that was never built does
       // not take its startup record (ZOD-DAT-007, D4).

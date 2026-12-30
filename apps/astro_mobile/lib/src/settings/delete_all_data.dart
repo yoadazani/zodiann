@@ -10,15 +10,17 @@ import 'package:shared_ui/shared_ui.dart';
 
 import '../backup/backup_directory.dart';
 import '../export_files/export_directory.dart';
-import '../localization/app_locale_provider.dart';
 import '../localization/device_locales_provider.dart';
 import '../localization/language.dart';
+import '../localization/language_choice.dart';
+import '../localization/language_choice_provider.dart';
 import '../restore/last_state_restore.dart';
 import '../storage/settings_store_provider.dart';
 import '../storage/settings_write_queue.dart';
 import '../storage/square_store_provider.dart';
 import '../storage/storage_failure.dart';
 import '../theme/theme_mode_provider.dart';
+import 'date_order_store.dart';
 import 'square_defaults_store.dart';
 
 /// How "Delete all data" ended (ZOD-DAT-008).
@@ -82,6 +84,7 @@ final deleteAllDataProvider = Provider<Future<DeleteAllResult> Function()>((
   Future<DeleteAllResult> wipe() async {
     final theme = ref.read(themeModeProvider.notifier);
     final defaults = ref.read(squareDefaultsSettingProvider.notifier);
+    final dateOrder = ref.read(dateOrderProvider.notifier);
     final settingsStore = ref.read(settingsStoreProvider);
     final squareStore = ref.read(squareStoreProvider);
     final reporter = ref.read(storageFailureReporterProvider);
@@ -150,18 +153,15 @@ final deleteAllDataProvider = Provider<Future<DeleteAllResult> Function()>((
       if (settingsCleared) {
         // The language first, so the reset below is applied as one step.
         var deviceLocales = const <Locale>[];
-        Locale language;
+        ({LanguageChoice choice, Locale locale}) language;
         try {
           // Read again, not the first wipe's value: the phone's language can
           // change while the app runs.
           ref.invalidate(deviceLocalesProvider);
           deviceLocales = ref.read(deviceLocalesProvider);
           language = settingsStore == null
-              ? resolveDeviceLanguage(
-                  deviceLocales,
-                  ZodiannLocalizations.supportedLocales,
-                )
-              : await loadOrDetectLanguage(
+              ? _detected(deviceLocales)
+              : await loadLanguageStart(
                   store: settingsStore,
                   deviceLocales: deviceLocales,
                 );
@@ -169,15 +169,15 @@ final deleteAllDataProvider = Provider<Future<DeleteAllResult> Function()>((
           // A bug, not a storage failure: still show a first-launch language.
           languageBug = error;
           languageBugStack = stack;
-          language = resolveDeviceLanguage(
-            deviceLocales,
-            ZodiannLocalizations.supportedLocales,
-          );
+          language = _detected(deviceLocales);
         }
         // No await from here: the reset is applied as one step.
         theme.reset();
         defaults.reset();
-        ref.read(appLocaleProvider.notifier).set(language);
+        dateOrder.reset();
+        ref
+            .read(languageChoiceProvider.notifier)
+            .reset(language.choice, language.locale);
         // Dropped first: invalidating a screen state that was never built does
         // not take its startup record (ZOD-DAT-007, D4).
         ref.read(lastStateRestoreProvider).discard();
@@ -216,4 +216,14 @@ Future<void> _removeExportLeftover(
   } on Object {
     // No temporary directory to look in: nothing to delete.
   }
+}
+
+/// The first-launch language when nothing could be read: the device language,
+/// as a concrete choice (what a first launch saves).
+({LanguageChoice choice, Locale locale}) _detected(List<Locale> deviceLocales) {
+  final locale = resolveDeviceLanguage(
+    deviceLocales,
+    ZodiannLocalizations.supportedLocales,
+  );
+  return (choice: concreteChoiceFor(locale), locale: locale);
 }

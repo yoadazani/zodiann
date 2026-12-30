@@ -235,6 +235,24 @@ void main() {
         BackupProblem.invalid,
       ),
     );
+    test(
+      'language and dateOrder are owned keys: system and mdy are accepted',
+      () {
+        final file = BackupFile(
+          exportedAt: DateTime.utc(2026),
+          settings: const {'language': 'system', 'dateOrder': 'mdy'},
+          squares: const [],
+        );
+        expect(BackupFile.decode(file.encode()).settings, file.settings);
+      },
+    );
+    test(
+      'an owned dateOrder holding a number',
+      () => expect(
+        _problemOf(_valid(settings: {'dateOrder': 3})),
+        BackupProblem.invalid,
+      ),
+    );
     test('more than 100 squares', () {
       final squares = [for (var i = 0; i < 101; i++) _square('s$i').toJson()];
       expect(

@@ -74,6 +74,12 @@ void main() {
     expect(back.exportedAt, DateTime.utc(2026, 12, 22, 23, 59));
   });
 
+  test('a saved date order is in the file (no key allow-list)', () async {
+    settings.values['dateOrder'] = 'mdy';
+    await make().read(exportBackupProvider)();
+    expect(BackupFile.decode(sharedText.single).settings['dateOrder'], 'mdy');
+  });
+
   test('the file is named with the UTC date', () async {
     await make().read(exportBackupProvider)();
     expect(
