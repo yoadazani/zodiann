@@ -3,8 +3,6 @@ import 'dart:math' show Random;
 import 'package:feature_square/feature_square.dart'
     show
         SquareState,
-        formatAnchorDate,
-        formatAnchorDateTime,
         squareClockProvider,
         squareConfigFromState,
         squareStateProvider;
@@ -48,17 +46,19 @@ String _randomId() {
 
 /// The suggested name for [state]: the mode, then the anchor's date (Dates) or
 /// date and time (Date and time) on its own wall clock, or the size (Numbers).
-/// The date follows the app's language, as the Square screen's anchor field does.
+/// The date is in the language and English date order in force when it is saved,
+/// as the Square screen's anchor field shows it, and stays so afterwards: the name
+/// is stored, editable text (ZOD-L10-010).
 String defaultSquareName(
   SquareState state,
   ZodiannLocalizations l, {
-  required bool hebrew,
+  required DateFormatRule rule,
 }) => switch (state.mode) {
   SquareMode.numbers => '${l.squareModeNumbers} ${l.savedSizeMeta(state.size)}',
   SquareMode.dates =>
-    '${l.squareModeDates} ${formatAnchorDate(state.anchor.wallClock, hebrew: hebrew)}',
+    '${l.squareModeDates} ${rule.formatDate(state.anchor.wallClock)}',
   SquareMode.datetime =>
-    '${l.squareModeDateTime} ${formatAnchorDateTime(state.anchor.wallClock, hebrew: hebrew)}',
+    '${l.squareModeDateTime} ${rule.formatDateTime(state.anchor.wallClock)}',
 };
 
 /// What pressing "Save current square" does (ZOD-DAT-002; DATA-2, UC10).
@@ -96,11 +96,11 @@ Future<void> _run(Ref ref, BuildContext context) async {
     }
     if (!context.mounted) return;
     final l = ZodiannLocalizations.of(context);
-    final hebrew = Localizations.localeOf(context).languageCode == 'he';
+    final rule = DateFormatRule.of(context);
     final name = await showZodiannDialog<String>(
       context,
       builder: (_) => SaveSquareDialog(
-        initialName: defaultSquareName(state, l, hebrew: hebrew),
+        initialName: defaultSquareName(state, l, rule: rule),
       ),
     );
     if (name == null) return;

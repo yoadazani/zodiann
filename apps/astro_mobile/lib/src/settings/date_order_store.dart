@@ -13,7 +13,8 @@ import '../storage/settings_write_queue.dart';
 /// [loadDateOrder] are the only reader and writer. ZOD-SET-007 (`UserSettings`)
 /// must reuse them and stop [DateOrderController] writing the key itself in the
 /// same change, so the order is never stored twice. The key is a backup key
-/// (`BackupFile`); ZOD-L10-010 applies the order to every displayed date.
+/// (`BackupFile`); `DateFormatRule` (ZOD-L10-010) applies the order to every
+/// displayed date.
 const SettingsKey<String> dateOrderKey = SettingsKey<String>('dateOrder');
 
 /// The value saved for [order].
@@ -50,10 +51,10 @@ final Provider<DateOrder> initialDateOrderProvider = Provider<DateOrder>(
 );
 
 /// The English date order the user chose (L-12). Hebrew ignores it: the date
-/// utility of ZOD-L10-010 decides that, not this setting.
+/// rule (`DateFormatRule`, ZOD-L10-010) decides that, not this setting.
 ///
 /// **App-level, not a feature contract** (ARCH-3): feature packages receive the
-/// order as an input from the app (ZOD-L10-010 decides how).
+/// order through `DateOrderScope`, which `ZodiannApp` fills from this provider.
 final class DateOrderController extends Notifier<DateOrder> {
   @override
   DateOrder build() => ref.read(initialDateOrderProvider);

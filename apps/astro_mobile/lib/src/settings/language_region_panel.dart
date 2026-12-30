@@ -22,7 +22,7 @@ import 'settings_value.dart';
 /// Choosing a language re-renders the running app at once, with no restart, and
 /// saves the choice (`languageChoiceProvider`, L-3). The date order is stored
 /// only: Hebrew always shows day.month.year (L-12, the hint says so) and the
-/// one date utility of ZOD-L10-010 applies the rule everywhere. The time
+/// date-format rule (`DateFormatRule`, ZOD-L10-010) applies it everywhere. The time
 /// format and the time zone are statements, not settings: times are 24-hour in
 /// both languages (L-13), and cells are shown in the device's zone (NFR-A3).
 class LanguageRegionPanel extends ConsumerWidget {

@@ -4,6 +4,7 @@ import 'package:shared_ui/shared_ui.dart';
 
 import 'localization/app_locale_provider.dart';
 import 'localization/app_localizations_delegates.dart';
+import 'settings/date_order_store.dart' show dateOrderProvider;
 import 'navigation/app_router.dart';
 import 'navigation/warm_link.dart';
 import 'restore/last_state_saver.dart';
@@ -50,7 +51,12 @@ class ZodiannApp extends ConsumerWidget {
             Theme.of(context),
             ZodiannScript.forLocale(Localizations.localeOf(context)),
           ),
-          child: child!,
+          // Inside the theme, so dialogs and overlay routes see the date order
+          // too (ZOD-L10-010).
+          child: DateOrderScope(
+            order: ref.watch(dateOrderProvider),
+            child: child!,
+          ),
         ),
       ),
     );
