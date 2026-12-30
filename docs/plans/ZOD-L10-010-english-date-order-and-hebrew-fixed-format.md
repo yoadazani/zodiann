@@ -186,3 +186,12 @@ None. Owner decisions already taken: saved square default names keep the order t
 - **I6 (Important), detecting "rule changed" and the playback guard:** applied. D6(a) and (b): each field stores its last rule and acts only on inequality; the wheel field's rule-change path bypasses the focused-while-playing guard; tests for text scale (regression), focused-while-playing and language change added.
 - **M6** (stale Review Focus 2): applied. **M7** (typed text is also discarded on a language change): applied, stated as intended in D6 and tested.
 - Open items: none. Cycle complete (two rounds).
+
+## Implementation record
+
+All six tasks are done on the branch; code head `9301745b`. Commands, results and the phone check are in `docs/PROGRESS.md` ("Verification", entries for ZOD-L10-010).
+
+- **Rulings:** `squareCellLabel` takes `bool monthFirst` (cell text depends on nothing else); `SquareLabelCache` and `SquareLabelKey` default `monthFirst` to `false`, production callers pass it; `SquareCellLabels` takes the rule in its constructor and `isFor(monthFirst:)`; the `ZodiannDates.longDate` extension was removed and the long date lives on the rule.
+- **TDD note:** Tasks 1 and 2 were red first. For Tasks 3 to 5 the production code was written before the new tests; their red was shown afterwards by mutation (disabling the rule-change handling fails 4 tests, removing `monthFirst` from the label key and `isFor` fails 3).
+- **Independent review:** one fresh reviewer. Critical: the image export's own tree had no `DateOrderScope` (fixed: `imageExportTree`, test `image_export_date_order_test`). Important: the crossings pending-date test asserted nothing (replaced, fails under mutation); the guard missed `.day.toString()` and `format*Date` (patterns added). Deferred minors: tab or non-breaking space between date and time in the wheel field; the saved default-name test calls `defaultSquareName` directly; a label-cache rebuild on an order flip in Numbers mode; a stale doc comment in `crossing_export_table.dart`; regular expressions built on every parse; the Material date picker's own order.
+- **Scope kept:** no change to About's build date, the Excel styles, or the saved-square default-name behaviour.
