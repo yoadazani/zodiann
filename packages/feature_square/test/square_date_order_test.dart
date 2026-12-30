@@ -53,12 +53,15 @@ void main() {
   });
 
   group('the label cache across an order change', () {
-    SquareLabelCache cache({required bool monthFirst}) {
+    SquareLabelCache cache({
+      required bool monthFirst,
+      SquareMode mode = SquareMode.dates,
+    }) {
       final theme = ZodiannTheme.graphite;
       final colors = theme.extension<SquareColors>()!;
       return SquareLabelCache(
         geometry: SquareGridGeometry(side: 9, cellSize: 52),
-        mode: SquareMode.dates,
+        mode: mode,
         anchor: _anchor,
         stepHours: 4,
         zone: _zone,
@@ -81,6 +84,17 @@ void main() {
       expect(dayFirst.entryAt(1).label.primary, '4.1.22');
       expect(monthFirst.adoptFrom(dayFirst), isFalse);
       expect(monthFirst.entryAt(1).label.primary, '1.4.22');
+    });
+
+    test('numbers mode does not depend on the order: same key, adopted', () {
+      final a = cache(monthFirst: false, mode: SquareMode.numbers);
+      final b = cache(monthFirst: true, mode: SquareMode.numbers);
+      addTearDown(a.dispose);
+      addTearDown(b.dispose);
+      expect(a.key, b.key);
+      expect(a.key.hashCode, b.key.hashCode);
+      a.entryAt(1);
+      expect(b.adoptFrom(a), isTrue);
     });
 
     test('two caches with the same order still adopt', () {

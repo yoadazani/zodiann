@@ -1,12 +1,13 @@
 // ZOD-L10-010: the saved English date order reaches every date in the real app
 // (L-12): the wheel's field, dialogs, the saved list's meta and the default
 // square name; Hebrew stays day.month.year whatever is saved.
+import 'package:astro_mobile/src/navigation/app_router.dart';
 import 'package:astro_mobile/src/restore/last_state_codec.dart';
 import 'package:astro_mobile/src/saved/save_current_square.dart';
 import 'package:astro_mobile/src/saved/saved_square_row.dart';
 import 'package:astro_mobile/src/settings/date_order_store.dart';
 import 'package:feature_square/feature_square.dart'
-    show SquareState, squareTimeZoneProvider;
+    show SquareState, squareStateProvider, squareTimeZoneProvider;
 import 'package:feature_wheel/feature_wheel.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,6 +16,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
 
 import '../restore/support/relaunch_support.dart';
+import '../saved/fake_square_store.dart';
 import '../support/page_harness.dart';
 import 'support/memory_settings_store.dart';
 
@@ -117,6 +119,32 @@ void main() {
       expect(find.textContaining('12.8.2026'), findsOneWidget);
       expect(find.text('9.11.26'), findsOneWidget);
     });
+  });
+
+  group('the save dialog in the real app', () {
+    for (final (order, expected) in [
+      ('mdy', '01/04/2024'),
+      ('dmy', '04/01/2024'),
+    ]) {
+      testWidgets('suggests a name in the saved order (($order))', (t) async {
+        final c = await startApp(
+          t,
+          MemorySettingsStore({'dateOrder': order}),
+          squareStore: FakeSquareStore([]),
+        );
+        c.read(squareStateProvider.notifier)
+          ..setMode(SquareMode.dates)
+          ..setAnchor(OffsetDateTime(DateTime.utc(2024, 1, 4), 0));
+        c.read(appRouterProvider).go('/saved');
+        await t.pumpAndSettle();
+        await t.tap(find.widgetWithText(ZodiannButton, 'Save current square'));
+        for (var i = 0; i < 10; i++) {
+          await t.pump(const Duration(milliseconds: 100));
+        }
+        final field = t.widget<EditableText>(find.byType(EditableText).last);
+        expect(field.controller.text, endsWith(expected));
+      });
+    }
   });
 
   group('the default name keeps the order in force when it was made', () {

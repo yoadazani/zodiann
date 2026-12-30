@@ -95,7 +95,7 @@ final class SquareCellLabels {
       zone == this.zone &&
       zoneRevision == this.zoneRevision &&
       localeName == _l.localeName &&
-      monthFirst == _rule.monthFirst;
+      (mode == SquareMode.numbers || monthFirst == _rule.monthFirst);
 
   /// The node list for [key]: the last one while the key is equal, otherwise
   /// the result of [build].

@@ -16,6 +16,7 @@ Future<ProviderContainer> startApp(
   WidgetTester tester,
   SettingsStore store, {
   List<Override> extra = const [],
+  SquareStore? squareStore,
 }) async {
   tester.view.physicalSize = const Size(1440, 900);
   tester.view.devicePixelRatio = 1;
@@ -23,6 +24,7 @@ Future<ProviderContainer> startApp(
   final overrides = await tester.runAsync(
     () => bootstrapOverrides(
       store: store,
+      squareStore: squareStore,
       deviceLocales: const [Locale('en')],
       ephemeris: FakeEphemerisDependencies().dependencies,
       resolveDeviceZoneName: () async => null,

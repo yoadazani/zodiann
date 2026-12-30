@@ -77,12 +77,19 @@ final class DateFormatRule {
     l.localeName,
   ).format(wall);
 
-  RegExp get _dateRe => hebrew
-      ? RegExp(r'^(\d{1,2})\.(\d{1,2})\.(\d{4})$')
-      : RegExp(r'^(\d{1,2})/(\d{1,2})/(\d{4})$');
-  RegExp get _dateTimeRe => hebrew
-      ? RegExp(r'^(\d{1,2})\.(\d{1,2})\.(\d{4}) +(\d{1,2}):(\d{2})$')
-      : RegExp(r'^(\d{1,2})/(\d{1,2})/(\d{4}) +(\d{1,2}):(\d{2})$');
+  // Built once. The gap between the date and the time is any whitespace (a tab
+  // or a non-breaking space from a paste or a keyboard counts as a space).
+  static final _heDate = RegExp(r'^(\d{1,2})\.(\d{1,2})\.(\d{4})$');
+  static final _enDate = RegExp(r'^(\d{1,2})/(\d{1,2})/(\d{4})$');
+  static final _heDateTime = RegExp(
+    r'^(\d{1,2})\.(\d{1,2})\.(\d{4})\s+(\d{1,2}):(\d{2})$',
+  );
+  static final _enDateTime = RegExp(
+    r'^(\d{1,2})/(\d{1,2})/(\d{4})\s+(\d{1,2}):(\d{2})$',
+  );
+
+  RegExp get _dateRe => hebrew ? _heDate : _enDate;
+  RegExp get _dateTimeRe => hebrew ? _heDateTime : _enDateTime;
 
   ParsedDate? _fields(RegExpMatch m) {
     final a = int.parse(m[1]!);

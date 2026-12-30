@@ -111,6 +111,10 @@ void main() {
         hour: 9,
         minute: 5,
       ));
+      for (final gap in ['\t', '\u00A0', ' \t ']) {
+        expect(_enDmy.parseDateTime('4/1/2024${gap}9:05'), isNotNull);
+        expect(_he.parseDateTime('4.1.2024${gap}9:05'), isNotNull);
+      }
       expect(_enDmy.parseDateTime('4/1/2024 24:00'), isNull);
       expect(_enDmy.parseDateTime('4/1/2024 12:60'), isNull);
       expect(_enDmy.parseDateTime('4/1/2024'), isNull);

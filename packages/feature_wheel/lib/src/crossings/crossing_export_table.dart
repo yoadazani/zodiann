@@ -9,8 +9,9 @@ import 'crossing_row.dart';
 /// headers of the on-screen table and a row of text per crossing, written with
 /// the formatters the on-screen rows use, so the text is the same.
 ///
-/// The date and time cell is the table's (`dd/MM/yyyy  HH:mm`, `MM/dd/yyyy  HH:mm` in English month-first, or
-/// `d.M.yyyy  HH:mm` when [hebrew]). The motion is the word, with `℞` before
+/// The date and time cell is the table's, in the order of [rule]:
+/// `dd/MM/yyyy  HH:mm`, `MM/dd/yyyy  HH:mm` in English month-first, or
+/// `d.M.yyyy  HH:mm` in Hebrew. The motion is the word, with `℞` before
 /// it for a retrograde and the node's mean motion, as the table marks it.
 ///
 /// A record, so the wheel does not depend on the export package.
