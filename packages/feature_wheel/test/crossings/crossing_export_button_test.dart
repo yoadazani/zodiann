@@ -37,7 +37,7 @@ final _busy = NotifierProvider<_Busy, bool>(_Busy.new);
 
 /// What the fake export was asked.
 final class _Calls {
-  final formats = <WheelCrossingExportFormat>[];
+  var runs = 0;
   final texts = <String>[];
 }
 
@@ -45,8 +45,8 @@ List<Override> _export(_Calls calls) => [
   wheelCrossingExportProvider.overrideWithValue(
     WheelCrossingExport(
       busy: _busy,
-      run: (format, l10n) async {
-        calls.formats.add(format);
+      run: (l10n) async {
+        calls.runs++;
         calls.texts.add(l10n.crossingsExport);
       },
     ),
@@ -126,7 +126,7 @@ void main() {
     expect(_enabled(tester), isFalse);
   });
 
-  testWidgets('a tap opens two items and Excel exports an xlsx', (
+  testWidgets('a tap opens one item, Excel, which exports an xlsx once', (
     tester,
   ) async {
     final calls = _Calls();
@@ -142,31 +142,12 @@ void main() {
       find.widgetWithText(MenuItemButton, 'Export to Excel'),
       findsOneWidget,
     );
-    expect(
-      find.widgetWithText(MenuItemButton, 'Export to CSV'),
-      findsOneWidget,
-    );
+    expect(find.byType(MenuItemButton), findsOneWidget);
     await tester.tap(find.widgetWithText(MenuItemButton, 'Export to Excel'));
     await tester.pumpAndSettle();
 
-    expect(calls.formats, [WheelCrossingExportFormat.xlsx]);
-    expect(find.widgetWithText(MenuItemButton, 'Export to CSV'), findsNothing);
-  });
-
-  testWidgets('CSV exports a csv, once', (tester) async {
-    final calls = _Calls();
-    await pumpCrossingsPanel(
-      tester,
-      searchOf((_) async => _rows(3)),
-      overrides: _export(calls),
-    );
-
-    await tester.tap(_button);
-    await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(MenuItemButton, 'Export to CSV'));
-    await tester.pumpAndSettle();
-
-    expect(calls.formats, [WheelCrossingExportFormat.csv]);
+    expect(calls.runs, 1);
+    expect(find.byType(MenuItemButton), findsNothing);
   });
 
   testWidgets('a tap while an export runs does nothing', (tester) async {
@@ -185,7 +166,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(MenuItemButton), findsNothing);
-    expect(calls.formats, isEmpty);
+    expect(calls.runs, 0);
   });
 
   testWidgets('the keyboard opens the menu and chooses an item', (
@@ -213,13 +194,13 @@ void main() {
     expect(focused, isTrue, reason: 'the keyboard reaches the Export button');
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();
-    expect(find.byType(MenuItemButton), findsNWidgets(2));
+    expect(find.byType(MenuItemButton), findsOneWidget);
 
-    // The first item has the focus when the menu opens; Enter chooses it.
+    // The item has the focus when the menu opens; Enter chooses it.
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();
 
-    expect(calls.formats, hasLength(1));
+    expect(calls.runs, 1);
   });
 
   testWidgets('the button has a screen-reader label', (tester) async {
@@ -252,6 +233,6 @@ void main() {
       find.widgetWithText(MenuItemButton, 'ייצוא ל-Excel'),
       findsOneWidget,
     );
-    expect(find.widgetWithText(MenuItemButton, 'ייצוא ל-CSV'), findsOneWidget);
+    expect(find.byType(MenuItemButton), findsOneWidget);
   });
 }

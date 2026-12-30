@@ -6,7 +6,7 @@
 - **Category:** [Excel Export](../README.md#excel-export) (`excel-export/`)
 - **Phase:** Phase 3
 - **Priority:** Low
-- **Status:** Done on the host (code head `c30aebd7`); the phone, LibreOffice, Excel and Google Sheets checks were not run and are pending (owner)
+- **Status:** Done: host verified (code head `c30aebd7`); the Details limits rows were seen in Excel desktop and LibreOffice (English and Hebrew); Google Sheets Android 9x9 viewed, web NOT RUN. Record: `docs/spikes/ZOD-XLS-verification-2026-12-30-excel-export.md`
 - **Scope:** MVP
 
 ## Description

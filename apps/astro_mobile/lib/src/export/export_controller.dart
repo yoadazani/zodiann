@@ -9,7 +9,6 @@ import 'package:feature_square/feature_square.dart'
         squareTimeZoneProvider;
 import 'package:feature_wheel/feature_wheel.dart'
     show
-        WheelCrossingExportFormat,
         crossingExportTable,
         crossingQueryFor,
         wheelCrossingSearchProvider,
@@ -24,16 +23,12 @@ import 'package:gann_core/gann_core.dart'
     show LocalTimeZone, SquareMode, localWallClock;
 import 'package:shared_export_xlsx/shared_export_xlsx.dart'
     show
-        CellListText,
-        CrossingExportFormat,
         CrossingTable,
         SquareSheetInput,
-        buildCellListCsvBytes,
         buildCrossingTableBytes,
         buildExportBytes,
         ExportImageTheme,
         ImageExportFormat,
-        cellListCsvFileName,
         crossingExportFileName,
         exportFileName,
         squareImageFileName,
@@ -71,11 +66,10 @@ final Provider<ExportBuilder> exportBuilderProvider = Provider<ExportBuilder>(
       ),
 );
 
-/// Builds the file of [table] in [format] on a background isolate. The default
-/// is `buildCrossingTableBytes`; tests override it.
+/// Builds the `.xlsx` of [table] on a background isolate. The default is
+/// `buildCrossingTableBytes`; tests override it.
 typedef CrossingTableBuilder = Future<Uint8List> Function(
-  CrossingTable table,
-  CrossingExportFormat format, {
+  CrossingTable table, {
   required String sheetName,
   bool rightToLeft,
 });
@@ -83,18 +77,6 @@ typedef CrossingTableBuilder = Future<Uint8List> Function(
 /// The app's [CrossingTableBuilder] (ZOD-XLS-013).
 final Provider<CrossingTableBuilder> crossingTableBuilderProvider =
     Provider<CrossingTableBuilder>((ref) => buildCrossingTableBytes);
-
-/// Builds the `.csv` bytes of the cell list of [input], with the headers and
-/// labels of [text] (ZOD-XLS-016). The default is `buildCellListCsvBytes`,
-/// which runs on a background isolate (ARCH-1); tests override it.
-typedef CellListCsvBuilder = Future<Uint8List> Function(
-  SquareSheetInput input, {
-  required CellListText text,
-});
-
-/// The app's [CellListCsvBuilder] (ZOD-XLS-014).
-final Provider<CellListCsvBuilder> cellListCsvBuilderProvider =
-    Provider<CellListCsvBuilder>((ref) => buildCellListCsvBytes);
 
 /// The Export buttons' export (ZOD-XLS-010, ZOD-XLS-013; EX-6). The state is
 /// `true` while an export runs, which is what disables both buttons: the
@@ -109,12 +91,8 @@ final Provider<CellListCsvBuilder> cellListCsvBuilderProvider =
 ///
 /// [runCrossings] is the same flow for the degree-crossings table: it runs the
 /// filter applied at the tap as a full query (no 2,500-row cap), turns the rows
-/// into text and builds an `.xlsx` or `.csv`. Its query and file build run off
-/// the UI isolate; the text of the rows is made here (D12 of the plan).
-///
-/// [runCellListCsv] exports the Square screen's cell list alone as a `.csv`
-/// (ZOD-XLS-014), from the same snapshot of the screen as [run] and with the
-/// same toast flow; the Square screen's Export action offers both in a menu.
+/// into text and builds an `.xlsx`. Its query and file build run off the UI
+/// isolate; the text of the rows is made here (D12 of the plan).
 final NotifierProvider<ExportController, bool> exportControllerProvider =
     NotifierProvider<ExportController, bool>(ExportController.new);
 
@@ -146,21 +124,6 @@ class ExportController extends Notifier<bool> {
             exportedAt: localWallClock(snapshot.nowUtc, snapshot.zone),
             text: text,
           ),
-        );
-      });
-
-  /// Exports the cell list of the Square screen alone as a `.csv` (ZOD-XLS-014):
-  /// the Excel Cell list's columns as static values. Same guarantees as [run],
-  /// and the same refusals (an input the Excel file cannot hold ends as the
-  /// "unsupported" error toast).
-  Future<void> runCellListCsv(ZodiannLocalizations l) =>
-      _runJob(l, 'while exporting the cell list', () {
-        final snapshot = _squareSnapshot();
-        final builder = ref.read(cellListCsvBuilderProvider);
-        final text = exportTextFor(l).cellListText;
-        return _ExportJob(
-          cellListCsvFileName(snapshot.mode, snapshot.size),
-          () => builder(snapshot.input, text: text),
         );
       });
 
@@ -249,41 +212,29 @@ class ExportController extends Notifier<bool> {
     );
   }
 
-  /// Exports the degree-crossings table in [format]: every crossing of the
+  /// Exports the degree-crossings table as an `.xlsx`: every crossing of the
   /// filter applied now, with the texts of [l]. Same guarantees as [run].
   ///
   /// A query that is rejected, fails or finds nothing (the filter changed
   /// under the button) ends as the "unexpected" error toast and is reported.
   Future<void> runCrossings(
     ZodiannLocalizations l,
-    WheelCrossingExportFormat format,
   ) => _runJob(l, 'while exporting the degree crossings', () {
     final filter = ref.read(wheelStateProvider).crossingFilter;
     final zone = ref.read(wheelTimeZoneProvider);
     final search = ref.read(wheelCrossingSearchProvider);
     final builder = ref.read(crossingTableBuilderProvider);
-    final fileFormat = switch (format) {
-      WheelCrossingExportFormat.xlsx => CrossingExportFormat.xlsx,
-      WheelCrossingExportFormat.csv => CrossingExportFormat.csv,
-    };
     final hebrew = l.localeName.startsWith('he');
     final query = crossingQueryFor(filter, zone, allRows: true);
-    final name = crossingExportFileName(filter.from, filter.to, fileFormat);
+    final name = crossingExportFileName(filter.from, filter.to);
     return _ExportJob(name, () async {
       final answer = await search(query, (_) {}).result;
       if (answer is! CrossingQuerySuccess || answer.rows.isEmpty) {
         throw StateError('The crossing query gave no rows to export: $answer');
       }
-      final text = crossingExportTable(
-        answer.rows,
-        l,
-        zone,
-        hebrew: hebrew,
-        isoDate: fileFormat == CrossingExportFormat.csv,
-      );
+      final text = crossingExportTable(answer.rows, l, zone, hebrew: hebrew);
       return builder(
         CrossingTable(headers: text.headers, rows: text.rows),
-        fileFormat,
         sheetName: l.crossingsExportSheetName,
         rightToLeft: hebrew,
       );

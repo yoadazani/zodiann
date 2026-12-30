@@ -7,30 +7,20 @@ void main() {
 
   test('xlsx name from the two dates as yyyyMMdd', () {
     expect(
-      crossingExportFileName(from, to, CrossingExportFormat.xlsx),
+      crossingExportFileName(from, to),
       'gann-degree-crossings_20260105_20261231.xlsx',
-    );
-  });
-
-  test('csv name', () {
-    expect(
-      crossingExportFileName(from, to, CrossingExportFormat.csv),
-      'gann-degree-crossings_20260105_20261231.csv',
     );
   });
 
   test('a one-day range and zero padding', () {
     final day = DateTime.utc(1999, 3, 7);
     expect(
-      crossingExportFileName(day, day, CrossingExportFormat.csv),
-      'gann-degree-crossings_19990307_19990307.csv',
+      crossingExportFileName(day, day),
+      'gann-degree-crossings_19990307_19990307.xlsx',
     );
   });
 
   test('an end before the start throws', () {
-    expect(
-      () => crossingExportFileName(to, from, CrossingExportFormat.xlsx),
-      throwsArgumentError,
-    );
+    expect(() => crossingExportFileName(to, from), throwsArgumentError);
   });
 }

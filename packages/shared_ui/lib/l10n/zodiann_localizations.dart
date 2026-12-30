@@ -546,12 +546,6 @@ abstract class ZodiannLocalizations {
   /// **'Export to Excel'**
   String get actionExportMenuXlsx;
 
-  /// Square screen: the item of the Export menu that exports the cell list alone as a CSV file (ZOD-XLS-014).
-  ///
-  /// In en, this message translates to:
-  /// **'Export cell list (CSV)'**
-  String get actionExportMenuCellListCsv;
-
   /// Screen-reader hint on the Square screen's Export action: it opens a menu of export formats (ZOD-XLS-014).
   ///
   /// In en, this message translates to:
@@ -2279,12 +2273,6 @@ abstract class ZodiannLocalizations {
   /// In en, this message translates to:
   /// **'Export to Excel'**
   String get crossingsExportXlsx;
-
-  /// Degree-crossings Export menu item: a .csv file (ZOD-XLS-013).
-  ///
-  /// In en, this message translates to:
-  /// **'Export to CSV'**
-  String get crossingsExportCsv;
 
   /// Name of the worksheet in the degree-crossings Excel file (ZOD-XLS-013). At most 31 characters and none of [ ] : * ? / \.
   ///

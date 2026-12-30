@@ -93,7 +93,10 @@ XlsxSheet buildDetailsSheet(
     if (lines > 1) sheet.setRowHeight(row(f), lines * _lineHeight);
   }
 
-  XlsxText plain(String s) => XlsxText(s, style: XlsxStyle.detailText);
+  final textStyle = rightToLeft
+      ? XlsxStyle.detailTextRtl
+      : XlsxStyle.detailText;
+  XlsxText plain(String s) => XlsxText(s, style: textStyle);
 
   put(DetailsField.mode, plain(text.modeName(mode)));
   put(DetailsField.size, plain(text.sizeValue(size)));
@@ -109,6 +112,11 @@ XlsxSheet buildDetailsSheet(
       },
     ),
   );
+  // The date-and-time format puts "hh:mm" on a second line; a row of the
+  // default height showed only the date in Excel.
+  if (mode == SquareMode.datetime) {
+    sheet.setRowHeight(row(DetailsField.anchor), 2 * _lineHeight);
+  }
   if (mode == SquareMode.datetime) {
     put(
       DetailsField.step,
@@ -124,7 +132,7 @@ XlsxSheet buildDetailsSheet(
     put(DetailsField.todayCell, plain(text.todayNotApplicable));
     put(DetailsField.todayPosition, plain(text.todayNotApplicable));
   } else {
-    _putToday(sheet, input, text, now, cellListSheetName, put);
+    _putToday(sheet, input, text, now, cellListSheetName, textStyle, put);
   }
 
   put(
@@ -166,6 +174,7 @@ void _putToday(
   DetailsSheetText text,
   double now,
   String cellListSheetName,
+  int textStyle,
   void Function(DetailsField, XlsxCell) put,
 ) {
   final mode = input.mode;
@@ -226,7 +235,7 @@ void _putToday(
       cached: inside
           ? SquareLayout.cellRef(size, cachedD.toInt() - 1)
           : text.todayNotInSquare,
-      style: XlsxStyle.detailText,
+      style: textStyle,
     ),
   );
 }

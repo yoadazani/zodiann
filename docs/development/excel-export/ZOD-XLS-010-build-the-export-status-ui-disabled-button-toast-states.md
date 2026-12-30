@@ -6,7 +6,7 @@
 - **Category:** [Excel Export](../README.md#excel-export) (`excel-export/`)
 - **Phase:** Phase 3
 - **Priority:** High
-- **Status:** Implemented, verified on the host and on a physical Android phone; criterion 1 (T-UI-5) stays open until the saved file is opened in Microsoft Excel (ZOD-XLS-011 supplies the real file and share sheet, so the placeholder delivery no longer ships)
+- **Status:** Done, closed by owner decision 2026-12-30 with a known limitation: implemented, verified on the host and on a physical Android phone; the file the phone saved opens in Excel desktop with three sheets and recalculates cleanly. Not shown: the phone-delivered file open inside a phone spreadsheet app (T-UI-5 criterion 1 is not ticked); ZOD-XLS-011 supplies the real delivery
 - **Scope:** MVP
 
 ## Description

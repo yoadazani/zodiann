@@ -215,9 +215,7 @@ class _WheelCrossingsPanelState extends ConsumerState<WheelCrossingsPanel> {
     if (export == null) return null;
     final busy = ref.watch(export.busy);
     return CrossingExportButton(
-      onChosen: enabled && !busy
-          ? (format) => unawaited(export.run(format, l10n))
-          : null,
+      onChosen: enabled && !busy ? () => unawaited(export.run(l10n)) : null,
     );
   }
 

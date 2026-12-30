@@ -6,7 +6,7 @@
 - **Category:** [Excel Export](../README.md#excel-export) (`excel-export/`)
 - **Phase:** Phase 3
 - **Priority:** High
-- **Status:** Implemented, verified on the host and on a physical Android phone; criterion 2 ticked; criterion 1 open: the file reached third-party apps on the phone, but none installed there renders a spreadsheet (see the criterion)
+- **Status:** Done, closed by owner decision 2026-12-30 with a known limitation: implemented, verified on the host and on a physical Android phone; criterion 2 ticked. Criterion 1 not ticked: the share sheet lists the file and WPS Office was chosen from it without an error, but the delivered file was not seen open in it, and Google Sheets is not a share target
 - **Scope:** MVP
 
 ## Description

@@ -1,4 +1,4 @@
-# ZOD-XLS-013 - Implement degree-crossing table export (xlsx/csv)
+# ZOD-XLS-013 - Implement degree-crossing table export (xlsx; the csv was removed)
 
 ## Metadata
 
@@ -6,12 +6,12 @@
 - **Category:** [Excel Export](../README.md#excel-export) (`excel-export/`)
 - **Phase:** Phase 2
 - **Priority:** Medium
-- **Status:** Implemented, host and phone verified; Excel and Google Sheets checks pending (owner)
+- **Status:** Done: implemented as an Excel workbook (`.xlsx`), host and phone verified; Excel desktop and LibreOffice checked (set column widths, no `########`, Hebrew right to left); Google Sheets Android first rows viewed, web NOT RUN. The CSV half was removed by owner decision on 2026-12-30 (see Notes): its criteria are not claimed
 - **Scope:** MVP
 
 ## Description
 
-Export the wheel's degree-crossing results — all matching rows, not just the first 2,500 shown on screen — to xlsx or CSV.
+Export the wheel's degree-crossing results — all matching rows, not just the first 2,500 shown on screen — to xlsx. (The task asked for xlsx or CSV; the CSV was removed on 2026-12-30, see Notes.)
 
 ## Implementation Details
 
@@ -55,6 +55,8 @@ Export the wheel's degree-crossing results — all matching rows, not just the f
   - **Share copies:** the cleanup and the "Delete all data" wipe of the `share_plus` copies now match `gann-degree-crossings_` and `.csv` as well as the Square names; the protection of files a share still uses is unchanged.
   - **Device (Galaxy A51, the side-by-side test app only):** the busiest export took about 3.3 s (CSV) and 3.8 s (xlsx) from the tap to the saved file, query and file build included.
   - **Open (owner):** opening the `.xlsx` in Excel and Google Sheets, and the CSV in Excel; LibreOffice was not installed on this machine, so the file was checked structurally (one sheet, header and rows as text cells, no formula, no recalculate-on-open flag).
+
+- **Owner decision, 2026-12-30: CSV removed.** The only export format of the product is the Excel workbook (`.xlsx`). The two CSV exports were removed (their menu items, code, localization strings and tests were deleted), and the standalone Cell list `.xlsx` that had been added the same day was not kept. For this task: the Export button's menu now has one item, "Export to Excel"; `CrossingExportFormat`, `WheelCrossingExportFormat`, `buildCrossingTableCsv`, `encodeCsv`, the ISO-date option of the table text and the "Export to CSV" string are deleted; the file name function and the isolate build take no format. The two acceptance criteria concern the content of the export and are met by the `.xlsx` (verified above and in the record `docs/spikes/ZOD-XLS-verification-2026-12-30-excel-export.md`); nothing recorded above about the CSV (its notation, its byte-order mark, its device timing, the `########` date column in Excel) describes shipped behaviour any more. The cleanup of leftover export files still recognizes `.csv`, so a file an earlier build wrote is removed.
 
 ---
 

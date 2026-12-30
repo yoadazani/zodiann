@@ -67,10 +67,29 @@ abstract final class XlsxStyle {
 
   /// Left-aligned text at the top of the cell, wrapped over several lines.
   static const detailText = 21;
+
+  // The Square sheet's free text.
+
+  /// Plain text aligned left, on one line. Without an alignment of its own,
+  /// Excel and LibreOffice right-align right-to-left text, which then runs out
+  /// of column A of the left-to-right Square sheet and is cut.
+  static const note = 22;
+
+  /// [detailText] with an explicit right-to-left reading order, for the
+  /// Details sheet of a right-to-left export. Without it a sentence that starts
+  /// with a Latin word ("Zodiann ...") is read left to right and its closing
+  /// period lands at the wrong end of the line.
+  static const detailTextRtl = 23;
+
+  /// [headerLabel] aligned right, for the header row of a right-to-left sheet
+  /// that has a filter. Such a sheet puts each filter arrow at the left edge of
+  /// the cell, so a left-aligned Hebrew header runs under the arrow and is cut
+  /// ("מס" for "מספר"); aligned right it starts where the arrow is not.
+  static const headerLabelRtl = 24;
 }
 
 /// The number of `cellXfs` entries in [stylesXml].
-const xlsxCellXfCount = 22;
+const xlsxCellXfCount = 25;
 
 /// The number of `dxfs` entries in [stylesXml].
 const xlsxDxfCount = 7;
@@ -139,11 +158,13 @@ String _xf({
   String horizontal = 'center',
   String vertical = 'center',
   bool wrap = false,
+  String? readingOrder,
 }) =>
     '<xf numFmtId="$numFmt" fontId="$font" fillId="$fill" borderId="$border" '
     'xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" '
     'applyBorder="1" applyAlignment="1"><alignment horizontal="$horizontal" '
-    'vertical="$vertical"${wrap ? ' wrapText="1"' : ''}/></xf>';
+    'vertical="$vertical"${wrap ? ' wrapText="1"' : ''}'
+    '${readingOrder == null ? '' : ' readingOrder="$readingOrder"'}/></xf>';
 
 /// The xfs from index 3 (see [XlsxStyle]), in index order.
 final _gridXfs = [
@@ -166,6 +187,14 @@ final _gridXfs = [
   _xf(numFmt: 167), // time
   _xf(numFmt: 168), // rootNumber
   _xf(horizontal: 'left', vertical: 'top', wrap: true), // detailText
+  _xf(horizontal: 'left'), // note
+  _xf(
+    horizontal: 'left',
+    vertical: 'top',
+    wrap: true,
+    readingOrder: '2',
+  ), // detailTextRtl
+  _xf(font: 1, horizontal: 'right'), // headerLabelRtl
 ].join();
 
 /// The `xl/styles.xml` part. Children are in the schema order Excel requires
@@ -179,7 +208,7 @@ String stylesXml() =>
 <fills count="5"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="$_blueFill"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="$_yellowFill"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="$_grayFill"/><bgColor indexed="64"/></patternFill></fill></fills>
 <borders count="4"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="medium"><color rgb="$_amber"/></left><right style="medium"><color rgb="$_amber"/></right><top style="medium"><color rgb="$_amber"/></top><bottom style="medium"><color rgb="$_amber"/></bottom><diagonal/></border><border><left style="thin"><color rgb="$_gridLine"/></left><right style="thin"><color rgb="$_gridLine"/></right><top style="thin"><color rgb="$_gridLine"/></top><bottom style="thin"><color rgb="$_gridLine"/></bottom><diagonal/></border><border><left style="medium"><color rgb="$_today"/></left><right style="medium"><color rgb="$_today"/></right><top style="medium"><color rgb="$_today"/></top><bottom style="medium"><color rgb="$_today"/></bottom><diagonal/></border></borders>
 <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
-<cellXfs count="22"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>$_gridXfs</cellXfs>
+<cellXfs count="25"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>$_gridXfs</cellXfs>
 <cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>
 <dxfs count="$xlsxDxfCount">$_dxfs</dxfs>
 </styleSheet>''';

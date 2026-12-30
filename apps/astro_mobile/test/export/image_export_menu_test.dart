@@ -129,18 +129,13 @@ Future<void> _openMenu(WidgetTester tester, Finder action) async {
 }
 
 void main() {
-  testWidgets('the Square menu lists the four items in order', (tester) async {
+  testWidgets('the Square menu lists the three items in order', (tester) async {
     await _pump(tester, AppRoute.square);
     await _openMenu(tester, _action('Export to Excel'));
-    final labels = [
-      'Export to Excel',
-      'Export cell list (CSV)',
-      'Export image (PNG)',
-      'Export as PDF',
-    ];
+    final labels = ['Export to Excel', 'Export image (PNG)', 'Export as PDF'];
     final tops = [for (final l in labels) tester.getTopLeft(_item(l)).dy];
     expect(tops, [...tops]..sort());
-    expect(tops.toSet(), hasLength(4));
+    expect(tops.toSet(), hasLength(3));
   });
 
   testWidgets('the Square PNG item asks for the theme, then renders', (
@@ -191,6 +186,7 @@ void main() {
     expect(_item('Export as PDF'), findsOneWidget);
     expect(_item('Export to Excel'), findsNothing);
     expect(_item('Export cell list (CSV)'), findsNothing);
+    expect(_item('Export cell list (Excel)'), findsNothing);
     await tester.tap(_item('Export as PDF'));
     await tester.pumpAndSettle();
     await tester.tap(_dialogExport());

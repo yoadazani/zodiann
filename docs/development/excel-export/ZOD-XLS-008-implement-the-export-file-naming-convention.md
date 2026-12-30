@@ -6,7 +6,7 @@
 - **Category:** [Excel Export](../README.md#excel-export) (`excel-export/`)
 - **Phase:** Phase 3
 - **Priority:** Low
-- **Status:** Implemented, host verified (no workbook content, so no Excel or Google Sheets check applies)
+- **Status:** Done: implemented, host verified (no workbook content, so no spreadsheet-app check applies)
 - **Scope:** MVP
 
 ## Description

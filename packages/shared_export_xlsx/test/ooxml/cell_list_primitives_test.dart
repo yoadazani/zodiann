@@ -118,10 +118,10 @@ void main() {
       };
       expect(fmts['167'], 'hh:mm');
       expect(fmts['168'], '0.0000');
-      expect(xlsxCellXfCount, 22);
+      expect(xlsxCellXfCount, 25);
       expect(XlsxStyle.time, 19);
       expect(XlsxStyle.rootNumber, 20);
-      expect(doc.findAllElements('cellXfs').single.getAttribute('count'), '22');
+      expect(doc.findAllElements('cellXfs').single.getAttribute('count'), '25');
     });
   });
 

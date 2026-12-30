@@ -6,7 +6,7 @@
 - **Category:** [Excel Export](../README.md#excel-export) (`excel-export/`)
 - **Phase:** Phase 3
 - **Priority:** Critical
-- **Status:** Implemented and verified on the host and in LibreOffice; Excel and Google Sheets checks pending (owner); T-EX-2 and T-EX-3 completed by ZOD-XLS-004
+- **Status:** Done, closed by owner decision 2026-12-30: implemented and verified on the host, LibreOffice and Excel desktop; T-EX-2 and T-EX-3 completed by ZOD-XLS-004. Not run: the T-EX-6 popup typed by hand (rule and messages present, rule check passes); Google Sheets web
 - **Scope:** MVP
 
 ## Description
@@ -27,9 +27,9 @@ Build the visible Square sheet: the center cell as a validated, named `Anchor` i
 
 ## Acceptance Criteria
 
-- [x] T-EX-1 passes: changing the anchor in dates mode updates every cell to match what the app shows for that anchor. (Host tests, and a LibreOffice recalculation of an edited anchor equal to a freshly built file; Excel and Google Sheets pending, owner.)
-- [x] T-EX-2 passes: changing a numbers-mode anchor from 1 to 100 makes every cell `100 + k`, with colors/angles unchanged (per EX-11's "geometry is a property of position, not value" rule). (Values: host tests and LibreOffice, ZOD-XLS-003. Colours: ZOD-XLS-004 host tests show the fills are the same for anchors 1, 100, 0, -5, 2.5 and 1e6, and LibreOffice renders the numbers file with the app's pattern. Excel and Google Sheets pending, owner.)
-- [x] T-EX-3 passes: changing `StepHours` from 4 to 6 updates every cell and the today mark. (Values: ZOD-XLS-003. Today mark: ZOD-XLS-004 host tests show the marked block follows `StepHours` 4 to 6, and LibreOffice marks another cell at step 6. Excel and Google Sheets pending, owner.)
+- [x] T-EX-1 passes: changing the anchor in dates mode updates every cell to match what the app shows for that anchor. (Host tests, and a LibreOffice recalculation of an edited anchor equal to a freshly built file; Excel desktop checked 2026-12-30 (automation), Google Sheets not tested.)
+- [x] T-EX-2 passes: changing a numbers-mode anchor from 1 to 100 makes every cell `100 + k`, with colors/angles unchanged (per EX-11's "geometry is a property of position, not value" rule). (Values: host tests and LibreOffice, ZOD-XLS-003. Colours: ZOD-XLS-004 host tests show the fills are the same for anchors 1, 100, 0, -5, 2.5 and 1e6, and LibreOffice renders the numbers file with the app's pattern. Excel desktop checked 2026-12-30 (automation), Google Sheets not tested.)
+- [x] T-EX-3 passes: changing `StepHours` from 4 to 6 updates every cell and the today mark. (Values: ZOD-XLS-003. Today mark: ZOD-XLS-004 host tests show the marked block follows `StepHours` 4 to 6, and LibreOffice marks another cell at step 6. Excel desktop checked 2026-12-30 (automation), Google Sheets not tested.)
 - [x] T-EX-6 passes: entering text in a date-mode anchor cell is rejected with a message, square stays intact. (Host tests and a LibreOffice read-back of the validation (whole-number, decimal and date conditions, messages); typing into the cell in Excel and Google Sheets is pending, owner.)
 
 ## Dependencies

@@ -6,7 +6,7 @@
 - **Category:** [Excel Export](../README.md#excel-export) (`excel-export/`)
 - **Phase:** Phase 3
 - **Priority:** High
-- **Status:** Implemented and verified on the host and in LibreOffice; Excel and Google Sheets checks pending (owner); the right-to-left criterion completes with ZOD-XLS-016
+- **Status:** Done: verified on the host, LibreOffice and Excel desktop (2026-12-30); Google Sheets Android 9x9 viewed, web NOT RUN
 - **Scope:** MVP
 
 ## Description
@@ -27,8 +27,8 @@ No visual design reference in `design-reference/` (this is a data sheet, not a s
 ## Acceptance Criteria
 
 - [x] Square and root columns are live formulas, not cached static numbers (verified by changing the Anchor and confirming this sheet updates too). (Host: every formula recomputes to its cached value in all modes at sizes 3, 9 and 61, and a new Anchor, including negative ones, moves the Number, Square and Root columns and no geometry column. LibreOffice: the Anchor edited from 1 to 100 stays stale without recalculation and shows 100, 10000, 10 with it. Square and root exist in numbers mode only, as in SQ-17.)
-- [ ] Header row stays frozen while scrolling; filter/sort both function in Excel. (Host and LibreOffice: the frozen pane, the AutoFilter over the table, and sort-safe references are verified; the check in Excel and Google Sheets is pending, owner. Not ticked until then.)
-- [ ] A Hebrew-language export has this sheet laid out right-to-left. (The builder's `rightToLeft` flag is verified in the XML and in LibreOffice, which renders the sheet right to left; passing the flag from the export language is ZOD-XLS-016. Not ticked until then.)
+- [x] Header row stays frozen while scrolling; filter/sort both function in Excel. (Host and LibreOffice: the frozen pane, the AutoFilter over the table, and sort-safe references are verified. Excel 16.0, 2026-12-30, driven through its API: frozen pane and AutoFilter present; sort by Ring descending leaves the Square unchanged and every row still points at its own Square cell; filter Highlight = Axis shows 16 rows. Google Sheets not tested.)
+- [x] A Hebrew-language export has this sheet laid out right-to-left. (The builder's `rightToLeft` flag is verified in the XML and in LibreOffice, which renders the sheet right to left; the flag is passed from the export language by ZOD-XLS-016; Excel 16.0, 2026-12-30: the sheet is right to left and its rendered image reads right to left, in 6 Hebrew workbooks.)
 
 ## Dependencies
 

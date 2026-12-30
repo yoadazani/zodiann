@@ -70,7 +70,7 @@ Everything on the Gann Square of Nine screen: mode/anchor/size controls, the spi
 
 ### `excel-export/`
 
-The self-recalculating xlsx export (live formulas, conditional formatting, defined names) plus the secondary CSV/PNG/PDF/degree-table export formats.
+The self-recalculating xlsx export (live formulas, conditional formatting, defined names) plus the secondary PNG/PDF and degree-table (xlsx) exports. (The CSV exports were removed on 2026-12-30 by owner decision.)
 
 ### `settings-persistence/`
 

@@ -261,8 +261,8 @@ When the anchor in numbers mode is changed to a different number (for example 10
 | Format | Screen | Content | Stage |
 |---|---|---|---|
 | xlsx | Square of Nine | Three sheets as described above | Planned |
-| xlsx or csv | Degree table on the wheel | The same columns as the table, all results and not only the first 2,500 | Planned |
-| csv | Square of Nine | The cell list only | Planned |
+| xlsx | Degree table on the wheel | The same columns as the table, all results and not only the first 2,500 | Planned |
+| ~~csv~~ | ~~Square of Nine~~ | ~~The cell list only~~ | Removed (owner decision, 2026-12-30): the only export format is the Excel workbook; no CSV export exists, for the cell list or the degree table |
 | png or pdf | Square of Nine and zodiac wheel | An image of the screen as displayed, with a choice between the light and dark theme | Planned |
 | ics | Degree crossings | A calendar event for each selected crossing | Idea |
 

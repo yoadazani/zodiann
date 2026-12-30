@@ -6,7 +6,7 @@
 - **Category:** [Excel Export](../README.md#excel-export) (`excel-export/`)
 - **Phase:** Phase 3
 - **Priority:** Critical
-- **Status:** Implemented and verified on the host and in LibreOffice; Excel and Google Sheets checks pending (owner)
+- **Status:** Done, closed by owner decision 2026-12-30: implemented and verified on the host, LibreOffice and Excel desktop (colors, today mark at every boundary). Not run: the today mark under a changed system clock (not safe); Google Sheets web. Known: G1 in Google Sheets
 - **Scope:** MVP
 
 ## Description
@@ -25,7 +25,7 @@ Apply the same visual highlight rules the app uses, as live conditional-formatti
 
 ## Acceptance Criteria
 
-- [x] T-EX-4 passes across 9×9 and 61×61: after Excel recalculation, every cell's highlight type matches the app's. (Host tests: every cell of 9×9 and 61×61 in all three modes, evaluated from the written formulas, matches `gann_core`; 9×9 has 16 blue, 16 yellow and 16 gray; LibreOffice renders the same pattern. Excel and Google Sheets pending, owner.)
+- [x] T-EX-4 passes across 9×9 and 61×61: after Excel recalculation, every cell's highlight type matches the app's. (Host tests: every cell of 9×9 and 61×61 in all three modes, evaluated from the written formulas, matches `gann_core`; 9×9 has 16 blue, 16 yellow and 16 gray; LibreOffice renders the same pattern. Excel desktop checked 2026-12-30 (automation), Google Sheets not tested.)
 - [x] Opening the file and changing the system date causes the today mark to move on next recalculation, without editing any cell. (Verified with an injected `NOW` on the host, where the mark moves a day later with no cell edited, and in LibreOffice by moving the anchor; changing the machine's clock in Excel and Google Sheets is pending, owner.)
 - [x] Today formulas use only the EX-16-allowed function set. (`AND`, `INT`, `NOW`; every function on the sheet is asserted to be in the allow-list.)
 

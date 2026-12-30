@@ -6,7 +6,7 @@
 - **Category:** [Excel Export](../README.md#excel-export) (`excel-export/`)
 - **Phase:** Phase 3
 - **Priority:** High
-- **Status:** Implemented, host + LibreOffice verified; Excel and Google Sheets pending (owner)
+- **Status:** Done, closed by owner decision 2026-12-30 with known external limitations: implemented and verified on the host, LibreOffice and Excel desktop (0 differences after full recalculation in 15 workbooks). Not passed, recorded as limitations: criterion 1 in Google Sheets (Google Sheets web NOT RUN; Google Sheets Android 9x9 viewed, 61x61 does not stay open on the test phone (G4), `NOW()` cells follow the spreadsheet time zone (G1)); T-EX-5 is read at the export moment, the Details today cells are the volatile exception
 - **Scope:** MVP
 
 ## Description
@@ -24,7 +24,7 @@ No direct design reference applies — file-format correctness requirement.
 
 ## Acceptance Criteria
 
-- [ ] T-EX-5 passes: file opens in Excel, LibreOffice, and Google Sheets with no errors; recalculation leaves all cached values unchanged (i.e., they were already correct). (Host: the audit recalculates every formula cell of every sheet of the assembled workbook and equals the cache at the export moment; LibreOffice: always-recalculate and never-recalculate give identical CSVs for all four sheets, no error values; open in Excel and Google Sheets with no error or repair prompt: pending, owner. Read at the export moment, with the Details today cells as the volatile exception: see Notes.)
+- [ ] T-EX-5 passes: file opens in Excel, LibreOffice, and Google Sheets with no errors; recalculation leaves all cached values unchanged (i.e., they were already correct). (Host: the audit recalculates every formula cell of every sheet of the assembled workbook and equals the cache at the export moment; LibreOffice: always-recalculate and never-recalculate give identical CSVs for all four sheets, no error values; Excel 16.0 (2026-12-30, 15 workbooks exported with the real clock): a full recalculation changes no cached value, including the Details today cells, and leaves no error value; no repair prompt (alerts on, no repair log, automation); LibreOffice calculateAll: 0 differences in the same 15. Google Sheets: not tested, so not ticked. Read at the export moment, with the Details today cells as the volatile exception: see Notes.)
 - [x] A naive preview tool that doesn't execute formulas still shows correct-looking values from the cache. (Host: a reader that takes only the cached values shows the anchor, `anchor + k` in every grid cell, the Cell list numbers and the Details fields in all three modes.)
 
 ## Dependencies

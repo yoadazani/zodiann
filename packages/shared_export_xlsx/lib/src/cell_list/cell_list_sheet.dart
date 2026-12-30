@@ -78,13 +78,17 @@ XlsxSheet buildCellListSheet(
   String label(CellListLabel l, [int index = 0]) =>
       CellListLayout.labelRef(mode, l, index: index);
 
-  // Header, widths, frozen row, filter.
+  // Header, widths, frozen row, filter. A right-to-left sheet aligns its
+  // headers right: its filter arrows sit at the left edge (D4).
+  final headerStyle = rightToLeft
+      ? XlsxStyle.headerLabelRtl
+      : XlsxStyle.headerLabel;
   for (final c in columns) {
     sheet
       ..set(
         CellListLayout.headerRow,
         col(c),
-        XlsxText(t.header(c), style: XlsxStyle.headerLabel),
+        XlsxText(t.header(c), style: headerStyle),
       )
       ..setColumnWidth(col(c), _widths[c]!);
   }

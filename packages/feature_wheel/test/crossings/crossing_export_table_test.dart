@@ -37,13 +37,7 @@ ZodiannLocalizations _he() => lookupZodiannLocalizations(const Locale('he'));
 void main() {
   test('the headers are the table headers', () {
     final l = _en();
-    final t = crossingExportTable(
-      [_sun],
-      l,
-      _zone,
-      hebrew: false,
-      isoDate: false,
-    );
+    final t = crossingExportTable([_sun], l, _zone, hebrew: false);
     expect(t.headers, [
       l.crossingsColumnDateTime,
       l.tableColumnBody,
@@ -60,7 +54,6 @@ void main() {
       l,
       _zone,
       hebrew: false,
-      isoDate: false,
     );
     expect(t.rows[0], [
       '22/11/2026  07:36',
@@ -74,38 +67,9 @@ void main() {
     expect(t.rows[2][4], '$_rx ${l.motionMean}');
   });
 
-  test('isoDate changes only the date and time cell', () {
-    final l = _en();
-    final screen = crossingExportTable(
-      [_sun, _mercury],
-      l,
-      _zone,
-      hebrew: false,
-      isoDate: false,
-    );
-    final iso = crossingExportTable(
-      [_sun, _mercury],
-      l,
-      _zone,
-      hebrew: false,
-      isoDate: true,
-    );
-    expect(iso.rows[0][0], '2026-11-22 07:36');
-    expect(iso.rows[1][0], '2026-12-04 19:05');
-    for (var r = 0; r < 2; r++) {
-      expect(iso.rows[r].sublist(1), screen.rows[r].sublist(1));
-    }
-  });
-
   test('Hebrew uses the Hebrew words and date order', () {
     final l = _he();
-    final t = crossingExportTable(
-      [_mercury],
-      l,
-      _zone,
-      hebrew: true,
-      isoDate: false,
-    );
+    final t = crossingExportTable([_mercury], l, _zone, hebrew: true);
     expect(t.headers.first, l.crossingsColumnDateTime);
     expect(t.rows[0][0], '4.12.2026  19:05');
     expect(t.rows[0][1], l.bodyName(Body.mercury));
@@ -119,14 +83,8 @@ void main() {
       degree: 240,
       retrograde: false,
     );
-    final t = crossingExportTable(
-      [near],
-      _en(),
-      _zone,
-      hebrew: false,
-      isoDate: true,
-    );
-    expect(t.rows[0][0], '2026-11-22 07:36');
+    final t = crossingExportTable([near], _en(), _zone, hebrew: false);
+    expect(t.rows[0][0], '22/11/2026  07:36');
   });
 
   test('2,600 crossings give 2,600 rows in order', () {
@@ -139,16 +97,10 @@ void main() {
           retrograde: false,
         ),
     ];
-    final t = crossingExportTable(
-      many,
-      _en(),
-      _zone,
-      hebrew: false,
-      isoDate: true,
-    );
+    final t = crossingExportTable(many, _en(), _zone, hebrew: false);
     expect(t.rows, hasLength(2600));
-    expect(t.rows.first[0], '2026-01-01 02:00');
-    expect(t.rows.last[0], '2026-04-19 10:00');
+    expect(t.rows.first[0], '01/01/2026  02:00');
+    expect(t.rows.last[0], '19/04/2026  10:00');
   });
 
   test('both sheet-name strings are legal worksheet names', () {

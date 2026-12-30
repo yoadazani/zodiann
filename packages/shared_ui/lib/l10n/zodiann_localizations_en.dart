@@ -247,9 +247,6 @@ class ZodiannLocalizationsEn extends ZodiannLocalizations {
   String get actionExportMenuXlsx => 'Export to Excel';
 
   @override
-  String get actionExportMenuCellListCsv => 'Export cell list (CSV)';
-
-  @override
   String get actionExportMenuHint => 'Export options';
 
   @override
@@ -1379,9 +1376,6 @@ class ZodiannLocalizationsEn extends ZodiannLocalizations {
 
   @override
   String get crossingsExportXlsx => 'Export to Excel';
-
-  @override
-  String get crossingsExportCsv => 'Export to CSV';
 
   @override
   String get crossingsExportSheetName => 'Degree crossings';

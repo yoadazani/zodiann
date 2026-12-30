@@ -1,5 +1,7 @@
 # ZOD-XLS-014 Square of Nine "Cell list" CSV Export Implementation Plan
 
+> **Superseded 2026-12-30.** The owner decided that the only export is the Excel workbook; the feature this plan describes was removed (see `docs/development/excel-export/ZOD-XLS-014-implement-square-of-nine-cell-list-csv-export.md`). The plan is kept as history.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans (default, sequential) to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax. No task is independent enough for subagents (each builds on the previous one's interface).
 
 **Goal:** From the Square of Nine screen, the user can export the cell list alone, as a plain data `.csv` (no formulas, no formatting), through a two-item menu on the existing Export button, and hand it to the existing save/share flow.
