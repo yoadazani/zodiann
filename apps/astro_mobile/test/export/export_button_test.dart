@@ -50,9 +50,6 @@ Future<void> _pump(
         exportBuilderProvider.overrideWithValue(
           (input, {required exportedAt, required text}) => gate.future,
         ),
-        cellListCsvBuilderProvider.overrideWithValue(
-          (input, {required text}) => gate.future,
-        ),
         exportDeliveryProvider.overrideWithValue(delivery),
       ],
       child: const ZodiannApp(),
@@ -89,59 +86,31 @@ Future<void> _frames(WidgetTester tester) =>
     tester.pump(const Duration(milliseconds: 100));
 
 void main() {
-  testWidgets('the Export action opens a menu with both items', (tester) async {
+  testWidgets('the Export menu has the Excel workbook first, then the images, '
+      'and no CSV or cell-list item', (tester) async {
     await _pump(tester, gate: Completer(), delivery: _Delivery());
     expect(_menuItem('Export to Excel'), findsNothing);
     await tester.tap(_export());
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
-    expect(_menuItem('Export to Excel'), findsOneWidget);
-    expect(_menuItem('Export cell list (CSV)'), findsOneWidget);
+    final order = [
+      for (final w in tester.widgetList<MenuItemButton>(
+        find.byType(MenuItemButton),
+      ))
+        ((w.child! as Text).data!),
+    ];
+    expect(order, ['Export to Excel', 'Export image (PNG)', 'Export as PDF']);
+    expect(order.where((s) => s.contains('CSV')), isEmpty);
+    expect(order.where((s) => s.contains('cell list')), isEmpty);
     // Opening the menu starts no export.
     expect(find.textContaining('Preparing'), findsNothing);
   });
 
-  testWidgets('the CSV item exports the cell list as a csv', (tester) async {
-    final gate = Completer<Uint8List>();
-    final delivery = _Delivery();
-    await _pump(tester, gate: gate, delivery: delivery);
-    await tester.tap(_export());
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-    await tester.tap(_menuItem('Export cell list (CSV)'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(find.textContaining('_cell-list.csv'), findsOneWidget);
-    gate.complete(Uint8List.fromList([1]));
-    await tester.pumpAndSettle();
-    expect(delivery.saved.single.name, endsWith('_cell-list.csv'));
-    expect(find.textContaining('Saved gann-square-of-nine_'), findsOneWidget);
-  });
-
-  testWidgets('while a CSV export runs the Export action is disabled', (
-    tester,
-  ) async {
-    final gate = Completer<Uint8List>();
-    await _pump(tester, gate: gate, delivery: _Delivery());
-    await tester.tap(_export());
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-    await tester.tap(_menuItem('Export cell list (CSV)'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(tester.widget<ZodiannButton>(_export()).onPressed, isNull);
-    gate.complete(Uint8List.fromList([1]));
-    await tester.pumpAndSettle();
-    expect(tester.widget<ZodiannButton>(_export()).onPressed, isNotNull);
-  });
-
-  test('the menu labels are the decided English and Hebrew texts', () {
+  test('the Excel menu label is the decided English and Hebrew text', () {
     final en = lookupZodiannLocalizations(const Locale('en'));
     final he = lookupZodiannLocalizations(const Locale('he'));
     expect(en.actionExportMenuXlsx, 'Export to Excel');
-    expect(en.actionExportMenuCellListCsv, 'Export cell list (CSV)');
     expect(he.actionExportMenuXlsx, 'ייצוא ל-Excel');
-    expect(he.actionExportMenuCellListCsv, 'ייצוא רשימת תאים (CSV)');
   });
 
   testWidgets('Export is enabled on the Square route', (tester) async {
@@ -211,6 +180,22 @@ void main() {
     await tester.tap(find.text('Share'));
     await tester.pumpAndSettle();
     expect(delivery.shared.single.name, delivery.saved.single.name);
+  });
+
+  test('every export menu label is short enough for a phone menu', () {
+    // The widget-test font cannot measure text, so the guard is the length;
+    // the width on a real phone is checked by integration_test/export_menu_test.
+    for (final code in ['en', 'he']) {
+      final l = lookupZodiannLocalizations(Locale(code));
+      for (final label in [
+        l.actionExportMenuXlsx,
+        l.actionExportMenuImagePng,
+        l.actionExportMenuPdf,
+        l.crossingsExportXlsx,
+      ]) {
+        expect(label.length, lessThanOrEqualTo(36), reason: '$code: $label');
+      }
+    }
   });
 
   testWidgets('the phone bar has a working Export icon button', (tester) async {

@@ -6,7 +6,7 @@
 - **Category:** [Excel Export](../README.md#excel-export) (`excel-export/`)
 - **Phase:** Phase 3
 - **Priority:** Critical
-- **Status:** Done (host and LibreOffice; Excel and Google Sheets checks pending, owner)
+- **Status:** Done, closed by owner decision 2026-12-30 with known external limitations: implemented and verified on the host, LibreOffice and Excel desktop (positions at 3x3, 9x9, 61x61). Not passed, recorded as limitations: Google Sheets web NOT RUN; Google Sheets Android 9x9 viewed, 61x61 does not stay open on the test phone (G4), `NOW()` cells follow the spreadsheet time zone (G1)
 - **Scope:** MVP
 
 ## Description
@@ -25,7 +25,7 @@ No direct design reference applies — this sheet is never shown to the user; it
 
 ## Acceptance Criteria
 
-- [ ] Helper sheet formulas evaluate correctly in Excel, LibreOffice, and Google Sheets (verified via the ZOD-XLS-001 spike harness).
+- [ ] Helper sheet formulas evaluate correctly in Excel, LibreOffice, and Google Sheets (verified via the ZOD-XLS-001 spike harness). (2026-12-30: Excel 16.0 and LibreOffice 26.8 pass on 15 generated workbooks, sizes 3, 9 and 61, all modes, English and Hebrew: every cell equals anchor + k x step and the spiral is contiguous. Google Sheets not tested, so not ticked; see `docs/spikes/ZOD-XLS-verification-2026-12-30-excel-export.md`.)
 - [x] T-EX-4 passes for a 9×9 square: recalculated highlight types total 16 blue, 16 yellow, 16 gray.
 - [x] Every formula uses only the EX-16-allowed function set.
 

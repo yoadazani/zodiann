@@ -6,7 +6,7 @@
 - **Category:** [About & Sources](../README.md#about) (`about/`)
 - **Phase:** Phase 4
 - **Priority:** High
-- **Status:** In progress (About page done on the host and a phone; criterion 2: English sentence on the Details sheet, Hebrew wiring in ZOD-XLS-016)
+- **Status:** Done (About page on the host and a phone; the Details sheet sentence in English and Hebrew in Excel desktop and LibreOffice, 2026-12-30)
 - **Scope:** MVP
 
 ## Description
@@ -25,7 +25,7 @@ Build the fixed disclaimer addressing R-5 (users mistaking a result for financia
 ## Acceptance Criteria
 
 - [x] Notice text matches the reference screenshot's copy and tone.
-- [ ] The equivalent disclaimer is confirmed present somewhere in the Excel export (Details sheet), closing the loop on R-5's full mitigation — not just the About page.
+- [x] The equivalent disclaimer is confirmed present somewhere in the Excel export (Details sheet), closing the loop on R-5's full mitigation — not just the About page.
 
 ## Dependencies
 
@@ -40,7 +40,7 @@ Build the fixed disclaimer addressing R-5 (users mistaking a result for financia
 ## Notes
 
 - **About-page portion done on the host (2026-12-24; plan `docs/plans/ZOD-ABT-005-not-advice-notice.md`).** `AboutScreen` shows the notice between the hero and the Privacy block: `AboutNote` with the `alert` icon, the kit's English and Hebrew copy (`aboutNotAdviceTitle`, `aboutNotAdviceText`). Criterion 1 is met.
-- **Criterion 2: the Details sheet carries the sentence (ZOD-XLS-006, 2026-12-27, English, static text, checked against `aboutNotAdviceText`); the Hebrew text in a Hebrew export is wired by ZOD-XLS-016, and the sentence has not been seen in Excel or Google Sheets yet.** Earlier note: **Criterion 2 is pending ZOD-XLS-006.** The export has no disclaimer today: EX-3's field list, ZOD-XLS-006 and ZOD-XLS-017 had none. The gap is filed (2026-12-24): ZOD-XLS-006 now requires the same sentence on the Details sheet, localized through ZOD-XLS-016, and ZOD-XLS-017 carries a cross-reference. This task stays In progress until ZOD-XLS-006 ships it; do not mark it Done from the About page alone.
+- **Criterion 2: the Details sheet carries the sentence (ZOD-XLS-006, 2026-12-27, English, static text, checked against `aboutNotAdviceText`); the Hebrew text in a Hebrew export is wired by ZOD-XLS-016, and the sentence has not been seen in Excel or Google Sheets by a person yet.** (2026-12-30: Excel 16.0 and LibreOffice 26.8: the English and the Hebrew sentence are the last Details row, equal to the app strings and shown in full; Hebrew has a cosmetic reading-order point; Google Sheets not tested. Criterion 2 ticked on this evidence: `docs/spikes/ZOD-XLS-verification-2026-12-30-excel-export.md`.) Earlier note: **Criterion 2 is pending ZOD-XLS-006.** The export has no disclaimer today: EX-3's field list, ZOD-XLS-006 and ZOD-XLS-017 had none. The gap is filed (2026-12-24): ZOD-XLS-006 now requires the same sentence on the Details sheet, localized through ZOD-XLS-016, and ZOD-XLS-017 carries a cross-reference. This task stays In progress until ZOD-XLS-006 ships it; do not mark it Done from the About page alone.
 
 ---
 

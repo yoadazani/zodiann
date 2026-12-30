@@ -377,6 +377,25 @@ void main() {
     });
   });
 
+  group('free text is aligned left (a right-to-left text would run off the sheet)', () {
+    // Excel and LibreOffice right-align right-to-left text that has no
+    // alignment of its own; on the left-to-right Square sheet it then runs out
+    // of column A and is cut. Found by the Excel and LibreOffice verification
+    // of the Hebrew export.
+    for (final mode in SquareMode.values) {
+      test('the hint, the legend texts and the angle rule, $mode', () {
+        final rows = readCells(build(mode).sheet);
+        final note = '${XlsxStyle.note}';
+        expect(rows[5]!['A']!.style, note, reason: 'hint');
+        final first = SquareLayout.legendFirstRow(9);
+        for (var i = 0; i < 5; i++) {
+          expect(rows[first + i]!['B']!.style, note, reason: 'legend $i');
+        }
+        expect(rows[first + 5]!['A']!.style, note, reason: 'angle rule');
+      });
+    }
+  });
+
   group('sizes and heights', () {
     test('every grid column is 10 characters wide; date-and-time 15', () {
       List<(String?, String?)> widths(SquareMode mode) =>

@@ -2,10 +2,10 @@
 // the real search over the real ephemeris: the Moon at 0 degrees of every sign
 // over a 3,650-day range, the busiest filter the panel offers (about 1,600
 // rows; the panel's filter holds one degree, so no filter reaches the 2,500-row
-// display cap, which the controller test covers with 2,600 rows), and both
-// files hold every row the query found. Everything is real: the search, the isolate
+// display cap, which the controller test covers with 2,600 rows), and the
+// file holds every row the query found. Everything is real: the search, the isolate
 // file build and the delivery, which writes each file to the app's temporary
-// storage; the test reads the written files back.
+// storage; the test reads the written file back.
 //
 // From apps/astro_mobile, with the pinned Flutter, under the no-data-loss rules
 // (the side-by-side application id only; check with `aapt dump badging` that the
@@ -83,15 +83,13 @@ void main() {
           ...overrides,
           // The real build, but it keeps how many rows it was given.
           crossingTableBuilderProvider.overrideWithValue((
-            table,
-            format, {
+            table, {
             required sheetName,
             rightToLeft = false,
           }) {
             builtRows.add(table.rows.length);
             return buildCrossingTableBytes(
               table,
-              format,
               sheetName: sheetName,
               rightToLeft: rightToLeft,
             );
@@ -131,34 +129,24 @@ void main() {
     expect(total, greaterThan(1000));
     expect(expected.rows, hasLength(total));
 
-    for (final format in WheelCrossingExportFormat.values) {
-      final clock = Stopwatch()..start();
-      await container
-          .read(exportControllerProvider.notifier)
-          .runCrossings(l, format);
-      _mark('${format.name} whole export ${clock.elapsedMilliseconds} ms');
-    }
+    final clock = Stopwatch()..start();
+    await container.read(exportControllerProvider.notifier).runCrossings(l);
+    _mark('xlsx whole export ${clock.elapsedMilliseconds} ms');
 
-    // The files the real delivery wrote, one folder per export.
+    // The file the real delivery wrote, in a folder of its own.
     final root = await container.read(exportDirectoryProvider)();
     expect(root.existsSync(), isTrue);
     final written = {
       for (final f in root.listSync(recursive: true).whereType<File>())
         f.uri.pathSegments.last: f,
     };
-    expect(builtRows, [total, total]);
+    expect(builtRows, [total]);
     final xlsx = written['gann-degree-crossings_20260101_20351230.xlsx']!;
-    final csv = written['gann-degree-crossings_20260101_20351230.csv']!;
     final xlsxBytes = xlsx.readAsBytesSync();
-    final csvBytes = csv.readAsBytesSync();
     // A zip starts with PK.
     expect(xlsxBytes.sublist(0, 2), [0x50, 0x4B]);
     // The header and one row per crossing, read back from the file.
     expect(_sheetRows(xlsxBytes), total + 1);
-    expect(csvBytes.sublist(0, 3), [0xEF, 0xBB, 0xBF]);
-    final text = utf8.decode(Uint8List.sublistView(csvBytes, 3));
-    // The header and one line per crossing, each ended by CRLF.
-    expect(text.split('\r\n').length - 1, total + 1);
-    _mark('csv ${csvBytes.length} bytes, xlsx ${xlsxBytes.length} bytes');
+    _mark('xlsx ${xlsxBytes.length} bytes');
   });
 }

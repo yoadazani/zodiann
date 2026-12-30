@@ -303,10 +303,6 @@
   "@actionExportMenuXlsx": {
     "description": "Square screen: the Excel item of the menu the Export action opens (ZOD-XLS-014). The action itself is actionExportXlsx."
   },
-  "actionExportMenuCellListCsv": "Export cell list (CSV)",
-  "@actionExportMenuCellListCsv": {
-    "description": "Square screen: the item of the Export menu that exports the cell list alone as a CSV file (ZOD-XLS-014)."
-  },
   "actionExportMenuHint": "Export options",
   "@actionExportMenuHint": {
     "description": "Screen-reader hint on the Square screen's Export action: it opens a menu of export formats (ZOD-XLS-014)."
@@ -1589,8 +1585,6 @@
   "@crossingsExportSemantics": { "description": "Screen-reader label of the degree-crossings Export button (ZOD-XLS-013)." },
   "crossingsExportXlsx": "Export to Excel",
   "@crossingsExportXlsx": { "description": "Degree-crossings Export menu item: an .xlsx file (ZOD-XLS-013)." },
-  "crossingsExportCsv": "Export to CSV",
-  "@crossingsExportCsv": { "description": "Degree-crossings Export menu item: a .csv file (ZOD-XLS-013)." },
   "crossingsExportSheetName": "Degree crossings",
   "@crossingsExportSheetName": { "description": "Name of the worksheet in the degree-crossings Excel file (ZOD-XLS-013). At most 31 characters and none of [ ] : * ? / \\." },
   "xlsSheetSquare": "Square",

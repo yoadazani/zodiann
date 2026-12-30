@@ -6,7 +6,7 @@
 - **Category:** [Excel Export](../README.md#excel-export) (`excel-export/`)
 - **Phase:** Phase 3
 - **Priority:** Medium
-- **Status:** Implemented, host + LibreOffice verified; Excel and Google Sheets checks pending (owner); Hebrew wording and sheet direction in ZOD-XLS-016
+- **Status:** Done: verified on the host, LibreOffice and Excel desktop (2026-12-30; the date-and-time Anchor row height fixed as D5); Google Sheets Android 9x9 viewed, web NOT RUN; Hebrew wording and sheet direction in ZOD-XLS-016
 - **Scope:** MVP
 
 ## Description
@@ -24,9 +24,9 @@ No direct design reference in `design-reference/` — structure fully specified 
 
 ## Acceptance Criteria
 
-- [x] All fields listed in EX-3 are present with correct values for the exported square. (Host: field, formula and cached-value tests for the three modes; LibreOffice: the Details CSV of a dates, a date-and-time, a numbers and a 61×61 file equals the cached values with and without recalculation; Excel and Google Sheets pending, owner.)
+- [x] All fields listed in EX-3 are present with correct values for the exported square. (Host: field, formula and cached-value tests for the three modes; LibreOffice: the Details CSV of a dates, a date-and-time, a numbers and a 61×61 file equals the cached values with and without recalculation; Excel desktop checked 2026-12-30 (automation), Google Sheets not tested.)
 - [x] Sheet order is Square, Cell list, Details — exactly as Appendix E specifies. (Asserted on the real assembler, `buildExportWorkbook` (ZOD-XLS-007): Square, Cell list, Details, Helper hidden last.)
-- [ ] (English verified against `aboutNotAdviceText` in `app_en.arb`, static text; the export-language wiring is ZOD-XLS-016) The Details sheet carries the same disclaimer sentence as the About screen's "Not advice" notice (R-5; not an EX-3 field), in the export's language (ZOD-XLS-016); it is static text, not a formula.
+- [x] (English verified against `aboutNotAdviceText` in `app_en.arb`, static text; the export-language wiring is ZOD-XLS-016; Excel 16.0, 2026-12-30: the English and the Hebrew sentence read from the file equal the app strings and show in full as the last row; the Hebrew sentence starts with "Zodiann", so Excel draws its closing period at the wrong end, a cosmetic point recorded in the verification record) The Details sheet carries the same disclaimer sentence as the About screen's "Not advice" notice (R-5; not an EX-3 field), in the export's language (ZOD-XLS-016); it is static text, not a formula.
 
 ## Dependencies
 

@@ -413,6 +413,30 @@ void main() {
       );
     });
 
+    test('a right-to-left export reads its text values right to left (D2)', () {
+      // A Hebrew sentence that starts with a Latin word ("Zodiann ...") is read
+      // left to right by the default reading order and its closing period lands
+      // at the wrong end; an explicit reading order fixes it.
+      final input = SquareSheetInput(
+        mode: SquareMode.dates,
+        size: 3,
+        anchor: 46383,
+      );
+      final rtl = buildDetailsSheet(
+        input,
+        exportedAt: DateTime.utc(2026, 12, 30),
+        rightToLeft: true,
+      ).toXml();
+      final ltr = buildDetailsSheet(
+        input,
+        exportedAt: DateTime.utc(2026, 12, 30),
+      ).toXml();
+      expect(rtl, contains('s="${XlsxStyle.detailTextRtl}"'));
+      expect(rtl, isNot(contains('s="${XlsxStyle.detailText}"')));
+      expect(ltr, contains('s="${XlsxStyle.detailText}"'));
+      expect(ltr, isNot(contains('s="${XlsxStyle.detailTextRtl}"')));
+    });
+
     test('a sheet name that collides throws', () {
       final input = SquareSheetInput(
         mode: SquareMode.dates,
@@ -473,6 +497,32 @@ void main() {
             isTrue,
             reason: c.formula,
           );
+        }
+      }
+    });
+
+    test('the date-and-time Anchor row is two lines tall (its format breaks the line)', () {
+      // The Anchor value is shown as "d.m.yy" on one line and "hh:mm" on the
+      // next; a row of the default height showed only the date in Excel.
+      for (final (mode, minHeight) in [
+        (SquareMode.datetime, 30.0),
+        (SquareMode.dates, null),
+        (SquareMode.numbers, null),
+      ]) {
+        final f = Fixture(mode);
+        final doc = parseOoxml(f.details.toXml());
+        final row = doc
+            .findAllElements('row')
+            .firstWhere(
+              (r) =>
+                  int.parse(r.getAttribute('r')!) ==
+                  DetailsLayout.rowOf(mode, DetailsField.anchor),
+            );
+        final ht = double.tryParse(row.getAttribute('ht') ?? '');
+        if (minHeight == null) {
+          expect(ht, isNull, reason: '${mode.name} keeps the default height');
+        } else {
+          expect(ht, greaterThanOrEqualTo(minHeight), reason: mode.name);
         }
       }
     });

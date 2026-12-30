@@ -39,9 +39,8 @@ final List<Override> appOverrides = List<Override>.unmodifiable([
   wheelCrossingExportProvider.overrideWith(
     (ref) => WheelCrossingExport(
       busy: exportControllerProvider,
-      run: (format, l10n) => ref
-          .read(exportControllerProvider.notifier)
-          .runCrossings(l10n, format),
+      run: (l10n) =>
+          ref.read(exportControllerProvider.notifier).runCrossings(l10n),
     ),
   ),
 ]);

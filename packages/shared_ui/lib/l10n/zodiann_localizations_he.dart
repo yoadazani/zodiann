@@ -248,9 +248,6 @@ class ZodiannLocalizationsHe extends ZodiannLocalizations {
   String get actionExportMenuXlsx => 'ייצוא ל-Excel';
 
   @override
-  String get actionExportMenuCellListCsv => 'ייצוא רשימת תאים (CSV)';
-
-  @override
   String get actionExportMenuHint => 'אפשרויות ייצוא';
 
   @override
@@ -1379,9 +1376,6 @@ class ZodiannLocalizationsHe extends ZodiannLocalizations {
 
   @override
   String get crossingsExportXlsx => 'ייצוא ל-Excel';
-
-  @override
-  String get crossingsExportCsv => 'ייצוא ל-CSV';
 
   @override
   String get crossingsExportSheetName => 'מעברי מעלות';

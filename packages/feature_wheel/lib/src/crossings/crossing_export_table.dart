@@ -11,9 +11,7 @@ import 'crossing_row.dart';
 /// the formatters the on-screen rows use, so the text is the same.
 ///
 /// The date and time cell is the table's (`dd/MM/yyyy  HH:mm`, or
-/// `d.M.yyyy  HH:mm` when [hebrew]) unless [isoDate] is set, which gives
-/// `yyyy-MM-dd HH:mm`, a notation a spreadsheet reads the same in every locale
-/// (the CSV, which has no cell types). The motion is the word, with `℞` before
+/// `d.M.yyyy  HH:mm` when [hebrew]). The motion is the word, with `℞` before
 /// it for a retrograde and the node's mean motion, as the table marks it.
 ///
 /// A record, so the wheel does not depend on the export package.
@@ -22,7 +20,6 @@ import 'crossing_row.dart';
   ZodiannLocalizations l10n,
   LocalTimeZone zone, {
   required bool hebrew,
-  required bool isoDate,
 }) {
   final headers = [
     l10n.crossingsColumnDateTime,
@@ -36,9 +33,7 @@ import 'crossing_row.dart';
     final wall = localWallClock(crossingDisplayInstant(crossing), zone);
     final position = crossingPosition(crossing);
     rows.add([
-      isoDate
-          ? _iso(wall)
-          : '${formatWallDate(wall, hebrew: hebrew)}  ${formatWallTime(wall)}',
+      '${formatWallDate(wall, hebrew: hebrew)}  ${formatWallTime(wall)}',
       l10n.bodyName(crossing.body),
       l10n.signName(position.sign),
       wholeDegree(position.degree),
@@ -47,12 +42,6 @@ import 'crossing_row.dart';
   }
   return (headers: headers, rows: rows);
 }
-
-String _two(int n) => n.toString().padLeft(2, '0');
-
-String _iso(DateTime wall) =>
-    '${wall.year.toString().padLeft(4, '0')}-${_two(wall.month)}-'
-    '${_two(wall.day)} ${formatWallTime(wall)}';
 
 // The mark is the bare `℞` (U+211E): the table draws it with a text-style
 // variation selector for its font, which a spreadsheet cell does not need.

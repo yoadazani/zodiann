@@ -1,9 +1,8 @@
-// ZOD-XLS-016: the localized Excel and cell-list CSV exports on the phone, with
+// ZOD-XLS-016: the localized Excel export on the phone, with
 // the real app: a Hebrew and an English export of the same square go through the
 // real isolate build and the real delivery, which writes each file to the app's
 // temporary storage; the test reads the written files back and checks the sheet
-// names, the Cell list headers, the reading direction of each sheet and the CSV
-// header row.
+// names, the Cell list headers and the reading direction of each sheet.
 //
 // From apps/astro_mobile, with the pinned Flutter, under the no-data-loss rules
 // (the side-by-side application id only; check with `aapt dump badging` that the
@@ -107,7 +106,6 @@ void main() {
       if (exports.existsSync()) exports.deleteSync(recursive: true);
 
       await container.read(exportControllerProvider.notifier).run(l);
-      await container.read(exportControllerProvider.notifier).runCellListCsv(l);
 
       final root = await container.read(exportDirectoryProvider)();
       final written = {
@@ -115,9 +113,7 @@ void main() {
           f.uri.pathSegments.last: f,
       };
       final xlsx = written['gann-square-of-nine_dates_17x17.xlsx'];
-      final csv = written['gann-square-of-nine_dates_17x17_cell-list.csv'];
       expect(xlsx, isNotNull, reason: '$lang xlsx');
-      expect(csv, isNotNull, reason: '$lang csv');
 
       final book = _Book(xlsx!.readAsBytesSync());
       final square = l.xlsSheetSquare;
@@ -164,26 +160,6 @@ void main() {
         expect(l.xlsSheetSquare, 'ריבוע');
       }
 
-      final bytes = csv!.readAsBytesSync();
-      expect(bytes.sublist(0, 3), [0xEF, 0xBB, 0xBF]);
-      final header = utf8
-          .decode(Uint8List.sublistView(bytes, 3))
-          .split('\r\n')
-          .first;
-      expect(
-        header,
-        [
-          l.xlsHeaderNumber,
-          l.xlsHeaderDate,
-          l.xlsHeaderWeekday,
-          l.squareDetailsRing,
-          l.squareDetailsAngle,
-          l.squareDetailsDirection,
-          l.xlsHeaderHighlight,
-          l.xlsHeaderPosition,
-        ].join(','),
-      );
-
       // The Square column exists in numbers mode only.
       container.read(squareStateProvider.notifier).setMode(SquareMode.numbers);
       await container.read(exportControllerProvider.notifier).run(l);
@@ -205,7 +181,6 @@ void main() {
       _mark('$lang sheets=${book.names}');
       _mark('$lang rightToLeft=${book.rightToLeft}');
       _mark('$lang cellListHeaders=${book.inlineStrings[cellList]!.take(9)}');
-      _mark('$lang csvHeader=$header');
       _mark('$lang definedNames=${book.definedNames}');
     }
   });

@@ -22,8 +22,9 @@ const String crossingExportFilePrefix = 'gann-degree-crossings_';
 const String wheelExportFilePrefix = 'gann-zodiac-wheel_';
 
 /// Whether [name] is the name of an exported file: one of the three prefixes
-/// and `.xlsx`, `.csv`, `.png` or `.pdf`. A backup's copy and any other file
-/// are not.
+/// and `.xlsx`, `.png` or `.pdf`, or `.csv`: no export writes one any more, but
+/// an earlier build did, and its leftover file is still cleaned up. A backup's
+/// copy and any other file are not.
 bool isExportFileName(String name) =>
     (name.startsWith(exportFilePrefix) ||
         name.startsWith(crossingExportFilePrefix) ||

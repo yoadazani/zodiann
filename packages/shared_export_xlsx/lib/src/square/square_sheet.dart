@@ -99,7 +99,7 @@ SquareSheet buildSquareSheet(
     )
     ..set(3, 1, XlsxText(text.anchorLabel, style: XlsxStyle.headerLabel))
     ..set(3, 3, XlsxFormula('Anchor', cached: input.anchor, style: headerStyle))
-    ..set(5, 1, XlsxText(text.hint));
+    ..set(5, 1, XlsxText(text.hint, style: XlsxStyle.note));
   if (dateTime) {
     sheet
       ..set(4, 1, XlsxText(text.stepHoursLabel, style: XlsxStyle.headerLabel))
@@ -225,9 +225,13 @@ SquareSheet buildSquareSheet(
   for (final (i, e) in entries.indexed) {
     sheet
       ..set(legend + i, 1, XlsxText(e.$2, style: e.$1))
-      ..set(legend + i, 2, XlsxText(e.$3));
+      ..set(legend + i, 2, XlsxText(e.$3, style: XlsxStyle.note));
   }
-  sheet.set(legend + entries.length, 1, XlsxText(text.legendAngleRule));
+  sheet.set(
+    legend + entries.length,
+    1,
+    XlsxText(text.legendAngleRule, style: XlsxStyle.note),
+  );
 
   final qualified = quoteSheetName(sheetName);
   return SquareSheet(sheet, {

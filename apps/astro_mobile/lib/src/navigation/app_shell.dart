@@ -98,8 +98,9 @@ class _AppShellState extends ConsumerState<AppShell> {
                 icon: ZodiannIcons.download,
                 label: l.actionExportXlsx,
                 variant: ZodiannButtonVariant.primary,
-                // The action opens a menu (ZOD-XLS-014); both items are off
-                // while an export runs, which disables the action itself.
+                // The action opens a menu: the Excel workbook, then the image
+                // formats (ZOD-XLS-015); every item is off while an export
+                // runs, which disables the action itself.
                 onPressed: null,
                 menuHint: l.actionExportMenuHint,
                 menu: [
@@ -109,16 +110,6 @@ class _AppShellState extends ConsumerState<AppShell> {
                         ? null
                         : () => unawaited(
                             ref.read(exportControllerProvider.notifier).run(l),
-                          ),
-                  ),
-                  ZodiannTopBarMenuItem(
-                    label: l.actionExportMenuCellListCsv,
-                    onPressed: exporting
-                        ? null
-                        : () => unawaited(
-                            ref
-                                .read(exportControllerProvider.notifier)
-                                .runCellListCsv(l),
                           ),
                   ),
                   ..._imageMenuItems(l, ImageExportTarget.square, exporting),

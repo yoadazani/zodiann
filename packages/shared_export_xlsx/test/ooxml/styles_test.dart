@@ -71,6 +71,42 @@ void main() {
     },
   );
 
+  test('headerLabelRtl is the bold header, aligned right (D4)', () {
+    // A right-to-left sheet puts the filter arrow at the left edge of a
+    // header; a left-aligned Hebrew header would run under it and be cut.
+    expect(XlsxStyle.headerLabelRtl, xlsxCellXfCount - 1);
+    final xfs = part('cellXfs').childElements.toList();
+    final plain = xfs[XlsxStyle.headerLabel];
+    final rtl = xfs[XlsxStyle.headerLabelRtl];
+    expect(rtl.getAttribute('fontId'), plain.getAttribute('fontId'));
+    expect(rtl.getAttribute('fontId'), '1', reason: 'bold');
+    expect(plain.getElement('alignment')!.getAttribute('horizontal'), 'left');
+    expect(rtl.getElement('alignment')!.getAttribute('horizontal'), 'right');
+  });
+
+  test('detailTextRtl is detailText with a right-to-left reading order', () {
+    expect(XlsxStyle.detailTextRtl, 23);
+    final xfs = part('cellXfs').childElements.toList();
+    final plain = xfs[XlsxStyle.detailText].getElement('alignment')!;
+    final rtl = xfs[XlsxStyle.detailTextRtl].getElement('alignment')!;
+    expect(rtl.getAttribute('readingOrder'), '2');
+    expect(plain.getAttribute('readingOrder'), isNull);
+    for (final a in ['wrapText', 'vertical', 'horizontal']) {
+      expect(rtl.getAttribute(a), plain.getAttribute(a), reason: a);
+    }
+  });
+
+  test('the note style is plain, left-aligned and not wrapped', () {
+    expect(XlsxStyle.note, 22);
+    final xf = part('cellXfs').childElements.elementAt(XlsxStyle.note);
+    expect(xf.getAttribute('fontId'), '0');
+    expect(xf.getAttribute('fillId'), '0');
+    expect(xf.getAttribute('borderId'), '0');
+    final alignment = xf.getElement('alignment')!;
+    expect(alignment.getAttribute('horizontal'), 'left');
+    expect(alignment.getAttribute('wrapText'), isNull);
+  });
+
   test('the input style has the amber border and a bold font', () {
     final xf = part('cellXfs').childElements.elementAt(XlsxStyle.input);
     final border = part('borders').childElements
@@ -222,6 +258,9 @@ void main() {
         XlsxStyle.time,
         XlsxStyle.rootNumber,
         XlsxStyle.detailText,
+        XlsxStyle.note,
+        XlsxStyle.detailTextRtl,
+        XlsxStyle.headerLabelRtl,
       ];
       expect(all.toSet(), hasLength(all.length));
       expect(all.every((i) => i >= 0 && i < xlsxCellXfCount), isTrue);

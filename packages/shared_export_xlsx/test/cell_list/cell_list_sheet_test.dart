@@ -5,6 +5,7 @@ import 'package:shared_export_xlsx/src/cell_list/cell_list_sheet.dart';
 import 'package:shared_export_xlsx/src/cell_list/cell_list_text.dart';
 import 'package:shared_export_xlsx/src/helper/helper_sheet.dart';
 import 'package:shared_export_xlsx/src/ooxml/sheet.dart';
+import 'package:shared_export_xlsx/src/ooxml/styles.dart';
 import 'package:shared_export_xlsx/src/square/square_layout.dart';
 import 'package:shared_export_xlsx/src/square/square_sheet.dart';
 import 'package:shared_export_xlsx/src/square/square_sheet_input.dart';
@@ -367,6 +368,23 @@ void main() {
             } else if (!absolute) {
               expect(int.parse(m[5]!), row, reason: '$col$row ${m[0]}');
             }
+          }
+        }
+      });
+    }
+
+    for (final mode in SquareMode.values) {
+      test('${mode.name}: the header sits at the right of a right-to-left '
+          'sheet and at the left of a left-to-right one (D4)', () {
+        // A right-to-left sheet puts each filter arrow at the left edge of a
+        // header, so a left-aligned Hebrew header would run under it.
+        for (final rtl in [true, false]) {
+          final f = Fixture(mode, rightToLeft: rtl);
+          final expected = rtl
+              ? XlsxStyle.headerLabelRtl
+              : XlsxStyle.headerLabel;
+          for (final c in readCells(f.list)[1]!.values) {
+            expect(c.style, '$expected', reason: 'rtl=$rtl');
           }
         }
       });
