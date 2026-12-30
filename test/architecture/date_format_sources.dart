@@ -17,10 +17,17 @@ const dateFormatAllowList = <String, String>{
 final _lineComment = RegExp(r'^\s*//.*$', multiLine: true);
 final _blockComment = RegExp(r'/\*.*?\*/', dotAll: true);
 
-/// A date or time field written into a string: `${x.month}`, `${x.day}`,
-/// `$x.day`-style interpolation, or `.month.toString().padLeft(`.
+/// A day or month written into a string: `${x.day}` or `${x.month}`
+/// interpolation, or `.day.toString()` / `.month.toString()` (padded or not,
+/// joined by `+` or not). Plain `$name` interpolation of a local is not
+/// matched; review catches that.
 final _interpolated = RegExp(r'\$\{[^}]*\.(day|month)\b[^}]*\}');
-final _padded = RegExp(r'\.(day|month)\.toString\(\)\s*\.padLeft');
+final _padded = RegExp(r'\.(day|month)\.toString\(\)');
+
+/// The framework's own date formatters (`MaterialLocalizations`).
+final _framework = RegExp(
+  r'\bformat(Short|Compact|Medium|Full)Date\(|\bformatMonthYear\(',
+);
 
 /// The `DateFormat` class of `intl`, used directly.
 final _dateFormat = RegExp(r'\bDateFormat\s*[(.]');
@@ -34,5 +41,6 @@ List<String> handBuiltDates(String source) {
     for (final m in _interpolated.allMatches(code)) m.group(0)!,
     for (final m in _padded.allMatches(code)) m.group(0)!,
     for (final m in _dateFormat.allMatches(code)) m.group(0)!,
+    for (final m in _framework.allMatches(code)) m.group(0)!,
   ];
 }

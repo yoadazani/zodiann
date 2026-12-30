@@ -183,12 +183,34 @@ void main() {
       expect(dateText(tester, 0), '11/09/2026');
     });
 
-    testWidgets('a valid typed date not yet applied is applied on a flip', (
+    testWidgets(
+      'a committed date held back by a bad From is applied on a flip',
+      (tester) async {
+        final order = ValueNotifier(DateOrder.dayMonthYear);
+        addTearDown(order.dispose);
+        await pumpFilters(tester, order: order);
+        final before = shownFilter(tester).to;
+        await submitDate(tester, 0, 'nonsense');
+        await submitDate(tester, 1, '05/01/2027'); // 5 January, held back
+        expect(shownFilter(tester).to, before);
+        order.value = DateOrder.monthDayYear;
+        await tester.pump();
+        await tester.pump();
+        await tester.pump();
+        expect(dateError(tester, 0), isNull);
+        expect(dateError(tester, 1), isNull);
+        expect(shownFilter(tester).to, isNot(before));
+        expect(shownFilter(tester).to, DateTime.utc(2027, 1, 5));
+      },
+    );
+
+    testWidgets('typed text that was not committed is dropped by a flip', (
       tester,
     ) async {
       final order = ValueNotifier(DateOrder.dayMonthYear);
       addTearDown(order.dispose);
       await pumpFilters(tester, order: order);
+      final held = shownFilter(tester).to;
       await tester.tap(dateInput(1));
       await tester.pump();
       await tester.enterText(dateInput(1), '05/01/2027');
@@ -196,8 +218,9 @@ void main() {
       order.value = DateOrder.monthDayYear;
       await tester.pump();
       await tester.pump();
-      await tester.pump();
-      expect(dateError(tester, 1), isNull);
+      expect(shownFilter(tester).to, held);
+      expect(dateText(tester, 1), isNotEmpty);
+      expect(dateText(tester, 1), isNot('05/01/2027'));
     });
 
     testWidgets('the format error\'s example follows the order', (

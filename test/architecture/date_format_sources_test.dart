@@ -15,6 +15,17 @@ void main() {
       isNotEmpty,
     );
   });
+  test('flags a day or month turned into text by concatenation', () {
+    expect(handBuiltDates("final s = d.day.toString() + '/' + m;"), isNotEmpty);
+    expect(handBuiltDates('final s = w.month.toString();'), isNotEmpty);
+  });
+  test('flags the framework'
+      's own date formatters', () {
+    expect(handBuiltDates('loc.formatShortDate(d);'), isNotEmpty);
+    expect(handBuiltDates('loc.formatCompactDate(d);'), isNotEmpty);
+    expect(handBuiltDates('loc.formatMediumDate(d);'), isNotEmpty);
+    expect(handBuiltDates('loc.formatFullDate(d);'), isNotEmpty);
+  });
   test('flags a direct DateFormat', () {
     expect(handBuiltDates("DateFormat('d/M/y').format(d);"), isNotEmpty);
     expect(handBuiltDates('DateFormat.yMd();'), isNotEmpty);
