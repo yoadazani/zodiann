@@ -168,7 +168,7 @@ void main() {
     final overrides = tester
         .widget<ProviderScope>(find.byType(ProviderScope))
         .overrides;
-    expect(overrides.length, appOverrides.length + 17);
+    expect(overrides.length, appOverrides.length + 19);
     await tester.pumpAndSettle();
     final container = ProviderScope.containerOf(
       tester.element(find.byType(ZodiannApp)),
@@ -212,7 +212,7 @@ void main() {
     // hand-over to the Square screen (ZOD-SET-004), and the restore seams of
     // the last screen state: the holder and the wheel's and square's seams
     // (ZOD-DAT-007). With nothing saved there is no router override.
-    expect(overrides.length, appOverrides.length + 16);
+    expect(overrides.length, appOverrides.length + 18);
     expect(find.byType(ZodiannApp), findsOneWidget);
     await tester.pumpAndSettle();
     // The real wheel screen mounts under the real wiring (ZOD-WHL-025).

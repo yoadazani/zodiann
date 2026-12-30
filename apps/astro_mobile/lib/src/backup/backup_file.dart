@@ -4,6 +4,7 @@ import 'package:gann_core/gann_core.dart';
 import 'package:shared_storage/shared_storage.dart' show maxSavedSquares;
 
 import '../localization/language.dart' show languageKey;
+import '../settings/date_order_store.dart' show dateOrderKey;
 import '../settings/square_defaults_store.dart'
     show squareDefaultModeKey, squareDefaultSizeKey, squareDefaultStepHoursKey;
 import '../theme/theme_mode_provider.dart' show themeKey;
@@ -165,6 +166,7 @@ final class BackupFile {
   static final Map<String, Type> _owned = {
     themeKey.name: String,
     languageKey.name: String,
+    dateOrderKey.name: String,
     squareDefaultModeKey.name: String,
     squareDefaultSizeKey.name: int,
     squareDefaultStepHoursKey.name: int,

@@ -13,8 +13,10 @@ import 'di/device_zone.dart';
 import 'di/ephemeris_wiring.dart';
 import 'localization/app_locale_provider.dart';
 import 'localization/language.dart';
+import 'localization/language_choice_provider.dart';
 import 'navigation/app_router.dart';
 import 'restore/last_state_restore.dart';
+import 'settings/date_order_store.dart';
 import 'settings/square_defaults_store.dart';
 import 'storage/settings_store_provider.dart';
 import 'storage/square_store_provider.dart';
@@ -52,10 +54,11 @@ Future<List<Override>> bootstrapOverrides({
   // Never cancelled: it lives as long as the reporter, which is the app.
   final heard = <StorageException>[];
   failureReporter.failures.listen(heard.add);
-  final locale = await loadOrDetectLanguage(
+  final language = await loadLanguageStart(
     store: store,
     deviceLocales: deviceLocales,
   );
+  final dateOrder = await loadDateOrder(store);
   final themeMode = await loadThemeMode(store);
   final squareDefaults = await loadSquareDefaults(store);
   final lastState = await loadLastState(store);
@@ -72,7 +75,9 @@ Future<List<Override>> bootstrapOverrides({
     ...await ephemerisOverrides(ephemeris),
     storageFailureReporterProvider.overrideWithValue(failureReporter),
     earlyStorageFailuresProvider.overrideWithValue(UnmodifiableListView(heard)),
-    initialAppLocaleProvider.overrideWithValue(locale),
+    initialAppLocaleProvider.overrideWithValue(language.locale),
+    initialLanguageChoiceProvider.overrideWithValue(language.choice),
+    initialDateOrderProvider.overrideWithValue(dateOrder),
     settingsStoreProvider.overrideWithValue(store),
     if (squareStore != null) squareStoreProvider.overrideWithValue(squareStore),
     initialThemeModeProvider.overrideWithValue(themeMode),

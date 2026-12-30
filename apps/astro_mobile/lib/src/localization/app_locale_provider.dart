@@ -12,18 +12,18 @@ final Provider<Locale?> initialAppLocaleProvider = Provider<Locale?>(
 );
 
 /// The language the app shows now. It starts as [initialAppLocaleProvider] and
-/// changes in place: ZOD-DAT-010 resets it after "Delete all data", and
-/// ZOD-L10-003 (the in-app override) will also set it and persist the choice
-/// under `languageKey`.
+/// changes in place, only through `languageChoiceProvider` (ZOD-L10-003), which
+/// sets it together with the language choice and saves the choice under
+/// `languageKey`; "Delete all data" and a backup import go through the same
+/// provider.
 ///
 /// **App-level, not a feature contract** (feature packages never import the
-/// app layer); where a settings screen reaches it from is decided with
-/// ZOD-SET-002 / ZOD-L10-003.
+/// app layer).
 final NotifierProvider<AppLocaleController, Locale?> appLocaleProvider =
     NotifierProvider<AppLocaleController, Locale?>(AppLocaleController.new);
 
 /// Holds the language the app shows. It does not save anything: the saved
-/// language belongs to `loadOrDetectLanguage` and the settings store.
+/// language belongs to `loadLanguageStart` and the settings store.
 final class AppLocaleController extends Notifier<Locale?> {
   @override
   Locale? build() => ref.read(initialAppLocaleProvider);

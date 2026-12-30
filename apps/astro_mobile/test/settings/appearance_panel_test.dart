@@ -187,7 +187,12 @@ void main() {
       await tester.pumpAndSettle();
       expect(_brightness(tester), Brightness.light);
 
-      await tester.tap(find.text('System'));
+      await tester.tap(
+        find.descendant(
+          of: find.byType(AppearancePanel),
+          matching: find.text('System'),
+        ),
+      );
       await tester.pumpAndSettle();
       expect(container.read(themeModeProvider), ThemeMode.system);
       expect(_brightness(tester), Brightness.dark);
