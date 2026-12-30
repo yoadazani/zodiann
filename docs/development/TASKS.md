@@ -236,7 +236,7 @@ Primary design reference: `design-reference/zodiann/screens/04-settings_{desktop
 | ID | Task | Priority | Status |
 |---|---|---|---|
 | ZOD-SET-001 | [Build the Settings screen panel layout](settings-persistence/ZOD-SET-001-build-the-settings-screen-panel-layout.md) | High | Done (see task notes) |
-| ZOD-SET-002 | [Build the Language and region panel](settings-persistence/ZOD-SET-002-build-the-language-and-region-panel.md) | Critical | Not Started |
+| ZOD-SET-002 | [Build the Language and region panel](settings-persistence/ZOD-SET-002-build-the-language-and-region-panel.md) | Critical | Done (see task notes) |
 | ZOD-SET-003 | [Build the Appearance panel](settings-persistence/ZOD-SET-003-build-the-appearance-panel.md) | High | Done (see task notes) |
 | ZOD-SET-004 | [Build the Square defaults panel](settings-persistence/ZOD-SET-004-build-the-square-defaults-panel.md) | Medium | Done (see task notes) |
 | ZOD-SET-005 | [Build the "Your data" panel (export/import backup, delete all data)](settings-persistence/ZOD-SET-005-build-the-your-data-panel-export-import-backup-delete-all-data.md) | High | Done (see task notes) |
@@ -262,7 +262,7 @@ Primary design reference: `design-reference/zodiann/screens/04-settings_{desktop
 |---|---|---|---|
 | ZOD-L10-001 | [Set up ARB files and `gen-l10n`](localization/ZOD-L10-001-set-up-arb-files-and-gen-l10n.md) | Critical | Done |
 | ZOD-L10-002 | [Implement first-launch language detection](localization/ZOD-L10-002-implement-first-launch-language-detection.md) | High | Done |
-| ZOD-L10-003 | [Implement the in-app language override](localization/ZOD-L10-003-implement-the-in-app-language-override.md) | High | Not Started |
+| ZOD-L10-003 | [Implement the in-app language override](localization/ZOD-L10-003-implement-the-in-app-language-override.md) | High | Done (see task notes) |
 | ZOD-L10-004 | [Audit and enforce logical (directional) layout properties app-wide](localization/ZOD-L10-004-audit-and-enforce-logical-directional-layout-properties-app-wide.md) | Critical | Not Started |
 | ZOD-L10-005 | [Verify never-mirrored exceptions stay unmirrored](localization/ZOD-L10-005-verify-never-mirrored-exceptions-stay-unmirrored.md) | High | Not Started |
 | ZOD-L10-006 | [Implement bidi isolation for Latin runs inside Hebrew text](localization/ZOD-L10-006-implement-bidi-isolation-for-latin-runs-inside-hebrew-text.md) | High | Not Started |

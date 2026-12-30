@@ -143,8 +143,8 @@ Verdict: no Critical findings; corrections applied; two product-owner items open
 - **I3** (Important, overrides-count assertions under-specified): applied (sites named, expected `+19` and `+18`); round 2 corrected the sites to two (see I5).
 - **I4** (Important, import and wipe tests missed an absent or unknown key): applied (four tests added).
 - **M1** to **M4** (Minor: regenerate command, no icons, "now" versus the wheel's moment, held-drag method, SET-007 note, reset test): applied.
-- **UD1** (needs user decision, same as O4: SET-002 criterion 2 is closable only by ZOD-L10-010, which depends on SET-002, a second cycle): open. Options (a) Done with the criterion split in the notes, (b) In Progress until L10-010, (c) move the displayed-date half into L10-010's criteria and reword SET-002's to "the toggle stores and exposes the order" (the reviewer's recommendation; a criterion change that needs approval). The `TASKS.md:449` text will name both cycles.
-- **UD2** (needs user decision, same as O3): the Hebrew copy is open.
+- **UD1** (user decision, same as O4: SET-002 criterion 2 is closable only by ZOD-L10-010, which depends on SET-002, a second cycle): resolved as option (c), see Decisions D7 (options were (a) Done with the criterion split in the notes, (b) In Progress until L10-010, (c) move the displayed-date half into L10-010's criteria and reword SET-002's to "the toggle stores and exposes the order" (the reviewer's recommendation; a criterion change that needs approval). The `TASKS.md:449` text will name both cycles.
+- **UD2** (user decision, same as O3): resolved, the Hebrew copy is fixed (D6).
 
 ### Round 2 (2026-12-30, focused on `2a689ddf..c9c3238f`): approve after corrections
 
@@ -154,4 +154,4 @@ I1 to I4 and M1 to M4 confirmed resolved against the code. New findings, all app
 - **M5** (Minor): Task 1 Interfaces now lists `choose/replaceWith/reset`. Applied.
 - **M6** (Minor): stale wording about `language` values and the import and wipe calls updated. Applied.
 
-Open items for the user: UD1 (= O4, when SET-002 counts as Done) and UD2 (= O3, the Hebrew copy). The cycle's two rounds are used.
+Open items: none; UD1 and UD2 are resolved (D6, D7). The cycle's two rounds are used.
