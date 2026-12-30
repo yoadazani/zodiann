@@ -21,7 +21,7 @@ import 'package:shared_ui/shared_ui.dart'
     show
         SquareColors,
         ZodiannEntityNames,
-        ZodiannDates,
+        DateFormatRule,
         ZodiannGlyphs,
         ZodiannLocalizations,
         ZodiannSurfaces,
@@ -147,13 +147,14 @@ Color squareCellAccent(
   required int n,
   required int stepHours,
   required LocalTimeZone zone,
+  required DateFormatRule rule,
 }) {
   switch (mode) {
     case SquareMode.numbers:
       return null;
     case SquareMode.dates:
       return (
-        date: l.longDate(cellDate(anchor, n)),
+        date: rule.longDate(l, cellDate(anchor, n)),
         distance: l.squareDaysAfter(daysAfterAnchor(n)),
       );
     case SquareMode.datetime:
@@ -162,7 +163,10 @@ Color squareCellAccent(
         zone,
       );
       return (
-        date: l.squareDetailsDateTime(l.longDate(wall), formatCellTime(wall)),
+        date: l.squareDetailsDateTime(
+          rule.longDate(l, wall),
+          formatCellTime(wall),
+        ),
         distance: l.squareHoursAfter(hoursAfterAnchor(n, stepHours: stepHours)),
       );
   }

@@ -33,6 +33,7 @@ Future<ZodiannLocalizations> _english(WidgetTester tester) async {
   int n, [
   LocalTimeZone? zone,
   int stepHours = 4,
+  DateFormatRule rule = const DateFormatRule(hebrew: false),
 ]) {
   final lines = squareCellDateLines(
     l,
@@ -41,6 +42,7 @@ Future<ZodiannLocalizations> _english(WidgetTester tester) async {
     n: n,
     stepHours: stepHours,
     zone: zone ?? _zone,
+    rule: rule,
   );
   return lines == null ? null : (lines.date, lines.distance);
 }

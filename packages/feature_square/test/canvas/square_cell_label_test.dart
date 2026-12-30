@@ -13,12 +13,14 @@ SquareCellLabel _label(
   OffsetDateTime? anchor,
   int step = 4,
   LocalTimeZone? zone,
+  bool monthFirst = false,
 }) => squareCellLabel(
   mode: mode,
   anchor: anchor ?? _utcAnchor,
   n: n,
   stepHours: step,
   zone: zone ?? FixedOffsetTimeZone(0),
+  monthFirst: monthFirst,
 );
 
 void main() {

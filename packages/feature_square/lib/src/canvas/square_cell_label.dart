@@ -41,8 +41,8 @@ final class SquareCellLabel {
 /// separator (`1,771`), the date `d.m.yy` (`4.1.22`), or the date over
 /// `HH:MM` in the device zone [zone].
 ///
-/// The date is day-first; the English month-first order (L-12) is
-/// ZOD-L10-010, which wraps `formatCellDate`. Cell numbers outside the range
+/// The date is `d.m.yy`, or `m.d.yy` with [monthFirst] (English month/day/year,
+/// L-12; ZOD-L10-010). Cell numbers outside the range
 /// `cellDate` and `cellMoment` accept throw [ArgumentError]; a square never
 /// asks for one.
 SquareCellLabel squareCellLabel({
@@ -51,17 +51,23 @@ SquareCellLabel squareCellLabel({
   required int n,
   required int stepHours,
   required LocalTimeZone zone,
+  required bool monthFirst,
 }) {
   switch (mode) {
     case SquareMode.numbers:
       return SquareCellLabel(formatCellNumber(cellNumber(n)));
     case SquareMode.dates:
-      return SquareCellLabel(formatCellDate(cellDate(anchor, n)));
+      return SquareCellLabel(
+        formatCellDate(cellDate(anchor, n), monthFirst: monthFirst),
+      );
     case SquareMode.datetime:
       final wall = localWallClock(
         cellMoment(anchor, n, stepHours: stepHours),
         zone,
       );
-      return SquareCellLabel(formatCellDate(wall), formatCellTime(wall));
+      return SquareCellLabel(
+        formatCellDate(wall, monthFirst: monthFirst),
+        formatCellTime(wall),
+      );
   }
 }

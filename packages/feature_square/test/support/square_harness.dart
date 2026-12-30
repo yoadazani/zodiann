@@ -17,6 +17,7 @@ Future<void> pumpSquare(
   ThemeMode themeMode = ThemeMode.dark,
   List<ProviderObserver> observers = const [],
   List<Override> overrides = const [],
+  ValueNotifier<DateOrder>? order,
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = size;
@@ -40,7 +41,13 @@ Future<void> pumpSquare(
             Theme.of(context),
             ZodiannScript.forLocale(Localizations.localeOf(context)),
           ),
-          child: inner!,
+          child: order == null
+              ? inner!
+              : ValueListenableBuilder<DateOrder>(
+                  valueListenable: order,
+                  builder: (context, value, _) =>
+                      DateOrderScope(order: value, child: inner!),
+                ),
         ),
         home: Material(
           child: Align(alignment: AlignmentDirectional.topStart, child: child),
