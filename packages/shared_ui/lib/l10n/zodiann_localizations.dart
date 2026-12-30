@@ -1572,6 +1572,12 @@ abstract class ZodiannLocalizations {
   /// **'EEEE, d MMMM y'**
   String get longDatePattern;
 
+  /// intl date pattern of the full date with the weekday when the English date order is month/day/year, 'Monday, August 31, 2026' (L-12; ZOD-L10-010). A pattern, not shown text.
+  ///
+  /// In en, this message translates to:
+  /// **'EEEE, MMMM d, y'**
+  String get longDatePatternMonthFirst;
+
   /// A full date followed by the 24-hour time, in date-and-time mode (kit.js fmtLong; ZOD-SQR-013).
   ///
   /// In en, this message translates to:

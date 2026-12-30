@@ -917,6 +917,9 @@ class ZodiannLocalizationsEn extends ZodiannLocalizations {
   String get longDatePattern => 'EEEE, d MMMM y';
 
   @override
+  String get longDatePatternMonthFirst => 'EEEE, MMMM d, y';
+
+  @override
   String squareDetailsDateTime(String date, String time) {
     return '$date, $time';
   }

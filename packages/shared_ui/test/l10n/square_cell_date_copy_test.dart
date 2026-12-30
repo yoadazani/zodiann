@@ -32,9 +32,14 @@ Future<ZodiannLocalizations> load(WidgetTester tester, String language) async {
 void main() {
   testWidgets('the long date in both languages', (tester) async {
     final day = DateTime.utc(2026, 8, 31);
-    expect((await load(tester, 'en')).longDate(day), 'Monday, 31 August 2026');
     expect(
-      (await load(tester, 'he')).longDate(day),
+      const DateFormatRule(hebrew: false)
+          .longDate(await load(tester, 'en'), day),
+      'Monday, 31 August 2026',
+    );
+    expect(
+      const DateFormatRule(hebrew: true)
+          .longDate(await load(tester, 'he'), day),
       'יום שני, 31 באוגוסט 2026',
     );
   });
