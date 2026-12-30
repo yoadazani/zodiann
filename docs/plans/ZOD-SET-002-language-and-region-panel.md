@@ -44,8 +44,8 @@ Defaults (the owner may change them):
 - **D3. Date order:** `enum DateOrder { dayMonthYear, monthDayYear }` in `shared_ui` (pure, no state), saved under `dateOrder` as `dmy` / `mdy`; default `dmy` (the mock selects it); unknown value gives `dmy` and writes nothing. The control stays enabled in a Hebrew UI (it only stores the English preference; the hint says Hebrew is fixed).
 - **D4. Where consumers read it:** `dateOrderProvider` lives in the app layer for now. ZOD-L10-010 (every date through one utility, used by feature packages) chooses how the feature packages receive it; the enum in `shared_ui` is what it will consume. Recorded in L10-010's notes.
 - **D5. Time zone row:** the value is "Device, {zone} ({offset})", or "Device ({offset})" when the name is unknown; the offset is the one in force now (follows daylight saving, NFR-A3). The hint is the mock's "4-hour steps are measured in absolute time".
-- **D6. Strings:** per row; Hebrew for the two hints and the no-name zone value are proposed and need owner approval (open item O3).
-- **D7. Criterion 2 of SET-002** ("date order only affects English; Hebrew stays day.month.year") is met here at the setting layer and in the panel copy; the displayed-date effect closes with ZOD-L10-010. SET-002 is recorded Done with that criterion split in its notes only if the owner agrees (O4).
+- **D6. Strings:** per row; the Hebrew of the two hints and of the no-name zone value is the owner's (O3, approved 2026-12-30, exact text in the task 4 tests).
+- **D7. Criterion 2 of SET-002** ("date order only affects English; Hebrew stays day.month.year") moves to ZOD-L10-010 (owner decision O4, option (c), 2026-12-30); SET-002's criterion now reads "stores and exposes the date-order setting, and the panel states that Hebrew is fixed". Both task files, `TASKS.md` and the dependency references are updated.
 
 ## Design
 
@@ -115,7 +115,7 @@ Every task above starts from a failing test and states the expected failure. Reg
 
 - SET-002 criterion 1 / L10-003 criterion 1 (immediate, no restart): Task 4 re-render test, Task 5 mid-interaction test and the phone check.
 - L10-003 criterion 2 (persists): Task 1 persistence tests, Task 5 relaunch test.
-- SET-002 criterion 2 (date order affects English only): Tasks 2 and 4 at the setting layer; displayed-date effect closes with ZOD-L10-010 (D7, O4).
+- SET-002 criterion 2 (reworded, option (c)): Tasks 2 and 4 store and expose the setting and state that Hebrew is fixed; the displayed-date half is ZOD-L10-010's criterion.
 
 ## Execution mode
 
@@ -124,13 +124,13 @@ Sequential, native (`executing-plans`). No independent work: Tasks 1 to 4 share 
 ## Risks
 
 - Changing `loadOrDetectLanguage`'s contract touches `main()`, import and wipe; mitigated by the wrapper and the Task 3 tests.
-- Hebrew hints are not in the kit (O3).
+- The Hebrew hints are not in the kit; the owner approved them on 2026-12-30 (O3).
 - iOS not verified (no Mac).
 
 ## Open decisions
 
-- **O3.** Hebrew copy proposed for approval: date-order hint "בעברית התאריך תמיד יום.חודש.שנה"; time-zone hint "צעדי 4 שעות נמדדים בזמן מוחלט"; no-name zone value "המכשיר (UTC+2)".
-- **O4.** Whether SET-002 may be marked Done with the displayed-date effect (criterion 2) closed by ZOD-L10-010, or stays In Progress until then (the project's usual pattern for split criteria).
+- **O3 (resolved 2026-12-30).** The owner approved the Hebrew copy: date-order hint, time-zone hint and the unknown-zone value, as pinned in `settings_language_region_test.dart`.
+- **O4 (resolved 2026-12-30).** Option (c): the displayed-date criterion moves to ZOD-L10-010; SET-002 stores and exposes the setting.
 
 ## Plan review
 

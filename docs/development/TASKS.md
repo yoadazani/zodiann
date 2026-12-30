@@ -446,7 +446,7 @@ Settings and persistence (`settings-persistence/`) depend on nearly everything u
 | ZOD-EXT-006, ZOD-EXT-007 | No design reference exists (D16) | §6.2 |
 | ZOD-EXT-012 | Gate 3 go/no-go | §6.3 |
 
-No circular dependencies exist in this document: the computation core (`computation-engine/`) depends only on foundations (`foundations-architecture/`); every screen (`navigation/` through `about/`) depends only on the core, shared UI, and foundations; testing (`testing-qa/`) depends on the thing it tests; NFR/release (`performance-accessibility-reliability/` through `release-preparation/`) depend only on already-built screens; extensions (`optional-extensions/`) depend only on MVP tasks.
+Two dependency cycles were found and resolved on 2026-12-30 (owner decision): ZOD-SET-002 and ZOD-L10-003 list each other, so they are delivered as one group; and ZOD-SET-002's displayed-date criterion could only be met by ZOD-L10-010, which depends on ZOD-SET-002, so that criterion moved to ZOD-L10-010 and ZOD-SET-002 stores and exposes the date-order setting. Apart from these, no circular dependencies exist in this document: the computation core (`computation-engine/`) depends only on foundations (`foundations-architecture/`); every screen (`navigation/` through `about/`) depends only on the core, shared UI, and foundations; testing (`testing-qa/`) depends on the thing it tests; NFR/release (`performance-accessibility-reliability/` through `release-preparation/`) depend only on already-built screens; extensions (`optional-extensions/`) depend only on MVP tasks.
 
 ---
 

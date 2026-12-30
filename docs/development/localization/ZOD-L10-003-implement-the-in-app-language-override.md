@@ -30,7 +30,7 @@ Let Settings override the device language, applied immediately with no restart, 
 ## Dependencies
 
 - ZOD-L10-002
-- [ZOD-SET-002](../settings-persistence/ZOD-SET-002-build-the-language-and-region-panel.md) — Build the Language and region panel
+- [ZOD-SET-002](../settings-persistence/ZOD-SET-002-build-the-language-and-region-panel.md) — Build the Language and region panel, delivered together with this task: the two list each other as dependencies, a cycle the owner resolved on 2026-12-30 by planning and implementing them as one group (plan `docs/plans/ZOD-SET-002-language-and-region-panel.md`). The panel is ZOD-SET-002's scope; the setter and its persistence are this task's.
 - [ZOD-FND-006](../foundations-architecture/ZOD-FND-006-local-storage-infrastructure-shared-preferences-sqlite-drift-schema-v1.md) — Local storage infrastructure: `shared_preferences` + SQLite (drift) schema v1
 
 ## Specification References

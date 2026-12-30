@@ -27,12 +27,12 @@ Build the language selector, English date-order toggle, read-only time-format no
 ## Acceptance Criteria
 
 - [ ] Changing language takes effect immediately across the whole app, no restart (T-UI/L-18 scenario).
-- [ ] Date-order toggle only affects English; Hebrew stays fixed at day.month.year regardless.
+- [ ] The date-order control stores the English date order (`dmy` or `mdy`, default `dmy`) and exposes it to the app, and the panel states that Hebrew is always day.month.year. *(Reworded by owner decision, 2026-12-30: the half about the dates the app displays moved to [ZOD-L10-010](../localization/ZOD-L10-010-implement-the-english-date-order-setting-and-hebrews-fixed-format.md), which applies the setting.)*
 
 ## Dependencies
 
 - [ZOD-SET-001](../settings-persistence/ZOD-SET-001-build-the-settings-screen-panel-layout.md) — Build the Settings screen panel layout
-- ZOD-L10-003 (language override)
+- ZOD-L10-003 (language override), delivered together with this task: the two list each other as dependencies, a cycle the owner resolved on 2026-12-30 by planning and implementing them as one group (plan `docs/plans/ZOD-SET-002-language-and-region-panel.md`). The language setter and its persistence are ZOD-L10-003's scope; the panel is this task's.
 - [ZOD-UI-006](../shared-ui-design-system/ZOD-UI-006-implement-the-segmented-control-component.md) — Implement the segmented control component
 - [ZOD-UI-016](../shared-ui-design-system/ZOD-UI-016-make-the-segmented-control-adaptive-at-large-text-and-narrow-widths.md) — Make the segmented control adaptive at large text and narrow widths
 
