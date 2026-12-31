@@ -172,7 +172,12 @@ class _SquareScrollerState extends State<SquareScroller> {
           child: SingleChildScrollView(
             controller: _scroll,
             scrollDirection: Axis.horizontal,
-            padding: EdgeInsets.fromLTRB(padding, 0, padding, ZodiannSpace.s2),
+            padding: EdgeInsetsDirectional.fromSTEB(
+              padding,
+              0,
+              padding,
+              ZodiannSpace.s2,
+            ),
             child: ConstrainedBox(
               // A square that fits is centred above phone width and starts
               // at the left on a phone, as the kit.
@@ -212,7 +217,7 @@ class _SwipeHint extends StatelessWidget {
     Widget chevron(ZodiannIconData icon) =>
         ZodiannIcon(icon, size: ZodiannSize.iconSmall, color: s.text2);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
+      padding: const EdgeInsetsDirectional.fromSTEB(
         ZodiannSpace.s4,
         0,
         ZodiannSpace.s4,

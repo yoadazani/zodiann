@@ -98,7 +98,7 @@ class ZodiannDialog extends StatelessWidget {
                 boxShadow: elevation.floating,
               ),
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(
+                padding: const EdgeInsetsDirectional.fromSTEB(
                   ZodiannSpace.s6,
                   ZodiannSpace.s6,
                   ZodiannSpace.s6,

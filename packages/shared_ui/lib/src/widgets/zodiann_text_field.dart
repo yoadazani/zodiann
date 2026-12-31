@@ -325,21 +325,26 @@ class _ZodiannTextFieldState extends State<ZodiannTextField>
       rendererIgnoresPointer: true,
     );
     if (widget.hintText != null) {
+      final hintLine = Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: Text(
+          widget.hintText!,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          textDirection: textDirection,
+          style: valueStyle.copyWith(color: s.text3),
+        ),
+      );
       final hint = Positioned.fill(
         child: IgnorePointer(
           child: ExcludeSemantics(
-            child: Align(
-              alignment: widget.ltr
-                  ? Alignment.centerLeft
-                  : AlignmentDirectional.centerStart,
-              child: Text(
-                widget.hintText!,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textDirection: textDirection,
-                style: valueStyle.copyWith(color: s.text3),
-              ),
-            ),
+            // L-7: a number hint starts at the physical left.
+            child: widget.ltr
+                ? Directionality(
+                    textDirection: TextDirection.ltr,
+                    child: hintLine,
+                  )
+                : hintLine,
           ),
         ),
       );

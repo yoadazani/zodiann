@@ -170,19 +170,14 @@ class _WheelScreenState extends ConsumerState<WheelScreen> {
     // height, kept inside it so the page starts below the bar.
     return SingleChildScrollView(
       child: Padding(
-        padding: EdgeInsets.fromLTRB(
-          padding.left,
-          0,
-          padding.right,
-          padding.bottom,
-        ),
+        padding: padding.copyWith(top: 0),
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(
               maxWidth: ZodiannBreakpoints.contentMaxWidth,
             ),
             child: Padding(
-              padding: EdgeInsets.fromLTRB(
+              padding: EdgeInsetsDirectional.fromSTEB(
                 layout.gutter,
                 padding.top + (phone ? ZodiannSpace.s3 : ZodiannSpace.s6),
                 layout.gutter,
@@ -226,7 +221,7 @@ class _WheelScreenState extends ConsumerState<WheelScreen> {
                     top: ZodiannSpace.s3,
                     bottom: ZodiannSpace.s2,
                   )
-                : const EdgeInsets.fromLTRB(
+                : const EdgeInsetsDirectional.fromSTEB(
                     ZodiannSpace.s6,
                     ZodiannSpace.s5,
                     ZodiannSpace.s6,
@@ -241,7 +236,7 @@ class _WheelScreenState extends ConsumerState<WheelScreen> {
             child: Padding(
               padding: phone
                   ? const EdgeInsets.all(ZodiannSpace.s4)
-                  : const EdgeInsets.fromLTRB(
+                  : const EdgeInsetsDirectional.fromSTEB(
                       ZodiannSpace.s6,
                       ZodiannSpace.s5,
                       ZodiannSpace.s6,

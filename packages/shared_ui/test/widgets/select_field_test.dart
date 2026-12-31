@@ -232,6 +232,18 @@ void main() {
     );
   });
 
+  testWidgets('Hebrew: a value without ltr starts at the right edge (L-5), an '
+      'ltr value at the left (L-7)', (tester) async {
+    await _pump(tester, value: 'a', locale: const Locale('he'));
+    final box = tester.getRect(_box);
+    final plain = tester.getRect(find.text('Alpha'));
+    expect(plain.right, greaterThan(box.center.dx));
+    expect(box.right - plain.right, lessThan(30));
+    await _pump(tester, value: 'a', ltr: true, locale: const Locale('he'));
+    final pinned = tester.getRect(find.text('Alpha'));
+    expect(pinned.left, lessThan(box.center.dx));
+  });
+
   testWidgets('semantics: one button with the label and the value', (
     tester,
   ) async {

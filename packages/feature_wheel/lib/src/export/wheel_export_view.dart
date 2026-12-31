@@ -47,7 +47,7 @@ class WheelExportView extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(
+                padding: const EdgeInsetsDirectional.fromSTEB(
                   ZodiannSpace.s6,
                   ZodiannSpace.s5,
                   ZodiannSpace.s6,
@@ -67,7 +67,7 @@ class WheelExportView extends ConsumerWidget {
                   border: Border(top: BorderSide(color: surfaces.lineSoft)),
                 ),
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(
+                  padding: const EdgeInsetsDirectional.fromSTEB(
                     ZodiannSpace.s6,
                     ZodiannSpace.s5,
                     ZodiannSpace.s6,

@@ -96,18 +96,21 @@ class SquareCellHead extends StatelessWidget {
     );
     // A number too wide for a narrow panel shrinks, never breaks. In its own
     // column it sits at the left in both languages.
-    final number = FittedBox(
-      fit: BoxFit.scaleDown,
-      alignment: Alignment.centerLeft,
-      child: Text(
-        formatCellNumber(facts.n),
-        textDirection: TextDirection.ltr,
-        maxLines: 1,
-        softWrap: false,
-        style: styles.displayReadout.copyWith(
-          height: _numberHeight,
-          color: s.text,
-          fontSize: compact ? ZodiannSize.squareDetailsNumberPhone : null,
+    final number = Directionality(
+      textDirection: TextDirection.ltr,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: AlignmentDirectional.centerStart,
+        child: Text(
+          formatCellNumber(facts.n),
+          textDirection: TextDirection.ltr,
+          maxLines: 1,
+          softWrap: false,
+          style: styles.displayReadout.copyWith(
+            height: _numberHeight,
+            color: s.text,
+            fontSize: compact ? ZodiannSize.squareDetailsNumberPhone : null,
+          ),
         ),
       ),
     );
@@ -323,13 +326,18 @@ class SquareCellRows extends StatelessWidget {
         : <Widget>[...rows];
     return Padding(
       padding: layout == SquareCellDetailsLayout.compact
-          ? const EdgeInsets.fromLTRB(
+          ? const EdgeInsetsDirectional.fromSTEB(
               ZodiannSpace.s4,
               ZodiannSpace.s1,
               ZodiannSpace.s4,
               ZodiannSpace.s3,
             )
-          : EdgeInsets.fromLTRB(pad, ZodiannSpace.s2, pad, ZodiannSpace.s4),
+          : EdgeInsetsDirectional.fromSTEB(
+              pad,
+              ZodiannSpace.s2,
+              pad,
+              ZodiannSpace.s4,
+            ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -363,8 +371,9 @@ class _Row extends StatelessWidget {
     final direction = Directionality.of(context);
     final rtl = direction == TextDirection.rtl;
     final labelText = Text(label, style: labelStyle);
-    // `TextAlign.end` would resolve against the forced left to right, and put
-    // a Hebrew row's value beside its label.
+    // The value text is forced left to right, so `start` is its physical left
+    // and `end` its physical right. In Hebrew the label is at the right, so the
+    // value takes `start` (the left); `end` would put it beside its label.
     final valueText = Text(
       value,
       style: valueStyle,
@@ -372,8 +381,8 @@ class _Row extends StatelessWidget {
       textAlign: !ltr
           ? TextAlign.end
           : rtl
-          ? TextAlign.left
-          : TextAlign.right,
+          ? TextAlign.start
+          : TextAlign.end,
     );
     return MergeSemantics(
       child: Padding(
@@ -450,7 +459,7 @@ class SquareCellLine extends StatelessWidget {
     final small = theme.extension<ZodiannTextStyles>()!.small;
     final pad = ZodiannLayout.of(context).panelPadding;
     return Padding(
-      padding: EdgeInsets.fromLTRB(pad, 0, pad, pad),
+      padding: EdgeInsetsDirectional.fromSTEB(pad, 0, pad, pad),
       child: ClipRRect(
         borderRadius: const BorderRadius.all(Radius.circular(ZodiannRadius.md)),
         child: ColoredBox(

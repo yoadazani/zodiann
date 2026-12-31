@@ -129,10 +129,10 @@ class SquareLegend extends StatelessWidget {
     // `square.html` `.legend-wrap`: a rule above, and on a phone the sides the
     // panel does not give.
     return Padding(
-      padding: EdgeInsets.only(
+      padding: EdgeInsetsDirectional.only(
         top: ZodiannSpace.s4,
-        left: phone ? ZodiannSpace.s4 : 0,
-        right: phone ? ZodiannSpace.s4 : 0,
+        start: phone ? ZodiannSpace.s4 : 0,
+        end: phone ? ZodiannSpace.s4 : 0,
       ),
       child: DecoratedBox(
         decoration: BoxDecoration(

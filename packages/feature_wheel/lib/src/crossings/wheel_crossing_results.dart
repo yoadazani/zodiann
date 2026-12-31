@@ -448,9 +448,9 @@ class _FadingScrollState extends State<_FadingScroll> {
           children: [
             widget.child,
             if (_more)
-              Positioned(
-                left: 0,
-                right: 0,
+              PositionedDirectional(
+                start: 0,
+                end: 0,
                 bottom: 0,
                 height: ZodiannSize.crossingFadeHeight,
                 child: IgnorePointer(
