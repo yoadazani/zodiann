@@ -23,7 +23,9 @@ const double shellTopPadding = 56;
 ///
 /// [textScale] and [locale] change the text; the view is the logical [size]
 /// (device pixel ratio 1). A test changes the width later with
-/// `tester.view.physicalSize`.
+/// `tester.view.physicalSize`. [light] picks the light theme; a
+/// [localeNotifier] changes the locale of the mounted app (a live language
+/// switch) without rebuilding the providers.
 Future<void> pumpWheelScreen(
   WidgetTester tester, {
   Size size = const Size(390, 844),
@@ -35,6 +37,8 @@ Future<void> pumpWheelScreen(
   EdgeInsets insets = EdgeInsets.zero,
   WheelDeltaTForecast? deltaTForecast,
   bool bindDeltaTForecast = true,
+  bool light = false,
+  ValueNotifier<Locale>? localeNotifier,
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = size;
@@ -57,33 +61,36 @@ Future<void> pumpWheelScreen(
           search ?? searchOf((query) async => queryCrossings(linear, query)),
         ),
       ],
-      child: MaterialApp(
-        theme: ZodiannTheme.porcelain,
-        darkTheme: ZodiannTheme.graphite,
-        themeMode: ThemeMode.dark,
-        locale: locale,
-        localizationsDelegates: const [
-          ZodiannLocalizations.delegate,
-          ...GlobalMaterialLocalizations.delegates,
-        ],
-        supportedLocales: ZodiannLocalizations.supportedLocales,
-        builder: (context, child) {
-          final media = MediaQuery.of(context);
-          return MediaQuery(
-            data: media.copyWith(
-              padding: insets.copyWith(top: shellTopPadding),
-              textScaler: TextScaler.linear(textScale),
-            ),
-            child: Theme(
-              data: withZodiannScript(
-                Theme.of(context),
-                ZodiannScript.forLocale(Localizations.localeOf(context)),
+      child: ValueListenableBuilder<Locale>(
+        valueListenable: localeNotifier ?? ValueNotifier(locale),
+        builder: (context, current, _) => MaterialApp(
+          theme: ZodiannTheme.porcelain,
+          darkTheme: ZodiannTheme.graphite,
+          themeMode: light ? ThemeMode.light : ThemeMode.dark,
+          locale: current,
+          localizationsDelegates: const [
+            ZodiannLocalizations.delegate,
+            ...GlobalMaterialLocalizations.delegates,
+          ],
+          supportedLocales: ZodiannLocalizations.supportedLocales,
+          builder: (context, child) {
+            final media = MediaQuery.of(context);
+            return MediaQuery(
+              data: media.copyWith(
+                padding: insets.copyWith(top: shellTopPadding),
+                textScaler: TextScaler.linear(textScale),
               ),
-              child: child!,
-            ),
-          );
-        },
-        home: Material(child: WheelScreen(key: screenKey)),
+              child: Theme(
+                data: withZodiannScript(
+                  Theme.of(context),
+                  ZodiannScript.forLocale(Localizations.localeOf(context)),
+                ),
+                child: child!,
+              ),
+            );
+          },
+          home: Material(child: WheelScreen(key: screenKey)),
+        ),
       ),
     ),
   );
