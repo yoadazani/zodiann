@@ -4,7 +4,6 @@
 // and `apps/astro_mobile/test/support/` (a package cannot import another's
 // `test/`); keep the three byte-identical.
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// What [scanDigitOrder] found on screen.
