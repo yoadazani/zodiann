@@ -40,6 +40,8 @@ Future<void> pumpWheelScreen(
   bool light = false,
   ValueNotifier<Locale>? localeNotifier,
 }) async {
+  final notifier = localeNotifier ?? ValueNotifier(locale);
+  if (localeNotifier == null) addTearDown(notifier.dispose);
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = size;
   addTearDown(tester.view.reset);
@@ -62,7 +64,7 @@ Future<void> pumpWheelScreen(
         ),
       ],
       child: ValueListenableBuilder<Locale>(
-        valueListenable: localeNotifier ?? ValueNotifier(locale),
+        valueListenable: notifier,
         builder: (context, current, _) => MaterialApp(
           theme: ZodiannTheme.porcelain,
           darkTheme: ZodiannTheme.graphite,

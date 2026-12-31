@@ -101,6 +101,36 @@ void main() {
       );
       expect(scanDigitOrder(tester).reversed, isEmpty);
     });
+
+    testWidgets(
+      'reads the drawn text, not a semantics label or a widget span',
+      (tester) async {
+        tester.view.devicePixelRatio = 1;
+        tester.view.physicalSize = const Size(800, 600);
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: ZodiannTheme.graphite,
+            home: const Directionality(
+              textDirection: TextDirection.rtl,
+              child: Align(
+                alignment: Alignment.topLeft,
+                child: Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(text: 'שמש '),
+                      WidgetSpan(child: SizedBox(width: 10, height: 10)),
+                      TextSpan(text: ' 3:45–4:10', semanticsLabel: 'spoken'),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        expect(scanDigitOrder(tester).reversed, hasLength(1));
+      },
+    );
   });
 }
 

@@ -18,7 +18,8 @@ class DigitOrderReport {
   final List<String> reversed;
 
   /// Every shape some token has: `degree` (contains `°`), `date` (`d.m.y`),
-  /// `time` (`h:mm`), `formula` (`=` or `≈` between numbers), `range` (an en dash or hyphen between digits), `plain`
+  /// `time` (`h:mm`), `formula` (`=` or `≈` between numbers), `range` (an en
+  /// dash or hyphen between digits), `plain`
   /// (digits only). A token can have several.
   final Set<String> shapes;
 }
@@ -53,7 +54,9 @@ DigitOrderReport scanDigitOrder(WidgetTester tester) {
   final shapes = <String>{};
   void walk(RenderObject object) {
     if (object is RenderParagraph) {
-      final text = object.text.toPlainText(includePlaceholders: false);
+      // The drawn text: a semantics label would replace it, and a widget span
+      // is one character in the laid-out text, so offsets match the boxes.
+      final text = object.text.toPlainText(includeSemanticsLabels: false);
       for (final match in _token.allMatches(text)) {
         tokens++;
         shapes.addAll(_shapesOf(match.group(0)!));
