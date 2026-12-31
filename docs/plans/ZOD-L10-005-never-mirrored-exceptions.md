@@ -58,7 +58,8 @@
 
 **Files:**
 - Create: `packages/feature_wheel/test/layout/wheel_ltr_test.dart`
-- Create (only if the existing helpers cannot do it): `packages/feature_wheel/test/support/canvas_raster.dart`
+- Create: `packages/feature_wheel/test/support/canvas_raster.dart` (new because the existing `captureBytes` in `wheel_capture.dart` is keyed to the `onSurface` frame of `pumpWheelCanvas` and cannot find the boundary inside the assembled screen; it follows the same pattern: `toImage` and `toByteData` inside `tester.runAsync`, then `image.dispose()`)
+- Modify: `packages/feature_wheel/test/support/screen_harness.dart`: `pumpWheelScreen` gains `bool light = false` (passed as `themeMode`; default keeps every other test unchanged; the whole `feature_wheel` suite is run in Task 6)
 
 **Interfaces:**
 - Consumes: `pumpWheelScreen(tester, {size, locale, ...})` (`test/support/screen_harness.dart`); `WheelCanvas` (`state`, `proportions`, `layers`); `wheelClockProvider` and `testMoment` (`test/support/test_moment.dart`); `loadWheelTextFonts`, `loadWheelMediumFonts`, `loadWheelGlyphFonts` (`test/support/load_wheel_fonts.dart`).
@@ -66,9 +67,9 @@
 
 - [ ] **Step 1: Write the tests** (`setUpAll` loads the three font sets; a view of `Size(width, 2400)`).
   - `'L-6: the wheel canvas is the same in English and Hebrew at $width'` for width in 390, 834, 1440, dark: pump `en`, `pumpAndSettle`, capture; pump `he`, `pumpAndSettle`, capture; equal sizes and 0 differing pixels. Also assert `Localizations.localeOf` of the second pump is `he` and `Directionality.of` of the screen is `rtl`, so the Hebrew run is real.
-  - `'L-6: the light theme too'`: 834 wide, light theme (add a `light` parameter to `pumpWheelScreen` only if it has none).
-  - `'L-6: the pointer away from 0° and a retrograde body too'`: a port from the existing wheel fixtures that has a retrograde body (find it in `test/support/fake_port.dart` or the retrograde tests; if none exists, give `FakePort` a retrograde body), the pointer dragged or set to 312.4° through `wheelStateProvider`, 1440 wide.
-  - `'L-6: switching the language on screen draws the Hebrew wheel'`: pump `en` and capture; pump `he` without resetting the view; capture equals the English one.
+  - `'L-6: the light theme too'`: 834 wide, light theme (`light: true`).
+  - `'L-6: the pointer away from 0° and a retrograde body too'`: `FakePort(speeds: {Body.mercury: -1})` (`fake_port.dart` already supports `speeds`; no change to `FakePort`), the pointer at 312.4° through `wheelStateProvider`, 1440 wide.
+  - `'L-6: the wheel pumped again in Hebrew'` is the plain en-then-he comparison above; it is not a live switch (`pumpWheelScreen` builds a new `ProviderScope`, toast controller and port each call). The live switch is `'L-6: switching the language on screen draws the Hebrew wheel'`: a test-local wrapper holding a `ValueNotifier<Locale>` that rebuilds `MaterialApp.locale`, with the same providers, so `WheelCanvas` stays mounted; capture in `en`, set the notifier to `he`, `pumpAndSettle`, capture; equal.
   - `'the comparison sees a difference'`: capture, change the pointer longitude by 1°, capture; the two differ. Guards against a comparison that always passes.
 - [ ] **Step 2: Run** from `packages/feature_wheel`: `"$HOME/fvm/versions/3.50.0/bin/flutter" test test/layout/wheel_ltr_test.dart`. Expected: PASS (the behaviour exists). A failure is a real finding: stop, find the cause, fix test-first.
 - [ ] **Step 3: Prove the tests can fail.** Apply each mutant alone, run, record the failing test names, revert with `git diff --exit-code -- lib`.
@@ -83,10 +84,10 @@
 - Create: `packages/feature_wheel/test/support/digit_order_probe.dart`
 
 **Interfaces:**
-- Produces: `class DigitOrderReport { final int tokens; final List<String> reversed; final Set<String> shapes; }` and `DigitOrderReport scanDigitOrder(WidgetTester tester)`: walks `tester.binding.renderViews.first` recursively, and for every `RenderParagraph` applies D3 and D5 to `text.toPlainText(includePlaceholders: false)`. `reversed` holds `"<token>" in "<paragraph text>"` per violation. `shapes` holds the shape names found: `degree` (token contains `°`), `date` (`d.m.y`), `time` (`h:mm`), `range` (contains an en dash or hyphen between digits), `plain` (digits only).
+- Produces: `class DigitOrderReport { final int tokens; final List<String> reversed; final Set<String> shapes; }` and `DigitOrderReport scanDigitOrder(WidgetTester tester)`: walks `tester.binding.renderViews.first` recursively, and for every `RenderParagraph` applies D3 and D5 to `text.toPlainText(includePlaceholders: false)`. `reversed` holds `"<token>" in "<paragraph text>"` per violation. `shapes` is the set of every shape name that matches some token (a token can match several): `degree` (contains `°`), `date` (`d.m.y`), `time` (`h:mm`), `range` (an en dash or hyphen between digits), `plain` (digits only).
 - Consumes: nothing from other tasks.
 
-- [ ] **Step 1: Write the probe's own tests** in `packages/feature_wheel/test/layout/digit_order_sweep_test.dart` (the same file Task 3 extends): a `Directionality(rtl)` `Text` of `'שמש 3:45–4:10 ו-12:30-13:45 ו 17°03′ ו 9.11.2026 12:00'`: `reversed` has exactly three entries (the range, the second range, the date and time) and `17°03′` is not among them; a left-to-right `Directionality` with the same text has no reversed entries; a 40-wide `SizedBox` around `'9.11.2026 12:00'` that wraps to two lines is not reported (line-aware order).
+- [ ] **Step 1: Write the probe's own tests** in `packages/feature_wheel/test/layout/digit_order_sweep_test.dart` (the same file Task 3 extends): a `Directionality(rtl)` `Text` (inside a `MaterialApp` with the bundled Plex fonts loaded, so glyphs have boxes) of `'שמש 3:45–4:10 ו-12:30-13:45 ו 17°03′ ו 9.11.2026 12:00'`: `reversed` has exactly three entries (the range, the second range, the date and time) and `17°03′` is not among them; a left-to-right `Directionality` with the same text has no reversed entries; a 40-wide `SizedBox` around `'9.11.2026 12:00'` that wraps to two lines is not reported (line-aware order).
 - [ ] **Step 2: Run** the file; Expected: FAIL (`scanDigitOrder` is not defined).
 - [ ] **Step 3: Implement `scanDigitOrder`** per D3 and D5: for each token, take the first box of `getBoxesForSelection` of each character; skip characters with no box; a decrease of `left` is a violation only when `top` did not increase.
 - [ ] **Step 4: Run** the file; Expected: PASS.
@@ -101,9 +102,9 @@
 **Interfaces:**
 - Consumes: `scanDigitOrder` (Task 2); `pumpWheelScreen` with `Locale('he')`.
 
-- [ ] **Step 1: Write the sweep** for widths 390, 834 and 1440 (dark), and 390 light: pump `he`, `pumpAndSettle`, `scanDigitOrder`; expect `reversed` is empty, `tokens >= 40`, and `shapes` contains `degree`, `date` and `time`. Add a variant with the crossings table filled with results (the screen harness's `search` parameter with a result list) so the dates in the table are present.
+- [ ] **Step 1: Write the sweep** for widths 390, 834 and 1440 (dark), and 390 light: pump `he`, `pumpAndSettle`, `scanDigitOrder`; expect `reversed` is empty, `tokens >= 40` (a floor, not an exact count; measured 61 and 57, and the light variant may have fewer), and `shapes` contains `degree`, `date` and `time`. Add a variant with the crossings table filled with results (the screen harness's `search` parameter with a result list) so the dates in the table are present.
 - [ ] **Step 2: Run** from `packages/feature_wheel`; Expected: PASS today (measured: 61 and 57 tokens, 0 reversed). If a screen fails, fix it test-first per D6.
-- [ ] **Step 3: Prove it can fail.** Mutant M4: in `lib/src/crossings/wheel_crossing_results.dart` remove one `textDirection: TextDirection.ltr` of a date or time `Text` (line numbers in Findings are from `grep`; pick the one that renders a date-time). Expected: the sweep with the crossings table fails. Revert.
+- [ ] **Step 3: Prove it can fail.** A mutant counts only if it changes a string holding a neutral character between digits (en dash, hyphen, a space-separated date-time pair in one `Text`) or an `InlineSpan` mix, and the sweep is shown failing for it. Mutant M4: in `lib/src/crossings/wheel_crossing_results.dart` (read lines 120-145 and 215-260) find the `Text` or `Text.rich` that holds a date and time together or a range, and change it to join them with ` – ` in one string without an isolate. Expected: the crossings-table sweep fails. If no such string exists on the screen, say so in the plan record and rely on the control test (D4). Revert.
 - [ ] **Step 4: Commit** `test(ZOD-L10-005): no number reverses on the Hebrew wheel screen`
 
 ### Task 4: No number reverses on the square screen
@@ -115,9 +116,9 @@
 **Interfaces:**
 - Consumes: `pumpSquare`, `squareStateProvider`, `FakeClock`, `squareOverrides`, `loadCellFonts` (`test/support/`); the helpers `square_ltr_test.dart` uses to select a cell.
 
-- [ ] **Step 1: Write the sweep** with the control test of D4. Pump `SquareScreen` (the whole screen, not the scroller) in `he` at 390, 834 and 1440, for each `SquareMode.values` and sides 9 and 17, with one cell selected so the details panel (dates, the formula block, compass text) is on screen: `reversed` empty, `tokens >= 25`, shapes contain `date`.
+- [ ] **Step 1: Write the sweep** with the control test of D4. Pump `SquareScreen` (the whole screen, not the scroller) in `he` at 390, 834 and 1440, for each `SquareMode.values` and sides 9 and 17 (each combination its own `testWidgets`, one pump per test, because the harness resets the view only at test end; low-memory rule), with one cell selected so the details panel (dates, the formula block, compass text) is on screen: `reversed` empty, `tokens >= 25`, shapes contain `date`.
 - [ ] **Step 2: Run** from `packages/feature_square`; Expected: PASS, or a finding to fix test-first (D6).
-- [ ] **Step 3: Prove it can fail.** Mutant M5: in `lib/src/details/square_cell_details_parts.dart` remove the `Directionality(ltr)` island around the formula or date value (line 100-106 area). Expected: fails. Revert.
+- [ ] **Step 3: Prove it can fail.** Same rule as Task 3 (a pure-digit value such as `22.11.26` or `81` stays left to right without an island, so removing one proves nothing). Mutant M5: in `lib/src/details/square_cell_details_parts.dart` pick a string holding a range or a date-time pair (read the file), and join its parts with ` – ` in one string without an isolate. Expected: fails. If none exists, say so and rely on the control test. Revert.
 - [ ] **Step 4: Run the existing square half unchanged**: `test/layout/square_ltr_test.dart`; Expected: PASS, six tests. This file is the criterion-1 square evidence; do not edit it.
 - [ ] **Step 5: Commit** `test(ZOD-L10-005): no number reverses on the Hebrew square screen`
 
@@ -132,12 +133,12 @@
 
 - [ ] **Step 1: Write the sweep** with the control test of D4: `SavedSquaresScreen` with at least three saved squares of different dates, `SettingsScreen`, `AboutScreen`, each pumped in `he` at 390 and 1440 (`height: 2400`, `scroll: false`): `reversed` empty; floors: saved squares `tokens >= 6` and shape `date`; settings `tokens >= 2` (the time-zone label `Asia/Jerusalem (UTC+2)` and the date example); about `tokens >= 4` (versions, the 1900 to 2100 range).
 - [ ] **Step 2: Run** from `apps/astro_mobile`; Expected: PASS, or a finding (D6). A token that is part of an unisolated Latin run goes to a `skip` with the ZOD-L10-006 reason, never to a weaker assertion.
-- [ ] **Step 3: Prove it can fail.** Mutant M6: in `lib/src/saved/saved_squares_screen.dart` remove the `\u2068 … \u2069` isolation of the date (line 85 area). Expected: fails. Revert.
+- [ ] **Step 3: Prove it can fail.** Same rule as Task 3. Mutant M6: find the `Text` in `lib/src/saved/` that shows a saved square's date or number (read `saved_square_row.dart`; `saved_squares_screen.dart:77-85` isolates only the name in the delete-dialog title, which is not on screen, so it is not the target) and insert ` – ` between two numbers in one string. Expected: the saved-squares sweep fails. If no production mutation makes the probe fail, the control test (D4) is the only proof and the plan record says so. Revert.
 - [ ] **Step 4: Commit** `test(ZOD-L10-005): no number reverses on the Hebrew app screens`
 
 ### Task 6: Documentation, review, verification
 
-- [ ] **Step 1:** Tick both criteria in the task file, set its status Done, update `docs/development/TASKS.md`, and add to `docs/PROGRESS.md`: Technical Decisions (D1 to D6), one Architecture Conventions line (new numeric text in a screen must pass `scanDigitOrder` in Hebrew; the canvases are compared through their own repaint boundary, never a page crop), Verification with the commands, counts and commit, Git State. The notes of ZOD-L10-015 get one line: the wheel pixel test and the design-reference pair finding (D2).
+- [ ] **Step 1:** Tick both criteria in the task file, set its status Done, update `docs/development/TASKS.md`, and add to `docs/PROGRESS.md`: Technical Decisions (D1 to D6), one Architecture Conventions line (new numeric text in a screen must pass `scanDigitOrder` in Hebrew; the canvases are compared through their own repaint boundary, never a page crop), Verification with the commands, counts and commit, Git State. The task file gets a Notes line stating D2 (the reference pair is not identical; the app is compared with itself), so it does not keep the wrong claim. The notes of ZOD-L10-015 get one line: the wheel pixel test and the design-reference pair finding (D2).
 - [ ] **Step 2:** One independent review of the whole branch by a fresh reviewer; fix important findings test-first.
 - [ ] **Step 3: Verify** with one package at a time: `packages/feature_wheel` (whole suite), `packages/feature_square` (whole suite), `apps/astro_mobile` (`test/localization` and `test/architecture` at least; the whole suite if memory allows), `flutter analyze` and `dart format --set-exit-code` on the new files. Record counts and the branch head.
 - [ ] **Step 4:** Commit, push, open the PR into `main`, record the PR link (Section 8 of the workflow).
@@ -148,3 +149,22 @@
 - Placeholder scan: Task 1's retrograde-body port and Task 3's crossings fixture say where to find the fixture; the implementer chooses the exact value.
 - Types: `scanDigitOrder` and `DigitOrderReport` are named once in Task 2 and used unchanged in Tasks 3 to 5.
 - Independence: Tasks 1, 3, 4 and 5 touch different packages and files; they are sequential anyway because Tasks 3 to 5 need Task 2. No subagents: the work is small and shares the probe's interface.
+
+## Plan review
+
+### Round 1 (comprehensive; verdict: approve after corrections)
+
+| ID | Severity | Finding | Action |
+|---|---|---|---|
+| I1 | Important | M6 targeted `saved_squares_screen.dart:85`, which isolates the name in a dialog title, not a date | Applied: M6 now targets the date or number `Text` in `saved_square_row.dart`; if no production mutation fails the probe, the control test is the only proof and the record says so |
+| I2 | Important | M4 and M5 removed an LTR island around pure-digit strings, which stay left to right anyway, so the mutants would survive | Applied: a mutant counts only if it changes a string with a neutral character between digits (en dash, hyphen, date-time pair in one `Text`) |
+| I3 | Important | Task 1 re-planned a capture helper and a `FakePort` change | Applied: `canvas_raster.dart` is new and why; retrograde uses `FakePort(speeds: {Body.mercury: -1})`, no `FakePort` change |
+| I4 | Important | The "live switch" test was a fresh pump | Applied: plain en-then-he test renamed; a real live switch uses a `ValueNotifier<Locale>` wrapper |
+| I5 | Important | `pumpWheelScreen` has no light theme | Applied: `light = false` parameter, whole `feature_wheel` suite run in Task 6 |
+| M1 | Minor | Control test needs fonts and a `MaterialApp` | Applied |
+| M2 | Minor | `shapes` can overlap | Applied: a set of every matching shape |
+| M3 | Minor | Square sweep size and memory | Applied: one `testWidgets` per combination |
+| M4 | Minor | `tokens >= 40` is a floor | Applied |
+| M5 | Minor | Task file keeps the wrong "pixel-identity" claim | Applied: Task 6 adds a Notes line (D2) |
+
+Open items: the reference PNG pair is not identical (owner, see above). No finding needed a product decision.
