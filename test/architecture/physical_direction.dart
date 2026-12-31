@@ -25,6 +25,11 @@ final _physicalAlignment = RegExp(
   r'\bAlignment\.(centerLeft|centerRight|topLeft|topRight|bottomLeft|'
   r'bottomRight)\b',
 );
+final _alwaysPhysical = <(RegExp, String)>[
+  (RegExp(r'\bPositioned\.fromRect\b'), 'Positioned.fromRect'),
+  (RegExp(r'\bRelativeRect\.fromLTRB\b'), 'RelativeRect.fromLTRB'),
+  (RegExp(r'\bFractionalOffset\b'), 'FractionalOffset'),
+];
 final _textAlign = RegExp(r'\bTextAlign\.(left|right)\b');
 
 /// `Name(` constructors whose top-level arguments are checked.
@@ -69,6 +74,11 @@ List<PhysicalUse> physicalDirectionUses(String source) {
   }
   for (final m in _physicalAlignment.allMatches(code)) {
     found.add((m.start, 'Alignment.${m.group(1)}'));
+  }
+  for (final (pattern, form) in _alwaysPhysical) {
+    for (final m in pattern.allMatches(code)) {
+      found.add((m.start, form));
+    }
   }
   for (final m in _textAlign.allMatches(code)) {
     found.add((m.start, 'TextAlign.${m.group(1)}'));

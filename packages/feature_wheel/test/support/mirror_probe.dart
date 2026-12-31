@@ -59,6 +59,7 @@ Future<void> expectMirrored(
         expect(b.left, closeTo(a.left, _tolerance), reason: reason);
         expect(b.width, closeTo(a.width, _tolerance), reason: reason);
     }
-    expect(b.top, closeTo(a.top, 24), reason: '${e.key}: moved vertically');
+    // Only the horizontal axis is compared: heights follow the translated
+    // text, which wraps differently in the two languages.
   }
 }

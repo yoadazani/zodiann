@@ -52,6 +52,28 @@ void main() {
           ),
           'details': Probe(find.byType(SquareCellDetails), Mirror.exact),
           'legend': Probe(find.byType(SquareLegend), Mirror.exact),
+          // Direction-sensitive: where the text starts, also when stacked.
+          'legend text': Probe(
+            find.descendant(
+              of: find.byType(SquareLegend),
+              matching: find.byType(Text),
+            ),
+            Mirror.start,
+          ),
+          'controls label': Probe(
+            find.descendant(
+              of: find.byType(SquareControlsPanel),
+              matching: find.byType(Text),
+            ),
+            Mirror.start,
+          ),
+          'details label': Probe(
+            find.descendant(
+              of: find.byType(SquareCellDetails),
+              matching: find.byType(Text),
+            ),
+            Mirror.start,
+          ),
           // The viewport, not the board: the board is wider than the screen and
           // scrolls inside it.
           'board viewport': Probe(find.byType(SquareScroller), Mirror.exact),

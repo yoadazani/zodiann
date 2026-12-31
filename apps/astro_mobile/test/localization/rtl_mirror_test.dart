@@ -2,6 +2,8 @@
 // its English one. The probes are direction-sensitive children, not the
 // full-width containers, which are symmetric about the centre and prove nothing.
 // Canvases and the L-7 pinned values are probed `unchanged`.
+import 'package:astro_mobile/src/about/about_hero.dart';
+import 'package:astro_mobile/src/about/about_note.dart';
 import 'package:astro_mobile/src/about/about_screen.dart';
 import 'package:astro_mobile/src/saved/saved_square_row.dart';
 import 'package:astro_mobile/src/saved/saved_square_thumbnail.dart';
@@ -64,6 +66,15 @@ void main() {
         ),
         probes: {
           'page': Probe(find.byKey(const ValueKey('about-page')), Mirror.exact),
+          // Direction-sensitive: where the text starts.
+          'hero text': Probe(
+            find.descendant(
+              of: find.byType(AboutHero),
+              matching: find.byType(Text),
+            ),
+            Mirror.start,
+          ),
+          'first note': Probe(find.byType(AboutNote), Mirror.start),
         },
       );
     });
@@ -97,6 +108,13 @@ void main() {
         probes: {
           'first row': Probe(find.byType(SavedSquareRow), Mirror.exact),
           'thumbnail': Probe(find.byType(SavedSquareThumbnail), Mirror.start),
+          'row name': Probe(
+            find.descendant(
+              of: find.byType(SavedSquareRow),
+              matching: find.text('A'),
+            ),
+            Mirror.start,
+          ),
         },
       );
     });

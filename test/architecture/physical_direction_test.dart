@@ -74,6 +74,16 @@ padding: EdgeInsets.only(
         'Border(left/right)',
       ]);
     });
+    test('the physical-only constructors', () {
+      expect(forms('Positioned.fromRect(rect: r, child: x)'), [
+        'Positioned.fromRect',
+      ]);
+      expect(forms('RelativeRect.fromLTRB(1, 2, 3, 4)'), [
+        'RelativeRect.fromLTRB',
+      ]);
+      expect(forms('FractionalOffset(0, 0.5)'), ['FractionalOffset']);
+      expect(forms('FractionalOffset.centerLeft'), ['FractionalOffset']);
+    });
     test('Positioned with left or right, not PositionedDirectional', () {
       expect(forms('Positioned(left: 0, top: 1, child: x)'), [
         'Positioned(left/right)',

@@ -371,8 +371,9 @@ class _Row extends StatelessWidget {
     final direction = Directionality.of(context);
     final rtl = direction == TextDirection.rtl;
     final labelText = Text(label, style: labelStyle);
-    // `TextAlign.end` would resolve against the forced left to right, and put
-    // a Hebrew row's value beside its label.
+    // The value text is forced left to right, so `start` is its physical left
+    // and `end` its physical right. In Hebrew the label is at the right, so the
+    // value takes `start` (the left); `end` would put it beside its label.
     final valueText = Text(
       value,
       style: valueStyle,
