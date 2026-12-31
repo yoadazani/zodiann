@@ -22,7 +22,7 @@
 
 - All six dependencies (NAV-001, NAV-002, WHL-025, SQR-020, SET-001, DAT-001) are Done; `main` is at `aa0f0c5d` (L10-010 merged).
 - A first grep of `apps/*/lib` and `packages/*/lib` finds about 130 candidate lines. By kind:
-  - `EdgeInsets.fromLTRB` (about 19: `wheel_screen`, `square_screen`, `settings_screen`, `about_screen`, `saved_squares_screen`, `zodiann_dialog`, `zodiann_toast_host`, `wheel_export_view`, `square_cell_details_parts`, `square_scroller`). Many pass equal left and right, so they are not mirror bugs today but are physical APIs; convert to `EdgeInsetsDirectional.fromSTEB`.
+  - `EdgeInsets.fromLTRB` (about 21 outside the canvases: `wheel_screen`, `square_screen`, `settings_screen`, `about_screen`, `saved_squares_screen`, `zodiann_dialog`, `zodiann_toast_host`, `wheel_export_view`, `square_cell_details_parts`, `square_scroller`). Many pass equal left and right, so they are not mirror bugs today but are physical APIs; convert to `EdgeInsetsDirectional.fromSTEB`.
   - `EdgeInsets.only(left:/right:)`: `square_legend.dart:132` and others to be listed by the scanner (`EdgeInsets.only(top/bottom)` alone is direction-free and allowed).
   - `Alignment.centerLeft` and `TextAlign.left/right`: `zodiann_text_field`, `zodiann_select_field`, `square_cell_details_parts`, `about_gann_panel`.
   - `Positioned(left:/right:)`: `wheel_crossing_results.dart:452` (left 0, right 0, symmetric), and `square_axis_frame` (inside a forced-LTR `Directionality`, part of the square exception).
@@ -44,13 +44,12 @@
 ## Design
 
 **Scanner** (`test/architecture/physical_direction.dart`, using `cleanDartSource` and `topLevelArguments` from `dart_source.dart`, files from `productionSources`). It reports, per file, each use of:
-- `EdgeInsets.fromLTRB(`; `EdgeInsets(` with `left:`/`right:`; `EdgeInsets.only(` whose top-level arguments name `left:` or `right:`; `EdgeInsets.fromViewPadding`/`MediaQuery…padding.left|right` used as layout input is reported only for `.left`/`.right` on padding values that are not safe-area reads (see risk R2);
-- `Alignment.` and `Alignment(` with a left/right/non-zero-x form (`centerLeft`, `centerRight`, `topLeft`, `topRight`, `bottomLeft`, `bottomRight`, `Alignment(x ≠ 0, …)`);
+- `EdgeInsets.fromLTRB(`; `EdgeInsets(` or `EdgeInsets.only(` whose top-level arguments name `left:` or `right:` (`only(top/bottom)` alone is direction-free and allowed);
+- `Alignment.centerLeft/centerRight/topLeft/topRight/bottomLeft/bottomRight` and `Alignment(x, y)` with a non-zero literal x;
 - `TextAlign.left` / `TextAlign.right`;
-- `BorderRadius.only(` with `topLeft/topRight/bottomLeft/bottomRight`; `Border(` / `Border.only(` with `left:`/`right:`; `BorderRadius.horizontal`;
-- `Positioned(` with `left:`/`right:` (not `PositionedDirectional`);
-- `Offset(` literals used as a slide `Tween` with a non-zero x (drawer route), reported for manual disposition via the allow-list.
-Comments and string contents are blanked first, so documentation that says "left" never counts.
+- `BorderRadius.only(` naming `topLeft/topRight/bottomLeft/bottomRight`, `BorderRadius.horizontal`, `Border(` / `Border.only(` naming `left:`/`right:`;
+- `Positioned(` naming `left:`/`right:` (not `PositionedDirectional`).
+Comments and string contents are blanked first. Out of scope: D6.
 
 **Allow-list** (`physical_direction_sources.dart`): schema and reasons per D5. The scanner reads arguments with `topLevelArguments`, so a multi-line or ternary form such as `square_legend.dart:132-136` (`EdgeInsets.only(top: …, left: phone ? … : 0, right: …)`) is matched; the fixtures include exactly this shape and a `Rect.fromLTRB` that must not be flagged.
 
@@ -68,18 +67,20 @@ Screens covered: drawer (open, both locales; it must open from the right in `he`
 
 ## Steps
 
-- [ ] **1. Scanner and its unit tests (red).** Write `test/architecture/physical_direction_test.dart` fixtures first: each forbidden form is flagged, each directional/neutral form (`EdgeInsetsDirectional.fromSTEB`, `AlignmentDirectional.centerStart`, `EdgeInsets.only(top:/bottom:)`, `EdgeInsets.symmetric`, `PositionedDirectional`, `TextAlign.start`) is not, comments and strings do not count, and the allow-list stale-entry check works. Run; expect failure (module missing). Then write `physical_direction.dart` and `physical_direction_sources.dart` until the unit tests pass.
-- [ ] **2. Audit baseline.** Run the guard on the unmodified tree; record the full offender list (file, line, form) in the plan's implementation record. Expect the repo guard test to fail with that list. This is the audit deliverable.
-- [ ] **3. Mirror harness, red.** Write `rtl_mirror_test.dart` and `mirror_probe.dart` for one screen first (settings), run, and confirm the test can fail: temporarily change one `EdgeInsetsDirectional` to physical in the screen and see the assertion fail (mutation check, reverted). Then extend to all screens. Any screen that fails now is a real mirror bug found by the audit; list them.
-- [ ] **4. Convert, shared UI first.** Per file, in this order (`shared_ui` widgets, then `feature_*` non-canvas files, then `apps/astro_mobile/lib/src`): replace each flagged form by the logical one (`fromLTRB` → `EdgeInsetsDirectional.fromSTEB`, `only(left/right)` → `only(start/end)`, `Alignment.centerLeft` → `AlignmentDirectional.centerStart`, `TextAlign.left` → `start`, `Positioned(left/right)` → `PositionedDirectional(start/end)`). Where the value was already symmetric nothing visible changes. Verify the drawer route's slide offset against `Directionality` explicitly. After each package: run that package's tests, then the guard.
-- [ ] **5. Allow-list.** Add only the files that still need a physical API after D2, each with a reason naming ZOD-WHL-001 or ZOD-SQR-016. Guard green; stale-entry check green.
-- [ ] **6. Mirror assertions green for all screens;** any failure fixes the layout (test-first), not the assertion.
-- [ ] **7. Documentation.** One sentence in `docs/` where architecture guards are listed (find with grep for `date_format_single_source`), an Architecture Conventions line in `docs/PROGRESS.md` ("new layout code uses directional properties; the guard enforces it"), task file status and criteria ticks, `TASKS.md`, PROGRESS (plan path, decisions, verification with commands and head).
-- [ ] **8. Code review** of the whole branch by a fresh reviewer, **verification** (below), commit, push, PR.
+Commands use the pinned SDK by path (`.fvm/flutter_sdk/bin/dart`, `.fvm/flutter_sdk/bin/flutter`) because the FVM launcher swallows exit codes; read pass or fail from the output counts, not the exit code. Each step ends in a commit `type(ZOD-L10-004): …`; no commit leaves a guard red (the repo-scan test lands in the same commit as the conversions that make it green).
+
+- [ ] **1. Scanner and unit tests.** Write `test/architecture/physical_direction_test.dart` first (fixtures: each forbidden form flagged, including the multi-line ternary `only(top:, left: phone ? … : 0, right:)`; `EdgeInsetsDirectional.fromSTEB`, `AlignmentDirectional.centerStart`, `only(top/bottom)`, `symmetric`, `PositionedDirectional`, `TextAlign.start`, `Rect.fromLTRB` not flagged; comments and strings ignored; allow-list count and stale-entry check). Run `.fvm/flutter_sdk/bin/dart test test/architecture/physical_direction_test.dart`; expected RED: load failure, `physical_direction.dart` not found. Implement `physical_direction.dart` and `physical_direction_sources.dart` (empty list); expected GREEN. Commit `test(ZOD-L10-004): physical-direction scanner and its unit tests`.
+- [ ] **2. Audit baseline.** Write the repo-scan test `physical_direction_source_test.dart` locally, run it on the unmodified tree, expected RED: offenders listed per file and form. Save the list into the plan's implementation record (the audit deliverable). Do not commit the repo-scan test yet.
+- [ ] **3. Mirror harness, red.** Write `rtl_mirror_test.dart` and `mirror_probe.dart` (probe list in Design), settings screen first. From `apps/astro_mobile`: `.fvm/flutter_sdk/bin/flutter test test/localization/rtl_mirror_test.dart`. Prove it can fail: change one **asymmetric** `EdgeInsetsDirectional` (a leading icon's or start-only padding) to its physical form, see the named assertion fail, revert; record which inset. Extend to all screens; failures are real mirror bugs to list. Commit the harness (a screen that fails is listed in the commit body and fixed in step 5).
+- [ ] **4. Red tests for the L-7 sites.** Hebrew-locale tests for `zodiann_select_field`, `zodiann_text_field` (hint and value) and `square_cell_details_parts.dart:101`: the value's left edge sits at the field's left inset in `he` (they pass today and must keep passing after the conversion; a plain `centerStart` swap is run once to see them fail). Commit.
+- [ ] **5. Convert, shared UI first.** Per file in this order: `shared_ui`, then `feature_*` non-canvas files, then `apps/astro_mobile/lib/src`, apply the logical form (`fromLTRB` to `EdgeInsetsDirectional.fromSTEB`, `only(left/right)` to `only(start/end)`, `Positioned(left/right)` to `PositionedDirectional`, `TextAlign.left` to `start` only where D2 allows, L-7 sites wrapped per D2). After each package run that package's tests (one at a time), then the guard. Commit per package.
+- [ ] **6. Allow-list and repo scan.** Add allow-list entries only for what the baseline still flags (D5) and commit the repo-scan test with them; expected GREEN with entries matching counts. Mirror tests green for all screens; any failure is fixed in the layout (test-first), not in the assertion.
+- [ ] **7. Documentation.** Add one Architecture Conventions line to `docs/PROGRESS.md` (new layout code uses directional properties; `physical_direction_source_test.dart` enforces it, allow-list per D5), task file status and criteria ticks, `docs/development/TASKS.md`, PROGRESS (plan path, decisions, verification with commands and code head).
+- [ ] **8. Whole-branch independent review**, fix findings test-first, **verification** (below), push and PR per Section 8 of the workflow.
 
 ## Test requirements
 
-- `fvm dart test test/architecture` (all guards, including the new one and its unit tests).
+- `.fvm/flutter_sdk/bin/dart test test/architecture` (all guards, including the new one and its unit tests).
 - `fvm flutter test` in `packages/shared_ui`, `packages/feature_wheel`, `packages/feature_square` and `apps/astro_mobile`, one package at a time, to prove the conversions changed no English layout (existing layout tests such as `wheel_screen_layout_test.dart` and the square/saved/settings tests stay green unmodified).
 - `fvm dart analyze` and `fvm dart format --set-exit-if-changed` on touched paths.
 - The new mirror test passes; its mutation check was seen failing in step 3.
@@ -104,14 +105,25 @@ Sequential, native (`executing-plans`). Steps depend on one another and conversi
 ## Risks
 
 - **R1.** The mirror test finds real bugs outside this task's named files (a screen not built with directional widgets). Fixing them is in scope (they are the task); a fix that needs a design decision stops and goes to the owner.
-- **R2.** `MediaQuery.padding.left/right` reads (safe area, display cutouts) are physical by nature and correct. The scanner must not flag a read of the system inset; only layout *construction* with physical sides. If the scanner cannot tell them apart reliably, those reads are allow-listed per file with the reason "system inset".
+- **R2.** A conversion that adds a `Directionality` wrapper may alter the semantics tree or focus order at the L-7 sites; the existing semantics tests for those widgets must stay green, otherwise raise to the owner (D2).
 - **R3.** Scanner heuristics on Dart source are approximate; mitigated by fixture tests and by the mirror test, which catches what the scanner misses.
 - **R4.** Memory: the Flutter suites are run one package at a time.
 
 ## Open decisions
 
-- None blocking. D2 (whether proven-necessary LTR-island uses are a named third allow-list category) is decided as above and flagged for the owner's veto at approval.
+- None. D2 was decided by the owner on 2026-12-31 (wrap in an LTR island).
 
 ## Plan review
 
-_Pending: the plan-reviewer cycle has not run yet._
+### Round 1 (verdict: needs user decision, now resolved)
+
+- **C1 (Critical)** D2's "identical result" is false for the select field, text field and square cell number (the `Align` is not under a forced LTR `Directionality`): **applied**; D2 rewritten per site, plus step 4 red tests.
+- **I1** allow-list schema inconsistent: **applied** (D5: closed reasons, counts, `square_axis_frame.dart` named).
+- **I2** mirror harness could pass vacuously: **applied** (probe list of direction-sensitive children, asymmetric mutation check).
+- **I3** scanner gaps: **applied** (`Offset` and MediaQuery dropped, D6, multi-line fixtures, `Rect.fromLTRB` fixture, count 21).
+- **I4** no commands or commit steps, red repo-wide guard: **applied** (exact commands, pinned SDK by path, repo-scan test lands with its conversions, commit per step).
+- **I5** overlap with ZOD-L10-005 and L10-015: **applied** (D3).
+- **M1** reuse of existing he tests: **applied** (D7). **M2** real documentation target: **applied** (PROGRESS Architecture Conventions). **M3** this record.
+- **N1 (needs user decision):** the owner chose "wrap in LTR island" on 2026-12-31; recorded as D2.
+
+Round 2: pending.
