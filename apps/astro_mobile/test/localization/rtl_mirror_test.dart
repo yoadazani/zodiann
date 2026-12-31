@@ -1,0 +1,64 @@
+// ZOD-L10-004 (L-5, MASTER §13): every screen's Hebrew layout is the mirror of
+// its English one. The probes are direction-sensitive children, not the
+// full-width containers, which are symmetric about the centre and prove nothing.
+// Canvases and the L-7 pinned values are probed `unchanged`.
+import 'package:astro_mobile/src/about/about_screen.dart';
+import 'package:astro_mobile/src/settings/settings_panel.dart';
+import 'package:astro_mobile/src/settings/settings_row.dart';
+import 'package:astro_mobile/src/settings/settings_screen.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../support/bundled_fonts.dart';
+import '../support/mirror_probe.dart';
+import '../support/page_harness.dart';
+
+void main() {
+  setUpAll(loadPlexFonts);
+
+  for (final width in [390.0, 834.0, 1440.0]) {
+    testWidgets('settings at $width mirrors', (tester) async {
+      await expectMirrored(
+        tester,
+        width: width,
+        pump: (locale) => pumpAt(
+          tester,
+          const SettingsScreen(),
+          width: width,
+          height: 2400,
+          locale: locale,
+          scroll: false,
+        ),
+        probes: {
+          'first panel': Probe(find.byType(SettingsPanel).at(0), Mirror.exact),
+          'second panel': Probe(find.byType(SettingsPanel).at(1), Mirror.exact),
+          'first row label': Probe(
+            find.byKey(const ValueKey('settings-row-label')),
+            Mirror.start,
+          ),
+          'first row': Probe(find.byType(SettingsRow), Mirror.exact),
+        },
+      );
+    });
+  }
+
+  for (final width in [390.0, 834.0, 1440.0]) {
+    testWidgets('about at $width mirrors', (tester) async {
+      await expectMirrored(
+        tester,
+        width: width,
+        pump: (locale) => pumpAt(
+          tester,
+          const AboutScreen(),
+          width: width,
+          height: 2400,
+          locale: locale,
+          scroll: false,
+        ),
+        probes: {
+          'page': Probe(find.byKey(const ValueKey('about-page')), Mirror.exact),
+        },
+      );
+    });
+  }
+}
