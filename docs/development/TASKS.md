@@ -264,7 +264,7 @@ Primary design reference: `design-reference/zodiann/screens/04-settings_{desktop
 | ZOD-L10-002 | [Implement first-launch language detection](localization/ZOD-L10-002-implement-first-launch-language-detection.md) | High | Done |
 | ZOD-L10-003 | [Implement the in-app language override](localization/ZOD-L10-003-implement-the-in-app-language-override.md) | High | Done (see task notes) |
 | ZOD-L10-004 | [Audit and enforce logical (directional) layout properties app-wide](localization/ZOD-L10-004-audit-and-enforce-logical-directional-layout-properties-app-wide.md) | Critical | Done |
-| ZOD-L10-005 | [Verify never-mirrored exceptions stay unmirrored](localization/ZOD-L10-005-verify-never-mirrored-exceptions-stay-unmirrored.md) | High | Not Started |
+| ZOD-L10-005 | [Verify never-mirrored exceptions stay unmirrored](localization/ZOD-L10-005-verify-never-mirrored-exceptions-stay-unmirrored.md) | High | Done |
 | ZOD-L10-006 | [Implement bidi isolation for Latin runs inside Hebrew text](localization/ZOD-L10-006-implement-bidi-isolation-for-latin-runs-inside-hebrew-text.md) | High | Not Started |
 | ZOD-L10-007 | [Implement stable, language-independent entity keys](localization/ZOD-L10-007-implement-stable-language-independent-entity-keys.md) | Critical | Done |
 | ZOD-L10-008 | [Implement ICU plural rules for countable UI text](localization/ZOD-L10-008-implement-icu-plural-rules-for-countable-ui-text.md) | Medium | Not Started |

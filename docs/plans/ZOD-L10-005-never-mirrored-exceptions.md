@@ -48,9 +48,10 @@
 - **D5.** The numeric token pattern is: an optional sign (`+`, `-`, U+2212), a digit, then any run of digits, `. , : /`, spaces, `° ′ ″ %`, en dash, U+2212, `+`, `-`, ending on a digit or `° ′ ″ %`. Lone digits are tokens. Letters end a token.
 - **D6.** A defect the probe finds in production code is fixed in this branch, test-first (the probe on that screen is the failing test). A defect whose cause is an unisolated Latin run (ZOD-L10-006) or a non-Western digit (ZOD-L10-012) is not fixed here: it is recorded as an open item and the screen's sweep names it in a `skip` with the reason, not silently dropped.
 
-## Open items for the owner
+## Reference-pair handling
 
-1. The two reference PNG pairs named in the task file's Design Reference are not pixel-identical in the wheel region (1,977 px). The task is verified against the app itself (D2). Does the owner want the task file's wording corrected, or the mock-up pair regenerated?
+The two reference PNG pairs named in the task file are not pixel-identical in the wheel region (1,977 px; the square pair was not measured). The mock-ups are not regenerated. The task file's wording is corrected (Design Reference and Notes), and the evidence for identity is the app compared with itself (D1, D2).
+
 
 ---
 
@@ -167,7 +168,7 @@
 | M4 | Minor | `tokens >= 40` is a floor | Applied |
 | M5 | Minor | Task file keeps the wrong "pixel-identity" claim | Applied: Task 6 adds a Notes line (D2) |
 
-Open items: the reference PNG pair is not identical (owner, see above). No finding needed a product decision.
+Open items: none that needed a product decision.
 
 ### Round 2 (focused; verdict: approve after corrections)
 
@@ -179,4 +180,19 @@ All ten round 1 corrections verified applied; no stale wording except one cosmet
 | N2 | Minor | M6 has the same direction caveat | Applied |
 | N3 | Minor | Self-review "Placeholder scan" line was stale | Applied |
 
-Open items: the reference PNG pair (owner). The two-round limit is reached; nothing unresolved remains.
+Open items: none. The two-round limit was reached; nothing unresolved remains.
+
+## Implementation record (2026-12-31)
+
+Done sequentially in one session, no subagents. Commits on the branch, in order: `1b963c2f` (wheel pixel test), `158eda84` (probe), `320887b2` (wheel sweep), the square sweep, `3385fbd9` (the saved-squares fix and the app sweep), the lint fix, `078da356` (the review's fix). Verification evidence is in `docs/PROGRESS.md` (Verification).
+
+**Changes against the plan**
+- **Token pattern (D5), after measurement.** A comma followed by a space ends a token (Hebrew prose `2 בדצמבר 2026, 20:00` lists a date and a time); `=` and `≈` join formula parts so a reversed `139² = 19321` is caught; `×` is not a joiner because the size labels `17×17` repeat one number and reversing them changes nothing visible. In a paragraph that contains Hebrew words, a range reverses even when the base direction is left to right, so the probe's left-to-right control uses Latin text.
+- **Square sweep shapes.** The details show long-form dates (`15 בנובמבר 2026, 12:00`), so the sweep asserts the `degree` shape, and `time` in datetime mode, not `date`.
+- **`pumpWheelScreen`** gained `light` and `localeNotifier` (defaults keep every other test unchanged; the whole `feature_wheel` suite passes).
+- **Mutations.** M1 (mirror the canvas) failed 6 of 8 tests. M2 as planned (a Hebrew label font size) **survived**: the layers set their own sizes; replaced by a Hebrew-only `letterSpacing`, which failed 6. M3 (text-cache key ignores the span style) **survived**, as the plan anticipated: a stale cache draws the same pixels when the two languages agree; the cache has its own test. M4 and M5 (remove the left-to-right forcing of a date-time cell and of the squared-number row) failed the sweeps. M6 was replaced by a real finding (below), red before the fix.
+- **A defect found by the sweep (D6).** The Hebrew saved-squares row showed `עוגן 21.1.2026 00:00` with the time before the date. Fixed test-first in `saved_square_row.dart` (the anchor is one left-to-right isolate in a right-to-left context; English unchanged); the one existing Hebrew string test was updated.
+
+**Independent review** (one round, a fresh reviewer, read-only): no Critical finding. Important: `toPlainText` substituted a span's `semanticsLabel` for its drawn text, so the probe could read the wrong characters (the square axis sets one); fixed test-first (a control with a semantics label and a widget span was red). Minor: the harness's default locale notifier was not disposed (fixed); the probe does not read canvas-drawn text (documented in the task file); a doc comment past 80 columns (fixed). The second round was not needed: the fix changed only test support and is covered by the new control and all three sweeps.
+
+**Known limits.** Canvas-drawn text is covered by pixel identity, not token scanning. Screens that were not swept (drawer, dialogs, toasts) are not covered.
