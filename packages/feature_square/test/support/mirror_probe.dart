@@ -3,7 +3,7 @@
 // each probe, a finder for one direction-sensitive widget, is compared:
 // the Hebrew rectangle is the English one reflected in the screen's centre
 // line (x' = W - x - w).
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// How a probe's two rectangles must relate.

@@ -147,7 +147,7 @@ class _ZodiannToastHostState extends State<ZodiannToastHost>
     final n = entries.length;
     return LayoutBuilder(
       builder: (context, box) => Padding(
-        padding: EdgeInsets.fromLTRB(
+        padding: EdgeInsetsDirectional.fromSTEB(
           ZodiannSpace.s4,
           keyboardOpen ? top : 0,
           ZodiannSpace.s4,

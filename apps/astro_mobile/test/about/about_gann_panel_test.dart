@@ -168,7 +168,8 @@ void main() {
       TextDirection.ltr,
     );
     final text = tester.widget<Text>(_formulaText());
-    expect(text.textAlign, TextAlign.left);
+    // `start`, inside the forced left to right: the physical left (L-5).
+    expect(text.textAlign, TextAlign.start);
     // Both lines start at the paragraph's left edge (the second is shorter, so
     // a right-aligned paragraph would start it further in).
     final p = tester.renderObject<RenderParagraph>(_formulaText());

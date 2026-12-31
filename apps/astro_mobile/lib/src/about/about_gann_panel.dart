@@ -92,7 +92,7 @@ class AboutGannPanel extends StatelessWidget {
                   textDirection: TextDirection.ltr,
                   child: Text(
                     _formula,
-                    textAlign: TextAlign.left,
+                    textAlign: TextAlign.start,
                     style: styles.small.copyWith(
                       color: surfaces.text,
                       height: _formulaHeight,

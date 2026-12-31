@@ -125,18 +125,22 @@ class _ZodiannSelectFieldState<T> extends State<ZodiannSelectField<T>> {
     }
   }
 
-  Widget _value(String text, TextStyle style) => Align(
-    alignment: widget.ltr
-        ? Alignment.centerLeft
-        : AlignmentDirectional.centerStart,
-    child: Text(
-      text,
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      textDirection: widget.ltr ? TextDirection.ltr : null,
-      style: style,
-    ),
-  );
+  Widget _value(String text, TextStyle style) {
+    final value = Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: Text(
+        text,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        textDirection: widget.ltr ? TextDirection.ltr : null,
+        style: style,
+      ),
+    );
+    // L-7: a number starts at the physical left, so its start edge is the left.
+    return widget.ltr
+        ? Directionality(textDirection: TextDirection.ltr, child: value)
+        : value;
+  }
 
   Widget _item(
     ZodiannSelectOption<T> option,

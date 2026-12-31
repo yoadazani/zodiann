@@ -18,5 +18,11 @@ class PhysicalDirectionAllowance {
   final String reason;
 }
 
-/// Path to the entry. Filled from the audit baseline (plan step 6).
-const physicalDirectionAllowList = <String, PhysicalDirectionAllowance>{};
+/// Path to the entry. From the audit baseline (plan step 2): after the
+/// conversions this is the only production file that still needs one.
+const physicalDirectionAllowList = <String, PhysicalDirectionAllowance>{
+  // The axis labels sit on the four compass sides of a left-to-right drawing:
+  // west is the physical left and east the physical right, in both languages.
+  'packages/feature_square/lib/src/layout/square_axis_frame.dart':
+      PhysicalDirectionAllowance('Positioned(left/right)', 4, 'ZOD-SQR-016'),
+};

@@ -142,19 +142,14 @@ class _SquareScreenState extends ConsumerState<SquareScreen> {
       child: SingleChildScrollView(
         child: SquareSteadyPage(
           child: Padding(
-            padding: EdgeInsets.fromLTRB(
-              padding.left,
-              0,
-              padding.right,
-              padding.bottom,
-            ),
+            padding: padding.copyWith(top: 0),
             child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(
                   maxWidth: ZodiannBreakpoints.contentMaxWidth,
                 ),
                 child: Padding(
-                  padding: EdgeInsets.fromLTRB(
+                  padding: EdgeInsetsDirectional.fromSTEB(
                     layout.gutter,
                     padding.top + (phone ? ZodiannSpace.s3 : ZodiannSpace.s6),
                     layout.gutter,

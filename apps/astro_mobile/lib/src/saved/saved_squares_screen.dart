@@ -251,17 +251,12 @@ class _SavedSquaresScreenState extends ConsumerState<SavedSquaresScreen> {
       child: SingleChildScrollView(
         child: Padding(
           key: const ValueKey('saved-page'),
-          padding: EdgeInsets.fromLTRB(
-            padding.left,
-            0,
-            padding.right,
-            padding.bottom,
-          ),
+          padding: padding.copyWith(top: 0),
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: _maxWidth),
               child: Padding(
-                padding: EdgeInsets.fromLTRB(
+                padding: EdgeInsetsDirectional.fromSTEB(
                   layout.gutter,
                   padding.top + (phone ? ZodiannSpace.s3 : ZodiannSpace.s6),
                   layout.gutter,

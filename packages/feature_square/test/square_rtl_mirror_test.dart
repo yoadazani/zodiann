@@ -2,7 +2,7 @@
 // English one at every width; the board itself does not change direction
 // (ZOD-SQR-016).
 import 'package:feature_square/feature_square.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gann_core/gann_core.dart' show FixedOffsetTimeZone;
