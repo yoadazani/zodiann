@@ -4,7 +4,7 @@ import 'package:gann_core/gann_core.dart'
     show LocalTimeZone, OffsetDateTime, SquareMode;
 import 'package:material_ui/material_ui.dart' show Theme;
 import 'package:shared_ui/shared_ui.dart'
-    show SquareColors, ZodiannSurfaces, ZodiannTextStyles;
+    show DateFormatRule, SquareColors, ZodiannSurfaces, ZodiannTextStyles;
 
 import 'square_border_layer.dart';
 import 'square_cell_semantics.dart';
@@ -158,6 +158,7 @@ class _SquareCanvasState extends State<SquareCanvas> {
     final colors = theme.extension<SquareColors>()!;
     final surfaces = theme.extension<ZodiannSurfaces>()!;
     final w = widget;
+    final monthFirst = DateFormatRule.of(context).monthFirst;
     final style = theme.extension<ZodiannTextStyles>()!.cell.copyWith(
       color: colors.cellInk,
       fontSize: w.labelFontSize,
@@ -171,6 +172,7 @@ class _SquareCanvasState extends State<SquareCanvas> {
       stepHours: w.stepHours,
       zone: w.zone,
       zoneRevision: w.zoneRevision,
+      monthFirst: monthFirst,
       style: style,
     );
     final cache = _cacheFor(
@@ -181,6 +183,7 @@ class _SquareCanvasState extends State<SquareCanvas> {
         stepHours: w.stepHours,
         zone: w.zone,
         zoneRevision: w.zoneRevision,
+        monthFirst: monthFirst,
         style: style,
         colors: colors,
         centerInk: surfaces.text,

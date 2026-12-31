@@ -48,6 +48,7 @@ final class SquareLabelKey {
     required this.stepHours,
     required this.zone,
     this.zoneRevision = 0,
+    this.monthFirst = false,
     required this.style,
   });
 
@@ -72,6 +73,9 @@ final class SquareLabelKey {
   /// Raised when the same [zone] may answer differently.
   final int zoneRevision;
 
+  /// Whether dates read month before day (English month/day/year, L-12).
+  final bool monthFirst;
+
   /// The text style of the date or number line. Only what changes the layout
   /// counts: a different colour is the same key (a theme change recolours the
   /// laid-out labels, [SquareLabelCache.recolor], it does not lay them out
@@ -89,6 +93,7 @@ final class SquareLabelKey {
       other.stepHours == stepHours &&
       other.zone == zone &&
       other.zoneRevision == zoneRevision &&
+      _sameOrder(mode, other.monthFirst, monthFirst) &&
       other.style.compareTo(style).index < RenderComparison.layout.index;
 
   @override
@@ -101,6 +106,7 @@ final class SquareLabelKey {
     stepHours,
     zone,
     zoneRevision,
+    mode == SquareMode.numbers ? false : monthFirst,
     style.fontSize,
     style.fontFamily,
     style.fontWeight,
@@ -152,6 +158,7 @@ final class SquareLabelCache {
     required this.stepHours,
     required this.zone,
     this.zoneRevision = 0,
+    this.monthFirst = false,
     required this._style,
     required this._colors,
     required this._centerInk,
@@ -175,6 +182,9 @@ final class SquareLabelCache {
 
   /// The revision of [zone] the labels were laid out with.
   final int zoneRevision;
+
+  /// Whether the cells show dates month before day.
+  final bool monthFirst;
 
   /// The text style of the number or date line; it must carry a colour.
   TextStyle get style => _style;
@@ -208,6 +218,7 @@ final class SquareLabelCache {
     stepHours: stepHours,
     zone: zone,
     zoneRevision: zoneRevision,
+    monthFirst: monthFirst,
     style: style,
   );
 
@@ -221,6 +232,7 @@ final class SquareLabelCache {
       other.stepHours == stepHours &&
       other.zone == zone &&
       other.zoneRevision == zoneRevision &&
+      _sameOrder(mode, other.monthFirst, monthFirst) &&
       other.style.compareTo(style).index < RenderComparison.layout.index;
 
   /// Takes over [previous]'s laid-out cells when they are this cache's too
@@ -369,6 +381,7 @@ final class SquareLabelCache {
       n: n,
       stepHours: stepHours,
       zone: zone,
+      monthFirst: monthFirst,
     );
     final category = highlightOf(n);
     final primaryStyle = _primaryStyleOf(
@@ -405,3 +418,8 @@ final class SquareLabelCache {
     _marks.clear();
   }
 }
+
+/// Whether two date orders lay out the same cells in [mode]: numbers mode shows
+/// no date, so the order does not change it and a flip keeps its layout.
+bool _sameOrder(SquareMode mode, bool a, bool b) =>
+    mode == SquareMode.numbers || a == b;

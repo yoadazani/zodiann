@@ -137,14 +137,14 @@ class _SavedSquareRowState extends ConsumerState<SavedSquareRow> {
     final theme = Theme.of(context);
     final s = theme.extension<ZodiannSurfaces>()!;
     final styles = theme.extension<ZodiannTextStyles>()!;
-    final hebrew = Localizations.localeOf(context).languageCode == 'he';
+    final rule = DateFormatRule.of(context);
 
     final modeName = switch (square.mode) {
       SquareMode.numbers => l.squareModeNumbers,
       SquareMode.dates => l.squareModeDates,
       SquareMode.datetime => l.squareModeDateTime,
     };
-    final anchor = savedAnchorText(square, hebrew: hebrew);
+    final anchor = savedAnchorText(square, rule: rule);
     final metaStyle = (compact ? styles.label : styles.small).copyWith(
       fontWeight: FontWeight.w400,
       color: s.text2,
@@ -295,7 +295,11 @@ class _SavedSquareRowState extends ConsumerState<SavedSquareRow> {
           ),
         ),
         Text(
-          savedUpdatedText(square.updatedAt, zone),
+          savedUpdatedText(
+            square.updatedAt,
+            zone,
+            rule: DateFormatRule.of(context),
+          ),
           style: styles.small.copyWith(
             fontWeight: FontWeight.w500,
             color: s.text,

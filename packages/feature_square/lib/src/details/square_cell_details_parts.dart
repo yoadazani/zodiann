@@ -10,6 +10,7 @@ import 'package:gann_core/gann_core.dart'
 import 'package:material_ui/material_ui.dart' show Theme;
 import 'package:shared_ui/shared_ui.dart'
     show
+        DateFormatRule,
         SquareColors,
         ZodiannLayout,
         ZodiannLocalizations,
@@ -210,6 +211,7 @@ class SquareCellDate extends StatelessWidget {
       n: facts.n,
       stepHours: stepHours,
       zone: zone,
+      rule: DateFormatRule.of(context),
     );
     if (lines == null) return const SizedBox.shrink();
     final theme = Theme.of(context);

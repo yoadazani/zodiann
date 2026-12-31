@@ -202,6 +202,7 @@ class _Rig {
         n: n,
         stepHours: state.stepHours,
         zone: zone,
+        monthFirst: false,
       ),
   ];
 

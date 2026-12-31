@@ -39,6 +39,7 @@ SquareCellSemantics _semantics(ZodiannLocalizations l, int side) =>
         stepHours: 4,
         zone: _zone,
         zoneRevision: 0,
+        rule: const DateFormatRule(hebrew: false),
       ),
       todayLabel: l.tagToday,
       notSelectedLabel: l.squareCellNotSelected,

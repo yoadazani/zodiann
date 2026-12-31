@@ -8,6 +8,8 @@ import '../support/fake_port.dart';
 import 'package:gann_core/gann_core.dart'
     show DeviceTimeZone, FixedOffsetTimeZone;
 
+import 'package:shared_ui/shared_ui.dart' show DateFormatRule;
+
 import '../support/fake_zone.dart';
 import '../support/test_moment.dart';
 
@@ -327,7 +329,11 @@ void main() {
         'moves by one', () {
       final c = fixedClock();
       final zone = RuleZone.israel2026();
-      String shown() => formatWheelMoment(state(c).moment, zone, hebrew: false);
+      String shown() => formatWheelMoment(
+        state(c).moment,
+        zone,
+        rule: const DateFormatRule(hebrew: false),
+      );
       controller(c).setMoment(DateTime.utc(2026, 3, 26, 10));
       expect(shown(), '26/03/2026 12:00');
       controller(c).stepBy(1);

@@ -30,6 +30,7 @@ SquareCellLabels _labels(
   ZodiannLocalizations l, [
   SquareMode mode = SquareMode.numbers,
   int stepHours = 4,
+  DateFormatRule rule = const DateFormatRule(hebrew: false),
 ]) => SquareCellLabels(
   l,
   mode: mode,
@@ -38,6 +39,7 @@ SquareCellLabels _labels(
   stepHours: stepHours,
   zone: _zone,
   zoneRevision: 0,
+  rule: rule,
 );
 
 void main() {
@@ -74,6 +76,7 @@ void main() {
         n: 2,
         stepHours: 4,
         zone: _zone,
+        rule: const DateFormatRule(hebrew: false),
       )!.date;
       expect(_labels(l, mode)[2], 'Cell 2, $date, Axis');
     }
@@ -99,6 +102,7 @@ void main() {
       int stepHours = 4,
       int zoneRevision = 0,
       String localeName = 'en',
+      bool monthFirst = false,
     }) => labels.isFor(
       mode: mode,
       side: side,
@@ -107,6 +111,7 @@ void main() {
       zone: _zone,
       zoneRevision: zoneRevision,
       localeName: localeName,
+      monthFirst: monthFirst,
     );
     expect(fits(), isTrue);
     expect(fits(mode: SquareMode.dates), isFalse);

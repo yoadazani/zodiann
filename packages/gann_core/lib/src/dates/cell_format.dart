@@ -4,17 +4,20 @@
 /// **year always two digits** (2005 → `05`), matching `yy` in MASTER §8.2/§13
 /// and Excel's `d.m.yy` (EX-1). Times are `HH:MM`, 24-hour, zero-padded.
 ///
-/// This is the day-first form. English month-first order (L-12) is
-/// ZOD-L10-010, which wraps this formatter.
+/// The day-first form is the default. English month-first order (L-12) is
+/// `monthFirst: true`, which the date-format rule in `shared_ui` sets (ZOD-L10-010).
 library;
 
-/// Formats a calendar date as `d.m.yy`, e.g. `4.1.24`, `14.11.24`, `5.1.05`.
+/// Formats a calendar date as `d.m.yy`, e.g. `4.1.24`, `14.11.24`, `5.1.05`;
+/// with [monthFirst] as `m.d.yy` (`1.4.24`), the English month-first order.
 /// [date] must be a UTC-flagged carrier (as returned by `cellDate` and
 /// `localWallClock`); otherwise [ArgumentError].
-String formatCellDate(DateTime date) {
+String formatCellDate(DateTime date, {bool monthFirst = false}) {
   _requireUtc(date, 'date');
   final yy = (date.year % 100).toString().padLeft(2, '0');
-  return '${date.day}.${date.month}.$yy';
+  return monthFirst
+      ? '${date.month}.${date.day}.$yy'
+      : '${date.day}.${date.month}.$yy';
 }
 
 /// Formats a wall clock as `HH:MM`, e.g. `04:00`, `23:59`. [wallClock] must

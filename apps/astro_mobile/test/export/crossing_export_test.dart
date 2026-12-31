@@ -5,6 +5,7 @@ import 'dart:async';
 import 'package:astro_core/astro_core.dart';
 import 'package:astro_mobile/src/export/export_controller.dart';
 import 'package:astro_mobile/src/export/export_delivery.dart';
+import 'package:astro_mobile/src/settings/date_order_store.dart';
 import 'package:astro_mobile/src/toast/toast.dart';
 import 'package:feature_square/feature_square.dart'
     show squareClockProvider, squareTimeZoneProvider;
@@ -138,6 +139,7 @@ _Setup _setup([Future<CrossingQueryResult> Function(CrossingQuery)? answer]) {
 }
 
 void main() {
+  exportDateOrderTests();
   test('asks for every row with the filter applied now', () async {
     final s = _setup();
     await s.run();
@@ -361,5 +363,41 @@ void main() {
         await crossings;
       },
     );
+  });
+}
+
+void exportDateOrderTests() {
+  Future<CrossingQueryResult> fourthOfJanuary(CrossingQuery _) async =>
+      CrossingQuerySuccess(
+        rows: [
+          Crossing(
+            timeUtc: DateTime.utc(2026, 1, 4, 10),
+            body: Body.sun,
+            degree: 240,
+            retrograde: false,
+          ),
+        ],
+        total: 1,
+      );
+
+  test('English: day-first, then month/day/year, reads as on screen '
+      '(ZOD-L10-010)', () async {
+    final s = _setup(fourthOfJanuary);
+    await s.run(_en);
+    expect(s.builds.tables.last.rows.first.first, '04/01/2026  12:00');
+    s.container
+        .read(dateOrderProvider.notifier)
+        .replaceWith(DateOrder.monthDayYear);
+    await s.run(_en);
+    expect(s.builds.tables.last.rows.first.first, '01/04/2026  12:00');
+  });
+
+  test('Hebrew stays day.month.year with month/day/year saved', () async {
+    final s = _setup(fourthOfJanuary);
+    s.container
+        .read(dateOrderProvider.notifier)
+        .replaceWith(DateOrder.monthDayYear);
+    await s.run(_he);
+    expect(s.builds.tables.last.rows.first.first, '4.1.2026  12:00');
   });
 }

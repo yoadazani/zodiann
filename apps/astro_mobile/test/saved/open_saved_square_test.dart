@@ -102,6 +102,7 @@ SquareCellLabel _label(SquareState s, LocalTimeZone zone, int n) =>
       n: n,
       stepHours: s.stepHours,
       zone: zone,
+      monthFirst: false,
     );
 
 void main() {

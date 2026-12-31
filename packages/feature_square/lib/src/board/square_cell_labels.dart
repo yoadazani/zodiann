@@ -1,7 +1,8 @@
 import 'package:flutter/rendering.dart' show CustomPainterSemantics;
 import 'package:gann_core/gann_core.dart'
     show LocalTimeZone, OffsetDateTime, SquareMode;
-import 'package:shared_ui/shared_ui.dart' show ZodiannLocalizations;
+import 'package:shared_ui/shared_ui.dart'
+    show DateFormatRule, ZodiannLocalizations;
 
 import '../details/square_cell_details_text.dart';
 import '../details/square_cell_facts.dart';
@@ -23,9 +24,13 @@ final class SquareCellLabels {
     required this.stepHours,
     required this.zone,
     required this.zoneRevision,
+    required this._rule,
   });
 
   final ZodiannLocalizations _l;
+
+  // The date-format rule the long dates were built with.
+  final DateFormatRule _rule;
 
   /// The mode.
   final SquareMode mode;
@@ -61,6 +66,7 @@ final class SquareCellLabels {
       n: n,
       stepHours: stepHours,
       zone: zone,
+      rule: _rule,
     )?.date;
     return [
       _l.squareTodayCellNumber(n),
@@ -79,6 +85,7 @@ final class SquareCellLabels {
     required LocalTimeZone zone,
     required int zoneRevision,
     required String localeName,
+    required bool monthFirst,
   }) =>
       mode == this.mode &&
       side == this.side &&
@@ -87,7 +94,8 @@ final class SquareCellLabels {
       stepHours == this.stepHours &&
       zone == this.zone &&
       zoneRevision == this.zoneRevision &&
-      localeName == _l.localeName;
+      localeName == _l.localeName &&
+      (mode == SquareMode.numbers || monthFirst == _rule.monthFirst);
 
   /// The node list for [key]: the last one while the key is equal, otherwise
   /// the result of [build].

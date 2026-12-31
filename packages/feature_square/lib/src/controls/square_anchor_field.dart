@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart'
     show TimeOfDay, showDatePicker, showTimePicker;
 import 'package:shared_ui/shared_ui.dart'
     show
+        DateFormatRule,
         ZodiannBreakpoint,
         ZodiannButton,
         ZodiannButtonVariant,
@@ -56,7 +57,8 @@ class _SquareAnchorFieldState extends ConsumerState<SquareAnchorField> {
   /// What is wrong with the typed text, or null.
   ParsedAnchor? _failure;
 
-  bool get _hebrew => Localizations.localeOf(context).languageCode == 'he';
+  /// The rule last seen; a different one discards typed text (ZOD-L10-010, D6).
+  DateFormatRule? _rule;
 
   SquareMode get _mode => ref.read(squareStateProvider).mode;
 
@@ -68,8 +70,8 @@ class _SquareAnchorFieldState extends ConsumerState<SquareAnchorField> {
       ref.read(squareTimeZoneProvider),
     );
     return state.mode == SquareMode.datetime
-        ? formatAnchorDateTime(wall, hebrew: _hebrew)
-        : formatAnchorDate(wall, hebrew: _hebrew);
+        ? _rule!.formatDateTime(wall)
+        : _rule!.formatDate(wall);
   }
 
   /// The device's time zone may have changed while the app was away.
@@ -94,8 +96,18 @@ class _SquareAnchorFieldState extends ConsumerState<SquareAnchorField> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    // The language may have changed (the zone is read when the text is made).
-    _syncText();
+    final rule = DateFormatRule.of(context);
+    final changed = _rule != null && _rule != rule;
+    _rule = rule;
+    // The language or the order changed: typed text was written under the old
+    // rule, so it is dropped and the held anchor shows in the new one (D6).
+    // Other dependency changes keep what is typed; the zone is read when the
+    // text is made.
+    if (changed) {
+      _showAnchor();
+    } else {
+      _syncText();
+    }
   }
 
   @override
@@ -138,8 +150,8 @@ class _SquareAnchorFieldState extends ConsumerState<SquareAnchorField> {
     }
     final zone = ref.read(squareTimeZoneProvider);
     final result = _mode == SquareMode.datetime
-        ? parseAnchorDateTime(_controller.text, zone, hebrew: _hebrew)
-        : parseAnchorDate(_controller.text, zone, hebrew: _hebrew);
+        ? parseAnchorDateTime(_controller.text, zone, rule: _rule!)
+        : parseAnchorDate(_controller.text, zone, rule: _rule!);
     if (result is AnchorParsed) {
       ref.read(squareStateProvider.notifier).setAnchor(result.anchor);
       _showAnchor();
@@ -175,7 +187,7 @@ class _SquareAnchorFieldState extends ConsumerState<SquareAnchorField> {
     if (date == null || !mounted) return;
     final fields = DateTime.utc(date.year, date.month, date.day);
     if (state.mode != SquareMode.datetime) {
-      _controller.text = formatAnchorDate(fields, hebrew: _hebrew);
+      _controller.text = _rule!.formatDate(fields);
       _commit();
       return;
     }
@@ -189,22 +201,21 @@ class _SquareAnchorFieldState extends ConsumerState<SquareAnchorField> {
     );
     if (time == null || !mounted) return;
     // The same path as typed text: format the chosen fields, then read them.
-    _controller.text = formatAnchorDateTime(
+    _controller.text = _rule!.formatDateTime(
       DateTime.utc(date.year, date.month, date.day, time.hour, time.minute),
-      hebrew: _hebrew,
     );
     _commit();
   }
 
   String _errorText(ZodiannLocalizations l10n) {
-    final hebrew = _hebrew;
+    final rule = _rule!;
     return switch (_failure) {
       AnchorMalformed() when _mode == SquareMode.datetime =>
         l10n.squareAnchorErrorDateTime(
-          formatAnchorDateTime(DateTime.utc(2026, 11, 9, 12), hebrew: hebrew),
+          rule.formatDateTime(DateTime.utc(2026, 11, 9, 12)),
         ),
       AnchorMalformed() => l10n.squareAnchorErrorDate(
-        formatAnchorDate(DateTime.utc(2026, 11, 9), hebrew: hebrew),
+        rule.formatDate(DateTime.utc(2026, 11, 9)),
       ),
       AnchorTimeSkipped() => l10n.squareAnchorErrorSkipped,
       _ => '',

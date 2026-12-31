@@ -4,7 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gann_core/gann_core.dart' show SquareMode;
 import 'package:shared_ui/shared_ui.dart'
-    show ZodiannLocalizations, ZodiannStates;
+    show DateFormatRule, ZodiannLocalizations, ZodiannStates;
 
 import '../canvas/square_canvas.dart';
 import '../canvas/square_cell_semantics.dart';
@@ -224,6 +224,7 @@ class _SquareBoardState extends ConsumerState<SquareBoard> {
 
     final resumes = SquareTodayHost.resumesOf(context);
     final l10n = ZodiannLocalizations.of(context);
+    final rule = DateFormatRule.of(context);
     // The language's own: the scroller's left-to-right island (SQ-21) hides it
     // from `Directionality` here.
     final direction = WidgetsLocalizations.of(context).textDirection;
@@ -250,6 +251,7 @@ class _SquareBoardState extends ConsumerState<SquareBoard> {
                 zone: zone,
                 zoneRevision: zoneRevision,
                 localeName: l10n.localeName,
+                monthFirst: rule.monthFirst,
               )) {
             labels = _labels = SquareCellLabels(
               l10n,
@@ -259,6 +261,7 @@ class _SquareBoardState extends ConsumerState<SquareBoard> {
               stepHours: stepHours,
               zone: zone,
               zoneRevision: zoneRevision,
+              rule: rule,
             );
           }
           return SquareCanvas(

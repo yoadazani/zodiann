@@ -35,6 +35,7 @@ import 'package:shared_export_xlsx/shared_export_xlsx.dart'
         wheelImageFileName;
 import 'package:shared_ui/shared_ui.dart';
 
+import '../settings/date_order_store.dart' show dateOrderProvider;
 import '../toast/toast.dart';
 import 'export_delivery.dart';
 import 'export_failure.dart';
@@ -217,29 +218,34 @@ class ExportController extends Notifier<bool> {
   ///
   /// A query that is rejected, fails or finds nothing (the filter changed
   /// under the button) ends as the "unexpected" error toast and is reported.
-  Future<void> runCrossings(
-    ZodiannLocalizations l,
-  ) => _runJob(l, 'while exporting the degree crossings', () {
-    final filter = ref.read(wheelStateProvider).crossingFilter;
-    final zone = ref.read(wheelTimeZoneProvider);
-    final search = ref.read(wheelCrossingSearchProvider);
-    final builder = ref.read(crossingTableBuilderProvider);
-    final hebrew = l.localeName.startsWith('he');
-    final query = crossingQueryFor(filter, zone, allRows: true);
-    final name = crossingExportFileName(filter.from, filter.to);
-    return _ExportJob(name, () async {
-      final answer = await search(query, (_) {}).result;
-      if (answer is! CrossingQuerySuccess || answer.rows.isEmpty) {
-        throw StateError('The crossing query gave no rows to export: $answer');
-      }
-      final text = crossingExportTable(answer.rows, l, zone, hebrew: hebrew);
-      return builder(
-        CrossingTable(headers: text.headers, rows: text.rows),
-        sheetName: l.crossingsExportSheetName,
-        rightToLeft: hebrew,
-      );
-    });
-  });
+  Future<void> runCrossings(ZodiannLocalizations l) =>
+      _runJob(l, 'while exporting the degree crossings', () {
+        final filter = ref.read(wheelStateProvider).crossingFilter;
+        final zone = ref.read(wheelTimeZoneProvider);
+        final search = ref.read(wheelCrossingSearchProvider);
+        final builder = ref.read(crossingTableBuilderProvider);
+        final hebrew = l.localeName.startsWith('he');
+        final rule = DateFormatRule(
+          hebrew: hebrew,
+          order: ref.read(dateOrderProvider),
+        );
+        final query = crossingQueryFor(filter, zone, allRows: true);
+        final name = crossingExportFileName(filter.from, filter.to);
+        return _ExportJob(name, () async {
+          final answer = await search(query, (_) {}).result;
+          if (answer is! CrossingQuerySuccess || answer.rows.isEmpty) {
+            throw StateError(
+              'The crossing query gave no rows to export: $answer',
+            );
+          }
+          final text = crossingExportTable(answer.rows, l, zone, rule: rule);
+          return builder(
+            CrossingTable(headers: text.headers, rows: text.rows),
+            sheetName: l.crossingsExportSheetName,
+            rightToLeft: hebrew,
+          );
+        });
+      });
 
   /// The flow both exports share: [prepare] reads everything the export needs
   /// (before the first `await`) and names the file; the toast, the build, the

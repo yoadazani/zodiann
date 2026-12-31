@@ -13,6 +13,7 @@ import 'package:shared_export_xlsx/shared_export_xlsx.dart'
 import 'package:shared_ui/shared_ui.dart';
 
 import '../../localization/app_localizations_delegates.dart';
+import '../../settings/date_order_store.dart';
 
 /// The screen whose main panel an image shows (ZOD-XLS-015).
 enum ImageExportTarget {
@@ -151,10 +152,6 @@ Future<(ui.Image, double)> renderScreenToImage({
   required Locale locale,
   required ui.FlutterView view,
 }) async {
-  final themeData = withZodiannScript(switch (theme) {
-    ExportImageTheme.light => ZodiannTheme.porcelain,
-    ExportImageTheme.dark => ZodiannTheme.graphite,
-  }, ZodiannScript.forLocale(locale));
   final (Widget panel, Size size, bool fitHeight) = switch (target) {
     ImageExportTarget.wheel => (
       const WheelExportView(),
@@ -171,41 +168,18 @@ Future<(ui.Image, double)> renderScreenToImage({
     }(),
   };
   final ratio = math.min(2.0, maxImageSide / math.max(size.width, size.height));
-  final surfaces = themeData.extension<ZodiannSurfaces>()!;
-  final direction = _directionOf(locale);
-
   final image = await renderWidgetToImage(
     view: view,
     logicalSize: size,
     pixelRatio: ratio,
     fitHeight: fitHeight,
-    widget: UncontrolledProviderScope(
+    widget: imageExportTree(
       container: container,
-      child: Localizations(
-        locale: locale,
-        delegates: appLocalizationsDelegates,
-        child: Directionality(
-          textDirection: direction,
-          child: MediaQuery(
-            data: MediaQueryData(
-              size: size,
-              devicePixelRatio: ratio,
-              textScaler: TextScaler.noScaling,
-            ),
-            child: Theme(
-              data: themeData,
-              child: ColoredBox(
-                color: surfaces.surface,
-                child: DefaultTextStyle(
-                  style: (themeData.textTheme.bodyMedium ?? const TextStyle())
-                      .copyWith(color: surfaces.text),
-                  child: panel,
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
+      locale: locale,
+      theme: theme,
+      size: size,
+      pixelRatio: ratio,
+      panel: panel,
     ),
   );
   return (image, ratio);
@@ -244,4 +218,55 @@ TextDirection _directionOf(Locale locale) =>
 Uint8List _bytes(ByteData? data) {
   if (data == null) throw StateError('the image could not be encoded');
   return data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
+}
+
+/// The tree [panel] is drawn in. It stands outside the app's `MaterialApp`, so
+/// it carries what the app gives every screen: the providers, the language, the
+/// text direction, the theme and the saved English date order (L-12), without
+/// which an exported square would show day-first cells on a month-first screen.
+@visibleForTesting
+Widget imageExportTree({
+  required ProviderContainer container,
+  required Locale locale,
+  required ExportImageTheme theme,
+  required Size size,
+  required double pixelRatio,
+  required Widget panel,
+}) {
+  final themeData = withZodiannScript(switch (theme) {
+    ExportImageTheme.light => ZodiannTheme.porcelain,
+    ExportImageTheme.dark => ZodiannTheme.graphite,
+  }, ZodiannScript.forLocale(locale));
+  final surfaces = themeData.extension<ZodiannSurfaces>()!;
+  return UncontrolledProviderScope(
+    container: container,
+    child: Localizations(
+      locale: locale,
+      delegates: appLocalizationsDelegates,
+      child: Directionality(
+        textDirection: _directionOf(locale),
+        child: MediaQuery(
+          data: MediaQueryData(
+            size: size,
+            devicePixelRatio: pixelRatio,
+            textScaler: TextScaler.noScaling,
+          ),
+          child: Theme(
+            data: themeData,
+            child: DateOrderScope(
+              order: container.read(dateOrderProvider),
+              child: ColoredBox(
+                color: surfaces.surface,
+                child: DefaultTextStyle(
+                  style: (themeData.textTheme.bodyMedium ?? const TextStyle())
+                      .copyWith(color: surfaces.text),
+                  child: panel,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
 }

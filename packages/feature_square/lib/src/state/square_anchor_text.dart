@@ -1,13 +1,12 @@
 import 'package:gann_core/gann_core.dart' show LocalTimeZone, OffsetDateTime;
+import 'package:shared_ui/shared_ui.dart' show DateFormatRule;
 
 import 'square_anchor.dart'
     show anchorAtInstant, anchorAtLocalMidnight, utcFromLocalWallClock;
 
-// The Square anchor field's text (ZOD-SQR-002, SQ-5, L-7, L-12).
-//
-// INTERIM: ZOD-L10-010 centralises date formatting and the English date-order
-// setting, and replaces this file (the wheel has the same interim copy). English
-// is day-first, Hebrew is `d.M.yyyy`; both use Western digits and 24-hour time.
+// The Square anchor field's text (ZOD-SQR-002, SQ-5, L-7, L-12). The formats
+// and the reading of the typed fields belong to `DateFormatRule`
+// (ZOD-L10-010); this file adds the zone (a skipped time) and the anchor.
 // Pure: no riverpod, no widgets (ARCH-3).
 
 /// The result of reading the field's text.
@@ -36,71 +35,39 @@ final class AnchorTimeSkipped extends ParsedAnchor {
   const AnchorTimeSkipped();
 }
 
-String _two(int n) => n.toString().padLeft(2, '0');
+/// Whether [f] is a date the anchor accepts: years 1 to 9999.
+bool _anchorYear(int year) => year >= 1;
 
-/// The date part, from a UTC-flagged carrier of wall-clock fields.
-String formatAnchorDate(DateTime wall, {required bool hebrew}) {
-  final year = wall.year.toString().padLeft(4, '0');
-  return hebrew
-      ? '${wall.day}.${wall.month}.$year'
-      : '${_two(wall.day)}/${_two(wall.month)}/$year';
-}
-
-/// The date and time, 24-hour.
-String formatAnchorDateTime(DateTime wall, {required bool hebrew}) =>
-    '${formatAnchorDate(wall, hebrew: hebrew)} '
-    '${_two(wall.hour)}:${_two(wall.minute)}';
-
-final RegExp _englishDate = RegExp(r'^(\d{1,2})/(\d{1,2})/(\d{4})$');
-final RegExp _hebrewDate = RegExp(r'^(\d{1,2})\.(\d{1,2})\.(\d{4})$');
-final RegExp _englishMoment = RegExp(
-  r'^(\d{1,2})/(\d{1,2})/(\d{4}) +(\d{1,2}):(\d{2})$',
-);
-final RegExp _hebrewMoment = RegExp(
-  r'^(\d{1,2})\.(\d{1,2})\.(\d{4}) +(\d{1,2}):(\d{2})$',
-);
-
-/// Whether [day]/[month]/[year] is a real calendar date, years 1 to 9999.
-bool _realDate(int year, int month, int day) {
-  if (year < 1 || month < 1 || month > 12 || day < 1) return false;
-  final probe = DateTime.utc(year, month, day);
-  return probe.month == month && probe.day == day;
-}
-
-/// Reads [text] as a date: that day at 00:00 in [zone] (dates mode).
+/// Reads [text] as a date in [rule]'s format: that day at 00:00 in [zone]
+/// (dates mode).
 ParsedAnchor parseAnchorDate(
   String text,
   LocalTimeZone zone, {
-  required bool hebrew,
+  required DateFormatRule rule,
 }) {
-  final m = (hebrew ? _hebrewDate : _englishDate).firstMatch(text.trim());
-  if (m == null) return const AnchorMalformed();
-  final day = int.parse(m[1]!);
-  final month = int.parse(m[2]!);
-  final year = int.parse(m[3]!);
-  if (!_realDate(year, month, day)) return const AnchorMalformed();
-  return AnchorParsed(anchorAtLocalMidnight(year, month, day, zone));
+  final f = rule.parseDate(text);
+  if (f == null || !_anchorYear(f.year)) return const AnchorMalformed();
+  return AnchorParsed(anchorAtLocalMidnight(f.year, f.month, f.day, zone));
 }
 
-/// Reads [text] as a date and time on [zone]'s wall clock (date-and-time
-/// mode). A skipped time is [AnchorTimeSkipped]; a repeated one takes the
-/// first occurrence.
+/// Reads [text] as a date and time on [zone]'s wall clock in [rule]'s format
+/// (date-and-time mode). A skipped time is [AnchorTimeSkipped]; a repeated one
+/// takes the first occurrence.
 ParsedAnchor parseAnchorDateTime(
   String text,
   LocalTimeZone zone, {
-  required bool hebrew,
+  required DateFormatRule rule,
 }) {
-  final m = (hebrew ? _hebrewMoment : _englishMoment).firstMatch(text.trim());
-  if (m == null) return const AnchorMalformed();
-  final day = int.parse(m[1]!);
-  final month = int.parse(m[2]!);
-  final year = int.parse(m[3]!);
-  final hour = int.parse(m[4]!);
-  final minute = int.parse(m[5]!);
-  if (!_realDate(year, month, day) || hour > 23 || minute > 59) {
-    return const AnchorMalformed();
-  }
-  final utc = utcFromLocalWallClock(year, month, day, hour, minute, zone);
+  final f = rule.parseDateTime(text);
+  if (f == null || !_anchorYear(f.year)) return const AnchorMalformed();
+  final utc = utcFromLocalWallClock(
+    f.year,
+    f.month,
+    f.day,
+    f.hour,
+    f.minute,
+    zone,
+  );
   if (utc == null) return const AnchorTimeSkipped();
   return AnchorParsed(anchorAtInstant(utc, zone));
 }

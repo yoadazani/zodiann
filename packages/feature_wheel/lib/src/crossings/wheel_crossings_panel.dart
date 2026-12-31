@@ -20,7 +20,6 @@ import 'package:shared_ui/shared_ui.dart';
 import '../state/wheel_state.dart';
 import '../time/leave_text_field.dart';
 import '../time/wheel_clock.dart';
-import '../time/wheel_time_format.dart';
 import 'crossing_export_button.dart';
 import 'crossing_export_provider.dart';
 import 'crossing_filter.dart';
@@ -187,11 +186,11 @@ class _WheelCrossingsPanelState extends ConsumerState<WheelCrossingsPanel> {
   }
 
   String _outsideSupported(ZodiannLocalizations l10n) {
-    final hebrew = Localizations.localeOf(context).languageCode == 'he';
+    final rule = DateFormatRule.of(context);
     final bounds = crossingDateBounds(ref.read(wheelTimeZoneProvider));
     return l10n.rangeOutsideSupported(
-      formatWallDate(bounds.first, hebrew: hebrew),
-      formatWallDate(bounds.last, hebrew: hebrew),
+      rule.formatDate(bounds.first),
+      rule.formatDate(bounds.last),
     );
   }
 

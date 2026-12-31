@@ -22,6 +22,7 @@ Future<void> pumpTransport(
   double textScale = 1,
   String zoneName = 'Asia/Jerusalem',
   Widget? after,
+  ValueNotifier<DateOrder>? order,
 }) async {
   tester.view.devicePixelRatio = 1;
   // Tall: at large text and a narrow width the three widgets pass 900 px.
@@ -54,7 +55,13 @@ Future<void> pumpTransport(
               Theme.of(context),
               ZodiannScript.forLocale(Localizations.localeOf(context)),
             ),
-            child: child!,
+            child: order == null
+                ? child!
+                : ValueListenableBuilder<DateOrder>(
+                    valueListenable: order,
+                    builder: (context, value, _) =>
+                        DateOrderScope(order: value, child: child!),
+                  ),
           ),
         ),
         home: Material(
