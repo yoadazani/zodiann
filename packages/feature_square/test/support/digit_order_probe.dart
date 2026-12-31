@@ -1,0 +1,80 @@
+// ZOD-L10-005: a number that reverses its digit order in a right-to-left
+// paragraph (`3:45–4:10` shown as `4:10–3:45`). The same file lives in
+// `packages/feature_wheel/test/support/`, `packages/feature_square/test/support/`
+// and `apps/astro_mobile/test/support/` (a package cannot import another's
+// `test/`); keep the three byte-identical.
+import 'package:flutter/rendering.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+/// What [scanDigitOrder] found on screen.
+class DigitOrderReport {
+  const DigitOrderReport(this.tokens, this.reversed, this.shapes);
+
+  /// How many numeric tokens were read.
+  final int tokens;
+
+  /// Each token whose characters do not run left to right, as
+  /// `"<token>" in "<paragraph text>"`.
+  final List<String> reversed;
+
+  /// Every shape some token has: `degree` (contains `°`), `date` (`d.m.y`),
+  /// `time` (`h:mm`), `range` (an en dash or hyphen between digits), `plain`
+  /// (digits only). A token can have several.
+  final Set<String> shapes;
+}
+
+// An optional sign, a digit, then digits and joiners, ending on a digit or a
+// unit mark; or a lone digit. A letter ends a token.
+final _token = RegExp(
+  r'[+\u2212-]?\d[\d.,:/\u00B0\u2032\u2033% \u2013\u2212+-]*[\d\u00B0\u2032\u2033%]|\d',
+);
+
+Set<String> _shapesOf(String token) => {
+  if (token.contains('\u00B0')) 'degree',
+  if (RegExp(r'\d+\.\d+\.\d+').hasMatch(token)) 'date',
+  if (RegExp(r'\d:\d\d').hasMatch(token)) 'time',
+  if (RegExp(r'\d\s*[\u2013-]\s*\d').hasMatch(token)) 'range',
+  if (RegExp(r'^\d+$').hasMatch(token)) 'plain',
+};
+
+/// Reads every laid-out paragraph under the first render view. A token is in
+/// order when its characters' left edges never decrease along one line; a
+/// line break (the top increases) starts again.
+DigitOrderReport scanDigitOrder(WidgetTester tester) {
+  var tokens = 0;
+  final reversed = <String>[];
+  final shapes = <String>{};
+  void walk(RenderObject object) {
+    if (object is RenderParagraph) {
+      final text = object.text.toPlainText(includePlaceholders: false);
+      for (final match in _token.allMatches(text)) {
+        tokens++;
+        shapes.addAll(_shapesOf(match.group(0)!));
+        double? left;
+        double? top;
+        var inOrder = true;
+        for (var i = match.start; i < match.end; i++) {
+          final boxes = object.getBoxesForSelection(
+            TextSelection(baseOffset: i, extentOffset: i + 1),
+          );
+          if (boxes.isEmpty) continue;
+          final box = boxes.first;
+          if (left != null &&
+              top != null &&
+              box.top <= top + 0.5 &&
+              box.left < left - 0.01) {
+            inOrder = false;
+          }
+          left = box.left;
+          top = box.top;
+        }
+        if (!inOrder) reversed.add('"${match.group(0)}" in "$text"');
+      }
+    }
+    object.visitChildren(walk);
+  }
+
+  walk(tester.binding.renderViews.first);
+  return DigitOrderReport(tokens, reversed, shapes);
+}
