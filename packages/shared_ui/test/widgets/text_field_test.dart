@@ -476,6 +476,31 @@ void main() {
     );
   });
 
+  testWidgets('12b. Hebrew: a hint starts at the right edge; with ltr it is '
+      'pinned at the left (L-5, L-7)', (tester) async {
+    final c = TextEditingController();
+    addTearDown(c.dispose);
+    await pumpInApp(
+      tester,
+      _field(controller: c, hintText: 'dd/mm/yyyy'),
+      hebrew: true,
+    );
+    final box = tester.getRect(_box);
+    expect(
+      tester.getRect(find.text('dd/mm/yyyy')).center.dx,
+      greaterThan(box.center.dx),
+    );
+    await pumpInApp(
+      tester,
+      _field(controller: c, hintText: 'dd/mm/yyyy', ltr: true),
+      hebrew: true,
+    );
+    expect(
+      tester.getRect(find.text('dd/mm/yyyy')).center.dx,
+      lessThan(box.center.dx),
+    );
+  });
+
   testWidgets('13. semantics: one text-field node with label, hint, value', (
     tester,
   ) async {
