@@ -131,3 +131,17 @@ Sequential, native (`executing-plans`). Steps depend on one another and conversi
 - **I1** wrapper only on the `widget.ltr` branch: **applied** (D2, step 4). **I2** `TextAlign.right` branch: **applied** (D2, step 4). **I3** stale acceptance mapping: **applied**.
 - **M1** step 4 renamed, mutation proof described: **applied**. **M2** MediaQuery clause in Review Focus: **applied** (removed where present). **M3** skipped screens, no red commits: **applied**. **M4** `FittedBox` site named: **applied**.
 - No Critical findings, no open items, nothing needing a user decision.
+
+## Implementation record
+
+- **Audit baseline (step 2, before any conversion):** 37 uses in 18 production files: `fromLTRB` x21 (about, saved squares, settings, square, wheel screens, export view, square cell details, scroller, dialog, toast host); `only(left/right)` in the square legend; `Alignment.centerLeft` in the select field, text field and cell number; `TextAlign.left/right` in about_gann_panel and the cell details row; `Positioned(left/right)` x4 in the square axis frame and x1 in the crossing fade.
+- **Correction to R2 and the reviewer's grep:** five screens read system insets (`padding.left`/`padding.right` from `MediaQuery.paddingOf`). They are physical by nature, so they became `padding.copyWith(top: 0)` rather than `fromSTEB`, which would have swapped a cut-out's side in Hebrew.
+- **Deviation from the Design section:** the wheel drawing sits in a panel that moves to the other side in Hebrew, so its probe is `exact` (it mirrors with the panel) plus an assertion that the drawing's own `Directionality` stays ltr, not an "unchanged rect". The square probe is the scroller viewport, not the board, which is wider than the screen. The vertical position is not compared (heights follow translated text).
+- **Mutation record:** step 3: forcing ltr at `settings_row.dart:302` (an asymmetric, direction-dependent layout) failed the `first row label` probe at 834 and 1440; step 4: a plain `centerStart` swap at `select_field:130`, `text_field:333`, `details_parts:101` failed the pinning tests. Both reverted.
+- **Allow-list:** only `square_axis_frame.dart` (4 `Positioned(left/right)`, ZOD-SQR-016; the compass west and east are physical). The wheel crossing fade was converted.
+- **Drawer, top bar, table, dialog, toast:** covered by their existing RTL tests in `packages/shared_ui/test/widgets` (D7); no duplicate was written. `mirror_probe.dart` is copied into three test folders (app, wheel, square), as a shared test-support package would be out of scope.
+- **Known limits (Minor, not blocking):** the guard does not see `rtl ? a : b` hand-mirroring or forced `Directionality(ltr)` (for example `wheel_crossing_results.dart:225`, which works); an `Alignment(` whose first argument contains a nested comma is not flagged.
+
+### Code review (whole branch, fresh reviewer)
+
+No Critical findings, no regressions. **Important:** several mirror probes were symmetric and could not fail (about page, full-width panels): **applied** (start-sensitive probes for About, Saved squares, the legend, controls and details; the loose vertical check removed). **Minor:** scanner gaps (`Positioned.fromRect`, `RelativeRect.fromLTRB`, `FractionalOffset`): **applied**; stale comment in `_Row`: **applied**; PROGRESS stale: **applied**; the axis-frame allow-list entry kept (the spec names the square drawing as an exception); the duplicated probe file and the guard's blind spot: recorded.

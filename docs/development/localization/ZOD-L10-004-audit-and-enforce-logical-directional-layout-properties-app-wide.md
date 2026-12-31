@@ -6,7 +6,7 @@
 - **Category:** [Localization](../README.md#localization) (`localization/`)
 - **Phase:** Phase 4
 - **Priority:** Critical
-- **Status:** Not Started
+- **Status:** Done
 - **Scope:** MVP
 
 ## Description
@@ -24,8 +24,8 @@ No direct design reference applies to the rule itself; correctness is verified a
 
 ## Acceptance Criteria
 
-- [ ] No physical-direction layout property remains outside the two documented exceptions.
-- [ ] Every screen's Hebrew rendering is a correct mirror of its English rendering (drawer side, panel order, table column order, text alignment, selected-row edge).
+- [x] No physical-direction layout property remains outside the two documented exceptions. (Evidence: `test/architecture/physical_direction_source_test.dart`; the one allow-listed file is the square axis frame, ZOD-SQR-016.)
+- [x] Every screen's Hebrew rendering is a correct mirror of its English rendering (drawer side, panel order, table column order, text alignment, selected-row edge).
 
 ## Dependencies
 
@@ -43,7 +43,7 @@ No direct design reference applies to the rule itself; correctness is verified a
 
 ## Notes
 
-_No additional notes._
+Done 2026-12-31 on branch `task/ZOD-L10-004-audit-and-enforce-logical-directional-layout-properties`. Plan: `docs/plans/ZOD-L10-004-logical-directional-layout-audit.md`. Criterion 2 evidence: the new cross-locale mirror tests (settings, about, saved squares, wheel, square) plus the existing RTL tests of the drawer, top bar and table in `packages/shared_ui/test/widgets`. Pixel comparison with the design PNGs stays with ZOD-L10-015 and canvas pixel identity with ZOD-L10-005.
 
 ---
 
