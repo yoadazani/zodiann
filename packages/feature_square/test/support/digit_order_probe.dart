@@ -19,19 +19,26 @@ class DigitOrderReport {
   final List<String> reversed;
 
   /// Every shape some token has: `degree` (contains `°`), `date` (`d.m.y`),
-  /// `time` (`h:mm`), `range` (an en dash or hyphen between digits), `plain`
+  /// `time` (`h:mm`), `formula` (`=` or `≈` between numbers), `range` (an en dash or hyphen between digits), `plain`
   /// (digits only). A token can have several.
   final Set<String> shapes;
 }
 
-// An optional sign, a digit, then digits and joiners, ending on a digit or a
-// unit mark; or a lone digit. A letter ends a token.
+// An optional sign, a digit, then digits, unit marks and joiners that sit
+// between two digits (`.` `,` `:` `/`, one or two spaces, or a dash with at
+// most one space either side, or `=` or `≈` of a formula such as `139² = 19321`).
+// A letter ends a token, and so does a comma
+// followed by a space: that is the list separator of `2 בדצמבר 2026, 20:00`,
+// where the date and the time are two numbers. `×` is not a joiner: the size
+// labels `17×17` repeat one number, so reversing them changes nothing the user
+// sees.
 final _token = RegExp(
-  r'[+\u2212-]?\d[\d.,:/\u00B0\u2032\u2033% \u2013\u2212+-]*[\d\u00B0\u2032\u2033%]|\d',
+  r'[+\u2212\u221A-]?\d(?:\d|[.,:/](?=\d)|\s{1,2}(?=\d)|\s?[\u2013\u2212+-]\s?(?=\d)|\s?[=\u2248]\s?(?=[\u221A\d])|[\u00B0\u2032\u2033%\u00B2\u00B3])*',
 );
 
 Set<String> _shapesOf(String token) => {
   if (token.contains('\u00B0')) 'degree',
+  if (RegExp(r'[=\u2248]').hasMatch(token)) 'formula',
   if (RegExp(r'\d+\.\d+\.\d+').hasMatch(token)) 'date',
   if (RegExp(r'\d:\d\d').hasMatch(token)) 'time',
   if (RegExp(r'\d\s*[\u2013-]\s*\d').hasMatch(token)) 'range',

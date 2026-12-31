@@ -49,7 +49,8 @@ void main() {
   // left-to-right paragraph; the Latin text below is the clean control.
   wheelSweep();
 
-  const mixed = 'שמש 3:45–4:10 ו-12:30-13:45 ו 17°03′ ו 9.11.2026 12:00';
+  const mixed =
+      'שמש 3:45–4:10 ו-12:30-13:45 ו 17°03′ ו 9.11.2026 12:00 ו 139² = 19321';
 
   group('the probe itself', () {
     testWidgets(
@@ -57,13 +58,16 @@ void main() {
       (tester) async {
         await _pumpText(tester, mixed, direction: TextDirection.rtl);
         final report = scanDigitOrder(tester);
-        expect(report.reversed, hasLength(3), reason: '${report.reversed}');
+        expect(report.reversed, hasLength(4), reason: '${report.reversed}');
         expect(
           report.reversed.any((r) => r.startsWith('"17°03′"')),
           isFalse,
           reason: 'a degree value keeps its order',
         );
-        expect(report.shapes, containsAll(['degree', 'date', 'time', 'range']));
+        expect(
+          report.shapes,
+          containsAll(['degree', 'date', 'time', 'range', 'formula']),
+        );
       },
     );
 
@@ -72,7 +76,7 @@ void main() {
     ) async {
       await _pumpText(
         tester,
-        'at 3:45–4:10 and 12:30-13:45 and 17°03′ and 9.11.2026 12:00',
+        'at 3:45–4:10 and 12:30-13:45 and 17°03′ and 9.11.2026 12:00 and 139² = 19321',
         direction: TextDirection.ltr,
       );
       expect(scanDigitOrder(tester).reversed, isEmpty);
