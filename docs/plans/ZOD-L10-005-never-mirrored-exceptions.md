@@ -104,7 +104,7 @@
 
 - [ ] **Step 1: Write the sweep** for widths 390, 834 and 1440 (dark), and 390 light: pump `he`, `pumpAndSettle`, `scanDigitOrder`; expect `reversed` is empty, `tokens >= 40` (a floor, not an exact count; measured 61 and 57, and the light variant may have fewer), and `shapes` contains `degree`, `date` and `time`. Add a variant with the crossings table filled with results (the screen harness's `search` parameter with a result list) so the dates in the table are present.
 - [ ] **Step 2: Run** from `packages/feature_wheel`; Expected: PASS today (measured: 61 and 57 tokens, 0 reversed). If a screen fails, fix it test-first per D6.
-- [ ] **Step 3: Prove it can fail.** A mutant counts only if it changes a string holding a neutral character between digits (en dash, hyphen, a space-separated date-time pair in one `Text`) or an `InlineSpan` mix, and the sweep is shown failing for it. Mutant M4: in `lib/src/crossings/wheel_crossing_results.dart` (read lines 120-145 and 215-260) find the `Text` or `Text.rich` that holds a date and time together or a range, and change it to join them with ` – ` in one string without an isolate. Expected: the crossings-table sweep fails. If no such string exists on the screen, say so in the plan record and rely on the control test (D4). Revert.
+- [ ] **Step 3: Prove it can fail.** A mutant counts only if it changes a string holding a neutral character between digits (en dash, hyphen, a space-separated date-time pair in one `Text`) or an `InlineSpan` mix, and the sweep is shown failing for it. Mutant M4: in `lib/src/crossings/wheel_crossing_results.dart` (read lines 120-145 and 215-260) find the `Text` or `Text.rich` that holds a date and time together or a range, and change it to join them with ` – ` in one string AND remove that `Text`'s `textDirection: TextDirection.ltr` (or its `Directionality(ltr)` wrapper), so the paragraph inherits the right-to-left direction (a string still forced left to right does not reverse, so the join alone proves nothing). Expected: the sweep fails for that combined change. If no such string exists on the screen, say so in the plan record and rely on the control test (D4). Revert.
 - [ ] **Step 4: Commit** `test(ZOD-L10-005): no number reverses on the Hebrew wheel screen`
 
 ### Task 4: No number reverses on the square screen
@@ -118,7 +118,7 @@
 
 - [ ] **Step 1: Write the sweep** with the control test of D4. Pump `SquareScreen` (the whole screen, not the scroller) in `he` at 390, 834 and 1440, for each `SquareMode.values` and sides 9 and 17 (each combination its own `testWidgets`, one pump per test, because the harness resets the view only at test end; low-memory rule), with one cell selected so the details panel (dates, the formula block, compass text) is on screen: `reversed` empty, `tokens >= 25`, shapes contain `date`.
 - [ ] **Step 2: Run** from `packages/feature_square`; Expected: PASS, or a finding to fix test-first (D6).
-- [ ] **Step 3: Prove it can fail.** Same rule as Task 3 (a pure-digit value such as `22.11.26` or `81` stays left to right without an island, so removing one proves nothing). Mutant M5: in `lib/src/details/square_cell_details_parts.dart` pick a string holding a range or a date-time pair (read the file), and join its parts with ` – ` in one string without an isolate. Expected: fails. If none exists, say so and rely on the control test. Revert.
+- [ ] **Step 3: Prove it can fail.** Same rule as Task 3 (a pure-digit value such as `22.11.26` or `81` stays left to right without an island, so removing one proves nothing). Mutant M5: in `lib/src/details/square_cell_details_parts.dart` pick a string holding a range or a date-time pair (read the file), and join its parts with ` – ` in one string AND remove its `Directionality(ltr)` island or `ltr: true` (`_Row`) so it inherits right-to-left. Expected: the sweep fails for that combined change. If none exists, say so and rely on the control test. Revert.
 - [ ] **Step 4: Run the existing square half unchanged**: `test/layout/square_ltr_test.dart`; Expected: PASS, six tests. This file is the criterion-1 square evidence; do not edit it.
 - [ ] **Step 5: Commit** `test(ZOD-L10-005): no number reverses on the Hebrew square screen`
 
@@ -133,7 +133,7 @@
 
 - [ ] **Step 1: Write the sweep** with the control test of D4: `SavedSquaresScreen` with at least three saved squares of different dates, `SettingsScreen`, `AboutScreen`, each pumped in `he` at 390 and 1440 (`height: 2400`, `scroll: false`): `reversed` empty; floors: saved squares `tokens >= 6` and shape `date`; settings `tokens >= 2` (the time-zone label `Asia/Jerusalem (UTC+2)` and the date example); about `tokens >= 4` (versions, the 1900 to 2100 range).
 - [ ] **Step 2: Run** from `apps/astro_mobile`; Expected: PASS, or a finding (D6). A token that is part of an unisolated Latin run goes to a `skip` with the ZOD-L10-006 reason, never to a weaker assertion.
-- [ ] **Step 3: Prove it can fail.** Same rule as Task 3. Mutant M6: find the `Text` in `lib/src/saved/` that shows a saved square's date or number (read `saved_square_row.dart`; `saved_squares_screen.dart:77-85` isolates only the name in the delete-dialog title, which is not on screen, so it is not the target) and insert ` – ` between two numbers in one string. Expected: the saved-squares sweep fails. If no production mutation makes the probe fail, the control test (D4) is the only proof and the plan record says so. Revert.
+- [ ] **Step 3: Prove it can fail.** Same rule as Task 3. Mutant M6: find the `Text` in `lib/src/saved/` that shows a saved square's date or number (read `saved_square_row.dart`; `saved_squares_screen.dart:77-85` isolates only the name in the delete-dialog title, which is not on screen, so it is not the target) and insert ` – ` between two numbers in one string (if the target `Text` forces left to right, remove that too). Expected: the saved-squares sweep fails. If no production mutation makes the probe fail, the control test (D4) is the only proof and the plan record says so. Revert.
 - [ ] **Step 4: Commit** `test(ZOD-L10-005): no number reverses on the Hebrew app screens`
 
 ### Task 6: Documentation, review, verification
@@ -146,7 +146,7 @@
 ## Self-review
 
 - Spec coverage: criterion 1 (wheel: Task 1; square: existing `square_ltr_test.dart`, re-run in Task 4 step 4); criterion 2 (Tasks 2 to 5); the task's "numbers" exception (Tasks 3 to 5) and L-14 digits are read, not changed. The two reference pairs: handled by D2.
-- Placeholder scan: Task 1's retrograde-body port and Task 3's crossings fixture say where to find the fixture; the implementer chooses the exact value.
+- Placeholder scan: Task 1's retrograde body is `FakePort(speeds: ...)`; Task 3's crossings fixture is chosen by the implementer.
 - Types: `scanDigitOrder` and `DigitOrderReport` are named once in Task 2 and used unchanged in Tasks 3 to 5.
 - Independence: Tasks 1, 3, 4 and 5 touch different packages and files; they are sequential anyway because Tasks 3 to 5 need Task 2. No subagents: the work is small and shares the probe's interface.
 
@@ -168,3 +168,15 @@
 | M5 | Minor | Task file keeps the wrong "pixel-identity" claim | Applied: Task 6 adds a Notes line (D2) |
 
 Open items: the reference PNG pair is not identical (owner, see above). No finding needed a product decision.
+
+### Round 2 (focused; verdict: approve after corrections)
+
+All ten round 1 corrections verified applied; no stale wording except one cosmetic line.
+
+| ID | Severity | Finding | Action |
+|---|---|---|---|
+| N1 | Important | M4 and M5 joined digits with an en dash but left the text forced left to right, so the mutants would survive | Applied: both mutants now also remove the `textDirection: ltr` / `Directionality(ltr)` / `ltr: true`, and the sweep must fail for the combined change |
+| N2 | Minor | M6 has the same direction caveat | Applied |
+| N3 | Minor | Self-review "Placeholder scan" line was stale | Applied |
+
+Open items: the reference PNG pair (owner). The two-round limit is reached; nothing unresolved remains.
