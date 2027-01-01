@@ -174,6 +174,38 @@ Task 2 run (2027-01-01), before any fix. The binding work list for Tasks 3 and 4
 - The probe reads only `RenderParagraph` text. Tooltips, `Semantics` labels and text drawn by other means are not read; Task 2 lists any tooltip that holds a Latin run, and the phone check covers the rest.
 - Owner decisions D4 (one unit) and D7 (never wraps) are confirmed.
 
+## Execution results
+
+All six tasks are done on the host; the phone check is done for four screens. Code head `1d92cc54`. The counts and commands are in PROGRESS, Verification.
+
+**Rulings made during execution** (each with what it costs if wrong):
+
+1. The mechanism (D1): one `BidiIsolate` helper plus a probe-driven audit, applied where the text is drawn. Cost: a string drawn by a path no sweep reaches stays unisolated; the architecture test and the per-site tests narrow this, the sweeps cannot prove it.
+2. `DateFormatRule.shown`: a context-free, Hebrew-only wrapper for dates and times in running text, so message builders need no context. English text stays as formatted. Cost: a date built without the rule is not isolated; the date-order guard test catches a hand-built date.
+3. `BidiIsolate.valueFor` gates a name's isolate on a Hebrew screen (the saved-row name), while `value` always wraps (the page title). Cost: none for users; the plan text that calls the saved-name isolate "allowed in English" is now only true of the title.
+4. The export toast file name is isolated on `localeName == 'he'`, not on `Directionality`, because the controller has no context. Cost: a second gating rule; both agree on every supported locale.
+5. The wheel sweep cannot override the zone name, so the zone label is covered by its own widget test, not by the sweep.
+6. Some Task 3 and 4 production edits were made before their dedicated tests, because the sweeps found them first; the tests were added after and each was checked to fail on bare text.
+7. "Copied text" (user-visible item 7) is not applicable: the app has no clipboard, selectable text or selection area. The backup JSON and the Excel export carry raw strings and are pinned mark-free.
+8. The English allow-list stays: the zone label, the Language and region zone, the legend angle lists and the page title name.
+9. Two assertions that pinned raw Hebrew strings were updated deliberately (the range and example messages now carry the isolated date).
+
+**Independent review (one fresh reviewer, round 1 of 2).** No Critical. One Important, fixed test-first in spirit: the no-wrap claim was only checked in a 260 px box with the test font; it is now also checked on the real saved rows at 390 px with the bundled fonts at text scale 1, 2 and 3 (`latin_isolation_dynamic_test.dart`). No second round was needed.
+
+**Deferred minors** (not fixed, not decided by the owner):
+
+- The probe's `scrambled` check cannot fail for word runs (the bidi algorithm draws Latin letters in order) and has no control test; the isolate-depth check is the real guard.
+- The probe would accept a whole Hebrew sentence wrapped in an LTR isolate; `ltrSpan`'s `[^,]+` on the legend rule is pinned only by the exact string test.
+- Sweep floors are weaker than planned: the About sweep asserts a run count, not the named runs; the square sweep does not assert a date-time `unit`; the wheel sweep does not open the crossings results; there is no English sweep in the wheel and Square packages; one English allow-list test is nearly empty.
+- Only `latinRuns` is idempotent; `value`, `ltr`, `unit`, `zoneName` and `ltrSpan` nest if applied twice (no call site does).
+- The Latin-run expression is ASCII-only and splits tokens that start with a digit (`2D`, `17x17`) and `UTC+5:30`; none is reached by a current string.
+- The toast file name uses an LTR isolate where decision D2 says a first-strong one; harmless because the name is always Latin.
+- Isolate marks now reach the Square cell semantics labels (through `shown`); harmless for screen readers, not stated in the plan.
+- The architecture scan does not cover `packages/ephemeris_*`; the Hebrew crossings workbook has no mark-free test (clean by construction).
+- Two assertions are looser than they could be (`rtl_mirror_test` accepts a bare or isolated `A`; `about_sources_panel_test` uses `textContaining`).
+
+**Open:** the phone check of the Saved squares list (Latin and Hebrew names, the anchor date-time) and the export toast; criteria 1 and 2 of the task file stay unticked until then.
+
 ## Plan review
 
 ### Round 1 (plan-reviewer)

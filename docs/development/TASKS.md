@@ -265,7 +265,7 @@ Primary design reference: `design-reference/zodiann/screens/04-settings_{desktop
 | ZOD-L10-003 | [Implement the in-app language override](localization/ZOD-L10-003-implement-the-in-app-language-override.md) | High | Done (see task notes) |
 | ZOD-L10-004 | [Audit and enforce logical (directional) layout properties app-wide](localization/ZOD-L10-004-audit-and-enforce-logical-directional-layout-properties-app-wide.md) | Critical | Done |
 | ZOD-L10-005 | [Verify never-mirrored exceptions stay unmirrored](localization/ZOD-L10-005-verify-never-mirrored-exceptions-stay-unmirrored.md) | High | Done |
-| ZOD-L10-006 | [Implement bidi isolation for Latin runs inside Hebrew text](localization/ZOD-L10-006-implement-bidi-isolation-for-latin-runs-inside-hebrew-text.md) | High | Not Started |
+| ZOD-L10-006 | [Implement bidi isolation for Latin runs inside Hebrew text](localization/ZOD-L10-006-implement-bidi-isolation-for-latin-runs-inside-hebrew-text.md) | High | In Progress (host verified; the phone check of the saved list and the export toast is open) |
 | ZOD-L10-007 | [Implement stable, language-independent entity keys](localization/ZOD-L10-007-implement-stable-language-independent-entity-keys.md) | Critical | Done |
 | ZOD-L10-008 | [Implement ICU plural rules for countable UI text](localization/ZOD-L10-008-implement-icu-plural-rules-for-countable-ui-text.md) | Medium | Not Started |
 | ZOD-L10-009 | [Audit for fixed-width labels (flexible-width layout)](localization/ZOD-L10-009-audit-for-fixed-width-labels-flexible-width-layout.md) | Medium | Not Started |
@@ -283,7 +283,7 @@ Design reference for this whole section: `design-reference/zodiann/screens/05-ab
 | ID | Task | Priority | Status |
 |---|---|---|---|
 | ZOD-ABT-001 | [Build the About screen hero](about/ZOD-ABT-001-build-the-about-screen-hero.md) | Medium | Done (see task notes) |
-| ZOD-ABT-002 | [Build the Computation sources table](about/ZOD-ABT-002-build-the-computation-sources-table.md) | Medium | In Progress (criterion 2 open until ZOD-L10-006) |
+| ZOD-ABT-002 | [Build the Computation sources table](about/ZOD-ABT-002-build-the-computation-sources-table.md) | Medium | Done (host and phone) |
 | ZOD-ABT-003 | [Build the Method settings table](about/ZOD-ABT-003-build-the-method-settings-table.md) | Medium | In Progress (criterion 1 live node/source clause open until ZOD-SET-006) |
 | ZOD-ABT-004 | [Build the Gann method explanation block](about/ZOD-ABT-004-build-the-gann-method-explanation-block.md) | Low | Done |
 | ZOD-ABT-005 | [Build the "Not advice" notice](about/ZOD-ABT-005-build-the-not-advice-notice.md) | High | Done (About page on the host and a phone; the Details sheet sentence in English and Hebrew seen in Excel desktop and LibreOffice) |
