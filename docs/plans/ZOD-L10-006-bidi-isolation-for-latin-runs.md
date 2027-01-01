@@ -204,7 +204,7 @@ All six tasks are done on the host; the phone check is done for four screens. Co
 - The architecture scan does not cover `packages/ephemeris_*`; the Hebrew crossings workbook has no mark-free test (clean by construction).
 - Two assertions are looser than they could be (`rtl_mirror_test` accepts a bare or isolated `A`; `about_sources_panel_test` uses `textContaining`).
 
-**Open:** the phone check of the Saved squares list (Latin and Hebrew names, the anchor date-time) and the export toast; criteria 1 and 2 of the task file stay unticked until then.
+**Phone check, completed:** the Saved squares list and the export toast were checked on the phone in a second run (`integration_test/bidi_saved_export_test.dart`); both passed, and criteria 1 and 2 are ticked. See PROGRESS, Verification.
 
 ## Plan review
 
