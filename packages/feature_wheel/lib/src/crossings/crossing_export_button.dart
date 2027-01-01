@@ -54,7 +54,10 @@ class _CrossingExportButtonState extends State<CrossingExportButton> {
       ),
       menuChildren: [
         // The keyboard that opened the menu then reaches its item.
-        item(l.crossingsExportXlsx, autofocus: true),
+        item(
+          BidiIsolate.latinRuns(context, l.crossingsExportXlsx),
+          autofocus: true,
+        ),
       ],
       builder: (context, controller, _) => Semantics(
         label: l.crossingsExportSemantics,

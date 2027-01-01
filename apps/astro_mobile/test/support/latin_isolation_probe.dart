@@ -3,6 +3,8 @@
 // in `packages/feature_wheel/test/support/`, `packages/feature_square/test/support/`
 // and `apps/astro_mobile/test/support/` (a package cannot import another's
 // `test/`); keep the three byte-identical.
+import 'dart:math' as math;
+
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_ui/shared_ui.dart';
@@ -81,11 +83,13 @@ LatinIsolationReport scanLatinIsolation(WidgetTester tester) {
         boxes[i] = b.first;
       }
     }
+    // Per line: a run that wraps is in order on each line, and another
+    // visible character may not be drawn between its first and last glyph on
+    // the same line.
     double? left;
     double? top;
-    double? minLeft;
-    double? maxRight;
     var inOrder = true;
+    final lines = <double, List<TextBox>>{};
     for (var i = start; i < end; i++) {
       final box = boxes[i];
       if (box == null) continue;
@@ -97,19 +101,21 @@ LatinIsolationReport scanLatinIsolation(WidgetTester tester) {
       }
       left = box.left;
       top = box.top;
-      minLeft = minLeft == null || box.left < minLeft ? box.left : minLeft;
-      maxRight = maxRight == null || box.right > maxRight
-          ? box.right
-          : maxRight;
+      lines.putIfAbsent(box.top, () => []).add(box);
     }
     var foreign = false;
-    if (minLeft != null && maxRight != null) {
+    for (final line in lines.entries) {
+      final minLeft = line.value.map((b) => b.left).reduce(math.min);
+      final maxRight = line.value.map((b) => b.right).reduce(math.max);
       for (final entry in boxes.entries) {
         if (entry.key >= start && entry.key < end) continue;
         final b = entry.value;
         final centre = (b.left + b.right) / 2;
-        final sameLine = (b.top - (top ?? b.top)).abs() < 0.5;
-        if (sameLine && centre > minLeft && centre < maxRight) foreign = true;
+        if ((b.top - line.key).abs() < 0.5 &&
+            centre > minLeft &&
+            centre < maxRight) {
+          foreign = true;
+        }
       }
     }
     if (!inOrder || foreign) scrambled.add(label);

@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:gann_core/gann_core.dart' show LocalTimeZone;
 import 'package:shared_ui/shared_ui.dart'
     show
+        BidiIsolate,
         DateFormatRule,
         ZodiannBanner,
         ZodiannBannerVariant,
@@ -40,7 +41,10 @@ class WheelNoticeBanner extends StatelessWidget {
         rule: rule,
       ),
       WheelDataUnavailableNotice() => l10n.rangeDataUnavailable,
-      WheelDeltaTForecastNotice() => l10n.deltaTForecastBanner,
+      WheelDeltaTForecastNotice() => BidiIsolate.latinRuns(
+        context,
+        l10n.deltaTForecastBanner,
+      ),
     };
     return ZodiannBanner(
       variant: ZodiannBannerVariant.neutral,

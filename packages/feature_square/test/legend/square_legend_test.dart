@@ -212,7 +212,15 @@ void main() {
         _text(tester, _item('eighth'), l10n.squareLegendEighthAngles).data,
         l10n.squareLegendEighthAngles,
       );
-      expect(tester.widget<Text>(_rule).data, l10n.squareLegendAngleRule);
+      // English is drawn as written; the Hebrew rule is isolated at render time
+      // (ZOD-L10-006, pinned exactly in square_legend_bidi_test.dart).
+      final rule = tester.widget<Text>(_rule).data;
+      if (locale == _en) {
+        expect(rule, l10n.squareLegendAngleRule);
+      } else {
+        expect(rule, isNot(l10n.squareLegendAngleRule));
+        expect(rule, contains(_lri));
+      }
     });
   }
 

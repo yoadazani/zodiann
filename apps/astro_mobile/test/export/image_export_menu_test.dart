@@ -217,4 +217,19 @@ void main() {
     expect(_action('Export'), findsNothing);
     expect(_action('Export to Excel'), findsNothing);
   });
+
+  testWidgets(
+    'Hebrew: the Excel, PNG and PDF labels are isolated (ZOD-L10-006)',
+    (tester) async {
+      tester.platformDispatcher.localesTestValue = [const Locale('he')];
+      addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+      await _pump(tester, AppRoute.square);
+      final l = lookupZodiannLocalizations(const Locale('he'));
+      await _openMenu(tester, _action(l.actionExportXlsx));
+      String i(String run) => '\u2066$run\u2069';
+      expect(_item('ייצוא ל-${i('Excel')}'), findsOneWidget);
+      expect(_item('ייצוא תמונה (${i('PNG')})'), findsOneWidget);
+      expect(_item('ייצוא כ-${i('PDF')}'), findsOneWidget);
+    },
+  );
 }

@@ -222,8 +222,12 @@ void main() {
       expect(logo.left, greaterThan(wordmark.right - 1));
       expect(logo.right - wordmark.right, greaterThan(0));
       // The version comes before (to the right of) the build.
-      final version = tester.getRect(_text(l.aboutVersion(appVersion)));
-      final build = tester.getRect(_text(l.aboutBuildDate(_date)));
+      final version = tester.getRect(
+        _text(l.aboutVersion('\u2066$appVersion\u2069')),
+      );
+      final build = tester.getRect(
+        _text(l.aboutBuildDate('\u2066$_date\u2069')),
+      );
       expect(version.right, greaterThan(build.right));
       expect(l.aboutVersion('1.0.0'), startsWith('גרסה'));
       expect(l.aboutBuildDate(_date), 'בנייה 2026.12.23');

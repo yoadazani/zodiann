@@ -105,14 +105,22 @@ class _AppShellState extends ConsumerState<AppShell> {
                 menuHint: l.actionExportMenuHint,
                 menu: [
                   ZodiannTopBarMenuItem(
-                    label: l.actionExportMenuXlsx,
+                    label: BidiIsolate.latinRuns(
+                      context,
+                      l.actionExportMenuXlsx,
+                    ),
                     onPressed: exporting
                         ? null
                         : () => unawaited(
                             ref.read(exportControllerProvider.notifier).run(l),
                           ),
                   ),
-                  ..._imageMenuItems(l, ImageExportTarget.square, exporting),
+                  ..._imageMenuItems(
+                    context,
+                    l,
+                    ImageExportTarget.square,
+                    exporting,
+                  ),
                 ],
               ),
             ],
@@ -125,7 +133,12 @@ class _AppShellState extends ConsumerState<AppShell> {
                 // while an export runs, which disables the action itself.
                 onPressed: null,
                 menuHint: l.actionExportMenuHint,
-                menu: _imageMenuItems(l, ImageExportTarget.wheel, exporting),
+                menu: _imageMenuItems(
+                  context,
+                  l,
+                  ImageExportTarget.wheel,
+                  exporting,
+                ),
               ),
             ],
             AppRoute.saved || AppRoute.settings || AppRoute.about => const [],
@@ -139,18 +152,19 @@ class _AppShellState extends ConsumerState<AppShell> {
   /// The two image items of an Export menu (ZOD-XLS-015): each asks which
   /// theme the image is drawn in, then exports the main panel of [target].
   List<ZodiannTopBarMenuItem> _imageMenuItems(
+    BuildContext context,
     ZodiannLocalizations l,
     ImageExportTarget target,
     bool exporting,
   ) => [
     ZodiannTopBarMenuItem(
-      label: l.actionExportMenuImagePng,
+      label: BidiIsolate.latinRuns(context, l.actionExportMenuImagePng),
       onPressed: exporting
           ? null
           : () => unawaited(_exportImage(l, target, ImageExportFormat.png)),
     ),
     ZodiannTopBarMenuItem(
-      label: l.actionExportMenuPdf,
+      label: BidiIsolate.latinRuns(context, l.actionExportMenuPdf),
       onPressed: exporting
           ? null
           : () => unawaited(_exportImage(l, target, ImageExportFormat.pdf)),
@@ -272,7 +286,7 @@ class _DrawerPanelState extends ConsumerState<_DrawerPanel> {
       ],
       closeLabel: l.closeMenu,
       onClose: () => Navigator.of(context).maybePop(),
-      versionLabel: l.drawerVersion(appVersion),
+      versionLabel: l.drawerVersion(BidiIsolate.ltr(context, appVersion)),
       offlineLabel: l.drawerOffline,
     );
   }

@@ -67,12 +67,12 @@ class AboutHero extends StatelessWidget {
           runSpacing: ZodiannSpace.s1,
           children: [
             Text(
-              l.aboutVersion(appVersion),
+              l.aboutVersion(BidiIsolate.ltr(context, appVersion)),
               style: styles.body.copyWith(color: surfaces.text2),
             ),
             if (buildDate != null)
               Text(
-                l.aboutBuildDate(buildDate!),
+                l.aboutBuildDate(BidiIsolate.unit(context, buildDate!)),
                 style: styles.body.copyWith(color: surfaces.text3),
               ),
           ],

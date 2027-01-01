@@ -13,8 +13,8 @@ import 'package:shared_ui/shared_ui.dart';
 /// fixed text for now: the lunar node reads "Mean" until ZOD-SET-006 adds the
 /// node-type and source settings (plan D1).
 ///
-/// The "UTC" and "ΔT" in the Hebrew build are not isolated here: that is
-/// ZOD-L10-006's job (plan D6). The table's look is [AboutTablePanel]'s.
+/// The "UTC" and "ΔT" in the Hebrew build are isolated at render time by
+/// [AboutTablePanel] (ZOD-L10-006). The table's look is [AboutTablePanel]'s.
 class AboutMethodPanel extends StatelessWidget {
   /// The panel.
   const AboutMethodPanel({super.key});

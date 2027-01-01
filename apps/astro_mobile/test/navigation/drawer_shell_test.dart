@@ -159,7 +159,14 @@ void main() {
         'about',
       ]);
       // The footer: the app version (from the pubspec), and the privacy line.
-      expect(_t(l.drawerVersion(appVersion)), findsOneWidget);
+      expect(
+        _t(
+          l.drawerVersion(
+            l.localeName == 'he' ? '\u2066$appVersion\u2069' : appVersion,
+          ),
+        ),
+        findsOneWidget,
+      );
       expect(_t(l.drawerOffline), findsOneWidget);
     });
   }
@@ -290,7 +297,7 @@ void main() {
       expect(
         _t(
           lookupZodiannLocalizations(const Locale('he'))
-              .drawerVersion(appVersion),
+              .drawerVersion('\u2066$appVersion\u2069'),
         ),
         findsOneWidget,
       );

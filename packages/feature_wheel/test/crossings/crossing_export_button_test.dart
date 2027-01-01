@@ -230,7 +230,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.widgetWithText(MenuItemButton, 'ייצוא ל-Excel'),
+      find.widgetWithText(MenuItemButton, 'ייצוא ל-\u2066Excel\u2069'),
       findsOneWidget,
     );
     expect(find.byType(MenuItemButton), findsOneWidget);
