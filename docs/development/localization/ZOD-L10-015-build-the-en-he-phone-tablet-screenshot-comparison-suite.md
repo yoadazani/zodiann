@@ -41,6 +41,7 @@ Build the dedicated screenshot test suite (L-19) comparing layout correctness ac
 ## Notes
 
 - This task has an **explicit design gap** — no design reference covers it yet. Do not invent a visual treatment; request design work before implementing (see Design Reference above).
+- **From ZOD-L10-005:** the wheel and square canvases are already compared between `en` and `he` by pixels (`feature_wheel/test/layout/wheel_ltr_test.dart`, `feature_square/test/layout/square_ltr_test.dart`), through the canvas's own repaint boundary; do not repeat that here. The `01-zodiac-wheel_desktop_{en,he}_dark.png` pair is not pixel-identical in the wheel region (1,977 px), so a screenshot comparison against it must allow for that.
 
 ---
 
