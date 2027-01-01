@@ -15,7 +15,8 @@
 - L-7: "Numbers, dates and Latin-script names stay left to right even inside Hebrew text, and they must be isolated in terms of direction to prevent scrambled order in mixed text."
 - MASTER §13: wrap every Latin run in a direction isolate (FSI/PDI); a date and time stay LTR as **one** unit (`22.11.26  07:36`); **never** force LTR on a string that also contains Hebrew words.
 - Isolate at render time, not in `app_he.arb` or `app_en.arb`: `about_sources_copy_test.dart` and the other copy tests stay valid, and `shared_export_xlsx` keeps reading clean strings (ZOD-ABT-002 Notes, ZOD-ABT-003 Notes).
-- English is unchanged: the helpers that take a `BuildContext` return the text as it is when the ambient `Directionality` is left to right. The one exception is `BidiIsolate.value` (D2).
+- English is unchanged **at every site**: a site that is gated on right to left today (the saved row's date-time) stays gated; a site that wraps unconditionally today (the legend's angle list, the wheel's zone label, the Language and region panel's zone) stays unconditional, and its English tests keep their expectations (D6). The new sites (the About cells and the other static sentences) use the gated helpers, so their English text carries no mark. `BidiIsolate.value` is unconditional (D2).
+- `flutter` in a command below means the pinned SDK by path, `"$HOME/fvm/versions/3.50.0/bin/flutter"`.
 - Use only logical layout properties and no hand-set `Directionality` to simulate Hebrew; Hebrew is driven by `Locale('he')` through the app's own delegates (as in ZOD-L10-004 and ZOD-L10-005).
 - Do not weaken the ZOD-L10-004 mirror tests, the ZOD-L10-005 digit-order sweeps or the ZOD-L10-010 date guard.
 - Digit script (ZOD-L10-012) and the screenshot suite (ZOD-L10-015) are out of scope.
@@ -44,8 +45,10 @@
 
 - **D1 (mechanism).** Render-time helper in `shared_ui`, called by the widget that draws the text. Rejected: (a) isolating in the ARB strings (breaks the kit-exact copy tests, and the export would carry marks); (b) wrapping `ZodiannLocalizations` in a forwarding delegate (the same export problem, and it hides the call sites from the reader); (c) a `Text` subclass used app-wide (a very large edit for strings that mostly hold no Latin run).
 - **D2 (which isolate).** Per the task and MASTER §13, a run of **unknown direction** (a saved name, a file name) is wrapped in a first-strong isolate (U+2068 … U+2069): Hebrew stays right to left, Latin left to right, so it is never forced. A **known left-to-right unit** (a Latin literal, a date, a time, an offset, a number list) uses a left-to-right isolate (U+2066 … U+2069), as the existing code does. `BidiIsolate.value` wraps unconditionally (a Hebrew name in an English sentence needs it too; the saved-name site already does); the others wrap only when the ambient direction is right to left.
-- **D3 (what counts as a Latin run).** A Latin word (letters `A–Z`, `a–z` and `Δ`, with digits after the first letter), plus the words joined to it by a single space, `.`, `/`, `_`, `-` or `+` that is followed directly by a letter or digit. So `Swiss Ephemeris`, `Asia/Jerusalem`, `github.com/yoadazani/zodiann`, `GNU Affero General Public License`, `UTC+2`, `ΔT`, `MB`. A hyphen **after Hebrew** (`ל-Excel`) is not a joiner, so the prefix stays outside. A run already inside an isolate is left alone (idempotent). Digits alone are not a run: numbers are ZOD-L10-005's.
-- **D4 (the formula sentence).** `squareLegendAngleRule` holds `i` and `k` inside a Hebrew sentence next to `45° × i ÷ k`. The Gann formula block never mirrors (L-6), so the expression `45° × i ÷ k` is isolated as **one** left-to-right unit, and the single letters `k` and `i` later in the sentence are isolated as runs. **Open for the owner:** if the kit shows the whole sentence differently, say so before Task 3; default as stated.
+- **D3 (what counts as a Latin run).** A Latin word (letters `A–Z`, `a–z` and `Δ`, with digits after the first letter), plus the words joined to it by a single space, `.`, `/`, `_`, `-` or `+` that is followed directly by a letter or digit. So `Swiss Ephemeris`, `Asia/Jerusalem`, `github.com/yoadazani/zodiann`, `GNU Affero General Public License`, `UTC+2`, `ΔT`, `MB`. A hyphen **after Hebrew** (`ל-Excel`) is not a joiner, so the prefix stays outside. A word joiner (U+2060) belongs to a run. A match that lies **inside an open isolate** (tracked by depth between U+2066/U+2068 and U+2069, not by the previous character) is left alone (idempotent), so `latinRuns(zoneName(...))` and `⁦Swiss, JPL⁩` come back unchanged. Digits alone are not a run: numbers are ZOD-L10-005's.
+- **D4 (the formula sentence).** `squareLegendAngleRule` holds `i` and `k` inside a Hebrew sentence next to `45° × i ÷ k`. The Gann formula block never mirrors (L-6), so the expression is isolated as **one** left-to-right unit with `BidiIsolate.ltrSpan(context, text, RegExp(r'(?<== )[^,]+'))` (the text between `= ` and the first comma), and **then** `latinRuns` wraps the later `k` and `ו-i` (the prefix hyphen stays outside). Test: the exact expected Hebrew string. **Pending owner confirmation** against the Hebrew legend screenshot before Task 3; default as stated.
+- **D6 (English at the existing sites).** The zone label, the Language and region panel's zone and the legend's angle list wrap in English today and their tests pin it (`wheel_time_zone_label_test.dart`, the panel's `_visible` helper, `square_legend_test.dart`). They move to `ltrAlways` and `zoneNameAlways`, with the same output, so those tests stay as they are. Task 2's English sweep allows exactly these marks and the saved-name isolate, and no others.
+- **D7 (a date-time never wraps; criterion 2).** The task's second criterion reads "never splits across a line". An isolate does not stop a break at the space, so a date-time drawn in Hebrew text goes through `BidiIsolate.unit` (no-break spaces inside the isolate). The drawn string differs from the copy by those spaces only; the test at 390 px pins that a long Hebrew sentence with a date-time does not overflow. **Pending owner decision** (A: order only, a wrap between the date and the time tolerated; B: this, recommended). If A, criterion 2 is recorded as "never reordered".
 - **D5 (the probe).** A run is isolated when the character before it is U+2066 or U+2068, the one after is U+2069, and the run's glyph boxes read left to right with no other character's box between them. A paragraph with no Hebrew letter is skipped (an English screen has nothing to isolate). A defect the probe finds is fixed at the widget, test-first.
 
 ---
@@ -64,11 +67,15 @@
   - `static String ltr(BuildContext context, String text)` → `lri + text + pdi` when `Directionality.of(context) == TextDirection.rtl`, else `text`.
   - `static String latinRuns(BuildContext context, String text)` → `text` with each Latin run (D3) wrapped as `ltr` does, same gating; idempotent.
   - `static String zoneName(BuildContext context, String name)` → `ltr` of `name` with a word joiner (U+2060) after each `/`.
+  - Unconditional variants, for the three sites that wrap in English today (D6): `static String ltrAlways(String text)` and `static String zoneNameAlways(String name)`, the same output as `ltr` and `zoneName` in a right-to-left context.
+  - `static String ltrSpan(BuildContext context, String text, Pattern span)` → `text` with the first match of `span` wrapped as `ltr` does (D4); unchanged when nothing matches.
+  - `static String unit(BuildContext context, String text)` → `ltr` of `text` with each space inside it replaced by a no-break space (U+00A0), so a date-time never wraps (D7).
   - `static List<String> findRuns(String text)` → the runs D3 finds, in order (for the probe and the tests).
 
 - [ ] **Step 1: Write the failing tests.** Pump a `Directionality(rtl)` and a `Directionality(ltr)` harness and pin, with the exact strings: `latinRuns` on `Swiss Ephemeris, קובצי JPL` gives `⁦Swiss Ephemeris⁩, קובצי ⁦JPL⁩`; on `ייצוא ל-Excel` gives `ייצוא ל-⁦Excel⁩`; on `ייצוא תמונה (PNG)` gives `ייצוא תמונה (⁦PNG⁩)`; on `זמן ארצי (ΔT)` wraps `ΔT` only; on `Asia/Jerusalem (UTC+2)` wraps `Asia/Jerusalem` and `UTC+2` as two runs; on `github.com/yoadazani/zodiann` one run; on `שלום 12` no change; on an already isolated string no change (idempotent); on an empty string the empty string; in `ltr` (English) the text unchanged for every function except `value`. `zoneName(rtl, 'America/Argentina/ComodRivadavia')` has U+2060 after each slash and one isolate pair. `findRuns` returns the runs of the strings above.
+  Also: `latinRuns(rtl, zoneName(rtl, 'Asia/Jerusalem'))` and `latinRuns(rtl, '⁦Swiss, JPL⁩')` come back unchanged; `unit(rtl, '22.11.26  07:36')` holds no ordinary space; `ltrSpan` on the D4 sentence gives the exact expected string; `ltrAlways` and `zoneNameAlways` equal `ltr` and `zoneName` in a right-to-left context and wrap in a left-to-right one.
 - [ ] **Step 2: Run** `flutter test test/l10n/bidi_isolate_test.dart` in `packages/shared_ui`. Expected: FAIL (`BidiIsolate` not defined).
-- [ ] **Step 3: Implement** the class in `bidi_isolate.dart` with one `RegExp` for D3 (a Latin word, then any number of joiner-and-word pairs); wrap by `replaceAllMapped`, skipping a match whose previous character is `lri` or `fsi`.
+- [ ] **Step 3: Implement** the class in `bidi_isolate.dart` with one `RegExp` for D3 (a Latin word, then any number of joiner-and-word pairs, U+2060 included); wrap by `replaceAllMapped`, skipping a match inside an open isolate (depth tracking, D3).
 - [ ] **Step 4: Run** the test again. Expected: PASS.
 - [ ] **Step 5: Commit** `feat(ZOD-L10-006): the BidiIsolate helper`.
 
@@ -83,9 +90,9 @@
 - Produces: `LatinIsolationReport scanLatinIsolation(WidgetTester tester)` with `int runs`, `List<String> unisolated` (each as `"<run>" in "<paragraph>"`) and `List<String> scrambled` (D5's glyph check), and `Set<String> kinds` (`name`, `zone`, `unit`, `word`, for the floor assertions).
 
 - [ ] **Step 1: Write the probe and one control test per package:** a bare `Text('שמש (ΔT)')` in a right-to-left paragraph reports `ΔT` as unisolated; the same text with `BidiIsolate.latinRuns` reports none; a paragraph with no Hebrew letter is skipped.
-- [ ] **Step 2: Write the sweeps.** The same screens and widths as the digit-order sweeps (saved squares, settings, about at 390 and 1440; the wheel screen; the square screen with its legend and details), in `he`, each asserting `unisolated` and `scrambled` are empty **and** a floor on `runs` (a sweep that finds no runs passes vacuously); the about sweep asserts `Swiss Ephemeris`, `JPL Horizons`, `ΔT` are among the runs read. Add one English sweep of the same screens asserting the drawn text holds no U+2066, U+2067, U+2068 or U+2069 except the saved-name isolate.
-- [ ] **Step 3: Run each package's sweep.** Expected: FAIL, listing the unisolated runs. **Record the list in the plan's `## Findings from the sweep` (added in this step): it is the work list for Tasks 3 and 4.**
-- [ ] **Step 4: Commit** `test(ZOD-L10-006): the Latin-run isolation sweep and its probe (failing)`.
+- [ ] **Step 2: Write the sweeps.** The same screens and widths as the digit-order sweeps (saved squares, settings, about at 390 and 1440; the wheel screen; the square screen with its legend and details), in `he`, each asserting `unisolated` and `scrambled` are empty **and** a floor on `runs` (a sweep that finds no runs passes vacuously); the about sweep asserts `Swiss Ephemeris`, `JPL Horizons`, `ΔT` are among the runs read. Add one English sweep of the same screens asserting the drawn text holds no U+2066 to U+2069 except the saved-name isolate and the three D6 sites (the legend's angle list, the wheel zone label, the Language and region zone). The probe treats U+2060 as part of a run (D3) and reads only `RenderParagraph` text; tooltips and `Semantics` labels are not read (see Risks).
+- [ ] **Step 3: Run each package's sweep** (`flutter test --concurrency=2 test/...`). Expected: FAIL, listing the unisolated runs. **Record the list in the plan's `## Findings from the sweep` (added in this step): it is the binding work list for Tasks 3 and 4** (any site the list names must be fixed or named in a `skip` with the reason).
+- [ ] **Step 4: Commit** `test(ZOD-L10-006): the Latin-run isolation sweep and its probe (failing)`. The commit is red by design, on the task branch; the sweeps go green in Task 4.
 
 ### Task 3: Static Hebrew sentences
 
@@ -100,7 +107,7 @@
 - [ ] **Step 1: Write the failing test for each site the sweep listed** (drawn text of the widget, in `he`, equals the expected isolated string; in `en` equals the ARB string). For the About sources table: the first cell draws `⁦Swiss Ephemeris⁩, קובצי ⁦JPL⁩` and the other three names draw as one isolate each; for the Time row, `UTC` and `ΔT` each isolated. D4: the legend rule draws `45° × i ÷ k` as one unit.
 - [ ] **Step 2: Run** them. Expected: FAIL.
 - [ ] **Step 3: Apply `BidiIsolate.latinRuns` at the drawing widget** (`Text(BidiIsolate.latinRuns(context, cell))`), delete the private copies, update the stale comments. Do not change any ARB string.
-- [ ] **Step 4: Run** the touched widget tests and the Task 2 sweeps for the sites fixed so far. Expected: PASS for these sites. Existing tests that find a Hebrew string by `find.text` against the raw ARB value are updated to read the drawn text through a small `drawnText` helper in the same test, not loosened to a substring.
+- [ ] **Step 4: Run** the touched widget tests: PASS. Run the Task 2 sweeps: their remaining failures are exactly the Task 4 sites (the full sweep passes only at Task 4 Step 4). Existing tests that find a Hebrew string by `find.text` against the raw ARB value are updated to read the drawn text through a small `drawnText` helper in the same test, not loosened to a substring.
 - [ ] **Step 5: Commit** `fix(ZOD-L10-006): isolate the Latin runs in Hebrew sentences`.
 
 ### Task 4: Dynamic values (names, zones, dates, file names)
@@ -114,7 +121,8 @@
 
 - [ ] **Step 1: Write the failing tests:** a Hebrew saved name (`ריבוע שלי`), a Latin one (`Gann 2026`) and a mixed one (`Gann 2026 ריבוע`) each stay inside one first-strong isolate and keep the quotes of `savedDeleteDialogTitle` on their sides; the long zone name is one unit; `22.11.26  07:36` in the saved row and in the wheel time-error example is one left-to-right isolate with the date before the time on screen; the export toast draws the file name as one isolate; the range error draws its two dates each as a unit.
 - [ ] **Step 2: Run** them. Expected: FAIL for the new sites; the moved tests keep their old assertions.
-- [ ] **Step 3: Replace the five private wrappers and apply the helper** at each remaining site the sweep lists. Keep the existing behaviour (the word joiner, the gating on right to left) exactly.
+  Also: a date-time in a Hebrew sentence at 390 px wide, beside a long Hebrew sentence, does not wrap between the date and the time and does not overflow (D7).
+- [ ] **Step 3: Replace the five private wrappers and apply the helper** at each remaining site the sweep lists. Keep the existing behaviour exactly (D6): the three unconditional sites use `ltrAlways` and `zoneNameAlways`, the saved row stays gated (`unit`).
 - [ ] **Step 4: Run** `apps/astro_mobile`, then `feature_wheel`, then `feature_square`, then `shared_ui` with `flutter test --concurrency=2`, one at a time; all three Task 2 sweeps must pass. Expected: exit 0, counts recorded.
 - [ ] **Step 5: Commit** `fix(ZOD-L10-006): isolate the names, zones, dates and file names in Hebrew text`.
 
@@ -124,7 +132,7 @@
 - Test: `packages/shared_export_xlsx/test/export/no_isolate_marks_test.dart` (or the existing localized-export test file, if it already builds a Hebrew workbook; read it first)
 - Test: `apps/astro_mobile/test/architecture/bidi_isolate_source_test.dart`
 
-- [ ] **Step 1: Write the tests.** (a) A Hebrew workbook built by the localized export has no U+2066 to U+2069 in any cell, sheet name, header or note. (b) Scan `lib/` of the app and the feature packages: the marks `\u2066`, `\u2068`, `\u2069` (and `0x2066` forms) appear only in `bidi_isolate.dart`; the scan fails listing any other file.
+- [ ] **Step 1: Write the tests.** (a) A Hebrew workbook built by the localized export has no U+2066 to U+2069 in any cell, sheet name, header or note. (b) Scan `lib/**.dart` of `apps/astro_mobile` and of `../../packages/*` (reached from `apps/astro_mobile/test`), excluding the generated `l10n/*.dart`: the patterns `\\u206[6-9]`, `0x206[6-9]` and `0x2060` appear only in `packages/shared_ui/lib/src/l10n/bidi_isolate.dart`; the scan fails listing any other file. A control test feeds the scanner a string holding each pattern.
 - [ ] **Step 2: Run** them. Expected: (a) PASS (nothing reaches the export), (b) PASS after Tasks 3 and 4; if it fails, a private copy is left: remove it.
 - [ ] **Step 3: Commit** `test(ZOD-L10-006): the export carries no isolate marks; one home for the marks`.
 
@@ -152,4 +160,27 @@
 - **D4** (the formula sentence) is a reading of MASTER §13 and L-6; the owner may prefer otherwise.
 - The sweep can only prove what it reaches: a string drawn only by an unusual path (a dialog, a toast) is covered only if the sweep opens it. Task 2 opens the dialogs and the toast the Hebrew screens can reach; the phone check covers the rest.
 - A third-party widget (the licence page, a system dialog) is not ours to isolate.
+- The probe reads only `RenderParagraph` text. Tooltips, `Semantics` labels and text drawn by other means are not read; Task 2 lists any tooltip that holds a Latin run, and the phone check covers the rest.
+- **Owner decisions pending:** D4 (the formula sentence) and D7 (criterion 2: never wraps, or only never reordered).
+
+## Plan review
+
+### Round 1 (plan-reviewer)
+
+Verdict: needs user decision. No Critical finding.
+
+| ID | Severity | Finding | Done |
+|---|---|---|---|
+| I1 | Important | The helper's English gating contradicted three wrappers that wrap in English today and their tests | Applied: D6, `ltrAlways` and `zoneNameAlways`, the constraint reworded, Task 2's English allow-list |
+| I2 | Important | D4 had no mechanism | Applied: `ltrSpan`, the span rule and a test in Task 1 and D4 |
+| I3 | Important | Idempotence missed the `zoneName` output (U+2060) | Applied: depth tracking, U+2060 in a run, two tests |
+| I4 | Important | Task 3 Step 4 could not pass | Applied: the expected state is stated; the full sweep passes at Task 4 |
+| I5 | Important | Criterion 2 had no mechanism or failing test | Applied as D7 with `unit` and a 390 px test; the choice is the owner's (pending) |
+| M1 | Minor | Task 3 and 4 file lists were vague | Applied: the Task 2 findings list is binding |
+| M2 | Minor | The probe reads only paragraphs | Applied: Risks |
+| M3 | Minor | The Task 5 scan was underspecified | Applied |
+| M4 | Minor | Commands lacked the pinned path | Applied: one constraint line |
+| M5 | Minor | Task 2 commits a red test | Applied: stated |
+
+Needs user decision: criterion 2 (D7), D4, and English marks at the three sites (resolved as D6, the reviewer's recommendation (a), kept unless the owner wants English mark-free). Round 2 is due after the owner's answers change the plan.
 - Subagents: none. The tasks share one helper and its tests (sequential dependency), so native execution is recommended.
