@@ -224,7 +224,10 @@ void main() {
       await pumpTimePanel(tester, locale: const Locale('he'));
       await submitTime(tester, 'abc');
       expect(
-        find.text('הזינו תאריך ושעה כמו 9.11.2026 12:00, בשעון 24 שעות.'),
+        // The example is one isolate, its spaces no-break (ZOD-L10-006).
+        find.text(
+          'הזינו תאריך ושעה כמו \u20669.11.2026\u00A012:00\u2069, בשעון 24 שעות.',
+        ),
         findsOneWidget,
       );
     });

@@ -112,7 +112,10 @@ void main() {
   ) async {
     await _pump(tester, 1440, lang: 'he');
     expect(find.text('מקורות החישוב'), findsOneWidget);
-    expect(find.text('Swiss Ephemeris, קובצי JPL'), findsOneWidget);
+    expect(
+      find.text('\u2066Swiss Ephemeris\u2069, קובצי \u2066JPL\u2069'),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
   });
 
@@ -195,7 +198,7 @@ void main() {
     expect(Directionality.of(tester.element(note)), TextDirection.rtl);
     expect(
       find.text(
-        'Zodiann מחשבת מיקומים וגאומטריה. היא לא מפרשת אותם, ושום דבר '
+        '\u2066Zodiann\u2069 מחשבת מיקומים וגאומטריה. היא לא מפרשת אותם, ושום דבר '
         'באפליקציה או בקבצים המיוצאים אינו המלצה לקנות או למכור.',
       ),
       findsOneWidget,

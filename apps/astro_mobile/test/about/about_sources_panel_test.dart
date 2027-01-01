@@ -120,11 +120,11 @@ void main() {
   ) async {
     for (final c in [
       ('en', 'Swiss Ephemeris, JPL data files'),
-      ('he', 'Swiss Ephemeris, קובצי JPL'),
+      ('he', '\u2066Swiss Ephemeris\u2069, קובצי \u2066JPL\u2069'),
     ]) {
       await _pump(tester, 390, lang: c.$1);
       // A one-line cell of the same column and weight, for scale.
-      final line = tester.getSize(find.text('JPL Horizons')).height;
+      final line = tester.getSize(find.textContaining('JPL Horizons')).height;
       final h = tester.getSize(find.text(c.$2)).height;
       expect(h, greaterThan(1.5 * line), reason: '${c.$1}: more than a line');
       expect(h, lessThan(2.5 * line), reason: '${c.$1}: not three lines');

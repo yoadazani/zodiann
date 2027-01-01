@@ -189,8 +189,8 @@ class _WheelCrossingsPanelState extends ConsumerState<WheelCrossingsPanel> {
     final rule = DateFormatRule.of(context);
     final bounds = crossingDateBounds(ref.read(wheelTimeZoneProvider));
     return l10n.rangeOutsideSupported(
-      rule.formatDate(bounds.first),
-      rule.formatDate(bounds.last),
+      rule.shown(rule.formatDate(bounds.first)),
+      rule.shown(rule.formatDate(bounds.last)),
     );
   }
 

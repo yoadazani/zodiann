@@ -297,6 +297,24 @@ void main() {
       });
     }
 
+    testWidgets('a refusal in Hebrew isolates the Latin names (ZOD-L10-006)', (
+      tester,
+    ) async {
+      final session = _Session(
+        pickError: const BackupFormatException(BackupProblem.notABackup),
+      );
+      await _pump(tester, _Rig(session: session), locale: const Locale('he'));
+      await _tap(tester, 'ייבוא');
+      expect(
+        _dialogText('הקובץ אינו גיבוי של \u2066Zodiann\u2069. לא יובא דבר.'),
+        findsOneWidget,
+      );
+      await _ok(
+        tester,
+        lookupZodiannLocalizations(const Locale('he')).settingsDataResultOk,
+      );
+    });
+
     testWidgets('a backup that would pass the cap says how many (en)', (
       tester,
     ) async {

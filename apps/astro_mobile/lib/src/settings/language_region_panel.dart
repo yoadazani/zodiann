@@ -29,16 +29,6 @@ class LanguageRegionPanel extends ConsumerWidget {
   /// The panel.
   const LanguageRegionPanel({super.key});
 
-  // Left-to-right isolates around the Latin runs, so a zone name and an offset
-  // keep their order inside Hebrew text (L-7).
-  static String _ltr(String text) =>
-      '${String.fromCharCode(0x2066)}$text${String.fromCharCode(0x2069)}';
-
-  // A word joiner (U+2060) after each slash: the line may break before or after
-  // the zone name, never inside "Asia/Jerusalem".
-  static String _unbreakable(String name) =>
-      name.replaceAll('/', '/${String.fromCharCode(0x2060)}');
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = ZodiannLocalizations.of(context);
@@ -49,13 +39,14 @@ class LanguageRegionPanel extends ConsumerWidget {
     // panel builds, so it does not refresh at a daylight-saving boundary while
     // the screen stays open.
     final now = ref.watch(wheelClockProvider)().toUtc();
-    final offset = _ltr(
+    // Left-to-right isolates around the Latin runs (L-7), in English too.
+    final offset = BidiIsolate.ltrAlways(
       formatUtcOffset(ref.watch(wheelTimeZoneProvider).offsetMinutesAt(now)),
     );
     final name = ref.watch(deviceZoneNameProvider);
     final zoneText = name == null
         ? l.settingsTimeZoneValueNoName(offset)
-        : l.settingsTimeZoneValue(_ltr(_unbreakable(name)), offset);
+        : l.settingsTimeZoneValue(BidiIsolate.zoneNameAlways(name), offset);
     return SettingsPanel(
       title: l.settingsPanelLanguageRegion,
       children: [

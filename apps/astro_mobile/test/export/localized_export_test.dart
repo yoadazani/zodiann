@@ -125,6 +125,25 @@ void main() {
       final en = _Read(_build(mode, _en));
       final he = _Read(_build(mode, _he));
 
+      test('no part of either file holds an isolate mark or a word joiner '
+          '(ZOD-L10-006)', () {
+        final marks = RegExp('[\u2060\u2066-\u2069]');
+        for (final bytes in [_build(mode, _en), _build(mode, _he)]) {
+          final zip = ZipDecoder().decodeBytes(Uint8List.fromList(bytes));
+          var parts = 0;
+          for (final f in zip.files.where((f) => f.isFile)) {
+            if (!f.name.endsWith('.xml') && !f.name.endsWith('.rels')) continue;
+            parts++;
+            expect(
+              marks.hasMatch(utf8.decode(f.content as List<int>)),
+              isFalse,
+              reason: f.name,
+            );
+          }
+          expect(parts, greaterThan(4));
+        }
+      });
+
       test('Hebrew sheets are named in Hebrew, in the same order', () {
         expect(en.sheetNames, ['Square', 'Cell list', 'Details', 'Helper']);
         expect(he.sheetNames, [

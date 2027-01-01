@@ -64,8 +64,8 @@ class _YourDataPanelState extends ConsumerState<YourDataPanel> {
       builder: (dialogContext) {
         final l = ZodiannLocalizations.of(dialogContext);
         return ZodiannDialog(
-          title: title,
-          message: message,
+          title: BidiIsolate.latinRuns(dialogContext, title),
+          message: BidiIsolate.latinRuns(dialogContext, message),
           actions: [
             ZodiannButton(
               label: l.settingsDataResultOk,
@@ -275,7 +275,7 @@ class _YourDataPanelState extends ConsumerState<YourDataPanel> {
       children: [
         _row(
           label: l.settingsDataExportLabel,
-          hint: l.settingsDataExportHint,
+          hint: BidiIsolate.latinRuns(context, l.settingsDataExportHint),
           button: l.settingsDataExportButton,
           icon: ZodiannIcons.download,
           onPressed: _busy ? null : _export,

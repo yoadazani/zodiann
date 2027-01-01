@@ -66,7 +66,10 @@ class AboutScreen extends StatelessWidget {
                     AboutNote(
                       icon: ZodiannIcons.alert,
                       title: l.aboutNotAdviceTitle,
-                      text: l.aboutNotAdviceText,
+                      text: BidiIsolate.latinRuns(
+                        context,
+                        l.aboutNotAdviceText,
+                      ),
                     ),
                     const SizedBox(height: ZodiannSpace.s5),
                     AboutNote(

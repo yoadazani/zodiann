@@ -95,7 +95,7 @@ class _WheelCrossingFiltersState extends ConsumerState<WheelCrossingFilters> {
     DateTime to,
   ) {
     final rule = _rule!;
-    String format(DateTime date) => rule.formatDate(date);
+    String format(DateTime date) => rule.shown(rule.formatDate(date));
     final zone = ref.read(wheelTimeZoneProvider);
     final bounds = crossingDateBounds(zone);
     bool outside(DateTime date) =>

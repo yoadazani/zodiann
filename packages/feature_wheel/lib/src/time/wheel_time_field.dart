@@ -195,7 +195,7 @@ class _WheelTimeFieldState extends ConsumerState<WheelTimeField> {
     final rule = _rule!;
     return switch (_failure) {
       MalformedMoment() => l10n.wheelTimeErrorFormat(
-        rule.formatDateTime(DateTime.utc(2026, 11, 9, 12)),
+        rule.shown(rule.formatDateTime(DateTime.utc(2026, 11, 9, 12))),
       ),
       NonexistentLocalTime() => l10n.wheelTimeErrorSkipped,
       // The range's ends as the zone's wall clock, so the message agrees with

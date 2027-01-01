@@ -163,7 +163,7 @@ void main() {
     );
     // Right to left: the icon leads at the right, after the text.
     expect(icon.left, greaterThanOrEqualTo(text.right));
-    expect(find.textContaining('תחזית של ΔT'), findsOneWidget);
+    expect(find.textContaining('תחזית של \u2066ΔT\u2069'), findsOneWidget);
     expect(
       tester.getSemantics(_banners),
       matchesSemantics(

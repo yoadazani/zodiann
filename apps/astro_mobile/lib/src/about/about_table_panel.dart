@@ -12,7 +12,9 @@ import 'package:shared_ui/shared_ui.dart';
 /// phone (the kit narrows the table's padding there; the shared compact
 /// density is the nearest, 10 rather than the kit's 12).
 ///
-/// The Latin runs in Hebrew text are not isolated here: that is ZOD-L10-006.
+/// Each cell is drawn through [BidiIsolate.latinRuns] (ZOD-L10-006, L-7): a
+/// Latin run in a Hebrew cell is one left-to-right unit, at render time, so the
+/// strings and their copy tests are unchanged.
 class AboutTablePanel extends StatelessWidget {
   /// A panel titled [title] with one column per entry of [headers].
   ///
@@ -70,10 +72,11 @@ class AboutTablePanel extends StatelessWidget {
             ZodiannTableRow(
               cells: [
                 Text(
-                  cells.first,
+                  BidiIsolate.latinRuns(context, cells.first),
                   style: const TextStyle(fontWeight: FontWeight.w500),
                 ),
-                for (final cell in cells.skip(1)) Text(cell, style: muted),
+                for (final cell in cells.skip(1))
+                  Text(BidiIsolate.latinRuns(context, cell), style: muted),
               ],
             ),
         ],

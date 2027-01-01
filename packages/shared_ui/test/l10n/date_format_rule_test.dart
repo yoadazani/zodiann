@@ -187,4 +187,24 @@ void main() {
       expect(builds, first + 1);
     });
   });
+
+  group('shown in running text (ZOD-L10-006)', () {
+    test('Hebrew: a date-time is one left-to-right unit that never wraps', () {
+      expect(_he.shown(_he.formatDate(_day)), '\u20664.1.2024\u2069');
+      expect(
+        _he.shown(_he.formatDateTime(_day)),
+        '\u20664.1.2024\u00A012:05\u2069',
+      );
+    });
+
+    test('English is the text as formatted', () {
+      expect(_enDmy.shown(_enDmy.formatDateTime(_day)), '04/01/2024 12:05');
+      expect(_enMdy.shown(_enMdy.formatDate(_day)), '01/04/2024');
+    });
+
+    test('the copy and the parsing are unchanged', () {
+      expect(_he.formatDateTime(_day), '4.1.2024 12:05');
+      expect(_he.parseDateTime(_he.formatDateTime(_day)), isNotNull);
+    });
+  });
 }

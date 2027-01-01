@@ -10,8 +10,9 @@ import 'package:shared_ui/shared_ui.dart';
 /// the specification's table ("Data sources, in order of priority"); see the
 /// plan's decision D2. The table's look is [AboutTablePanel]'s.
 ///
-/// The Latin names in the Hebrew build are not isolated here: that is
-/// ZOD-L10-006's job (ZOD-ABT-002 criterion 2).
+/// The Latin names in the Hebrew build are isolated at render time by
+/// [AboutTablePanel] (ZOD-L10-006, ZOD-ABT-002 criterion 2); the strings are
+/// unchanged.
 class AboutSourcesPanel extends StatelessWidget {
   /// The panel.
   const AboutSourcesPanel({super.key});

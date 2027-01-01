@@ -188,6 +188,23 @@ void main() {
   );
 
   test(
+    'Hebrew: the toasts say the file name as one left-to-right unit',
+    () async {
+      final s = _setup();
+      s.build.gate = Completer();
+      final done = _run(s.container, _lHe);
+      const name = 'gann-square-of-nine_dates_17x17.xlsx';
+      expect(
+        _only(s.container).message,
+        _lHe.exportPreparing('\u2066$name\u2069'),
+      );
+      s.build.gate!.complete(Uint8List(1));
+      await done;
+      expect(_only(s.container).message, _lHe.exportSaved('\u2066$name\u2069'));
+    },
+  );
+
+  test(
     'success shows the saved toast with Share and frees the button',
     () async {
       final s = _setup();

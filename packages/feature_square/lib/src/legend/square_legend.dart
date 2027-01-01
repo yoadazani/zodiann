@@ -5,6 +5,7 @@ import 'package:gann_core/gann_core.dart' show HighlightCategory;
 import 'package:material_ui/material_ui.dart' show Theme;
 import 'package:shared_ui/shared_ui.dart'
     show
+        BidiIsolate,
         SquareColors,
         ZodiannBreakpoint,
         ZodiannLocalizations,
@@ -87,7 +88,7 @@ class SquareLegend extends StatelessWidget {
         swatch: categorySwatch(HighlightCategory.axis),
         name: l10n.squareLegendAxis,
         nameStyle: strong,
-        angles: _isolated(l10n.squareLegendAxisAngles),
+        angles: BidiIsolate.ltrAlways(l10n.squareLegendAxisAngles),
         anglesStyle: plain,
       ),
       _Item(
@@ -95,7 +96,7 @@ class SquareLegend extends StatelessWidget {
         swatch: categorySwatch(HighlightCategory.diagonal),
         name: l10n.squareLegendDiagonal,
         nameStyle: strong,
-        angles: _isolated(l10n.squareLegendDiagonalAngles),
+        angles: BidiIsolate.ltrAlways(l10n.squareLegendDiagonalAngles),
         anglesStyle: plain,
       ),
       _Item(
@@ -159,7 +160,14 @@ class SquareLegend extends StatelessWidget {
               ),
               const SizedBox(height: ZodiannSpace.s3),
               Text(
-                l10n.squareLegendAngleRule,
+                BidiIsolate.latinRuns(
+                  context,
+                  BidiIsolate.ltrSpan(
+                    context,
+                    l10n.squareLegendAngleRule,
+                    RegExp(r'(?<== )[^,]+'),
+                  ),
+                ),
                 key: const ValueKey('square-legend-rule'),
                 style: styles.label.copyWith(
                   fontWeight: FontWeight.w400,
@@ -173,11 +181,6 @@ class SquareLegend extends StatelessWidget {
     );
   }
 }
-
-/// [text] in a left-to-right isolate (L-7), so a list of angles keeps its
-/// order inside Hebrew text (the kit's `.num`).
-String _isolated(String text) =>
-    '${String.fromCharCode(0x2066)}$text${String.fromCharCode(0x2069)}';
 
 /// A swatch and its name, with its angles if it has any. A screen reader hears
 /// it as one, without the swatch.

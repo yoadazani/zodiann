@@ -3,6 +3,7 @@ import 'package:gann_core/gann_core.dart' as gann;
 import 'package:intl/intl.dart' show DateFormat;
 
 import '../../l10n/zodiann_localizations.dart';
+import 'bidi_isolate.dart';
 import 'date_order.dart';
 import 'date_order_scope.dart';
 
@@ -64,6 +65,14 @@ final class DateFormatRule {
   /// The date, a space, then the time.
   String formatDateTime(DateTime wall) =>
       '${formatDate(wall)} ${formatTime(wall)}';
+
+  /// [text], a date, a time or both as [formatDate], [formatTime] and
+  /// [formatDateTime] give them, ready for a sentence (ZOD-L10-006, L-7). In
+  /// Hebrew it is one left-to-right unit that never wraps (no-break spaces
+  /// inside an isolate), so the neutral characters around it cannot reorder
+  /// it; in English it is [text] as it is. Never for the text of a field, or
+  /// for anything parsed or exported.
+  String shown(String text) => hebrew ? BidiIsolate.unitAlways(text) : text;
 
   /// The date of [date] as a Square cell shows it (T-FMT-1): `4.1.24`, or
   /// `1.4.24` in English month-first.
