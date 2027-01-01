@@ -1,12 +1,10 @@
 // ZOD-L10-006 (L-7, MASTER §13): every Latin run, date and time inside Hebrew
 // text on the wheel screen is isolated and drawn in order. The other screens
 // are swept in `apps/astro_mobile/test/localization/`.
-import 'package:astro_core/astro_core.dart';
 import 'package:feature_wheel/feature_wheel.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../support/crossing_run_fakes.dart';
 import '../support/latin_isolation_probe.dart';
 import '../support/load_wheel_fonts.dart';
 import '../support/screen_harness.dart';
