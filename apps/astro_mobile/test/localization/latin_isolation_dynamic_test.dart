@@ -88,6 +88,61 @@ void main() {
     }
   });
 
+  // D7 on the real screen: 390 wide with the bundled fonts, at text scale 1
+  // and 2, the anchor date and time of every saved row are on one line and
+  // nothing overflows.
+  for (final scale in [1.0, 2.0, 3.0]) {
+    testWidgets('Hebrew saved rows at 390 wide, text scale $scale: the anchor '
+        'date and time share a line', (tester) async {
+      await pumpAt(
+        tester,
+        const SavedSquaresScreen(),
+        width: 390,
+        height: 4000,
+        locale: const Locale('he'),
+        textScale: scale,
+        scroll: false,
+        overrides: [
+          squareStoreProvider.overrideWithValue(
+            FakeSquareStore([
+              fakeSquare('A', mode: SquareMode.datetime, size: 13, day: 21),
+              fakeSquare('B', mode: SquareMode.dates, day: 2),
+            ]),
+          ),
+          squareTimeZoneProvider.overrideWithValue(FixedOffsetTimeZone(0)),
+        ],
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      var checked = 0;
+      void walk(RenderObject o) {
+        if (o is RenderParagraph) {
+          final text = o.text.toPlainText(includeSemanticsLabels: false);
+          final m = RegExp(r'(\d+\.\d+\.\d+)\u00A0(\d\d:\d\d)')
+              .firstMatch(text);
+          if (m != null) {
+            double top(int at, int len) => o
+                .getBoxesForSelection(
+                  TextSelection(baseOffset: at, extentOffset: at + len),
+                )
+                .first
+                .top;
+            expect(
+              top(m.start + m.group(1)!.length + 1, m.group(2)!.length),
+              top(m.start, m.group(1)!.length),
+              reason: text,
+            );
+            checked++;
+          }
+        }
+        o.visitChildren(walk);
+      }
+
+      walk(tester.binding.renderViews.first);
+      expect(checked, greaterThanOrEqualTo(1));
+    });
+  }
+
   // D7: a date-time in a narrow Hebrew line stays on one line.
   Future<(double, double)> tops(WidgetTester tester, String sentence) async {
     tester.view.devicePixelRatio = 1;
