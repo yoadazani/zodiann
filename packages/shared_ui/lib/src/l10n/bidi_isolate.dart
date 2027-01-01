@@ -50,6 +50,11 @@ abstract final class BidiIsolate {
   /// direction is not known: a saved name, a file name.
   static String value(String text) => '$fsi$text$pdi';
 
+  /// [text] in a first-strong isolate when the paragraph is right to left: a
+  /// name drawn in a Hebrew screen. Unchanged in English.
+  static String valueFor(BuildContext context, String text) =>
+      _rtl(context) ? value(text) : text;
+
   /// [text] as one left-to-right unit, when the paragraph is right to left.
   static String ltr(BuildContext context, String text) =>
       _rtl(context) ? ltrAlways(text) : text;
@@ -71,7 +76,11 @@ abstract final class BidiIsolate {
   /// A date, a time or a date and time as one unit that never wraps: every
   /// space inside it becomes a no-break space (plan D7). Gated like [ltr].
   static String unit(BuildContext context, String text) =>
-      _rtl(context) ? ltrAlways(text.replaceAll(' ', _noBreakSpace)) : text;
+      _rtl(context) ? unitAlways(text) : text;
+
+  /// [unit] in both directions, for the callers that hold no context.
+  static String unitAlways(String text) =>
+      ltrAlways(text.replaceAll(' ', _noBreakSpace));
 
   /// [text] with the first match of [span] as one left-to-right unit (the
   /// Gann formula inside a Hebrew sentence, plan D4). Gated like [ltr]; the

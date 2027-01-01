@@ -445,13 +445,13 @@ void main() {
     controller.setAnchor(anchorAtLocalMidnight(2026, 11, 1, _zone));
     controller.setSize(13);
     await _select(tester, controller, 52);
-    const date = 'יום שני, 9 בנובמבר 2026, 12:00';
+    const date = 'יום שני, 9 בנובמבר 2026, \u206612:00\u2069';
     expect(find.text(date), findsOneWidget);
     expect(find.text('204 שעות אחרי העוגן'), findsOneWidget);
     _expectOneLine(tester, date);
     // The time is left of everything else, not merely of the first letter.
-    final time = _glyphs(tester, date, date.length - 5);
-    final rest = _glyphs(tester, date, 0, date.length - 7);
+    final time = _glyphs(tester, date, date.length - 6, date.length - 1);
+    final rest = _glyphs(tester, date, 0, date.length - 8);
     expect(
       time.map((r) => r.right).reduce(math.max),
       lessThanOrEqualTo(rest.map((r) => r.left).reduce(math.min) + 0.5),

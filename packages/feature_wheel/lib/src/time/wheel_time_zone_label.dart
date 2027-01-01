@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gann_core/gann_core.dart' show LocalTimeZone;
 import 'package:material_ui/material_ui.dart' show Theme;
 import 'package:shared_ui/shared_ui.dart'
-    show ZodiannLocalizations, ZodiannSurfaces, ZodiannTextStyles;
+    show BidiIsolate, ZodiannLocalizations, ZodiannSurfaces, ZodiannTextStyles;
 
 import '../state/wheel_state.dart';
 import 'wheel_clock.dart';
@@ -20,27 +20,21 @@ class WheelTimeZoneLabel extends ConsumerWidget {
   /// The zone label.
   const WheelTimeZoneLabel({super.key});
 
-  // Left-to-right isolates around the Latin runs, so a zone name and an offset
-  // keep their order inside Hebrew text (L-7).
-  static String _ltr(String text) =>
-      '${String.fromCharCode(0x2066)}$text${String.fromCharCode(0x2069)}';
-
-  // A word joiner (U+2060) after each slash: the line may break before or after
-  // the zone name, never inside "Asia/Jerusalem", which the longer Hebrew label
-  // otherwise split at the slash.
-  static String _unbreakable(String name) =>
-      name.replaceAll('/', '/${String.fromCharCode(0x2060)}');
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final moment = ref.watch(wheelStateProvider.select((s) => s.moment));
     final LocalTimeZone zone = ref.watch(wheelTimeZoneProvider);
     final name = ref.watch(deviceZoneNameProvider);
     final l10n = ZodiannLocalizations.of(context);
-    final offset = _ltr(formatUtcOffset(zone.offsetMinutesAt(moment)));
+    // Left-to-right isolates around the Latin runs, so a zone name and an
+    // offset keep their order inside Hebrew text (L-7); in English too, as
+    // they always have.
+    final offset = BidiIsolate.ltrAlways(
+      formatUtcOffset(zone.offsetMinutesAt(moment)),
+    );
     final text = name == null
         ? l10n.wheelTimeZoneDeviceNoName(offset)
-        : l10n.wheelTimeZoneDevice(_ltr(_unbreakable(name)), offset);
+        : l10n.wheelTimeZoneDevice(BidiIsolate.zoneNameAlways(name), offset);
     final theme = Theme.of(context);
     // Kit `.hint`: --fs-xs in text-2; the label role is 12 medium.
     final style = theme.extension<ZodiannTextStyles>()!.label.copyWith(

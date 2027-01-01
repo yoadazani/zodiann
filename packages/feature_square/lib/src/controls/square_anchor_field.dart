@@ -212,10 +212,10 @@ class _SquareAnchorFieldState extends ConsumerState<SquareAnchorField> {
     return switch (_failure) {
       AnchorMalformed() when _mode == SquareMode.datetime =>
         l10n.squareAnchorErrorDateTime(
-          rule.formatDateTime(DateTime.utc(2026, 11, 9, 12)),
+          rule.shown(rule.formatDateTime(DateTime.utc(2026, 11, 9, 12))),
         ),
       AnchorMalformed() => l10n.squareAnchorErrorDate(
-        rule.formatDate(DateTime.utc(2026, 11, 9)),
+        rule.shown(rule.formatDate(DateTime.utc(2026, 11, 9))),
       ),
       AnchorTimeSkipped() => l10n.squareAnchorErrorSkipped,
       _ => '',

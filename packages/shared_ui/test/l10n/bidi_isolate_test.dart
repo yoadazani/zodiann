@@ -149,6 +149,13 @@ void main() {
       );
     });
 
+    testWidgets('unitAlways is the ungated unit', (t) async {
+      expect(
+        BidiIsolate.unitAlways('12.8.2026 00:00'),
+        _i('12.8.2026${_nbsp}00:00'),
+      );
+    });
+
     testWidgets('ltrSpan isolates the formula as one unit (D4)', (t) async {
       final c = await _context(t, TextDirection.rtl);
       const text = 'זווית = 45° × i ÷ k, כאשר k היא הטבעת ו-i סופר';

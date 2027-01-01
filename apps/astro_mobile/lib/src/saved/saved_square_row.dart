@@ -181,7 +181,7 @@ class _SavedSquareRowState extends ConsumerState<SavedSquareRow> {
           )
         else
           Text(
-            square.name,
+            BidiIsolate.valueFor(context, square.name),
             style: nameStyle,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
@@ -201,7 +201,7 @@ class _SavedSquareRowState extends ConsumerState<SavedSquareRow> {
             ),
             if (anchor != null)
               Text(
-                l.savedAnchorMeta(_isolated(context, anchor)),
+                l.savedAnchorMeta(BidiIsolate.unit(context, anchor)),
                 style: metaStyle,
               ),
           ],
@@ -423,12 +423,3 @@ class _OverflowMenu extends StatelessWidget {
     );
   }
 }
-
-/// [text], a date or a date and time, as one left-to-right unit inside a
-/// right-to-left sentence (U+2066 ... U+2069): without it the neutral space
-/// between the date and the time takes the sentence's direction and the time
-/// is shown before the date (MASTER §13, ZOD-L10-005). English is unchanged.
-String _isolated(BuildContext context, String text) =>
-    Directionality.of(context) == TextDirection.rtl
-    ? '\u2066$text\u2069'
-    : text;

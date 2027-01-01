@@ -82,7 +82,7 @@ class _SavedSquaresScreenState extends ConsumerState<SavedSquaresScreen> {
     final shown = runes.length <= _titleNameMax
         ? name
         : '${String.fromCharCodes(runes.take(_titleNameMax))}…';
-    return '\u2068$shown\u2069';
+    return BidiIsolate.value(shown);
   }
 
   /// Asks before deleting [square]; only an explicit confirm calls

@@ -50,8 +50,10 @@ String wheelRangeMessage(
   LocalTimeZone zone, {
   required DateFormatRule rule,
 }) => l10n.rangeOutsideSupported(
-  rule.formatDateTime(localWallClock(SupportedDateRange.start, zone)),
-  rule.formatDateTime(localWallClock(SupportedDateRange.end, zone)),
+  rule.shown(
+    rule.formatDateTime(localWallClock(SupportedDateRange.start, zone)),
+  ),
+  rule.shown(rule.formatDateTime(localWallClock(SupportedDateRange.end, zone))),
 );
 
 /// The field text for [utc], in [zone]'s wall clock.

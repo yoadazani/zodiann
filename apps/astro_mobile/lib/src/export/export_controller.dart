@@ -267,7 +267,7 @@ class ExportController extends Notifier<bool> {
       final name = job.name;
       final h = handle = toast.show(
         ZodiannToastSpec.preparingIndeterminate(
-          message: l.exportPreparing(name),
+          message: l.exportPreparing(_shownName(l, name)),
         ),
       );
       final bytes = await job.build();
@@ -283,7 +283,7 @@ class ExportController extends Notifier<bool> {
         case ExportSaveOutcome.saved:
           h.update(
             ZodiannToastSpec.saved(
-              message: l.exportSaved(name),
+              message: l.exportSaved(_shownName(l, name)),
               shareLabel: l.exportShare,
               onShare: () => unawaited(_share(delivery, file, h, context)),
               dismissLabel: l.toastDismiss,
@@ -391,3 +391,9 @@ typedef _SquareSnapshot = ({
   LocalTimeZone zone,
   DateTime nowUtc,
 });
+
+/// A file name as the toast says it: one left-to-right unit inside a Hebrew
+/// sentence (L-7, ZOD-L10-006), as written in English. The toast has no
+/// `BuildContext`, so the language is read from [l].
+String _shownName(ZodiannLocalizations l, String name) =>
+    l.localeName == 'he' ? BidiIsolate.ltrAlways(name) : name;

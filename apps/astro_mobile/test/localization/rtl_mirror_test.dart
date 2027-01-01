@@ -111,7 +111,11 @@ void main() {
           'row name': Probe(
             find.descendant(
               of: find.byType(SavedSquareRow),
-              matching: find.text('A'),
+              // The Hebrew row wraps a name in an isolate (ZOD-L10-006).
+              matching: find.byWidgetPredicate(
+                (w) =>
+                    w is Text && (w.data == 'A' || w.data == '\u2068A\u2069'),
+              ),
             ),
             Mirror.start,
           ),

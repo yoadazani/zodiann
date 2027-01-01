@@ -165,7 +165,7 @@ Color squareCellAccent(
       return (
         date: l.squareDetailsDateTime(
           rule.longDate(l, wall),
-          formatCellTime(wall),
+          rule.shown(formatCellTime(wall)),
         ),
         distance: l.squareHoursAfter(hoursAfterAnchor(n, stepHours: stepHours)),
       );

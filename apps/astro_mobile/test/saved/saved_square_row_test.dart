@@ -155,7 +155,7 @@ void main() {
     await _pump(tester, _square(), locale: const Locale('he'));
     // The date and time are one left-to-right unit inside the Hebrew sentence
     // (MASTER §13): isolated, so the time does not move before the date.
-    expect(find.text('עוגן \u206612.8.2026 00:00\u2069'), findsOneWidget);
+    expect(find.text('עוגן \u206612.8.2026\u00A000:00\u2069'), findsOneWidget);
     expect(find.text('עודכן'), findsOneWidget);
     final thumb = tester.getCenter(find.byType(SavedSquareThumbnail)).dx;
     final open = tester.getCenter(find.byType(ZodiannButton)).dx;
