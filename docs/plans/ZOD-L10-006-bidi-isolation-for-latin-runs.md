@@ -146,6 +146,18 @@
 - [ ] **Step 4: Update the documents** after verification: tick the two task criteria on the evidence, close ZOD-ABT-002 criterion 2 (its status Done) and ZOD-ABT-003's note that the Time row is isolated, update `TASKS.md` and `PROGRESS.md` (Current Task, Completed Tasks, Verification, Git State, Next Recommended Task). Keep approval history out of the documents.
 - [ ] **Step 5: Commit, push, open the PR** per the workflow (Section 8), stage only this task's files (the untracked `apps/astro_mobile/tool/ui016_preview.dart` and `ui017_preview.dart` are not this task's and stay unstaged), scan the diff for device identifiers first.
 
+## Findings from the sweep
+
+Task 2 run (2027-01-01), before any fix. The binding work list for Tasks 3 and 4; each line is a run the probe read in a Hebrew paragraph and found outside an isolate.
+
+- **About (`AboutScreen`, 390 and 1440 wide):** `1.0.0` in `גרסה 1.0.0` (the version, Task 4); `Swiss Ephemeris` and `JPL` in the first source cell; `UTC` and `ΔT` in the Time row; `Zodiann` in the not-advice paragraph (Task 3).
+- **Settings:** `JSON` in `קובץ JSON אחד…` (the data-export hint, Task 3). The zone row was already isolated.
+- **Saved squares:** `Gann` in the row name `Gann 2026 ריבוע` (the name has no isolate, Task 4). Dates and times were already isolated.
+- **Wheel (`WheelScreen`):** `ΔT` in the forecast banner (Task 3). The zone label was already isolated (its own widget test covers the zone; the wheel harness has no zone-name override).
+- **Square:** `i` and `k` in the legend angle rule (Task 3, D4); the time `20:00` in `יום רביעי, 2 בדצמבר 2026, 20:00` (the details long date-time: only the time is isolated, the Hebrew date words are not forced, Task 4).
+- English: About draws no mark, saved squares only the name isolate, settings only the zone (these pass now and stay).
+- Not reached by these sweeps (the settings/import messages with `Zodiann` and `MB`, the export menus, the export toast, the range and example errors): covered by their own widget tests in Tasks 3 and 4, and by the phone check.
+
 ## Acceptance mapping
 
 | Criterion | Task |
