@@ -73,7 +73,7 @@
   - `static List<String> findRuns(String text)` → the runs D3 finds, in order (for the probe and the tests).
 
 - [ ] **Step 1: Write the failing tests.** Pump a `Directionality(rtl)` and a `Directionality(ltr)` harness and pin, with the exact strings: `latinRuns` on `Swiss Ephemeris, קובצי JPL` gives `⁦Swiss Ephemeris⁩, קובצי ⁦JPL⁩`; on `ייצוא ל-Excel` gives `ייצוא ל-⁦Excel⁩`; on `ייצוא תמונה (PNG)` gives `ייצוא תמונה (⁦PNG⁩)`; on `זמן ארצי (ΔT)` wraps `ΔT` only; on `Asia/Jerusalem (UTC+2)` wraps `Asia/Jerusalem` and `UTC+2` as two runs; on `github.com/yoadazani/zodiann` one run; on `שלום 12` no change; on an already isolated string no change (idempotent); on an empty string the empty string; in `ltr` (English) the text unchanged for every function except `value`. `zoneName(rtl, 'America/Argentina/ComodRivadavia')` has U+2060 after each slash and one isolate pair. `findRuns` returns the runs of the strings above.
-  Also: `latinRuns(rtl, zoneName(rtl, 'Asia/Jerusalem'))` and `latinRuns(rtl, '⁦Swiss, JPL⁩')` come back unchanged; `unit(rtl, '22.11.26  07:36')` holds no ordinary space; `ltrSpan` on the D4 sentence gives the exact expected string; `ltrAlways` and `zoneNameAlways` equal `ltr` and `zoneName` in a right-to-left context and wrap in a left-to-right one.
+  Also: `latinRuns(rtl, zoneName(rtl, 'Asia/Jerusalem'))` and `latinRuns(rtl, '⁦Swiss, JPL⁩')` come back unchanged; `unit(rtl, '12.8.2026 00:00')` and `unit(rtl, '22.11.26  07:36')` hold no ordinary space; `ltrSpan` on the D4 sentence gives the exact expected string; `ltrAlways` and `zoneNameAlways` equal `ltr` and `zoneName` in a right-to-left context and wrap in a left-to-right one.
 - [ ] **Step 2: Run** `flutter test test/l10n/bidi_isolate_test.dart` in `packages/shared_ui`. Expected: FAIL (`BidiIsolate` not defined).
 - [ ] **Step 3: Implement** the class in `bidi_isolate.dart` with one `RegExp` for D3 (a Latin word, then any number of joiner-and-word pairs, U+2060 included); wrap by `replaceAllMapped`, skipping a match inside an open isolate (depth tracking, D3).
 - [ ] **Step 4: Run** the test again. Expected: PASS.
@@ -87,7 +87,7 @@
 
 **Interfaces:**
 - Consumes: `BidiIsolate.findRuns` (Task 1), the screen harnesses the three `digit_order_sweep_test.dart` files already use (`page_harness.dart`, `fake_square_store.dart`, the wheel and square screen pumps).
-- Produces: `LatinIsolationReport scanLatinIsolation(WidgetTester tester)` with `int runs`, `List<String> unisolated` (each as `"<run>" in "<paragraph>"`) and `List<String> scrambled` (D5's glyph check), and `Set<String> kinds` (`name`, `zone`, `unit`, `word`, for the floor assertions).
+- Produces: `LatinIsolationReport scanLatinIsolation(WidgetTester tester)` with `int runs`, `List<String> unisolated` (each as `"<run>" in "<paragraph>"`) and `List<String> scrambled` (D5's glyph check), and `Set<String> kinds` (`name`, `zone`, `unit`, `word`, for the floor assertions). The probe recognises a `unit` by a date shape `\d+\.\d+\.\d+` or a time shape `\d:\d\d` that must sit inside an isolate; no-break spaces count as part of the unit. It checks order, not wrapping.
 
 - [ ] **Step 1: Write the probe and one control test per package:** a bare `Text('שמש (ΔT)')` in a right-to-left paragraph reports `ΔT` as unisolated; the same text with `BidiIsolate.latinRuns` reports none; a paragraph with no Hebrew letter is skipped.
 - [ ] **Step 2: Write the sweeps.** The same screens and widths as the digit-order sweeps (saved squares, settings, about at 390 and 1440; the wheel screen; the square screen with its legend and details), in `he`, each asserting `unisolated` and `scrambled` are empty **and** a floor on `runs` (a sweep that finds no runs passes vacuously); the about sweep asserts `Swiss Ephemeris`, `JPL Horizons`, `ΔT` are among the runs read. Add one English sweep of the same screens asserting the drawn text holds no U+2066 to U+2069 except the saved-name isolate and the three D6 sites (the legend's angle list, the wheel zone label, the Language and region zone). The probe treats U+2060 as part of a run (D3) and reads only `RenderParagraph` text; tooltips and `Semantics` labels are not read (see Risks).
@@ -119,9 +119,8 @@
 **Interfaces:**
 - Consumes: `BidiIsolate.value`, `ltr`, `zoneName`; `DateFormatRule.of(context)` (ZOD-L10-010) for the text to isolate, unchanged.
 
-- [ ] **Step 1: Write the failing tests:** a Hebrew saved name (`ריבוע שלי`), a Latin one (`Gann 2026`) and a mixed one (`Gann 2026 ריבוע`) each stay inside one first-strong isolate and keep the quotes of `savedDeleteDialogTitle` on their sides; the long zone name is one unit; `22.11.26  07:36` in the saved row and in the wheel time-error example is one left-to-right isolate with the date before the time on screen; the export toast draws the file name as one isolate; the range error draws its two dates each as a unit.
-- [ ] **Step 2: Run** them. Expected: FAIL for the new sites; the moved tests keep their old assertions.
-  Also: a date-time in a Hebrew sentence at 390 px wide, beside a long Hebrew sentence, does not wrap between the date and the time and does not overflow (D7).
+- [ ] **Step 1: Write the failing tests:** a Hebrew saved name (`ריבוע שלי`), a Latin one (`Gann 2026`) and a mixed one (`Gann 2026 ריבוע`) each stay inside one first-strong isolate and keep the quotes of `savedDeleteDialogTitle` on their sides; the long zone name is one unit; a date-time (`12.8.2026 00:00`, and one two-space case) in the saved row and in the wheel time-error example is drawn by `BidiIsolate.unit` (one isolate with no-break spaces; the copy string `savedAnchorText` is unchanged and still holds an ordinary space) with the date before the time on screen; the export toast draws the file name as one isolate; the range error draws its two dates each as a unit. **Also:** a date-time in a Hebrew sentence at 390 px wide, beside a long Hebrew sentence, has its date and its time on the same line (their boxes from `getBoxesForSelection` have equal `top`) and does not overflow (D7). **Update** `apps/astro_mobile/test/saved/saved_square_row_test.dart:158` to expect `עוגן \u206612.8.2026\u00A000:00\u2069`, and every other Hebrew date-time assertion found by grepping `\u2066` in `test/` the same way.
+- [ ] **Step 2: Run** them. Expected: FAIL for the new sites; the moved tests keep their old assertions except those that pin a date-time's space (D7).
 - [ ] **Step 3: Replace the five private wrappers and apply the helper** at each remaining site the sweep lists. Keep the existing behaviour exactly (D6): the three unconditional sites use `ltrAlways` and `zoneNameAlways`, the saved row stays gated (`unit`).
 - [ ] **Step 4: Run** `apps/astro_mobile`, then `feature_wheel`, then `feature_square`, then `shared_ui` with `flutter test --concurrency=2`, one at a time; all three Task 2 sweeps must pass. Expected: exit 0, counts recorded.
 - [ ] **Step 5: Commit** `fix(ZOD-L10-006): isolate the names, zones, dates and file names in Hebrew text`.
@@ -152,12 +151,12 @@
 | Criterion | Task |
 |---|---|
 | 1. Every Latin run inside a Hebrew sentence (About sources, the time-zone label, and the rest) renders isolated, matching the `_he_` screenshots | 2, 3, 4 (host sweep), 6 (phone against the screenshots) |
-| 2. A date/time string never splits across a line or a direction boundary | 2 (line-aware check in the probe), 4 |
+| 2. A date/time string never splits across a line or a direction boundary | 4 (the 390 px same-line and no-overflow test, D7), 2 (the probe checks order only) |
 | ZOD-ABT-002 criterion 2 | 3, 6 |
 
 ## Risks and open items
 
-- D4 (the formula sentence) was confirmed by the owner.
+- Subagents: none. The tasks share one helper and its tests (sequential dependency), so native execution is recommended.
 - The sweep can only prove what it reaches: a string drawn only by an unusual path (a dialog, a toast) is covered only if the sweep opens it. Task 2 opens the dialogs and the toast the Hebrew screens can reach; the phone check covers the rest.
 - A third-party widget (the licence page, a system dialog) is not ours to isolate.
 - The probe reads only `RenderParagraph` text. Tooltips, `Semantics` labels and text drawn by other means are not read; Task 2 lists any tooltip that holds a Latin run, and the phone check covers the rest.
@@ -175,12 +174,28 @@ Verdict: needs user decision. No Critical finding.
 | I2 | Important | D4 had no mechanism | Applied: `ltrSpan`, the span rule and a test in Task 1 and D4 |
 | I3 | Important | Idempotence missed the `zoneName` output (U+2060) | Applied: depth tracking, U+2060 in a run, two tests |
 | I4 | Important | Task 3 Step 4 could not pass | Applied: the expected state is stated; the full sweep passes at Task 4 |
-| I5 | Important | Criterion 2 had no mechanism or failing test | Applied as D7 with `unit` and a 390 px test; the choice is the owner's (pending) |
+| I5 | Important | Criterion 2 had no mechanism or failing test | Applied as D7 with `unit` and a 390 px test; the owner chose "never wraps" |
 | M1 | Minor | Task 3 and 4 file lists were vague | Applied: the Task 2 findings list is binding |
 | M2 | Minor | The probe reads only paragraphs | Applied: Risks |
 | M3 | Minor | The Task 5 scan was underspecified | Applied |
 | M4 | Minor | Commands lacked the pinned path | Applied: one constraint line |
 | M5 | Minor | Task 2 commits a red test | Applied: stated |
 
-Needs user decision: criterion 2 (D7), D4, and English marks at the three sites (resolved as D6, the reviewer's recommendation (a), kept unless the owner wants English mark-free). Round 2 is due after the owner's answers change the plan.
-- Subagents: none. The tasks share one helper and its tests (sequential dependency), so native execution is recommended.
+User decisions: criterion 2 (D7: never wraps) and D4 (one unit) confirmed by the owner; English marks at the three sites resolved as D6 (the reviewer's recommendation (a)).
+
+### Round 2 (plan-reviewer, focused on the revision)
+
+Verdict: approve after corrections. No Critical finding; round 1's I1 to I5 and M1 to M5 resolved.
+
+| ID | Severity | Finding | Done |
+|---|---|---|---|
+| I6 | Important | D7 changes the drawn saved-row string, but Task 4 kept "old assertions" and did not name `saved_square_row_test.dart:158` | Applied: Task 4 Steps 1 and 2 name the update and pin the unchanged copy string |
+| M6 | Minor | Stale wording in this block and in Risks | Applied |
+| M7 | Minor | "is one left-to-right isolate" for a date-time | Applied: "drawn by `BidiIsolate.unit`" |
+| M8 | Minor | The 390 px test sat outside the failing-test step | Applied: moved into Step 1 |
+| M9 | Minor | Criterion 2 mapped to the probe, which checks order only | Applied: mapped to Task 4's test |
+| M10 | Minor | The 390 px test needed a concrete assertion | Applied: date and time boxes have equal `top` |
+| M11 | Minor | How the probe recognises a `unit` | Applied |
+| M12 | Minor | Sample date used two spaces | Applied in Task 4 (`12.8.2026 00:00`, plus one two-space case); Task 1's `unit` test takes the same two strings |
+
+Open items: none. Both rounds are done.
